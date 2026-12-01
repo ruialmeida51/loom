@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
@@ -46,8 +47,11 @@ class LoomUiTest {
                 onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Feed").performClick()
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("All news").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("All news").performClick()
             onNodeWithText("Dismiss").assertDoesNotExist()
             awaitLoadedDestination(tag = "manage_feeds")
             onNodeWithTag("manage_feeds").performClick()
@@ -118,6 +122,8 @@ class LoomUiTest {
             onNodeWithText("Add expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Streaming service")
             onNodeWithTag("expense_amount").performTextInput("15.00")
+            onNodeWithTag("expense_category_picker").performScrollToNode(hasTestTag("expense_category_bills"))
+            onNodeWithTag("expense_category_bills").performClick().assertIsSelected()
             capture("expense-form-light", tag = "loom_app")
             onNodeWithTag("save_expense").performClick()
             waitUntil(timeoutMillis = 5000) {

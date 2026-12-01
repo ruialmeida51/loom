@@ -114,8 +114,8 @@ class HouseholdPolishUiTest {
                     }
                 }
                 awaitLoadedDestination("home_content")
-                onNodeWithTag("navigation_more").performClick()
-                onNodeWithTag("more_content").assertIsDisplayed()
+                onNodeWithTag("navigation_household").performClick()
+                onNodeWithTag("household_details_content").assertIsDisplayed()
                 capture("more-icons-dark")
                 onNodeWithTag("open_my_account").performClick()
                 awaitLoadedDestination("account_content")

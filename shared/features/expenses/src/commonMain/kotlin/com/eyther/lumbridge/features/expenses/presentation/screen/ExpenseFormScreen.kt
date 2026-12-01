@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,7 +35,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
-import com.eyther.lumbridge.features.expenses.generated.resources.form_category
 import com.eyther.lumbridge.features.expenses.generated.resources.form_date
 import com.eyther.lumbridge.features.expenses.generated.resources.form_monthly
 import com.eyther.lumbridge.features.expenses.generated.resources.form_recurring_unchanged
@@ -49,16 +46,15 @@ import com.eyther.lumbridge.features.expenses.generated.resources.receipt_keep_e
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
 import com.eyther.lumbridge.features.expenses.generated.resources.split_summary
-import com.eyther.lumbridge.features.expenses.generated.resources.split_unevenly
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_who_paid
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
+import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCategoryPicker
 import com.eyther.lumbridge.features.expenses.presentation.components.SplitBetweenSection
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
-import com.eyther.lumbridge.features.expenses.presentation.mapper.expenseCategoryLabel
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodLabel
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
@@ -236,6 +232,11 @@ private fun InnerExpenseFormScreen(
                     conversion = conversion,
                     onChangeRate = onRate,
                 )
+                ExpenseCategoryPicker(
+                    selected = category,
+                    enabled = !busy && !receiptPending,
+                    onSelect = onCategory,
+                )
             } else if (loading) LoadingForm()
             error?.let { message ->
                 ErrorNotice(message = message, onDismiss = if (account == null) null else onDismiss)
@@ -274,12 +275,7 @@ private fun InnerExpenseFormScreen(
                             share = equalShare,
                             enabled = !busy && !receiptPending,
                             onToggle = onSplitParticipant,
-                        )
-                        NavigationRow(
-                            title = stringResource(Res.string.split_unevenly),
-                            onClick = onSplit,
-                            enabled = !busy && !receiptPending,
-                            modifier = Modifier.testTag("split_unevenly"),
+                            onChangeMethod = onSplit,
                         )
                     } else
                         NavigationRow(
@@ -324,23 +320,6 @@ private fun InnerExpenseFormScreen(
                                     enabled = !busy && !receiptPending,
                                 )
                             },
-                        )
-                    }
-                }
-                Text(
-                    text = stringResource(Res.string.form_category),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                ) {
-                    listOf("Groceries", "Bills", "Food & drink", "Home", "Other").forEach { choice
-                        ->
-                        FilterChip(
-                            selected = category == choice,
-                            onClick = { onCategory(choice) },
-                            enabled = !busy && !receiptPending,
-                            label = { Text(expenseCategoryLabel(choice)) },
                         )
                     }
                 }

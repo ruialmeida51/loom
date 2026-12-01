@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,15 +26,17 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.form_split
 import com.eyther.lumbridge.features.expenses.generated.resources.guest_tag
 import com.eyther.lumbridge.features.expenses.generated.resources.split_each
-import com.eyther.lumbridge.features.expenses.generated.resources.split_equally_between
+import com.eyther.lumbridge.features.expenses.generated.resources.split_equally
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The common split, right on the form: everyone selected pays the same, and tapping a person adds
- * or removes them. Uneven splits live in the split sheet.
+ * or removes them. The "Equally" selector in the header opens the split sheet for uneven splits,
+ * kept apart from the people so it is easy to find and hard to hit by accident.
  */
 @Composable
 internal fun SplitBetweenSection(
@@ -40,6 +45,7 @@ internal fun SplitBetweenSection(
     share: String?,
     enabled: Boolean,
     onToggle: (String) -> Unit,
+    onChangeMethod: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -47,19 +53,21 @@ internal fun SplitBetweenSection(
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.split_equally_between),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
-            share?.let {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    stringResource(Res.string.split_each, it),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("split_each"),
+                    stringResource(Res.string.form_split),
+                    style = MaterialTheme.typography.titleSmall,
                 )
+                share?.let {
+                    Text(
+                        stringResource(Res.string.split_each, it),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("split_each"),
+                    )
+                }
             }
+            SplitMethodPill(enabled = enabled, onClick = onChangeMethod)
         }
         val guest = stringResource(Res.string.guest_tag)
         FlowRow(
@@ -104,6 +112,33 @@ internal fun SplitBetweenSection(
                     modifier = Modifier.testTag("split_person_${member.name}"),
                 )
             }
+        }
+    }
+}
+
+/** A tonal pill naming the current split, with a caret: tap it to split another way. */
+@Composable
+private fun SplitMethodPill(enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.heightIn(min = 40.dp).testTag("split_method"),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(stringResource(Res.string.split_equally), style = MaterialTheme.typography.labelLarge)
+            LoomIcon(
+                glyph = Glyph.CHEVRON_DOWN,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                decorative = true,
+                modifier = Modifier.size(16.dp),
+            )
         }
     }
 }

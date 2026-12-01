@@ -70,12 +70,11 @@ class NavigationFlowsUiTest {
             runOnIdle { input.back() }
             onNodeWithTag("home_content").assertIsDisplayed()
             assertEquals(0, exits)
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Feed").performClick()
-            runOnIdle { input.back() }
-            onNodeWithTag("more_content").assertIsDisplayed()
+            onNodeWithTag("navigation_household").performClick()
+            awaitLoadedDestination(tag = "household_details_content")
             runOnIdle { input.back() }
             onNodeWithTag("home_content").assertIsDisplayed()
+            assertEquals(0, exits)
             runOnIdle { input.back() }
             assertEquals(1, exits)
             runOnIdle { dispatcher.dispose() }

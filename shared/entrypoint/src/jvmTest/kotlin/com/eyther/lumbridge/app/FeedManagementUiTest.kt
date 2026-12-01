@@ -38,8 +38,11 @@ class FeedManagementUiTest {
             ThemePreferences.set("LIGHT")
             setContent { Box(Modifier.fillMaxSize().testTag("feed_app")) { LoomDemoApp() } }
             awaitLoadedDestination(tag = "home_content")
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Feed").performClick()
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("All news").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("All news").performClick()
             awaitLoadedDestination(tag = "manage_feeds")
             onNodeWithTag("manage_feeds").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
@@ -102,6 +105,6 @@ class FeedManagementUiTest {
                 )
             }
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithTag("more_content").assertExists()
+            onNodeWithTag("home_content").assertExists()
         }
 }

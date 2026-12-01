@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
-import com.eyther.lumbridge.app.navigation.components.MoreOverviewContent
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.MoreDestination
 import com.eyther.lumbridge.app.navigation.sheet.HouseholdDetailsSheetHost
@@ -26,7 +25,6 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.member_profile
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
@@ -55,53 +53,47 @@ internal fun MoreHost(
     ScreenAnalyticsEffect(
         screen =
             when (destination) {
-                MoreDestination.Overview -> AnalyticsScreenDomain.MORE
+                MoreDestination.Overview -> AnalyticsScreenDomain.HOUSEHOLD_DETAILS
                 MoreDestination.LegacyReminders -> AnalyticsScreenDomain.TASKS
                 MoreDestination.Feed -> AnalyticsScreenDomain.FEED
-                MoreDestination.HouseholdDetails -> AnalyticsScreenDomain.HOUSEHOLD_DETAILS
                 is MoreDestination.MemberProfile -> AnalyticsScreenDomain.MEMBER_PROFILE
                 else -> null
             },
     )
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
-            MoreDestination.Overview ->
+            // House opens straight onto the household: its picture, members, invitation and
+            // actions. The feed lives on Home.
+            MoreDestination.Overview -> {
+                val viewModel: HouseholdDetailsScreenViewModelContract = koinViewModel()
+                val detailsState by viewModel.state.platformCollectAsStateOnStart()
                 Scaffold(topBar = portalToolbar) { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                        MoreOverviewContent(
-                            onFeed = { navigator.navigateTo(MoreDestination.Feed) },
-                            onHouseholdDetails = {
-                                navigator.navigateTo(MoreDestination.HouseholdDetails)
-                            },
-                        )
+                        HouseholdDetailsSheetHost(
+                            viewModel = viewModel,
+                            onExited = onHouseholdExited,
+                        ) {
+                            HouseholdDetailsScreen(
+                                viewModel = viewModel,
+                                context = context,
+                                onMember = { memberId ->
+                                    navigator.navigateTo(MoreDestination.MemberProfile(memberId))
+                                },
+                            )
+                        }
                     }
                 }
+                BusyNavigationGuard(busy = detailsState.busy)
+            }
             MoreDestination.Feed -> FeedHost(onBack = navigator::goBack)
             MoreDestination.LegacyReminders ->
                 LaunchedEffect(Unit) {
                     navigator.resetTo(MoreDestination.Overview)
                     onTasks()
                 }
-            MoreDestination.HouseholdDetails -> {
-                val viewModel: HouseholdDetailsScreenViewModelContract = koinViewModel()
-                val detailsState by viewModel.state.platformCollectAsStateOnStart()
-                FlowScaffold(
-                    title = stringResource(Res.string.household_details),
-                    backEnabled = !detailsState.busy,
-                    onBack = navigator::goBack,
-                ) {
-                    HouseholdDetailsSheetHost(viewModel = viewModel, onExited = onHouseholdExited) {
-                        HouseholdDetailsScreen(
-                            viewModel = viewModel,
-                            context = context,
-                            onMember = { memberId ->
-                                navigator.navigateTo(MoreDestination.MemberProfile(memberId))
-                            },
-                        )
-                    }
-                }
-                BusyNavigationGuard(busy = detailsState.busy)
-            }
+            // Older saved stacks: details are the House root now.
+            MoreDestination.HouseholdDetails ->
+                LaunchedEffect(Unit) { navigator.resetTo(MoreDestination.Overview) }
             is MoreDestination.MemberProfile -> {
                 val viewModel: MemberProfileScreenViewModelContract =
                     koinViewModel(key = key.memberId) {

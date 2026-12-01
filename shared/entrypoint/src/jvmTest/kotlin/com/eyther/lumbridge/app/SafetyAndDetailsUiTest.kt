@@ -93,8 +93,7 @@ class SafetyAndDetailsUiTest {
     fun householdDetailsAndInvitationRevocationKeepTheCodeUntilConfirmed() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Household details").performClick()
+            onNodeWithTag("navigation_household").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithText("Currency").assertIsDisplayed()
             onNodeWithText("Time zone").assertIsDisplayed()
@@ -125,8 +124,7 @@ class SafetyAndDetailsUiTest {
     fun tappingAHousemateOpensTheirProfileWithPaymentDetailsBalanceAndTasks() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp()
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Household details").performClick()
+            onNodeWithTag("navigation_household").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
             awaitLoadedDestination("member_profile")
@@ -144,8 +142,7 @@ class SafetyAndDetailsUiTest {
     fun aHousematesProfileReadsInTheDarkTheme() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Household details").performClick()
+            onNodeWithTag("navigation_household").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
             awaitLoadedDestination("member_profile")
@@ -159,7 +156,7 @@ class SafetyAndDetailsUiTest {
             onNodeWithTag("home_add_expense").performClick()
             onNodeWithTag("expense_title").performTextInput("Dinner together")
             onNodeWithTag("expense_amount").performTextInput("30.00")
-            onNodeWithTag("split_unevenly").performScrollTo().performClick()
+            onNodeWithTag("split_method").performScrollTo().performClick()
             val save =
                 onNodeWithTag("confirm_expense_split")
                     .assertIsDisplayed()

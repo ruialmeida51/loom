@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.icon_add
 import com.eyther.lumbridge.core.generated.resources.icon_bell
+import com.eyther.lumbridge.core.generated.resources.icon_bills
 import com.eyther.lumbridge.core.generated.resources.icon_calendar
 import com.eyther.lumbridge.core.generated.resources.icon_cart
 import com.eyther.lumbridge.core.generated.resources.icon_delete
@@ -25,13 +28,14 @@ import com.eyther.lumbridge.core.generated.resources.icon_done
 import com.eyther.lumbridge.core.generated.resources.icon_edit
 import com.eyther.lumbridge.core.generated.resources.icon_expand
 import com.eyther.lumbridge.core.generated.resources.icon_feed
+import com.eyther.lumbridge.core.generated.resources.icon_food_drink
 import com.eyther.lumbridge.core.generated.resources.icon_gift
 import com.eyther.lumbridge.core.generated.resources.icon_health
 import com.eyther.lumbridge.core.generated.resources.icon_home
+import com.eyther.lumbridge.core.generated.resources.icon_household
 import com.eyther.lumbridge.core.generated.resources.icon_language
 import com.eyther.lumbridge.core.generated.resources.icon_log_out
 import com.eyther.lumbridge.core.generated.resources.icon_money
-import com.eyther.lumbridge.core.generated.resources.icon_more
 import com.eyther.lumbridge.core.generated.resources.icon_next
 import com.eyther.lumbridge.core.generated.resources.icon_person
 import com.eyther.lumbridge.core.generated.resources.icon_pets
@@ -57,7 +61,7 @@ fun LoomIcon(
     val iconLabel =
         stringResource(
             when (glyph) {
-                Glyph.MORE -> Res.string.icon_more
+                Glyph.HOUSEHOLD -> Res.string.icon_household
                 Glyph.HOME -> Res.string.icon_home
                 Glyph.FEED -> Res.string.icon_feed
                 Glyph.PHOTO -> Res.string.icon_photo
@@ -87,6 +91,8 @@ fun LoomIcon(
                 Glyph.REPEAT -> Res.string.icon_repeat
                 Glyph.GLOBE -> Res.string.icon_language
                 Glyph.SHARE -> Res.string.icon_share
+                Glyph.BOLT -> Res.string.icon_bills
+                Glyph.CUP -> Res.string.icon_food_drink
             },
         )
     Canvas(
@@ -205,10 +211,39 @@ fun LoomIcon(
                 line(10f, 10f, 10f, 17f)
                 line(14f, 10f, 14f, 17f)
             }
-            Glyph.MORE ->
-                listOf(5f, 12f, 19f).forEach { x ->
-                    drawCircle(tint, 1.5f * s, Offset(x * s, 12f * s))
-                }
+            Glyph.HOUSEHOLD -> {
+                // Two housemates: one in front, one peeking from behind on the right.
+                drawCircle(
+                    tint,
+                    radius = 3.2f * s,
+                    center = Offset(9f * s, 8f * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawArc(
+                    tint,
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = Offset(2.5f * s, 14.5f * s),
+                    size = Size(13f * s, 13f * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawCircle(
+                    tint,
+                    radius = 2.6f * s,
+                    center = Offset(16.5f * s, 7f * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawArc(
+                    tint,
+                    startAngle = 285f,
+                    sweepAngle = 75f,
+                    useCenter = false,
+                    topLeft = Offset(12f * s, 13f * s),
+                    size = Size(10f * s, 12f * s),
+                    style = Stroke(1.7f * s),
+                )
+            }
             Glyph.HOME -> {
                 line(3f, 11f, 12f, 3f)
                 line(12f, 3f, 21f, 11f)
@@ -347,6 +382,39 @@ fun LoomIcon(
             Glyph.CHECK -> {
                 line(5f, 12f, 10f, 17f)
                 line(10f, 17f, 19f, 7f)
+            }
+            Glyph.BOLT -> {
+                val bolt =
+                    Path().apply {
+                        moveTo(13.5f * s, 2.5f * s)
+                        lineTo(5f * s, 13.5f * s)
+                        lineTo(11.5f * s, 13.5f * s)
+                        lineTo(10.5f * s, 21.5f * s)
+                        lineTo(19f * s, 10.5f * s)
+                        lineTo(12.5f * s, 10.5f * s)
+                        close()
+                    }
+                drawPath(bolt, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
+            }
+            Glyph.CUP -> {
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(4f * s, 8f * s),
+                    size = Size(12f * s, 12f * s),
+                    cornerRadius = CornerRadius(3f * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawArc(
+                    tint,
+                    startAngle = -90f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = Offset(13f * s, 10f * s),
+                    size = Size(7f * s, 6.5f * s),
+                    style = Stroke(1.7f * s),
+                )
+                line(8f, 3f, 8f, 5f)
+                line(12f, 3f, 12f, 5f)
             }
             Glyph.CART -> {
                 line(2f, 4f, 5f, 4f)

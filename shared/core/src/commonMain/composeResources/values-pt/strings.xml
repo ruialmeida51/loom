@@ -25,7 +25,7 @@
     <string name="error_access_denied">Não tens permissão para fazer isso.</string>
     <string name="error_not_found">Este item já não existe. Atualiza e tenta novamente.</string>
     <string name="error_service_unavailable">O serviço está indisponível. Tenta novamente daqui a pouco.</string>
-    <string name="icon_more">Mais</string>
+    <string name="icon_household">Casa</string>
     <string name="icon_delete">Eliminar</string>
     <string name="calendar_date">%1$d de %2$s de %3$d</string>
     <string name="calendar_january">janeiro</string>
@@ -59,4 +59,6 @@
     <string name="icon_share">Partilhar</string>
     <string name="picture_choose">Escolher fotografia</string>
     <string name="picture_remove">Remover fotografia</string>
+    <string name="icon_bills">Contas</string>
+    <string name="icon_food_drink">Comida e bebida</string>
 </resources>
