@@ -11,8 +11,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -30,7 +35,10 @@ import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.checklist_add_item
 import org.jetbrains.compose.resources.stringResource
 
-/** A stable input row: committing a line keeps this field focused and the keyboard open. */
+/**
+ * A stable input row: committing a line keeps this field focused and the keyboard open. Leaving
+ * the field with text in it ([onFocusLost]) saves the line too, so Next is never required.
+ */
 @Composable
 fun ShoppingEntryRow(
     value: String,
@@ -40,7 +48,9 @@ fun ShoppingEntryRow(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleteEmpty: () -> Unit = {},
+    onFocusLost: () -> Unit = {},
 ) {
+    var focused by remember { mutableStateOf(false) }
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         CheckCircle(
             checked = false,
@@ -79,7 +89,13 @@ fun ShoppingEntryRow(
                 }
             },
             modifier =
-                Modifier.weight(1f).testTag("shopping_inline_input").onPreviewKeyEvent { event ->
+                Modifier.weight(1f)
+                    .testTag("shopping_inline_input")
+                    .onFocusChanged { state ->
+                        if (focused && !state.isFocused) onFocusLost()
+                        focused = state.isFocused
+                    }
+                    .onPreviewKeyEvent { event ->
                     if (
                         event.type == KeyEventType.KeyDown &&
                             (event.key == Key.Enter || event.key == Key.NumPadEnter)

@@ -17,11 +17,13 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_added
 import com.eyther.lumbridge.features.tasks.generated.resources.task_completed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_reopened
+import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
@@ -36,12 +38,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksScreenViewModel(
     private val context: HouseholdContextDomain,
     private val getTasksStreamUseCase: GetTasksStreamUseCase,
     private val addTaskUseCase: AddTaskUseCase,
+    private val updateTaskUseCase: UpdateTaskUseCase,
     private val completeTaskUseCase: CompleteTaskUseCase,
     private val removeTaskUseCase: RemoveTaskUseCase,
     private val assignTaskUseCase: AssignTaskUseCase,
@@ -136,7 +141,27 @@ class TasksScreenViewModel(
             inputState.value = InnerInputState(date = LocalDate.parse(todayIso(context.timeZone)))
 
         mutableState.update { oldState ->
-            oldState.copy(showAdd = value, formError = null)
+            oldState.copy(showAdd = value, formError = null, editingTask = null)
+        }
+    }
+
+    override fun onEditRequested(task: TaskDomain) {
+        if (state.value.busy) return
+        val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
+        inputState.value =
+            InnerInputState(
+                title = task.title,
+                date = due?.date ?: LocalDate.parse(todayIso(context.timeZone)),
+                // The form picks hours and minutes; a stored due time can carry seconds.
+                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) } ?: InnerInputState().time,
+                recurrence = task.recurrence,
+                hasDueDate = due != null,
+                notificationEnabled = task.notificationEnabled,
+                assigneeId = task.assigneeId,
+                takesTurns = task.takesTurns,
+            )
+        mutableState.update { oldState ->
+            oldState.copy(showAdd = true, formError = null, editingTask = task)
         }
     }
 
@@ -275,18 +300,35 @@ class TasksScreenViewModel(
         }
 
         launch {
+            val editing = state.value.editingTask
+            val takesTurns = input.takesTurns && state.value.canTakeTurns
+            val memberIds = state.value.members.map { it.id }
+            val date = input.date.takeIf { input.hasDueDate }
             when (
                 val result =
-                    addTaskUseCase(
-                        title = input.title,
-                        date = input.date.takeIf { input.hasDueDate },
-                        time = input.time,
-                        recurrence = input.recurrence,
-                        notificationEnabled = input.notificationEnabled,
-                        assigneeId = input.assigneeId,
-                        takesTurns = input.takesTurns && state.value.canTakeTurns,
-                        memberIds = state.value.members.map { it.id },
-                    )
+                    if (editing != null)
+                        updateTaskUseCase(
+                            task = editing,
+                            title = input.title,
+                            date = date,
+                            time = input.time,
+                            recurrence = input.recurrence,
+                            notificationEnabled = input.notificationEnabled,
+                            assigneeId = input.assigneeId,
+                            takesTurns = takesTurns,
+                            memberIds = memberIds,
+                        )
+                    else
+                        addTaskUseCase(
+                            title = input.title,
+                            date = date,
+                            time = input.time,
+                            recurrence = input.recurrence,
+                            notificationEnabled = input.notificationEnabled,
+                            assigneeId = input.assigneeId,
+                            takesTurns = takesTurns,
+                            memberIds = memberIds,
+                        )
             ) {
                 is AppResult.Success -> {
                     mutableState.update { oldState ->
@@ -295,13 +337,18 @@ class TasksScreenViewModel(
                                 oldState.items.filterNot { it.id == result.value.id } +
                                     result.value,
                             showAdd = false,
+                            editingTask = null,
                             notificationPrimeRequest =
                                 oldState.notificationPrimeRequest +
                                     if (input.hasDueDate && input.notificationEnabled) 1 else 0,
                             busy = false,
                         )
                     }
-                    showSuccess(TextResource.Resource(Res.string.task_added))
+                    showSuccess(
+                        TextResource.Resource(
+                            if (editing != null) Res.string.task_updated else Res.string.task_added,
+                        ),
+                    )
                 }
 
                 is AppResult.Failure ->

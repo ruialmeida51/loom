@@ -11,6 +11,7 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +52,7 @@ class TaskDeletionTest {
                     context = context,
                     getTasksStreamUseCase = GetTasksStreamUseCase(source),
                     addTaskUseCase = AddTaskUseCase(taskDataSource = source, context = context),
+                    updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(source),
                     removeTaskUseCase = RemoveTaskUseCase(source),
                     assignTaskUseCase = AssignTaskUseCase(source),

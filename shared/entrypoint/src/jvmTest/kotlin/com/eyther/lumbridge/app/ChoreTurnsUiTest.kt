@@ -5,14 +5,17 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.app.testutil.capture
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -48,6 +51,24 @@ class ChoreTurnsUiTest {
                 onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithText("Clean the bathroom").assertExists()
+        }
+
+    @Test
+    fun aTaskCanBeEditedAfterItIsCreated() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            startTasks()
+            onNodeWithContentDescription("Task options: Take the recycling out").performClick()
+            onNodeWithText("Edit").performClick()
+            onNodeWithText("Edit task").assertExists()
+            onNodeWithTag("task_title").performTextReplacement("Take the recycling and glass out")
+            capture("task-edit-light")
+            onNodeWithTag("save_task").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("Take the recycling and glass out").fetchSemanticsNodes().isNotEmpty()
+            }
+            // Still the same chore: its turns carry over rather than starting a new task.
+            onNodeWithText("Alex’s turn · then Sam").assertExists()
+            onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty().let(::check)
         }
 
     private fun ComposeUiTest.startTasks() {

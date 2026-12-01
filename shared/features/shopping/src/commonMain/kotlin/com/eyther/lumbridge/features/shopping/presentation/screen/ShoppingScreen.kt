@@ -18,6 +18,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +81,8 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val share = rememberTextSharer()
     val scope = rememberCoroutineScope()
+    // Leaving Shopping (another tab, back, a sheet over it) keeps what was typed as an item.
+    DisposableEffect(viewModel) { onDispose { viewModel.onAddInlineItem() } }
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRetry,
@@ -374,6 +377,7 @@ private fun InnerShoppingScreen(
                     onValue = onName,
                     onSubmit = onAdd,
                     onDeleteEmpty = onEntryDeleteEmpty,
+                    onFocusLost = onAdd,
                     modifier =
                         Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
                             entryFocused = it.hasFocus

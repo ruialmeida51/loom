@@ -15,4 +15,7 @@ interface TaskDataSource {
 
     /** Sets whose job [task] is and who takes turns at it. */
     suspend fun assignTask(task: TaskDomain): AppResult<Unit>
+
+    /** Saves an edited [task]: its title, due date, repeat, reminder and people. */
+    suspend fun updateTask(task: TaskDomain): AppResult<Unit>
 }

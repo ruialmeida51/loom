@@ -97,14 +97,16 @@ class GroupManagementUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
             onNodeWithText("Account name").performTextInput("Finished holiday")
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Finished holiday").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNodeWithTag("account_actions_Finished holiday").performClick()
             onNodeWithText("Archive account").performClick()
             waitUntil(timeoutMillis = 5000) {

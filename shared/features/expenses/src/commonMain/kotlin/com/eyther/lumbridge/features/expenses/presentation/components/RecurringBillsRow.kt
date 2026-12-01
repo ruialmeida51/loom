@@ -1,9 +1,11 @@
 package com.eyther.lumbridge.features.expenses.presentation.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
@@ -16,7 +18,10 @@ import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummar
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The way into recurring bills from the ledger, naming the next one due. */
+/**
+ * The way into recurring bills from the ledger, naming the next one due. A tinted container rather
+ * than a ledger card, so it never reads as one more expense at the top of the history.
+ */
 @Composable
 internal fun RecurringBillsRow(
     summary: RecurringSummaryUi,
@@ -41,7 +46,12 @@ internal fun RecurringBillsRow(
                 )
             else -> stringResource(Res.string.recurring_summary_empty)
         }
-    GroupedSurface(modifier = modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
         NavigationRow(
             title = stringResource(Res.string.ui_recurring_expenses),
             description = description,

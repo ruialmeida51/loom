@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,7 +27,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
@@ -36,8 +37,11 @@ import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.history_edit
 import com.eyther.lumbridge.features.expenses.generated.resources.history_original
-import com.eyther.lumbridge.features.expenses.generated.resources.history_paid_on
+import com.eyther.lumbridge.features.expenses.generated.resources.history_paid_by
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
 private val EntryIconSize = 40.dp // Round badge, shared by expenses and recorded payments.
@@ -58,15 +62,16 @@ internal fun ExpenseHistoryRow(
     onEditSettlement: (SettlementDomain) -> Unit,
     onDeleteSettlement: (SettlementDomain) -> Unit,
 ) {
+    val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
+    val date = calendarShortDateText(item.calendarDate, currentYear = currentYear)
     when (item) {
         is ExpenseHistoryItemUi.Purchase ->
             HistoryCard(
                 title = item.expense.title,
                 subtitle =
                     stringResource(
-                            Res.string.history_paid_on,
+                            Res.string.history_paid_by,
                             item.payerName ?: stringResource(Res.string.former_member),
-                            calendarDateText(item.calendarDate),
                         )
                         .let { paid ->
                             item.originalAmount?.let {
@@ -74,6 +79,7 @@ internal fun ExpenseHistoryRow(
                             } ?: paid
                         },
                 amount = item.amount,
+                date = date,
                 glyph = if (item.expense.recurring) Glyph.REPEAT else Glyph.MONEY,
                 person =
                     HistoryPerson(
@@ -102,8 +108,9 @@ internal fun ExpenseHistoryRow(
                         isUserSender = item.isUserSender,
                         isUserRecipient = item.isUserRecipient,
                     ),
-                subtitle = calendarDateText(item.calendarDate),
+                subtitle = null,
                 amount = item.amount,
+                date = date,
                 glyph = Glyph.CHECK,
                 emphasis =
                     if (item.isUserSender) MaterialTheme.colorScheme.error
@@ -125,12 +132,16 @@ internal fun ExpenseHistoryRow(
 /** Who a record is about, shown as a small photo before its subtitle. */
 private data class HistoryPerson(val id: String, val name: String, val avatarPath: String?)
 
-/** One compact geometry and anchored overflow for both kinds of ledger record. */
+/**
+ * One compact geometry and anchored overflow for both kinds of ledger record: what and who on the
+ * left, how much and when on the right, so amounts and dates read down as columns.
+ */
 @Composable
 private fun HistoryCard(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     amount: String,
+    date: String,
     glyph: Glyph,
     emphasis: Color,
     canManage: Boolean,
@@ -165,34 +176,45 @@ private fun HistoryCard(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    person?.let {
-                        MemberAvatar(
-                            memberId = it.id,
-                            name = it.name,
-                            picturePath = it.avatarPath,
-                            modifier = Modifier.size(18.dp),
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                subtitle?.let {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        person?.let {
+                            MemberAvatar(
+                                memberId = it.id,
+                                name = it.name,
+                                picturePath = it.avatarPath,
+                                size = 18.dp,
+                            )
+                        }
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+            ) {
+                Text(amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
+                Text(
+                    date,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (canManage)
                 ActionMenu(
