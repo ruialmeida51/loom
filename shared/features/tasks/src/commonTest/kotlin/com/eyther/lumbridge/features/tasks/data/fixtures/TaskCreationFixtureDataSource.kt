@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.flowOf
 internal class TaskCreationFixtureDataSource : TaskDataSource {
     var created: TaskDomain? = null
         private set
+    var updated: TaskDomain? = null
+        private set
 
     override fun stream(): Flow<AppResult<List<TaskDomain>>> =
         flowOf(AppResult.Success(emptyList()))
@@ -23,4 +25,9 @@ internal class TaskCreationFixtureDataSource : TaskDataSource {
     override suspend fun removeTask(id: String): AppResult<Unit> = AppResult.Success(Unit)
 
     override suspend fun assignTask(task: TaskDomain): AppResult<Unit> = AppResult.Success(Unit)
+
+    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> {
+        updated = task
+        return AppResult.Success(Unit)
+    }
 }

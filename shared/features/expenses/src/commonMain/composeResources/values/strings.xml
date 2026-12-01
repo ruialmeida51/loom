@@ -103,7 +103,6 @@
     <string name="history_expenses">Expenses</string>
     <string name="history_balances">Balances</string>
     <string name="history_empty">Add your first shared expense.</string>
-    <string name="history_paid_on">Paid by %1$s · %2$s</string>
     <string name="history_paid_by">Paid by %1$s</string>
     <string name="history_repayment">Repayment</string>
     <string name="history_transfer_on">%1$s → %2$s · %3$s</string>
@@ -212,7 +211,7 @@
     <string name="account_error_guests_unavailable">Guests aren’t available for this household.</string>
     <string name="balance_gets_back">Gets back</string>
     <string name="balance_owes">Owes</string>
-    <string name="account_manage">Manage accounts</string>
+    <string name="account_manage">All accounts</string>
     <string name="account_manage_hint">Archive finished trips to keep their history. Reopening does not restart paused bills.</string>
     <string name="account_delete">Delete</string>
     <string name="account_delete_title">Permanently delete this account?</string>

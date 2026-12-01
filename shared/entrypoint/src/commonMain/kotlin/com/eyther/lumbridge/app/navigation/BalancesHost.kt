@@ -115,6 +115,11 @@ internal fun BalancesHost(
                                 onCreateAccount = {
                                     navigator.navigateTo(BalancesDestination.AccountForm())
                                 },
+                                onEditAccount = { account ->
+                                    navigator.navigateTo(
+                                        BalancesDestination.AccountForm(accountId = account.id),
+                                    )
+                                },
                                 onAddExpense = {
                                     overviewViewModel.state.value.account?.let {
                                         navigator.navigateTo(

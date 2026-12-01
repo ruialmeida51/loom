@@ -39,7 +39,8 @@ class FinancialFlowsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
             onNodeWithText("Account name").performTextInput("Lisbon weekend")
             onNodeWithText("GBP").performClick()
@@ -76,7 +77,8 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("record_repayment_submit").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             capture("trip-accounts-light")
         }
 
@@ -179,7 +181,8 @@ class FinancialFlowsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
             onNodeWithText("Account name").performTextInput("Summer rental")
             onNodeWithText("GBP").performClick()
@@ -242,7 +245,8 @@ class FinancialFlowsUiTest {
     }
 
     private fun ComposeUiTest.selectAccount(name: String) {
-        onNodeWithTag("expense_accounts").performClick()
+        onNodeWithTag("balances_actions").performClick()
+        onNodeWithText("All accounts").performClick()
         onNode(hasText(name) and hasAnyAncestor(hasTestTag("modal_sheet"))).performClick()
         waitUntil(timeoutMillis = 5000) {
             onAllNodesWithText("Expense accounts").fetchSemanticsNodes().isEmpty()

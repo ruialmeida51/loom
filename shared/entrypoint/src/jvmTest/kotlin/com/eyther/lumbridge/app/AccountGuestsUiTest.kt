@@ -4,6 +4,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,6 +58,30 @@ class AccountGuestsUiTest {
         }
 
     @Test
+    fun theHeaderMenuActsOnTheSelectedAccountAndChipsOnlySelect() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            startApp()
+            onNodeWithTag("navigation_money").performClick()
+            awaitLoadedDestination(tag = "expenses_content")
+            // Tapping the selected chip again opens nothing.
+            onNodeWithTag("expense_accounts").performClick()
+            onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty().let(::check)
+            // Everyday can't be edited, archived or deleted, so its menu offers neither.
+            onNodeWithTag("balances_actions").performClick()
+            onAllNodesWithText("Archive account").fetchSemanticsNodes().isEmpty().let(::check)
+            onNodeWithText("All accounts").performClick()
+            onNode(hasText("Porto weekend") and hasAnyAncestor(hasTestTag("modal_sheet"))).performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("Guesthouse").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("Edit account").assertExists()
+            onNodeWithText("Archive account").assertExists()
+            onNodeWithText("Delete").assertExists()
+            capture("money-account-menu-light")
+        }
+
+    @Test
     fun anExpenseSplitWithAGuestSaves() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp()
@@ -82,7 +109,8 @@ class AccountGuestsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("expense_accounts").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
             onNodeWithText("Account name").performTextInput("Lisbon")
             onNodeWithTag("add_account_guest").performScrollTo().performClick()

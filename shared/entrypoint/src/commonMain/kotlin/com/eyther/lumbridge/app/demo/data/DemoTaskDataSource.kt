@@ -43,4 +43,9 @@ class DemoTaskDataSource(private val store: DemoHouseholdStore) : TaskDataSource
         store.tasks.update { rows -> rows.map { if (it.id == task.id) task else it } }
         Unit
     }
+
+    override suspend fun updateTask(task: TaskDomain) = safeCall {
+        store.tasks.update { rows -> rows.map { if (it.id == task.id) task else it } }
+        Unit
+    }
 }

@@ -10,6 +10,7 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +50,7 @@ class TaskCompletionTest {
                     context = context,
                     getTasksStreamUseCase = GetTasksStreamUseCase(taskDataSource = source),
                     addTaskUseCase = AddTaskUseCase(taskDataSource = source, context = context),
+                    updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),

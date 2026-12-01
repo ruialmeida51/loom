@@ -50,6 +50,9 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onAssignDismissed()
 
+    /** Opens the form on [task], filled in with what it is now. */
+    abstract fun onEditRequested(task: TaskDomain)
+
     abstract fun onSaveTask()
 
     abstract fun onCompleteTask(item: TaskDomain)

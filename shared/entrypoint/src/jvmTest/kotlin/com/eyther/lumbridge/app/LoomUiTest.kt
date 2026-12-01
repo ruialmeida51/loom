@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -70,7 +71,7 @@ class LoomUiTest {
         }
 
     @Test
-    fun inlineShoppingKeepsItsDraftWhenVisitingMyAccount() =
+    fun inlineShoppingSavesTheTypedLineWhenVisitingMyAccount() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             ThemePreferences.set("LIGHT")
             setContent {
@@ -91,11 +92,15 @@ class LoomUiTest {
                 onAllNodesWithText("Barista oat drink").fetchSemanticsNodes().isNotEmpty()
             }
             capture("shopping-light", tag = "loom_app")
-            onNodeWithTag("shopping_inline_input").performTextInput("Keep this draft")
+            // Leaving with a typed line saves it: no Next needed, nothing left to clear.
+            onNodeWithTag("shopping_inline_input").performTextInput("Keep this line")
             onNodeWithTag("open_my_account").performClick()
             onNodeWithText("My account").assertExists()
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithTag("shopping_inline_input").assertTextContains("Keep this draft")
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("Keep this line").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("shopping_inline_input").assertTextEquals("Add an item", includeEditableText = false)
             onNodeWithContentDescription("Back").assertDoesNotExist()
         }
 

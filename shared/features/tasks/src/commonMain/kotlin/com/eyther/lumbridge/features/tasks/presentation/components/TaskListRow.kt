@@ -35,6 +35,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_assign_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_assigned_to
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_action
+import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_former_member
 import com.eyther.lumbridge.features.tasks.generated.resources.task_options
 import com.eyther.lumbridge.features.tasks.generated.resources.task_turn_then
@@ -57,6 +58,7 @@ internal fun TaskListRow(
     onComplete: (TaskDomain) -> Unit,
     onRemove: (String) -> Unit,
     onAssign: (TaskDomain) -> Unit = {},
+    onEdit: (TaskDomain) -> Unit = {},
     showsPeople: Boolean = false,
     userId: String = "",
     first: Boolean = true,
@@ -127,6 +129,11 @@ internal fun TaskListRow(
                 modifier = Modifier.testTag("task_actions_${task.id}"),
                 items =
                     listOfNotNull(
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.task_edit_action),
+                            onClick = { onEdit(task) },
+                            enabled = !completing,
+                        ),
                         ActionMenuItem(
                                 text = TextResource.Resource(Res.string.task_assign_action),
                                 onClick = { onAssign(task) },

@@ -88,6 +88,7 @@ internal fun TasksSheetHost(
             canTakeTurns = state.canTakeTurns,
             onAssignee = viewModel::onAssigneeChanged,
             onTakesTurns = viewModel::onTakesTurnsChanged,
+            editing = state.editingTask != null,
         )
     }
     controller.registerBottomSheet<TasksSheets.Assign> {

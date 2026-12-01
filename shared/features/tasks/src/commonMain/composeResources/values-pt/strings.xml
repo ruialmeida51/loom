@@ -70,4 +70,7 @@
     <string name="task_delete_message">Eliminar “%1$s” para todos nesta casa?</string>
     <string name="task_delete_recurring_message">Eliminar “%1$s” para todos nesta casa? As repetições futuras também param.</string>
     <string name="task_delete_confirm">Eliminar</string>
+    <string name="task_edit_title">Editar tarefa</string>
+    <string name="task_edit_action">Editar</string>
+    <string name="task_updated">Tarefa atualizada</string>
 </resources>

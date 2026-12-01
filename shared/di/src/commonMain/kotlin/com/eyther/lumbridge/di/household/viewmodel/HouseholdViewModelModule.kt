@@ -106,6 +106,7 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import org.koin.core.annotation.InjectedParam
@@ -232,6 +233,7 @@ class HouseholdViewModelModule {
     fun provideTasksScreenViewModel(
         getTasksStreamUseCase: GetTasksStreamUseCase,
         addTaskUseCase: AddTaskUseCase,
+        updateTaskUseCase: UpdateTaskUseCase,
         completeTaskUseCase: CompleteTaskUseCase,
         removeTaskUseCase: RemoveTaskUseCase,
         assignTaskUseCase: AssignTaskUseCase,
@@ -242,6 +244,7 @@ class HouseholdViewModelModule {
             context = context,
             getTasksStreamUseCase = getTasksStreamUseCase,
             addTaskUseCase = addTaskUseCase,
+            updateTaskUseCase = updateTaskUseCase,
             completeTaskUseCase = completeTaskUseCase,
             removeTaskUseCase = removeTaskUseCase,
             assignTaskUseCase = assignTaskUseCase,

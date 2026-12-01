@@ -12,6 +12,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
+import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_title
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_a_little_task
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_what_needs_doing
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleFields
@@ -48,9 +49,10 @@ fun TaskBottomSheet(
     canTakeTurns: Boolean = false,
     onAssignee: (String?) -> Unit = {},
     onTakesTurns: (Boolean) -> Unit = {},
+    editing: Boolean = false,
 ) {
     FormBottomSheet(
-        title = stringResource(Res.string.ui_a_little_task),
+        title = stringResource(if (editing) Res.string.task_edit_title else Res.string.ui_a_little_task),
         onAction = onAdd,
         onDismiss = { onShowAdd(false) },
         busy = busy,

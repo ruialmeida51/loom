@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Shopping: a typed item saves when you tap away or leave the screen, so there's no need to press Next.
+- Tasks can be edited after you create them: pick Edit from a task's menu.
+- Money: tapping an account chip just selects it. The ⋮ menu now acts on the selected account (edit, archive, delete), and All accounts lists the rest.
+- Expense history reads in columns: who paid on the left, the amount and a short date on the right.
+- Recurring bills sit in a tinted card, so they no longer look like one more expense.
+- Expense details: values take all the room they need instead of half the row.
+
 ## [4.0.27] - 2026-11-28
 
 - News is a plain feed: newest stories first, without read markers, the Unread filter or the per-story menu.

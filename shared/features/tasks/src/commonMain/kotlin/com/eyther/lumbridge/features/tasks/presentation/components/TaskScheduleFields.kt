@@ -112,7 +112,7 @@ internal fun TaskScheduleFields(
             GroupedSurface {
                 NavigationRow(
                     title = stringResource(Res.string.task_notification_time),
-                    value = time.toString(),
+                    value = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
                     glyph = Glyph.BELL,
                     onClick = { showTimePicker = true },
                     enabled = !busy,

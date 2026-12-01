@@ -9,6 +9,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toTaskError
+import com.eyther.lumbridge.features.tasks.data.network.mapper.toUpdateRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.request.AssignTaskRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.request.CompleteTaskRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.response.TaskResponse
@@ -98,4 +99,17 @@ class CommonTaskDataSource(
             Unit
         }
     }
+
+    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> =
+        safeApiCall(mapError = Exception::toTaskError) {
+            access.write { client ->
+                client.from("tasks").update(task.toUpdateRequest()) {
+                    filter {
+                        eq("id", task.id)
+                        eq("household_id", context.id)
+                    }
+                }
+            }
+            Unit
+        }
 }

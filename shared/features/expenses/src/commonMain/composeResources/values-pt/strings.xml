@@ -103,7 +103,6 @@
     <string name="history_expenses">Despesas</string>
     <string name="history_balances">Saldos</string>
     <string name="history_empty">Adiciona a tua primeira despesa partilhada.</string>
-    <string name="history_paid_on">Pago por %1$s · %2$s</string>
     <string name="history_paid_by">Pago por %1$s</string>
     <string name="history_repayment">Reembolso</string>
     <string name="history_transfer_on">%1$s → %2$s · %3$s</string>
@@ -212,7 +211,7 @@
     <string name="account_error_guests_unavailable">Os convidados não estão disponíveis para esta casa.</string>
     <string name="balance_gets_back">Recebe</string>
     <string name="balance_owes">Deve</string>
-    <string name="account_manage">Gerir contas</string>
+    <string name="account_manage">Todas as contas</string>
     <string name="account_manage_hint">Arquiva as viagens terminadas para guardares o histórico. Reabrir não retoma as despesas em pausa.</string>
     <string name="account_delete">Eliminar</string>
     <string name="account_delete_title">Eliminar esta conta definitivamente?</string>

@@ -47,8 +47,12 @@ import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_accounts
+import com.eyther.lumbridge.features.expenses.generated.resources.account_archive
 import com.eyther.lumbridge.features.expenses.generated.resources.account_archived
+import com.eyther.lumbridge.features.expenses.generated.resources.account_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.account_manage
+import com.eyther.lumbridge.features.expenses.generated.resources.account_rename
+import com.eyther.lumbridge.features.expenses.generated.resources.account_restore
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_everyone
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_who_pays
@@ -86,6 +90,7 @@ fun ExpensesScreen(
     onRecordPayment: (SuggestedSettlementDomain) -> Unit,
     onRecurringExpenses: () -> Unit,
     onCreateAccount: () -> Unit,
+    onEditAccount: (ExpenseAccountDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val listState = rememberLazyListState()
@@ -151,6 +156,10 @@ fun ExpensesScreen(
             onDeleteSettlement = viewModel::onDeleteSettlementRequested,
             busy = state.busy,
             onManage = { viewModel.onAccountsVisibilityChanged(true) },
+            canManageAccount = state.account?.id in state.manageableAccountIds,
+            onEditAccount = onEditAccount,
+            onArchiveAccount = viewModel::onArchiveAccount,
+            onDeleteAccount = viewModel::onDeleteAccountRequested,
             onView = viewModel::onViewChanged,
             onRepayment = onRecordPayment,
             onRecurringExpenses = onRecurringExpenses,
@@ -203,6 +212,10 @@ private fun InnerExpensesScreen(
     onDeleteSettlement: (SettlementDomain) -> Unit,
     busy: Boolean,
     onManage: () -> Unit,
+    canManageAccount: Boolean,
+    onEditAccount: (ExpenseAccountDomain) -> Unit,
+    onArchiveAccount: (ExpenseAccountDomain) -> Unit,
+    onDeleteAccount: (ExpenseAccountDomain) -> Unit,
     onView: (ExpensesViewUi) -> Unit,
     onRepayment: (SuggestedSettlementDomain) -> Unit,
     onRecurringExpenses: () -> Unit,
@@ -225,18 +238,50 @@ private fun InnerExpensesScreen(
                     accounts = accounts,
                     selected = account,
                     onSelect = onSelectAccount,
-                    onManage = onAccounts,
                     onCreate = onCreateAccount,
+                    // The ⋮ acts on the selected account; "All accounts" reaches archived ones.
                     menu =
-                        listOf(
+                        listOfNotNull(
                             ActionMenuItem(
                                 text = TextResource.Resource(Res.string.ui_recurring_expenses),
                                 onClick = onRecurringExpenses,
                             ),
+                            account
+                                ?.takeIf { canManageAccount }
+                                ?.let {
+                                    ActionMenuItem(
+                                        text = TextResource.Resource(Res.string.account_rename),
+                                        onClick = { onEditAccount(it) },
+                                        enabled = !busy,
+                                    )
+                                },
+                            account
+                                ?.takeIf { canManageAccount }
+                                ?.let {
+                                    ActionMenuItem(
+                                        text =
+                                            TextResource.Resource(
+                                                if (it.archived) Res.string.account_restore
+                                                else Res.string.account_archive,
+                                            ),
+                                        onClick = { onArchiveAccount(it) },
+                                        enabled = !busy,
+                                    )
+                                },
                             ActionMenuItem(
                                 text = TextResource.Resource(Res.string.account_manage),
                                 onClick = onManage,
                             ),
+                            account
+                                ?.takeIf { canManageAccount }
+                                ?.let {
+                                    ActionMenuItem(
+                                        text = TextResource.Resource(Res.string.account_delete),
+                                        onClick = { onDeleteAccount(it) },
+                                        enabled = !busy,
+                                        destructive = true,
+                                    )
+                                },
                         ),
                     onShare = onShareBalances,
                     shareEnabled = account != null && !loading && !preparingShare,

@@ -35,6 +35,8 @@ data class TasksState(
     val takesTurns: Boolean = false,
     /** The task whose people are being changed, with the draft choice. */
     val assigningTask: TaskDomain? = null,
+    /** The task the form is editing; null while it adds a new one. */
+    val editingTask: TaskDomain? = null,
     val assignDraftId: String? = null,
     val assignDraftTurns: Boolean = false,
     val assigning: Boolean = false,

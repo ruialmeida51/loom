@@ -99,6 +99,7 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -709,4 +710,10 @@ class HouseholdUseCaseModule {
     fun provideGetAccountSpendingUseCase(
         expenseDataSource: ExpenseDataSource,
     ): GetAccountSpendingUseCase = GetAccountSpendingUseCase(expenseDataSource = expenseDataSource)
+
+    @Single
+    fun provideUpdateTaskUseCase(
+        taskDataSource: TaskDataSource,
+        context: HouseholdContextDomain,
+    ): UpdateTaskUseCase = UpdateTaskUseCase(taskDataSource = taskDataSource, context = context)
 }

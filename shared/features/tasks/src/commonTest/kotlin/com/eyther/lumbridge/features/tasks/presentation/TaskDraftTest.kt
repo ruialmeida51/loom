@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCreationFixtureDataSource
+import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -29,6 +32,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskDraftTest {
@@ -50,6 +54,7 @@ class TaskDraftTest {
                     context = context,
                     getTasksStreamUseCase = GetTasksStreamUseCase(taskDataSource = source),
                     addTaskUseCase = AddTaskUseCase(taskDataSource = source, context = context),
+                    updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
@@ -90,6 +95,74 @@ class TaskDraftTest {
             advanceTimeBy(4_000)
             runCurrent()
             assertNull(viewModel.state.value.successMessage)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun editingFillsTheFormAndSavesTheSameTask() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = TaskCreationFixtureDataSource()
+        val context =
+            HouseholdContextDomain(
+                id = "home",
+                userId = "you",
+                name = "Home",
+                currency = "EUR",
+                timeZone = "Europe/Lisbon",
+            )
+        val store = ViewModelStore()
+        val viewModel =
+            TasksScreenViewModel(
+                    context = context,
+                    getTasksStreamUseCase = GetTasksStreamUseCase(taskDataSource = source),
+                    addTaskUseCase = AddTaskUseCase(taskDataSource = source, context = context),
+                    updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
+                    completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
+                    removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
+                    assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
+                    getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                )
+                .also { store.put("tasks", it) }
+        val task =
+            TaskDomain(
+                id = "bins",
+                title = "Bins out",
+                dueAt = Instant.parse("2026-11-20T19:30:00Z"),
+                recurrence = TaskRecurrenceDomain.WEEKLY,
+                completed = false,
+                notificationEnabled = true,
+            )
+        try {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(300)
+            runCurrent()
+            viewModel.onEditRequested(task)
+            runCurrent()
+            val form = viewModel.state.value
+            assertEquals("Bins out", form.title)
+            assertTrue(form.hasDueDate)
+            assertEquals(LocalDate(2026, 11, 20), form.date)
+            assertEquals(LocalTime(19, 30), form.time)
+            assertEquals(TaskRecurrenceDomain.WEEKLY, form.recurrence)
+            assertTrue(form.notificationEnabled)
+            assertEquals(task, form.editingTask)
+
+            viewModel.onTitleChanged("Bins and recycling out")
+            viewModel.onSaveTask()
+            runCurrent()
+            val saved = assertNotNull(source.updated)
+            assertEquals("bins", saved.id)
+            assertEquals("Bins and recycling out", saved.title)
+            assertEquals(task.dueAt, saved.dueAt)
+            assertNull(source.created, "Editing never creates a second task")
+            assertFalse(viewModel.state.value.showAdd)
+            assertNull(viewModel.state.value.editingTask)
         } finally {
             store.clear()
             Dispatchers.resetMain()
