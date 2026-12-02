@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.29] - 2026-12-02
+
 - More is now House: your household, members and invites, one tap away.
 - Expenses: pick a category from coloured icons right under the amount. New: Travel, Health, Pets and Gifts. Its icon and colour show in the history.
 - Split: tap Equally to split another way.
