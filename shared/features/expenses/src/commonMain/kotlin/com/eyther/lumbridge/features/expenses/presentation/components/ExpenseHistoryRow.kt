@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -38,6 +40,9 @@ import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.history_edit
 import com.eyther.lumbridge.features.expenses.generated.resources.history_original
 import com.eyther.lumbridge.features.expenses.generated.resources.history_paid_by
+import com.eyther.lumbridge.features.expenses.generated.resources.history_recurring
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
@@ -80,14 +85,17 @@ internal fun ExpenseHistoryRow(
                         },
                 amount = item.amount,
                 date = date,
-                glyph = if (item.expense.recurring) Glyph.REPEAT else Glyph.MONEY,
+                glyph = item.expense.category.toGlyph(),
+                recurring = item.expense.recurring,
                 person =
                     HistoryPerson(
                         id = item.expense.paidBy,
                         name = item.payerName.orEmpty(),
                         avatarPath = item.payerAvatarPath,
                     ),
-                emphasis = MaterialTheme.colorScheme.primary,
+                emphasis =
+                    item.expense.category.toTint()
+                        ?: MaterialTheme.colorScheme.primary,
                 amountColor = MaterialTheme.colorScheme.onSurface,
                 canManage = item.canManage,
                 enabled = enabled,
@@ -155,7 +163,9 @@ private fun HistoryCard(
     onDelete: () -> Unit,
     amountColor: Color = emphasis,
     person: HistoryPerson? = null,
+    recurring: Boolean = false,
 ) {
+    val recurringLabel = stringResource(Res.string.history_recurring)
     Surface(
         onClick = onOpen,
         enabled = enabled,
@@ -176,12 +186,29 @@ private fun HistoryCard(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
             ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // Recurring bills keep their category icon and get a small repeat mark.
+                    if (recurring)
+                        LoomIcon(
+                            glyph = Glyph.REPEAT,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier =
+                                Modifier.size(16.dp).semantics {
+                                    contentDescription = recurringLabel
+                                },
+                            decorative = true,
+                        )
+                }
                 subtitle?.let {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonRecurringExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
@@ -57,7 +58,7 @@ class RecurringExpenseDataSourceTest {
                     title = "Rent",
                     amountMinor = 100_00,
                     paidBy = "alice",
-                    category = "Bills",
+                    category = ExpenseCategoryDomain.BILLS,
                     nextOn = LocalDate.parse("2026-12-01"),
                     anchorDay = 1,
                     active = true,

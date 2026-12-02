@@ -25,7 +25,7 @@
     <string name="error_access_denied">You don’t have permission to do that.</string>
     <string name="error_not_found">This item no longer exists. Refresh and try again.</string>
     <string name="error_service_unavailable">The service is unavailable. Please try again shortly.</string>
-  <string name="icon_more">More</string>
+  <string name="icon_household">Household</string>
     <string name="icon_delete">Delete</string>
     <string name="calendar_date">%1$d %2$s %3$d</string>
     <string name="calendar_january">January</string>
@@ -59,4 +59,6 @@
     <string name="icon_share">Share</string>
     <string name="picture_choose">Choose photo</string>
     <string name="picture_remove">Remove photo</string>
+    <string name="icon_bills">Bills</string>
+    <string name="icon_food_drink">Food and drink</string>
 </resources>

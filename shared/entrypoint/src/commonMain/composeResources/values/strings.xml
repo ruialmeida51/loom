@@ -19,7 +19,6 @@
     <string name="portal_households">Households</string>
     <string name="portal_my_account">My account</string>
     <string name="tab_money">Money</string>
-    <string name="household_details">Household details</string>
     <string name="member_profile">Housemate</string>
     <string name="flow_add_expense">Add expense</string>
     <string name="flow_edit_expense">Edit expense</string>
@@ -27,7 +26,7 @@
     <string name="flow_split">Split expense</string>
     <string name="flow_new_account">New trip or event</string>
     <string name="flow_edit_account">Edit account</string>
-  <string name="tab_more">More</string>
+  <string name="tab_house">House</string>
   <string name="toolbar_feed_subscriptions">Manage feeds</string>
   <string name="toolbar_feed">The reading corner</string>
     <string name="tab_tasks">Tasks</string>

@@ -38,7 +38,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_money
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_more
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_house
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_tasks
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.token_home
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.ui_shopping
@@ -121,8 +121,8 @@ fun HouseholdHost(
                                 ),
                                 Triple(
                                     HouseholdDestination.More,
-                                    stringResource(Res.string.tab_more),
-                                    Glyph.MORE,
+                                    stringResource(Res.string.tab_house),
+                                    Glyph.HOUSEHOLD,
                                 ),
                             )
                             .forEach { (destination, label, glyph) ->

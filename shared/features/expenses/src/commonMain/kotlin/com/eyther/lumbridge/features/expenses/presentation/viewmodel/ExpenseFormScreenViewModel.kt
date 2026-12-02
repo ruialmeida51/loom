@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEven
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.EnteredAmountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
@@ -32,10 +33,10 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesText
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
 
 class ExpenseFormScreenViewModel(
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
@@ -53,7 +54,7 @@ class ExpenseFormScreenViewModel(
         val amount: String = "",
         val paidBy: String = "",
         val occurredOn: LocalDate? = null,
-        val category: String = "Other",
+        val category: ExpenseCategoryDomain = ExpenseCategoryDomain.OTHER,
         val recurring: Boolean = false,
         /** The currency the amount is typed in; null means the account's own. */
         val entryCurrency: String? = null,
@@ -209,7 +210,7 @@ class ExpenseFormScreenViewModel(
         inputState.update { oldState -> oldState.copy(occurredOn = value) }
     }
 
-    override fun onCategoryChanged(value: String) {
+    override fun onCategoryChanged(value: ExpenseCategoryDomain) {
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState -> oldState.copy(category = value) }
     }

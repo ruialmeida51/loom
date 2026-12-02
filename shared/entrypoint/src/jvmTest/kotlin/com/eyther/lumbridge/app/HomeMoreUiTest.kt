@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -57,9 +58,9 @@ class HomeMoreUiTest {
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_expense"))
             onNodeWithTag("home_add_expense").assertIsDisplayed()
-            onNodeWithTag("navigation_more").performClick()
+            onNodeWithTag("navigation_household").performClick()
             capture("more-light")
-            onNodeWithTag("more_content").assertIsDisplayed()
+            onNodeWithTag("household_details_content").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("navigation_tasks").performClick()
             awaitLoadedDestination(tag = "tasks_content")
@@ -78,8 +79,8 @@ class HomeMoreUiTest {
             waitUntil(timeoutMillis = 10000) {
                 onAllNodesWithTag("home_add_expense").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("navigation_more").performClick()
-            onNodeWithText("Household details").performScrollTo().assertIsDisplayed()
+            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("household_details_content").assertIsDisplayed()
             capture("more-short-large-text")
         }
 

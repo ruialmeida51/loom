@@ -95,6 +95,16 @@ object LoomColors {
     val onMember: Color
         @Composable get() = LocalLoomSemanticColors.current.onMember
 
+    /**
+     * One of the accent colours, for things people pick a colour for (such as an expense
+     * category), from the same tuned palette members use, so it holds up in light and dark.
+     */
+    @Composable
+    fun accent(index: Int): Color {
+        val palette = LocalLoomSemanticColors.current.members
+        return palette[index.mod(palette.size)]
+    }
+
     /** A stable colour per member id, so the same person looks the same on every screen. */
     @Composable
     fun member(memberId: String): Color {

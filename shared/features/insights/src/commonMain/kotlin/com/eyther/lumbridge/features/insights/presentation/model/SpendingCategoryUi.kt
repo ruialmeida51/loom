@@ -1,7 +1,9 @@
 package com.eyther.lumbridge.features.insights.presentation.model
 
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
+
 data class SpendingCategoryUi(
-    val category: String,
+    val category: ExpenseCategoryDomain,
     val amountMinor: Long,
     val totalMinor: Long,
 ) {

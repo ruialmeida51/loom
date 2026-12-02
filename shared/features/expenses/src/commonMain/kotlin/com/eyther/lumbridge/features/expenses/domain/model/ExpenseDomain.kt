@@ -7,7 +7,7 @@ data class ExpenseDomain(
     val title: String,
     val amountMinor: Long,
     val paidBy: String,
-    val category: String,
+    val category: ExpenseCategoryDomain,
     val occurredOn: LocalDate,
     val shares: Map<String, Long>,
     val recurring: Boolean = false,

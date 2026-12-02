@@ -32,7 +32,7 @@ import com.eyther.lumbridge.core.presentation.components.container.PullToRefresh
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
-import com.eyther.lumbridge.features.expenses.presentation.mapper.expenseCategoryLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.label
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.insights.domain.model.MonthlyStatementDomain
 import com.eyther.lumbridge.features.insights.generated.resources.Res
@@ -210,7 +210,7 @@ private fun InnerInsightsScreen(
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatementRow(
-                                expenseCategoryLabel(row.category),
+                                row.category.label(),
                                 row.amountMinor,
                                 statement.currency,
                             )

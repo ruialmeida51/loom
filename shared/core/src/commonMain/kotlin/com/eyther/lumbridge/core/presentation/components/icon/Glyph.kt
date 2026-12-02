@@ -3,7 +3,7 @@ package com.eyther.lumbridge.core.presentation.components.icon
 enum class Glyph {
 
     HOME,
-    MORE,
+    HOUSEHOLD,
     FEED,
     PHOTO,
     CALENDAR,
@@ -32,4 +32,6 @@ enum class Glyph {
     REPEAT,
     GLOBE,
     SHARE,
+    BOLT,
+    CUP,
 }

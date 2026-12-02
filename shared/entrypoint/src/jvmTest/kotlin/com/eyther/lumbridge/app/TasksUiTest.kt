@@ -102,7 +102,7 @@ class TasksUiTest {
             onNodeWithTag("navigation_tasks").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("navigation_money").assertIsDisplayed()
-            onNodeWithTag("navigation_more").assertIsDisplayed()
+            onNodeWithTag("navigation_household").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             capture("tasks-dark-narrow")
             onNodeWithTag("add_task").performClick()

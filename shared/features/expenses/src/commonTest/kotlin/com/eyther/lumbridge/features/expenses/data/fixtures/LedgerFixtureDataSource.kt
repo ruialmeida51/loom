@@ -7,6 +7,7 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSourc
 import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
@@ -125,7 +126,7 @@ class LedgerFixtureDataSource : ExpenseDataSource {
                 title = id,
                 amountMinor = amountMinor,
                 paidBy = "you",
-                category = "Other",
+                category = ExpenseCategoryDomain.OTHER,
                 occurredOn = LocalDate.parse("2026-11-20"),
                 shares = mapOf("alex" to amountMinor),
                 accountId = account.id,

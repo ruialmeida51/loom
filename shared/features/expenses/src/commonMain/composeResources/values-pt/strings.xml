@@ -82,9 +82,6 @@
     <string name="token_food_drink">Comida e bebida</string>
     <string name="token_home">Casa</string>
     <string name="token_other">Outros</string>
-    <string name="token_equal">Igual</string>
-    <string name="token_amounts">Valores</string>
-    <string name="token_percent">Percentagem</string>
     <string name="ui_fair_square">JUSTO E CERTO</string>
     <string name="ui_monthly_day">Dia %1$s de cada mês</string>
     <string name="ui_payment_date">Data do pagamento · AAAA-MM-DD</string>
@@ -151,9 +148,8 @@
     <string name="currency_choose_description">Moeda em que a despesa foi paga, %1$s</string>
     <string name="history_original">%1$s · %2$s</string>
     <string name="detail_original">Pago %1$s · %2$s</string>
-    <string name="split_equally_between">Dividir por igual entre</string>
     <string name="split_each">%1$s cada</string>
-    <string name="split_unevenly">Dividir de outra forma…</string>
+    <string name="split_equally">Por igual</string>
     <string name="account_new_short">Nova viagem</string>
     <string name="account_header">Contas</string>
     <string name="pay_title">Pagar a %1$s</string>
@@ -305,4 +301,9 @@
         <item quantity="one">Gasto: %1$s em %2$d despesa</item>
         <item quantity="other">Gasto: %1$s em %2$d despesas</item>
     </plurals>
+    <string name="token_travel">Viagens</string>
+    <string name="token_health">Saúde</string>
+    <string name="token_pets">Animais</string>
+    <string name="token_gifts">Presentes</string>
+    <string name="history_recurring">Recorrente</string>
 </resources>

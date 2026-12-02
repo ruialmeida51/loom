@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.presentation.model
 
 import androidx.compose.runtime.Immutable
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
@@ -9,7 +10,7 @@ import kotlinx.datetime.LocalDate
 data class ExpenseDetailsUi(
     val title: String,
     val amount: String,
-    val category: String,
+    val category: ExpenseCategoryDomain,
     val occurredOn: LocalDate,
     val payerName: String?,
     val accountName: String,

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.domain
 
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlin.test.Test
@@ -56,7 +57,7 @@ class MonthlyRecurrenceTest {
                 "Rent",
                 100,
                 "payer",
-                "Bills",
+                ExpenseCategoryDomain.BILLS,
                 LocalDate.parse("2026-12-01"),
                 1,
                 true,

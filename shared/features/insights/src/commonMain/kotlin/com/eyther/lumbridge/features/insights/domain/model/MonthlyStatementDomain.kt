@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.insights.domain.model
 
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
@@ -17,7 +18,7 @@ data class MonthlyStatementDomain(
     val shareMinor: Long,
     val openingBalanceMinor: Long,
     val closingBalanceMinor: Long,
-    val categories: Map<String, Long>,
+    val categories: Map<ExpenseCategoryDomain, Long>,
     val expenses: List<ExpenseDomain>,
 ) {
 
@@ -48,7 +49,7 @@ data class MonthlyStatementDomain(
         lines += expenseHeader
         expenses.forEach { expense ->
             lines +=
-                "${expense.occurredOn},${quote(expense.title)},${quote(expense.category)},${expense.amountMinor},${expense.shares[userId]?:0}"
+                "${expense.occurredOn},${quote(expense.title)},${quote(expense.category.key)},${expense.amountMinor},${expense.shares[userId]?:0}"
         }
         return lines.joinToString("\r\n")
     }

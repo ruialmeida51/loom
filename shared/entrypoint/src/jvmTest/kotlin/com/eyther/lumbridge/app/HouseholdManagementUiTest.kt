@@ -5,12 +5,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -47,7 +49,8 @@ class HouseholdManagementUiTest {
     fun householdDeletionRequiresItsExactNameAndReturnsToRemainingHouseholds() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             openHousehold()
-            onNodeWithTag("delete_household").performScrollTo().performClick()
+            onNodeWithTag("household_details_content").performScrollToNode(hasTestTag("delete_household"))
+            onNodeWithTag("delete_household").performClick()
             onNodeWithTag("confirm_household_action").assertIsNotEnabled()
             onNodeWithTag("household_confirmation_name").performTextInput("The little nest")
             onNodeWithTag("confirm_household_action").assertIsEnabled().performClick()
@@ -63,8 +66,7 @@ class HouseholdManagementUiTest {
     private fun ComposeUiTest.openHousehold() {
         setContent { LoomDemoApp() }
         awaitLoadedDestination("home_content")
-        onNodeWithTag("navigation_more").performClick()
-        onNodeWithText("Household details").performClick()
+        onNodeWithTag("navigation_household").performClick()
         awaitLoadedDestination("household_details_content")
     }
 }

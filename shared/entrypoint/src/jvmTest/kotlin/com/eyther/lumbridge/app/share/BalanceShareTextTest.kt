@@ -4,6 +4,7 @@ import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.mapper.balanceShareText
@@ -160,7 +161,7 @@ class BalanceShareTextTest {
                     ExpenseDetailsUi(
                         title = "Dinner at Taberna",
                         amount = "€48.00",
-                        category = "Food",
+                        category = ExpenseCategoryDomain.OTHER,
                         occurredOn = LocalDate(2026, 11, 22),
                         payerName = "Alex",
                         accountName = "Porto",
