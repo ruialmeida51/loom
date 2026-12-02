@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.28] - 2026-12-01
+
 - Shopping: a typed item saves when you tap away. No need to press Next.
 - Tasks can be edited from their menu.
 - Money: tapping an account just selects it; ⋮ acts on that account.
