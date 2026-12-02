@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.app.testutil.capture
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -55,6 +56,11 @@ class RecurringBillsUiTest {
             onNodeWithText("next: Internet", substring = true).assertExists()
             onNodeWithTag("recurring_bills_row").performClick()
             awaitLoadedDestination(tag = "recurring_content")
+            // The bill the summary names is listed on the screen it opens.
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("recurring_bill_Internet").fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("recurring-bills-light")
             onNodeWithTag("new_recurring_bill").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("expense_recurring").fetchSemanticsNodes().isNotEmpty()
