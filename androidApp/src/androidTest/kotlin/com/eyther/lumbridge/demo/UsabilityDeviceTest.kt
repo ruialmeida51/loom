@@ -149,7 +149,7 @@ class UsabilityDeviceTest {
         compose.onNodeWithTag("expense_title").performTextInput("Holiday groceries")
         compose.onNodeWithTag("expense_amount").performTextInput("30.00")
         hideKeyboard()
-        compose.onNodeWithTag("split_unevenly").performScrollTo().performClick()
+        compose.onNodeWithTag("split_method_pill").performScrollTo().performClick()
         compose.onNodeWithTag("split_method_shares").performClick()
         compose.onNodeWithContentDescription("Increase share for You").performClick()
         compose.onNodeWithContentDescription("Share for You").assertTextContains("2")
@@ -363,9 +363,14 @@ class UsabilityDeviceTest {
     }
 
     @Test
-    fun systemBackFromFeedManagementReturnsThroughNewsAndMore() {
-        compose.onNodeWithTag("navigation_more").performClick()
-        compose.onNodeWithText("Feed").performClick()
+    fun systemBackFromFeedManagementReturnsThroughNewsAndHome() {
+        // The feed lives on Home now that More became House.
+        awaitDestination(tag = "home_content")
+        compose.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("All news").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("All news").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("manage_feeds").fetchSemanticsNodes().isNotEmpty()
         }
@@ -374,8 +379,6 @@ class UsabilityDeviceTest {
         pressSystemBack()
         awaitDestination(tag = "manage_feeds")
         compose.onNodeWithText("The reading corner").assertIsDisplayed()
-        pressSystemBack()
-        awaitDestination(tag = "more_content")
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }

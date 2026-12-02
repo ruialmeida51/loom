@@ -156,7 +156,7 @@ class SafetyAndDetailsUiTest {
             onNodeWithTag("home_add_expense").performClick()
             onNodeWithTag("expense_title").performTextInput("Dinner together")
             onNodeWithTag("expense_amount").performTextInput("30.00")
-            onNodeWithTag("split_method").performScrollTo().performClick()
+            onNodeWithTag("split_method_pill").performScrollTo().performClick()
             val save =
                 onNodeWithTag("confirm_expense_split")
                     .assertIsDisplayed()

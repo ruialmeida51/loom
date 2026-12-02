@@ -125,7 +125,7 @@ private fun SplitMethodPill(enabled: Boolean, onClick: () -> Unit) {
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.heightIn(min = 40.dp).testTag("split_method"),
+        modifier = Modifier.heightIn(min = 40.dp).testTag("split_method_pill"),
     ) {
         Row(
             modifier = Modifier.padding(start = 14.dp, end = 10.dp),
