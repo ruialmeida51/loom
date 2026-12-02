@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- More is now House: your household, members and invites, one tap away.
+- Expenses: pick a category from coloured icons right under the amount. New: Travel, Health, Pets and Gifts. Its icon and colour show in the history.
+- Split: tap Equally to split another way.
+
 ## [4.0.28] - 2026-12-01
 
 - Shopping: a typed item saves when you tap away. No need to press Next.
