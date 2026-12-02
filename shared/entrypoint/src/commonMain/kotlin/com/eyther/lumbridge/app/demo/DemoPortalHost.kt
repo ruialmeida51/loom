@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12,6 +13,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.demo.data.DemoAnalyticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoDiagnosticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExchangeRateDataSource
@@ -44,6 +46,7 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
+import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
 import com.eyther.lumbridge.di.providedAccountModules
 import com.eyther.lumbridge.di.providedHouseholdModules
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
@@ -161,15 +164,21 @@ internal fun DemoPortalHost(
         DefaultNavDisplay(navigator = navigator, navigationState = navigationState) { destination ->
             when (destination) {
                 PortalDestination.Household ->
-                    key(selectedId) {
-                        KoinIsolatedContext(context = householdGraph) {
-                            HouseholdHost(
-                                context = store.context,
-                                portalToolbar = portalToolbar,
-                                onHouseholdExited = { _, _ ->
-                                    navigator.resetTo(PortalDestination.Households)
-                                },
-                            )
+                    // Mirrors PortalHost: each graph gets fresh screens and ViewModels.
+                    key(householdGraph) {
+                        CompositionLocalProvider(
+                            LocalViewModelStoreOwner provides
+                                rememberScopedViewModelStoreOwner(scope = householdGraph),
+                        ) {
+                            KoinIsolatedContext(context = householdGraph) {
+                                HouseholdHost(
+                                    context = store.context,
+                                    portalToolbar = portalToolbar,
+                                    onHouseholdExited = { _, _ ->
+                                        navigator.resetTo(PortalDestination.Households)
+                                    },
+                                )
+                            }
                         }
                     }
                 PortalDestination.Account ->
