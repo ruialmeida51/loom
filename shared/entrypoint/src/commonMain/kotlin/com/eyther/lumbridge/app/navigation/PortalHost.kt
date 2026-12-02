@@ -1,13 +1,14 @@
 package com.eyther.lumbridge.app.navigation
 
-import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.push.PendingPush
@@ -17,12 +18,14 @@ import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
+import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
 import com.eyther.lumbridge.di.accountModules
 import com.eyther.lumbridge.di.householdModules
 import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
@@ -134,13 +137,21 @@ internal fun PortalHost(
                             onAccount = { navigator.navigateTo(PortalDestination.Account) },
                         )
                     } else {
-                        key(context.id) {
-                            KoinIsolatedContext(context = householdGraph) {
-                                HouseholdHost(
-                                    context = context,
-                                    portalToolbar = portalToolbar,
-                                    onHouseholdExited = onHouseholdExited,
-                                )
+                        // A new graph (another household, or this one's details changed) starts
+                        // every screen afresh with its own ViewModels, so no screen keeps reading
+                        // the previous graph while the ones opened next read the new one.
+                        key(householdGraph) {
+                            CompositionLocalProvider(
+                                LocalViewModelStoreOwner provides
+                                    rememberScopedViewModelStoreOwner(scope = householdGraph),
+                            ) {
+                                KoinIsolatedContext(context = householdGraph) {
+                                    HouseholdHost(
+                                        context = context,
+                                        portalToolbar = portalToolbar,
+                                        onHouseholdExited = onHouseholdExited,
+                                    )
+                                }
                             }
                         }
                     }

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Recurring bills always lists the bills of the account you're looking at in Money.
+
 ## [4.0.30] - 2026-12-02
 
 - More is now House: your household, members and invites, one tap away.

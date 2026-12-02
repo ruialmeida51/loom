@@ -37,7 +37,12 @@ class CommonExpenseAccountDataSource(
     private val context: HouseholdContextDomain,
 ) : ExpenseAccountDataSource {
     private val selectionKey = "expense-account-${context.userId}-${context.id}"
-    private val selectedId = MutableStateFlow(PlatformStorage.get(selectionKey) ?: context.id)
+    // One selection per person and household, whichever instance reads it: a household graph
+    // rebuilt mid-session must not leave two screens following different accounts.
+    private val selectedId =
+        selections.getOrPut(selectionKey) {
+            MutableStateFlow(PlatformStorage.get(selectionKey) ?: context.id)
+        }
     private val changes = MutableStateFlow(0L)
     private val accounts = ReferenceSnapshot<List<ExpenseAccountDomain>>()
 
@@ -196,4 +201,8 @@ class CommonExpenseAccountDataSource(
             changes.update { oldVersion -> oldVersion + 1 }
             saved
         }
+
+    private companion object {
+        val selections = mutableMapOf<String, MutableStateFlow<String>>()
+    }
 }
