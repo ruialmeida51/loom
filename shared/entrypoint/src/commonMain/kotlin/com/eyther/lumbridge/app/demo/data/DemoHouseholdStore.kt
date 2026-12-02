@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.domain.nowIso
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
@@ -171,7 +172,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                     demoText("The weekly shop", "As compras da semana"),
                     8645,
                     USER,
-                    "Groceries",
+                    ExpenseCategoryDomain.GROCERIES,
                     today(context.timeZone),
                     ExpenseSplitDomain.equal(8645, memberIds),
                     createdAt = (Clock.System.now() - 3.hours).toString(),
@@ -181,7 +182,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                     "Internet",
                     3990,
                     ALEX,
-                    "Bills",
+                    ExpenseCategoryDomain.BILLS,
                     today(context.timeZone),
                     ExpenseSplitDomain.equal(3990, memberIds),
                     accountId = context.id,
@@ -195,7 +196,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                     demoText("Friday night dinner", "Jantar de sexta-feira"),
                     5400,
                     SAM,
-                    "Food & drink",
+                    ExpenseCategoryDomain.FOOD_DRINK,
                     today(context.timeZone),
                     ExpenseSplitDomain.equal(5400, memberIds),
                     createdAt = (Clock.System.now() - 1.hours).toString(),
@@ -205,7 +206,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                     demoText("Guesthouse", "Alojamento"),
                     18000,
                     USER,
-                    "Other",
+                    ExpenseCategoryDomain.OTHER,
                     today(context.timeZone),
                     ExpenseSplitDomain.equal(18000, listOf(USER, ALEX, MARTA)),
                     accountId = TRIP,
@@ -238,7 +239,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                     "Internet",
                     3990,
                     ALEX,
-                    "Bills",
+                    ExpenseCategoryDomain.BILLS,
                     MonthlyRecurrenceDomain.nextAfter(today, today.day),
                     today.day,
                     true,

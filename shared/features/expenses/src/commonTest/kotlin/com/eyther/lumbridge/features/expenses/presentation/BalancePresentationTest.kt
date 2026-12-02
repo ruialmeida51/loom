@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.presentation
 
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
@@ -20,7 +21,7 @@ class BalancePresentationTest {
                 title = id,
                 amountMinor = 100,
                 paidBy = "you",
-                category = "Other",
+                category = ExpenseCategoryDomain.OTHER,
                 occurredOn = LocalDate.parse(occurredOn),
                 shares = mapOf("you" to 100L),
                 createdAt = createdAt,

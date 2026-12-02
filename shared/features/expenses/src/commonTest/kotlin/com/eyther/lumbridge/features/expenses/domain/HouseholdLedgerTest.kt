@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.domain
 
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
@@ -22,7 +23,7 @@ class HouseholdLedgerTest {
             "Groceries",
             total,
             "a",
-            "Groceries",
+            ExpenseCategoryDomain.GROCERIES,
             LocalDate.parse("2026-11-01"),
             ExpenseSplitDomain.equal(total, members),
         )

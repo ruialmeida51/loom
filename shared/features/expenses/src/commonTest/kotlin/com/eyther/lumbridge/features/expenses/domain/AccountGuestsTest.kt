@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDa
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseAccountError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.isGuest
@@ -108,7 +109,7 @@ class AccountGuestsTest {
                             title = "Guesthouse",
                             amountMinor = 9000,
                             paidBy = "you",
-                            category = "Other",
+                            category = ExpenseCategoryDomain.OTHER,
                             occurredOn = LocalDate.parse("2026-11-20"),
                             shares = mapOf("you" to 3000L, "alex" to 3000L, "marta" to 3000L),
                             accountId = "trip",

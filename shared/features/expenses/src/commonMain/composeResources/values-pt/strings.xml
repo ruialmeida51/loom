@@ -82,9 +82,6 @@
     <string name="token_food_drink">Comida e bebida</string>
     <string name="token_home">Casa</string>
     <string name="token_other">Outros</string>
-    <string name="token_equal">Igual</string>
-    <string name="token_amounts">Valores</string>
-    <string name="token_percent">Percentagem</string>
     <string name="ui_fair_square">JUSTO E CERTO</string>
     <string name="ui_monthly_day">Dia %1$s de cada mês</string>
     <string name="ui_payment_date">Data do pagamento · AAAA-MM-DD</string>

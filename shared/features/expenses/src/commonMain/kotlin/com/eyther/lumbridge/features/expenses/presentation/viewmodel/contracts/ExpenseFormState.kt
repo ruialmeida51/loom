@@ -1,9 +1,9 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
-import kotlinx.datetime.LocalDate
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.EnteredAmountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import kotlinx.datetime.LocalDate
 
 data class ExpenseFormState(
     val userId: String,
@@ -26,7 +27,7 @@ data class ExpenseFormState(
     val amount: String = "",
     val occurredOn: LocalDate? = null,
     val paidBy: String = "",
-    val category: String = "Other",
+    val category: ExpenseCategoryDomain = ExpenseCategoryDomain.OTHER,
     val recurring: Boolean = false,
     val entryCurrency: String? = null,
     val rate: String? = null,

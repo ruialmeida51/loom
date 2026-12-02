@@ -32,7 +32,6 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -86,7 +85,7 @@ internal fun ExpenseHistoryRow(
                         },
                 amount = item.amount,
                 date = date,
-                glyph = ExpenseCategoryDomain.fromKey(item.expense.category).toGlyph(),
+                glyph = item.expense.category.toGlyph(),
                 recurring = item.expense.recurring,
                 person =
                     HistoryPerson(
@@ -95,7 +94,7 @@ internal fun ExpenseHistoryRow(
                         avatarPath = item.payerAvatarPath,
                     ),
                 emphasis =
-                    ExpenseCategoryDomain.fromKey(item.expense.category).toTint()
+                    item.expense.category.toTint()
                         ?: MaterialTheme.colorScheme.primary,
                 amountColor = MaterialTheme.colorScheme.onSurface,
                 canManage = item.canManage,

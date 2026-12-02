@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation
 
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
@@ -30,7 +31,7 @@ class ExpensePresentationTest {
             title = "Internet",
             amountMinor = 4000,
             paidBy = "payer",
-            category = "Bills",
+            category = ExpenseCategoryDomain.BILLS,
             nextOn = LocalDate.parse("2026-12-01"),
             anchorDay = 1,
             active = true,

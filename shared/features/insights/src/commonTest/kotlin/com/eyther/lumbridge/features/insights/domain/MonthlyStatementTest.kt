@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.insights.domain
 
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
@@ -21,7 +22,7 @@ class MonthlyStatementTest {
                     "Food",
                     6000,
                     "a",
-                    "Groceries",
+                    ExpenseCategoryDomain.GROCERIES,
                     LocalDate.parse("2026-01-31"),
                     ExpenseSplitDomain.equal(6000, members),
                 ),
@@ -30,7 +31,7 @@ class MonthlyStatementTest {
                     "Internet",
                     3000,
                     "b",
-                    "Bills",
+                    ExpenseCategoryDomain.BILLS,
                     LocalDate.parse("2026-02-01"),
                     ExpenseSplitDomain.equal(3000, members),
                 ),
@@ -42,13 +43,13 @@ class MonthlyStatementTest {
         assertEquals(1000, statement.shareMinor)
         assertEquals(4000, statement.openingBalanceMinor)
         assertEquals(1000, statement.closingBalanceMinor)
-        assertEquals(mapOf("Bills" to 3000L), statement.categories)
+        assertEquals(mapOf(ExpenseCategoryDomain.BILLS to 3000L), statement.categories)
     }
 
     @Test
     fun csvQuotesCellsAndGuardsSpreadsheetFormulas() {
         val expense =
-            ExpenseDomain("id", "=SUM(1,2)", 100, "a", "Other", LocalDate.parse("2026-02-01"), mapOf("a" to 100L))
+            ExpenseDomain("id", "=SUM(1,2)", 100, "a", ExpenseCategoryDomain.OTHER, LocalDate.parse("2026-02-01"), mapOf("a" to 100L))
         val csv =
             MonthlyStatementDomain.build("2026-02", "a", listOf(expense), emptyList())
                 .csv("EUR", "a")

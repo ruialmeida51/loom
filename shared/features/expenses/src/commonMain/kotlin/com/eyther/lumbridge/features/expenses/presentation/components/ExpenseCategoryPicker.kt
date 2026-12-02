@@ -28,7 +28,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.form_category
-import com.eyther.lumbridge.features.expenses.presentation.mapper.expenseCategoryLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.label
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
 import org.jetbrains.compose.resources.stringResource
@@ -43,13 +43,12 @@ private val CategoryItemWidth = 76.dp
  */
 @Composable
 internal fun ExpenseCategoryPicker(
-    selected: String,
+    selected: ExpenseCategoryDomain,
     enabled: Boolean,
-    onSelect: (String) -> Unit,
+    onSelect: (ExpenseCategoryDomain) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val current = ExpenseCategoryDomain.fromKey(selected)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         Text(
             text = stringResource(Res.string.form_category),
@@ -66,9 +65,9 @@ internal fun ExpenseCategoryPicker(
             ExpenseCategoryDomain.entries.forEach { category ->
                 CategoryItem(
                     category = category,
-                    selected = category == current,
+                    selected = category == selected,
                     enabled = enabled,
-                    onClick = { onSelect(category.key) },
+                    onClick = { onSelect(category) },
                 )
             }
         }
@@ -107,7 +106,7 @@ private fun CategoryItem(
                 else Modifier,
         )
         Text(
-            text = expenseCategoryLabel(category.key),
+            text = category.label(),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color =

@@ -7,6 +7,7 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSourc
 import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
@@ -211,7 +212,7 @@ class InsightsScreenViewModelTest {
                             title = "Rent",
                             amountMinor = 10000,
                             paidBy = context.userId,
-                            category = "housing",
+                            category = ExpenseCategoryDomain.HOME,
                             occurredOn = LocalDate.parse("$displayedMonth-01"),
                             shares = mapOf(context.userId to 10000L),
                         ),
@@ -233,7 +234,7 @@ class InsightsScreenViewModelTest {
             assertEquals("Extrato mensal", exportedTitle)
             assertTrue(content.startsWith("mes,moeda,total,pago,parte,inicial,final\r\n"))
             assertTrue(content.contains("data,descricao,categoria,valor,parte\r\n"))
-            assertTrue(content.contains("$displayedMonth-01,\"Rent\",\"housing\",10000,10000"))
+            assertTrue(content.contains("$displayedMonth-01,\"Rent\",\"Home\",10000,10000"))
             assertNotEquals(displayedMonth, viewModel.state.value.month)
 
             finishSharing.complete(Unit)

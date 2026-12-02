@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.domain.datasource.RecurringExpenseDataSource
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
@@ -16,7 +17,7 @@ class RecurringExpenseFixtureDataSource : RecurringExpenseDataSource {
             title = "Rent",
             amountMinor = 3000,
             paidBy = "you",
-            category = "Other",
+            category = ExpenseCategoryDomain.OTHER,
             nextOn = LocalDate.parse("2030-01-31"),
             anchorDay = 31,
             active = false,

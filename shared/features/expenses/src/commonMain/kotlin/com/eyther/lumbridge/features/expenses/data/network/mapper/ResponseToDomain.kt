@@ -1,13 +1,14 @@
 package com.eyther.lumbridge.features.expenses.data.network.mapper
 
-import kotlinx.datetime.LocalDate
 import com.eyther.lumbridge.features.expenses.data.network.model.response.ExpenseResponse
 import com.eyther.lumbridge.features.expenses.data.network.model.response.RecurringExpenseResponse
 import com.eyther.lumbridge.features.expenses.data.network.model.response.SettlementResponse
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
+import kotlinx.datetime.LocalDate
 
 internal fun ExpenseResponse.toDomain(): ExpenseDomain =
     ExpenseDomain(
@@ -16,7 +17,7 @@ internal fun ExpenseResponse.toDomain(): ExpenseDomain =
         title = title,
         amountMinor = amountMinor,
         paidBy = paidBy,
-        category = category,
+        category = ExpenseCategoryDomain.fromKey(category),
         occurredOn = LocalDate.parse(occurredOn),
         shares = shares,
         recurring = recurring,
@@ -55,7 +56,7 @@ internal fun RecurringExpenseResponse.toDomain(): RecurringExpenseDomain =
         title = title,
         amountMinor = amountMinor,
         paidBy = paidBy,
-        category = category,
+        category = ExpenseCategoryDomain.fromKey(category),
         nextOn = LocalDate.parse(nextOn),
         anchorDay = anchorDay,
         active = active,

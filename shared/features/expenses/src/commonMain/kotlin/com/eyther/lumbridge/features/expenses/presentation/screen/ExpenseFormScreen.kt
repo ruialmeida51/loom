@@ -32,6 +32,7 @@ import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
@@ -167,7 +168,7 @@ private fun InnerExpenseFormScreen(
     amount: String,
     paidBy: String,
     date: String,
-    category: String,
+    category: ExpenseCategoryDomain,
     recurring: Boolean,
     amountCurrency: String?,
     canChooseCurrency: Boolean,
@@ -192,7 +193,7 @@ private fun InnerExpenseFormScreen(
     onTitle: (String) -> Unit,
     onAmount: (String) -> Unit,
     onPayer: (String) -> Unit,
-    onCategory: (String) -> Unit,
+    onCategory: (ExpenseCategoryDomain) -> Unit,
     onRecurring: (Boolean) -> Unit,
     onSplit: () -> Unit,
     onDate: () -> Unit,

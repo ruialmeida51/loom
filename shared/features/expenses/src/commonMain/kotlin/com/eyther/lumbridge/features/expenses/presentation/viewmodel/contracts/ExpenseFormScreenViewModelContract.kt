@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
@@ -42,7 +43,7 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDateChanged(value: LocalDate)
 
-    abstract fun onCategoryChanged(value: String)
+    abstract fun onCategoryChanged(value: ExpenseCategoryDomain)
 
     abstract fun onRecurringChanged(value: Boolean)
 

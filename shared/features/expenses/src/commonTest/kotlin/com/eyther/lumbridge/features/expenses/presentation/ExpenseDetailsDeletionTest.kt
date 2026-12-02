@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
@@ -40,7 +41,7 @@ class ExpenseDetailsDeletionTest {
                 title = "Dinner",
                 amountMinor = 2000,
                 paidBy = "you",
-                category = "Other",
+                category = ExpenseCategoryDomain.OTHER,
                 occurredOn = LocalDate.parse("2026-11-18"),
                 shares = mapOf("you" to 1000, "alex" to 1000),
                 accountId = fixture.account.id,
@@ -91,7 +92,7 @@ class ExpenseDetailsDeletionTest {
                 title = "Dinner",
                 amountMinor = 2000,
                 paidBy = "you",
-                category = "Other",
+                category = ExpenseCategoryDomain.OTHER,
                 occurredOn = LocalDate.parse("2026-11-18"),
                 shares = mapOf("you" to 1000, "alex" to 1000),
                 accountId = fixture.account.id,
@@ -144,7 +145,7 @@ class ExpenseDetailsDeletionTest {
                 title = "Dinner",
                 amountMinor = 2000,
                 paidBy = "you",
-                category = "Other",
+                category = ExpenseCategoryDomain.OTHER,
                 occurredOn = LocalDate.parse("2026-11-18"),
                 shares = mapOf("you" to 1000, "alex" to 1000),
                 accountId = fixture.account.id,

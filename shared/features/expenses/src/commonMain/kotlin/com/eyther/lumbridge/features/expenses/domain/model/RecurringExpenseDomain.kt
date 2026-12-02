@@ -7,7 +7,7 @@ data class RecurringExpenseDomain(
     val title: String,
     val amountMinor: Long,
     val paidBy: String,
-    val category: String,
+    val category: ExpenseCategoryDomain,
     val nextOn: LocalDate,
     val anchorDay: Int,
     val active: Boolean,

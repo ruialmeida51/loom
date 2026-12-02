@@ -15,12 +15,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_original
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_recurring
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_your_share
-import com.eyther.lumbridge.features.expenses.presentation.mapper.expenseCategoryLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.label
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
@@ -40,11 +39,11 @@ internal fun ExpenseDetailsSummaryCard(details: ExpenseDetailsUi) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
             ) {
-                ExpenseCategoryDomain.fromKey(details.category).let { category ->
+                details.category.let { category ->
                     IconTile(glyph = category.toGlyph(), size = 32.dp, tint = category.toTint())
                 }
                 Text(
-                    text = expenseCategoryLabel(details.category),
+                    text = details.category.label(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),
