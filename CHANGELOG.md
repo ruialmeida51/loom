@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [4.0.32] - 2026-12-02
+
+- Recurring bills always lists the bills of the account you're looking at in Money.
+
 ## [4.0.31] - 2026-12-02
 
 - Recurring bills always lists the bills of the account you're looking at in Money.
