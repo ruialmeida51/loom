@@ -48,46 +48,38 @@ Shopping, shared expenses and chores for the people you live with, in one place.
 ### Full description (4000)
 
 ```
-Loom keeps a shared home running smoothly. Housemates, couples and families share one place for the shopping list, the money you split and the chores that need doing, so nobody has to ask "did you buy milk?" or "who owes who?" again.
+Loom brings everything a shared home needs into one app. Housemates, couples and families keep their shopping, shared expenses and chores in one place, always up to date for everyone.
 
-SHOPPING, TOGETHER
-• Shared lists everyone in the house can add to and tick off.
-• Type an item and keep going; it saves as you move on.
-• Several lists, each with its own icon, from groceries to the hardware store.
-• Group items under a heading, mark favourites and clear completed items in one go.
-• Share a list to WhatsApp or Messages as a tidy checklist.
+SHOPPING LISTS
+• Shared lists for the whole household
+• Multiple lists, favourites and grouped items
+• Share a list with anyone
 
-SHARED EXPENSES WITHOUT THE MATHS
-• Add an expense in seconds: what, how much, who paid and who it's for.
-• Split equally, by shares, by exact amounts or by percentage.
-• Pick a category with its own icon and colour, so the history is easy to scan.
-• Keep a separate account for a trip or event, with guests who don't use the app.
-• Trip expenses in another currency are converted for you, and the original amount is kept.
-• Recurring bills such as rent, internet and subscriptions are added on their due date.
-• Attach a receipt photo when you need proof.
-• See who owes whom, then settle up in one tap. Loom suggests the fewest payments and opens MB Way, Revolut or PayPal with the amount ready.
-• Share an account's balances with everyone involved.
+SHARED EXPENSES
+• Track who paid for what
+• Split equally, by shares, by amount or by percentage
+• Categories, receipts and recurring bills
+• Separate accounts for trips and events, in any currency
+• Balances and settling up with MB Way, Revolut or PayPal
 
-CHORES AND REMINDERS
-• Tasks for today, tomorrow and later, with optional repeats.
-• Assign a task, or let it rotate so everyone takes their turn.
-• Reminders when something is due.
-• Edit a task any time; plans change.
+CHORES
+• Tasks with due dates, repeats and reminders
+• Assign tasks or take turns
 
-YOUR HOUSEHOLD
-• Invite people with a code or link and see everyone's picture in one place.
-• Open a housemate's profile to see where you stand and how to pay them.
-• Belong to more than one household and switch between them.
-• Home shows what matters today: your balance, tasks and a short news feed you choose.
+HOUSEHOLD
+• Invite members and manage your household
+• Member profiles and balances
+• Multiple households in one account
+• A home screen with your balance, tasks and news
 
-MADE WITH CARE
-• Available in English and European Portuguese.
-• Light and dark themes.
-• No ads.
-• Usage analytics and crash reports are off unless you turn them on, and you can change your mind in the app.
-• Request deletion of your account and data from the app or our website.
+PRIVACY
+• No ads
+• Analytics and crash reports are off unless you turn them on
+• Request account and data deletion at any time
 
-Loom records what you spend together. It doesn't move money, connect to your bank or check your credit.
+Available in English and European Portuguese, with light and dark themes.
+
+Loom records shared spending. It doesn't move money or connect to your bank.
 
 Privacy policy: https://loom.eyther.dev/privacy/
 ```
@@ -113,46 +105,38 @@ Compras, despesas partilhadas e tarefas para quem vive contigo, num só sítio.
 ### Descrição completa (4000)
 
 ```
-O Loom ajuda uma casa partilhada a funcionar sem atritos. Colegas de casa, casais e famílias partilham um só sítio para a lista de compras, o dinheiro que dividem e as tarefas por fazer, para que ninguém volte a perguntar "compraste leite?" ou "quem deve a quem?".
+O Loom reúne tudo o que uma casa partilhada precisa numa só app. Colegas de casa, casais e famílias têm as compras, as despesas partilhadas e as tarefas num só sítio, sempre atualizado para todos.
 
-COMPRAS EM CONJUNTO
-• Listas partilhadas onde toda a gente da casa pode acrescentar e riscar.
-• Escreve um artigo e continua; fica guardado quando avanças.
-• Várias listas, cada uma com o seu ícone, do supermercado à drogaria.
-• Agrupa artigos sob um título, marca favoritos e limpa os comprados de uma vez.
-• Partilha uma lista no WhatsApp ou nas Mensagens como uma lista arrumada.
+LISTAS DE COMPRAS
+• Listas partilhadas por toda a casa
+• Várias listas, favoritos e artigos agrupados
+• Partilha uma lista com quem quiseres
 
-DESPESAS PARTILHADAS SEM CONTAS DE CABEÇA
-• Regista uma despesa em segundos: o quê, quanto, quem pagou e para quem.
-• Divide por igual, por partes, por valores exatos ou por percentagem.
-• Escolhe uma categoria com ícone e cor próprios, para o histórico se ler num instante.
-• Cria uma conta à parte para uma viagem ou evento, com convidados que não usam a app.
-• Despesas de viagem noutra moeda são convertidas, e o valor original fica guardado.
-• Contas recorrentes, como renda, internet e subscrições, são registadas na data certa.
-• Junta a fotografia do talão quando precisares de comprovativo.
-• Vê quem deve a quem e acerta contas num toque. O Loom sugere o menor número de pagamentos e abre o MB Way, o Revolut ou o PayPal com o valor preenchido.
-• Partilha os saldos de uma conta com quem faz parte dela.
+DESPESAS PARTILHADAS
+• Regista quem pagou o quê
+• Divide por igual, por partes, por valor ou por percentagem
+• Categorias, talões e contas recorrentes
+• Contas à parte para viagens e eventos, em qualquer moeda
+• Saldos e acertos de contas com MB Way, Revolut ou PayPal
 
-TAREFAS E LEMBRETES
-• Tarefas para hoje, amanhã e mais tarde, com repetição opcional.
-• Atribui uma tarefa ou deixa-a rodar para que cada um faça a sua vez.
-• Lembretes quando algo tem de ser feito.
-• Edita uma tarefa quando quiseres; os planos mudam.
+TAREFAS
+• Tarefas com prazos, repetições e lembretes
+• Atribui tarefas ou façam por turnos
 
-A TUA CASA
-• Convida pessoas com um código ou ligação e vê a fotografia de todos num só sítio.
-• Abre o perfil de um colega de casa para veres como estão as contas entre vocês e como lhe pagar.
-• Pertence a mais do que uma casa e muda entre elas.
-• O Início mostra o que importa hoje: o teu saldo, as tarefas e notícias das fontes que escolheres.
+CASA
+• Convida membros e gere a tua casa
+• Perfis e saldos de cada membro
+• Várias casas na mesma conta
+• Um ecrã inicial com o teu saldo, tarefas e notícias
 
-FEITO COM CUIDADO
-• Disponível em português europeu e em inglês.
-• Tema claro e escuro.
-• Sem anúncios.
-• As estatísticas de utilização e os relatórios de falhas estão desligados até os ativares, e podes mudar de ideias na app.
-• Pede a eliminação da tua conta e dos teus dados na app ou no nosso site.
+PRIVACIDADE
+• Sem anúncios
+• Estatísticas e relatórios de falhas desligados até os ativares
+• Pede a eliminação da conta e dos dados quando quiseres
 
-O Loom regista o que gastam em conjunto. Não movimenta dinheiro, não se liga ao teu banco nem avalia crédito.
+Disponível em português europeu e em inglês, com tema claro e escuro.
+
+O Loom regista as despesas em conjunto. Não movimenta dinheiro nem se liga ao teu banco.
 
 Política de privacidade: https://loom.eyther.dev/privacy/
 ```
