@@ -21,6 +21,9 @@ repeated keywords. When a feature changes, update this file in the same pull req
 | Privacy policy | https://loom.eyther.dev/privacy/ |
 | Account deletion (Data safety → Data deletion) | https://loom.eyther.dev/delete-account/ |
 | Terms of use (not a Play field; link it in the description only if asked) | https://loom.eyther.dev/terms/ |
+
+All four pages were checked live on 2026-12-03: they load and show policy version 2026-11-18 and
+the contact email above.
 | Ads | No ads |
 | Target audience | 18 and over, to match the Terms of use |
 | In-app purchases | None |
@@ -160,13 +163,16 @@ For the feature graphic (1024 × 500), store ads and social posts. None of them 
 
 | English | Português |
 | --- | --- |
+| Life, woven together. | A vida, tecida em conjunto. |
 | Life together, sorted. | A vida a dois (ou a cinco), arrumada. |
 | Shopping, money and chores for everyone at home. | Compras, contas e tarefas para toda a casa. |
 | Who owes who? Loom knows. | Quem deve a quem? O Loom sabe. |
 | One home. One app. | Uma casa. Uma app. |
 | Split the bills, not the household. | Dividam as contas, não a casa. |
 
-Recommended for the feature graphic: **Life together, sorted.** / **A vida a dois (ou a cinco), arrumada.**
+Recommended for the feature graphic: **Life, woven together.** / **A vida, tecida em conjunto.** It
+matches the website's headline and plays on the name. **Life together, sorted.** is the plainer
+alternative.
 
 ## Assets you still need
 
