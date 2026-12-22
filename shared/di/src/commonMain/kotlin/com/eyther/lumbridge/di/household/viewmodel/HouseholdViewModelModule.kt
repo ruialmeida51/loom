@@ -86,11 +86,6 @@ import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInv
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
 import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsScreenViewModel
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
-import com.eyther.lumbridge.features.insights.domain.usecase.ExportStatementUseCase
-import com.eyther.lumbridge.features.insights.domain.usecase.GetMonthlyStatementStreamUseCase
-import com.eyther.lumbridge.features.insights.domain.usecase.SaveStatementUseCase
-import com.eyther.lumbridge.features.insights.presentation.viewmodel.InsightsScreenViewModel
-import com.eyther.lumbridge.features.insights.presentation.viewmodel.contracts.InsightsScreenViewModelContract
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
@@ -213,20 +208,6 @@ class HouseholdViewModelModule {
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
-        )
-
-    @KoinViewModel(binds = [InsightsScreenViewModelContract::class])
-    fun provideInsightsScreenViewModel(
-        getMonthlyStatementStreamUseCase: GetMonthlyStatementStreamUseCase,
-        saveStatementUseCase: SaveStatementUseCase,
-        context: HouseholdContextDomain,
-        exportStatementUseCase: ExportStatementUseCase,
-    ): InsightsScreenViewModelContract =
-        InsightsScreenViewModel(
-            getMonthlyStatementStreamUseCase = getMonthlyStatementStreamUseCase,
-            saveStatementUseCase = saveStatementUseCase,
-            context = context,
-            exportStatementUseCase = exportStatementUseCase,
         )
 
     @KoinViewModel(binds = [TasksScreenViewModelContract::class])
