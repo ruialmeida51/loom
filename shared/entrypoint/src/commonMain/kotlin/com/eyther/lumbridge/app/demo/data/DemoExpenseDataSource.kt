@@ -49,8 +49,7 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         safeCall {
             val expenses = accountExpenses(expenses = store.expenses.value, accountId = accountId)
             AccountSpendingDomain(
-                paidByPerson =
-                    expenses.groupBy { it.paidBy }.mapValues { (_, paid) -> paid.sumOf { it.amountMinor } },
+                paidByPerson = expenses.groupBy { it.paidBy }.mapValues { (_, paid) -> paid.sumOf { it.amountMinor } },
                 expenseCount = expenses.size.toLong(),
             )
         }
@@ -75,13 +74,11 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         limit: Int,
     ): AppResult<LedgerPageDomain> = safeCall {
         LedgerPageDomain.merge(
-            expenses =
-                accountExpenses(expenses = store.expenses.value, accountId = accountId).filter {
-                    LedgerRecordDomain.Purchase(expense = it).isAfter(cursor = after)
-                },
-            settlements =
-                accountSettlements(settlements = store.settlements.value, accountId = accountId)
-                    .filter { LedgerRecordDomain.Repayment(settlement = it).isAfter(cursor = after) },
+            expenses = accountExpenses(expenses = store.expenses.value, accountId = accountId).filter {
+                LedgerRecordDomain.Purchase(expense = it).isAfter(cursor = after)
+            },
+            settlements = accountSettlements(settlements = store.settlements.value, accountId = accountId)
+                .filter { LedgerRecordDomain.Repayment(settlement = it).isAfter(cursor = after) },
             limit = limit,
         )
     }
@@ -174,12 +171,11 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
     override suspend fun saveSettlement(settlement: SettlementDomain) = safeCall {
         val before = store.settlements.value.first { it.id == settlement.id }
         requireDomain(before.version == settlement.version) { SettlementError.Changed() }
-        val saved =
-            settlement.copy(
-                version = before.version + 1,
-                createdBy = before.createdBy,
-                createdAt = before.createdAt,
-            )
+        val saved = settlement.copy(
+            version = before.version + 1,
+            createdBy = before.createdBy,
+            createdAt = before.createdAt,
+        )
         store.settlements.update { values -> values.map { if (it.id == saved.id) saved else it } }
         saved
     }

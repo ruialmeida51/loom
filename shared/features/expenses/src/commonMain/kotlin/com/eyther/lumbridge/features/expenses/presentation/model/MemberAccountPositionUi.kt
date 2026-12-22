@@ -4,8 +4,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.MemberAccountPosition
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 
 data class MemberAccountPositionUi(val position: MemberAccountPositionDomain) {
-    val balance =
-        BalanceSummaryUi(
-            money = MoneyDomain(minorUnits = position.balanceMinor, currency = position.currency),
-        )
+    val balance = BalanceSummaryUi(
+        money = MoneyDomain(minorUnits = position.balanceMinor, currency = position.currency),
+    )
 }

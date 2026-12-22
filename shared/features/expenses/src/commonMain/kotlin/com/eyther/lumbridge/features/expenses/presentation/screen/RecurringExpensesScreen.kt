@@ -197,11 +197,10 @@ private fun RecurringBillCard(
                     )
                     if (rule.status != RecurringExpenseStatusDomain.ACTIVE)
                         StatusTag(
-                            text =
-                                stringResource(
-                                    if (rule.cancelled) Res.string.ui_cancelled
-                                    else Res.string.ui_paused,
-                                ),
+                            text = stringResource(
+                                if (rule.cancelled) Res.string.ui_cancelled
+                                else Res.string.ui_paused,
+                            ),
                         )
                 }
                 Text(
@@ -227,37 +226,35 @@ private fun RecurringBillCard(
             if (row.canDelete)
                 ActionMenu(
                     modifier = Modifier.testTag("recurring_actions_${rule.title}"),
-                    items =
-                        buildList {
-                            if (row.canManage) {
-                                add(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.history_edit),
-                                        onClick = { onEdit(rule) },
-                                        enabled = !busy,
-                                    ),
-                                )
-                                add(
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (rule.active) Res.string.ui_pause
-                                                else Res.string.ui_resume,
-                                            ),
-                                        onClick = { onControl(rule, row.toggleAction) },
-                                        enabled = !busy,
-                                    ),
-                                )
-                            }
+                    items = buildList {
+                        if (row.canManage) {
                             add(
                                 ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.detail_delete),
-                                    onClick = { onDeleteRequested(rule) },
+                                    text = TextResource.Resource(Res.string.history_edit),
+                                    onClick = { onEdit(rule) },
                                     enabled = !busy,
-                                    destructive = true,
                                 ),
                             )
-                        },
+                            add(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (rule.active) Res.string.ui_pause
+                                        else Res.string.ui_resume,
+                                    ),
+                                    onClick = { onControl(rule, row.toggleAction) },
+                                    enabled = !busy,
+                                ),
+                            )
+                        }
+                        add(
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.detail_delete),
+                                onClick = { onDeleteRequested(rule) },
+                                enabled = !busy,
+                                destructive = true,
+                            ),
+                        )
+                    },
                 )
         }
         if (row.isPaused)

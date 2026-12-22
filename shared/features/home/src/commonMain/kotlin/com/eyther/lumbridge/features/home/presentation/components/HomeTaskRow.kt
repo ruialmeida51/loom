@@ -31,11 +31,11 @@ private val HomeRowMinimumHeight = 60.dp
 internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
     val overdue = (task.date?.daysFromToday ?: 0) < 0
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = HomeRowMinimumHeight)
-                .padding(horizontal = LoomSpacing.content, vertical = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = HomeRowMinimumHeight)
+            .padding(horizontal = LoomSpacing.content, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -65,12 +65,12 @@ internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
 @Composable
 internal fun HomeAddTaskRow(label: String, onClick: () -> Unit) {
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = 52.dp)
-                .padding(horizontal = LoomSpacing.content)
-                .testTag("home_add_task"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = LoomSpacing.content)
+            .testTag("home_add_task"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

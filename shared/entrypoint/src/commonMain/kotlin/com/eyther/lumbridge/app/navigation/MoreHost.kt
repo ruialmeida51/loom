@@ -39,26 +39,24 @@ internal fun MoreHost(
     onTasks: () -> Unit,
     onHouseholdExited: (Boolean) -> Unit,
 ) {
-    val state =
-        rememberNavigationState(startRoot = MoreDestination.Overview) {
-            subclass(MoreDestination.Overview::class)
-            subclass(MoreDestination.LegacyReminders::class)
-            subclass(MoreDestination.Feed::class)
-            subclass(MoreDestination.HouseholdDetails::class)
-            subclass(MoreDestination.MemberProfile::class)
-        }
+    val state = rememberNavigationState(startRoot = MoreDestination.Overview) {
+        subclass(MoreDestination.Overview::class)
+        subclass(MoreDestination.LegacyReminders::class)
+        subclass(MoreDestination.Feed::class)
+        subclass(MoreDestination.HouseholdDetails::class)
+        subclass(MoreDestination.MemberProfile::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
     ScreenAnalyticsEffect(
-        screen =
-            when (destination) {
-                MoreDestination.Overview -> AnalyticsScreenDomain.HOUSEHOLD_DETAILS
-                MoreDestination.LegacyReminders -> AnalyticsScreenDomain.TASKS
-                MoreDestination.Feed -> AnalyticsScreenDomain.FEED
-                is MoreDestination.MemberProfile -> AnalyticsScreenDomain.MEMBER_PROFILE
-                else -> null
-            },
+        screen = when (destination) {
+            MoreDestination.Overview -> AnalyticsScreenDomain.HOUSEHOLD_DETAILS
+            MoreDestination.LegacyReminders -> AnalyticsScreenDomain.TASKS
+            MoreDestination.Feed -> AnalyticsScreenDomain.FEED
+            is MoreDestination.MemberProfile -> AnalyticsScreenDomain.MEMBER_PROFILE
+            else -> null
+        },
     )
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
@@ -95,15 +93,13 @@ internal fun MoreHost(
             MoreDestination.HouseholdDetails ->
                 LaunchedEffect(Unit) { navigator.resetTo(MoreDestination.Overview) }
             is MoreDestination.MemberProfile -> {
-                val viewModel: MemberProfileScreenViewModelContract =
-                    koinViewModel(key = key.memberId) {
-                        parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
-                    }
+                val viewModel: MemberProfileScreenViewModelContract = koinViewModel(key = key.memberId) {
+                    parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
+                }
                 val profileState by viewModel.state.platformCollectAsStateOnStart()
                 FlowScaffold(
-                    title =
-                        profileState.profile?.member?.name
-                            ?: stringResource(Res.string.member_profile),
+                    title = profileState.profile?.member?.name
+                        ?: stringResource(Res.string.member_profile),
                     onBack = navigator::goBack,
                 ) {
                     MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)

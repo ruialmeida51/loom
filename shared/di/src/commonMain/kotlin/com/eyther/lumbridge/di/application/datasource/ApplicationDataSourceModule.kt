@@ -62,15 +62,14 @@ class ApplicationDataSourceModule {
     @Single
     fun provideSupabaseAccess(): SupabaseAccess =
         SupabaseAccess(
-            client =
-                createLoomSupabaseClient(
-                    configureAuthentication = {
-                        configureLoomAuthentication(
-                            sessionStorage = SecureSessionManager(),
-                            verifierCache = SecureCodeVerifierCache(),
-                        )
-                    },
-                ),
+            client = createLoomSupabaseClient(
+                configureAuthentication = {
+                    configureLoomAuthentication(
+                        sessionStorage = SecureSessionManager(),
+                        verifierCache = SecureCodeVerifierCache(),
+                    )
+                },
+            ),
         )
 
     @Single fun provideAnalyticsDataSource(): AnalyticsDataSource = CommonAnalyticsDataSource()

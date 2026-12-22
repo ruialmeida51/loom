@@ -64,18 +64,16 @@ internal fun rememberReceiptPickers(
             }
         }
     }
-    val gallery =
-        rememberFilePickerLauncher(
-            type = FileKitType.Image,
-            onError = { onError(ReceiptError.PhotoUnavailable(cause = it)) },
-        ) { file ->
-            accept(file = file, captured = false)
-        }
-    val camera =
-        rememberReceiptCameraLauncher(
-            onResult = { accept(file = it, captured = true) },
-            onError = { onError(ReceiptError.PhotoUnavailable()) },
-        )
+    val gallery = rememberFilePickerLauncher(
+        type = FileKitType.Image,
+        onError = { onError(ReceiptError.PhotoUnavailable(cause = it)) },
+    ) { file ->
+        accept(file = file, captured = false)
+    }
+    val camera = rememberReceiptCameraLauncher(
+        onResult = { accept(file = it, captured = true) },
+        onError = { onError(ReceiptError.PhotoUnavailable()) },
+    )
     return remember(camera, gallery) {
         ReceiptPickers(camera = camera, gallery = { gallery.launch() }, readingState = reading)
     }

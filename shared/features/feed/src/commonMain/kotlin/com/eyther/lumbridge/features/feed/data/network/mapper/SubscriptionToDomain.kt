@@ -11,12 +11,11 @@ internal fun FeedSubscriptionResponse.toDomain(): FeedSubscriptionDomain =
         url = url,
         publisher = publisher?.takeIf { it.isNotBlank() } ?: Url(url).host,
         lastFetchedAt = lastFetchedAt,
-        status =
-            when {
-                lastError == "This publisher is not supported yet" ->
-                    FeedSubscriptionStatusDomain.UNSUPPORTED_PUBLISHER
-                lastError != null -> FeedSubscriptionStatusDomain.REFRESH_FAILED
-                lastFetchedAt == null -> FeedSubscriptionStatusDomain.PENDING
-                else -> FeedSubscriptionStatusDomain.READY
-            },
+        status = when {
+            lastError == "This publisher is not supported yet" ->
+                FeedSubscriptionStatusDomain.UNSUPPORTED_PUBLISHER
+            lastError != null -> FeedSubscriptionStatusDomain.REFRESH_FAILED
+            lastFetchedAt == null -> FeedSubscriptionStatusDomain.PENDING
+            else -> FeedSubscriptionStatusDomain.READY
+        },
     )

@@ -58,43 +58,42 @@ fun LoomIcon(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     decorative: Boolean = false,
 ) {
-    val iconLabel =
-        stringResource(
-            when (glyph) {
-                Glyph.HOUSEHOLD -> Res.string.icon_household
-                Glyph.HOME -> Res.string.icon_home
-                Glyph.FEED -> Res.string.icon_feed
-                Glyph.PHOTO -> Res.string.icon_photo
-                Glyph.CALENDAR -> Res.string.icon_calendar
-                Glyph.SHOPPING -> Res.string.icon_shopping
-                Glyph.MONEY -> Res.string.icon_money
-                Glyph.BELL -> Res.string.icon_bell
-                Glyph.TASKS -> Res.string.icon_tasks
-                Glyph.SETTINGS -> Res.string.icon_settings
-                Glyph.PERSON -> Res.string.icon_person
-                Glyph.SHIELD -> Res.string.icon_privacy
-                Glyph.PLUS -> Res.string.icon_add
-                Glyph.ARROW -> Res.string.icon_next
-                Glyph.CHECK -> Res.string.icon_done
-                Glyph.STAR -> Res.string.icon_star
-                Glyph.DELETE -> Res.string.icon_delete
-                Glyph.LOG_OUT -> Res.string.icon_log_out
-                Glyph.CHEVRON_DOWN -> Res.string.icon_expand
-                Glyph.CHEVRON_RIGHT -> Res.string.icon_next
-                Glyph.CART -> Res.string.icon_cart
-                Glyph.LEAF -> Res.string.icon_produce
-                Glyph.GIFT -> Res.string.icon_gift
-                Glyph.PLANE -> Res.string.icon_travel
-                Glyph.PAW -> Res.string.icon_pets
-                Glyph.HEART -> Res.string.icon_health
-                Glyph.EDIT -> Res.string.icon_edit
-                Glyph.REPEAT -> Res.string.icon_repeat
-                Glyph.GLOBE -> Res.string.icon_language
-                Glyph.SHARE -> Res.string.icon_share
-                Glyph.BOLT -> Res.string.icon_bills
-                Glyph.CUP -> Res.string.icon_food_drink
-            },
-        )
+    val iconLabel = stringResource(
+        when (glyph) {
+            Glyph.HOUSEHOLD -> Res.string.icon_household
+            Glyph.HOME -> Res.string.icon_home
+            Glyph.FEED -> Res.string.icon_feed
+            Glyph.PHOTO -> Res.string.icon_photo
+            Glyph.CALENDAR -> Res.string.icon_calendar
+            Glyph.SHOPPING -> Res.string.icon_shopping
+            Glyph.MONEY -> Res.string.icon_money
+            Glyph.BELL -> Res.string.icon_bell
+            Glyph.TASKS -> Res.string.icon_tasks
+            Glyph.SETTINGS -> Res.string.icon_settings
+            Glyph.PERSON -> Res.string.icon_person
+            Glyph.SHIELD -> Res.string.icon_privacy
+            Glyph.PLUS -> Res.string.icon_add
+            Glyph.ARROW -> Res.string.icon_next
+            Glyph.CHECK -> Res.string.icon_done
+            Glyph.STAR -> Res.string.icon_star
+            Glyph.DELETE -> Res.string.icon_delete
+            Glyph.LOG_OUT -> Res.string.icon_log_out
+            Glyph.CHEVRON_DOWN -> Res.string.icon_expand
+            Glyph.CHEVRON_RIGHT -> Res.string.icon_next
+            Glyph.CART -> Res.string.icon_cart
+            Glyph.LEAF -> Res.string.icon_produce
+            Glyph.GIFT -> Res.string.icon_gift
+            Glyph.PLANE -> Res.string.icon_travel
+            Glyph.PAW -> Res.string.icon_pets
+            Glyph.HEART -> Res.string.icon_health
+            Glyph.EDIT -> Res.string.icon_edit
+            Glyph.REPEAT -> Res.string.icon_repeat
+            Glyph.GLOBE -> Res.string.icon_language
+            Glyph.SHARE -> Res.string.icon_share
+            Glyph.BOLT -> Res.string.icon_bills
+            Glyph.CUP -> Res.string.icon_food_drink
+        },
+    )
     Canvas(
         modifier
             .size(23.dp)
@@ -117,20 +116,19 @@ fun LoomIcon(
             )
         when (glyph) {
             Glyph.STAR -> {
-                val star =
-                    Path().apply {
-                        moveTo(12f * s, 3f * s)
-                        lineTo(14.8f * s, 8.7f * s)
-                        lineTo(21f * s, 9.6f * s)
-                        lineTo(16.5f * s, 14f * s)
-                        lineTo(17.6f * s, 20.2f * s)
-                        lineTo(12f * s, 17.2f * s)
-                        lineTo(6.4f * s, 20.2f * s)
-                        lineTo(7.5f * s, 14f * s)
-                        lineTo(3f * s, 9.6f * s)
-                        lineTo(9.2f * s, 8.7f * s)
-                        close()
-                    }
+                val star = Path().apply {
+                    moveTo(12f * s, 3f * s)
+                    lineTo(14.8f * s, 8.7f * s)
+                    lineTo(21f * s, 9.6f * s)
+                    lineTo(16.5f * s, 14f * s)
+                    lineTo(17.6f * s, 20.2f * s)
+                    lineTo(12f * s, 17.2f * s)
+                    lineTo(6.4f * s, 20.2f * s)
+                    lineTo(7.5f * s, 14f * s)
+                    lineTo(3f * s, 9.6f * s)
+                    lineTo(9.2f * s, 8.7f * s)
+                    close()
+                }
                 drawPath(star, tint, style = Stroke(1.7f * s))
             }
             Glyph.PERSON -> {
@@ -151,16 +149,15 @@ fun LoomIcon(
                 )
             }
             Glyph.SHIELD -> {
-                val outline =
-                    Path().apply {
-                        moveTo(12f * s, 3f * s)
-                        lineTo(20f * s, 6f * s)
-                        lineTo(19f * s, 14f * s)
-                        quadraticTo(17f * s, 19f * s, 12f * s, 22f * s)
-                        quadraticTo(7f * s, 19f * s, 5f * s, 14f * s)
-                        lineTo(4f * s, 6f * s)
-                        close()
-                    }
+                val outline = Path().apply {
+                    moveTo(12f * s, 3f * s)
+                    lineTo(20f * s, 6f * s)
+                    lineTo(19f * s, 14f * s)
+                    quadraticTo(17f * s, 19f * s, 12f * s, 22f * s)
+                    quadraticTo(7f * s, 19f * s, 5f * s, 14f * s)
+                    lineTo(4f * s, 6f * s)
+                    close()
+                }
                 drawPath(outline, tint, style = Stroke(1.7f * s))
             }
             Glyph.CHEVRON_DOWN -> {
@@ -341,16 +338,15 @@ fun LoomIcon(
                 }
             }
             Glyph.BELL -> {
-                val p =
-                    Path().apply {
-                        moveTo(5 * s, 17 * s)
-                        lineTo(7 * s, 14 * s)
-                        lineTo(7 * s, 9 * s)
-                        cubicTo(7 * s, 2 * s, 17 * s, 2 * s, 17 * s, 9 * s)
-                        lineTo(17 * s, 14 * s)
-                        lineTo(19 * s, 17 * s)
-                        close()
-                    }
+                val p = Path().apply {
+                    moveTo(5 * s, 17 * s)
+                    lineTo(7 * s, 14 * s)
+                    lineTo(7 * s, 9 * s)
+                    cubicTo(7 * s, 2 * s, 17 * s, 2 * s, 17 * s, 9 * s)
+                    lineTo(17 * s, 14 * s)
+                    lineTo(19 * s, 17 * s)
+                    close()
+                }
                 drawPath(p, tint, style = Stroke(1.7f * s))
                 drawArc(
                     tint,
@@ -384,16 +380,15 @@ fun LoomIcon(
                 line(10f, 17f, 19f, 7f)
             }
             Glyph.BOLT -> {
-                val bolt =
-                    Path().apply {
-                        moveTo(13.5f * s, 2.5f * s)
-                        lineTo(5f * s, 13.5f * s)
-                        lineTo(11.5f * s, 13.5f * s)
-                        lineTo(10.5f * s, 21.5f * s)
-                        lineTo(19f * s, 10.5f * s)
-                        lineTo(12.5f * s, 10.5f * s)
-                        close()
-                    }
+                val bolt = Path().apply {
+                    moveTo(13.5f * s, 2.5f * s)
+                    lineTo(5f * s, 13.5f * s)
+                    lineTo(11.5f * s, 13.5f * s)
+                    lineTo(10.5f * s, 21.5f * s)
+                    lineTo(19f * s, 10.5f * s)
+                    lineTo(12.5f * s, 10.5f * s)
+                    close()
+                }
                 drawPath(bolt, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
             }
             Glyph.CUP -> {
@@ -426,13 +421,12 @@ fun LoomIcon(
                 drawCircle(tint, 1.5f * s, Offset(17 * s, 19.5f * s))
             }
             Glyph.LEAF -> {
-                val leaf =
-                    Path().apply {
-                        moveTo(5 * s, 19 * s)
-                        cubicTo(4 * s, 10 * s, 10 * s, 4 * s, 20 * s, 4 * s)
-                        cubicTo(20 * s, 14 * s, 14 * s, 20 * s, 5 * s, 19 * s)
-                        close()
-                    }
+                val leaf = Path().apply {
+                    moveTo(5 * s, 19 * s)
+                    cubicTo(4 * s, 10 * s, 10 * s, 4 * s, 20 * s, 4 * s)
+                    cubicTo(20 * s, 14 * s, 14 * s, 20 * s, 5 * s, 19 * s)
+                    close()
+                }
                 drawPath(leaf, tint, style = Stroke(1.7f * s))
                 line(5f, 19f, 14f, 10f)
             }
@@ -453,14 +447,13 @@ fun LoomIcon(
                 drawArc(tint, 180f, 180f, false, Offset(12 * s, 3 * s), Size(5 * s, 8 * s), style = Stroke(1.7f * s))
             }
             Glyph.PLANE -> {
-                val plane =
-                    Path().apply {
-                        moveTo(2 * s, 13 * s)
-                        lineTo(21 * s, 5 * s)
-                        lineTo(16 * s, 20 * s)
-                        lineTo(11 * s, 14 * s)
-                        close()
-                    }
+                val plane = Path().apply {
+                    moveTo(2 * s, 13 * s)
+                    lineTo(21 * s, 5 * s)
+                    lineTo(16 * s, 20 * s)
+                    lineTo(11 * s, 14 * s)
+                    close()
+                }
                 drawPath(plane, tint, style = Stroke(1.7f * s))
                 line(11f, 14f, 21f, 5f)
             }
@@ -484,15 +477,14 @@ fun LoomIcon(
                 line(8.3f, 13.3f, 15.7f, 17.2f)
             }
             Glyph.HEART -> {
-                val heart =
-                    Path().apply {
-                        moveTo(12 * s, 20 * s)
-                        cubicTo(4 * s, 14 * s, 2 * s, 10 * s, 4 * s, 7 * s)
-                        cubicTo(6 * s, 4 * s, 10 * s, 4 * s, 12 * s, 8 * s)
-                        cubicTo(14 * s, 4 * s, 18 * s, 4 * s, 20 * s, 7 * s)
-                        cubicTo(22 * s, 10 * s, 20 * s, 14 * s, 12 * s, 20 * s)
-                        close()
-                    }
+                val heart = Path().apply {
+                    moveTo(12 * s, 20 * s)
+                    cubicTo(4 * s, 14 * s, 2 * s, 10 * s, 4 * s, 7 * s)
+                    cubicTo(6 * s, 4 * s, 10 * s, 4 * s, 12 * s, 8 * s)
+                    cubicTo(14 * s, 4 * s, 18 * s, 4 * s, 20 * s, 7 * s)
+                    cubicTo(22 * s, 10 * s, 20 * s, 14 * s, 12 * s, 20 * s)
+                    close()
+                }
                 drawPath(heart, tint, style = Stroke(1.7f * s))
             }
         }

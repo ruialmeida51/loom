@@ -28,11 +28,10 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Both Home and More open the same feed workflow, returning to their own parent. */
 @Composable
 internal fun FeedHost(onBack: () -> Unit) {
-    val state =
-        rememberNavigationState(startRoot = FeedDestination.Articles) {
-            subclass(FeedDestination.Articles::class)
-            subclass(FeedDestination.Subscriptions::class)
-        }
+    val state = rememberNavigationState(startRoot = FeedDestination.Articles) {
+        subclass(FeedDestination.Articles::class)
+        subclass(FeedDestination.Subscriptions::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     val feedViewModel: FeedScreenViewModelContract = koinViewModel()
     val destination = state.getActiveBackStack()?.lastOrNull()
@@ -58,10 +57,9 @@ internal fun FeedHost(onBack: () -> Unit) {
             FeedDestination.Subscriptions -> {
                 val viewModel: FeedSubscriptionsScreenViewModelContract = koinViewModel()
                 FlowScaffold(
-                    title =
-                        stringResource(
-                            Res.string.toolbar_feed_subscriptions,
-                        ),
+                    title = stringResource(
+                        Res.string.toolbar_feed_subscriptions,
+                    ),
                     onBack = navigator::goBack,
                 ) {
                     FeedSubscriptionsSheetHost(viewModel = viewModel) {

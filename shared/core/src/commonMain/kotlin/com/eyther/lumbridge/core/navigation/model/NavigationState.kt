@@ -99,13 +99,12 @@ fun rememberNavigationState(
     // changes. Remember both the startRoot and actualRoots as inputs to ensure that if either
     // of them changes, the serialized state is recomputed. This is important for cases where
     // the set of roots might change dynamically based on app state or user actions.
-    val serializedRoots =
-        rememberSerializable(
-            inputs = arrayOf(startRoot, actualRoots),
-            configuration = serializersConfig,
-            serializer = MutableStateSerializer(PolymorphicSerializer(NavKey::class)),
-            init = { mutableStateOf(startRoot) },
-        )
+    val serializedRoots = rememberSerializable(
+        inputs = arrayOf(startRoot, actualRoots),
+        configuration = serializersConfig,
+        serializer = MutableStateSerializer(PolymorphicSerializer(NavKey::class)),
+        init = { mutableStateOf(startRoot) },
+    )
 
     // For each root in actualRoots, we create a corresponding back stack. In the case that
     // we only provide a single root (the startRoot), this will create a back stack for that root.
@@ -143,11 +142,10 @@ fun NavigationState.toEntries(
     // Decorate entries for ALL back stacks, not just the active one. This ensures that when we
     // switch between roots, the state of each back stack is preserved.
     val decoratedEntries = backStacks.mapValues { (_, stack) ->
-        val decorators =
-            listOf(
-                rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
-                rememberViewModelStoreNavEntryDecorator(),
-            )
+        val decorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
+            rememberViewModelStoreNavEntryDecorator(),
+        )
 
         rememberDecoratedNavEntries(
             backStack = stack,

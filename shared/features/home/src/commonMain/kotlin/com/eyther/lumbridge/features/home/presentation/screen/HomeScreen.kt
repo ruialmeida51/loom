@@ -162,16 +162,14 @@ private fun InnerHomeScreen(
     ) {
         item(key = "greeting") {
             RootHeading(
-                title =
-                    stringResource(
-                        when (greeting) {
-                            HomeGreetingUi.MORNING -> Res.string.home_greeting_morning
-                            HomeGreetingUi.AFTERNOON -> Res.string.home_greeting_afternoon
-                            HomeGreetingUi.EVENING -> Res.string.home_greeting_evening
-                        },
-                    ),
-                modifier =
-                    Modifier.padding(horizontal = LoomSpacing.content).testTag("home_greeting"),
+                title = stringResource(
+                    when (greeting) {
+                        HomeGreetingUi.MORNING -> Res.string.home_greeting_morning
+                        HomeGreetingUi.AFTERNOON -> Res.string.home_greeting_afternoon
+                        HomeGreetingUi.EVENING -> Res.string.home_greeting_evening
+                    },
+                ),
+                modifier = Modifier.padding(horizontal = LoomSpacing.content).testTag("home_greeting"),
             )
         }
         item(key = "balance") {
@@ -265,9 +263,9 @@ private fun InnerHomeScreen(
                                     stringResource(Res.string.home_nothing_due),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier =
-                                        Modifier.padding(LoomSpacing.content)
-                                            .testTag("home_tasks_empty"),
+                                    modifier = Modifier
+                                        .padding(LoomSpacing.content)
+                                        .testTag("home_tasks_empty"),
                                 )
                                 LoomDivider()
                             }
@@ -295,9 +293,9 @@ private fun InnerHomeScreen(
                 ) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                        modifier =
-                            Modifier.padding(horizontal = LoomSpacing.content)
-                                .testTag("home_shopping_preview"),
+                        modifier = Modifier
+                            .padding(horizontal = LoomSpacing.content)
+                            .testTag("home_shopping_preview"),
                     ) {
                         SectionTitle(
                             title = stringResource(Res.string.home_shopping),

@@ -113,10 +113,10 @@ private fun InnerRecurringExpenseFormScreen(
 ) {
     Column(Modifier.fillMaxSize().imePadding().testTag("recurring_form_content")) {
         Column(
-            modifier =
-                Modifier.weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(LoomSpacing.content),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
             when {
@@ -177,8 +177,7 @@ private fun InnerRecurringExpenseFormScreen(
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier =
-                Modifier.fillMaxWidth().padding(LoomSpacing.content).testTag("save_recurring"),
+            modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content).testTag("save_recurring"),
         )
     }
 }

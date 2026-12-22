@@ -19,18 +19,16 @@ import org.jetbrains.compose.resources.Font
 /** Plannot's licensed font pair, mapped onto one shared Material type scale. */
 @Composable
 internal fun loomTypography(): Typography {
-    val body =
-        FontFamily(
-            Font(Res.font.Inter_400, weight = FontWeight.Normal),
-            Font(Res.font.Inter_500, weight = FontWeight.Medium),
-            Font(Res.font.Inter_600, weight = FontWeight.SemiBold),
-            Font(Res.font.Inter_700, weight = FontWeight.Bold),
-        )
-    val heading =
-        FontFamily(
-            Font(Res.font.SpaceGrotesk_600, weight = FontWeight.SemiBold),
-            Font(Res.font.SpaceGrotesk_700, weight = FontWeight.Bold),
-        )
+    val body = FontFamily(
+        Font(Res.font.Inter_400, weight = FontWeight.Normal),
+        Font(Res.font.Inter_500, weight = FontWeight.Medium),
+        Font(Res.font.Inter_600, weight = FontWeight.SemiBold),
+        Font(Res.font.Inter_700, weight = FontWeight.Bold),
+    )
+    val heading = FontFamily(
+        Font(Res.font.SpaceGrotesk_600, weight = FontWeight.SemiBold),
+        Font(Res.font.SpaceGrotesk_700, weight = FontWeight.Bold),
+    )
     return remember(body, heading) {
         fun style(
             size: Int,

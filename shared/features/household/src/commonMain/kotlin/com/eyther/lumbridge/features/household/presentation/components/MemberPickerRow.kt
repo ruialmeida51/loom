@@ -41,12 +41,13 @@ fun MemberPickerRow(
     val selectedMember = members.firstOrNull { it.id == selectedId }
     val you = stringResource(Res.string.member_selector_you)
     NavigationRow(
-        title =
-            if (selectedMember != null && selectedMember.id == currentUserId) you
-            else
-                selectedMember?.let { member ->
-                    qualifier(member)?.let { "${member.name} · $it" } ?: member.name
-                } ?: stringResource(Res.string.member_selector_choose),
+        title = if (selectedMember != null && selectedMember.id == currentUserId) {
+            you
+        } else {
+            selectedMember?.let { member ->
+                qualifier(member)?.let { "${member.name} · $it" } ?: member.name
+            } ?: stringResource(Res.string.member_selector_choose)
+        },
         description = label,
         glyph = Glyph.PERSON,
         onClick = { expanded = true },

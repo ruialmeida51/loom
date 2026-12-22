@@ -8,11 +8,9 @@ data class LedgerPageDomain(
     val records: List<LedgerRecordDomain> = emptyList(),
     val nextCursor: LedgerCursorDomain? = null,
 ) {
-    val expenses: List<ExpenseDomain> =
-        records.filterIsInstance<LedgerRecordDomain.Purchase>().map { it.expense }
+    val expenses: List<ExpenseDomain> = records.filterIsInstance<LedgerRecordDomain.Purchase>().map { it.expense }
 
-    val settlements: List<SettlementDomain> =
-        records.filterIsInstance<LedgerRecordDomain.Repayment>().map { it.settlement }
+    val settlements: List<SettlementDomain> = records.filterIsInstance<LedgerRecordDomain.Repayment>().map { it.settlement }
 
     /** Appends the [older] page loaded from [nextCursor]; a record never shows twice. */
     fun append(older: LedgerPageDomain): LedgerPageDomain =
@@ -38,10 +36,9 @@ data class LedgerPageDomain(
             settlements: List<SettlementDomain>,
             limit: Int,
         ): LedgerPageDomain {
-            val candidates =
-                (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
-                        settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
-                    .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
+            val candidates = (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
+                    settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
+                .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
             val records = candidates.take(limit)
             return LedgerPageDomain(
                 records = records,

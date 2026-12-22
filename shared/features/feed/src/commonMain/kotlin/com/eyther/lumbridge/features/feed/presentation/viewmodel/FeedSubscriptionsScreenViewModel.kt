@@ -45,38 +45,37 @@ class FeedSubscriptionsScreenViewModel(
     private val refreshRequests = MutableStateFlow(0)
     private var editingSubscription: FeedSubscriptionDomain? = null
     private var feedbackJob: Job? = null
-    private val mutableState =
-        MutableStateFlow(FeedSubscriptionsState())
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input -> copy(url = input.url) }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getFeedSubscriptionsStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+    private val mutableState = MutableStateFlow(FeedSubscriptionsState())
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input -> copy(url = input.url) }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getFeedSubscriptionsStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                items = result.value.toImmutableList(),
+                                loading = false,
+                                refreshing = false,
+                                hasLoaded = true,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toFeedTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    items = result.value.toImmutableList(),
-                                    loading = false,
-                                    refreshing = false,
-                                    hasLoaded = true,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = result.error.toFeedTextResource(),
-                                )
-                        }
-                    }
-            }
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onRefresh() {

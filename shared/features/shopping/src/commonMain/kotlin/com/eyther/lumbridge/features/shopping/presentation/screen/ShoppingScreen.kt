@@ -89,8 +89,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
         snackbarHost = {
             SuccessSnackbar(
                 message = state.undoMessage ?: state.successMessage,
-                actionText =
-                    if (state.undoMessage != null) stringResource(Res.string.action_undo) else null,
+                actionText = if (state.undoMessage != null) stringResource(Res.string.action_undo) else null,
                 actionEnabled = !state.busy && state.savingItemIds.isEmpty(),
                 actionLoading = state.busy,
                 onAction = viewModel::onUndo,
@@ -169,17 +168,15 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
     }
     if (state.confirmingCompletedDeletion)
         DestructiveConfirmation(
-            confirmation =
-                DestructiveConfirmationUi(
-                    title = TextResource.Resource(Res.string.completed_delete_title),
-                    message =
-                        TextResource.Resource(
-                            Res.string.completed_delete_message,
-                            args = listOf(state.pendingCompletedDeletion.size),
-                        ),
-                    confirmText = TextResource.Resource(Res.string.completed_delete_confirm),
-                    cancelText = TextResource.Resource(Res.string.ui_cancel),
+            confirmation = DestructiveConfirmationUi(
+                title = TextResource.Resource(Res.string.completed_delete_title),
+                message = TextResource.Resource(
+                    Res.string.completed_delete_message,
+                    args = listOf(state.pendingCompletedDeletion.size),
                 ),
+                confirmText = TextResource.Resource(Res.string.completed_delete_confirm),
+                cancelText = TextResource.Resource(Res.string.ui_cancel),
+            ),
             busy = state.deletingCompleted,
             confirmationTag = "confirm_delete_completed",
             onConfirm = viewModel::onDeleteCompletedConfirmed,
@@ -260,10 +257,9 @@ private fun InnerShoppingScreen(
     val entryVisibility = remember { BringIntoViewRequester() }
     var entryFocused by remember { mutableStateOf(false) }
     val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
-    val entryIndex =
-        1 +
-            (if (error != null) 1 else 0) +
-            (if (loading) 1 else uncheckedRows.size)
+    val entryIndex = 1 +
+        (if (error != null) 1 else 0) +
+        (if (loading) 1 else uncheckedRows.size)
     LaunchedEffect(entryRevision, keyboardHeight, entryFocused) {
         if (entryFocused && !loading && hasList) {
             listState.animateScrollToItem(entryIndex)
@@ -379,10 +375,9 @@ private fun InnerShoppingScreen(
                     onSubmit = onAdd,
                     onDeleteEmpty = onEntryDeleteEmpty,
                     onFocusLost = onAdd,
-                    modifier =
-                        Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
-                            entryFocused = it.hasFocus
-                        },
+                    modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
+                        entryFocused = it.hasFocus
+                    },
                 )
                 inlineError?.let {
                     Text(

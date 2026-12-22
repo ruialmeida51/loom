@@ -23,48 +23,44 @@ internal data class LoomSemanticColors(
     val onMember: Color,
 )
 
-internal val LoomLightSemanticColors =
-    LoomSemanticColors(
-        positive = Color(0xFF1E6B57),
-        positiveContainer = Color(0xFFE2F0EB),
-        onPositiveContainer = Color(0xFF164F40),
-        cardBorder = Color.Transparent,
-        cardShadow = true,
-        snackbar = Color(0xFF1B1A17),
-        onSnackbar = Color(0xFFF5F3EE),
-        snackbarAction = Color(0xFF9FE3CC),
-        members =
-            listOf(
-                Color(0xFF1E6B57),
-                Color(0xFFB4651E),
-                Color(0xFF6A58B0),
-                Color(0xFF2E6FA8),
-                Color(0xFFA33D6E),
-                Color(0xFF5E6B1F),
-            ),
-        onMember = Color(0xFFFFFFFF),
-    )
-internal val LoomDarkSemanticColors =
-    LoomSemanticColors(
-        positive = Color(0xFF7FDABD),
-        positiveContainer = Color(0xFF1E4D40),
-        onPositiveContainer = Color(0xFFADF0D8),
-        cardBorder = Color.Transparent,
-        cardShadow = false,
-        snackbar = Color(0xFF3A3936),
-        onSnackbar = Color(0xFFEFECE6),
-        snackbarAction = Color(0xFF7FDABD),
-        members =
-            listOf(
-                Color(0xFF7FDABD),
-                Color(0xFFF0B07A),
-                Color(0xFFB8ACF0),
-                Color(0xFF94C1EE),
-                Color(0xFFEDA3C8),
-                Color(0xFFC9D684),
-            ),
-        onMember = Color(0xFF141413),
-    )
+internal val LoomLightSemanticColors = LoomSemanticColors(
+    positive = Color(0xFF1E6B57),
+    positiveContainer = Color(0xFFE2F0EB),
+    onPositiveContainer = Color(0xFF164F40),
+    cardBorder = Color.Transparent,
+    cardShadow = true,
+    snackbar = Color(0xFF1B1A17),
+    onSnackbar = Color(0xFFF5F3EE),
+    snackbarAction = Color(0xFF9FE3CC),
+    members = listOf(
+        Color(0xFF1E6B57),
+        Color(0xFFB4651E),
+        Color(0xFF6A58B0),
+        Color(0xFF2E6FA8),
+        Color(0xFFA33D6E),
+        Color(0xFF5E6B1F),
+    ),
+    onMember = Color(0xFFFFFFFF),
+)
+internal val LoomDarkSemanticColors = LoomSemanticColors(
+    positive = Color(0xFF7FDABD),
+    positiveContainer = Color(0xFF1E4D40),
+    onPositiveContainer = Color(0xFFADF0D8),
+    cardBorder = Color.Transparent,
+    cardShadow = false,
+    snackbar = Color(0xFF3A3936),
+    onSnackbar = Color(0xFFEFECE6),
+    snackbarAction = Color(0xFF7FDABD),
+    members = listOf(
+        Color(0xFF7FDABD),
+        Color(0xFFF0B07A),
+        Color(0xFFB8ACF0),
+        Color(0xFF94C1EE),
+        Color(0xFFEDA3C8),
+        Color(0xFFC9D684),
+    ),
+    onMember = Color(0xFF141413),
+)
 internal val LocalLoomSemanticColors = staticCompositionLocalOf { LoomLightSemanticColors }
 
 object LoomColors {

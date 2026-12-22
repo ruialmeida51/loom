@@ -25,14 +25,13 @@ actual object PushPlatform {
         suspendCancellableCoroutine { continuation ->
             UNUserNotificationCenter.currentNotificationCenter()
                 .getNotificationSettingsWithCompletionHandler { settings ->
-                    val permission =
-                        when (settings?.authorizationStatus) {
-                            UNAuthorizationStatusNotDetermined ->
-                                NotificationPermissionDomain.NOT_REQUESTED
-                            UNAuthorizationStatusDenied -> NotificationPermissionDomain.DENIED
-                            null -> NotificationPermissionDomain.UNAVAILABLE
-                            else -> NotificationPermissionDomain.GRANTED
-                        }
+                    val permission = when (settings?.authorizationStatus) {
+                        UNAuthorizationStatusNotDetermined ->
+                            NotificationPermissionDomain.NOT_REQUESTED
+                        UNAuthorizationStatusDenied -> NotificationPermissionDomain.DENIED
+                        null -> NotificationPermissionDomain.UNAVAILABLE
+                        else -> NotificationPermissionDomain.GRANTED
+                    }
                     if (continuation.isActive) continuation.resume(permission)
                 }
         }
@@ -50,17 +49,16 @@ actual object PushPlatform {
 
     actual suspend fun requestToken(): Pair<String, String> =
         withContext(Dispatchers.Main.immediate) {
-            val granted =
-                suspendCancellableCoroutine<Boolean> { continuation ->
-                    UNUserNotificationCenter.currentNotificationCenter()
-                        .requestAuthorizationWithOptions(
-                            UNAuthorizationOptionAlert or
-                                UNAuthorizationOptionBadge or
-                                UNAuthorizationOptionSound,
-                        ) { allowed, _ ->
-                            if (continuation.isActive) continuation.resume(allowed)
-                        }
-                }
+            val granted = suspendCancellableCoroutine<Boolean> { continuation ->
+                UNUserNotificationCenter.currentNotificationCenter()
+                    .requestAuthorizationWithOptions(
+                        UNAuthorizationOptionAlert or
+                            UNAuthorizationOptionBadge or
+                            UNAuthorizationOptionSound,
+                    ) { allowed, _ ->
+                        if (continuation.isActive) continuation.resume(allowed)
+                    }
+            }
             requireDomain(granted) {
                 SettingsError.PermissionDenied()
             }

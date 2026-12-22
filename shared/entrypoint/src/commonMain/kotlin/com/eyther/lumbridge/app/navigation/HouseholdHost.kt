@@ -51,22 +51,20 @@ fun HouseholdHost(
     portalToolbar: @Composable () -> Unit,
     onHouseholdExited: (String, Boolean) -> Unit,
 ) {
-    val roots =
-        setOf(
-            HouseholdDestination.Home,
-            HouseholdDestination.Shopping,
-            HouseholdDestination.Balances,
-            HouseholdDestination.Tasks,
-            HouseholdDestination.More,
-        )
-    val state =
-        rememberNavigationState(startRoot = HouseholdDestination.Home, roots = roots) {
-            subclass(HouseholdDestination.Home::class)
-            subclass(HouseholdDestination.Shopping::class)
-            subclass(HouseholdDestination.Balances::class)
-            subclass(HouseholdDestination.Tasks::class)
-            subclass(HouseholdDestination.More::class)
-        }
+    val roots = setOf(
+        HouseholdDestination.Home,
+        HouseholdDestination.Shopping,
+        HouseholdDestination.Balances,
+        HouseholdDestination.Tasks,
+        HouseholdDestination.More,
+    )
+    val state = rememberNavigationState(startRoot = HouseholdDestination.Home, roots = roots) {
+        subclass(HouseholdDestination.Home::class)
+        subclass(HouseholdDestination.Shopping::class)
+        subclass(HouseholdDestination.Balances::class)
+        subclass(HouseholdDestination.Tasks::class)
+        subclass(HouseholdDestination.More::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     var showTabs by remember { mutableStateOf(true) }
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
@@ -134,42 +132,40 @@ fun HouseholdHost(
                                 NavigationBarItem(
                                     selected = selected,
                                     onClick = { navigator.navigateTo(destination) },
-                                    colors =
-                                        NavigationBarItemDefaults.colors(
-                                            indicatorColor =
-                                                MaterialTheme.colorScheme.primaryContainer,
-                                            selectedTextColor =
-                                                MaterialTheme.colorScheme.onPrimaryContainer,
-                                            unselectedTextColor =
-                                                MaterialTheme.colorScheme.onSurfaceVariant,
-                                        ),
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
                                     icon = {
                                         LoomIcon(
                                             glyph = glyph,
-                                            tint =
-                                                if (selected)
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            tint = if (selected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
                                         )
                                     },
                                     label = {
                                         Text(
                                             text = label,
-                                            fontWeight =
-                                                if (selected) FontWeight.SemiBold
-                                                else FontWeight.Medium,
+                                            fontWeight = if (selected) {
+                                                FontWeight.SemiBold
+                                            } else {
+                                                FontWeight.Medium
+                                            },
                                             maxLines = 1,
                                             softWrap = false,
                                             overflow = TextOverflow.Ellipsis,
                                             // Use the full tab width before truncating accessible
                                             // larger text.
-                                            modifier =
-                                                Modifier.wrapContentWidth(unbounded = true)
-                                                    .widthIn(max = tabWidth),
+                                            modifier = Modifier
+                                                .wrapContentWidth(unbounded = true)
+                                                .widthIn(max = tabWidth),
                                         )
                                     },
-                                    modifier =
-                                        Modifier.testTag("navigation_${glyph.name.lowercase()}"),
+                                    modifier = Modifier.testTag("navigation_${glyph.name.lowercase()}"),
                                 )
                             }
                     }

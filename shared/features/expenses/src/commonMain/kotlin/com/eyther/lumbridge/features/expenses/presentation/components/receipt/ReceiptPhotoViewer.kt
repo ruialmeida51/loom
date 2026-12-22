@@ -38,23 +38,22 @@ internal fun ReceiptPhotoViewer(photo: ReceiptPhotoUi, onInvalidPhoto: () -> Uni
     val zoomOut = stringResource(Res.string.receipt_zoom_out)
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
         Box(
-            modifier =
-                Modifier.weight(1f)
-                    .fillMaxSize()
-                    .clipToBounds()
-                    .onSizeChanged(state::onSizeChanged)
-                    .transformable(transform),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxSize()
+                .clipToBounds()
+                .onSizeChanged(state::onSizeChanged)
+                .transformable(transform),
         ) {
             ReceiptImage(
                 photo = photo,
                 onInvalidPhoto = onInvalidPhoto,
-                modifier =
-                    Modifier.fillMaxSize().graphicsLayer {
-                        scaleX = state.scale
-                        scaleY = state.scale
-                        translationX = state.offset.x
-                        translationY = state.offset.y
-                    },
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = state.scale
+                    scaleY = state.scale
+                    translationX = state.offset.x
+                    translationY = state.offset.y
+                },
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {

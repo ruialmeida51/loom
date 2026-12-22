@@ -16,8 +16,7 @@ import kotlin.reflect.KClass
 @Stable
 class BottomSheetController {
     internal val currentSheet = mutableStateOf<BottomSheetType?>(null)
-    val registry =
-        mutableMapOf<KClass<out BottomSheetType>, @Composable (BottomSheetType) -> Unit>()
+    val registry = mutableMapOf<KClass<out BottomSheetType>, @Composable (BottomSheetType) -> Unit>()
 
     inline fun <reified T : BottomSheetType> registerBottomSheet(
         noinline content: @Composable (T) -> Unit,

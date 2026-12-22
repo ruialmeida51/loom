@@ -47,15 +47,14 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
                 return cached
             }
         }
-        val bytes =
-            runCatching {
-                    access.read { client ->
-                        client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
-                    }
+        val bytes = runCatching {
+                access.read { client ->
+                    client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
                 }
-                .getOrNull()
-                ?.takeIf { it.isNotEmpty() && it.size <= PICTURE_MAXIMUM_BYTES * 2 }
-                ?: return null
+            }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() && it.size <= PICTURE_MAXIMUM_BYTES * 2 }
+            ?: return null
         remember(path = path, bytes = bytes)
         return bytes
     }

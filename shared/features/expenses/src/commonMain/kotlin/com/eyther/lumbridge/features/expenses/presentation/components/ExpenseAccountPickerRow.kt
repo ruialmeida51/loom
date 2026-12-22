@@ -40,47 +40,46 @@ internal fun ExpenseAccountPickerRow(
     var expanded by remember { mutableStateOf(false) }
     NavigationRow(
         title = accountLabel(account),
-        description =
-            stringResource(if (editing) Res.string.form_account_fixed else Res.string.form_account),
+        description = stringResource(if (editing) Res.string.form_account_fixed else Res.string.form_account),
         glyph = account.glyph(),
         onClick = { expanded = true },
         enabled = canChoose,
         modifier = modifier.testTag("expense_account_picker"),
-        trailingContent =
-            if (!canChoose) ({})
-            else {
-                {
-                    Box {
-                        LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
-                        DropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                        ) {
-                            accounts.forEach { choice ->
-                                DropdownMenuItem(
-                                    modifier =
-                                        Modifier.testTag("expense_account_${choice.name}")
-                                            .semantics { selected = choice.id == account.id },
-                                    leadingIcon = {
-                                        LoomIcon(
-                                            glyph = choice.glyph(),
-                                            decorative = true,
-                                        )
-                                    },
-                                    text = { Text(accountLabel(choice)) },
-                                    trailingIcon = {
-                                        if (choice.id == account.id)
-                                            LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                                    },
-                                    onClick = {
-                                        expanded = false
-                                        onSelected(choice.id)
-                                    },
-                                )
-                            }
+        trailingContent = if (!canChoose) {
+            ({})
+        } else {
+            {
+                Box {
+                    LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                    ) {
+                        accounts.forEach { choice ->
+                            DropdownMenuItem(
+                                modifier = Modifier
+                                    .testTag("expense_account_${choice.name}")
+                                    .semantics { selected = choice.id == account.id },
+                                leadingIcon = {
+                                    LoomIcon(
+                                        glyph = choice.glyph(),
+                                        decorative = true,
+                                    )
+                                },
+                                text = { Text(accountLabel(choice)) },
+                                trailingIcon = {
+                                    if (choice.id == account.id)
+                                        LoomIcon(glyph = Glyph.CHECK, decorative = true)
+                                },
+                                onClick = {
+                                    expanded = false
+                                    onSelected(choice.id)
+                                },
+                            )
                         }
                     }
                 }
-            },
+            }
+        },
     )
 }

@@ -63,10 +63,9 @@ actual object PlatformStorage {
         }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
-        val encoded =
-            Base64.encodeToString(cipher.iv, Base64.NO_WRAP) +
-                ":" +
-                Base64.encodeToString(cipher.doFinal(value.encodeToByteArray()), Base64.NO_WRAP)
+        val encoded = Base64.encodeToString(cipher.iv, Base64.NO_WRAP) +
+            ":" +
+            Base64.encodeToString(cipher.doFinal(value.encodeToByteArray()), Base64.NO_WRAP)
         preferences.edit().putString(key, encoded).apply()
     }
 }

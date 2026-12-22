@@ -95,13 +95,12 @@ class CommonRecurringExpenseDataSource(
         return safeApiCall(
             mapError = Exception::toExpenseError,
         ) {
-            val request =
-                ControlRecurringExpenseRequest(
-                    householdId = context.id,
-                    id = rule.id,
-                    action = action.value,
-                    version = rule.version,
-                )
+            val request = ControlRecurringExpenseRequest(
+                householdId = context.id,
+                id = rule.id,
+                action = action.value,
+                version = rule.version,
+            )
 
             access.write { client ->
                 client

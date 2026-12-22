@@ -70,12 +70,11 @@ private fun InnerMemberAccountPositionsScreen(
                 positions.forEachIndexed { index, row ->
                     if (index > 0)
                         LoomDivider()
-                    val color =
-                        when {
-                            row.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
-                            row.balance.isOwed -> LoomColors.positive
-                            else -> MaterialTheme.colorScheme.error
-                        }
+                    val color = when {
+                        row.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        row.balance.isOwed -> LoomColors.positive
+                        else -> MaterialTheme.colorScheme.error
+                    }
                     Row(Modifier.padding(LoomSpacing.content)) {
                         Column(Modifier.weight(1f)) {
                             Text(

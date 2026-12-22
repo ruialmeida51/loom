@@ -135,20 +135,19 @@ private fun GuestRow(
         if (busy) ActionProgress()
         else
             ActionMenu(
-                items =
-                    listOf(
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.account_guest_rename),
-                            onClick = onRename,
-                            enabled = enabled,
-                        ),
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.account_guest_remove),
-                            onClick = onRemove,
-                            enabled = enabled,
-                            destructive = true,
-                        ),
+                items = listOf(
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.account_guest_rename),
+                        onClick = onRename,
+                        enabled = enabled,
                     ),
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.account_guest_remove),
+                        onClick = onRemove,
+                        enabled = enabled,
+                        destructive = true,
+                    ),
+                ),
                 contentDescription = stringResource(Res.string.account_guest_actions, guest.name),
                 modifier = Modifier.testTag("guest_actions_${guest.name}"),
             )

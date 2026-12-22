@@ -25,21 +25,19 @@ internal constructor(
 
     private val mutex = Mutex()
     private var initialized = false
-    private val preferences =
-        MutableStateFlow(DiagnosticsPreferencesDomain(available = platform.available))
+    private val preferences = MutableStateFlow(DiagnosticsPreferencesDomain(available = platform.available))
 
     override fun stream() = preferences.asStateFlow()
 
     override suspend fun initialize(): AppResult<Unit> = safeApiCall {
         mutex.withLock {
             if (initialized) return@withLock
-            val enabled =
-                try {
-                    platform.available && storage.get()
-                } catch (cause: Exception) {
-                    platform.setCollectionEnabled(enabled = false)
-                    throw cause
-                }
+            val enabled = try {
+                platform.available && storage.get()
+            } catch (cause: Exception) {
+                platform.setCollectionEnabled(enabled = false)
+                throw cause
+            }
             if (!enabled) platform.deleteUnsentReports()
             platform.setCollectionEnabled(enabled = enabled)
             preferences.value =

@@ -10,13 +10,12 @@ actual suspend fun encodeJpeg(
     maximumBytes: Int,
 ): ByteArray? {
     for (jpegQuality in jpegQualities) {
-        val encoded =
-            FileKit.compressImage(
-                bytes = bytes,
-                quality = jpegQuality,
-                maxWidth = maximumEdge,
-                maxHeight = maximumEdge,
-            )
+        val encoded = FileKit.compressImage(
+            bytes = bytes,
+            quality = jpegQuality,
+            maxWidth = maximumEdge,
+            maxHeight = maximumEdge,
+        )
         if (encoded.isEmpty()) throw IllegalArgumentException(UNREADABLE_IMAGE)
         if (encoded.size <= maximumBytes) return encoded
     }

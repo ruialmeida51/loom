@@ -22,10 +22,9 @@ class ReceiptViewerScreenViewModel(
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
     private val downloadReceiptPhotoUseCase: DownloadReceiptPhotoUseCase,
 ) : ReceiptViewerScreenViewModelContract() {
-    private val mutableState =
-        MutableStateFlow(ReceiptViewerState()).launchWith(viewModelScope) { state ->
-            loadPhoto(state)
-        }
+    private val mutableState = MutableStateFlow(ReceiptViewerState()).launchWith(viewModelScope) { state ->
+        loadPhoto(state)
+    }
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {
@@ -46,12 +45,11 @@ class ReceiptViewerScreenViewModel(
     private suspend fun loadPhoto(state: MutableStateFlow<ReceiptViewerState>) {
         val result = delayAtLeast {
             safeCall {
-                val receipt =
-                    getExpenseReceiptUseCase(
-                            expenseId = params.expenseId,
-                            accountId = params.accountId,
-                        )
-                        .getOrThrow()
+                val receipt = getExpenseReceiptUseCase(
+                    expenseId = params.expenseId,
+                    accountId = params.accountId,
+                )
+                    .getOrThrow()
                 downloadReceiptPhotoUseCase(receipt = receipt).getOrThrow()
             }
         }

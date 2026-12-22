@@ -80,12 +80,11 @@ internal fun SplitBetweenSection(
                     selected = isIn,
                     onClick = { onToggle(member.id) },
                     enabled = enabled,
-                    colors =
-                        FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                     // People left out fade, so who shares the cost reads at a glance.
                     leadingIcon = {
                         MemberAvatar(
@@ -95,17 +94,18 @@ internal fun SplitBetweenSection(
                             modifier = Modifier.size(20.dp).alpha(if (isIn) 1f else 0.4f),
                         )
                     },
-                    trailingIcon =
-                        if (isIn) {
-                            {
-                                LoomIcon(
-                                    glyph = Glyph.CHECK,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    decorative = true,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        } else null,
+                    trailingIcon = if (isIn) {
+                        {
+                            LoomIcon(
+                                glyph = Glyph.CHECK,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                decorative = true,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
                     label = {
                         Text(if (member.isGuest) "${member.name} · $guest" else member.name)
                     },

@@ -47,63 +47,63 @@ class FeedScreenViewModel(
     /** The in-flight next-page read; touched on the main thread only. */
     private var loadMoreJob: Job? = null
 
-    private val mutableState =
-        MutableStateFlow(
-                FeedState(
-                    timeZone = timeZone,
-                    suggestions = getStarterFeedsUseCase().toImmutableList(),
-                ),
+    private val mutableState = MutableStateFlow(
+        FeedState(
+            timeZone = timeZone,
+            suggestions = getStarterFeedsUseCase().toImmutableList(),
+        ),
+    )
+        .launchWith(viewModelScope) { state ->
+            val generation = ++requestGeneration
+            loadFirstPage(
+                state = state,
+                query = state.value.query,
+                generation = generation,
+                minimumDelay = true,
             )
-            .launchWith(viewModelScope) { state ->
-                val generation = ++requestGeneration
-                loadFirstPage(
-                    state = state,
-                    query = state.value.query,
-                    generation = generation,
-                    minimumDelay = true,
-                )
-            }
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input -> copy(url = input.url) }
-            }
-            .observeWith(viewModelScope) { state ->
-                sourcesRefreshRequests
-                    .flatMapLatest { getFeedSubscriptionsStreamUseCase() }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(sources = result.value.toImmutableList(), sourcesError = null)
-                            is AppResult.Failure ->
-                                copy(sourcesError = result.error.toFeedTextResource())
-                        }
+        }
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input -> copy(url = input.url) }
+        }
+        .observeWith(viewModelScope) { state ->
+            sourcesRefreshRequests
+                .flatMapLatest { getFeedSubscriptionsStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(sources = result.value.toImmutableList(), sourcesError = null)
+                        is AppResult.Failure ->
+                            copy(sourcesError = result.error.toFeedTextResource())
                     }
-                    .onEach { result ->
-                        if (result is AppResult.Success) {
-                            val available = result.value.map { it.id }.toSet()
-                            val selected = state.value.selectedSourceIds
-                            if (!available.containsAll(selected)) {
-                                state.update { oldState ->
-                                    oldState.copy(
-                                        selectedSourceIds =
-                                            oldState.selectedSourceIds
-                                                .intersect(available)
-                                                .toPersistentSet(),
-                                    )
-                                }
-                                requestFirstPage(clearItems = true)
+                }
+                .onEach { result ->
+                    if (result is AppResult.Success) {
+                        val available = result.value.map { it.id }.toSet()
+                        val selected = state.value.selectedSourceIds
+                        if (!available.containsAll(selected)) {
+                            state.update { oldState ->
+                                oldState.copy(
+                                    selectedSourceIds = oldState.selectedSourceIds
+                                        .intersect(available)
+                                        .toPersistentSet(),
+                                )
                             }
+                            requestFirstPage(clearItems = true)
                         }
                     }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
     override fun onSourceSelected(id: String) {
         mutableState.update { oldState ->
             oldState.copy(
-                selectedSourceIds =
-                    if (id in oldState.selectedSourceIds) oldState.selectedSourceIds.remove(id)
-                    else oldState.selectedSourceIds.add(id),
+                selectedSourceIds = if (id in oldState.selectedSourceIds) {
+                    oldState.selectedSourceIds.remove(id)
+                } else {
+                    oldState.selectedSourceIds.add(id)
+                },
             )
         }
         requestFirstPage(clearItems = true)
@@ -152,9 +152,11 @@ class FeedScreenViewModel(
         generation: Int,
         minimumDelay: Boolean,
     ) {
-        val result =
-            if (minimumDelay) delayAtLeast { getFeedPageUseCase(query = query) }
-            else getFeedPageUseCase(query = query)
+        val result = if (minimumDelay) {
+            delayAtLeast { getFeedPageUseCase(query = query) }
+        } else {
+            getFeedPageUseCase(query = query)
+        }
         if (generation != requestGeneration) return
         state.update { oldState ->
             when (result) {
@@ -232,9 +234,11 @@ class FeedScreenViewModel(
             if (generation != requestGeneration) return@launch
             mutableState.update { oldState ->
                 oldState.copy(
-                    error =
-                        if (result is AppResult.Failure) result.error.toFeedTextResource()
-                        else null,
+                    error = if (result is AppResult.Failure) {
+                        result.error.toFeedTextResource()
+                    } else {
+                        null
+                    },
                 )
             }
             sourcesRefreshRequests.update { oldState -> oldState + 1 }

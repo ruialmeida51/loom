@@ -77,9 +77,11 @@ internal fun TaskScheduleFields(
         Row(verticalAlignment = Alignment.CenterVertically) {
             NavigationRow(
                 title = stringResource(Res.string.task_due_date),
-                description =
-                    if (hasDueDate) calendarDateText(date)
-                    else stringResource(Res.string.task_no_date),
+                description = if (hasDueDate) {
+                    calendarDateText(date)
+                } else {
+                    stringResource(Res.string.task_no_date)
+                },
                 glyph = Glyph.CALENDAR,
                 onClick = { showDatePicker = true },
                 enabled = !busy,
@@ -102,10 +104,9 @@ internal fun TaskScheduleFields(
                 checked = notificationEnabled,
                 onCheckedChange = onNotificationEnabled,
                 enabled = !busy,
-                modifier =
-                    Modifier.testTag("task_notification").semantics {
-                        contentDescription = notificationLabel
-                    },
+                modifier = Modifier.testTag("task_notification").semantics {
+                    contentDescription = notificationLabel
+                },
             )
         }
         if (notificationEnabled) {
@@ -137,10 +138,9 @@ internal fun TaskScheduleFields(
         }
     }
     if (showDatePicker) {
-        val pickerState =
-            rememberDatePickerState(
-                initialSelectedDateMillis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-            )
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+        )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
@@ -167,12 +167,11 @@ internal fun TaskScheduleFields(
         }
     }
     if (showTimePicker) {
-        val pickerState =
-            rememberTimePickerState(
-                initialHour = time.hour,
-                initialMinute = time.minute,
-                is24Hour = true,
-            )
+        val pickerState = rememberTimePickerState(
+            initialHour = time.hour,
+            initialMinute = time.minute,
+            is24Hour = true,
+        )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text(stringResource(Res.string.task_notification_time)) },

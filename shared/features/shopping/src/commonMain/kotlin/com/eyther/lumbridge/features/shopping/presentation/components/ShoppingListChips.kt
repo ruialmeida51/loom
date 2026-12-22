@@ -83,16 +83,16 @@ fun ShoppingListChips(
             )
         }
         Row(
-            modifier =
-                Modifier.bleedHorizontally(LoomSpacing.content)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(
-                        start = LoomSpacing.content,
-                        end = LoomSpacing.content,
-                        top = 6.dp,
-                        bottom = 4.dp,
-                    )
-                    .selectableGroup(),
+            modifier = Modifier
+                .bleedHorizontally(LoomSpacing.content)
+                .horizontalScroll(rememberScrollState())
+                .padding(
+                    start = LoomSpacing.content,
+                    end = LoomSpacing.content,
+                    top = 6.dp,
+                    bottom = 4.dp,
+                )
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -104,12 +104,13 @@ fun ShoppingListChips(
                     leadingGlyph = list.icon.toGlyph(),
                     trailingGlyph = if (selected) Glyph.CHEVRON_DOWN else null,
                     onClick = { if (selected) onManage() else onSelect(list.id) },
-                    modifier =
-                        if (selected)
-                            Modifier.testTag("manage_lists").semantics {
-                                contentDescription = "${list.name}, $manage"
-                            }
-                        else Modifier.testTag("list_chip_${list.name}"),
+                    modifier = if (selected) {
+                        Modifier.testTag("manage_lists").semantics {
+                            contentDescription = "${list.name}, $manage"
+                        }
+                    } else {
+                        Modifier.testTag("list_chip_${list.name}")
+                    },
                 )
             }
             AddPill(

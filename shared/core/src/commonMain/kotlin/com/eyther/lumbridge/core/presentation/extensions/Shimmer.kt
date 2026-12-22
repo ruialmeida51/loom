@@ -48,12 +48,11 @@ fun Modifier.shimmer(
     if (!shouldShimmer) return this
 
     return shimmerOverlay(
-        progress =
-            rememberShimmerProgress(
-                initialValue = -1.5f,
-                targetValue = 2.5f,
-                repeatMode = RepeatMode.Restart,
-            ),
+        progress = rememberShimmerProgress(
+            initialValue = -1.5f,
+            targetValue = 2.5f,
+            repeatMode = RepeatMode.Restart,
+        ),
         shape = shape,
     )
 }
@@ -78,12 +77,11 @@ fun Modifier.shimmerReverse(
     if (!shouldShimmer) return this
 
     return shimmerOverlay(
-        progress =
-            rememberShimmerProgress(
-                initialValue = 0f,
-                targetValue = 1f,
-                repeatMode = RepeatMode.Reverse,
-            ),
+        progress = rememberShimmerProgress(
+            initialValue = 0f,
+            targetValue = 1f,
+            repeatMode = RepeatMode.Reverse,
+        ),
         shape = shape,
     )
 }
@@ -118,12 +116,11 @@ private fun CacheDrawScope.drawShimmer(
 
     drawOutline(
         outline = outline,
-        brush =
-            Brush.linearGradient(
-                colors = colours,
-                start = Offset(x = startX, y = 0f),
-                end = Offset(x = startX + width, y = height),
-            ),
+        brush = Brush.linearGradient(
+            colors = colours,
+            start = Offset(x = startX, y = 0f),
+            end = Offset(x = startX + width, y = height),
+        ),
     )
 }
 
@@ -138,11 +135,10 @@ private fun rememberShimmerProgress(
     return transition.animateFloat(
         initialValue = initialValue,
         targetValue = targetValue,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(SHIMMER_DURATION_IN_MILLIS, easing = LinearEasing),
-                repeatMode = repeatMode,
-            ),
+        animationSpec = infiniteRepeatable(
+            animation = tween(SHIMMER_DURATION_IN_MILLIS, easing = LinearEasing),
+            repeatMode = repeatMode,
+        ),
         label = SHIMMER_LABEL,
     )
 }

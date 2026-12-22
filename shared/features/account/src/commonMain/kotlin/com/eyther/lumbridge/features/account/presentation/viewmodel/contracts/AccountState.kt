@@ -35,30 +35,27 @@ data class AccountState(
     val error: TextResource? = null,
     val loadError: TextResource? = null,
 ) {
-    val signOutConfirmation: DestructiveConfirmationUi? =
-        if (showSignOutConfirmation) {
-            DestructiveConfirmationUi(
-                title = TextResource.Resource(Res.string.sign_out_title),
-                message = TextResource.Resource(Res.string.sign_out_message),
-                confirmText = TextResource.Resource(Res.string.sign_out),
-                cancelText = TextResource.Resource(Res.string.ui_cancel),
-            )
-        } else null
-    val theme: ThemeMode =
-        ThemeMode.entries.firstOrNull { it.name == preferences.theme } ?: ThemeMode.SYSTEM
+    val signOutConfirmation: DestructiveConfirmationUi? = if (showSignOutConfirmation) {
+        DestructiveConfirmationUi(
+            title = TextResource.Resource(Res.string.sign_out_title),
+            message = TextResource.Resource(Res.string.sign_out_message),
+            confirmText = TextResource.Resource(Res.string.sign_out),
+            cancelText = TextResource.Resource(Res.string.ui_cancel),
+        )
+    } else {
+        null
+    }
+    val theme: ThemeMode = ThemeMode.entries.firstOrNull { it.name == preferences.theme } ?: ThemeMode.SYSTEM
     val displayError: TextResource? = error ?: loadError
     /** How many ways to be paid are shared, for the profile row. */
-    val paymentMethodCount: Int =
-        listOfNotNull(
-                paymentHandles?.mbwayPhone,
-                paymentHandles?.revolutUsername,
-                paymentHandles?.paypalUsername,
-            )
-            .size
+    val paymentMethodCount: Int = listOfNotNull(
+        paymentHandles?.mbwayPhone,
+        paymentHandles?.revolutUsername,
+        paymentHandles?.paypalUsername,
+    ).size
 
     val canEditNickname: Boolean = profile != null && !busy
     val hasPicture: Boolean = profile?.avatarPath != null
     val canChangePicture: Boolean = profile != null && !busy && !savingPicture
-    val canSaveNickname: Boolean =
-        nickname.trim().isNotEmpty() && nickname.trim() != profile?.nickname && !busy
+    val canSaveNickname: Boolean = nickname.trim().isNotEmpty() && nickname.trim() != profile?.nickname && !busy
 }

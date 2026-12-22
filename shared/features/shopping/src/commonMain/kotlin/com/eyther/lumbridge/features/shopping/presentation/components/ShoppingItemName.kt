@@ -26,33 +26,30 @@ internal fun ShoppingItemName(
     modifier: Modifier = Modifier,
 ) {
     val linkColor = MaterialTheme.colorScheme.primary
-    val text =
-        remember(parts, linkColor) {
-            buildAnnotatedString {
-                parts.forEach { part ->
-                    when (part) {
-                        is ShoppingNamePartDomain.Text -> append(part.value)
-                        is ShoppingNamePartDomain.Link ->
-                            withLink(
-                                LinkAnnotation.Url(
-                                    url = part.url,
-                                    styles =
-                                        TextLinkStyles(
-                                            style =
-                                                SpanStyle(
-                                                    color = linkColor,
-                                                    fontWeight = FontWeight.Medium,
-                                                    textDecoration = TextDecoration.Underline,
-                                                ),
-                                        ),
+    val text = remember(parts, linkColor) {
+        buildAnnotatedString {
+            parts.forEach { part ->
+                when (part) {
+                    is ShoppingNamePartDomain.Text -> append(part.value)
+                    is ShoppingNamePartDomain.Link ->
+                        withLink(
+                            LinkAnnotation.Url(
+                                url = part.url,
+                                styles = TextLinkStyles(
+                                    style = SpanStyle(
+                                        color = linkColor,
+                                        fontWeight = FontWeight.Medium,
+                                        textDecoration = TextDecoration.Underline,
+                                    ),
                                 ),
-                            ) {
-                                append(part.label)
-                            }
-                    }
+                            ),
+                        ) {
+                            append(part.label)
+                        }
                 }
             }
         }
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,

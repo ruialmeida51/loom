@@ -17,8 +17,7 @@ private const val Rule = "━━━━━━━━━━━━"
  */
 suspend fun expenseShareText(details: ExpenseDetailsUi, date: String): String {
     val former = getString(Res.string.former_member)
-    val account =
-        if (details.isEveryday) getString(Res.string.account_everyday) else details.accountName
+    val account = if (details.isEveryday) getString(Res.string.account_everyday) else details.accountName
     return buildString {
         appendLine("🧾 ${details.title}")
         appendLine(Rule)

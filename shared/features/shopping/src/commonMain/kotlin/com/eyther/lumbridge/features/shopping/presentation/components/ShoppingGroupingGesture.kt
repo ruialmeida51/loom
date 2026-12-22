@@ -27,8 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 
 // One hierarchy level without shrinking the checkbox touch target.
 internal val ShoppingIndentation = 24.dp
-private val SwipeThreshold =
-    56.dp // Require an intentional horizontal gesture before changing the group.
+private val SwipeThreshold = 56.dp // Require an intentional horizontal gesture before changing the group.
 
 /** Only drag feedback is transient; the committed relationship belongs to the feature VM. */
 @Composable
@@ -48,68 +47,67 @@ internal fun ShoppingGroupingGesture(
     val threshold = with(density) { SwipeThreshold.toPx() }
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val committed = if (indented) width else 0f
-    val gesture =
-        remember(id, density) {
-            ShoppingGroupingState(scope = scope, initialIndentation = committed)
-        }
+    val gesture = remember(id, density) {
+        ShoppingGroupingState(scope = scope, initialIndentation = committed)
+    }
     LaunchedEffect(indented, width) { gesture.onCommitted(committed) }
     val nest by rememberUpdatedState(onNest)
     val unnest by rememberUpdatedState(onUnnest)
     val nestLabel = stringResource(Res.string.group_nest)
     val unnestLabel = stringResource(Res.string.group_unnest)
     Box(
-        modifier =
-            Modifier.testTag("shopping_group_$id")
-                .padding(start = if (indented) ShoppingIndentation else 0.dp)
-                .graphicsLayer { translationX = direction * (gesture.position - committed) }
-                .semantics {
-                    customActions = buildList {
-                        if (enabled && canNest)
-                            add(
-                                CustomAccessibilityAction(nestLabel) {
-                                    nest()
-                                    true
-                                },
-                            )
-                        if (enabled && canUnnest)
-                            add(
-                                CustomAccessibilityAction(unnestLabel) {
-                                    unnest()
-                                    true
-                                },
-                            )
-                    }
+        modifier = Modifier
+            .testTag("shopping_group_$id")
+            .padding(start = if (indented) ShoppingIndentation else 0.dp)
+            .graphicsLayer { translationX = direction * (gesture.position - committed) }
+            .semantics {
+                customActions = buildList {
+                    if (enabled && canNest)
+                        add(
+                            CustomAccessibilityAction(nestLabel) {
+                                nest()
+                                true
+                            },
+                        )
+                    if (enabled && canUnnest)
+                        add(
+                            CustomAccessibilityAction(unnestLabel) {
+                                unnest()
+                                true
+                            },
+                        )
                 }
-                .pointerInput(id, enabled, canNest, canUnnest, direction) {
-                    if (!enabled || (!canNest && !canUnnest)) return@pointerInput
-                    detectHorizontalDragGestures(
-                        onDragStart = { gesture.onStart() },
-                        onHorizontalDrag = { change, amount ->
-                            change.consume()
-                            gesture.onDrag(
-                                amount = amount * direction,
+            }
+            .pointerInput(id, enabled, canNest, canUnnest, direction) {
+                if (!enabled || (!canNest && !canUnnest)) return@pointerInput
+                detectHorizontalDragGestures(
+                    onDragStart = { gesture.onStart() },
+                    onHorizontalDrag = { change, amount ->
+                        change.consume()
+                        gesture.onDrag(
+                            amount = amount * direction,
+                            width = width,
+                            canNest = canNest,
+                            canUnnest = canUnnest,
+                        )
+                    },
+                    onDragCancel = gesture::onCancel,
+                    onDragEnd = {
+                        when (
+                            gesture.onFinish(
+                                threshold = threshold,
                                 width = width,
                                 canNest = canNest,
                                 canUnnest = canUnnest,
                             )
-                        },
-                        onDragCancel = gesture::onCancel,
-                        onDragEnd = {
-                            when (
-                                gesture.onFinish(
-                                    threshold = threshold,
-                                    width = width,
-                                    canNest = canNest,
-                                    canUnnest = canUnnest,
-                                )
-                            ) {
-                                true -> nest()
-                                false -> unnest()
-                                null -> Unit
-                            }
-                        },
-                    )
-                },
+                        ) {
+                            true -> nest()
+                            false -> unnest()
+                            null -> Unit
+                        }
+                    },
+                )
+            },
     ) {
         content()
     }

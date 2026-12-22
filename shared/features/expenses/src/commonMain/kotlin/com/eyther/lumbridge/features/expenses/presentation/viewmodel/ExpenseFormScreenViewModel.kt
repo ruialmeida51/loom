@@ -64,46 +64,43 @@ class ExpenseFormScreenViewModel(
             ExpenseSplitSelectionDomain(ExpenseSplitMethodDomain.EQUAL, emptySet()),
     )
 
-    private val inputState =
-        MutableStateFlow(
-            InnerInputState(
-                paidBy = context.userId,
-                occurredOn = today(context.timeZone),
-                recurring = params.recurring && params.expenseId == null,
-            ),
-        )
+    private val inputState = MutableStateFlow(
+        InnerInputState(
+            paidBy = context.userId,
+            occurredOn = today(context.timeZone),
+            recurring = params.recurring && params.expenseId == null,
+        ),
+    )
     private var accountId: String = params.accountId
     private val expenseId: String = params.expenseId ?: newId()
     private var receiptAtDraft: ExpenseReceiptDomain? = null
     private var initialized: Boolean = false
-    private val mutableState =
-        MutableStateFlow(
-                ExpenseFormState(
-                    userId = context.userId,
-                    editing = params.expenseId != null,
-                    receipt =
-                        ExpenseReceiptDomain(expenseId = expenseId, accountId = params.accountId),
-                    receiptLoading = params.expenseId != null,
-                    receiptReady = params.expenseId == null,
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        title = input.title,
-                        amount = input.amount,
-                        paidBy = input.paidBy,
-                        occurredOn = input.occurredOn,
-                        category = input.category,
-                        recurring = input.recurring,
-                        entryCurrency = input.entryCurrency,
-                        rate = input.rate,
-                        rateIsCustom = input.rateIsCustom,
-                        split = input.split,
-                    )
-                }
+    private val mutableState = MutableStateFlow(
+        ExpenseFormState(
+            userId = context.userId,
+            editing = params.expenseId != null,
+            receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = params.accountId),
+            receiptLoading = params.expenseId != null,
+            receiptReady = params.expenseId == null,
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    title = input.title,
+                    amount = input.amount,
+                    paidBy = input.paidBy,
+                    occurredOn = input.occurredOn,
+                    category = input.category,
+                    recurring = input.recurring,
+                    entryCurrency = input.entryCurrency,
+                    rate = input.rate,
+                    rateIsCustom = input.rateIsCustom,
+                    split = input.split,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onReceiptPicked(bytes: ByteArray) {
@@ -262,8 +259,7 @@ class ExpenseFormScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     rateLoading = false,
-                    rateError =
-                        (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
+                    rateError = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
                 )
             }
         }
@@ -290,14 +286,15 @@ class ExpenseFormScreenViewModel(
                 }
                 inputState.update { oldState ->
                     oldState.copy(
-                        paidBy =
-                            if (data.members.any { it.id == oldState.paidBy }) oldState.paidBy
-                            else context.userId,
-                        split =
-                            ExpenseSplitSelectionDomain(
-                                method = ExpenseSplitMethodDomain.EQUAL,
-                                participants = data.members.map { it.id }.toSet(),
-                            ),
+                        paidBy = if (data.members.any { it.id == oldState.paidBy }) {
+                            oldState.paidBy
+                        } else {
+                            context.userId
+                        },
+                        split = ExpenseSplitSelectionDomain(
+                            method = ExpenseSplitMethodDomain.EQUAL,
+                            participants = data.members.map { it.id }.toSet(),
+                        ),
                     )
                 }
             }
@@ -325,8 +322,7 @@ class ExpenseFormScreenViewModel(
         inputState.update { oldState ->
             val split = oldState.split
             if (split.method != ExpenseSplitMethodDomain.EQUAL) return@update oldState
-            val participants =
-                if (id in split.participants) split.participants - id else split.participants + id
+            val participants = if (id in split.participants) split.participants - id else split.participants + id
             // Someone always carries the cost.
             if (participants.isEmpty()) oldState
             else oldState.copy(split = split.copy(participants = participants))
@@ -363,35 +359,32 @@ class ExpenseFormScreenViewModel(
             var savedReceipt: ExpenseReceiptDomain? = null
             val result = safeCall {
                 if (!financialAlreadySaved) {
-                    val entered =
-                        EnteredAmountDomain(
-                            text = input.amount,
-                            currency = input.entryCurrency ?: account.currency,
-                            accountCurrency = account.currency,
-                            rate = input.rate,
-                        )
+                    val entered = EnteredAmountDomain(
+                        text = input.amount,
+                        currency = input.entryCurrency ?: account.currency,
+                        accountCurrency = account.currency,
+                        rate = input.rate,
+                    )
                     val amountMinor = entered.accountMinor()
-                    val expense =
-                        ExpenseDomain(
-                            id = expenseId,
-                            title = input.title,
+                    val expense = ExpenseDomain(
+                        id = expenseId,
+                        title = input.title,
+                        amountMinor = amountMinor,
+                        paidBy = input.paidBy,
+                        category = input.category,
+                        occurredOn = input.occurredOn ?: throw ExpenseError.InvalidPaymentDate(),
+                        shares = ExpenseSplitDomain.resolve(
                             amountMinor = amountMinor,
-                            paidBy = input.paidBy,
-                            category = input.category,
-                            occurredOn = input.occurredOn ?: throw ExpenseError.InvalidPaymentDate(),
-                            shares =
-                                ExpenseSplitDomain.resolve(
-                                    amountMinor = amountMinor,
-                                    selection = input.split,
-                                ),
-                            recurring = input.recurring,
-                            original = entered.original(),
-                            accountId = account.id,
-                            version = before?.version ?: 0,
-                            createdBy = before?.createdBy ?: context.userId,
-                            splitMethod = input.split.method,
-                            splitValues = input.split.values,
-                        )
+                            selection = input.split,
+                        ),
+                        recurring = input.recurring,
+                        original = entered.original(),
+                        accountId = account.id,
+                        version = before?.version ?: 0,
+                        createdBy = before?.createdBy ?: context.userId,
+                        splitMethod = input.split.method,
+                        splitValues = input.split.values,
+                    )
                     saveExpenseUseCase(expense = expense).getOrThrow()
                     if (photo != null)
                         mutableState.update { oldState -> oldState.copy(receiptPending = true) }
@@ -416,12 +409,16 @@ class ExpenseFormScreenViewModel(
                     is AppResult.Failure ->
                         oldState.copy(
                             busy = false,
-                            error =
-                                if (oldState.receiptPending) null
-                                else result.error.toExpensesTextResource(),
-                            receiptError =
-                                if (oldState.receiptPending) result.error.toExpensesTextResource()
-                                else oldState.receiptError,
+                            error = if (oldState.receiptPending) {
+                                null
+                            } else {
+                                result.error.toExpensesTextResource()
+                            },
+                            receiptError = if (oldState.receiptPending) {
+                                result.error.toExpensesTextResource()
+                            } else {
+                                oldState.receiptError
+                            },
                         )
                 }
             }
@@ -430,12 +427,13 @@ class ExpenseFormScreenViewModel(
 
     private suspend fun trackExpenseSaved() {
         trackAnalyticsEventUseCase(
-            event =
-                AnalyticsEventDomain.ActionCompleted(
-                    action =
-                        if (params.expenseId == null) AnalyticsActionDomain.EXPENSE_RECORDED
-                        else AnalyticsActionDomain.EXPENSE_UPDATED,
-                ),
+            event = AnalyticsEventDomain.ActionCompleted(
+                action = if (params.expenseId == null) {
+                    AnalyticsActionDomain.EXPENSE_RECORDED
+                } else {
+                    AnalyticsActionDomain.EXPENSE_UPDATED
+                },
+            ),
         )
     }
 
@@ -460,40 +458,38 @@ class ExpenseFormScreenViewModel(
         refreshReferences: Boolean = false,
     ) {
         when (
-            val result =
-                getExpenseFormUseCase(
-                    accountId = accountId,
-                    expenseId = params.expenseId,
-                    refreshReferences = refreshReferences,
-                )
+            val result = getExpenseFormUseCase(
+                accountId = accountId,
+                expenseId = params.expenseId,
+                refreshReferences = refreshReferences,
+            )
         ) {
             is AppResult.Success -> {
                 val data = result.value
                 if (!initialized) {
                     val expense = data.expense
-                    val split =
-                        if (expense == null)
-                            ExpenseSplitSelectionDomain(
-                                method = ExpenseSplitMethodDomain.EQUAL,
-                                participants = data.members.map { it.id }.toSet(),
-                            )
-                        else
-                            ExpenseSplitSelectionDomain(
-                                method = expense.splitMethod,
-                                participants = expense.shares.keys,
-                                values = expense.splitValues.ifEmpty { expense.shares },
-                            )
+                    val split = if (expense == null) {
+                        ExpenseSplitSelectionDomain(
+                            method = ExpenseSplitMethodDomain.EQUAL,
+                            participants = data.members.map { it.id }.toSet(),
+                        )
+                    } else {
+                        ExpenseSplitSelectionDomain(
+                            method = expense.splitMethod,
+                            participants = expense.shares.keys,
+                            values = expense.splitValues.ifEmpty { expense.shares },
+                        )
+                    }
                     inputState.update { oldState ->
                         if (expense == null) oldState.copy(split = split)
                         else
                             InnerInputState(
                                 title = expense.title,
-                                amount =
-                                    expense.original?.let {
-                                        MoneyDomain(it.amountMinor, it.currency).inputText()
-                                    }
-                                        ?: MoneyDomain(expense.amountMinor, data.account.currency)
-                                            .inputText(),
+                                amount = expense.original?.let {
+                                    MoneyDomain(it.amountMinor, it.currency).inputText()
+                                }
+                                    ?: MoneyDomain(expense.amountMinor, data.account.currency)
+                                        .inputText(),
                                 entryCurrency = expense.original?.currency,
                                 rate = expense.original?.rate,
                                 rateIsCustom = expense.original != null,

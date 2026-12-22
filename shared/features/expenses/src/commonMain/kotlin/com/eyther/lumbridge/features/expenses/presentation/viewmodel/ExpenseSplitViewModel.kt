@@ -26,91 +26,84 @@ class ExpenseSplitViewModel(
         val custom: Map<String, String>,
     )
 
-    private val inputState =
-        MutableStateFlow(
-            InnerInputState(
-                method = params.selection.method,
-                selected = params.selection.participants,
-                custom =
-                    params.selection.values.mapValues { (_, value) ->
-                        if (params.selection.method == ExpenseSplitMethodDomain.AMOUNTS)
-                            MoneyDomain(value, params.currency).inputText()
-                        else value.toString()
-                    },
-            ),
-        )
-    private val mutableState =
-        MutableStateFlow(
-                SplitState(
-                    total = MoneyDomain(params.amountMinor, params.currency).formatted(),
-                    members = params.members,
-                    currency = params.currency,
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState
-                    .map { input ->
-                        input to
-                            resolveExpenseSplitUseCase(
-                                amountMinor = params.amountMinor,
-                                currency = params.currency,
-                                method = input.method,
-                                participants = input.selected,
-                                custom = input.custom,
-                            )
-                    }
-                    .updateState(state) { (input, result) ->
-                        val selection = (result as? AppResult.Success)?.value
-                        val amounts =
-                            selection
-                                ?.let {
-                                    ExpenseSplitDomain.resolve(
-                                        amountMinor = params.amountMinor,
-                                        selection = it,
-                                    )
-                                }
-                                .orEmpty()
-                        copy(
+    private val inputState = MutableStateFlow(
+        InnerInputState(
+            method = params.selection.method,
+            selected = params.selection.participants,
+            custom = params.selection.values.mapValues { (_, value) ->
+                if (params.selection.method == ExpenseSplitMethodDomain.AMOUNTS)
+                    MoneyDomain(value, params.currency).inputText()
+                else value.toString()
+            },
+        ),
+    )
+    private val mutableState = MutableStateFlow(
+        SplitState(
+            total = MoneyDomain(params.amountMinor, params.currency).formatted(),
+            members = params.members,
+            currency = params.currency,
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState
+                .map { input ->
+                    input to
+                        resolveExpenseSplitUseCase(
+                            amountMinor = params.amountMinor,
+                            currency = params.currency,
                             method = input.method,
-                            selected = input.selected,
+                            participants = input.selected,
                             custom = input.custom,
-                            selection = selection,
-                            amounts =
-                                amounts.mapValues {
-                                    MoneyDomain(it.value, params.currency).formatted()
-                                },
-                            error = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
                         )
-                    }
-            }
+                }
+                .updateState(state) { (input, result) ->
+                    val selection = (result as? AppResult.Success)?.value
+                    val amounts = selection
+                        ?.let {
+                            ExpenseSplitDomain.resolve(
+                                amountMinor = params.amountMinor,
+                                selection = it,
+                            )
+                        }
+                        .orEmpty()
+                    copy(
+                        method = input.method,
+                        selected = input.selected,
+                        custom = input.custom,
+                        selection = selection,
+                        amounts = amounts.mapValues {
+                            MoneyDomain(it.value, params.currency).formatted()
+                        },
+                        error = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
+                    )
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onMethodChanged(method: ExpenseSplitMethodDomain) {
         val members = inputState.value.selected.toList()
-        val defaults =
-            when (method) {
-                ExpenseSplitMethodDomain.EQUAL -> emptyMap()
-                ExpenseSplitMethodDomain.SHARES -> members.associateWith { 1L }
-                ExpenseSplitMethodDomain.AMOUNTS ->
-                    if (members.isEmpty()) emptyMap()
-                    else
-                        ExpenseSplitDomain.equal(
-                            amountMinor = params.amountMinor,
-                            memberIds = members,
-                        )
-                ExpenseSplitMethodDomain.PERCENTAGES ->
-                    if (members.isEmpty()) emptyMap()
-                    else ExpenseSplitDomain.equal(amountMinor = 100, memberIds = members)
-            }
+        val defaults = when (method) {
+            ExpenseSplitMethodDomain.EQUAL -> emptyMap()
+            ExpenseSplitMethodDomain.SHARES -> members.associateWith { 1L }
+            ExpenseSplitMethodDomain.AMOUNTS ->
+                if (members.isEmpty()) emptyMap()
+                else
+                    ExpenseSplitDomain.equal(
+                        amountMinor = params.amountMinor,
+                        memberIds = members,
+                    )
+            ExpenseSplitMethodDomain.PERCENTAGES ->
+                if (members.isEmpty()) emptyMap()
+                else ExpenseSplitDomain.equal(amountMinor = 100, memberIds = members)
+        }
         inputState.update { oldState ->
             oldState.copy(
                 method = method,
-                custom =
-                    defaults.mapValues {
-                        if (method == ExpenseSplitMethodDomain.AMOUNTS)
-                            MoneyDomain(it.value, params.currency).inputText()
-                        else it.value.toString()
-                    },
+                custom = defaults.mapValues {
+                    if (method == ExpenseSplitMethodDomain.AMOUNTS)
+                        MoneyDomain(it.value, params.currency).inputText()
+                    else it.value.toString()
+                },
             )
         }
     }
@@ -118,15 +111,15 @@ class ExpenseSplitViewModel(
     override fun onParticipantToggled(id: String) {
         inputState.update { oldState ->
             oldState.copy(
-                selected =
-                    if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
-                custom =
-                    if (id in oldState.custom) oldState.custom
-                    else
-                        oldState.custom +
-                            (id to
-                                if (oldState.method == ExpenseSplitMethodDomain.SHARES) "1"
-                                else "0"),
+                selected = if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
+                custom = if (id in oldState.custom) {
+                    oldState.custom
+                } else {
+                    oldState.custom +
+                        (id to
+                            if (oldState.method == ExpenseSplitMethodDomain.SHARES) "1"
+                            else "0")
+                },
             )
         }
     }
@@ -138,14 +131,13 @@ class ExpenseSplitViewModel(
     override fun onCustomStepped(id: String, increase: Boolean) {
         inputState.update { oldState ->
             oldState.copy(
-                custom =
-                    oldState.custom +
-                        (id to
-                            oldState.method.steppedInput(
-                                value = oldState.custom[id].orEmpty(),
-                                currency = params.currency,
-                                increase = increase,
-                            )),
+                custom = oldState.custom +
+                    (id to
+                        oldState.method.steppedInput(
+                            value = oldState.custom[id].orEmpty(),
+                            currency = params.currency,
+                            increase = increase,
+                        )),
             )
         }
     }

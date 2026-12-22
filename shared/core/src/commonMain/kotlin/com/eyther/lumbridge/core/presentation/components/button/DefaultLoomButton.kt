@@ -49,18 +49,18 @@ internal fun DefaultLoomButton(
         enabled = enabled && !loading,
         shape = CircleShape,
         border = outlineColor?.let { BorderStroke(width = ButtonBorderWidth, color = it) },
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-                disabledContainerColor =
-                    if (loading) containerColor else MaterialTheme.colorScheme.surfaceVariant,
-                // A disabled button sits on surfaceVariant, so its label takes that surface's
-                // readable colour; the button's own label colour can vanish on it in dark mode.
-                disabledContentColor =
-                    if (loading) contentColor.copy(alpha = DisabledContentAlpha)
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = if (loading) containerColor else MaterialTheme.colorScheme.surfaceVariant,
+            // A disabled button sits on surfaceVariant, so its label takes that surface's
+            // readable colour; the button's own label colour can vanish on it in dark mode.
+            disabledContentColor = if (loading) {
+                contentColor.copy(alpha = DisabledContentAlpha)
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Row(

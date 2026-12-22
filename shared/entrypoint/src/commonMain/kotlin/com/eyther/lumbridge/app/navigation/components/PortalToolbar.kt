@@ -61,33 +61,32 @@ internal fun PortalToolbar(
     onAccount: () -> Unit,
 ) {
     val name = householdName ?: stringResource(Res.string.portal_households)
-    val householdLabel =
-        householdName?.let { stringResource(Res.string.toolbar_switch_household, it) }
-            ?: stringResource(Res.string.portal_households)
+    val householdLabel = householdName?.let { stringResource(Res.string.toolbar_switch_household, it) }
+        ?: stringResource(Res.string.portal_households)
     val accountLabel = stringResource(Res.string.portal_my_account)
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
-                    ),
-                )
-                .heightIn(min = 60.dp)
-                .padding(horizontal = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                ),
+            )
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            modifier =
-                Modifier.weight(1f, fill = false)
-                    .padding(end = 8.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable(role = Role.Button, onClick = onHousehold)
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 6.dp, vertical = 6.dp)
-                    .testTag("household_switch")
-                    .semantics { contentDescription = householdLabel },
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(end = 8.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(role = Role.Button, onClick = onHousehold)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .testTag("household_switch")
+                .semantics { contentDescription = householdLabel },
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -114,12 +113,12 @@ internal fun PortalToolbar(
         }
         Box(
             contentAlignment = Alignment.Center,
-            modifier =
-                Modifier.size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onAccount)
-                    .testTag("open_my_account")
-                    .semantics { contentDescription = accountLabel },
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onAccount)
+                .testTag("open_my_account")
+                .semantics { contentDescription = accountLabel },
         ) {
             if (loadingProfile)
                 Box(

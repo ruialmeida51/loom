@@ -56,10 +56,10 @@ internal fun ExpenseCategoryPicker(
             modifier = Modifier.padding(contentPadding),
         )
         Row(
-            modifier =
-                Modifier.horizontalScroll(rememberScrollState())
-                    .padding(contentPadding)
-                    .testTag("expense_category_picker"),
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(contentPadding)
+                .testTag("expense_category_picker"),
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
             ExpenseCategoryDomain.entries.forEach { category ->
@@ -83,17 +83,17 @@ private fun CategoryItem(
 ) {
     val tint = category.toTint() ?: MaterialTheme.colorScheme.primary
     Column(
-        modifier =
-            Modifier.width(CategoryItemWidth)
-                .clip(MaterialTheme.shapes.medium)
-                .selectable(
-                    selected = selected,
-                    enabled = enabled,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                )
-                .padding(vertical = LoomSpacing.extraSmall)
-                .testTag("expense_category_${category.name.lowercase()}"),
+        modifier = Modifier
+            .width(CategoryItemWidth)
+            .clip(MaterialTheme.shapes.medium)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(vertical = LoomSpacing.extraSmall)
+            .testTag("expense_category_${category.name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
@@ -101,17 +101,21 @@ private fun CategoryItem(
             glyph = category.toGlyph(),
             size = CategoryTileSize,
             tint = category.toTint(),
-            modifier =
-                if (selected) Modifier.border(width = 2.dp, color = tint, shape = LoomSquircle)
-                else Modifier,
+            modifier = if (selected) {
+                Modifier.border(width = 2.dp, color = tint, shape = LoomSquircle)
+            } else {
+                Modifier
+            },
         )
         Text(
             text = category.label(),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color =
-                if (selected) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

@@ -27,11 +27,10 @@ fun ShoppingDraftRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(start = if (indented) ShoppingIndentation else 0.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(start = if (indented) ShoppingIndentation else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CheckCircle(

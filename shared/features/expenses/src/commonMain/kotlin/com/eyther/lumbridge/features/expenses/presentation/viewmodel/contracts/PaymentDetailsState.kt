@@ -32,22 +32,19 @@ data class PaymentDetailsState(
     val details: PaymentDetailsUi? = account?.let {
         payment?.toDetailsUi(account = it, members = it.withGuests(members), userId = userId)
     }
-    val canEdit: Boolean =
-        !busy &&
-            account?.canAddExpense(userId = userId) == true &&
-            payment?.canManage(
-                userId = userId,
-                isOwner = members.any { it.id == userId && it.role == "owner" },
-            ) == true
+    val canEdit: Boolean = !busy &&
+        account?.canAddExpense(userId = userId) == true &&
+        payment?.canManage(
+            userId = userId,
+            isOwner = members.any { it.id == userId && it.role == "owner" },
+        ) == true
     val deleteConfirmation: DestructiveConfirmationUi? = deletingPayment?.let {
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.payment_delete_title),
-            message =
-                TextResource.Resource(
-                    Res.string.payment_delete_message,
-                    args =
-                        listOf(MoneyDomain(it.amountMinor, account?.currency ?: "EUR").formatted()),
-                ),
+            message = TextResource.Resource(
+                Res.string.payment_delete_message,
+                args = listOf(MoneyDomain(it.amountMinor, account?.currency ?: "EUR").formatted()),
+            ),
             confirmText = TextResource.Resource(Res.string.detail_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )

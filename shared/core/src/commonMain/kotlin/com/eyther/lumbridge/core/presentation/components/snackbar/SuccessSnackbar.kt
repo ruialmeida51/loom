@@ -72,32 +72,31 @@ fun SuccessSnackbar(
         ) {
             val hasAction = actionText != null && onAction != null
             Surface(
-                modifier =
-                    Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                        .widthIn(max = SnackbarMaximumWidth)
-                        .heightIn(min = SnackbarMinimumHeight)
-                        .then(
-                            if (onDismiss == null) Modifier
-                            else
-                                Modifier.pointerInput(onDismiss) {
-                                    detectVerticalDragGestures { _, dragAmount ->
-                                        if (dragAmount > SnackbarDismissDragPx) onDismiss()
-                                    }
-                                },
-                        )
-                        .semantics { liveRegion = LiveRegionMode.Polite }
-                        .testTag("success_snackbar"),
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .widthIn(max = SnackbarMaximumWidth)
+                    .heightIn(min = SnackbarMinimumHeight)
+                    .then(
+                        if (onDismiss == null) Modifier
+                        else
+                            Modifier.pointerInput(onDismiss) {
+                                detectVerticalDragGestures { _, dragAmount ->
+                                    if (dragAmount > SnackbarDismissDragPx) onDismiss()
+                                }
+                            },
+                    )
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("success_snackbar"),
                 shape = SnackbarShape,
                 color = LoomColors.snackbar,
                 contentColor = LoomColors.onSnackbar,
                 shadowElevation = 6.dp,
             ) {
                 Row(
-                    modifier =
-                        Modifier.padding(
-                            start = 16.dp,
-                            end = if (hasAction) 4.dp else 16.dp,
-                        ),
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = if (hasAction) 4.dp else 16.dp,
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!hasAction) {
@@ -119,17 +118,17 @@ fun SuccessSnackbar(
                     if (hasAction)
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier.padding(start = 8.dp)
-                                    .heightIn(min = SnackbarActionMinimumSize)
-                                    .widthIn(min = SnackbarActionMinimumSize)
-                                    .clickable(
-                                        enabled = actionEnabled && !actionLoading,
-                                        role = Role.Button,
-                                        onClick = { onAction?.invoke() },
-                                    )
-                                    .padding(horizontal = 12.dp)
-                                    .testTag("snackbar_action"),
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .heightIn(min = SnackbarActionMinimumSize)
+                                .widthIn(min = SnackbarActionMinimumSize)
+                                .clickable(
+                                    enabled = actionEnabled && !actionLoading,
+                                    role = Role.Button,
+                                    onClick = { onAction?.invoke() },
+                                )
+                                .padding(horizontal = 12.dp)
+                                .testTag("snackbar_action"),
                         ) {
                             if (actionLoading)
                                 CircularProgressIndicator(
@@ -142,9 +141,11 @@ fun SuccessSnackbar(
                                     text = actionText.orEmpty(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
-                                    color =
-                                        if (actionEnabled) LoomColors.snackbarAction
-                                        else LoomColors.snackbarAction.copy(alpha = 0.5f),
+                                    color = if (actionEnabled) {
+                                        LoomColors.snackbarAction
+                                    } else {
+                                        LoomColors.snackbarAction.copy(alpha = 0.5f)
+                                    },
                                 )
                         }
                 }

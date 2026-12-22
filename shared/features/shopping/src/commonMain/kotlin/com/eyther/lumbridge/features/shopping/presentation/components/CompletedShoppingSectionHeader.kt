@@ -37,14 +37,12 @@ internal fun CompletedShoppingSectionHeader(
     onSelecting: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val expansionState =
-        stringResource(
-            if (expanded) Res.string.completed_expanded else Res.string.completed_collapsed,
-        )
-    val selectionLabel =
-        stringResource(
-            if (selecting) Res.string.completed_cancel_selection else Res.string.completed_select,
-        )
+    val expansionState = stringResource(
+        if (expanded) Res.string.completed_expanded else Res.string.completed_collapsed,
+    )
+    val selectionLabel = stringResource(
+        if (selecting) Res.string.completed_cancel_selection else Res.string.completed_select,
+    )
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -55,22 +53,19 @@ internal fun CompletedShoppingSectionHeader(
                 onClick = { onExpanded(!expanded) },
                 expanded = expanded,
                 textStyle = MaterialTheme.typography.labelLarge,
-                modifier =
-                    Modifier.weight(1f).testTag("shopping_completed").semantics {
-                        stateDescription = expansionState
-                    },
+                modifier = Modifier.weight(1f).testTag("shopping_completed").semantics {
+                    stateDescription = expansionState
+                },
             )
             LoomSecondaryButton(
-                text =
-                    stringResource(
-                        if (selecting) Res.string.ui_done else Res.string.completed_select_short,
-                    ),
+                text = stringResource(
+                    if (selecting) Res.string.ui_done else Res.string.completed_select_short,
+                ),
                 onClick = { onSelecting(!selecting) },
                 enabled = !busy,
-                modifier =
-                    Modifier.testTag("select_completed").semantics {
-                        contentDescription = selectionLabel
-                    },
+                modifier = Modifier.testTag("select_completed").semantics {
+                    contentDescription = selectionLabel
+                },
             )
         }
     }

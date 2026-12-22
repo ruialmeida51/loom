@@ -39,15 +39,12 @@ class GetSettlementFormUseCase(
                 }
             }
             val account = accountRequest.await()
-            val members =
-                account.withGuests(membersRequest.await()).filter {
-                    it.id in account.participantIds
-                }
+            val members = account.withGuests(membersRequest.await()).filter {
+                it.id in account.participantIds
+            }
             // Payment details only make paying easier; the form works without them.
-            val handles =
-                (getPaymentHandlesUseCase(userIds = account.memberIds) as? AppResult.Success)
-                    ?.value
-                    .orEmpty()
+            val handles = (getPaymentHandlesUseCase(userIds = account.memberIds) as? AppResult.Success)?.value
+                .orEmpty()
             SettlementFormDomain(
                 account = account,
                 members = members,

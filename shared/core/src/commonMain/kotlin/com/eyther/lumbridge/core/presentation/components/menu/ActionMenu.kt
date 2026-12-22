@@ -29,8 +29,7 @@ fun ActionMenu(
         IconButton(onClick = state::show, modifier = modifier) {
             Icon(
                 painter = painterResource(Res.drawable.ic_more_vertical),
-                contentDescription =
-                    contentDescription ?: stringResource(Res.string.action_menu_more_actions),
+                contentDescription = contentDescription ?: stringResource(Res.string.action_menu_more_actions),
             )
         }
         DropdownMenu(
@@ -42,9 +41,11 @@ fun ActionMenu(
                     text = {
                         Text(
                             text = item.text.getString(),
-                            color =
-                                if (item.destructive) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.onSurface,
+                            color = if (item.destructive) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

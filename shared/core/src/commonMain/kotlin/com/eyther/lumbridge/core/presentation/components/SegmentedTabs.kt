@@ -51,34 +51,35 @@ fun SegmentedTabs(
                 val selected = index == selectedIndex
                 Surface(
                     shape = CircleShape,
-                    color =
-                        when {
-                            !selected -> Color.Transparent
-                            LoomColors.cardShadow -> {
-                                MaterialTheme.colorScheme.surfaceContainerLowest
-                            }
-                            else -> MaterialTheme.colorScheme.surfaceBright
-                        },
+                    color = when {
+                        !selected -> Color.Transparent
+                        LoomColors.cardShadow -> {
+                            MaterialTheme.colorScheme.surfaceContainerLowest
+                        }
+                        else -> MaterialTheme.colorScheme.surfaceBright
+                    },
                     shadowElevation = if (selected && LoomColors.cardShadow) 1.dp else 0.dp,
-                    modifier =
-                        Modifier.weight(1f)
-                            .heightIn(min = 40.dp)
-                            .clip(CircleShape)
-                            .selectable(
-                                selected = selected,
-                                role = Role.Tab,
-                                onClick = { onSelect(index) },
-                            )
-                            .testTag(tab.tag),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onSelect(index) },
+                        )
+                        .testTag(tab.tag),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = tab.label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            color =
-                                if (selected) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

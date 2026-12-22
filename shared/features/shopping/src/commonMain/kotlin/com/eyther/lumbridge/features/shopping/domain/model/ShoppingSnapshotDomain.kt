@@ -8,12 +8,10 @@ data class ShoppingSnapshotDomain(
     val history: List<ShoppingItemDomain> = emptyList(),
 ) {
 
-    val activeLists: List<ShoppingListDomain> =
-        lists.filterNot { it.archived }.sortedBy { it.name.lowercase() }
+    val activeLists: List<ShoppingListDomain> = lists.filterNot { it.archived }.sortedBy { it.name.lowercase() }
     private val activeListIds: Set<String> = activeLists.map { it.id }.toSet()
     val activeItems: List<ShoppingItemDomain> = run {
-        val active =
-            items.filter { !it.removed && it.listId in activeListIds }.sortedBy { it.position }
+        val active = items.filter { !it.removed && it.listId in activeListIds }.sortedBy { it.position }
         val ids = active.map { it.id }.toSet()
         val children = active.groupBy { it.parentId }
         active.filter { it.parentId !in ids }.flatMap { listOf(it) + children[it.id].orEmpty() }
@@ -55,12 +53,11 @@ data class ShoppingSnapshotDomain(
     /** Preserve the complete family so the server can validate every version before changing it. */
     fun changeGroup(item: ShoppingItemDomain): List<ShoppingItemDomain> {
         val before = items.first { it.id == item.id }
-        val affected =
-            (groupFor(before) +
-                    item.parentId
-                        ?.let { id -> items.firstOrNull { it.id == id }?.let(::groupFor) }
-                        .orEmpty())
-                .distinctBy { it.id }
+        val affected = (groupFor(before) +
+                item.parentId
+                    ?.let { id -> items.firstOrNull { it.id == id }?.let(::groupFor) }
+                    .orEmpty())
+            .distinctBy { it.id }
         var changed = affected.map { row ->
             when {
                 row.id == item.id -> item
@@ -96,16 +93,13 @@ data class ShoppingSnapshotDomain(
      * anchor in the same list the item is returned unchanged and is appended.
      */
     fun placeBelow(item: ShoppingItemDomain, afterId: String): List<ShoppingItemDomain> {
-        val anchor =
-            items.firstOrNull { it.id == afterId && it.listId == item.listId && !it.removed }
-                ?: return listOf(item)
-        val parentId =
-            anchor.parentId
-                ?: anchor.id.takeIf { id -> items.any { it.parentId == id && !it.removed } }
-        val moved =
-            items
-                .filter { it.listId == item.listId && it.position > anchor.position }
-                .map { it.copy(position = it.position + 1) }
+        val anchor = items.firstOrNull { it.id == afterId && it.listId == item.listId && !it.removed }
+            ?: return listOf(item)
+        val parentId = anchor.parentId
+            ?: anchor.id.takeIf { id -> items.any { it.parentId == id && !it.removed } }
+        val moved = items
+            .filter { it.listId == item.listId && it.position > anchor.position }
+            .map { it.copy(position = it.position + 1) }
         return listOf(item.copy(parentId = parentId, position = anchor.position + 1)) + moved
     }
 

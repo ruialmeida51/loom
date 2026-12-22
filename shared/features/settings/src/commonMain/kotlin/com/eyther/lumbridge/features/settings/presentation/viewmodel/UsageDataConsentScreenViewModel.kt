@@ -32,40 +32,39 @@ class UsageDataConsentScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
     private var startupRequested = false
     private var openRequested = false
-    private val mutableState =
-        MutableStateFlow(UsageDataConsentState())
-            .launchWith(viewModelScope) { state ->
-                val result = initializeConsent()
-                state.update { oldState ->
-                    oldState.copy(
-                        error = (result as? AppResult.Failure)?.error?.toUsageDataTextResource(),
-                    )
-                }
+    private val mutableState = MutableStateFlow(UsageDataConsentState())
+        .launchWith(viewModelScope) { state ->
+            val result = initializeConsent()
+            state.update { oldState ->
+                oldState.copy(
+                    error = (result as? AppResult.Failure)?.error?.toUsageDataTextResource(),
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(analytics = input.analytics, crashReports = input.crashReports)
-                }
+        }
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(analytics = input.analytics, crashReports = input.crashReports)
             }
-            .observeWith(viewModelScope) { state ->
-                getPreferences()
-                    .onEach { preferences ->
-                        if (
-                            !state.value.visible &&
-                                preferences.initialized &&
-                                (openRequested || startupRequested && preferences.shouldAsk)
-                        ) {
-                            inputState.value =
-                                InnerInputState(
-                                    analytics = preferences.analyticsEnabled,
-                                    crashReports = preferences.crashReportsEnabled,
-                                )
-                            openRequested = false
-                            state.update { oldState -> oldState.copy(visible = true, error = null) }
-                        }
+        }
+        .observeWith(viewModelScope) { state ->
+            getPreferences()
+                .onEach { preferences ->
+                    if (
+                        !state.value.visible &&
+                            preferences.initialized &&
+                            (openRequested || startupRequested && preferences.shouldAsk)
+                    ) {
+                        inputState.value =
+                            InnerInputState(
+                                analytics = preferences.analyticsEnabled,
+                                crashReports = preferences.crashReportsEnabled,
+                            )
+                        openRequested = false
+                        state.update { oldState -> oldState.copy(visible = true, error = null) }
                     }
-                    .updateState(state) { preferences -> copy(preferences = preferences) }
-            }
+                }
+                .updateState(state) { preferences -> copy(preferences = preferences) }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onStartup() {

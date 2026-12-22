@@ -53,27 +53,29 @@ fun PillChip(
 ) {
     Surface(
         shape = CircleShape,
-        color =
-            if (selected) MaterialTheme.colorScheme.inverseSurface
-            else MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor =
-            if (selected) MaterialTheme.colorScheme.inverseOnSurface
-            else MaterialTheme.colorScheme.onSurface,
+        color = if (selected) {
+            MaterialTheme.colorScheme.inverseSurface
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        contentColor = if (selected) {
+            MaterialTheme.colorScheme.inverseOnSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
         shadowElevation = if (!selected && LoomColors.cardShadow) 1.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, LoomColors.cardBorder),
-        modifier =
-            modifier
-                .heightIn(min = PillHeight)
-                .widthIn(max = PillMaximumWidth)
-                .clip(CircleShape)
-                .selectable(selected = selected, role = role, onClick = onClick),
+        modifier = modifier
+            .heightIn(min = PillHeight)
+            .widthIn(max = PillMaximumWidth)
+            .clip(CircleShape)
+            .selectable(selected = selected, role = role, onClick = onClick),
     ) {
         Row(
-            modifier =
-                Modifier.padding(
-                    start = if (leadingGlyph != null) 12.dp else 16.dp,
-                    end = if (trailingGlyph != null) 10.dp else 16.dp,
-                ),
+            modifier = Modifier.padding(
+                start = if (leadingGlyph != null) 12.dp else 16.dp,
+                end = if (trailingGlyph != null) 10.dp else 16.dp,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
@@ -203,14 +205,15 @@ fun PillRowAction(
  */
 fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, constraints ->
     val extra = (bleed * 2).roundToPx()
-    val placeable =
-        measurable.measure(
-            constraints.copy(
-                minWidth = constraints.minWidth + extra,
-                maxWidth =
-                    if (constraints.hasBoundedWidth) constraints.maxWidth + extra
-                    else constraints.maxWidth,
-            ),
-        )
+    val placeable = measurable.measure(
+        constraints.copy(
+            minWidth = constraints.minWidth + extra,
+            maxWidth = if (constraints.hasBoundedWidth) {
+                constraints.maxWidth + extra
+            } else {
+                constraints.maxWidth
+            },
+        ),
+    )
     layout(placeable.width - extra, placeable.height) { placeable.place(-bleed.roundToPx(), 0) }
 }

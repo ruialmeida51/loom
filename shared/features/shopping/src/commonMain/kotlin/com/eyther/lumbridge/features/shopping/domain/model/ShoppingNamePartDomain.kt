@@ -34,8 +34,7 @@ sealed interface ShoppingNamePartDomain {
             var end = length
             while (end > 0) {
                 val last = this[end - 1]
-                val unmatchedParenthesis =
-                    last == ')' && substring(0, end).count { it == '(' } < substring(0, end).count { it == ')' }
+                val unmatchedParenthesis = last == ')' && substring(0, end).count { it == '(' } < substring(0, end).count { it == ')' }
                 if (last in TRAILING_PUNCTUATION || unmatchedParenthesis) end-- else break
             }
             return substring(0, end)
@@ -43,14 +42,14 @@ sealed interface ShoppingNamePartDomain {
 
         private fun String.toLink(): Link? {
             val url = if (startsWith("www.", ignoreCase = true)) "https://$this" else this
-            val host =
-                url.substringAfter("://")
-                    .substringBefore('/')
-                    .substringBefore('?')
-                    .substringBefore('#')
-                    .substringAfterLast('@')
-                    .substringBefore(':')
-                    .lowercase()
+            val host = url
+                .substringAfter("://")
+                .substringBefore('/')
+                .substringBefore('?')
+                .substringBefore('#')
+                .substringAfterLast('@')
+                .substringBefore(':')
+                .lowercase()
             if ('.' !in host || host.startsWith('.') || host.endsWith('.')) return null
             return Link(url = url, label = host.removePrefix("www."))
         }

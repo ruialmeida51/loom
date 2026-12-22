@@ -42,16 +42,16 @@ class SaveExpenseAccountUseCase(
                     ExpenseAccountError.InvalidMembers()
                 }
             }
-            val saved =
+            val saved = expenseAccountDataSource
+                .saveAccount(account = account.copy(name = account.name.trim()))
+                .getOrThrow()
+            val withIcon = if (saved.icon == account.icon) {
+                saved
+            } else {
                 expenseAccountDataSource
-                    .saveAccount(account = account.copy(name = account.name.trim()))
+                    .setIcon(accountId = saved.id, icon = account.icon)
                     .getOrThrow()
-            val withIcon =
-                if (saved.icon == account.icon) saved
-                else
-                    expenseAccountDataSource
-                        .setIcon(accountId = saved.id, icon = account.icon)
-                        .getOrThrow()
+            }
             newGuests.fold(withIcon) { current, guest ->
                 saveAccountGuestUseCase(account = current, guest = guest).getOrThrow()
             }

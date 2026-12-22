@@ -30,24 +30,21 @@ data class RecurringExpenseFormState(
     val redirectTo: RecurringExpenseFormScreenViewModelContract.RedirectTo? = null,
     val error: TextResource? = null,
 ) {
-    val payerMembers: ImmutableList<MemberDomain> =
-        members.filter { it.active || it.id == rule?.paidBy }.toImmutableList()
+    val payerMembers: ImmutableList<MemberDomain> = members.filter { it.active || it.id == rule?.paidBy }.toImmutableList()
     val currency: String = account?.currency ?: "EUR"
-    val amountMinor: Long? =
-        try {
-            MoneyDomain.parse(text = amount, currency = currency).minorUnits
-        } catch (_: AppError) {
-            null
-        }
-    val canSave: Boolean =
-        !loading &&
-            !busy &&
-            redirectTo == null &&
-            title.isNotBlank() &&
-            amount.isNotBlank() &&
-            account?.archived == false &&
-            rule?.canManage(
-                userId = userId,
-                isOwner = actorIsOwner,
-            ) == true
+    val amountMinor: Long? = try {
+        MoneyDomain.parse(text = amount, currency = currency).minorUnits
+    } catch (_: AppError) {
+        null
+    }
+    val canSave: Boolean = !loading &&
+        !busy &&
+        redirectTo == null &&
+        title.isNotBlank() &&
+        amount.isNotBlank() &&
+        account?.archived == false &&
+        rule?.canManage(
+            userId = userId,
+            isOwner = actorIsOwner,
+        ) == true
 }

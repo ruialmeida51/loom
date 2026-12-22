@@ -19,10 +19,9 @@ class MemberAccountPositionsScreenViewModel(
     private val params: MemberAccountPositionsScreenViewModelContract.Params,
     private val getMemberAccountPositionsUseCase: GetMemberAccountPositionsUseCase,
 ) : MemberAccountPositionsScreenViewModelContract() {
-    private val mutableState =
-        MutableStateFlow(MemberAccountPositionsState()).launchWith(viewModelScope) { state ->
-            load(state = state)
-        }
+    private val mutableState = MutableStateFlow(MemberAccountPositionsState()).launchWith(viewModelScope) { state ->
+        load(state = state)
+    }
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {

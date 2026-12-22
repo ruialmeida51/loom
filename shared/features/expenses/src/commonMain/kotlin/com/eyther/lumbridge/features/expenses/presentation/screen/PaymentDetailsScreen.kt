@@ -116,9 +116,11 @@ private fun InnerPaymentDetailsScreen(
                         LoomDivider()
                         InfoRow(
                             label = stringResource(Res.string.detail_account),
-                            value =
-                                if (payment.isEveryday) stringResource(Res.string.account_everyday)
-                                else payment.accountName,
+                            value = if (payment.isEveryday) {
+                                stringResource(Res.string.account_everyday)
+                            } else {
+                                payment.accountName
+                            },
                         )
                     }
                 }

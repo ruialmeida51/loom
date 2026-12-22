@@ -57,9 +57,8 @@ class Navigator(
         if (state.isRootDestination(destination)) {
             // Get the backstack for the existing target destination. If it doesn't exist, throw an
             // error as this should never happen if the navigation state is set up correctly.
-            val targetStack =
-                state.getBackstackForRoot(destination)
-                    ?: error("Back stack for $destination not found")
+            val targetStack = state.getBackstackForRoot(destination)
+                ?: error("Back stack for $destination not found")
 
             // If the active root is already correct, and we only have one entry in the stack, we
             // don't need to do anything, we've popped to the root already. After this line
@@ -78,8 +77,7 @@ class Navigator(
 
         // From here onwards, we are navigating to a non-root destination. Get the backstack
         // of whatever our current active root is.
-        val currentStack =
-            state.getActiveBackStack() ?: error("Back stack for ${state.activeRoot} not found")
+        val currentStack = state.getActiveBackStack() ?: error("Back stack for ${state.activeRoot} not found")
 
         // Where is this destination in the current stack?
         val index = currentStack.lastIndexOf(destination)
@@ -116,14 +114,13 @@ class Navigator(
     fun resetTo(destination: NavKey) {
         val isRoot = state.isRootDestination(destination)
 
-        val targetStack =
-            if (isRoot) {
-                state.getBackstackForRoot(destination)
-                    ?: error("Back stack for $destination not found")
-            } else {
-                state.getActiveBackStack()
-                    ?: error("Back stack for ${state.activeRoot} doesn't exist")
-            }
+        val targetStack = if (isRoot) {
+            state.getBackstackForRoot(destination)
+                ?: error("Back stack for $destination not found")
+        } else {
+            state.getActiveBackStack()
+                ?: error("Back stack for ${state.activeRoot} doesn't exist")
+        }
 
         // Clear the target stack and add the destination as the only entry.
         targetStack.clear()
@@ -143,8 +140,7 @@ class Navigator(
      * stack, which [NavDisplay] isn't designed to render.
      */
     fun goBack() {
-        val currentStack =
-            state.getActiveBackStack() ?: error("Back stack for ${state.activeRoot} doesn't exist")
+        val currentStack = state.getActiveBackStack() ?: error("Back stack for ${state.activeRoot} doesn't exist")
 
         if (currentStack.size <= 1) return
 

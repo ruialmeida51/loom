@@ -32,11 +32,10 @@ data class FeedSubscriptionsState(
     val deleteConfirmation: DestructiveConfirmationUi? = removing?.let { subscription ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.feed_remove_title),
-            message =
-                TextResource.Resource(
-                    Res.string.feed_remove_description,
-                    args = listOf(subscription.publisher),
-                ),
+            message = TextResource.Resource(
+                Res.string.feed_remove_description,
+                args = listOf(subscription.publisher),
+            ),
             confirmText = TextResource.Resource(Res.string.feed_remove),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )

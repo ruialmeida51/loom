@@ -67,12 +67,11 @@ data class TasksState(
     val deleteConfirmation: DestructiveConfirmationUi? = deletingTask?.let { task ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.task_delete_title),
-            message =
-                TextResource.Resource(
-                    if (task.recurrence == TaskRecurrenceDomain.NONE) Res.string.task_delete_message
-                    else Res.string.task_delete_recurring_message,
-                    args = listOf(task.title),
-                ),
+            message = TextResource.Resource(
+                if (task.recurrence == TaskRecurrenceDomain.NONE) Res.string.task_delete_message
+                else Res.string.task_delete_recurring_message,
+                args = listOf(task.title),
+            ),
             confirmText = TextResource.Resource(Res.string.task_delete_confirm),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
@@ -80,55 +79,49 @@ data class TasksState(
     val deleting: Boolean = deletingTask?.id in removingIds
 
     val displayError: TextResource? = error ?: loadError
-    val showEmpty: Boolean =
-        !loading &&
-            !refreshing &&
-            items.none { !it.completed && (filter == TaskFilterUi.ALL || it.assigneeId == userId) } &&
-            displayError == null
+    val showEmpty: Boolean = !loading &&
+        !refreshing &&
+        items.none { !it.completed && (filter == TaskFilterUi.ALL || it.assigneeId == userId) } &&
+        displayError == null
 
-    val orderedTasks: List<TaskDomain> =
-        items.sortedWith(
-            compareBy<TaskDomain> { it.completed }
-                .thenBy { it.dueAt == null }
-                .thenBy { it.dueAt }
-                .thenBy { it.id },
-        )
+    val orderedTasks: List<TaskDomain> = items.sortedWith(
+        compareBy<TaskDomain> { it.completed }
+            .thenBy { it.dueAt == null }
+            .thenBy { it.dueAt }
+            .thenBy { it.id },
+    )
 
     /** People are worth showing once someone else shares the household. */
     val showsPeople: Boolean = members.size > 1
 
-    val rows =
-        orderedTasks
-            .filter { filter == TaskFilterUi.ALL || it.assigneeId == userId }
-            .map { task ->
-                val assignee = members.firstOrNull { it.id == task.assigneeId }
-                val activeIds = members.map { it.id }.toSet()
-                TaskRowUi(
-                    task = task,
-                    date = task.toDateUi(today = LocalDate.parse(today), timeZone = timeZone),
-                    assignee = assignee,
-                    assigneeMissing = task.assigneeId != null && assignee == null,
-                    next =
-                        task.nextAssignee(activeIds)?.let { id -> members.firstOrNull { it.id == id } },
-                    isMine = task.assigneeId == userId,
-                )
-            }
-            .toImmutableList()
+    val rows = orderedTasks
+        .filter { filter == TaskFilterUi.ALL || it.assigneeId == userId }
+        .map { task ->
+            val assignee = members.firstOrNull { it.id == task.assigneeId }
+            val activeIds = members.map { it.id }.toSet()
+            TaskRowUi(
+                task = task,
+                date = task.toDateUi(today = LocalDate.parse(today), timeZone = timeZone),
+                assignee = assignee,
+                assigneeMissing = task.assigneeId != null && assignee == null,
+                next = task.nextAssignee(activeIds)?.let { id -> members.firstOrNull { it.id == id } },
+                isMine = task.assigneeId == userId,
+            )
+        }
+        .toImmutableList()
 
     /** The add form says who takes turns: everyone, starting with the chosen person. */
     val canTakeTurns: Boolean = assigneeId != null && recurrence != TaskRecurrenceDomain.NONE
-    val assignCanTakeTurns: Boolean =
-        assignDraftId != null && assigningTask?.recurrence != TaskRecurrenceDomain.NONE
+    val assignCanTakeTurns: Boolean = assignDraftId != null && assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
     val openRows = rows.filterNot { it.task.completed }.toImmutableList()
     val completedRows = rows.filter { it.task.completed }.toImmutableList()
-    val openGroups: ImmutableList<TaskGroupUi> =
-        openRows
-            .groupBy { row -> row.date.toGroupKind() }
-            .entries
-            .sortedBy { it.key.ordinal }
-            .map { (kind, groupRows) -> TaskGroupUi(kind = kind, rows = groupRows.toImmutableList()) }
-            .toImmutableList()
+    val openGroups: ImmutableList<TaskGroupUi> = openRows
+        .groupBy { row -> row.date.toGroupKind() }
+        .entries
+        .sortedBy { it.key.ordinal }
+        .map { (kind, groupRows) -> TaskGroupUi(kind = kind, rows = groupRows.toImmutableList()) }
+        .toImmutableList()
 }
 
 private fun TaskDateUi?.toGroupKind(): TaskGroupKindUi =

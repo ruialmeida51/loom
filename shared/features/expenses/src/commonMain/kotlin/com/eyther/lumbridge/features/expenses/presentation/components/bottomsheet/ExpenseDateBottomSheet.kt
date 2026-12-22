@@ -19,11 +19,9 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseDateBottomSheet(date: LocalDate, onSelected: (LocalDate) -> Unit, onClose: () -> Unit) {
-    val picker =
-        rememberDatePickerState(
-            initialSelectedDateMillis =
-                date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-        )
+    val picker = rememberDatePickerState(
+        initialSelectedDateMillis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
+    )
     FormBottomSheet(
         title = stringResource(Res.string.form_date),
         onAction = {

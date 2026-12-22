@@ -67,25 +67,25 @@ internal fun TaskListRow(
 ) {
     val task = row.task
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .cardSegment(first = first, last = last, gap = gap)
-                .heightIn(min = TaskRowMinimumHeight)
-                .padding(start = LoomSpacing.extraSmall, end = LoomSpacing.extraSmall),
+        modifier = Modifier
+            .fillMaxWidth()
+            .cardSegment(first = first, last = last, gap = gap)
+            .heightIn(min = TaskRowMinimumHeight)
+            .padding(start = LoomSpacing.extraSmall, end = LoomSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            modifier =
-                Modifier.weight(1f)
-                    .toggleable(
-                        value = task.completed,
-                        enabled = !completing && !removing,
-                        role = Role.Checkbox,
-                        onValueChange = { onComplete(task) },
-                    )
-                    .testTag("complete_${task.id}")
-                    .semantics { contentDescription = task.title }
-                    .padding(vertical = LoomSpacing.small),
+            modifier = Modifier
+                .weight(1f)
+                .toggleable(
+                    value = task.completed,
+                    enabled = !completing && !removing,
+                    role = Role.Checkbox,
+                    onValueChange = { onComplete(task) },
+                )
+                .testTag("complete_${task.id}")
+                .semantics { contentDescription = task.title }
+                .padding(vertical = LoomSpacing.small),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
@@ -102,9 +102,11 @@ internal fun TaskListRow(
                     text = task.title,
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (task.completed) TextDecoration.LineThrough else null,
-                    color =
-                        if (task.completed) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.onSurface,
+                    color = if (task.completed) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                 )
                 row.date?.let { TaskDueDate(date = it) }
                 if (showsPeople) TaskPeopleLine(row = row, userId = userId)
@@ -127,26 +129,25 @@ internal fun TaskListRow(
             ActionMenu(
                 contentDescription = stringResource(Res.string.task_options, task.title),
                 modifier = Modifier.testTag("task_actions_${task.id}"),
-                items =
-                    listOfNotNull(
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.task_edit_action),
-                            onClick = { onEdit(task) },
-                            enabled = !completing,
-                        ),
-                        ActionMenuItem(
-                                text = TextResource.Resource(Res.string.task_assign_action),
-                                onClick = { onAssign(task) },
-                                enabled = !completing && !task.completed,
-                            )
-                            .takeIf { showsPeople },
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.task_delete_action),
-                            onClick = { onRemove(task.id) },
-                            enabled = !completing,
-                            destructive = true,
-                        ),
+                items = listOfNotNull(
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.task_edit_action),
+                        onClick = { onEdit(task) },
+                        enabled = !completing,
                     ),
+                    ActionMenuItem(
+                            text = TextResource.Resource(Res.string.task_assign_action),
+                            onClick = { onAssign(task) },
+                            enabled = !completing && !task.completed,
+                        )
+                        .takeIf { showsPeople },
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.task_delete_action),
+                        onClick = { onRemove(task.id) },
+                        enabled = !completing,
+                        destructive = true,
+                    ),
+                ),
             )
     }
 }
@@ -157,12 +158,11 @@ private fun TaskPeopleLine(row: TaskRowUi, userId: String) {
     val assignee = row.assignee
     if (assignee == null && !row.assigneeMissing) return
     val you = stringResource(Res.string.task_you)
-    val name =
-        when {
-            assignee == null -> stringResource(Res.string.task_former_member)
-            assignee.id == userId -> you
-            else -> assignee.name
-        }
+    val name = when {
+        assignee == null -> stringResource(Res.string.task_former_member)
+        assignee.id == userId -> you
+        else -> assignee.name
+    }
     val next = row.next?.let { if (it.id == userId) you else it.name }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -177,16 +177,17 @@ private fun TaskPeopleLine(row: TaskRowUi, userId: String) {
                 modifier = Modifier.size(18.dp),
             )
         Text(
-            text =
-                when {
-                    next == null -> stringResource(Res.string.task_assigned_to, name)
-                    assignee?.id == userId -> stringResource(Res.string.task_your_turn_then, next)
-                    else -> stringResource(Res.string.task_turn_then, name, next)
-                },
+            text = when {
+                next == null -> stringResource(Res.string.task_assigned_to, name)
+                assignee?.id == userId -> stringResource(Res.string.task_your_turn_then, next)
+                else -> stringResource(Res.string.task_turn_then, name, next)
+            },
             style = MaterialTheme.typography.labelMedium,
-            color =
-                if (row.isMine) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (row.isMine) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
     }
 }

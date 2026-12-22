@@ -19,18 +19,21 @@ fun MemberRoleChip(isOwner: Boolean, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color =
-            if (isOwner) LoomColors.positiveContainer
-            else MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (isOwner) {
+            LoomColors.positiveContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
     ) {
         Text(
             text = stringResource(if (isOwner) Res.string.details_owner else Res.string.details_member),
             style = MaterialTheme.typography.labelMedium,
-            color =
-                if (isOwner) LoomColors.onPositiveContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier =
-                Modifier.padding(horizontal = LoomSpacing.small, vertical = LoomSpacing.extraSmall),
+            color = if (isOwner) {
+                LoomColors.onPositiveContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(horizontal = LoomSpacing.small, vertical = LoomSpacing.extraSmall),
         )
     }
 }

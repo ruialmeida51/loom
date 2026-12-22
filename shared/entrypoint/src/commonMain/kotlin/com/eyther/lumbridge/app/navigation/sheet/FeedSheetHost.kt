@@ -17,11 +17,10 @@ internal fun FeedSheetHost(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val requestedSheet =
-        when {
-            state.showFollow -> FeedSheets.FollowFeed
-            else -> null
-        }
+    val requestedSheet = when {
+        state.showFollow -> FeedSheets.FollowFeed
+        else -> null
+    }
     LaunchedEffect(requestedSheet) {
         if (requestedSheet == null) controller.hideBottomSheet()
         else controller.showBottomSheet(requestedSheet)

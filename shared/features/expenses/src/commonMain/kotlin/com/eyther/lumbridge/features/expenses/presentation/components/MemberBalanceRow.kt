@@ -22,12 +22,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MemberBalanceRow(member: MemberBalanceUi) {
-    val statusColor =
-        when {
-            member.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
-            member.balance.isOwed -> LoomColors.positive
-            else -> MaterialTheme.colorScheme.error
-        }
+    val statusColor = when {
+        member.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
+        member.balance.isOwed -> LoomColors.positive
+        else -> MaterialTheme.colorScheme.error
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),

@@ -78,182 +78,153 @@ data class ExpensesState(
     val accountMembers: List<MemberDomain> = participants.filter {
         it.id in account?.participantIds.orEmpty()
     }
-    val canCreateExpense: Boolean =
-        account?.canAddExpense(userId = userId) == true &&
-            accountMembers.isNotEmpty() &&
-            !busy &&
-            !loading
-    private val settlementAvailable: Boolean =
-        userId in account?.memberIds.orEmpty() &&
-            account?.archived == false &&
-            accountMembers.size > 1
+    val canCreateExpense: Boolean = account?.canAddExpense(userId = userId) == true &&
+        accountMembers.isNotEmpty() &&
+        !busy &&
+        !loading
+    private val settlementAvailable: Boolean = userId in account?.memberIds.orEmpty() &&
+        account?.archived == false &&
+        accountMembers.size > 1
     val canRecordSettlement: Boolean = settlementAvailable && !busy && !loading
     val deleteConfirmation: DestructiveConfirmationUi? = deletingAccount?.let { target ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.account_delete_title),
-            message =
-                TextResource.Resource(
-                    Res.string.account_delete_message,
-                    args = listOf(target.name),
-                ),
+            message = TextResource.Resource(
+                Res.string.account_delete_message,
+                args = listOf(target.name),
+            ),
             confirmText = TextResource.Resource(Res.string.account_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     }
-    val entryDeleteConfirmation: DestructiveConfirmationUi? =
-        when {
-            deletingExpense != null ->
-                DestructiveConfirmationUi(
-                    title = TextResource.Resource(Res.string.detail_delete_title),
-                    message =
-                        TextResource.Resource(
-                            Res.string.history_delete_message,
-                            args = listOf(deletingExpense.title),
-                        ),
-                    confirmText = TextResource.Resource(Res.string.detail_delete),
-                    cancelText = TextResource.Resource(Res.string.ui_cancel),
-                )
-            deletingSettlement != null ->
-                DestructiveConfirmationUi(
-                    title = TextResource.Resource(Res.string.payment_delete_title),
-                    message =
-                        TextResource.Resource(
-                            Res.string.payment_delete_message,
-                            args =
-                                listOf(
-                                    MoneyDomain(deletingSettlement.amountMinor, currency)
-                                        .formatted(),
-                                ),
-                        ),
-                    confirmText = TextResource.Resource(Res.string.detail_delete),
-                    cancelText = TextResource.Resource(Res.string.ui_cancel),
-                )
-            else -> null
-        }
+    val entryDeleteConfirmation: DestructiveConfirmationUi? = when {
+        deletingExpense != null ->
+            DestructiveConfirmationUi(
+                title = TextResource.Resource(Res.string.detail_delete_title),
+                message = TextResource.Resource(
+                    Res.string.history_delete_message,
+                    args = listOf(deletingExpense.title),
+                ),
+                confirmText = TextResource.Resource(Res.string.detail_delete),
+                cancelText = TextResource.Resource(Res.string.ui_cancel),
+            )
+        deletingSettlement != null ->
+            DestructiveConfirmationUi(
+                title = TextResource.Resource(Res.string.payment_delete_title),
+                message = TextResource.Resource(
+                    Res.string.payment_delete_message,
+                    args = listOf(
+                        MoneyDomain(deletingSettlement.amountMinor, currency)
+                            .formatted(),
+                    ),
+                ),
+                confirmText = TextResource.Resource(Res.string.detail_delete),
+                cancelText = TextResource.Resource(Res.string.ui_cancel),
+            )
+        else -> null
+    }
     val displayError: TextResource? = error ?: loadError
 
     /** Only the Expenses view pages; balances and suggestions come whole from the server. */
-    val historyPagination: PaginationUi =
-        PaginationUi(
-            hasMore = hasMoreHistory,
-            loadingMore = loadingMoreHistory,
-            loadMoreError = loadMoreHistoryError,
-            enabled = !loading && loadError == null && selectedView == ExpensesViewUi.EXPENSES,
+    val historyPagination: PaginationUi = PaginationUi(
+        hasMore = hasMoreHistory,
+        loadingMore = loadingMoreHistory,
+        loadMoreError = loadMoreHistoryError,
+        enabled = !loading && loadError == null && selectedView == ExpensesViewUi.EXPENSES,
+    )
+    val activeAccounts: ImmutableList<ExpenseAccountDomain> = accounts
+        .filterNot { it.archived }
+        .sortedWith(
+            compareByDescending<ExpenseAccountDomain> { it.isDefault }
+                .thenBy { it.name.lowercase() },
         )
-    val activeAccounts: ImmutableList<ExpenseAccountDomain> =
-        accounts
-            .filterNot { it.archived }
-            .sortedWith(
-                compareByDescending<ExpenseAccountDomain> { it.isDefault }
-                    .thenBy { it.name.lowercase() },
+        .toImmutableList()
+    val archivedAccounts: ImmutableList<ExpenseAccountDomain> = accounts.filter { it.archived }.sortedBy { it.name.lowercase() }.toImmutableList()
+    val manageableAccountIds: ImmutableSet<String> = accounts
+        .filter {
+            it.canManage(userId = userId, isOwner = isOwner)
+        }
+        .map { it.id }
+        .toImmutableSet()
+    val memberNames: ImmutableMap<String, String> = participants.associate { it.id to it.name }.toImmutableMap()
+    val suggestions: ImmutableList<SuggestedSettlementDomain> = HouseholdLedgerDomain.suggestions(balances).toImmutableList()
+    val suggestedRepayments: ImmutableList<SuggestedRepaymentUi> = suggestions
+        .map { settlement ->
+            SuggestedRepaymentUi(
+                settlement = settlement,
+                fromName = memberNames[settlement.from],
+                toName = memberNames[settlement.to],
+                amount = MoneyDomain(settlement.amountMinor, currency).formatted(),
+                isCurrentUserSender = userId == settlement.from,
+                isCurrentUserRecipient = userId == settlement.to,
+                canRecord = settlementAvailable &&
+                    account?.canRecordPayment(userId, settlement.from, settlement.to) ==
+                        true,
+                recordEnabled = canRecordSettlement &&
+                    account?.canRecordPayment(userId, settlement.from, settlement.to) ==
+                        true,
+                counterpartyAvatarPath = participants
+                    .firstOrNull {
+                        it.id ==
+                            if (userId == settlement.from) settlement.to else settlement.from
+                    }
+                    ?.avatarPath,
             )
-            .toImmutableList()
-    val archivedAccounts: ImmutableList<ExpenseAccountDomain> =
-        accounts.filter { it.archived }.sortedBy { it.name.lowercase() }.toImmutableList()
-    val manageableAccountIds: ImmutableSet<String> =
-        accounts
-            .filter {
-                it.canManage(userId = userId, isOwner = isOwner)
-            }
-            .map { it.id }
-            .toImmutableSet()
-    val memberNames: ImmutableMap<String, String> =
-        participants.associate { it.id to it.name }.toImmutableMap()
-    val suggestions: ImmutableList<SuggestedSettlementDomain> =
-        HouseholdLedgerDomain.suggestions(balances).toImmutableList()
-    val suggestedRepayments: ImmutableList<SuggestedRepaymentUi> =
-        suggestions
-            .map { settlement ->
-                SuggestedRepaymentUi(
-                    settlement = settlement,
-                    fromName = memberNames[settlement.from],
-                    toName = memberNames[settlement.to],
-                    amount = MoneyDomain(settlement.amountMinor, currency).formatted(),
-                    isCurrentUserSender = userId == settlement.from,
-                    isCurrentUserRecipient = userId == settlement.to,
-                    canRecord =
-                        settlementAvailable &&
-                            account?.canRecordPayment(userId, settlement.from, settlement.to) ==
-                                true,
-                    recordEnabled =
-                        canRecordSettlement &&
-                            account?.canRecordPayment(userId, settlement.from, settlement.to) ==
-                                true,
-                    counterpartyAvatarPath =
-                        participants
-                            .firstOrNull {
-                                it.id ==
-                                    if (userId == settlement.from) settlement.to else settlement.from
-                            }
-                            ?.avatarPath,
-                )
-            }
-            .toImmutableList()
-    val ownBalance: BalanceSummaryUi =
-        BalanceSummaryUi(
-            money = MoneyDomain(minorUnits = balances[userId] ?: 0L, currency = currency),
-        )
-    val showPersonalSummary: Boolean =
-        suggestedRepayments.count { it.isCurrentUserSender || it.isCurrentUserRecipient } != 1
+        }
+        .toImmutableList()
+    val ownBalance: BalanceSummaryUi = BalanceSummaryUi(
+        money = MoneyDomain(minorUnits = balances[userId] ?: 0L, currency = currency),
+    )
+    val showPersonalSummary: Boolean = suggestedRepayments.count { it.isCurrentUserSender || it.isCurrentUserRecipient } != 1
     /** The shortcut above the ledger: how many bills repeat here and which comes next. */
     val recurringSummary: RecurringSummaryUi? = account?.let {
         RecurringSummaryUi.from(rules = recurring, currency = currency)
     }
 
-    val memberBalances: ImmutableList<MemberBalanceUi> =
-        (account?.memberIds.orEmpty() + account?.guests.orEmpty().filterNot { it.removed }.map { it.id } + balances.keys)
-            .map { id ->
-                MemberBalanceUi(
-                    member =
-                        participants.firstOrNull { it.id == id }
-                            ?: MemberDomain(id = id, name = "", role = ""),
-                    balance =
-                        BalanceSummaryUi(
-                            money =
-                                MoneyDomain(minorUnits = balances[id] ?: 0L, currency = currency),
-                        ),
-                )
-            }
-            .toImmutableList()
+    val memberBalances: ImmutableList<MemberBalanceUi> = (account?.memberIds.orEmpty() + account?.guests.orEmpty().filterNot { it.removed }.map { it.id } + balances.keys)
+        .map { id ->
+            MemberBalanceUi(
+                member = participants.firstOrNull { it.id == id }
+                    ?: MemberDomain(id = id, name = "", role = ""),
+                balance = BalanceSummaryUi(
+                    money = MoneyDomain(minorUnits = balances[id] ?: 0L, currency = currency),
+                ),
+            )
+        }
+        .toImmutableList()
     /** The loaded records, newest entry first in the order people added them. */
-    val history: ImmutableList<ExpenseHistoryItemUi> =
-        (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
-                settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
-            // The same order the server pages in, so a new page only ever adds rows below.
-            .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
-            .map { record ->
-                when (record) {
-                    is LedgerRecordDomain.Purchase ->
-                        ExpenseHistoryItemUi.Purchase(
-                            expense = record.expense,
-                            payerName = memberNames[record.expense.paidBy],
-                            canManage =
-                                account?.canAddExpense(userId = userId) == true &&
-                                    record.expense.canManage(userId = userId, isOwner = isOwner),
-                            amount = MoneyDomain(record.expense.amountMinor, currency).formatted(),
-                            payerAvatarPath =
-                                participants
-                                    .firstOrNull { member -> member.id == record.expense.paidBy }
-                                    ?.avatarPath,
-                            originalAmount =
-                                record.expense.original?.let { original ->
-                                    MoneyDomain(original.amountMinor, original.currency).formatted()
-                                },
-                        )
-                    is LedgerRecordDomain.Repayment ->
-                        ExpenseHistoryItemUi.Repayment(
-                            settlement = record.settlement,
-                            fromName = memberNames[record.settlement.from],
-                            toName = memberNames[record.settlement.to],
-                            canManage =
-                                account?.archived == false &&
-                                    record.settlement.canManage(userId = userId, isOwner = isOwner),
-                            isUserSender = record.settlement.from == userId,
-                            isUserRecipient = record.settlement.to == userId,
-                            amount =
-                                MoneyDomain(record.settlement.amountMinor, currency).formatted(),
-                        )
-                }
+    val history: ImmutableList<ExpenseHistoryItemUi> = (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
+            settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
+        // The same order the server pages in, so a new page only ever adds rows below.
+        .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
+        .map { record ->
+            when (record) {
+                is LedgerRecordDomain.Purchase ->
+                    ExpenseHistoryItemUi.Purchase(
+                        expense = record.expense,
+                        payerName = memberNames[record.expense.paidBy],
+                        canManage = account?.canAddExpense(userId = userId) == true &&
+                            record.expense.canManage(userId = userId, isOwner = isOwner),
+                        amount = MoneyDomain(record.expense.amountMinor, currency).formatted(),
+                        payerAvatarPath = participants
+                            .firstOrNull { member -> member.id == record.expense.paidBy }
+                            ?.avatarPath,
+                        originalAmount = record.expense.original?.let { original ->
+                            MoneyDomain(original.amountMinor, original.currency).formatted()
+                        },
+                    )
+                is LedgerRecordDomain.Repayment ->
+                    ExpenseHistoryItemUi.Repayment(
+                        settlement = record.settlement,
+                        fromName = memberNames[record.settlement.from],
+                        toName = memberNames[record.settlement.to],
+                        canManage = account?.archived == false &&
+                            record.settlement.canManage(userId = userId, isOwner = isOwner),
+                        isUserSender = record.settlement.from == userId,
+                        isUserRecipient = record.settlement.to == userId,
+                        amount = MoneyDomain(record.settlement.amountMinor, currency).formatted(),
+                    )
             }
-            .toImmutableList()
+        }
+        .toImmutableList()
 }

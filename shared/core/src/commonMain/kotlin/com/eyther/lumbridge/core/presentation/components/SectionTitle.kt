@@ -37,11 +37,11 @@ fun SectionTitle(
             // A quiet header link: the section's content carries the visual weight.
             Box(
                 contentAlignment = Alignment.CenterEnd,
-                modifier =
-                    Modifier.heightIn(min = SectionActionMinimumHeight)
-                        .clip(MaterialTheme.shapes.extraSmall)
-                        .clickable(role = Role.Button, onClick = onAction)
-                        .padding(horizontal = LoomSpacing.extraSmall),
+                modifier = Modifier
+                    .heightIn(min = SectionActionMinimumHeight)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = LoomSpacing.extraSmall),
             ) {
                 Text(
                     text = action,

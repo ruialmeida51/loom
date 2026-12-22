@@ -31,13 +31,12 @@ internal fun HomeHost(
     onTasks: () -> Unit,
     onMoney: () -> Unit,
 ) {
-    val state =
-        rememberNavigationState(startRoot = HomeDestination.Home) {
-            subclass(HomeDestination.Home::class)
-            subclass(HomeDestination.Feed::class)
-            subclass(HomeDestination.LegacyReminders::class)
-            subclass(HomeDestination.ExpenseForm::class)
-        }
+    val state = rememberNavigationState(startRoot = HomeDestination.Home) {
+        subclass(HomeDestination.Home::class)
+        subclass(HomeDestination.Feed::class)
+        subclass(HomeDestination.LegacyReminders::class)
+        subclass(HomeDestination.ExpenseForm::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     val quickTaskViewModel: TasksScreenViewModelContract = koinViewModel()
     val destination = state.getActiveBackStack()?.lastOrNull()

@@ -50,29 +50,26 @@ fun ShoppingFavoritesBottomSheet(
                             NavigationRow(
                                 title = favorite.item.name,
                                 glyph = Glyph.STAR,
-                                description =
-                                    if (favorite.alreadyOnList)
-                                        stringResource(Res.string.favorites_on_list)
-                                    else null,
-                                trailingGlyph =
-                                    if (favorite.alreadyOnList) Glyph.CHECK else Glyph.PLUS,
+                                description = if (favorite.alreadyOnList) {
+                                    stringResource(Res.string.favorites_on_list)
+                                } else {
+                                    null
+                                },
+                                trailingGlyph = if (favorite.alreadyOnList) Glyph.CHECK else Glyph.PLUS,
                                 enabled = !busy && !favorite.alreadyOnList,
                                 onClick = { onReuse(favorite.item) },
-                                modifier =
-                                    Modifier.weight(1f).testTag("favorite_${favorite.item.name}"),
+                                modifier = Modifier.weight(1f).testTag("favorite_${favorite.item.name}"),
                             )
                             ActionMenu(
-                                items =
-                                    listOf(
-                                        ActionMenuItem(
-                                            text =
-                                                TextResource.Resource(
-                                                    Res.string.ui_favorite_remove,
-                                                ),
-                                            onClick = { onRemoveFavorite(favorite.item) },
-                                            enabled = !busy,
+                                items = listOf(
+                                    ActionMenuItem(
+                                        text = TextResource.Resource(
+                                            Res.string.ui_favorite_remove,
                                         ),
+                                        onClick = { onRemoveFavorite(favorite.item) },
+                                        enabled = !busy,
                                     ),
+                                ),
                             )
                         }
                     }

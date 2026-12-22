@@ -51,32 +51,30 @@ internal fun BalancesHost(
     portalToolbar: @Composable () -> Unit,
     onRootChanged: (Boolean) -> Unit,
 ) {
-    val state =
-        rememberNavigationState(startRoot = BalancesDestination.Overview) {
-            subclass(BalancesDestination.Overview::class)
-            subclass(BalancesDestination.Recurring::class)
-            subclass(BalancesDestination.RecurringForm::class)
-            subclass(BalancesDestination.Insights::class)
-            subclass(BalancesDestination.Expense::class)
-            subclass(BalancesDestination.Form::class)
-            subclass(BalancesDestination.Payment::class)
-            subclass(BalancesDestination.PaymentForm::class)
-            subclass(BalancesDestination.Receipt::class)
-            subclass(BalancesDestination.AccountForm::class)
-        }
+    val state = rememberNavigationState(startRoot = BalancesDestination.Overview) {
+        subclass(BalancesDestination.Overview::class)
+        subclass(BalancesDestination.Recurring::class)
+        subclass(BalancesDestination.RecurringForm::class)
+        subclass(BalancesDestination.Insights::class)
+        subclass(BalancesDestination.Expense::class)
+        subclass(BalancesDestination.Form::class)
+        subclass(BalancesDestination.Payment::class)
+        subclass(BalancesDestination.PaymentForm::class)
+        subclass(BalancesDestination.Receipt::class)
+        subclass(BalancesDestination.AccountForm::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     var contentRevision by remember { mutableIntStateOf(0) }
     ScreenAnalyticsEffect(
-        screen =
-            when (destination) {
-                BalancesDestination.Overview -> AnalyticsScreenDomain.EXPENSES
-                BalancesDestination.Recurring -> AnalyticsScreenDomain.RECURRING_EXPENSES
-                BalancesDestination.Insights -> AnalyticsScreenDomain.INSIGHTS
-                is BalancesDestination.Expense -> AnalyticsScreenDomain.EXPENSE_DETAILS
-                is BalancesDestination.AccountForm -> AnalyticsScreenDomain.EXPENSE_ACCOUNT_FORM
-                else -> null
-            },
+        screen = when (destination) {
+            BalancesDestination.Overview -> AnalyticsScreenDomain.EXPENSES
+            BalancesDestination.Recurring -> AnalyticsScreenDomain.RECURRING_EXPENSES
+            BalancesDestination.Insights -> AnalyticsScreenDomain.INSIGHTS
+            is BalancesDestination.Expense -> AnalyticsScreenDomain.EXPENSE_DETAILS
+            is BalancesDestination.AccountForm -> AnalyticsScreenDomain.EXPENSE_ACCOUNT_FORM
+            else -> null
+        },
     )
     LaunchedEffect(destination) { onRootChanged(destination == BalancesDestination.Overview) }
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
@@ -211,18 +209,19 @@ internal fun BalancesHost(
                 PaymentFormHost(
                     accountId = key.accountId,
                     paymentId = key.paymentId,
-                    suggestion =
-                        if (
-                            key.suggestedFrom != null &&
-                                key.suggestedTo != null &&
-                                key.suggestedAmountMinor != null
+                    suggestion = if (
+                        key.suggestedFrom != null &&
+                            key.suggestedTo != null &&
+                            key.suggestedAmountMinor != null
+                    ) {
+                        SuggestedSettlementDomain(
+                            from = key.suggestedFrom,
+                            to = key.suggestedTo,
+                            amountMinor = key.suggestedAmountMinor,
                         )
-                            SuggestedSettlementDomain(
-                                from = key.suggestedFrom,
-                                to = key.suggestedTo,
-                                amountMinor = key.suggestedAmountMinor,
-                            )
-                        else null,
+                    } else {
+                        null
+                    },
                     onBack = navigator::goBack,
                     onSaved = {
                         contentRevision++
@@ -311,11 +310,10 @@ internal fun BalancesHost(
                 }
                 val accountState by viewModel.state.platformCollectAsStateOnStart()
                 FlowScaffold(
-                    title =
-                        stringResource(
-                            if (key.accountId == null) Res.string.flow_new_account
-                            else Res.string.flow_edit_account,
-                        ),
+                    title = stringResource(
+                        if (key.accountId == null) Res.string.flow_new_account
+                        else Res.string.flow_edit_account,
+                    ),
                     onBack = navigator::goBack,
                     backEnabled = !accountState.busy,
                 ) {

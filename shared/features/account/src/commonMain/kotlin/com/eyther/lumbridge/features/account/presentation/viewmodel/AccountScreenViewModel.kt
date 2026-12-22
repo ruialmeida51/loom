@@ -51,54 +51,53 @@ class AccountScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
     private val refreshRequests = MutableStateFlow(0)
-    private val mutableState =
-        MutableStateFlow(AccountState())
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        nickname = input.nickname,
-                        mbwayPhone = input.mbwayPhone,
-                        revolutUsername = input.revolutUsername,
-                        paypalUsername = input.paypalUsername,
-                    )
-                }
+    private val mutableState = MutableStateFlow(AccountState())
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    nickname = input.nickname,
+                    mbwayPhone = input.mbwayPhone,
+                    revolutUsername = input.revolutUsername,
+                    paypalUsername = input.paypalUsername,
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getProfileStreamUseCase(userId = params.userId)
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getProfileStreamUseCase(userId = params.userId)
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                profile = result.value,
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toAccountTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    profile = result.value,
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = result.error.toAccountTextResource(),
-                                )
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                getSettingsStreamUseCase().updateState(state) { preferences ->
-                    copy(preferences = preferences)
                 }
+        }
+        .observeWith(viewModelScope) { state ->
+            getSettingsStreamUseCase().updateState(state) { preferences ->
+                copy(preferences = preferences)
             }
-            .observeWith(viewModelScope) { state ->
-                getAppLanguageStreamUseCase().updateState(state) { language ->
-                    copy(language = language)
-                }
+        }
+        .observeWith(viewModelScope) { state ->
+            getAppLanguageStreamUseCase().updateState(state) { language ->
+                copy(language = language)
             }
+        }
 
     override val state = mutableState.asStateFlow()
 
@@ -141,8 +140,7 @@ class AccountScreenViewModel(
         if (result is AppResult.Success)
             mutableState.update { oldState ->
                 oldState.copy(
-                    paymentHandles =
-                        result.value.firstOrNull() ?: PaymentHandlesDomain(userId = params.userId),
+                    paymentHandles = result.value.firstOrNull() ?: PaymentHandlesDomain(userId = params.userId),
                 )
             }
     }
@@ -183,16 +181,14 @@ class AccountScreenViewModel(
         val input = inputState.value
         mutableState.update { oldState -> oldState.copy(busy = true, paymentError = null) }
         launch {
-            val result =
-                savePaymentHandlesUseCase(
-                    handles =
-                        PaymentHandlesDomain(
-                            userId = params.userId,
-                            mbwayPhone = input.mbwayPhone,
-                            revolutUsername = input.revolutUsername,
-                            paypalUsername = input.paypalUsername,
-                        ),
-                )
+            val result = savePaymentHandlesUseCase(
+                handles = PaymentHandlesDomain(
+                    userId = params.userId,
+                    mbwayPhone = input.mbwayPhone,
+                    revolutUsername = input.revolutUsername,
+                    paypalUsername = input.paypalUsername,
+                ),
+            )
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->

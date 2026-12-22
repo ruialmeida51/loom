@@ -27,19 +27,18 @@ suspend inline fun <reified T> SupabaseAccess.selectHouseholdRows(
         val json = Json { ignoreUnknownKeys = true }
         var cursor: String? = null
         do {
-            val page =
-                requireClient()
-                    .from(table)
-                    .select {
-                        filter {
-                            eq("household_id", householdId)
-                            where()
-                            cursor?.let { gt("id", it) }
-                        }
-                        order("id", Order.ASCENDING)
-                        limit(500)
+            val page = requireClient()
+                .from(table)
+                .select {
+                    filter {
+                        eq("household_id", householdId)
+                        where()
+                        cursor?.let { gt("id", it) }
                     }
-                    .decodeList<JsonObject>()
+                    order("id", Order.ASCENDING)
+                    limit(500)
+                }
+                .decodeList<JsonObject>()
             result += page.map { json.decodeFromJsonElement<T>(it) }
             cursor = page.lastOrNull()?.get("id")?.jsonPrimitive?.contentOrNull
         } while (page.size == 500 && cursor != null)

@@ -29,11 +29,10 @@ internal fun CompletedShoppingActions(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LoomSecondaryButton(
-            text =
-                stringResource(
-                    if (allSelected) Res.string.completed_deselect_all
-                    else Res.string.completed_select_all,
-                ),
+            text = stringResource(
+                if (allSelected) Res.string.completed_deselect_all
+                else Res.string.completed_select_all,
+            ),
             onClick = onSelectAll,
             enabled = !busy,
             modifier = Modifier.testTag("select_all_completed"),

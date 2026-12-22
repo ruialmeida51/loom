@@ -74,11 +74,10 @@ fun HouseholdDetailsScreen(
     onMember: (String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickPicture =
-        rememberPicturePicker(
-            onPicked = viewModel::onPicturePicked,
-            onError = viewModel::onPictureError,
-        )
+    val pickPicture = rememberPicturePicker(
+        onPicked = viewModel::onPicturePicked,
+        onError = viewModel::onPictureError,
+    )
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -180,43 +179,39 @@ private fun InnerHouseholdDetailsScreen(
                             HouseholdMemberRow(member = member, onClick = { onMember(member.id) }) {
                                 if (member.canManage)
                                     ActionMenu(
-                                        modifier =
-                                            Modifier.testTag("member_actions_${member.name}"),
-                                        items =
-                                            listOf(
-                                                ActionMenuItem(
-                                                    text =
-                                                        TextResource.Resource(
-                                                            if (member.isOwner)
-                                                                Res.string.management_demote
-                                                            else Res.string.management_promote,
-                                                        ),
-                                                    onClick = {
-                                                        onMemberAction(
-                                                            member.id,
-                                                            if (member.isOwner)
-                                                                HouseholdMemberActionDomain.DEMOTE
-                                                            else
-                                                                HouseholdMemberActionDomain.PROMOTE,
-                                                        )
-                                                    },
-                                                    enabled = !busy,
+                                        modifier = Modifier.testTag("member_actions_${member.name}"),
+                                        items = listOf(
+                                            ActionMenuItem(
+                                                text = TextResource.Resource(
+                                                    if (member.isOwner)
+                                                        Res.string.management_demote
+                                                    else Res.string.management_promote,
                                                 ),
-                                                ActionMenuItem(
-                                                    text =
-                                                        TextResource.Resource(
-                                                            Res.string.management_remove,
-                                                        ),
-                                                    onClick = {
-                                                        onMemberAction(
-                                                            member.id,
-                                                            HouseholdMemberActionDomain.REMOVE,
-                                                        )
-                                                    },
-                                                    enabled = !busy,
-                                                    destructive = true,
-                                                ),
+                                                onClick = {
+                                                    onMemberAction(
+                                                        member.id,
+                                                        if (member.isOwner)
+                                                            HouseholdMemberActionDomain.DEMOTE
+                                                        else
+                                                            HouseholdMemberActionDomain.PROMOTE,
+                                                    )
+                                                },
+                                                enabled = !busy,
                                             ),
+                                            ActionMenuItem(
+                                                text = TextResource.Resource(
+                                                    Res.string.management_remove,
+                                                ),
+                                                onClick = {
+                                                    onMemberAction(
+                                                        member.id,
+                                                        HouseholdMemberActionDomain.REMOVE,
+                                                    )
+                                                },
+                                                enabled = !busy,
+                                                destructive = true,
+                                            ),
+                                        ),
                                     )
                             }
                         }
@@ -251,9 +246,11 @@ private fun InnerHouseholdDetailsScreen(
                 GroupedSurface {
                     NavigationRow(
                         title = stringResource(Res.string.management_leave_row),
-                        description =
-                            if (canLeave) null
-                            else stringResource(Res.string.management_last_owner_hint),
+                        description = if (canLeave) {
+                            null
+                        } else {
+                            stringResource(Res.string.management_last_owner_hint)
+                        },
                         glyph = Glyph.LOG_OUT,
                         emphasisColor = MaterialTheme.colorScheme.error,
                         onClick = onLeave,
@@ -288,13 +285,12 @@ private fun ActiveInvitationCard(
 ) {
     val clipboard = LocalClipboardManager.current
     val share = rememberTextSharer()
-    val expiry =
-        stringResource(
-            Res.string.invitation_expiry_details,
-            calendarDateText(invitation.expiry.date),
-            invitation.hour,
-            invitation.minute,
-        )
+    val expiry = stringResource(
+        Res.string.invitation_expiry_details,
+        calendarDateText(invitation.expiry.date),
+        invitation.hour,
+        invitation.minute,
+    )
     val code = invitation.invitation.code
     val shareText = code?.let { stringResource(Res.string.invitation_share_text, it, expiry) }
     LoomCard {
@@ -306,20 +302,19 @@ private fun ActiveInvitationCard(
             )
             ActionMenu(
                 modifier = Modifier.testTag("invitation_actions"),
-                items =
-                    listOf(
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.invitation_replace),
-                            onClick = onReplace,
-                            enabled = !busy,
-                        ),
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.invitation_revoke),
-                            onClick = onRevoke,
-                            enabled = !busy,
-                            destructive = true,
-                        ),
+                items = listOf(
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.invitation_replace),
+                        onClick = onReplace,
+                        enabled = !busy,
                     ),
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.invitation_revoke),
+                        onClick = onRevoke,
+                        enabled = !busy,
+                        destructive = true,
+                    ),
+                ),
             )
         }
         if (code != null) {

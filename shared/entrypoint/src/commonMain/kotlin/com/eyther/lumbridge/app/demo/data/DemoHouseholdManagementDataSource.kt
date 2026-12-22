@@ -61,8 +61,7 @@ class DemoHouseholdManagementDataSource(private val store: DemoHouseholdStore) :
         requestId: String,
     ): AppResult<Unit> = safeCall {
         if (action != HouseholdMemberActionDomain.LEAVE) requireOwner()
-        val current =
-            store.members.firstOrNull { it.id == member.id } ?: throw HouseholdError.Changed()
+        val current = store.members.firstOrNull { it.id == member.id } ?: throw HouseholdError.Changed()
         if (!current.active || current.version != member.version) throw HouseholdError.Changed()
         if (
             current.isOwner &&
@@ -70,16 +69,15 @@ class DemoHouseholdManagementDataSource(private val store: DemoHouseholdStore) :
                 store.members.count { it.isOwner } <= 1
         )
             throw HouseholdError.LastOwner()
-        val changed =
-            when (action) {
-                HouseholdMemberActionDomain.PROMOTE ->
-                    current.copy(role = "owner", version = current.version + 1)
-                HouseholdMemberActionDomain.DEMOTE ->
-                    current.copy(role = "member", version = current.version + 1)
-                HouseholdMemberActionDomain.REMOVE,
-                HouseholdMemberActionDomain.LEAVE ->
-                    current.copy(active = false, version = current.version + 1)
-            }
+        val changed = when (action) {
+            HouseholdMemberActionDomain.PROMOTE ->
+                current.copy(role = "owner", version = current.version + 1)
+            HouseholdMemberActionDomain.DEMOTE ->
+                current.copy(role = "member", version = current.version + 1)
+            HouseholdMemberActionDomain.REMOVE,
+            HouseholdMemberActionDomain.LEAVE ->
+                current.copy(active = false, version = current.version + 1)
+        }
         store.members = store.members.map { if (it.id == member.id) changed else it }
         store.memberUpdates.value = store.members
         if (!changed.active) invitation.value = null

@@ -33,8 +33,7 @@ import com.eyther.lumbridge.features.feed.generated.resources.feed_status_ready
 import com.eyther.lumbridge.features.feed.generated.resources.feed_status_unsupported
 import org.jetbrains.compose.resources.stringResource
 
-private val RefreshTargetSize =
-    48.dp // Match the overflow control while an individual feed refreshes.
+private val RefreshTargetSize = 48.dp // Match the overflow control while an individual feed refreshes.
 private val RefreshIndicatorSize = 20.dp
 
 /**
@@ -53,17 +52,16 @@ internal fun FeedSubscriptionCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             NavigationRow(
                 title = subscription.publisher,
-                description =
-                    stringResource(
-                        when (subscription.status) {
-                            FeedSubscriptionStatusDomain.PENDING -> Res.string.feed_status_pending
-                            FeedSubscriptionStatusDomain.READY -> Res.string.feed_status_ready
-                            FeedSubscriptionStatusDomain.REFRESH_FAILED ->
-                                Res.string.feed_status_failed
-                            FeedSubscriptionStatusDomain.UNSUPPORTED_PUBLISHER ->
-                                Res.string.feed_status_unsupported
-                        },
-                    ),
+                description = stringResource(
+                    when (subscription.status) {
+                        FeedSubscriptionStatusDomain.PENDING -> Res.string.feed_status_pending
+                        FeedSubscriptionStatusDomain.READY -> Res.string.feed_status_ready
+                        FeedSubscriptionStatusDomain.REFRESH_FAILED ->
+                            Res.string.feed_status_failed
+                        FeedSubscriptionStatusDomain.UNSUPPORTED_PUBLISHER ->
+                            Res.string.feed_status_unsupported
+                    },
+                ),
                 glyph = Glyph.FEED,
                 enabled = enabled,
                 onClick = onEdit,
@@ -79,37 +77,36 @@ internal fun FeedSubscriptionCard(
             } else {
                 ActionMenu(
                     modifier = Modifier.testTag("feed_subscription_actions_${subscription.id}"),
-                    items =
-                        listOf(
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.feed_edit),
-                                onClick = onEdit,
-                                enabled = enabled,
-                            ),
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.feed_refresh),
-                                onClick = onRefresh,
-                                enabled = enabled,
-                            ),
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.feed_remove),
-                                onClick = onRemove,
-                                enabled = enabled,
-                                destructive = true,
-                            ),
+                    items = listOf(
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.feed_edit),
+                            onClick = onEdit,
+                            enabled = enabled,
                         ),
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.feed_refresh),
+                            onClick = onRefresh,
+                            enabled = enabled,
+                        ),
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.feed_remove),
+                            onClick = onRemove,
+                            enabled = enabled,
+                            destructive = true,
+                        ),
+                    ),
                 )
             }
         }
         Text(
             text = subscription.url,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(
-                        start = LoomSpacing.content,
-                        end = LoomSpacing.content,
-                        bottom = LoomSpacing.medium,
-                    ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = LoomSpacing.content,
+                    end = LoomSpacing.content,
+                    bottom = LoomSpacing.medium,
+                ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

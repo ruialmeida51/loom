@@ -7,14 +7,13 @@ import com.eyther.lumbridge.di.notifications.NotificationsModule
 import org.koin.core.annotation.Module
 
 @Module(
-    includes =
-        [
-            HouseholdSetupModule::class,
-            CommonModule::class,
-            NotificationsModule::class,
-            ConsentModule::class,
-            AccountUseCaseModule::class,
-            AccountViewModelModule::class,
-        ],
+    includes = [
+        HouseholdSetupModule::class,
+        CommonModule::class,
+        NotificationsModule::class,
+        ConsentModule::class,
+        AccountUseCaseModule::class,
+        AccountViewModelModule::class,
+    ],
 )
 class AccountModule

@@ -93,52 +93,46 @@ internal fun DemoPortalHost(
     }
     DisposableEffect(accountGraph) { onDispose { accountGraph.close() } }
     val store = stores.getValue(selectedId)
-    val householdGraph =
-        remember(store) {
-            koinApplication {
-                modules(
-                    providedHouseholdModules(
-                        context = store.context,
-                        householdDataSource = DemoHouseholdDataSource(store = store),
-                        householdManagementDataSource =
-                            DemoHouseholdManagementDataSource(store = store),
-                        memberAccountPositionDataSource =
-                            DemoMemberAccountPositionDataSource(store = store),
-                        analyticsDataSource = analytics,
-                        shoppingDataSource = DemoShoppingDataSource(store = store),
-                        shoppingSelectionDataSource =
-                            DemoShoppingSelectionDataSource(store = store),
-                        taskDataSource = DemoTaskDataSource(store = store),
-                        expenseAccountDataSource = DemoExpenseAccountDataSource(store = store),
-                        expenseDataSource = DemoExpenseDataSource(store = store),
-                        expenseReceiptDataSource = DemoExpenseReceiptDataSource(store = store),
-                        recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
-                        feedDataSource = DemoFeedDataSource(store = store),
-                        feedSubscriptionDataSource = DemoFeedSubscriptionDataSource(store = store),
-                        statementDataSource = DemoStatementDataSource(),
-                        statementExportDataSource = CommonStatementExportDataSource(),
-                        settingsDataSource = settings,
-                        paymentHandlesDataSource = paymentHandles,
-                        exchangeRateDataSource = DemoExchangeRateDataSource(),
-                    ),
-                )
-            }
+    val householdGraph = remember(store) {
+        koinApplication {
+            modules(
+                providedHouseholdModules(
+                    context = store.context,
+                    householdDataSource = DemoHouseholdDataSource(store = store),
+                    householdManagementDataSource = DemoHouseholdManagementDataSource(store = store),
+                    memberAccountPositionDataSource = DemoMemberAccountPositionDataSource(store = store),
+                    analyticsDataSource = analytics,
+                    shoppingDataSource = DemoShoppingDataSource(store = store),
+                    shoppingSelectionDataSource = DemoShoppingSelectionDataSource(store = store),
+                    taskDataSource = DemoTaskDataSource(store = store),
+                    expenseAccountDataSource = DemoExpenseAccountDataSource(store = store),
+                    expenseDataSource = DemoExpenseDataSource(store = store),
+                    expenseReceiptDataSource = DemoExpenseReceiptDataSource(store = store),
+                    recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
+                    feedDataSource = DemoFeedDataSource(store = store),
+                    feedSubscriptionDataSource = DemoFeedSubscriptionDataSource(store = store),
+                    statementDataSource = DemoStatementDataSource(),
+                    statementExportDataSource = CommonStatementExportDataSource(),
+                    settingsDataSource = settings,
+                    paymentHandlesDataSource = paymentHandles,
+                    exchangeRateDataSource = DemoExchangeRateDataSource(),
+                ),
+            )
         }
+    }
     DisposableEffect(householdGraph) { onDispose { householdGraph.close() } }
     val accountViewModelScope = rememberHostViewModelStoreOwner()
     KoinIsolatedContext(context = accountGraph) {
-        val accountViewModel: AccountScreenViewModelContract =
-            koinViewModel(key = "preview-account", viewModelStoreOwner = accountViewModelScope) {
-                parametersOf(
-                    AccountScreenViewModelContract.Params(userId = DemoHouseholdStore.USER),
-                )
-            }
-        val navigationState =
-            rememberNavigationState(startRoot = PortalDestination.Household) {
-                subclass(PortalDestination.Household::class)
-                subclass(PortalDestination.Households::class)
-                subclass(PortalDestination.Account::class)
-            }
+        val accountViewModel: AccountScreenViewModelContract = koinViewModel(key = "preview-account", viewModelStoreOwner = accountViewModelScope) {
+            parametersOf(
+                AccountScreenViewModelContract.Params(userId = DemoHouseholdStore.USER),
+            )
+        }
+        val navigationState = rememberNavigationState(startRoot = PortalDestination.Household) {
+            subclass(PortalDestination.Household::class)
+            subclass(PortalDestination.Households::class)
+            subclass(PortalDestination.Account::class)
+        }
         val navigator = remember(navigationState) { Navigator(state = navigationState) }
         val pendingPush by PendingPush.destination.collectAsState()
         LaunchedEffect(pendingPush, store.context.id) {
@@ -208,14 +202,13 @@ internal fun DemoPortalHost(
                                 }
                                 .forEach { household ->
                                     HouseholdChoiceCard(
-                                        household =
-                                            HouseholdDomain(
-                                                id = household.context.id,
-                                                name = household.context.name,
-                                                currency = household.context.currency,
-                                                timeZone = household.context.timeZone,
-                                                imagePath = household.picturePath.value,
-                                            ),
+                                        household = HouseholdDomain(
+                                            id = household.context.id,
+                                            name = household.context.name,
+                                            currency = household.context.currency,
+                                            timeZone = household.context.timeZone,
+                                            imagePath = household.picturePath.value,
+                                        ),
                                         current = household.context.id == store.context.id,
                                         enabled = true,
                                         onClick = {

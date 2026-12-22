@@ -9,18 +9,17 @@ import kotlinx.coroutines.flow.update
 
 /** Payment details for the preview: Alex can be paid with MB Way, Revolut and PayPal. */
 class DemoPaymentHandlesDataSource : PaymentHandlesDataSource {
-    private val handles =
-        MutableStateFlow(
-            mapOf(
-                DemoHouseholdStore.ALEX to
-                    PaymentHandlesDomain(
-                        userId = DemoHouseholdStore.ALEX,
-                        mbwayPhone = "+351912345678",
-                        revolutUsername = "alexsample",
-                        paypalUsername = "AlexSample",
-                    ),
-            ),
-        )
+    private val handles = MutableStateFlow(
+        mapOf(
+            DemoHouseholdStore.ALEX to
+                PaymentHandlesDomain(
+                    userId = DemoHouseholdStore.ALEX,
+                    mbwayPhone = "+351912345678",
+                    revolutUsername = "alexsample",
+                    paypalUsername = "AlexSample",
+                ),
+        ),
+    )
 
     override suspend fun get(userIds: Collection<String>): AppResult<List<PaymentHandlesDomain>> =
         safeCall { userIds.mapNotNull { handles.value[it] } }

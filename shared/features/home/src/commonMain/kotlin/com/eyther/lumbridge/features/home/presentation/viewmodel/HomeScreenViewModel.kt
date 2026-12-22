@@ -38,139 +38,135 @@ class HomeScreenViewModel(
     context: HouseholdContextDomain,
 ) : HomeScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
-    private val mutableState =
-        MutableStateFlow(
-                HomeState(
-                    today = todayIso(context.timeZone),
-                    timeZone = context.timeZone,
-                    userId = context.userId,
-                    currency = context.currency,
-                    greeting =
-                        HomeGreetingUi.forHour(
-                            Clock.System.now().toLocalDateTime(TimeZone.of(context.timeZone)).hour,
-                        ),
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getHomeBalanceStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled =
-                                    state.value.balanceLoading || state.value.balanceRefreshing,
+    private val mutableState = MutableStateFlow(
+        HomeState(
+            today = todayIso(context.timeZone),
+            timeZone = context.timeZone,
+            userId = context.userId,
+            currency = context.currency,
+            greeting = HomeGreetingUi.forHour(
+                Clock.System.now().toLocalDateTime(TimeZone.of(context.timeZone)).hour,
+            ),
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getHomeBalanceStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.balanceLoading || state.value.balanceRefreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                balances = result.value,
+                                balanceLoading = false,
+                                balanceRefreshing = false,
+                                balanceError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                balanceLoading = false,
+                                balanceRefreshing = false,
+                                balanceError = result.error.toExpensesTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    balances = result.value,
-                                    balanceLoading = false,
-                                    balanceRefreshing = false,
-                                    balanceError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    balanceLoading = false,
-                                    balanceRefreshing = false,
-                                    balanceError = result.error.toExpensesTextResource(),
-                                )
-                        }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getMembersStreamUseCase(householdId = context.id, includeInactive = true)
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(members = result.value)
+                        // Names are optional decoration; balances still show without them.
+                        is AppResult.Failure -> this
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getMembersStreamUseCase(householdId = context.id, includeInactive = true)
-                    }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(members = result.value)
-                            // Names are optional decoration; balances still show without them.
-                            is AppResult.Failure -> this
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getHomeTasksStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.tasksLoading || state.value.tasksRefreshing,
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getHomeTasksStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.tasksLoading || state.value.tasksRefreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                taskItems = result.value.tasks,
+                                today = result.value.today,
+                                tasksLoading = false,
+                                tasksRefreshing = false,
+                                tasksError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                tasksLoading = false,
+                                tasksRefreshing = false,
+                                tasksError = result.error.toTasksTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    taskItems = result.value.tasks,
-                                    today = result.value.today,
-                                    tasksLoading = false,
-                                    tasksRefreshing = false,
-                                    tasksError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    tasksLoading = false,
-                                    tasksRefreshing = false,
-                                    tasksError = result.error.toTasksTextResource(),
-                                )
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getHomeShoppingStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled =
-                                    state.value.shoppingLoading || state.value.shoppingRefreshing,
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getHomeShoppingStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.shoppingLoading || state.value.shoppingRefreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                shoppingPreview = result.value,
+                                shoppingLoading = false,
+                                shoppingRefreshing = false,
+                                shoppingError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                shoppingLoading = false,
+                                shoppingRefreshing = false,
+                                shoppingError = result.error.toShoppingTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    shoppingPreview = result.value,
-                                    shoppingLoading = false,
-                                    shoppingRefreshing = false,
-                                    shoppingError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    shoppingLoading = false,
-                                    shoppingRefreshing = false,
-                                    shoppingError = result.error.toShoppingTextResource(),
-                                )
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getFeedStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.feedLoading || state.value.feedRefreshing,
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getFeedStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.feedLoading || state.value.feedRefreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                feedItems = result.value,
+                                feedLoading = false,
+                                feedRefreshing = false,
+                                feedError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                feedLoading = false,
+                                feedRefreshing = false,
+                                feedError = result.error.toFeedTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    feedItems = result.value,
-                                    feedLoading = false,
-                                    feedRefreshing = false,
-                                    feedError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    feedLoading = false,
-                                    feedRefreshing = false,
-                                    feedError = result.error.toFeedTextResource(),
-                                )
-                        }
-                    }
-            }
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {

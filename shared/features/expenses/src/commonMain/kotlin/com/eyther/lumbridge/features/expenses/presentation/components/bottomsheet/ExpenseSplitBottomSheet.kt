@@ -102,13 +102,12 @@ private fun InnerExpenseSplitBottomSheet(
         }
         // The ways to split sit side by side, so the choice is visible rather than in a menu.
         SegmentedTabs(
-            tabs =
-                ExpenseSplitMethodDomain.entries.map { choice ->
-                    SegmentedTab(
-                        label = splitMethodTabLabel(choice),
-                        tag = "split_method_${choice.name.lowercase()}",
-                    )
-                },
+            tabs = ExpenseSplitMethodDomain.entries.map { choice ->
+                SegmentedTab(
+                    label = splitMethodTabLabel(choice),
+                    tag = "split_method_${choice.name.lowercase()}",
+                )
+            },
             selectedIndex = method.ordinal,
             onSelect = { index -> onMethod(ExpenseSplitMethodDomain.entries[index]) },
             modifier = Modifier.testTag("split_method"),

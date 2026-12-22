@@ -60,14 +60,13 @@ class CommonFeedSubscriptionDataSource(
                     .postgrest
                     .rpc(
                         function = "update_feed_subscription",
-                        parameters =
-                            UpdateFeedSubscriptionRequest(
-                                householdId = context.id,
-                                id = subscription.id,
-                                expectedUrl = subscription.url,
-                                newId = replacementId,
-                                url = address,
-                            ),
+                        parameters = UpdateFeedSubscriptionRequest(
+                            householdId = context.id,
+                            id = subscription.id,
+                            expectedUrl = subscription.url,
+                            newId = replacementId,
+                            url = address,
+                        ),
                     )
             }
             replacementId

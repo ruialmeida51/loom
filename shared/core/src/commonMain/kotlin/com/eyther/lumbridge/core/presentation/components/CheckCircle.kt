@@ -43,37 +43,36 @@ fun CheckCircle(
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .size(CheckCircleTouchSize)
-                .then(
-                    if (onCheckedChange == null) Modifier
-                    else
-                        Modifier.toggleable(
-                            value = checked,
-                            enabled = enabled,
-                            role = Role.Checkbox,
-                            onValueChange = onCheckedChange,
-                        ),
-                ),
+        modifier = modifier
+            .size(CheckCircleTouchSize)
+            .then(
+                if (onCheckedChange == null) Modifier
+                else
+                    Modifier.toggleable(
+                        value = checked,
+                        enabled = enabled,
+                        role = Role.Checkbox,
+                        onValueChange = onCheckedChange,
+                    ),
+            ),
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier =
-                Modifier.size(CheckCircleSize)
-                    .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
-                    .clip(shape)
-                    .then(
-                        if (checked) Modifier.background(colors.primary)
-                        else
-                            Modifier.border(
-                                BorderStroke(
-                                    CheckCircleBorderWidth,
-                                    if (muted) colors.outlineVariant else colors.outline,
-                                ),
-                                shape,
+            modifier = Modifier
+                .size(CheckCircleSize)
+                .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
+                .clip(shape)
+                .then(
+                    if (checked) Modifier.background(colors.primary)
+                    else
+                        Modifier.border(
+                            BorderStroke(
+                                CheckCircleBorderWidth,
+                                if (muted) colors.outlineVariant else colors.outline,
                             ),
-                    ),
+                            shape,
+                        ),
+                ),
         ) {
             if (checked)
                 LoomIcon(

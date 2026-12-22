@@ -196,19 +196,18 @@ private fun BalanceSection(settlements: ImmutableList<MemberSettlementUi>) {
 @Composable
 private fun SettlementRow(settlement: MemberSettlementUi) {
     val former = stringResource(Res.string.home_former_member)
-    val text =
-        when {
-            settlement.fromIsYou ->
-                stringResource(Res.string.member_profile_you_owe, settlement.toName ?: former)
-            settlement.toIsYou ->
-                stringResource(Res.string.member_profile_owes_you, settlement.fromName ?: former)
-            else ->
-                stringResource(
-                    Res.string.member_profile_owes,
-                    settlement.fromName ?: former,
-                    settlement.toName ?: former,
-                )
-        }
+    val text = when {
+        settlement.fromIsYou ->
+            stringResource(Res.string.member_profile_you_owe, settlement.toName ?: former)
+        settlement.toIsYou ->
+            stringResource(Res.string.member_profile_owes_you, settlement.fromName ?: former)
+        else ->
+            stringResource(
+                Res.string.member_profile_owes,
+                settlement.fromName ?: former,
+                settlement.toName ?: former,
+            )
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content),
         verticalAlignment = Alignment.CenterVertically,
@@ -239,10 +238,11 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
         if (payOptions != null)
             PayWithSection(
                 options = payOptions,
-                title =
-                    if (payOptions.amount != null)
-                        stringResource(Res.string.member_profile_pay, name, payOptions.amountLabel)
-                    else null,
+                title = if (payOptions.amount != null) {
+                    stringResource(Res.string.member_profile_pay, name, payOptions.amountLabel)
+                } else {
+                    null
+                },
                 hint = null,
                 modifier = Modifier.testTag("member_payment"),
             )

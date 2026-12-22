@@ -28,10 +28,9 @@ fun IconTile(
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .size(size)
-                .background(color = tint?.copy(alpha = 0.12f) ?: colors.primaryContainer, shape = LoomSquircle),
+        modifier = modifier
+            .size(size)
+            .background(color = tint?.copy(alpha = 0.12f) ?: colors.primaryContainer, shape = LoomSquircle),
     ) {
         LoomIcon(
             glyph = glyph,

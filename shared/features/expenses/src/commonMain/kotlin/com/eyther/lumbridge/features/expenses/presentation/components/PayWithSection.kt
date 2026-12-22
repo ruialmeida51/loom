@@ -61,82 +61,82 @@ fun PayWithSection(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         GroupedSurface {
-            val rows =
-                listOfNotNull(
-                    options.paypalLink?.let { link ->
-                        @Composable {
-                            NavigationRow(
-                                title = stringResource(Res.string.pay_paypal),
-                                description =
-                                    if (options.amount != null)
-                                        stringResource(
-                                            Res.string.pay_paypal_amount,
-                                            options.amountLabel,
-                                        )
-                                    else link.removePrefix("https://"),
-                                glyph = Glyph.MONEY,
-                                onClick = { uriHandler.openUri(link) },
-                                modifier = Modifier.testTag("pay_paypal"),
-                            )
-                        }
-                    },
-                    options.revolutLink?.let { link ->
-                        @Composable {
-                            NavigationRow(
-                                title = stringResource(Res.string.pay_revolut),
-                                description =
-                                    if (options.amount != null)
-                                        stringResource(Res.string.pay_revolut_hint)
-                                    else link.removePrefix("https://"),
-                                glyph = Glyph.MONEY,
-                                onClick = {
-                                    options.amount?.let {
-                                        clipboard.setText(AnnotatedString(it))
-                                        copied = "amount"
-                                    }
-                                    uriHandler.openUri(link)
-                                },
-                                modifier = Modifier.testTag("pay_revolut"),
-                            )
-                        }
-                    },
-                    options.handles.mbwayPhone?.let { phone ->
-                        @Composable {
-                            NavigationRow(
-                                title = stringResource(Res.string.pay_mbway),
-                                description =
-                                    when {
-                                        copied != "mbway" -> formatPhone(phone)
-                                        options.amount != null ->
-                                            stringResource(
-                                                Res.string.pay_mbway_copied,
-                                                options.amountLabel,
-                                            )
-                                        else -> stringResource(Res.string.pay_mbway_number_copied)
-                                    },
-                                glyph = Glyph.MONEY,
-                                onClick = {
-                                    // MB Way offers no link that fills in someone and an amount, so
-                                    // copy the number and open the app at its home.
-                                    clipboard.setText(AnnotatedString(phone))
-                                    copied = "mbway"
-                                    runCatching { uriHandler.openUri(MbWayAppLink) }
-                                },
-                                modifier = Modifier.testTag("pay_mbway"),
-                                trailingContent = {
-                                    Text(
-                                        stringResource(
-                                            if (copied == "mbway") Res.string.pay_copied
-                                            else Res.string.pay_open,
-                                        ),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
+            val rows = listOfNotNull(
+                options.paypalLink?.let { link ->
+                    @Composable {
+                        NavigationRow(
+                            title = stringResource(Res.string.pay_paypal),
+                            description = if (options.amount != null) {
+                                stringResource(
+                                    Res.string.pay_paypal_amount,
+                                    options.amountLabel,
+                                )
+                            } else {
+                                link.removePrefix("https://")
+                            },
+                            glyph = Glyph.MONEY,
+                            onClick = { uriHandler.openUri(link) },
+                            modifier = Modifier.testTag("pay_paypal"),
+                        )
+                    }
+                },
+                options.revolutLink?.let { link ->
+                    @Composable {
+                        NavigationRow(
+                            title = stringResource(Res.string.pay_revolut),
+                            description = if (options.amount != null) {
+                                stringResource(Res.string.pay_revolut_hint)
+                            } else {
+                                link.removePrefix("https://")
+                            },
+                            glyph = Glyph.MONEY,
+                            onClick = {
+                                options.amount?.let {
+                                    clipboard.setText(AnnotatedString(it))
+                                    copied = "amount"
+                                }
+                                uriHandler.openUri(link)
+                            },
+                            modifier = Modifier.testTag("pay_revolut"),
+                        )
+                    }
+                },
+                options.handles.mbwayPhone?.let { phone ->
+                    @Composable {
+                        NavigationRow(
+                            title = stringResource(Res.string.pay_mbway),
+                            description = when {
+                                copied != "mbway" -> formatPhone(phone)
+                                options.amount != null ->
+                                    stringResource(
+                                        Res.string.pay_mbway_copied,
+                                        options.amountLabel,
                                     )
-                                },
-                            )
-                        }
-                    },
-                )
+                                else -> stringResource(Res.string.pay_mbway_number_copied)
+                            },
+                            glyph = Glyph.MONEY,
+                            onClick = {
+                                // MB Way offers no link that fills in someone and an amount, so
+                                // copy the number and open the app at its home.
+                                clipboard.setText(AnnotatedString(phone))
+                                copied = "mbway"
+                                runCatching { uriHandler.openUri(MbWayAppLink) }
+                            },
+                            modifier = Modifier.testTag("pay_mbway"),
+                            trailingContent = {
+                                Text(
+                                    stringResource(
+                                        if (copied == "mbway") Res.string.pay_copied
+                                        else Res.string.pay_open,
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                        )
+                    }
+                },
+            )
             rows.forEachIndexed { index, row ->
                 if (index > 0) LoomDivider()
                 row()

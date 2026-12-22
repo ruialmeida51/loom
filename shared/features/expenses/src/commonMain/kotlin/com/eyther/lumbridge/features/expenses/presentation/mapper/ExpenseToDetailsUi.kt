@@ -23,34 +23,30 @@ internal fun ExpenseDomain.toDetailsUi(
         accountName = account.name,
         isEveryday = account.isDefault,
         recurring = recurring,
-        originalAmount =
-            original?.let { MoneyDomain(minorUnits = it.amountMinor, currency = it.currency).formatted() },
+        originalAmount = original?.let { MoneyDomain(minorUnits = it.amountMinor, currency = it.currency).formatted() },
         originalRate = original?.let { "1 ${it.currency} = ${it.rate} ${account.currency}" },
         splitMethod = splitMethod,
-        ownShare =
-            shares[userId]?.let {
-                MoneyDomain(minorUnits = it, currency = account.currency).formatted()
-            },
-        shares =
-            shares
-                .map { (id, amount) ->
-                    val name = memberNames[id]
-                    ExpenseShareUi(
-                        id = id,
-                        name = name,
-                        amount =
-                            MoneyDomain(minorUnits = amount, currency = account.currency)
-                                .formatted(),
-                        isCurrentUser = id == userId,
-                        avatarPath = memberPictures[id],
-                        isGuest = account.guests.any { it.id == id },
-                        isPayer = id == paidBy,
-                    )
-                }
-                .sortedWith(
-                    compareByDescending<ExpenseShareUi> { it.isCurrentUser }
-                        .thenBy { it.name?.lowercase() }
-                        .thenBy { it.id },
+        ownShare = shares[userId]?.let {
+            MoneyDomain(minorUnits = it, currency = account.currency).formatted()
+        },
+        shares = shares
+            .map { (id, amount) ->
+                val name = memberNames[id]
+                ExpenseShareUi(
+                    id = id,
+                    name = name,
+                    amount = MoneyDomain(minorUnits = amount, currency = account.currency)
+                        .formatted(),
+                    isCurrentUser = id == userId,
+                    avatarPath = memberPictures[id],
+                    isGuest = account.guests.any { it.id == id },
+                    isPayer = id == paidBy,
                 )
-                .toImmutableList(),
+            }
+            .sortedWith(
+                compareByDescending<ExpenseShareUi> { it.isCurrentUser }
+                    .thenBy { it.name?.lowercase() }
+                    .thenBy { it.id },
+            )
+            .toImmutableList(),
     )

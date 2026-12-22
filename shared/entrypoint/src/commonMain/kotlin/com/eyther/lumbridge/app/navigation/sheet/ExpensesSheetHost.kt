@@ -26,11 +26,10 @@ internal fun ExpensesSheetHost(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val requested =
-        when {
-            state.showAccounts -> ExpensesSheets.Accounts
-            else -> null
-        }
+    val requested = when {
+        state.showAccounts -> ExpensesSheets.Accounts
+        else -> null
+    }
     LaunchedEffect(requested) {
         if (requested == null) controller.hideBottomSheet()
         else controller.showBottomSheet(requested)

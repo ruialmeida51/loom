@@ -24,13 +24,13 @@ internal fun HouseholdFormLayout(
     Scaffold(topBar = { Toolbar(text = title, showBackButton = true, onBack = onBack) }) { padding
         ->
         Column(
-            modifier =
-                Modifier.fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
             content = content,
         )

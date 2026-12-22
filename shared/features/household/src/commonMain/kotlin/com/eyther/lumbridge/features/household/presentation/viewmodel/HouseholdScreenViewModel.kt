@@ -20,18 +20,17 @@ class HouseholdScreenViewModel(
     private val getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
 ) : HouseholdScreenViewModelContract() {
 
-    private val mutableState =
-        MutableStateFlow(HouseholdState())
-            .launchWith(viewModelScope) { state -> loadHouseholds(state = state) }
-            // Picks up this app's later changes (such as a new household picture) silently.
-            .observeWith(viewModelScope) { state ->
-                getHouseholdsStreamUseCase().updateState(state) { result ->
-                    when (result) {
-                        is AppResult.Success -> copy(items = result.value)
-                        is AppResult.Failure -> this
-                    }
+    private val mutableState = MutableStateFlow(HouseholdState())
+        .launchWith(viewModelScope) { state -> loadHouseholds(state = state) }
+        // Picks up this app's later changes (such as a new household picture) silently.
+        .observeWith(viewModelScope) { state ->
+            getHouseholdsStreamUseCase().updateState(state) { result ->
+                when (result) {
+                    is AppResult.Success -> copy(items = result.value)
+                    is AppResult.Failure -> this
                 }
             }
+        }
 
     override val state = mutableState.asStateFlow()
 
@@ -48,10 +47,11 @@ class HouseholdScreenViewModel(
     }
 
     private suspend fun loadHouseholds(state: MutableStateFlow<HouseholdState>) {
-        val result =
-            if (state.value.loading || state.value.refreshing) {
-                delayAtLeast { getHouseholdsUseCase() }
-            } else getHouseholdsUseCase()
+        val result = if (state.value.loading || state.value.refreshing) {
+            delayAtLeast { getHouseholdsUseCase() }
+        } else {
+            getHouseholdsUseCase()
+        }
         state.update { oldState ->
             when (result) {
                 is AppResult.Success ->

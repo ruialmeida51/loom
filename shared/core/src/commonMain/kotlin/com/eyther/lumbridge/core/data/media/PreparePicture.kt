@@ -21,18 +21,17 @@ const val PICTURE_MAXIMUM_SOURCE_BYTES = 25_000_000
 suspend fun preparePicture(bytes: ByteArray): ByteArray {
     if (bytes.isEmpty()) throw PictureError.Unreadable()
     if (bytes.size > PICTURE_MAXIMUM_SOURCE_BYTES) throw PictureError.TooLarge()
-    val encoded =
-        try {
-            encodeJpeg(
-                bytes = bytes,
-                maximumEdge = PICTURE_MAXIMUM_EDGE,
-                jpegQualities = PictureJpegQualities,
-                maximumBytes = PICTURE_MAXIMUM_BYTES,
-            )
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            throw PictureError.Unreadable(cause = error)
-        }
+    val encoded = try {
+        encodeJpeg(
+            bytes = bytes,
+            maximumEdge = PICTURE_MAXIMUM_EDGE,
+            jpegQualities = PictureJpegQualities,
+            maximumBytes = PICTURE_MAXIMUM_BYTES,
+        )
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        throw PictureError.Unreadable(cause = error)
+    }
     return encoded?.takeIf { it.isNotEmpty() } ?: throw PictureError.TooLarge()
 }

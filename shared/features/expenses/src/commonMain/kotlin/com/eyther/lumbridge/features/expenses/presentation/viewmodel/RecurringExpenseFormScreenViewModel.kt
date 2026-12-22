@@ -44,20 +44,19 @@ class RecurringExpenseFormScreenViewModel(
 
     private var initialized: Boolean = false
     private val inputState = MutableStateFlow(InnerInputState())
-    private val mutableState =
-        MutableStateFlow(RecurringExpenseFormState(userId = context.userId))
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        title = input.title,
-                        amount = input.amount,
-                        paidBy = input.paidBy,
-                        nextOn = input.nextOn,
-                        split = input.split,
-                    )
-                }
+    private val mutableState = MutableStateFlow(RecurringExpenseFormState(userId = context.userId))
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    title = input.title,
+                    amount = input.amount,
+                    paidBy = input.paidBy,
+                    nextOn = input.nextOn,
+                    split = input.split,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadForm(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onTitleChanged(value: String) {
@@ -95,20 +94,18 @@ class RecurringExpenseFormScreenViewModel(
             val result = safeCall {
                 val amount = MoneyDomain.parse(text = input.amount, currency = currency).minorUnits
                 saveRecurringExpenseUseCase(
-                        rule =
-                            rule.copy(
-                                title = input.title,
+                        rule = rule.copy(
+                            title = input.title,
+                            amountMinor = amount,
+                            paidBy = input.paidBy,
+                            nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
+                            shares = ExpenseSplitDomain.resolve(
                                 amountMinor = amount,
-                                paidBy = input.paidBy,
-                                nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
-                                shares =
-                                    ExpenseSplitDomain.resolve(
-                                        amountMinor = amount,
-                                        selection = input.split,
-                                    ),
-                                splitMethod = input.split.method,
-                                splitValues = input.split.values,
+                                selection = input.split,
                             ),
+                            splitMethod = input.split.method,
+                            splitValues = input.split.values,
+                        ),
                     )
                     .getOrThrow()
             }
@@ -144,12 +141,11 @@ class RecurringExpenseFormScreenViewModel(
                     inputState.value =
                         InnerInputState(
                             title = data.rule.title,
-                            amount =
-                                MoneyDomain(
-                                        minorUnits = data.rule.amountMinor,
-                                        currency = data.account.currency,
-                                    )
-                                    .inputText(),
+                            amount = MoneyDomain(
+                                minorUnits = data.rule.amountMinor,
+                                currency = data.account.currency,
+                            )
+                                .inputText(),
                             paidBy = data.rule.paidBy,
                             nextOn = data.rule.nextOn,
                             split = data.rule.split,

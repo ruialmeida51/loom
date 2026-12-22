@@ -40,12 +40,11 @@ fun Toolbar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(windowInsets)
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(windowInsets)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

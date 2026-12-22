@@ -52,12 +52,11 @@ class CommonTaskDataSource(
         return safeApiCall(
             mapError = Exception::toTaskError,
         ) {
-            val request =
-                CompleteTaskRequest(
-                    taskId = task.id,
-                    completed = !task.completed,
-                    expectedDueAt = task.dueAt?.toString(),
-                )
+            val request = CompleteTaskRequest(
+                taskId = task.id,
+                completed = !task.completed,
+                expectedDueAt = task.dueAt?.toString(),
+            )
 
             access.write { client ->
                 client.postgrest.rpc("complete_task", request)

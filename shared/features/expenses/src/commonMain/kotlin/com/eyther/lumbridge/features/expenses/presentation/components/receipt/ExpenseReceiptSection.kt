@@ -48,8 +48,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import org.jetbrains.compose.resources.stringResource
 
-private val DraftPreviewHeight =
-    144.dp // A useful preview without turning expense capture into a photo screen.
+private val DraftPreviewHeight = 144.dp // A useful preview without turning expense capture into a photo screen.
 private val ReceiptThumbnailHeight = 80.dp
 private val ReceiptThumbnailWidth = 64.dp
 
@@ -85,27 +84,27 @@ internal fun ExpenseReceiptSection(
                 if (photo != null)
                     ReceiptImage(
                         photo = photo,
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .height(DraftPreviewHeight)
-                                .padding(LoomSpacing.small),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(DraftPreviewHeight)
+                            .padding(LoomSpacing.small),
                         onInvalidPhoto = onInvalidPhoto,
                     )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (hasThumbnail) {
-                        val thumbnailModifier =
-                            Modifier.padding(
-                                    start = LoomSpacing.small,
-                                    top = LoomSpacing.small,
-                                    bottom = LoomSpacing.small,
-                                )
-                                .size(
-                                    width = ReceiptThumbnailWidth,
-                                    height = ReceiptThumbnailHeight,
-                                )
-                                .clip(MaterialTheme.shapes.small)
-                                .clickable(onClick = onView)
-                                .testTag("receipt_thumbnail")
+                        val thumbnailModifier = Modifier
+                            .padding(
+                                start = LoomSpacing.small,
+                                top = LoomSpacing.small,
+                                bottom = LoomSpacing.small,
+                            )
+                            .size(
+                                width = ReceiptThumbnailWidth,
+                                height = ReceiptThumbnailHeight,
+                            )
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(onClick = onView)
+                            .testTag("receipt_thumbnail")
                         if (preview != null)
                             ReceiptImage(
                                 photo = preview,
@@ -115,25 +114,22 @@ internal fun ExpenseReceiptSection(
                             )
                         else
                             Box(
-                                modifier =
-                                    thumbnailModifier.shimmer(
-                                        shouldShimmer = true,
-                                        shape = MaterialTheme.shapes.small,
-                                    ),
+                                modifier = thumbnailModifier.shimmer(
+                                    shouldShimmer = true,
+                                    shape = MaterialTheme.shapes.small,
+                                ),
                             )
                     }
                     NavigationRow(
-                        title =
-                            stringResource(
-                                if (attached || photo != null) Res.string.receipt_title
-                                else Res.string.receipt_add,
-                            ),
-                        description =
-                            when {
-                                photo != null -> stringResource(Res.string.receipt_ready)
-                                attached -> stringResource(Res.string.receipt_view)
-                                else -> null
-                            },
+                        title = stringResource(
+                            if (attached || photo != null) Res.string.receipt_title
+                            else Res.string.receipt_add,
+                        ),
+                        description = when {
+                            photo != null -> stringResource(Res.string.receipt_ready)
+                            attached -> stringResource(Res.string.receipt_view)
+                            else -> null
+                        },
                         glyph = if (hasThumbnail) null else Glyph.PHOTO,
                         onClick = if (attached && photo == null) onView else menu::show,
                         enabled = !busy && (canManage || attached),
@@ -145,53 +141,48 @@ internal fun ExpenseReceiptSection(
                                     state = menu,
                                     contentDescription = stringResource(Res.string.receipt_options),
                                     modifier = Modifier.testTag("receipt_options"),
-                                    items =
-                                        buildList {
+                                    items = buildList {
+                                        add(
+                                            ActionMenuItem(
+                                                text = TextResource.Resource(
+                                                    Res.string.receipt_gallery,
+                                                ),
+                                                onClick = onGallery,
+                                                enabled = !busy,
+                                            ),
+                                        )
+                                        if (cameraSupported)
                                             add(
                                                 ActionMenuItem(
-                                                    text =
-                                                        TextResource.Resource(
-                                                            Res.string.receipt_gallery,
-                                                        ),
-                                                    onClick = onGallery,
+                                                    text = TextResource.Resource(
+                                                        Res.string.receipt_camera,
+                                                    ),
+                                                    onClick = onCamera,
                                                     enabled = !busy,
                                                 ),
                                             )
-                                            if (cameraSupported)
-                                                add(
-                                                    ActionMenuItem(
-                                                        text =
-                                                            TextResource.Resource(
-                                                                Res.string.receipt_camera,
-                                                            ),
-                                                        onClick = onCamera,
-                                                        enabled = !busy,
+                                        when {
+                                            photo != null -> add(
+                                                ActionMenuItem(
+                                                    text = TextResource.Resource(
+                                                        Res.string.receipt_discard,
                                                     ),
-                                                )
-                                            when {
-                                                photo != null -> add(
-                                                    ActionMenuItem(
-                                                        text =
-                                                            TextResource.Resource(
-                                                                Res.string.receipt_discard,
-                                                            ),
-                                                        onClick = onDiscard,
-                                                        enabled = !busy,
+                                                    onClick = onDiscard,
+                                                    enabled = !busy,
+                                                ),
+                                            )
+                                            canDelete && attached -> add(
+                                                ActionMenuItem(
+                                                    text = TextResource.Resource(
+                                                        Res.string.receipt_delete,
                                                     ),
-                                                )
-                                                canDelete && attached -> add(
-                                                    ActionMenuItem(
-                                                        text =
-                                                            TextResource.Resource(
-                                                                Res.string.receipt_delete,
-                                                            ),
-                                                        onClick = onDelete,
-                                                        enabled = !busy,
-                                                        destructive = true,
-                                                    ),
-                                                )
-                                            }
-                                        },
+                                                    onClick = onDelete,
+                                                    enabled = !busy,
+                                                    destructive = true,
+                                                ),
+                                            )
+                                        }
+                                    },
                                 )
                                 else -> {
                                     LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))

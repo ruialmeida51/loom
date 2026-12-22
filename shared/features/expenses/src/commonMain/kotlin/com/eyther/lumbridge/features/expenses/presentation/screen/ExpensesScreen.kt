@@ -102,8 +102,7 @@ fun ExpensesScreen(
                 balanceShareText(
                     account = account,
                     names = state.memberNames,
-                    balances =
-                        state.memberBalances.map { it.member.id to it.balance.money.minorUnits },
+                    balances = state.memberBalances.map { it.member.id to it.balance.money.minorUnits },
                     suggestions = state.suggestions,
                     userId = state.userId,
                     ownHandles = state.ownPaymentHandles,
@@ -172,9 +171,11 @@ fun ExpensesScreen(
             confirmation = confirmation,
             busy = state.busy,
             error = state.entryDeleteError,
-            confirmationTag =
-                if (state.deletingExpense != null) "confirm_delete_expense_entry"
-                else "confirm_delete_payment",
+            confirmationTag = if (state.deletingExpense != null) {
+                "confirm_delete_expense_entry"
+            } else {
+                "confirm_delete_payment"
+            },
             onConfirm = viewModel::onEntryDeleteConfirmed,
             onDismiss = viewModel::onEntryDeleteCancelled,
         )
@@ -240,49 +241,47 @@ private fun InnerExpensesScreen(
                     onSelect = onSelectAccount,
                     onCreate = onCreateAccount,
                     // The ⋮ acts on the selected account; "All accounts" reaches archived ones.
-                    menu =
-                        listOfNotNull(
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.ui_recurring_expenses),
-                                onClick = onRecurringExpenses,
-                            ),
-                            account
-                                ?.takeIf { canManageAccount }
-                                ?.let {
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_rename),
-                                        onClick = { onEditAccount(it) },
-                                        enabled = !busy,
-                                    )
-                                },
-                            account
-                                ?.takeIf { canManageAccount }
-                                ?.let {
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (it.archived) Res.string.account_restore
-                                                else Res.string.account_archive,
-                                            ),
-                                        onClick = { onArchiveAccount(it) },
-                                        enabled = !busy,
-                                    )
-                                },
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.account_manage),
-                                onClick = onManage,
-                            ),
-                            account
-                                ?.takeIf { canManageAccount }
-                                ?.let {
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_delete),
-                                        onClick = { onDeleteAccount(it) },
-                                        enabled = !busy,
-                                        destructive = true,
-                                    )
-                                },
+                    menu = listOfNotNull(
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.ui_recurring_expenses),
+                            onClick = onRecurringExpenses,
                         ),
+                        account
+                            ?.takeIf { canManageAccount }
+                            ?.let {
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_rename),
+                                    onClick = { onEditAccount(it) },
+                                    enabled = !busy,
+                                )
+                            },
+                        account
+                            ?.takeIf { canManageAccount }
+                            ?.let {
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (it.archived) Res.string.account_restore
+                                        else Res.string.account_archive,
+                                    ),
+                                    onClick = { onArchiveAccount(it) },
+                                    enabled = !busy,
+                                )
+                            },
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.account_manage),
+                            onClick = onManage,
+                        ),
+                        account
+                            ?.takeIf { canManageAccount }
+                            ?.let {
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_delete),
+                                    onClick = { onDeleteAccount(it) },
+                                    enabled = !busy,
+                                    destructive = true,
+                                )
+                            },
+                    ),
                     onShare = onShareBalances,
                     shareEnabled = account != null && !loading && !preparingShare,
                     modifier = Modifier.padding(bottom = LoomSpacing.small),
@@ -296,17 +295,16 @@ private fun InnerExpensesScreen(
             item {
                 Column(modifier = Modifier.padding(bottom = LoomSpacing.content)) {
                     SegmentedTabs(
-                        tabs =
-                            listOf(
-                                SegmentedTab(
-                                    label = stringResource(Res.string.history_expenses),
-                                    tag = "balances_view_expenses",
-                                ),
-                                SegmentedTab(
-                                    label = stringResource(Res.string.history_balances),
-                                    tag = "balances_view_balances",
-                                ),
+                        tabs = listOf(
+                            SegmentedTab(
+                                label = stringResource(Res.string.history_expenses),
+                                tag = "balances_view_expenses",
                             ),
+                            SegmentedTab(
+                                label = stringResource(Res.string.history_balances),
+                                tag = "balances_view_balances",
+                            ),
+                        ),
                         selectedIndex = selectedView.ordinal,
                         onSelect = { index -> onView(ExpensesViewUi.entries[index]) },
                     )

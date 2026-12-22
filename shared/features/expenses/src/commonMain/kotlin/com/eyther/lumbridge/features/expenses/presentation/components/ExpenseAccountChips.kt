@@ -62,16 +62,16 @@ internal fun ExpenseAccountChips(
             ActionMenu(modifier = Modifier.testTag("balances_actions"), items = menu)
         }
         Row(
-            modifier =
-                Modifier.bleedHorizontally(LoomSpacing.content)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(
-                        start = LoomSpacing.content,
-                        end = LoomSpacing.content,
-                        top = 2.dp,
-                        bottom = 4.dp,
-                    )
-                    .selectableGroup(),
+            modifier = Modifier
+                .bleedHorizontally(LoomSpacing.content)
+                .horizontalScroll(rememberScrollState())
+                .padding(
+                    start = LoomSpacing.content,
+                    end = LoomSpacing.content,
+                    top = 2.dp,
+                    bottom = 4.dp,
+                )
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -84,9 +84,11 @@ internal fun ExpenseAccountChips(
                     selected = isSelected,
                     leadingGlyph = account.glyph(),
                     onClick = { if (!isSelected) onSelect(account.id) },
-                    modifier =
-                        if (isSelected) Modifier.testTag("expense_accounts")
-                        else Modifier.testTag("account_chip_${account.name}"),
+                    modifier = if (isSelected) {
+                        Modifier.testTag("expense_accounts")
+                    } else {
+                        Modifier.testTag("account_chip_${account.name}")
+                    },
                 )
             }
             AddPill(

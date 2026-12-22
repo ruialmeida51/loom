@@ -25,9 +25,8 @@ class DemoTaskDataSource(private val store: DemoHouseholdStore) : TaskDataSource
                     row.recurrence != TaskRecurrenceDomain.NONE && !row.completed -> {
                         row.copy(
                             dueAt = row.nextDue(store.context.timeZone),
-                            assigneeId =
-                                row.nextAssignee(store.members.map { it.id }.toSet())
-                                    ?: row.assigneeId,
+                            assigneeId = row.nextAssignee(store.members.map { it.id }.toSet())
+                                ?: row.assigneeId,
                         )
                     }
                     else -> row.copy(completed = !row.completed)

@@ -69,68 +69,67 @@ class TasksScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
 
-    private val mutableState =
-        MutableStateFlow(
-                TasksState(
-                    timeZone = context.timeZone,
-                    today = todayIso(context.timeZone),
-                    userId = context.userId,
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        title = input.title,
-                        date = input.date,
-                        time = input.time,
-                        recurrence = input.recurrence,
-                        hasDueDate = input.hasDueDate,
-                        notificationEnabled = input.notificationEnabled,
-                        assigneeId = input.assigneeId,
-                        takesTurns = input.takesTurns,
-                    )
-                }
+    private val mutableState = MutableStateFlow(
+        TasksState(
+            timeZone = context.timeZone,
+            today = todayIso(context.timeZone),
+            userId = context.userId,
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    title = input.title,
+                    date = input.date,
+                    time = input.time,
+                    recurrence = input.recurrence,
+                    hasDueDate = input.hasDueDate,
+                    notificationEnabled = input.notificationEnabled,
+                    assigneeId = input.assigneeId,
+                    takesTurns = input.takesTurns,
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                // Names are a nicety; a failure leaves tasks usable without them.
-                refreshRequests
-                    .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(members = result.value)
-                            is AppResult.Failure -> this
-                        }
+        }
+        .observeWith(viewModelScope) { state ->
+            // Names are a nicety; a failure leaves tasks usable without them.
+            refreshRequests
+                .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(members = result.value)
+                        is AppResult.Failure -> this
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getTasksStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getTasksStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .map { it to todayIso(context.timeZone) }
+                .updateState(state) { (result, currentDate) ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                items = result.value,
+                                loading = false,
+                                refreshing = false,
+                                today = currentDate,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                today = currentDate,
+                                loadError = result.error.toTasksTextResource(),
                             )
                     }
-                    .map { it to todayIso(context.timeZone) }
-                    .updateState(state) { (result, currentDate) ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    items = result.value,
-                                    loading = false,
-                                    refreshing = false,
-                                    today = currentDate,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    today = currentDate,
-                                    loadError = result.error.toTasksTextResource(),
-                                )
-                        }
-                    }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
@@ -262,23 +261,21 @@ class TasksScreenViewModel(
         if (current.assigning) return
         mutableState.update { oldState -> oldState.copy(assigning = true) }
         launch {
-            val result =
-                assignTaskUseCase(
-                    task = task,
-                    assigneeId = current.assignDraftId,
-                    takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
-                    memberIds = current.members.map { it.id },
-                )
+            val result = assignTaskUseCase(
+                task = task,
+                assigneeId = current.assignDraftId,
+                takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
+                memberIds = current.members.map { it.id },
+            )
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
                         oldState.copy(
                             assigning = false,
                             assigningTask = null,
-                            items =
-                                oldState.items.map {
-                                    if (it.id == result.value.id) result.value else it
-                                },
+                            items = oldState.items.map {
+                                if (it.id == result.value.id) result.value else it
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -305,42 +302,40 @@ class TasksScreenViewModel(
             val memberIds = state.value.members.map { it.id }
             val date = input.date.takeIf { input.hasDueDate }
             when (
-                val result =
-                    if (editing != null)
-                        updateTaskUseCase(
-                            task = editing,
-                            title = input.title,
-                            date = date,
-                            time = input.time,
-                            recurrence = input.recurrence,
-                            notificationEnabled = input.notificationEnabled,
-                            assigneeId = input.assigneeId,
-                            takesTurns = takesTurns,
-                            memberIds = memberIds,
-                        )
-                    else
-                        addTaskUseCase(
-                            title = input.title,
-                            date = date,
-                            time = input.time,
-                            recurrence = input.recurrence,
-                            notificationEnabled = input.notificationEnabled,
-                            assigneeId = input.assigneeId,
-                            takesTurns = takesTurns,
-                            memberIds = memberIds,
-                        )
+                val result = if (editing != null) {
+                    updateTaskUseCase(
+                        task = editing,
+                        title = input.title,
+                        date = date,
+                        time = input.time,
+                        recurrence = input.recurrence,
+                        notificationEnabled = input.notificationEnabled,
+                        assigneeId = input.assigneeId,
+                        takesTurns = takesTurns,
+                        memberIds = memberIds,
+                    )
+                } else {
+                    addTaskUseCase(
+                        title = input.title,
+                        date = date,
+                        time = input.time,
+                        recurrence = input.recurrence,
+                        notificationEnabled = input.notificationEnabled,
+                        assigneeId = input.assigneeId,
+                        takesTurns = takesTurns,
+                        memberIds = memberIds,
+                    )
+                }
             ) {
                 is AppResult.Success -> {
                     mutableState.update { oldState ->
                         oldState.copy(
-                            items =
-                                oldState.items.filterNot { it.id == result.value.id } +
-                                    result.value,
+                            items = oldState.items.filterNot { it.id == result.value.id } +
+                                result.value,
                             showAdd = false,
                             editingTask = null,
-                            notificationPrimeRequest =
-                                oldState.notificationPrimeRequest +
-                                    if (input.hasDueDate && input.notificationEnabled) 1 else 0,
+                            notificationPrimeRequest = oldState.notificationPrimeRequest +
+                                if (input.hasDueDate && input.notificationEnabled) 1 else 0,
                             busy = false,
                         )
                     }
@@ -380,15 +375,14 @@ class TasksScreenViewModel(
                     is AppResult.Success ->
                         oldState.copy(
                             completingIds = oldState.completingIds.remove(item.id),
-                            items =
-                                oldState.items.map { task ->
-                                    if (
-                                        task.id == item.id &&
-                                            task.recurrence == TaskRecurrenceDomain.NONE
-                                    )
-                                        task.copy(completed = !item.completed)
-                                    else task
-                                },
+                            items = oldState.items.map { task ->
+                                if (
+                                    task.id == item.id &&
+                                        task.recurrence == TaskRecurrenceDomain.NONE
+                                )
+                                    task.copy(completed = !item.completed)
+                                else task
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(

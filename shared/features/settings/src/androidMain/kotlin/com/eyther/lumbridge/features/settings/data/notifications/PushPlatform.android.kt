@@ -49,13 +49,11 @@ actual object PushPlatform {
     actual suspend fun getPermission(): NotificationPermissionDomain {
         val context = PlatformStorage.applicationContext
         if (FirebaseApp.getApps(context).isEmpty()) return NotificationPermissionDomain.UNAVAILABLE
-        val permissionGranted =
-            Build.VERSION.SDK_INT < 33 ||
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-        val notificationsEnabled =
-            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                .areNotificationsEnabled()
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        val notificationsEnabled = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .areNotificationsEnabled()
         val requestedBefore = PlatformStorage.get("notification-os-requested") == "true"
         return when {
             permissionGranted && notificationsEnabled -> NotificationPermissionDomain.GRANTED
@@ -92,18 +90,17 @@ actual object PushPlatform {
             requireDomain(granted) {
                 SettingsError.PermissionDenied()
             }
-            val token =
-                suspendCancellableCoroutine<String> { continuation ->
-                    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                        if (continuation.isActive) {
-                            if (task.isSuccessful) continuation.resume(task.result)
-                            else
-                                continuation.resumeWithException(
-                                    SettingsError.RegistrationFailed(cause = task.exception),
-                                )
-                        }
+            val token = suspendCancellableCoroutine<String> { continuation ->
+                FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                    if (continuation.isActive) {
+                        if (task.isSuccessful) continuation.resume(task.result)
+                        else
+                            continuation.resumeWithException(
+                                SettingsError.RegistrationFailed(cause = task.exception),
+                            )
                     }
                 }
+            }
             NativePushBridge.setToken(token, "fcm")
             token to "fcm"
         }

@@ -36,17 +36,15 @@ internal fun HouseholdSetupHost(
     currentHouseholdId: String? = null,
 ) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.HOUSEHOLDS)
-    val selectionViewModel: HouseholdScreenViewModelContract =
-        koinViewModel(key = "households-$userId")
-    val state =
-        rememberNavigationState(
-            startRoot = HouseholdSetupDestination.Select,
-            roots = setOf(HouseholdSetupDestination.Select),
-        ) {
-            subclass(HouseholdSetupDestination.Select::class)
-            subclass(HouseholdSetupDestination.Create::class)
-            subclass(HouseholdSetupDestination.Join::class)
-        }
+    val selectionViewModel: HouseholdScreenViewModelContract = koinViewModel(key = "households-$userId")
+    val state = rememberNavigationState(
+        startRoot = HouseholdSetupDestination.Select,
+        roots = setOf(HouseholdSetupDestination.Select),
+    ) {
+        subclass(HouseholdSetupDestination.Select::class)
+        subclass(HouseholdSetupDestination.Create::class)
+        subclass(HouseholdSetupDestination.Join::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
 
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { destination ->
@@ -55,19 +53,17 @@ internal fun HouseholdSetupHost(
                 Scaffold(
                     topBar = {
                         Toolbar(
-                            text =
-                                stringResource(
-                                    Res.string.portal_households,
-                                ),
+                            text = stringResource(
+                                Res.string.portal_households,
+                            ),
                             showBackButton = onBack != null,
                             onBack = { onBack?.invoke() },
                             actions = {
                                 if (onAccount != null)
                                     LoomSecondaryButton(
-                                        text =
-                                            stringResource(
-                                                Res.string.portal_my_account,
-                                            ),
+                                        text = stringResource(
+                                            Res.string.portal_my_account,
+                                        ),
                                         onClick = onAccount,
                                         modifier = Modifier,
                                     )

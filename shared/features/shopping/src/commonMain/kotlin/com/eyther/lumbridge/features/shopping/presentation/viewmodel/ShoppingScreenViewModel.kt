@@ -90,92 +90,89 @@ class ShoppingScreenViewModel(
     private var undoExpiryJob: Job? = null
     private var undoRevision: Long = 0L
 
-    private val mutableState =
-        MutableStateFlow(
-                ShoppingState(selectedListId = getShoppingSelectionStreamUseCase().value.orEmpty()),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        name = input.name,
-                        inlineName = input.inlineName,
-                        editingName = input.editingName,
-                        draftName = input.draftName,
-                        quantity = input.quantity,
-                        category = input.category,
-                        listName = input.listName,
-                        listIcon = input.listIcon,
-                    )
-                }
+    private val mutableState = MutableStateFlow(
+        ShoppingState(selectedListId = getShoppingSelectionStreamUseCase().value.orEmpty()),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    name = input.name,
+                    inlineName = input.inlineName,
+                    editingName = input.editingName,
+                    draftName = input.draftName,
+                    quantity = input.quantity,
+                    category = input.category,
+                    listName = input.listName,
+                    listIcon = input.listIcon,
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                getShoppingSelectionStreamUseCase().updateState(state) { id ->
-                    copy(
-                        selectedListId =
-                            if (snapshot.activeLists.isEmpty()) id.orEmpty()
-                            else snapshot.resolveActiveListId(id.orEmpty()),
-                    )
-                }
+        }
+        .observeWith(viewModelScope) { state ->
+            getShoppingSelectionStreamUseCase().updateState(state) { id ->
+                copy(
+                    selectedListId = if (snapshot.activeLists.isEmpty()) {
+                        id.orEmpty()
+                    } else {
+                        snapshot.resolveActiveListId(id.orEmpty())
+                    },
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getShoppingStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
-                            )
-                            .map { result ->
-                                when (result) {
-                                    is AppResult.Failure -> result
-                                    is AppResult.Success -> {
-                                        val remoteItems = result.value.items.associateBy { it.id }
-                                        acknowledgedItems = acknowledgedItems.filter { (id, item) ->
-                                            result.value.lists.any { it.id == item.listId } &&
-                                                (remoteItems[id]?.version ?: -1) < item.version
-                                        }
-                                        val retainedIds = acknowledgedItems.keys
-                                        val merged =
-                                            result.value.copy(
-                                                items =
-                                                    result.value.items.filterNot {
-                                                        it.id in retainedIds
-                                                    } + acknowledgedItems.values,
-                                            )
-                                        AppResult.Success(
-                                            merged.copy(
-                                                items =
-                                                    merged.items.map { remote ->
-                                                        pendingItemUpdates[remote.id]?.takeIf {
-                                                            it.version >= remote.version
-                                                        } ?: remote
-                                                    },
-                                            ),
-                                        )
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getShoppingStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                        .map { result ->
+                            when (result) {
+                                is AppResult.Failure -> result
+                                is AppResult.Success -> {
+                                    val remoteItems = result.value.items.associateBy { it.id }
+                                    acknowledgedItems = acknowledgedItems.filter { (id, item) ->
+                                        result.value.lists.any { it.id == item.listId } &&
+                                            (remoteItems[id]?.version ?: -1) < item.version
                                     }
+                                    val retainedIds = acknowledgedItems.keys
+                                    val merged = result.value.copy(
+                                        items = result.value.items.filterNot {
+                                            it.id in retainedIds
+                                        } + acknowledgedItems.values,
+                                    )
+                                    AppResult.Success(
+                                        merged.copy(
+                                            items = merged.items.map { remote ->
+                                                pendingItemUpdates[remote.id]?.takeIf {
+                                                    it.version >= remote.version
+                                                } ?: remote
+                                            },
+                                        ),
+                                    )
                                 }
                             }
-                    }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    snapshot = result.value,
-                                    loading = false,
-                                    refreshing = false,
-                                    selectedListId =
-                                        result.value.resolveActiveListId(selectedListId),
-                                    loadError = null,
-                                )
-
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = result.error.toShoppingTextResource(),
-                                )
                         }
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                snapshot = result.value,
+                                loading = false,
+                                refreshing = false,
+                                selectedListId = result.value.resolveActiveListId(selectedListId),
+                                loadError = null,
+                            )
+
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toShoppingTextResource(),
+                            )
                     }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
@@ -195,10 +192,11 @@ class ShoppingScreenViewModel(
         if (state.value.deletingCompleted) return
         mutableState.update { oldState ->
             oldState.copy(
-                selectedCompletedIds =
-                    if (id in oldState.selectedCompletedIds)
-                        oldState.selectedCompletedIds.remove(id)
-                    else oldState.selectedCompletedIds.add(id),
+                selectedCompletedIds = if (id in oldState.selectedCompletedIds) {
+                    oldState.selectedCompletedIds.remove(id)
+                } else {
+                    oldState.selectedCompletedIds.add(id)
+                },
             )
         }
     }
@@ -207,9 +205,11 @@ class ShoppingScreenViewModel(
         if (state.value.deletingCompleted) return
         mutableState.update { oldState ->
             oldState.copy(
-                selectedCompletedIds =
-                    if (oldState.allCompletedSelected) persistentSetOf()
-                    else oldState.completedItems.map { it.id }.toPersistentSet(),
+                selectedCompletedIds = if (oldState.allCompletedSelected) {
+                    persistentSetOf()
+                } else {
+                    oldState.completedItems.map { it.id }.toPersistentSet()
+                },
             )
         }
     }
@@ -242,22 +242,19 @@ class ShoppingScreenViewModel(
                     acknowledgedItems = acknowledgedItems + result.value.associateBy { it.id }
                     mutableState.update { oldState ->
                         oldState.copy(
-                            snapshot =
-                                oldState.snapshot.copy(
-                                    items =
-                                        oldState.snapshot.items.filterNot { it.id in savedIds } +
-                                            result.value,
-                                ),
+                            snapshot = oldState.snapshot.copy(
+                                items = oldState.snapshot.items.filterNot { it.id in savedIds } +
+                                    result.value,
+                            ),
                             deletingCompleted = false,
                             undoMessage = null,
                             selectingCompleted = false,
                             confirmingCompletedDeletion = false,
                             selectedCompletedIds = persistentSetOf(),
-                            successMessage =
-                                TextResource.Resource(
-                                    Res.string.completed_deleted,
-                                    args = listOf(items.size),
-                                ),
+                            successMessage = TextResource.Resource(
+                                Res.string.completed_deleted,
+                                args = listOf(items.size),
+                            ),
                         )
                     }
                     feedbackJob?.cancel()
@@ -294,15 +291,14 @@ class ShoppingScreenViewModel(
         val name = inputState.value.inlineName
         val listId = state.value.selectedList?.id ?: return
         if (name.isBlank() || state.value.busy) return
-        val item =
-            ShoppingItemDomain(
-                id = newId(),
-                name = name,
-                quantity = "",
-                category = "Other",
-                checked = false,
-                listId = listId,
-            )
+        val item = ShoppingItemDomain(
+            id = newId(),
+            name = name,
+            quantity = "",
+            category = "Other",
+            checked = false,
+            listId = listId,
+        )
         val entry = ShoppingEntryUi(item = item)
         inputState.update { oldState -> oldState.copy(inlineName = "") }
         mutableState.update { oldState ->
@@ -317,14 +313,12 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRetryEntry(id: String) {
-        val entry =
-            state.value.pendingEntries.firstOrNull { it.item.id == id && !it.saving } ?: return
+        val entry = state.value.pendingEntries.firstOrNull { it.item.id == id && !it.saving } ?: return
         mutableState.update { oldState ->
             oldState.copy(
-                pendingEntries =
-                    oldState.pendingEntries.map {
-                        if (it.item.id == id) it.copy(error = null) else it
-                    },
+                pendingEntries = oldState.pendingEntries.map {
+                    if (it.item.id == id) it.copy(error = null) else it
+                },
             )
         }
         entryRequests.trySend(entry.copy(error = null))
@@ -333,18 +327,16 @@ class ShoppingScreenViewModel(
     override fun onDiscardEntry(id: String) {
         mutableState.update { oldState ->
             oldState.copy(
-                pendingEntries =
-                    oldState.pendingEntries.filterNot { it.item.id == id && !it.saving },
+                pendingEntries = oldState.pendingEntries.filterNot { it.item.id == id && !it.saving },
             )
         }
     }
 
     private suspend fun submitInlineItem(entry: ShoppingEntryUi) {
         val item = entry.item
-        val result =
-            entry.afterId?.let { afterId ->
-                addShoppingItemsUseCase.insertAfter(item = item, afterId = afterId)
-            } ?: addShoppingItemsUseCase(items = listOf(item))
+        val result = entry.afterId?.let { afterId ->
+            addShoppingItemsUseCase.insertAfter(item = item, afterId = afterId)
+        } ?: addShoppingItemsUseCase(items = listOf(item))
         when (result) {
             is AppResult.Success -> {
                 acknowledgedItems = acknowledgedItems + result.value.associateBy { it.id }
@@ -352,38 +344,33 @@ class ShoppingScreenViewModel(
                 mutableState.update { oldState ->
                     val existingIds = oldState.snapshot.items.map { it.id }.toSet()
                     oldState.copy(
-                        pendingEntries =
-                            oldState.pendingEntries.filterNot { it.item.id == item.id },
-                        snapshot =
-                            oldState.snapshot.copy(
-                                items =
-                                    oldState.snapshot.items.map { existing ->
-                                        // Shifted rows keep their version; keep newer local edits.
-                                        saved[existing.id]?.let { server ->
-                                            if (existing.version > server.version)
-                                                existing.copy(position = server.position)
-                                            else server
-                                        } ?: existing
-                                    } + result.value.filterNot { it.id in existingIds },
-                            ),
+                        pendingEntries = oldState.pendingEntries.filterNot { it.item.id == item.id },
+                        snapshot = oldState.snapshot.copy(
+                            items = oldState.snapshot.items.map { existing ->
+                                // Shifted rows keep their version; keep newer local edits.
+                                saved[existing.id]?.let { server ->
+                                    if (existing.version > server.version)
+                                        existing.copy(position = server.position)
+                                    else server
+                                } ?: existing
+                            } + result.value.filterNot { it.id in existingIds },
+                        ),
                     )
                 }
                 trackAnalyticsEventUseCase(
-                    event =
-                        AnalyticsEventDomain.ActionCompleted(
-                            action = AnalyticsActionDomain.SHOPPING_ITEMS_ADDED,
-                        ),
+                    event = AnalyticsEventDomain.ActionCompleted(
+                        action = AnalyticsActionDomain.SHOPPING_ITEMS_ADDED,
+                    ),
                 )
             }
             is AppResult.Failure ->
                 mutableState.update { oldState ->
                     oldState.copy(
-                        pendingEntries =
-                            oldState.pendingEntries.map {
-                                if (it.item.id == item.id)
-                                    it.copy(error = result.error.toShoppingTextResource())
-                                else it
-                            },
+                        pendingEntries = oldState.pendingEntries.map {
+                            if (it.item.id == item.id)
+                                it.copy(error = result.error.toShoppingTextResource())
+                            else it
+                        },
                     )
                 }
         }
@@ -452,8 +439,7 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEditingNext() {
-        val item =
-            state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId } ?: return
+        val item = state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId } ?: return
         commitEditing()
         if (!item.checked && state.value.selectedList != null) {
             inputState.update { oldState -> oldState.copy(draftName = "") }
@@ -501,9 +487,11 @@ class ShoppingScreenViewModel(
 
     /** The line above in the same section, else the line below. */
     private fun focusNeighbour(item: ShoppingItemDomain): ShoppingItemDomain? {
-        val section =
-            if (item.checked) state.value.completedItems
-            else state.value.uncheckedRows.filterIsInstance<ShoppingRowUi.Item>().map { it.item }
+        val section = if (item.checked) {
+            state.value.completedItems
+        } else {
+            state.value.uncheckedRows.filterIsInstance<ShoppingRowUi.Item>().map { it.item }
+        }
         val index = section.indexOfFirst { it.id == item.id }
         if (index < 0) return null
         return section.getOrNull(index - 1) ?: section.getOrNull(index + 1)
@@ -552,19 +540,17 @@ class ShoppingScreenViewModel(
             mutableState.update { oldState -> oldState.copy(draftAfterId = null) }
             return
         }
-        val entry =
-            ShoppingEntryUi(
-                item =
-                    ShoppingItemDomain(
-                        id = newId(),
-                        name = name,
-                        quantity = "",
-                        category = "Other",
-                        checked = false,
-                        listId = listId,
-                    ),
-                afterId = afterId,
-            )
+        val entry = ShoppingEntryUi(
+            item = ShoppingItemDomain(
+                id = newId(),
+                name = name,
+                quantity = "",
+                category = "Other",
+                checked = false,
+                listId = listId,
+            ),
+            afterId = afterId,
+        )
         mutableState.update { oldState ->
             oldState.copy(
                 pendingEntries = oldState.pendingEntries + entry,
@@ -637,10 +623,9 @@ class ShoppingScreenViewModel(
             val result = addShoppingItemsUseCase(items)
             if (result is AppResult.Success) {
                 trackAnalyticsEventUseCase(
-                    event =
-                        AnalyticsEventDomain.ActionCompleted(
-                            action = AnalyticsActionDomain.SHOPPING_ITEMS_ADDED,
-                        ),
+                    event = AnalyticsEventDomain.ActionCompleted(
+                        action = AnalyticsActionDomain.SHOPPING_ITEMS_ADDED,
+                    ),
                 )
             }
 
@@ -652,12 +637,10 @@ class ShoppingScreenViewModel(
                         oldState.copy(
                             busy = false,
                             showAdd = false,
-                            snapshot =
-                                oldState.snapshot.copy(
-                                    items =
-                                        oldState.snapshot.items.filterNot { it.id in addedIds } +
-                                            result.value,
-                                ),
+                            snapshot = oldState.snapshot.copy(
+                                items = oldState.snapshot.items.filterNot { it.id in addedIds } +
+                                    result.value,
+                            ),
                         )
                     }
 
@@ -747,11 +730,9 @@ class ShoppingScreenViewModel(
         undoExpiryJob = null
         mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
         launch {
-            val result =
-                saveShoppingItemUseCase.saveGroup(
-                    items =
-                        undo.before.map { it.copy(version = undo.afterVersions.getValue(it.id)) },
-                )
+            val result = saveShoppingItemUseCase.saveGroup(
+                items = undo.before.map { it.copy(version = undo.afterVersions.getValue(it.id)) },
+            )
             undoChange = null
             if (result is AppResult.Success)
                 acknowledgedItems = acknowledgedItems + result.value.associateBy { it.id }
@@ -762,10 +743,9 @@ class ShoppingScreenViewModel(
                         oldState.copy(
                             busy = false,
                             undoMessage = null,
-                            snapshot =
-                                oldState.snapshot.copy(
-                                    items = oldState.snapshot.items.map { saved[it.id] ?: it },
-                                ),
+                            snapshot = oldState.snapshot.copy(
+                                items = oldState.snapshot.items.map { saved[it.id] ?: it },
+                            ),
                         )
                     }
                     is AppResult.Failure ->
@@ -787,11 +767,10 @@ class ShoppingScreenViewModel(
             )
         )
             return
-        val existing =
-            state.value.snapshot.findReusableItem(
-                listId = state.value.selectedListId,
-                name = item.name,
-            )
+        val existing = state.value.snapshot.findReusableItem(
+            listId = state.value.selectedListId,
+            name = item.name,
+        )
 
         if (existing != null) {
             saveItem(
@@ -885,17 +864,15 @@ class ShoppingScreenViewModel(
                     acknowledgedItems = acknowledgedItems.filterValues { it.listId != list.id }
                     undoChange = null
                     mutableState.update { oldState ->
-                        val snapshot =
-                            oldState.snapshot.copy(
-                                lists = oldState.snapshot.lists.filterNot { it.id == list.id },
-                                items = oldState.snapshot.items.filterNot { it.listId == list.id },
-                            )
+                        val snapshot = oldState.snapshot.copy(
+                            lists = oldState.snapshot.lists.filterNot { it.id == list.id },
+                            items = oldState.snapshot.items.filterNot { it.listId == list.id },
+                        )
                         oldState.copy(
                             snapshot = snapshot,
                             selectedListId = snapshot.resolveActiveListId(oldState.selectedListId),
                             deletingList = null,
-                            pendingEntries =
-                                oldState.pendingEntries.filterNot { it.item.listId == list.id },
+                            pendingEntries = oldState.pendingEntries.filterNot { it.item.listId == list.id },
                             busy = false,
                             showLists = snapshot.activeLists.isNotEmpty(),
                             undoMessage = null,
@@ -938,10 +915,9 @@ class ShoppingScreenViewModel(
                 formError = null,
                 undoMessage = null,
                 itemDeleteError = null,
-                snapshot =
-                    oldState.snapshot.copy(
-                        items = oldState.snapshot.items.map { pending[it.id] ?: it },
-                    ),
+                snapshot = oldState.snapshot.copy(
+                    items = oldState.snapshot.items.map { pending[it.id] ?: it },
+                ),
             )
         }
         launch {
@@ -963,18 +939,18 @@ class ShoppingScreenViewModel(
                             savingItemIds = oldState.savingItemIds.removeAll(ids),
                             undoMessage = if (offerUndo) message else oldState.undoMessage,
                             successMessage = if (offerUndo) null else oldState.successMessage,
-                            deletingItem =
-                                if (item.removed && oldState.deletingItem?.id == item.id) null
-                                else oldState.deletingItem,
-                            snapshot =
-                                oldState.snapshot.copy(
-                                    items =
-                                        oldState.snapshot.items.map { existing ->
-                                            saved[existing.id]?.takeIf {
-                                                it.version >= existing.version
-                                            } ?: existing
-                                        },
-                                ),
+                            deletingItem = if (item.removed && oldState.deletingItem?.id == item.id) {
+                                null
+                            } else {
+                                oldState.deletingItem
+                            },
+                            snapshot = oldState.snapshot.copy(
+                                items = oldState.snapshot.items.map { existing ->
+                                    saved[existing.id]?.takeIf {
+                                        it.version >= existing.version
+                                    } ?: existing
+                                },
+                            ),
                         )
                     }
                     if (offerUndo) {
@@ -989,23 +965,23 @@ class ShoppingScreenViewModel(
                     mutableState.update { oldState ->
                         oldState.copy(
                             savingItemIds = oldState.savingItemIds.removeAll(ids),
-                            error =
-                                if (oldState.deletingItem?.id == item.id)
-                                    oldState.error
-                                else result.error.toShoppingTextResource(),
-                            itemDeleteError =
-                                if (oldState.deletingItem?.id == item.id)
-                                    result.error.toShoppingTextResource()
-                                else oldState.itemDeleteError,
-                            snapshot =
-                                oldState.snapshot.copy(
-                                    items =
-                                        oldState.snapshot.items.map { existing ->
-                                            original[existing.id]?.takeIf {
-                                                existing.version <= it.version
-                                            } ?: existing
-                                        },
-                                ),
+                            error = if (oldState.deletingItem?.id == item.id) {
+                                oldState.error
+                            } else {
+                                result.error.toShoppingTextResource()
+                            },
+                            itemDeleteError = if (oldState.deletingItem?.id == item.id) {
+                                result.error.toShoppingTextResource()
+                            } else {
+                                oldState.itemDeleteError
+                            },
+                            snapshot = oldState.snapshot.copy(
+                                items = oldState.snapshot.items.map { existing ->
+                                    original[existing.id]?.takeIf {
+                                        existing.version <= it.version
+                                    } ?: existing
+                                },
+                            ),
                         )
                     }
                 }
@@ -1026,18 +1002,15 @@ class ShoppingScreenViewModel(
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> {
-                        val snapshot =
-                            oldState.snapshot.copy(
-                                lists =
-                                    oldState.snapshot.lists.filterNot { it.id == list.id } +
-                                        result.value,
-                            )
+                        val snapshot = oldState.snapshot.copy(
+                            lists = oldState.snapshot.lists.filterNot { it.id == list.id } +
+                                result.value,
+                        )
 
                         oldState.copy(
                             busy = false,
                             showListForm = false,
-                            selectedListId =
-                                snapshot.resolveActiveListId(preferredId = result.value.id),
+                            selectedListId = snapshot.resolveActiveListId(preferredId = result.value.id),
                             snapshot = snapshot,
                         )
                     }

@@ -685,8 +685,7 @@ class HouseholdUseCaseModule {
             getSettlementUseCase = getSettlementUseCase,
             householdDataSource = householdDataSource,
             context = context,
-            getPaymentHandlesUseCase =
-                GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
+            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
         )
 
     @Single
@@ -701,8 +700,7 @@ class HouseholdUseCaseModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             getTasksStreamUseCase = getTasksStreamUseCase,
-            getPaymentHandlesUseCase =
-                GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
+            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
             context = context,
         )
 

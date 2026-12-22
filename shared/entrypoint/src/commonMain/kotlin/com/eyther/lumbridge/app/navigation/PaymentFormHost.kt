@@ -51,11 +51,10 @@ internal fun PaymentFormHost(
     }
     BottomSheetLayout(controller = sheets, dismissEnabled = !formState.busy, onDismissed = {}) {
         FlowScaffold(
-            title =
-                stringResource(
-                    if (paymentId == null) Res.string.flow_record_payment
-                    else Res.string.flow_edit_payment,
-                ),
+            title = stringResource(
+                if (paymentId == null) Res.string.flow_record_payment
+                else Res.string.flow_edit_payment,
+            ),
             onBack = onBack,
             backEnabled = !formState.busy,
         ) {

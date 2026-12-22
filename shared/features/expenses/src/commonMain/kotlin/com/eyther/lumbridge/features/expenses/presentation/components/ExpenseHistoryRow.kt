@@ -73,29 +73,26 @@ internal fun ExpenseHistoryRow(
         is ExpenseHistoryItemUi.Purchase ->
             HistoryCard(
                 title = item.expense.title,
-                subtitle =
-                    stringResource(
-                            Res.string.history_paid_by,
-                            item.payerName ?: stringResource(Res.string.former_member),
-                        )
-                        .let { paid ->
-                            item.originalAmount?.let {
-                                stringResource(Res.string.history_original, paid, it)
-                            } ?: paid
-                        },
+                subtitle = stringResource(
+                    Res.string.history_paid_by,
+                    item.payerName ?: stringResource(Res.string.former_member),
+                )
+                    .let { paid ->
+                        item.originalAmount?.let {
+                            stringResource(Res.string.history_original, paid, it)
+                        } ?: paid
+                    },
                 amount = item.amount,
                 date = date,
                 glyph = item.expense.category.toGlyph(),
                 recurring = item.expense.recurring,
-                person =
-                    HistoryPerson(
-                        id = item.expense.paidBy,
-                        name = item.payerName.orEmpty(),
-                        avatarPath = item.payerAvatarPath,
-                    ),
-                emphasis =
-                    item.expense.category.toTint()
-                        ?: MaterialTheme.colorScheme.primary,
+                person = HistoryPerson(
+                    id = item.expense.paidBy,
+                    name = item.payerName.orEmpty(),
+                    avatarPath = item.payerAvatarPath,
+                ),
+                emphasis = item.expense.category.toTint()
+                    ?: MaterialTheme.colorScheme.primary,
                 amountColor = MaterialTheme.colorScheme.onSurface,
                 canManage = item.canManage,
                 enabled = enabled,
@@ -109,23 +106,21 @@ internal fun ExpenseHistoryRow(
             )
         is ExpenseHistoryItemUi.Repayment ->
             HistoryCard(
-                title =
-                    paymentTitle(
-                        fromName = item.fromName,
-                        toName = item.toName,
-                        isUserSender = item.isUserSender,
-                        isUserRecipient = item.isUserRecipient,
-                    ),
+                title = paymentTitle(
+                    fromName = item.fromName,
+                    toName = item.toName,
+                    isUserSender = item.isUserSender,
+                    isUserRecipient = item.isUserRecipient,
+                ),
                 subtitle = null,
                 amount = item.amount,
                 date = date,
                 glyph = Glyph.CHECK,
-                emphasis =
-                    when {
-                        item.isUserSender -> MaterialTheme.colorScheme.error
-                        item.isUserRecipient -> LoomColors.positive
-                        else -> MaterialTheme.colorScheme.primary
-                    },
+                emphasis = when {
+                    item.isUserSender -> MaterialTheme.colorScheme.error
+                    item.isUserRecipient -> LoomColors.positive
+                    else -> MaterialTheme.colorScheme.primary
+                },
                 canManage = item.canManage,
                 enabled = enabled,
                 first = first,
@@ -173,10 +168,10 @@ private fun HistoryCard(
         enabled = enabled,
         shape = cardSegmentShape(first = first, last = last),
         color = Color.Transparent,
-        modifier =
-            Modifier.fillMaxWidth()
-                .cardSegment(first = first, last = last, gap = HistoryRowGap)
-                .testTag(cardTag),
+        modifier = Modifier
+            .fillMaxWidth()
+            .cardSegment(first = first, last = last, gap = HistoryRowGap)
+            .testTag(cardTag),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(LoomSpacing.medium),
@@ -204,10 +199,9 @@ private fun HistoryCard(
                         LoomIcon(
                             glyph = Glyph.REPEAT,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier =
-                                Modifier.size(16.dp).semantics {
-                                    contentDescription = recurringLabel
-                                },
+                            modifier = Modifier.size(16.dp).semantics {
+                                contentDescription = recurringLabel
+                            },
                             decorative = true,
                         )
                 }
@@ -248,20 +242,19 @@ private fun HistoryCard(
             if (canManage)
                 ActionMenu(
                     modifier = Modifier.testTag(tag),
-                    items =
-                        listOf(
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.history_edit),
-                                onClick = onEdit,
-                                enabled = enabled,
-                            ),
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.detail_delete),
-                                onClick = onDelete,
-                                enabled = enabled,
-                                destructive = true,
-                            ),
+                    items = listOf(
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.history_edit),
+                            onClick = onEdit,
+                            enabled = enabled,
                         ),
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.detail_delete),
+                            onClick = onDelete,
+                            enabled = enabled,
+                            destructive = true,
+                        ),
+                    ),
                 )
         }
     }

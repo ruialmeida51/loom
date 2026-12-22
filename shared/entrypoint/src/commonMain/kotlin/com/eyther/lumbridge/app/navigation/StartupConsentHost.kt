@@ -15,8 +15,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun StartupConsentHost(content: @Composable () -> Unit) {
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
-    val viewModel: UsageDataConsentScreenViewModelContract =
-        koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val viewModel: UsageDataConsentScreenViewModelContract = koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
     LaunchedEffect(viewModel) { viewModel.onStartup() }

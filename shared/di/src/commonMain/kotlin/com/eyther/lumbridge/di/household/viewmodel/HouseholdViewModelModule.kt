@@ -142,8 +142,7 @@ class HouseholdViewModelModule {
     ): ExpensesScreenViewModelContract =
         ExpensesScreenViewModel(
             getAccountSpendingUseCase = getAccountSpendingUseCase,
-            getPaymentHandlesUseCase =
-                GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
+            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
             getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
             getAccountLedgerStreamUseCase = getAccountLedgerStreamUseCase,
             getExpenseAccountsStreamUseCase = getExpenseAccountsStreamUseCase,

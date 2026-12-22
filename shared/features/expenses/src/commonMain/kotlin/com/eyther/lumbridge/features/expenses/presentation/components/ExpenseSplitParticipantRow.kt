@@ -98,19 +98,20 @@ internal fun ExpenseSplitParticipantRow(
                 onValueChange = onValue,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyMedium,
-                keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType =
-                            if (method == ExpenseSplitMethodDomain.SHARES) KeyboardType.Number
-                            else KeyboardType.Decimal,
-                    ),
-                modifier =
-                    Modifier.width(
-                            if (method == ExpenseSplitMethodDomain.SHARES) ShareInputWidth
-                            else AmountInputWidth,
-                        )
-                        .testTag("split_${member.id}")
-                        .semantics { contentDescription = participantLabel },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = if (method == ExpenseSplitMethodDomain.SHARES) {
+                        KeyboardType.Number
+                    } else {
+                        KeyboardType.Decimal
+                    },
+                ),
+                modifier = Modifier
+                    .width(
+                        if (method == ExpenseSplitMethodDomain.SHARES) ShareInputWidth
+                        else AmountInputWidth,
+                    )
+                    .testTag("split_${member.id}")
+                    .semantics { contentDescription = participantLabel },
             )
             SplitStepperButton(
                 increase = true,

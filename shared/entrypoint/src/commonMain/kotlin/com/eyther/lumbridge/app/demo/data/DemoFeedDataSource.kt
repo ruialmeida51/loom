@@ -35,45 +35,42 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
         query: FeedQueryDomain,
         after: FeedCursorDomain?,
     ): AppResult<FeedPageDomain> = safeCall {
-        val rows =
-            store.articles.value
-                .filter { article ->
-                    (query.subscriptionIds.isEmpty() ||
-                        article.subscriptionId in query.subscriptionIds) &&
-                        (after == null ||
-                            article.publishedAt < after.publishedAt ||
-                            article.publishedAt == after.publishedAt && article.id < after.id)
-                }
-                .sortedWith(
-                    compareByDescending<ArticleDomain> { it.publishedAt }
-                        .thenByDescending { it.id },
-                )
+        val rows = store.articles.value
+            .filter { article ->
+                (query.subscriptionIds.isEmpty() ||
+                    article.subscriptionId in query.subscriptionIds) &&
+                    (after == null ||
+                        article.publishedAt < after.publishedAt ||
+                        article.publishedAt == after.publishedAt && article.id < after.id)
+            }
+            .sortedWith(
+                compareByDescending<ArticleDomain> { it.publishedAt }
+                    .thenByDescending { it.id },
+            )
         val page = rows.take(query.pageSize)
         FeedPageDomain(
             items = page,
-            nextCursor =
-                page
-                    .lastOrNull()
-                    ?.takeIf { rows.size > query.pageSize }
-                    ?.let {
-                        FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
-                    },
+            nextCursor = page
+                .lastOrNull()
+                ?.takeIf { rows.size > query.pageSize }
+                ?.let {
+                    FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
+                },
         )
     }
 
     override suspend fun followFeed(url: String) = safeCall {
         val address = parseFeedUrl(value = url)
         val subscriptionId = newId()
-        val article =
-            ArticleDomain(
-                id = newId(),
-                title = "Preview subscription",
-                summary = "A preview of your new feed.",
-                url = address,
-                source = Url(address).host,
-                publishedAt = Clock.System.now(),
-                subscriptionId = subscriptionId,
-            )
+        val article = ArticleDomain(
+            id = newId(),
+            title = "Preview subscription",
+            summary = "A preview of your new feed.",
+            url = address,
+            source = Url(address).host,
+            publishedAt = Clock.System.now(),
+            subscriptionId = subscriptionId,
+        )
         store.articles.update { articles ->
             articles + article
         }

@@ -43,12 +43,11 @@ fun Modifier.cardSegment(
     val dividerColor = MaterialTheme.colorScheme.outlineVariant
     return this.drawBehind {
         val bridge = if (last) 0f else gap.toPx()
-        val outline =
-            shape.createOutline(
-                size = Size(size.width, size.height + bridge),
-                layoutDirection = layoutDirection,
-                density = this,
-            )
+        val outline = shape.createOutline(
+            size = Size(size.width, size.height + bridge),
+            layoutDirection = layoutDirection,
+            density = this,
+        )
         drawOutline(outline = outline, color = color)
         if (!last) {
             val y = size.height + bridge / 2

@@ -18,11 +18,10 @@ import com.eyther.lumbridge.features.settings.data.notifications.PushPlatform
 // AppCompatActivity applies the per-app language picked in the app before Android 13.
 class MainActivity : AppCompatActivity() {
     private var permissionCallback: ((Boolean) -> Unit)? = null
-    private val notificationsPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-            permissionCallback?.invoke(allowed)
-            permissionCallback = null
-        }
+    private val notificationsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        permissionCallback?.invoke(allowed)
+        permissionCallback = null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

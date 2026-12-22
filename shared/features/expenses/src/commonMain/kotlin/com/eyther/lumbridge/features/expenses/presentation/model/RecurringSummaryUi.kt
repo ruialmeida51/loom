@@ -23,9 +23,9 @@ data class RecurringSummaryUi(
                 activeCount = active.size,
                 pausedCount = rules.count { it.status == RecurringExpenseStatusDomain.PAUSED },
                 nextTitle = next?.title,
-                nextAmount =
-                    next?.let { MoneyDomain(minorUnits = it.amountMinor, currency = currency) }
-                        ?.formatted(),
+                nextAmount = next
+                    ?.let { MoneyDomain(minorUnits = it.amountMinor, currency = currency) }
+                    ?.formatted(),
                 nextOn = next?.nextOn,
             )
         }

@@ -58,89 +58,85 @@ class ExpensesScreenViewModel(
     private val context: HouseholdContextDomain,
 ) : ExpensesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
-    private val loadMoreRequests =
-        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val loadMoreRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var successJob: Job? = null
-    private val mutableState =
-        MutableStateFlow(ExpensesState(userId = context.userId))
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getAccountLedgerStreamUseCase(
-                                loadMoreRequests = loadMoreRequests,
-                                // Reloading keeps the pages already scrolled through.
-                                initialSize =
-                                    maxOf(
-                                        LedgerPageDomain.PAGE_SIZE,
-                                        state.value.expenses.size + state.value.settlements.size,
-                                    ),
+    private val mutableState = MutableStateFlow(ExpensesState(userId = context.userId))
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getAccountLedgerStreamUseCase(
+                            loadMoreRequests = loadMoreRequests,
+                            // Reloading keeps the pages already scrolled through.
+                            initialSize = maxOf(
+                                LedgerPageDomain.PAGE_SIZE,
+                                state.value.expenses.size + state.value.settlements.size,
+                            ),
+                        )
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                account = result.value.account,
+                                expenses = result.value.history.expenses,
+                                settlements = result.value.history.settlements,
+                                balances = result.value.balances,
+                                hasMoreHistory = result.value.history.nextCursor != null,
+                                loadingMoreHistory = result.value.loadingMore,
+                                loadMoreHistoryError = result.value.loadMoreError?.toExpensesTextResource(),
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
                             )
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadingMoreHistory = false,
+                                loadMoreHistoryError = null,
+                                loadError = result.error.toExpensesTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    account = result.value.account,
-                                    expenses = result.value.history.expenses,
-                                    settlements = result.value.history.settlements,
-                                    balances = result.value.balances,
-                                    hasMoreHistory = result.value.history.nextCursor != null,
-                                    loadingMoreHistory = result.value.loadingMore,
-                                    loadMoreHistoryError =
-                                        result.value.loadMoreError?.toExpensesTextResource(),
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadingMoreHistory = false,
-                                    loadMoreHistoryError = null,
-                                    loadError = result.error.toExpensesTextResource(),
-                                )
-                        }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { getExpenseAccountsStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(accounts = result.value)
+                        is AppResult.Failure ->
+                            copy(error = result.error.toExpensesTextResource())
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest { getExpenseAccountsStreamUseCase() }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(accounts = result.value)
-                            is AppResult.Failure ->
-                                copy(error = result.error.toExpensesTextResource())
-                        }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getMembersStreamUseCase(householdId = context.id, includeInactive = true)
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(members = result.value)
+                        is AppResult.Failure ->
+                            copy(error = result.error.toHouseholdTextResource())
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getMembersStreamUseCase(householdId = context.id, includeInactive = true)
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            // The recurring bills summary is a shortcut; failing to load it hides it quietly.
+            refreshRequests
+                .flatMapLatest { getRecurringExpensesStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(recurring = result.value.rules)
+                        is AppResult.Failure -> this
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(members = result.value)
-                            is AppResult.Failure ->
-                                copy(error = result.error.toHouseholdTextResource())
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                // The recurring bills summary is a shortcut; failing to load it hides it quietly.
-                refreshRequests
-                    .flatMapLatest { getRecurringExpensesStreamUseCase() }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(recurring = result.value.rules)
-                            is AppResult.Failure -> this
-                        }
-                    }
-            }
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     init {
@@ -158,8 +154,7 @@ class ExpensesScreenViewModel(
         mutableState.update { oldState -> oldState.copy(preparingShare = true) }
         launch {
             // The summary is a bonus: without it the balances are still worth sending.
-            val spending =
-                (getAccountSpendingUseCase(accountId = account.id) as? AppResult.Success)?.value
+            val spending = (getAccountSpendingUseCase(accountId = account.id) as? AppResult.Success)?.value
             mutableState.update { oldState ->
                 oldState.copy(
                     preparingShare = false,
@@ -284,8 +279,7 @@ class ExpensesScreenViewModel(
             return
         mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
         launch {
-            val result =
-                saveExpenseAccountUseCase(account = account.copy(archived = !account.archived))
+            val result = saveExpenseAccountUseCase(account = account.copy(archived = !account.archived))
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
@@ -343,9 +337,11 @@ class ExpensesScreenViewModel(
         if (expense == null && payment == null) return
         mutableState.update { oldState -> oldState.copy(busy = true, entryDeleteError = null) }
         launch {
-            val result =
-                if (expense != null) deleteExpenseUseCase(expense = expense)
-                else removeSettlementUseCase(settlement = requireNotNull(payment))
+            val result = if (expense != null) {
+                deleteExpenseUseCase(expense = expense)
+            } else {
+                removeSettlementUseCase(settlement = requireNotNull(payment))
+            }
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->

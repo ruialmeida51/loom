@@ -38,56 +38,53 @@ class RecurringExpensesScreenViewModel(
 
     private val refreshRequests = MutableStateFlow(0)
 
-    private val mutableState =
-        MutableStateFlow(RecurringExpensesState(userId = context.userId))
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest { requestVersion ->
-                        getRecurringExpensesStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+    private val mutableState = MutableStateFlow(RecurringExpensesState(userId = context.userId))
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { requestVersion ->
+                    getRecurringExpensesStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                        .filter { requestVersion == refreshRequests.value && !state.value.busy }
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                account = result.value.account,
+                                loading = false,
+                                refreshing = false,
+                                rules = result.value.rules.sortedWith(
+                                    compareBy<RecurringExpenseDomain> { it.cancelled }
+                                        .thenBy { it.nextOn },
+                                ),
+                                loadError = null,
                             )
-                            .filter { requestVersion == refreshRequests.value && !state.value.busy }
-                    }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    account = result.value.account,
-                                    loading = false,
-                                    refreshing = false,
-                                    rules =
-                                        result.value.rules.sortedWith(
-                                            compareBy<RecurringExpenseDomain> { it.cancelled }
-                                                .thenBy { it.nextOn },
-                                        ),
-                                    loadError = null,
-                                )
 
-                            is AppResult.Failure ->
-                                copy(
-                                    loadError = result.error.toExpensesTextResource(),
-                                    loading = false,
-                                    refreshing = false,
-                                )
-                        }
+                        is AppResult.Failure ->
+                            copy(
+                                loadError = result.error.toExpensesTextResource(),
+                                loading = false,
+                                refreshing = false,
+                            )
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                getMembersStreamUseCase(householdId = context.id, includeInactive = true)
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    role =
-                                        result.value.firstOrNull { it.id == context.userId }?.role,
-                                    payerNames = result.value.associate { it.id to it.name },
-                                )
-                            is AppResult.Failure ->
-                                copy(error = result.error.toHouseholdTextResource())
-                        }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            getMembersStreamUseCase(householdId = context.id, includeInactive = true)
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                role = result.value.firstOrNull { it.id == context.userId }?.role,
+                                payerNames = result.value.associate { it.id to it.name },
+                            )
+                        is AppResult.Failure ->
+                            copy(error = result.error.toHouseholdTextResource())
                     }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
@@ -105,10 +102,9 @@ class RecurringExpensesScreenViewModel(
             val result = controlRecurringExpenseUseCase(rule = rule, action = action)
             if (result is AppResult.Success) {
                 trackAnalyticsEventUseCase(
-                    event =
-                        AnalyticsEventDomain.ActionCompleted(
-                            action = AnalyticsActionDomain.RECURRING_EXPENSE_UPDATED,
-                        ),
+                    event = AnalyticsEventDomain.ActionCompleted(
+                        action = AnalyticsActionDomain.RECURRING_EXPENSE_UPDATED,
+                    ),
                 )
             }
 
@@ -119,10 +115,9 @@ class RecurringExpensesScreenViewModel(
                         oldState.copy(
                             busy = false,
                             deletion = null,
-                            rules =
-                                oldState.rules.map { schedule ->
-                                    if (schedule.id == rule.id) result.value else schedule
-                                },
+                            rules = oldState.rules.map { schedule ->
+                                if (schedule.id == rule.id) result.value else schedule
+                            },
                         )
 
                     is AppResult.Failure ->

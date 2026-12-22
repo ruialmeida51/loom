@@ -25,11 +25,10 @@ actual object PlatformExport {
         if (!written) throw InsightsError.ExportFailed()
         val root = UIApplication.sharedApplication.keyWindow?.rootViewController
             ?: throw InsightsError.ExportFailed()
-        val controller =
-            UIActivityViewController(
-                activityItems = listOf(NSURL.fileURLWithPath(path)),
-                applicationActivities = null,
-            )
+        val controller = UIActivityViewController(
+            activityItems = listOf(NSURL.fileURLWithPath(path)),
+            applicationActivities = null,
+        )
         controller.popoverPresentationController?.sourceView = root.view
         root.presentViewController(controller, animated = true, completion = null)
     }

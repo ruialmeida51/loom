@@ -20,36 +20,37 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
-    val relative =
-        when (date.daysFromToday) {
-            0 -> stringResource(Res.string.date_today)
-            1 -> stringResource(Res.string.date_tomorrow)
-            -1 -> stringResource(Res.string.date_yesterday)
-            else ->
-                if (date.daysFromToday > 0)
-                    pluralStringResource(
-                        Res.plurals.date_in_days,
-                        date.daysFromToday,
-                        date.daysFromToday,
-                    )
-                else
-                    pluralStringResource(
-                        Res.plurals.date_days_ago,
-                        -date.daysFromToday,
-                        -date.daysFromToday,
-                    )
-        }
-    val absolute =
-        calendarDateText(day = date.day, month = Month.entries[date.month - 1], year = date.year)
+    val relative = when (date.daysFromToday) {
+        0 -> stringResource(Res.string.date_today)
+        1 -> stringResource(Res.string.date_tomorrow)
+        -1 -> stringResource(Res.string.date_yesterday)
+        else ->
+            if (date.daysFromToday > 0)
+                pluralStringResource(
+                    Res.plurals.date_in_days,
+                    date.daysFromToday,
+                    date.daysFromToday,
+                )
+            else
+                pluralStringResource(
+                    Res.plurals.date_days_ago,
+                    -date.daysFromToday,
+                    -date.daysFromToday,
+                )
+    }
+    val absolute = calendarDateText(day = date.day, month = Month.entries[date.month - 1], year = date.year)
     Text(
-        text =
-            if (date.time == null)
-                stringResource(Res.string.date_label_without_time, relative, absolute)
-            else stringResource(Res.string.date_label, relative, absolute, date.time),
+        text = if (date.time == null) {
+            stringResource(Res.string.date_label_without_time, relative, absolute)
+        } else {
+            stringResource(Res.string.date_label, relative, absolute, date.time)
+        },
         modifier = modifier,
         style = MaterialTheme.typography.bodyMedium,
-        color =
-            if (date.daysFromToday < 0) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (date.daysFromToday < 0) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
     )
 }

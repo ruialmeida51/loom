@@ -28,24 +28,23 @@ internal fun RecurringBillsRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val description =
-        when {
-            summary.nextTitle != null && summary.nextOn != null ->
-                pluralStringResource(
-                    Res.plurals.recurring_summary_next,
-                    summary.activeCount,
-                    summary.activeCount,
-                    summary.nextTitle,
-                    calendarDateText(day = summary.nextOn.dayOfMonth, month = summary.nextOn.month),
-                )
-            summary.pausedCount > 0 ->
-                pluralStringResource(
-                    Res.plurals.recurring_summary_paused,
-                    summary.pausedCount,
-                    summary.pausedCount,
-                )
-            else -> stringResource(Res.string.recurring_summary_empty)
-        }
+    val description = when {
+        summary.nextTitle != null && summary.nextOn != null ->
+            pluralStringResource(
+                Res.plurals.recurring_summary_next,
+                summary.activeCount,
+                summary.activeCount,
+                summary.nextTitle,
+                calendarDateText(day = summary.nextOn.dayOfMonth, month = summary.nextOn.month),
+            )
+        summary.pausedCount > 0 ->
+            pluralStringResource(
+                Res.plurals.recurring_summary_paused,
+                summary.pausedCount,
+                summary.pausedCount,
+            )
+        else -> stringResource(Res.string.recurring_summary_empty)
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,

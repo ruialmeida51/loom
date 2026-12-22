@@ -94,12 +94,11 @@ suspend fun balanceShareText(
             appendLine()
             appendLine(getString(Res.string.balance_share_everyone))
             balances.forEach { (id, minor) ->
-                val line =
-                    when {
-                        minor > 0 -> getString(Res.string.balance_share_owed, name(id), money(minor))
-                        minor < 0 -> getString(Res.string.balance_share_owes, name(id), money(minor))
-                        else -> getString(Res.string.balance_share_even, name(id))
-                    }
+                val line = when {
+                    minor > 0 -> getString(Res.string.balance_share_owed, name(id), money(minor))
+                    minor < 0 -> getString(Res.string.balance_share_owes, name(id), money(minor))
+                    else -> getString(Res.string.balance_share_even, name(id))
+                }
                 appendLine("• $line")
             }
         }

@@ -63,9 +63,11 @@ fun ArticleCard(
         if (hasPicture)
             ArticlePicture(
                 path = article.imageUrl,
-                modifier =
-                    if (compact) Modifier.fillMaxWidth().height(ArticlePictureHeight)
-                    else Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio),
+                modifier = if (compact) {
+                    Modifier.fillMaxWidth().height(ArticlePictureHeight)
+                } else {
+                    Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio)
+                },
             )
         Column(
             Modifier.padding(start = LoomSpacing.content, bottom = LoomSpacing.content, top = 12.dp),

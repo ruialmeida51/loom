@@ -16,10 +16,9 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 @Composable
 fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {

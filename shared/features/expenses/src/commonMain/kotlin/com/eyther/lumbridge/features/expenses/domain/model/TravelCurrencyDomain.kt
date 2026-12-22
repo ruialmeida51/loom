@@ -8,13 +8,12 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDom
  * won, krónur) are left out because amounts are kept in cents.
  */
 object TravelCurrencyDomain {
-    val codes: List<String> =
-        (HouseholdCurrencyDomain.supportedCodes.sorted() +
-                listOf(
-                    "BRL", "CHF", "CNY", "CZK", "DKK", "HKD", "HUF", "ILS", "INR", "MXN", "MYR",
-                    "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "ZAR",
-                ))
-            .distinct()
+    val codes: List<String> = (HouseholdCurrencyDomain.supportedCodes.sorted() +
+    listOf(
+        "BRL", "CHF", "CNY", "CZK", "DKK", "HKD", "HUF", "ILS", "INR", "MXN", "MYR",
+        "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "ZAR",
+    ))
+        .distinct()
 
     fun isSupported(code: String): Boolean = code in codes
 }

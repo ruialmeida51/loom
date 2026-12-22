@@ -25,53 +25,49 @@ data class MemberProfileState(
 ) {
     val isCurrentUser: Boolean = profile?.member?.id == userId
 
-    val settlements: ImmutableList<MemberSettlementUi> =
-        profile?.let { profile ->
-                val names = profile.members.associate { it.id to it.name.ifBlank { null } }
-                val pictures = profile.members.associate { it.id to it.avatarPath }
-                profile.settlements.map { settlement ->
-                    val other =
-                        if (settlement.from == profile.member.id) settlement.to else settlement.from
-                    MemberSettlementUi(
-                        fromName = names[settlement.from],
-                        toName = names[settlement.to],
-                        fromIsYou = settlement.from == userId,
-                        toIsYou = settlement.to == userId,
-                        amount = MoneyDomain(settlement.amountMinor, currency).formattedMagnitude(),
-                        otherId = other,
-                        otherName = names[other],
-                        otherAvatarPath = pictures[other],
-                    )
-                }
+    val settlements: ImmutableList<MemberSettlementUi> = profile
+        ?.let { profile ->
+            val names = profile.members.associate { it.id to it.name.ifBlank { null } }
+            val pictures = profile.members.associate { it.id to it.avatarPath }
+            profile.settlements.map { settlement ->
+                val other = if (settlement.from == profile.member.id) settlement.to else settlement.from
+                MemberSettlementUi(
+                    fromName = names[settlement.from],
+                    toName = names[settlement.to],
+                    fromIsYou = settlement.from == userId,
+                    toIsYou = settlement.to == userId,
+                    amount = MoneyDomain(settlement.amountMinor, currency).formattedMagnitude(),
+                    otherId = other,
+                    otherName = names[other],
+                    otherAvatarPath = pictures[other],
+                )
             }
-            .orEmpty()
-            .toImmutableList()
+        }
+        .orEmpty()
+        .toImmutableList()
 
     /**
      * Ways to pay this member, offered to everyone else. When you owe them on the everyday account
      * PayPal opens with that amount filled in; otherwise it opens their page.
      */
-    val payOptions: PayOptionsUi? =
-        profile
-            ?.takeUnless { isCurrentUser }
-            ?.let { profile ->
-                profile.handles?.let { handles ->
-                    PayOptionsUi(
-                        recipientName = profile.member.name,
-                        handles = handles,
-                        amount =
-                            profile.settlements
-                                .firstOrNull { it.from == userId && it.to == profile.member.id }
-                                ?.let { MoneyDomain(it.amountMinor, currency).inputText() },
-                        currency = currency,
-                        linkWithoutAmount = true,
-                    )
-                }
+    val payOptions: PayOptionsUi? = profile
+        ?.takeUnless { isCurrentUser }
+        ?.let { profile ->
+            profile.handles?.let { handles ->
+                PayOptionsUi(
+                    recipientName = profile.member.name,
+                    handles = handles,
+                    amount = profile.settlements
+                        .firstOrNull { it.from == userId && it.to == profile.member.id }
+                        ?.let { MoneyDomain(it.amountMinor, currency).inputText() },
+                    currency = currency,
+                    linkWithoutAmount = true,
+                )
             }
+        }
 
-    val tasks: ImmutableList<HomeTaskUi> =
-        profile
-            ?.openTasks
-            ?.map { it.toHomeUi(today = today, timeZone = timeZone) }
-            ?.toImmutableList() ?: persistentListOf()
+    val tasks: ImmutableList<HomeTaskUi> = profile
+        ?.openTasks
+        ?.map { it.toHomeUi(today = today, timeZone = timeZone) }
+        ?.toImmutableList() ?: persistentListOf()
 }

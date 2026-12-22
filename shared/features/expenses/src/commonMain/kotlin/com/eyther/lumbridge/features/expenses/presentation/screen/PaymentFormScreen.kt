@@ -115,10 +115,10 @@ private fun InnerPaymentFormScreen(
 ) {
     Column(Modifier.fillMaxSize().imePadding().testTag("payment_form_content")) {
         Column(
-            modifier =
-                Modifier.weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(LoomSpacing.content),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
             when {
@@ -193,10 +193,10 @@ private fun InnerPaymentFormScreen(
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
-                    .testTag("record_repayment_submit"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+                .testTag("record_repayment_submit"),
         )
     }
 }

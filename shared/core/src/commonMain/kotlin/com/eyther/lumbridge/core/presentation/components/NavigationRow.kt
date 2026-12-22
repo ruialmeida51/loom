@@ -49,18 +49,18 @@ fun NavigationRow(
     emphasisColor: Color = Color.Unspecified,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val titleColor =
-        if (emphasisColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface
-        else emphasisColor
-    val iconColor =
-        if (emphasisColor == Color.Unspecified) MaterialTheme.colorScheme.primary else emphasisColor
+    val titleColor = if (emphasisColor == Color.Unspecified) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        emphasisColor
+    }
+    val iconColor = if (emphasisColor == Color.Unspecified) MaterialTheme.colorScheme.primary else emphasisColor
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                .heightIn(min = MinimumRowHeight)
-                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = MinimumRowHeight)
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {

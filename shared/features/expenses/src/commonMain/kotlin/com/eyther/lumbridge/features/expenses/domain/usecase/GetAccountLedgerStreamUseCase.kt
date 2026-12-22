@@ -86,12 +86,11 @@ class GetAccountLedgerStreamUseCase(
                     val current = loaded ?: return@withLock
                     val cursor = current.nextCursor ?: return@withLock
                     send(AppResult.Success(LoadedHistory(page = current, loadingMore = true)))
-                    val older =
-                        expenseDataSource.getLedgerPage(
-                            accountId = accountId,
-                            after = cursor,
-                            limit = LedgerPageDomain.PAGE_SIZE,
-                        )
+                    val older = expenseDataSource.getLedgerPage(
+                        accountId = accountId,
+                        after = cursor,
+                        limit = LedgerPageDomain.PAGE_SIZE,
+                    )
                     when (older) {
                         is AppResult.Success -> {
                             val next = current.append(older = older.value)
@@ -117,12 +116,11 @@ class GetAccountLedgerStreamUseCase(
                     when (newest) {
                         is AppResult.Failure -> send(newest)
                         is AppResult.Success -> {
-                            val restored =
-                                restore(
-                                    accountId = accountId,
-                                    newest = newest.value,
-                                    size = loaded?.records?.size ?: initialSize,
-                                )
+                            val restored = restore(
+                                accountId = accountId,
+                                newest = newest.value,
+                                size = loaded?.records?.size ?: initialSize,
+                            )
                             if (restored is AppResult.Success) loaded = restored.value
                             send(restored.mapToResult { LoadedHistory(page = it) })
                         }
@@ -140,12 +138,11 @@ class GetAccountLedgerStreamUseCase(
         var history = newest
         while (history.records.size < size) {
             val cursor = history.nextCursor ?: break
-            val older =
-                expenseDataSource.getLedgerPage(
-                    accountId = accountId,
-                    after = cursor,
-                    limit = minOf(LedgerPageDomain.RELOAD_CHUNK, size - history.records.size),
-                )
+            val older = expenseDataSource.getLedgerPage(
+                accountId = accountId,
+                after = cursor,
+                limit = minOf(LedgerPageDomain.RELOAD_CHUNK, size - history.records.size),
+            )
             history =
                 when (older) {
                     is AppResult.Success -> history.append(older = older.value)

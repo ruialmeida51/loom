@@ -13,11 +13,10 @@ class AssignTaskUseCase(private val taskDataSource: TaskDataSource) {
         takesTurns: Boolean,
         memberIds: List<String>,
     ): AppResult<TaskDomain> {
-        val assigned =
-            task.copy(
-                assigneeId = assigneeId,
-                rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
-            )
+        val assigned = task.copy(
+            assigneeId = assigneeId,
+            rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
+        )
         if (!assigned.hasValidPeople()) return AppResult.Failure(TaskError.InvalidAssignee())
         return when (val result = taskDataSource.assignTask(assigned)) {
             is AppResult.Success -> AppResult.Success(assigned)

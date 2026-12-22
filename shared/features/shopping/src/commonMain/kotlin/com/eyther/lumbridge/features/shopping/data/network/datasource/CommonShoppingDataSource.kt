@@ -82,11 +82,10 @@ class CommonShoppingDataSource(
         return safeApiCall(
             mapError = Exception::toShoppingError,
         ) {
-            val request =
-                AddShoppingItemsRequest(
-                    householdId = context.id,
-                    items = items.map { it.toAddRequest() },
-                )
+            val request = AddShoppingItemsRequest(
+                householdId = context.id,
+                items = items.map { it.toAddRequest() },
+            )
 
             access.write { client ->
                 client
@@ -103,12 +102,11 @@ class CommonShoppingDataSource(
         afterId: String,
     ): AppResult<List<ShoppingItemDomain>> =
         safeApiCall(mapError = Exception::toShoppingError) {
-            val request =
-                InsertShoppingItemAfterRequest(
-                    householdId = context.id,
-                    item = item.toAddRequest(),
-                    afterId = afterId,
-                )
+            val request = InsertShoppingItemAfterRequest(
+                householdId = context.id,
+                item = item.toAddRequest(),
+                afterId = afterId,
+            )
             access.write { client ->
                 client
                     .postgrest
@@ -173,12 +171,11 @@ class CommonShoppingDataSource(
         items: List<ShoppingItemDomain>,
     ): AppResult<List<ShoppingItemDomain>> =
         safeApiCall(mapError = Exception::toShoppingError) {
-            val request =
-                RemoveCompletedShoppingItemsRequest(
-                    householdId = context.id,
-                    listId = items.first().listId,
-                    versions = items.associate { it.id to it.version },
-                )
+            val request = RemoveCompletedShoppingItemsRequest(
+                householdId = context.id,
+                listId = items.first().listId,
+                versions = items.associate { it.id to it.version },
+            )
             access.write { client ->
                 client
                     .postgrest

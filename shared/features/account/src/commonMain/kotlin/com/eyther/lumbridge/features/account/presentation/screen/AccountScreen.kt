@@ -70,11 +70,10 @@ fun AccountScreen(
     onSignOutDismissed: () -> Unit = {},
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickPicture =
-        rememberPicturePicker(
-            onPicked = viewModel::onPicturePicked,
-            onError = viewModel::onPictureError,
-        )
+    val pickPicture = rememberPicturePicker(
+        onPicked = viewModel::onPicturePicked,
+        onError = viewModel::onPictureError,
+    )
     PullToRefreshContentContainer(isRefreshing = state.refreshing, onRefresh = viewModel::onRetry) {
         InnerAccountScreen(
             userId = state.profile?.id.orEmpty(),
@@ -190,8 +189,7 @@ private fun InnerAccountScreen(
                 else
                     GroupedSurface {
                         NavigationRow(
-                            title =
-                                nickname.ifBlank { stringResource(Res.string.ui_nickname_title) },
+                            title = nickname.ifBlank { stringResource(Res.string.ui_nickname_title) },
                             description = stringResource(Res.string.nickname_description),
                             onClick = onEditNickname,
                             glyph = Glyph.PERSON,
@@ -201,15 +199,15 @@ private fun InnerAccountScreen(
                         LoomDivider()
                         NavigationRow(
                             title = stringResource(Res.string.payment_details_title),
-                            description =
-                                if (paymentMethodCount == 0)
-                                    stringResource(Res.string.payment_details_empty)
-                                else
-                                    pluralStringResource(
-                                        Res.plurals.payment_details_count,
-                                        paymentMethodCount,
-                                        paymentMethodCount,
-                                    ),
+                            description = if (paymentMethodCount == 0) {
+                                stringResource(Res.string.payment_details_empty)
+                            } else {
+                                pluralStringResource(
+                                    Res.plurals.payment_details_count,
+                                    paymentMethodCount,
+                                    paymentMethodCount,
+                                )
+                            },
                             onClick = onEditPaymentDetails,
                             glyph = Glyph.MONEY,
                             enabled = canEditNickname,
@@ -249,12 +247,11 @@ private fun InnerAccountScreen(
                         glyph = Glyph.BELL,
                         // The phone can block reminders the preference allows; say so and let
                         // the switch lead to settings.
-                        description =
-                            stringResource(
-                                if (notificationsBlocked && preferences.notifications)
-                                    Res.string.notifications_blocked_description
-                                else Res.string.notifications_description,
-                            ),
+                        description = stringResource(
+                            if (notificationsBlocked && preferences.notifications)
+                                Res.string.notifications_blocked_description
+                            else Res.string.notifications_description,
+                        ),
                         checked = preferences.notifications && !notificationsBlocked,
                         onCheckedChange = onNotifications,
                         enabled = !busy,

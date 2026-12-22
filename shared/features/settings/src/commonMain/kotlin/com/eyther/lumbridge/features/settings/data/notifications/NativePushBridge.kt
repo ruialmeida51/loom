@@ -8,13 +8,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** iOS AppDelegate and Android's messaging service deliver native tokens here. */
 object NativePushBridge {
-    private val token =
-        MutableStateFlow<Pair<String, String>?>(
-            PlatformStorage.get("native-push-token")
-                ?.split('|', limit = 2)
-                ?.takeIf { it.size == 2 }
-                ?.let { it[1] to it[0] },
-        )
+    private val token = MutableStateFlow<Pair<String, String>?>(
+        PlatformStorage.get("native-push-token")
+            ?.split('|', limit = 2)
+            ?.takeIf { it.size == 2 }
+            ?.let { it[1] to it[0] },
+    )
     var onTokenChanged: (() -> Unit)? = null
 
     fun currentToken(): Pair<String, String>? = token.value

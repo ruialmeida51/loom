@@ -43,21 +43,27 @@ fun HouseholdChoiceCard(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        color =
-            if (current) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor =
-            if (current) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.onSurface,
+        color = if (current) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        contentColor = if (current) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
         shadowElevation = if (!current && LoomColors.cardShadow) 1.dp else 0.dp,
-        border =
-            if (current) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-            else BorderStroke(1.dp, LoomColors.cardBorder),
-        modifier =
-            Modifier.fillMaxWidth()
-                .heightIn(min = 76.dp)
-                .semantics { selected = current }
-                .testTag("household_choice_${household.name}"),
+        border = if (current) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            BorderStroke(1.dp, LoomColors.cardBorder)
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 76.dp)
+            .semantics { selected = current }
+            .testTag("household_choice_${household.name}"),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -82,9 +88,11 @@ fun HouseholdChoiceCard(
                     if (current) "${stringResource(Res.string.household_current)} · ${household.currency}"
                     else household.currency,
                     style = MaterialTheme.typography.bodySmall,
-                    color =
-                        if (current) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (current) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
             if (current)

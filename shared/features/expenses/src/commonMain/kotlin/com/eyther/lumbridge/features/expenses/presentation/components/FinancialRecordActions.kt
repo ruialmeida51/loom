@@ -35,19 +35,18 @@ fun FinancialRecordActions(
     if (canEdit)
         ActionMenu(
             modifier = Modifier.testTag(testTag),
-            items =
-                listOf(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.history_edit),
-                        onClick = onEdit,
-                        enabled = !busy,
-                    ),
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.detail_delete),
-                        onClick = onDelete,
-                        enabled = !busy,
-                        destructive = true,
-                    ),
+            items = listOf(
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.history_edit),
+                    onClick = onEdit,
+                    enabled = !busy,
                 ),
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.detail_delete),
+                    onClick = onDelete,
+                    enabled = !busy,
+                    destructive = true,
+                ),
+            ),
         )
 }

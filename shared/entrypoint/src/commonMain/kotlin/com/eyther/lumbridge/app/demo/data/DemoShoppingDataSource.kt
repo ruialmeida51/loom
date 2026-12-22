@@ -27,8 +27,7 @@ class DemoShoppingDataSource(private val store: DemoHouseholdStore) : ShoppingDa
         }
         store.shopping.update {
             it.copy(
-                items =
-                    it.items.filterNot { row -> row.id in saved.map { item -> item.id } } + saved,
+                items = it.items.filterNot { row -> row.id in saved.map { item -> item.id } } + saved,
             )
         }
         saved
@@ -43,27 +42,24 @@ class DemoShoppingDataSource(private val store: DemoHouseholdStore) : ShoppingDa
             .firstOrNull { it.id == item.id }
             ?.let { existing -> return@safeCall listOf(existing) }
         val nextPosition = (store.shopping.value.items.maxOfOrNull { it.position } ?: 0L) + 1
-        val changes =
-            store.shopping.value.placeBelow(
-                item = item.copy(version = 1, position = nextPosition),
-                afterId = afterId,
-            )
+        val changes = store.shopping.value.placeBelow(
+            item = item.copy(version = 1, position = nextPosition),
+            afterId = afterId,
+        )
         val changed = changes.associateBy { it.id }
         store.shopping.update { snapshot ->
             val existingIds = snapshot.items.map { it.id }.toSet()
             snapshot.copy(
-                items =
-                    snapshot.items.map { row -> changed[row.id] ?: row } +
-                        changes.filterNot { it.id in existingIds },
+                items = snapshot.items.map { row -> changed[row.id] ?: row } +
+                    changes.filterNot { it.id in existingIds },
             )
         }
         changes
     }
 
     override suspend fun saveItem(item: ShoppingItemDomain) = safeCall {
-        val before =
-            store.shopping.value.items.firstOrNull { it.id == item.id }
-                ?: throw ShoppingError.ItemNotFound()
+        val before = store.shopping.value.items.firstOrNull { it.id == item.id }
+            ?: throw ShoppingError.ItemNotFound()
         requireDomain(before.version == item.version) {
             ShoppingError.ItemChanged()
         }
@@ -139,10 +135,9 @@ class DemoShoppingDataSource(private val store: DemoHouseholdStore) : ShoppingDa
             snapshot = snapshot.copy(items = snapshot.items.map { changes[it.id] ?: it })
         }
         val originals = before.items.associateBy { it.id }
-        val saved =
-            snapshot.items.map { item ->
-                if (originals[item.id] == item) item else item.copy(version = item.version + 1)
-            }
+        val saved = snapshot.items.map { item ->
+            if (originals[item.id] == item) item else item.copy(version = item.version + 1)
+        }
         store.shopping.value = snapshot.copy(items = saved)
         saved.filter { it.listId == items.first().listId }
     }

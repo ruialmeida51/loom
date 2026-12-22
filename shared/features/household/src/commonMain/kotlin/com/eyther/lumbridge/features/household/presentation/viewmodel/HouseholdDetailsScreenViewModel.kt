@@ -54,54 +54,53 @@ class HouseholdDetailsScreenViewModel(
     private val refreshRequests = MutableStateFlow(0)
     private var feedbackJob: Job? = null
     private var pendingCreation: HouseholdManagementActionUi.InvitationChange? = null
-    private val mutableState =
-        MutableStateFlow(
-                HouseholdDetailsState(userId = context.userId, householdName = context.name),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(confirmationName = input.confirmationName)
+    private val mutableState = MutableStateFlow(
+        HouseholdDetailsState(userId = context.userId, householdName = context.name),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(confirmationName = input.confirmationName)
+            }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { requestVersion ->
+                    getHouseholdManagementStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                        .filter { requestVersion == refreshRequests.value && !state.value.busy }
                 }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest { requestVersion ->
-                        getHouseholdManagementStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
-                            )
-                            .filter { requestVersion == refreshRequests.value && !state.value.busy }
-                    }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    members = result.value.members,
-                                    invitation = result.value.invitation,
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = result.error.toHouseholdTextResource(),
-                                    exited = exited || result.error is HouseholdError.AccessDenied,
-                                )
-                        }
-                    }
-            }
-            .observeWith(viewModelScope) { state ->
-                getHouseholdsStreamUseCase().updateState(state) { result ->
+                .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
-                            copy(picturePath = result.value.firstOrNull { it.id == context.id }?.imagePath)
-                        // The picture is decoration; the badge falls back to the initial.
-                        is AppResult.Failure -> this
+                            copy(
+                                members = result.value.members,
+                                invitation = result.value.invitation,
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toHouseholdTextResource(),
+                                exited = exited || result.error is HouseholdError.AccessDenied,
+                            )
                     }
                 }
+        }
+        .observeWith(viewModelScope) { state ->
+            getHouseholdsStreamUseCase().updateState(state) { result ->
+                when (result) {
+                    is AppResult.Success ->
+                        copy(picturePath = result.value.firstOrNull { it.id == context.id }?.imagePath)
+                    // The picture is decoration; the badge falls back to the initial.
+                    is AppResult.Failure -> this
+                }
             }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onPicturePicked(bytes: ByteArray) {
@@ -148,13 +147,12 @@ class HouseholdDetailsScreenViewModel(
                 ),
             )
         else {
-            val target =
-                pendingCreation
-                    ?: HouseholdManagementActionUi.InvitationChange(
-                        null,
-                        revoke = false,
-                        requestId = newId(),
-                    )
+            val target = pendingCreation
+                ?: HouseholdManagementActionUi.InvitationChange(
+                    null,
+                    revoke = false,
+                    requestId = newId(),
+                )
             pendingCreation = target
             execute(target = target)
         }
@@ -253,41 +251,39 @@ class HouseholdDetailsScreenViewModel(
         val name = inputState.value.confirmationName
         mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
         launch {
-            val result: AppResult<HouseholdInvitationDomain?> =
-                when (target) {
-                    is HouseholdManagementActionUi.InvitationChange ->
-                        if (target.revoke) {
-                            val invitation = target.invitation ?: return@launch
-                            revokeHouseholdInvitationUseCase(
-                                    invitation = invitation,
-                                    requestId = target.requestId,
-                                )
-                                .mapToResult { null }
-                        } else
-                            replaceHouseholdInvitationUseCase(
-                                    previous = target.invitation,
-                                    requestId = target.requestId,
-                                )
-                                .mapToResult { it }
-                    is HouseholdManagementActionUi.MemberChange ->
-                        changeHouseholdMemberUseCase(
-                                member = target.member,
-                                action = target.action,
+            val result: AppResult<HouseholdInvitationDomain?> = when (target) {
+                is HouseholdManagementActionUi.InvitationChange ->
+                    if (target.revoke) {
+                        val invitation = target.invitation ?: return@launch
+                        revokeHouseholdInvitationUseCase(
+                                invitation = invitation,
                                 requestId = target.requestId,
                             )
                             .mapToResult { null }
-                    is HouseholdManagementActionUi.Delete ->
-                        deleteHouseholdUseCase(name = name, requestId = target.requestId)
-                            .mapToResult { null }
-                }
+                    } else
+                        replaceHouseholdInvitationUseCase(
+                                previous = target.invitation,
+                                requestId = target.requestId,
+                            )
+                            .mapToResult { it }
+                is HouseholdManagementActionUi.MemberChange ->
+                    changeHouseholdMemberUseCase(
+                            member = target.member,
+                            action = target.action,
+                            requestId = target.requestId,
+                        )
+                        .mapToResult { null }
+                is HouseholdManagementActionUi.Delete ->
+                    deleteHouseholdUseCase(name = name, requestId = target.requestId)
+                        .mapToResult { null }
+            }
             refreshRequests.update { oldVersion -> oldVersion + 1 }
             when (result) {
                 is AppResult.Success -> {
                     pendingCreation = null
-                    val exited =
-                        target is HouseholdManagementActionUi.Delete ||
-                            (target is HouseholdManagementActionUi.MemberChange &&
-                                target.action == HouseholdMemberActionDomain.LEAVE)
+                    val exited = target is HouseholdManagementActionUi.Delete ||
+                        (target is HouseholdManagementActionUi.MemberChange &&
+                            target.action == HouseholdMemberActionDomain.LEAVE)
                     inputState.value = InnerInputState()
                     mutableState.update { oldState ->
                         oldState.copy(
@@ -296,10 +292,11 @@ class HouseholdDetailsScreenViewModel(
                             error = null,
                             exited = exited,
                             exitExplicit = exited,
-                            invitation =
-                                if (target is HouseholdManagementActionUi.InvitationChange)
-                                    result.value
-                                else oldState.invitation,
+                            invitation = if (target is HouseholdManagementActionUi.InvitationChange) {
+                                result.value
+                            } else {
+                                oldState.invitation
+                            },
                         )
                     }
                     if (!exited) {

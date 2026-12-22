@@ -50,25 +50,27 @@ data class ExpenseDetailsState(
         ReceiptPhotoUi(id = "${it.id}:$receiptPreviewAttempt", data = it.data)
     }
 
-    val receiptDeleteConfirmation: DestructiveConfirmationUi? =
-        if (showReceiptDeletion)
-            DestructiveConfirmationUi(
-                title = TextResource.Resource(Res.string.receipt_delete_title),
-                message = TextResource.Resource(Res.string.receipt_delete_message),
-                confirmText = TextResource.Resource(Res.string.receipt_delete),
-                cancelText = TextResource.Resource(Res.string.ui_cancel),
-            )
-        else null
+    val receiptDeleteConfirmation: DestructiveConfirmationUi? = if (showReceiptDeletion) {
+        DestructiveConfirmationUi(
+            title = TextResource.Resource(Res.string.receipt_delete_title),
+            message = TextResource.Resource(Res.string.receipt_delete_message),
+            confirmText = TextResource.Resource(Res.string.receipt_delete),
+            cancelText = TextResource.Resource(Res.string.ui_cancel),
+        )
+    } else {
+        null
+    }
 
-    val deleteConfirmation: DestructiveConfirmationUi? =
-        if (showDeleteConfirmation) {
-            DestructiveConfirmationUi(
-                title = TextResource.Resource(Res.string.detail_delete_title),
-                message = TextResource.Resource(Res.string.detail_delete_message),
-                confirmText = TextResource.Resource(Res.string.detail_delete),
-                cancelText = TextResource.Resource(Res.string.ui_cancel),
-            )
-        } else null
+    val deleteConfirmation: DestructiveConfirmationUi? = if (showDeleteConfirmation) {
+        DestructiveConfirmationUi(
+            title = TextResource.Resource(Res.string.detail_delete_title),
+            message = TextResource.Resource(Res.string.detail_delete_message),
+            confirmText = TextResource.Resource(Res.string.detail_delete),
+            cancelText = TextResource.Resource(Res.string.ui_cancel),
+        )
+    } else {
+        null
+    }
 
     private val participants: List<MemberDomain> = account?.withGuests(members) ?: members
     val memberNames: Map<String, String> = participants.associate { it.id to it.name }
@@ -82,8 +84,7 @@ data class ExpenseDetailsState(
     }
 
     val isOwner: Boolean = members.firstOrNull { it.id == userId }?.role == "owner"
-    val canEdit: Boolean =
-        !busy &&
-            account?.canAddExpense(userId = userId) == true &&
-            expense?.canManage(userId = userId, isOwner = isOwner) == true
+    val canEdit: Boolean = !busy &&
+        account?.canAddExpense(userId = userId) == true &&
+        expense?.canManage(userId = userId, isOwner = isOwner) == true
 }

@@ -42,10 +42,8 @@ data class FeedState(
 
     val displayError: TextResource? = error ?: loadError ?: sourcesError
 
-    val query: FeedQueryDomain =
-        FeedQueryDomain(subscriptionIds = selectedSourceIds)
-    val sourceFilters =
-        sources.map { FeedSourceFilterUi(id = it.id, label = it.publisher) }.toImmutableList()
+    val query: FeedQueryDomain = FeedQueryDomain(subscriptionIds = selectedSourceIds)
+    val sourceFilters = sources.map { FeedSourceFilterUi(id = it.id, label = it.publisher) }.toImmutableList()
     val visibleArticles: List<ArticleDomain> = items.filter {
         selectedSourceIds.isEmpty() || it.subscriptionId in selectedSourceIds
     }
@@ -53,11 +51,10 @@ data class FeedState(
 
     val canFollow: Boolean = url.isNotBlank()
 
-    val pagination: PaginationUi =
-        PaginationUi(
-            hasMore = nextCursor != null,
-            loadingMore = loadingMore,
-            loadMoreError = loadMoreError,
-            enabled = hasLoaded && !loading && !refreshing && loadError == null,
-        )
+    val pagination: PaginationUi = PaginationUi(
+        hasMore = nextCursor != null,
+        loadingMore = loadingMore,
+        loadMoreError = loadMoreError,
+        enabled = hasLoaded && !loading && !refreshing && loadError == null,
+    )
 }

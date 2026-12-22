@@ -33,11 +33,10 @@ data class RecurringExpensesState(
     val deletionConfirmation: DestructiveConfirmationUi? = deletion?.let {
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.bill_delete_title),
-            message =
-                TextResource.Resource(
-                    Res.string.bill_delete_message,
-                    args = listOf(it.title),
-                ),
+            message = TextResource.Resource(
+                Res.string.bill_delete_message,
+                args = listOf(it.title),
+            ),
             confirmText = TextResource.Resource(Res.string.detail_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
@@ -48,16 +47,15 @@ data class RecurringExpensesState(
     val displayError: TextResource? = error ?: loadError
 
     val isOwner: Boolean = role == "owner"
-    val rows: ImmutableList<RecurringExpenseUi> =
-        rules
-            .map { rule ->
-                RecurringExpenseUi(
-                    rule = rule,
-                    userId = userId,
-                    role = role,
-                    payerName = payerNames[rule.paidBy],
-                    currency = currency,
-                )
-            }
-            .toImmutableList()
+    val rows: ImmutableList<RecurringExpenseUi> = rules
+        .map { rule ->
+            RecurringExpenseUi(
+                rule = rule,
+                userId = userId,
+                role = role,
+                payerName = payerNames[rule.paidBy],
+                currency = currency,
+            )
+        }
+        .toImmutableList()
 }

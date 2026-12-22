@@ -36,8 +36,7 @@ internal fun TasksSheetHost(
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val notificationViewModel: NotificationsPrimeScreenViewModelContract =
-        koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
     val notificationState by notificationViewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationViewModel.onResume() }
     LaunchedEffect(primeOnOpen, state.loading, state.notificationPrimeRequest) {
@@ -50,13 +49,12 @@ internal fun TasksSheetHost(
         )
             notificationViewModel.onContextRequested()
     }
-    val requestedSheet =
-        when {
-            state.showAdd -> TasksSheets.Task
-            state.assigningTask != null -> TasksSheets.Assign
-            notificationState.visible -> TasksSheets.Notifications
-            else -> null
-        }
+    val requestedSheet = when {
+        state.showAdd -> TasksSheets.Task
+        state.assigningTask != null -> TasksSheets.Assign
+        notificationState.visible -> TasksSheets.Notifications
+        else -> null
+    }
     LaunchedEffect(requestedSheet, notificationState.busy, notificationState.error) {
         if (requestedSheet == null) controller.hideBottomSheet()
         else controller.showBottomSheet(requestedSheet)
@@ -127,9 +125,9 @@ internal fun TasksSheetHost(
                 content()
                 SuccessSnackbar(
                     message = state.successMessage,
-                    modifier =
-                        Modifier.align(Alignment.BottomCenter)
-                            .padding(bottom = snackbarBottomPadding),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = snackbarBottomPadding),
                 )
             }
         },

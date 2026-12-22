@@ -44,11 +44,10 @@ class CommonAuthenticationDataSource(
     callbackEvents: Flow<AppResult<String>> = emptyFlow(),
 ) : AuthenticationDataSource {
 
-    private val mutableSession =
-        MutableStateFlow<AuthenticationStateDomain>(
-            if (access.configured) AuthenticationStateDomain.Restoring()
-            else AuthenticationStateDomain.SignedOut,
-        )
+    private val mutableSession = MutableStateFlow<AuthenticationStateDomain>(
+        if (access.configured) AuthenticationStateDomain.Restoring()
+        else AuthenticationStateDomain.SignedOut,
+    )
     private val googleSignInResult = MutableStateFlow<AppResult<Unit>?>(null)
     private var pushRegistration: Job? = null
     private val recoveryMutex = Mutex()
@@ -157,15 +156,14 @@ class CommonAuthenticationDataSource(
 
     override suspend fun verifyEmail(email: String, code: String): AppResult<Unit> {
         return safeApiCall(mapError = Exception::toAuthenticationError) {
-            val result =
-                access
-                    .requireClient()
-                    .auth
-                    .verifyEmailOtp(
-                        type = OtpType.Email.EMAIL,
-                        email = email,
-                        token = code,
-                    )
+            val result = access
+                .requireClient()
+                .auth
+                .verifyEmailOtp(
+                    type = OtpType.Email.EMAIL,
+                    email = email,
+                    token = code,
+                )
             if (result !is OtpVerifyResult.Authenticated) {
                 throw AuthenticationError.VerificationFailed()
             }

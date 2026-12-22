@@ -11,11 +11,10 @@ actual fun rememberTextSharer(): (String) -> Boolean {
     return remember(context) {
         { text ->
             runCatching {
-                val intent =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, text)
-                    }
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
                 context.startActivity(Intent.createChooser(intent, null))
             }
                 .isSuccess

@@ -19,44 +19,39 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PersonalBalanceCard(balance: BalanceSummaryUi, everyoneSettled: Boolean) {
-    val contentColor =
-        when {
-            balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
-            balance.isOwed -> LoomColors.positive
-            else -> MaterialTheme.colorScheme.error
-        }
+    val contentColor = when {
+        balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
+        balance.isOwed -> LoomColors.positive
+        else -> MaterialTheme.colorScheme.error
+    }
     LoomCard {
         Surface(
             shape = MaterialTheme.shapes.small,
-            color =
-                when {
-                    balance.isSettled -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    balance.isOwed -> LoomColors.positiveContainer
-                    else -> MaterialTheme.colorScheme.errorContainer
-                },
+            color = when {
+                balance.isSettled -> MaterialTheme.colorScheme.surfaceContainerHigh
+                balance.isOwed -> LoomColors.positiveContainer
+                else -> MaterialTheme.colorScheme.errorContainer
+            },
         ) {
             Text(
-                text =
-                    stringResource(
-                        when {
-                            balance.isSettled && everyoneSettled -> Res.string.balance_all_settled
-                            balance.isSettled -> Res.string.balance_you_settled
-                            balance.isOwed -> Res.string.ui_you_re_owed
-                            else -> Res.string.ui_you_owe
-                        },
-                    ),
-                style = MaterialTheme.typography.labelMedium,
-                color =
+                text = stringResource(
                     when {
-                        balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
-                        balance.isOwed -> LoomColors.onPositiveContainer
-                        else -> MaterialTheme.colorScheme.onErrorContainer
+                        balance.isSettled && everyoneSettled -> Res.string.balance_all_settled
+                        balance.isSettled -> Res.string.balance_you_settled
+                        balance.isOwed -> Res.string.ui_you_re_owed
+                        else -> Res.string.ui_you_owe
                     },
-                modifier =
-                    Modifier.padding(
-                        horizontal = LoomSpacing.small,
-                        vertical = LoomSpacing.extraSmall,
-                    ),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = when {
+                    balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
+                    balance.isOwed -> LoomColors.onPositiveContainer
+                    else -> MaterialTheme.colorScheme.onErrorContainer
+                },
+                modifier = Modifier.padding(
+                    horizontal = LoomSpacing.small,
+                    vertical = LoomSpacing.extraSmall,
+                ),
             )
         }
         if (!balance.isSettled)

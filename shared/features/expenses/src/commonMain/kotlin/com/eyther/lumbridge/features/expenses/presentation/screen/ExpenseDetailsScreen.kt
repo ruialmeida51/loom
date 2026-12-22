@@ -52,11 +52,10 @@ fun ExpenseDetailsScreen(
     onViewReceipt: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickers =
-        rememberReceiptPickers(
-            onPicked = viewModel::onReceiptPicked,
-            onError = viewModel::onReceiptPickFailed,
-        )
+    val pickers = rememberReceiptPickers(
+        onPicked = viewModel::onReceiptPicked,
+        onError = viewModel::onReceiptPickFailed,
+    )
     LaunchedEffect(state.redirectTo) {
         when (state.redirectTo) {
             ExpenseDetailsScreenViewModelContract.RedirectTo.Deleted -> {
@@ -178,9 +177,11 @@ private fun InnerExpenseDetailsScreen(
                         LoomDivider()
                         InfoRow(
                             label = stringResource(Res.string.detail_account),
-                            value =
-                                if (expense.isEveryday) stringResource(Res.string.account_everyday)
-                                else expense.accountName,
+                            value = if (expense.isEveryday) {
+                                stringResource(Res.string.account_everyday)
+                            } else {
+                                expense.accountName
+                            },
                         )
                     }
                 }

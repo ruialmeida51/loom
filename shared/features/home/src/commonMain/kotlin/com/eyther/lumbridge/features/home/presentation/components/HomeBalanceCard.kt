@@ -75,12 +75,11 @@ internal fun HomeBalanceCard(
 
 @Composable
 private fun BalanceSummary(balance: HomeBalanceUi) {
-    val amountColor =
-        when (balance.status) {
-            HomeBalanceStatusUi.OWED -> LoomColors.positive
-            HomeBalanceStatusUi.OWES -> MaterialTheme.colorScheme.error
-            HomeBalanceStatusUi.SETTLED -> MaterialTheme.colorScheme.onSurface
-        }
+    val amountColor = when (balance.status) {
+        HomeBalanceStatusUi.OWED -> LoomColors.positive
+        HomeBalanceStatusUi.OWES -> MaterialTheme.colorScheme.error
+        HomeBalanceStatusUi.SETTLED -> MaterialTheme.colorScheme.onSurface
+    }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             stringResource(
@@ -97,10 +96,11 @@ private fun BalanceSummary(balance: HomeBalanceUi) {
             if (balance.status == HomeBalanceStatusUi.SETTLED)
                 stringResource(Res.string.home_balance_settled_amount)
             else balance.amount,
-            style =
-                if (balance.status == HomeBalanceStatusUi.SETTLED)
-                    MaterialTheme.typography.titleLarge
-                else MaterialTheme.typography.displayMedium,
+            style = if (balance.status == HomeBalanceStatusUi.SETTLED) {
+                MaterialTheme.typography.titleLarge
+            } else {
+                MaterialTheme.typography.displayMedium
+            },
             color = amountColor,
             modifier = Modifier.testTag("home_balance_amount"),
         )

@@ -9,14 +9,13 @@ import com.eyther.lumbridge.di.householdsetup.HouseholdSetupModule
 import org.koin.core.annotation.Module
 
 @Module(
-    includes =
-        [
-            HouseholdSetupModule::class,
-            CommonModule::class,
-            ConsentModule::class,
-            ApplicationDataSourceModule::class,
-            ApplicationUseCaseModule::class,
-            ApplicationViewModelModule::class,
-        ],
+    includes = [
+        HouseholdSetupModule::class,
+        CommonModule::class,
+        ConsentModule::class,
+        ApplicationDataSourceModule::class,
+        ApplicationUseCaseModule::class,
+        ApplicationViewModelModule::class,
+    ],
 )
 class ApplicationModule

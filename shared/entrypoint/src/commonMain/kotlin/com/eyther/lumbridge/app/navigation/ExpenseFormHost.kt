@@ -58,17 +58,16 @@ internal fun ExpenseFormHost(
     }
     sheets.registerBottomSheet<ExpenseFormSheets.Split> { sheet ->
         val splitOwner = rememberHostViewModelStoreOwner()
-        val splitViewModel: ExpenseSplitViewModelContract =
-            koinViewModel(viewModelStoreOwner = splitOwner) {
-                parametersOf(
-                    ExpenseSplitViewModelContract.Params(
-                        amountMinor = sheet.amountMinor,
-                        currency = formState.currency,
-                        members = formState.members,
-                        selection = formState.split,
-                    ),
-                )
-            }
+        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(viewModelStoreOwner = splitOwner) {
+            parametersOf(
+                ExpenseSplitViewModelContract.Params(
+                    amountMinor = sheet.amountMinor,
+                    currency = formState.currency,
+                    members = formState.members,
+                    selection = formState.split,
+                ),
+            )
+        }
         ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.EXPENSE_SPLIT)
         ExpenseSplitBottomSheet(
             viewModel = splitViewModel,
@@ -81,11 +80,10 @@ internal fun ExpenseFormHost(
     }
     BottomSheetLayout(controller = sheets, dismissEnabled = !formState.busy, onDismissed = {}) {
         FlowScaffold(
-            title =
-                stringResource(
-                    if (expenseId == null) Res.string.flow_add_expense
-                    else Res.string.flow_edit_expense,
-                ),
+            title = stringResource(
+                if (expenseId == null) Res.string.flow_add_expense
+                else Res.string.flow_edit_expense,
+            ),
             onBack = onBack,
             backEnabled = !formState.busy,
         ) {

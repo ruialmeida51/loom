@@ -29,10 +29,9 @@ fun DestructiveIconButton(
         enabled = enabled && !loading,
         modifier = modifier.size(48.dp).semantics { contentDescription = description },
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors =
-            IconButtonDefaults.outlinedIconButtonColors(
-                contentColor = MaterialTheme.colorScheme.error,
-            ),
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            contentColor = MaterialTheme.colorScheme.error,
+        ),
     ) {
         if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         else

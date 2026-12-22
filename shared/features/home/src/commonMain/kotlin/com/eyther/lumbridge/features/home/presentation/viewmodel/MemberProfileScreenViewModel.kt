@@ -24,42 +24,41 @@ class MemberProfileScreenViewModel(
     context: HouseholdContextDomain,
 ) : MemberProfileScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
-    private val mutableState =
-        MutableStateFlow(
-                MemberProfileState(
-                    userId = context.userId,
-                    currency = context.currency,
-                    today = todayIso(context.timeZone),
-                    timeZone = context.timeZone,
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getMemberProfileStreamUseCase(memberId = params.memberId)
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+    private val mutableState = MutableStateFlow(
+        MemberProfileState(
+            userId = context.userId,
+            currency = context.currency,
+            today = todayIso(context.timeZone),
+            timeZone = context.timeZone,
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getMemberProfileStreamUseCase(memberId = params.memberId)
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                profile = result.value,
+                                missing = result.value == null,
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toTextResource(),
                             )
                     }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    profile = result.value,
-                                    missing = result.value == null,
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    loadError = result.error.toTextResource(),
-                                )
-                        }
-                    }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 

@@ -25,11 +25,11 @@ fun DialogActions(
     confirmModifier: Modifier = Modifier,
 ) {
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .padding(horizontal = LoomSpacing.medium, vertical = LoomSpacing.small)
-                .height(IntrinsicSize.Min)
-                .testTag("dialog_actions"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LoomSpacing.medium, vertical = LoomSpacing.small)
+            .height(IntrinsicSize.Min)
+            .testTag("dialog_actions"),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         LoomSecondaryButton(

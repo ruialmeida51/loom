@@ -72,70 +72,66 @@ internal fun ExpenseCaptureFields(
 ) {
     val focusManager = LocalFocusManager.current
     var currencyMenu by remember { mutableStateOf(false) }
-    val currencyDescription =
-        stringResource(Res.string.currency_choose_description, currency.orEmpty())
+    val currencyDescription = stringResource(Res.string.currency_choose_description, currency.orEmpty())
     OutlinedTextField(
         value = amount,
         onValueChange = onAmount,
         label = { Text(stringResource(Res.string.form_amount_label)) },
-        suffix =
-            if (onCurrency == null) ({ currency?.let { Text(it) } })
-            else null,
-        trailingIcon =
-            if (onCurrency == null || currency == null) null
-            else {
-                {
-                    Box {
-                        Surface(
-                            onClick = { currencyMenu = true },
-                            enabled = enabled,
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier =
-                                Modifier.padding(end = 8.dp)
-                                    .heightIn(min = 40.dp)
-                                    .testTag("expense_currency")
-                                    .semantics { contentDescription = currencyDescription },
+        suffix = if (onCurrency == null) ({ currency?.let { Text(it) } }) else null,
+        trailingIcon = if (onCurrency == null || currency == null) {
+            null
+        } else {
+            {
+                Box {
+                    Surface(
+                        onClick = { currencyMenu = true },
+                        enabled = enabled,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .heightIn(min = 40.dp)
+                            .testTag("expense_currency")
+                            .semantics { contentDescription = currencyDescription },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(currency, style = MaterialTheme.typography.labelLarge)
-                                LoomIcon(
-                                    glyph = Glyph.CHEVRON_DOWN,
-                                    decorative = true,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
+                            Text(currency, style = MaterialTheme.typography.labelLarge)
+                            LoomIcon(
+                                glyph = Glyph.CHEVRON_DOWN,
+                                decorative = true,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
-                        DropdownMenu(
-                            expanded = currencyMenu,
-                            onDismissRequest = { currencyMenu = false },
-                            modifier = Modifier.heightIn(max = 360.dp),
-                        ) {
-                            TravelCurrencyDomain.codes.forEach { code ->
-                                DropdownMenuItem(
-                                    text = { Text(code) },
-                                    trailingIcon = {
-                                        if (code == currency)
-                                            LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                                    },
-                                    onClick = {
-                                        currencyMenu = false
-                                        onCurrency(code)
-                                    },
-                                    modifier = Modifier.testTag("currency_$code"),
-                                )
-                            }
+                    }
+                    DropdownMenu(
+                        expanded = currencyMenu,
+                        onDismissRequest = { currencyMenu = false },
+                        modifier = Modifier.heightIn(max = 360.dp),
+                    ) {
+                        TravelCurrencyDomain.codes.forEach { code ->
+                            DropdownMenuItem(
+                                text = { Text(code) },
+                                trailingIcon = {
+                                    if (code == currency)
+                                        LoomIcon(glyph = Glyph.CHECK, decorative = true)
+                                },
+                                onClick = {
+                                    currencyMenu = false
+                                    onCurrency(code)
+                                },
+                                modifier = Modifier.testTag("currency_$code"),
+                            )
                         }
                     }
                 }
-            },
+            }
+        },
         textStyle = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-        keyboardOptions =
-            KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
         singleLine = true,
         enabled = enabled,

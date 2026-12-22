@@ -27,10 +27,10 @@ internal fun HouseholdMemberRow(
     trailingContent: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier =
-            Modifier.clickable(role = Role.Button, onClick = onClick)
-                .padding(LoomSpacing.content)
-                .testTag("member_${member.id}"),
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(LoomSpacing.content)
+            .testTag("member_${member.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {

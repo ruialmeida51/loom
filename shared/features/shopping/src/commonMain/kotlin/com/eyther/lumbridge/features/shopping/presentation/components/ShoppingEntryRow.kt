@@ -62,16 +62,14 @@ fun ShoppingEntryRow(
             onValueChange = onValue,
             enabled = enabled,
             singleLine = true,
-            keyboardOptions =
-                KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Next,
-                ),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
             keyboardActions = KeyboardActions(onNext = { onSubmit() }, onDone = { onSubmit() }),
-            textStyle =
-                MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
-                ),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             decorationBox = { input ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -88,14 +86,14 @@ fun ShoppingEntryRow(
                     }
                 }
             },
-            modifier =
-                Modifier.weight(1f)
-                    .testTag("shopping_inline_input")
-                    .onFocusChanged { state ->
-                        if (focused && !state.isFocused) onFocusLost()
-                        focused = state.isFocused
-                    }
-                    .onPreviewKeyEvent { event ->
+            modifier = Modifier
+                .weight(1f)
+                .testTag("shopping_inline_input")
+                .onFocusChanged { state ->
+                    if (focused && !state.isFocused) onFocusLost()
+                    focused = state.isFocused
+                }
+                .onPreviewKeyEvent { event ->
                     when {
                         event.type == KeyEventType.KeyDown &&
                             (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {

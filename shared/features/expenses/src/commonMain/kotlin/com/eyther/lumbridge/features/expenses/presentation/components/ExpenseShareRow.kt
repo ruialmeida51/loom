@@ -43,18 +43,19 @@ internal fun ExpenseShareRow(share: ExpenseShareUi) {
             )
             if (share.isCurrentUser || share.isPayer)
                 Text(
-                    text =
-                        stringResource(
-                            when {
-                                share.isCurrentUser && share.isPayer -> Res.string.detail_you_payer
-                                share.isCurrentUser -> Res.string.detail_you
-                                else -> Res.string.detail_payer
-                            },
-                        ),
+                    text = stringResource(
+                        when {
+                            share.isCurrentUser && share.isPayer -> Res.string.detail_you_payer
+                            share.isCurrentUser -> Res.string.detail_you
+                            else -> Res.string.detail_payer
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
-                    color =
-                        if (share.isPayer) LoomColors.positive
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (share.isPayer) {
+                        LoomColors.positive
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
         }
         Text(text = share.amount, style = MaterialTheme.typography.titleSmall)

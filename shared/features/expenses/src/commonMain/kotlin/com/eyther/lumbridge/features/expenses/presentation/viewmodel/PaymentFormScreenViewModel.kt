@@ -43,25 +43,23 @@ class PaymentFormScreenViewModel(
 
     private val paymentId: String = params.paymentId ?: newId()
     private var initialized: Boolean = false
-    private val inputState =
-        MutableStateFlow(
-            InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
-        )
-    private val mutableState =
-        MutableStateFlow(
-                PaymentFormState(userId = context.userId),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        from = input.from,
-                        to = input.to,
-                        amount = input.amount,
-                        occurredOn = input.occurredOn,
-                    )
-                }
+    private val inputState = MutableStateFlow(
+        InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
+    )
+    private val mutableState = MutableStateFlow(
+        PaymentFormState(userId = context.userId),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    from = input.from,
+                    to = input.to,
+                    amount = input.amount,
+                    occurredOn = input.occurredOn,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadForm(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onFromChanged(value: String) {
@@ -92,19 +90,16 @@ class PaymentFormScreenViewModel(
         mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
         launch {
             val result = safeCall {
-                val payment =
-                    SettlementDomain(
-                        id = paymentId,
-                        from = input.from,
-                        to = input.to,
-                        amountMinor =
-                            MoneyDomain.parse(text = input.amount, currency = account.currency)
-                                .minorUnits,
-                        occurredOn = input.occurredOn,
-                        accountId = account.id,
-                        version = before?.version ?: 0,
-                        createdBy = before?.createdBy ?: context.userId,
-                    )
+                val payment = SettlementDomain(
+                    id = paymentId,
+                    from = input.from,
+                    to = input.to,
+                    amountMinor = MoneyDomain.parse(text = input.amount, currency = account.currency).minorUnits,
+                    occurredOn = input.occurredOn,
+                    accountId = account.id,
+                    version = before?.version ?: 0,
+                    createdBy = before?.createdBy ?: context.userId,
+                )
                 if (before == null) recordSettlementUseCase(settlement = payment).getOrThrow()
                 else saveSettlementUseCase(settlement = payment).getOrThrow()
             }
@@ -148,23 +143,21 @@ class PaymentFormScreenViewModel(
                     inputState.update { oldState ->
                         oldState.copy(
                             from = payment?.from ?: suggestion?.from ?: context.userId,
-                            to =
-                                payment?.to
-                                    ?: suggestion?.to
-                                    ?: data.members
-                                        .firstOrNull { it.id != context.userId }
-                                        ?.id
-                                        .orEmpty(),
-                            amount =
-                                (payment?.amountMinor ?: suggestion?.amountMinor)
-                                    ?.let {
-                                        MoneyDomain(
-                                                minorUnits = it,
-                                                currency = data.account.currency,
-                                            )
-                                            .inputText()
-                                    }
+                            to = payment?.to
+                                ?: suggestion?.to
+                                ?: data.members
+                                    .firstOrNull { it.id != context.userId }
+                                    ?.id
                                     .orEmpty(),
+                            amount = (payment?.amountMinor ?: suggestion?.amountMinor)
+                                ?.let {
+                                    MoneyDomain(
+                                            minorUnits = it,
+                                            currency = data.account.currency,
+                                        )
+                                        .inputText()
+                                }
+                                .orEmpty(),
                             occurredOn = payment?.occurredOn ?: oldState.occurredOn,
                         )
                     }

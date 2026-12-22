@@ -65,84 +65,81 @@ class SessionScreenViewModel(
     private var sessionRecoveryJob: Job? = null
     private var resumeRecoveryJob: Job? = null
     private var identityRevision: Long = 0
-    private val mutableState =
-        MutableStateFlow(SessionState())
-            .observeWith(
-                scope = viewModelScope,
-                launchStrategy = FlowLaunchStrategy.Eagerly,
-            ) { state ->
-                getSessionStreamUseCase().onEach { authentication ->
-                    when (authentication) {
-                        is AuthenticationStateDomain.Restoring ->
+    private val mutableState = MutableStateFlow(SessionState())
+        .observeWith(
+            scope = viewModelScope,
+            launchStrategy = FlowLaunchStrategy.Eagerly,
+        ) { state ->
+            getSessionStreamUseCase().onEach { authentication ->
+                when (authentication) {
+                    is AuthenticationStateDomain.Restoring ->
+                        state.update { oldState ->
+                            oldState.copy(
+                                reconnecting = authentication.reconnecting,
+                                sessionRecoveryAvailable = oldState.sessionRecoveryAvailable ||
+                                    authentication.reconnecting,
+                            )
+                        }
+                    AuthenticationStateDomain.SignedOut -> {
+                        cancelIdentityWork()
+                        state.value = SessionState(stage = SessionStageUi.SIGNED_OUT)
+                    }
+                    is AuthenticationStateDomain.Authenticated -> {
+                        val userId = authentication.session.userId
+                        if (state.value.userId == userId) {
                             state.update { oldState ->
                                 oldState.copy(
-                                    reconnecting = authentication.reconnecting,
-                                    sessionRecoveryAvailable =
-                                        oldState.sessionRecoveryAvailable ||
-                                            authentication.reconnecting,
+                                    reconnecting = false,
+                                    sessionRecoveryAvailable = false,
+                                    recoveringSession = false,
+                                    sessionRecoveryError = null,
                                 )
                             }
-                        AuthenticationStateDomain.SignedOut -> {
+                        } else {
                             cancelIdentityWork()
-                            state.value = SessionState(stage = SessionStageUi.SIGNED_OUT)
-                        }
-                        is AuthenticationStateDomain.Authenticated -> {
-                            val userId = authentication.session.userId
-                            if (state.value.userId == userId) {
-                                state.update { oldState ->
-                                    oldState.copy(
-                                        reconnecting = false,
-                                        sessionRecoveryAvailable = false,
-                                        recoveringSession = false,
-                                        sessionRecoveryError = null,
-                                    )
-                                }
-                            } else {
-                                cancelIdentityWork()
-                                state.value = SessionState(userId = userId)
-                                restoreHousehold(userId = userId, state = state)
-                            }
+                            state.value = SessionState(userId = userId)
+                            restoreHousehold(userId = userId, state = state)
                         }
                     }
                 }
             }
-            .observeWith(scope = viewModelScope, launchStrategy = FlowLaunchStrategy.Eagerly) {
-                state ->
-                state
-                    .map { it.context }
-                    .distinctUntilChanged()
-                    .flatMapLatest { context ->
-                        if (context == null) emptyFlow()
-                        else
-                            getHouseholdsStreamUseCase().onEach { result ->
-                                if (
-                                    state.value.context?.id == context.id &&
-                                        state.value.userId == context.userId
-                                ) {
-                                    when (result) {
-                                        is AppResult.Success -> {
-                                            if (result.value.none { it.id == context.id }) {
-                                                onHouseholdExited(
-                                                    householdId = context.id,
-                                                    explicit = false,
-                                                )
-                                            } else
-                                                state.update { oldState ->
-                                                    oldState.copy(accessError = null)
-                                                }
-                                        }
-                                        is AppResult.Failure ->
+        }
+        .observeWith(scope = viewModelScope, launchStrategy = FlowLaunchStrategy.Eagerly) {
+            state ->
+            state
+                .map { it.context }
+                .distinctUntilChanged()
+                .flatMapLatest { context ->
+                    if (context == null) emptyFlow()
+                    else
+                        getHouseholdsStreamUseCase().onEach { result ->
+                            if (
+                                state.value.context?.id == context.id &&
+                                    state.value.userId == context.userId
+                            ) {
+                                when (result) {
+                                    is AppResult.Success -> {
+                                        if (result.value.none { it.id == context.id }) {
+                                            onHouseholdExited(
+                                                householdId = context.id,
+                                                explicit = false,
+                                            )
+                                        } else
                                             state.update { oldState ->
-                                                oldState.copy(
-                                                    accessError =
-                                                        result.error.toHouseholdTextResource(),
-                                                )
+                                                oldState.copy(accessError = null)
                                             }
                                     }
+                                    is AppResult.Failure ->
+                                        state.update { oldState ->
+                                            oldState.copy(
+                                                accessError = result.error.toHouseholdTextResource(),
+                                            )
+                                        }
                                 }
                             }
-                    }
-            }
+                        }
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onResume() {
@@ -190,8 +187,7 @@ class SessionScreenViewModel(
                 oldState.copy(
                     recoveringSession = false,
                     sessionRecoveryAvailable = true,
-                    sessionRecoveryError =
-                        (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
+                    sessionRecoveryError = (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
                 )
             }
         }
@@ -220,8 +216,7 @@ class SessionScreenViewModel(
                 if (revision == identityRevision) {
                     mutableState.update { oldState ->
                         oldState.copy(
-                            selectionError =
-                                (result as? AppResult.Failure)?.error?.toHouseholdTextResource(),
+                            selectionError = (result as? AppResult.Failure)?.error?.toHouseholdTextResource(),
                         )
                     }
                 }
@@ -240,10 +235,8 @@ class SessionScreenViewModel(
                 context = null,
                 accessError = null,
                 stage = SessionStageUi.READY,
-                selectionError =
-                    if (explicit) null else HouseholdError.AccessDenied().toHouseholdTextResource(),
-                selectionMessage =
-                    if (explicit) TextResource.Resource(Res.string.household_exited) else null,
+                selectionError = if (explicit) null else HouseholdError.AccessDenied().toHouseholdTextResource(),
+                selectionMessage = if (explicit) TextResource.Resource(Res.string.household_exited) else null,
             )
         }
         selectionJob = launch {
@@ -299,8 +292,7 @@ class SessionScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     signingOut = false,
-                    signOutError =
-                        (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
+                    signOutError = (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
                 )
             }
         }

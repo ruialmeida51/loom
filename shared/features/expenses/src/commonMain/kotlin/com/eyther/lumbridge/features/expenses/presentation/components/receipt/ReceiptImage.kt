@@ -32,10 +32,9 @@ internal fun ReceiptImage(
 ) {
     val result by
         produceState<Result<ImageBitmap>?>(initialValue = null, key1 = photo.id) {
-            val decoded =
-                withContext(Dispatchers.Default) {
-                    runCatching { photo.data.toByteArray().decodeToImageBitmap() }
-                }
+            val decoded = withContext(Dispatchers.Default) {
+                runCatching { photo.data.toByteArray().decodeToImageBitmap() }
+            }
             value = decoded
             if (decoded.isFailure) onInvalidPhoto()
         }

@@ -256,13 +256,12 @@ class CommonExpenseDataSource(
 
     override suspend fun deleteExpense(expense: ExpenseDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toExpenseError) {
-            val request =
-                DeleteExpenseRequest(
-                    householdId = context.id,
-                    accountId = expense.accountId,
-                    id = expense.id,
-                    version = expense.version,
-                )
+            val request = DeleteExpenseRequest(
+                householdId = context.id,
+                accountId = expense.accountId,
+                id = expense.id,
+                version = expense.version,
+            )
             access.write { client ->
                 client.postgrest.rpc("delete_account_expense", request)
             }

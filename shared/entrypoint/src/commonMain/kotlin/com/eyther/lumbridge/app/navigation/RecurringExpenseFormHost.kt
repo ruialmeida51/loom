@@ -54,17 +54,16 @@ internal fun RecurringExpenseFormHost(
     }
     sheets.registerBottomSheet<RecurringExpenseFormSheets.Split> { sheet ->
         val splitOwner = rememberHostViewModelStoreOwner()
-        val splitViewModel: ExpenseSplitViewModelContract =
-            koinViewModel(viewModelStoreOwner = splitOwner) {
-                parametersOf(
-                    ExpenseSplitViewModelContract.Params(
-                        amountMinor = sheet.amountMinor,
-                        currency = formState.currency,
-                        members = formState.members,
-                        selection = formState.split,
-                    ),
-                )
-            }
+        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(viewModelStoreOwner = splitOwner) {
+            parametersOf(
+                ExpenseSplitViewModelContract.Params(
+                    amountMinor = sheet.amountMinor,
+                    currency = formState.currency,
+                    members = formState.members,
+                    selection = formState.split,
+                ),
+            )
+        }
         ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.EXPENSE_SPLIT)
         ExpenseSplitBottomSheet(
             viewModel = splitViewModel,

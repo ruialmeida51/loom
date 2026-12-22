@@ -26,13 +26,12 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
      */
     fun formattedMagnitude(): String {
         val digits = minorUnits.toString().removePrefix("-").padStart(3, '0')
-        val symbol =
-            when (currency) {
-                "EUR" -> "€"
-                "GBP" -> "£"
-                "USD" -> "$"
-                else -> "$currency "
-            }
+        val symbol = when (currency) {
+            "EUR" -> "€"
+            "GBP" -> "£"
+            "USD" -> "$"
+            else -> "$currency "
+        }
         val portuguese = deviceLanguageTag().startsWith("pt")
         return if (portuguese) {
             // Portuguese writes the amount first, with a decimal comma: 26,33 €.

@@ -23,11 +23,10 @@ class PaymentDetailsScreenViewModel(
     private val removeSettlementUseCase: RemoveSettlementUseCase,
     context: HouseholdContextDomain,
 ) : PaymentDetailsScreenViewModelContract() {
-    private val mutableState =
-        MutableStateFlow(PaymentDetailsState(userId = context.userId)).launchWith(viewModelScope) {
-            state ->
-            loadDetails(state = state, transition = true)
-        }
+    private val mutableState = MutableStateFlow(PaymentDetailsState(userId = context.userId)).launchWith(viewModelScope) {
+        state ->
+        loadDetails(state = state, transition = true)
+    }
     override val state = mutableState.asStateFlow()
     private var reading: Boolean = false
 
@@ -98,14 +97,13 @@ class PaymentDetailsScreenViewModel(
     ) {
         reading = true
         try {
-            val result =
-                delayAtLeast(timeToWaitInMillis = if (transition) 300L else 0L) {
-                    getSettlementFormUseCase(
-                        accountId = params.accountId,
-                        settlementId = params.paymentId,
-                        refreshReferences = true,
-                    )
-                }
+            val result = delayAtLeast(timeToWaitInMillis = if (transition) 300L else 0L) {
+                getSettlementFormUseCase(
+                    accountId = params.accountId,
+                    settlementId = params.paymentId,
+                    refreshReferences = true,
+                )
+            }
             state.update { oldState ->
                 when (result) {
                     is AppResult.Success ->

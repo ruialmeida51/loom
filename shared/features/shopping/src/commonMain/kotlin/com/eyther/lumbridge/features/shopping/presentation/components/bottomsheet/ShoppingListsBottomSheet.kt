@@ -60,42 +60,37 @@ fun ShoppingListsBottomSheet(
                         NavigationRow(
                             title = list.name,
                             glyph = list.icon.toGlyph(),
-                            trailingGlyph =
-                                if (list.id == selectedListId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
-                            description =
-                                if (list.archived) stringResource(Res.string.ui_archive) else null,
+                            trailingGlyph = if (list.id == selectedListId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
+                            description = if (list.archived) stringResource(Res.string.ui_archive) else null,
                             onClick = { onSelect(list.id) },
                             enabled = !busy && !list.archived,
-                            modifier =
-                                Modifier.weight(1f).testTag("list_${list.name}").semantics {
-                                    selected = list.id == selectedListId
-                                },
+                            modifier = Modifier.weight(1f).testTag("list_${list.name}").semantics {
+                                selected = list.id == selectedListId
+                            },
                         )
                         ActionMenu(
                             modifier = Modifier.testTag("list_actions_${list.name}"),
-                            items =
-                                listOf(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.ui_rename),
-                                        onClick = { onListForm(list) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (list.archived) Res.string.ui_restore
-                                                else Res.string.ui_archive,
-                                            ),
-                                        onClick = { onArchive(list) },
-                                        enabled = !busy && (list.archived || activeLists.size > 1),
-                                    ),
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.list_delete),
-                                        onClick = { onDelete(list) },
-                                        enabled = !busy,
-                                        destructive = true,
-                                    ),
+                            items = listOf(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.ui_rename),
+                                    onClick = { onListForm(list) },
+                                    enabled = !busy,
                                 ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (list.archived) Res.string.ui_restore
+                                        else Res.string.ui_archive,
+                                    ),
+                                    onClick = { onArchive(list) },
+                                    enabled = !busy && (list.archived || activeLists.size > 1),
+                                ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.list_delete),
+                                    onClick = { onDelete(list) },
+                                    enabled = !busy,
+                                    destructive = true,
+                                ),
+                            ),
                         )
                     }
                 }

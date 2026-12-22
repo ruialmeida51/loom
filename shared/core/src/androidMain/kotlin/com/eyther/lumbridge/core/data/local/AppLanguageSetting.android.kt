@@ -16,9 +16,8 @@ actual object AppLanguageSetting {
         AppLanguage.fromTag(AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag())
 
     actual suspend fun set(language: AppLanguage) {
-        val locales =
-            language.tag?.let(LocaleListCompat::forLanguageTags)
-                ?: LocaleListCompat.getEmptyLocaleList()
+        val locales = language.tag?.let(LocaleListCompat::forLanguageTags)
+            ?: LocaleListCompat.getEmptyLocaleList()
         // Before Android 13 AppCompat updates the open activities, which needs the main thread.
         withContext(Dispatchers.Main.immediate) { AppCompatDelegate.setApplicationLocales(locales) }
     }

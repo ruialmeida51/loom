@@ -34,11 +34,11 @@ internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord:
     Surface(
         onClick = onRecord,
         enabled = repayment.recordEnabled,
-        modifier =
-            Modifier.fillMaxWidth()
-                .then(
-                    if (repayment.canRecord) Modifier.testTag("record_payment") else Modifier,
-                ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (repayment.canRecord) Modifier.testTag("record_payment") else Modifier,
+            ),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -87,12 +87,11 @@ internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord:
                 Text(
                     repayment.amount,
                     style = MaterialTheme.typography.titleMedium,
-                    color =
-                        when {
-                            repayment.isCurrentUserSender -> MaterialTheme.colorScheme.error
-                            repayment.isCurrentUserRecipient -> LoomColors.positive
-                            else -> MaterialTheme.colorScheme.onSurface
-                        },
+                    color = when {
+                        repayment.isCurrentUserSender -> MaterialTheme.colorScheme.error
+                        repayment.isCurrentUserRecipient -> LoomColors.positive
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 )
                 if (repayment.canRecord) LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
             }

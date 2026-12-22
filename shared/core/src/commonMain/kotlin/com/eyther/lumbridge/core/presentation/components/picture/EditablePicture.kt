@@ -61,11 +61,11 @@ fun EditablePicture(
     Box(modifier = modifier) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier =
-                Modifier.size(size)
-                    .clip(shape)
-                    .clickable(enabled = enabled && !saving, role = Role.Button, onClick = open)
-                    .semantics { contentDescription = description },
+            modifier = Modifier
+                .size(size)
+                .clip(shape)
+                .clickable(enabled = enabled && !saving, role = Role.Button, onClick = open)
+                .semantics { contentDescription = description },
         ) {
             content()
             if (saving)
@@ -79,11 +79,11 @@ fun EditablePicture(
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface),
-            modifier =
-                Modifier.align(Alignment.BottomEnd)
-                    .size(PencilBadgeSize)
-                    .testTag("picture_edit_badge")
-                    .clearAndSetSemantics {},
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(PencilBadgeSize)
+                .testTag("picture_edit_badge")
+                .clearAndSetSemantics {},
         ) {
             LoomIcon(
                 glyph = Glyph.EDIT,

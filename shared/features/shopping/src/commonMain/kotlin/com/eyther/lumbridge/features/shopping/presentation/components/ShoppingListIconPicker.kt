@@ -40,26 +40,28 @@ fun ShoppingListIconPicker(
             val isSelected = icon == selected
             Box(
                 contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier.size(IconChoiceSize)
-                        .clip(LoomSquircle)
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceContainer,
-                        )
-                        .selectable(
-                            selected = isSelected,
-                            enabled = enabled,
-                            role = Role.RadioButton,
-                            onClick = { onSelected(icon) },
-                        )
-                        .testTag("list_icon_${icon.key}"),
+                modifier = Modifier
+                    .size(IconChoiceSize)
+                    .clip(LoomSquircle)
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceContainer,
+                    )
+                    .selectable(
+                        selected = isSelected,
+                        enabled = enabled,
+                        role = Role.RadioButton,
+                        onClick = { onSelected(icon) },
+                    )
+                    .testTag("list_icon_${icon.key}"),
             ) {
                 LoomIcon(
                     glyph = icon.toGlyph(),
-                    tint =
-                        if (isSelected) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurface,
+                    tint = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                 )
             }
         }

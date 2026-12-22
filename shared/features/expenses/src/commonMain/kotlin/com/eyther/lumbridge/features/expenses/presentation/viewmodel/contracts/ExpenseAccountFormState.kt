@@ -27,13 +27,11 @@ data class ExpenseAccountFormState(
     val canSave: Boolean = !loading && !busy && name.isNotBlank() && userId in selected
 
     /** Everyday never takes guests; new accounts are always trips or events. */
-    val showsGuests: Boolean =
-        !loading && (account?.acceptsGuests ?: true) && (guestsEnabled || guests.isNotEmpty())
+    val showsGuests: Boolean = !loading && (account?.acceptsGuests ?: true) && (guestsEnabled || guests.isNotEmpty())
 
-    val canAddGuest: Boolean =
-        guestsEnabled &&
-            !busy &&
-            guestBusyId == null &&
-            account?.archived != true &&
-            guests.size < ExpenseGuestDomain.MAXIMUM_PER_ACCOUNT
+    val canAddGuest: Boolean = guestsEnabled &&
+        !busy &&
+        guestBusyId == null &&
+        account?.archived != true &&
+        guests.size < ExpenseGuestDomain.MAXIMUM_PER_ACCOUNT
 }

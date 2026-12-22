@@ -31,12 +31,11 @@ fun NotificationsPrimeBottomSheet(
         title = stringResource(Res.string.notifications_prime_title),
         onAction = onEnable,
         onDismiss = onNotNow,
-        actionLabel =
-            stringResource(
-                if (permission == NotificationPermissionDomain.DENIED)
-                    Res.string.notifications_prime_settings
-                else Res.string.notifications_prime_enable,
-            ),
+        actionLabel = stringResource(
+            if (permission == NotificationPermissionDomain.DENIED)
+                Res.string.notifications_prime_settings
+            else Res.string.notifications_prime_enable,
+        ),
         dismissLabel = stringResource(Res.string.notifications_prime_not_now),
         actionEnabled = permission != NotificationPermissionDomain.UNAVAILABLE,
         busy = busy,

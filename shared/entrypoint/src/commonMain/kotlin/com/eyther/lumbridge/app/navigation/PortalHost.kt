@@ -55,55 +55,50 @@ internal fun PortalHost(
     signOutError: TextResource? = null,
     onSignOutDismissed: () -> Unit = {},
 ) {
-    val accountGraph =
-        remember(userId) {
+    val accountGraph = remember(userId) {
+        koinApplication {
+            modules(
+                accountModules(
+                    userId = userId,
+                    access = access,
+                    profileDataSource = profileDataSource,
+                    householdDataSource = householdDataSource,
+                    analyticsDataSource = analyticsDataSource,
+                    diagnosticsDataSource = diagnosticsDataSource,
+                ),
+            )
+        }
+    }
+    DisposableEffect(accountGraph) { onDispose { accountGraph.close() } }
+    val householdGraph = remember(context) {
+        context?.let { selected ->
             koinApplication {
                 modules(
-                    accountModules(
-                        userId = userId,
+                    householdModules(
+                        context = selected,
                         access = access,
-                        profileDataSource = profileDataSource,
                         householdDataSource = householdDataSource,
                         analyticsDataSource = analyticsDataSource,
-                        diagnosticsDataSource = diagnosticsDataSource,
+                        settingsDataSource = accountGraph.koin.get<SettingsDataSource>(),
+                        exchangeRateDataSource = exchangeRateDataSource,
                     ),
                 )
             }
         }
-    DisposableEffect(accountGraph) { onDispose { accountGraph.close() } }
-    val householdGraph =
-        remember(context) {
-            context?.let { selected ->
-                koinApplication {
-                    modules(
-                        householdModules(
-                            context = selected,
-                            access = access,
-                            householdDataSource = householdDataSource,
-                            analyticsDataSource = analyticsDataSource,
-                            settingsDataSource = accountGraph.koin.get<SettingsDataSource>(),
-                            exchangeRateDataSource = exchangeRateDataSource,
-                        ),
-                    )
-                }
-            }
-        }
+    }
     DisposableEffect(householdGraph) { onDispose { householdGraph?.close() } }
     val accountViewModelScope = rememberHostViewModelStoreOwner()
     KoinIsolatedContext(context = accountGraph) {
-        val accountViewModel: AccountScreenViewModelContract =
-            koinViewModel(key = "account-$userId", viewModelStoreOwner = accountViewModelScope) {
-                parametersOf(AccountScreenViewModelContract.Params(userId = userId))
-            }
+        val accountViewModel: AccountScreenViewModelContract = koinViewModel(key = "account-$userId", viewModelStoreOwner = accountViewModelScope) {
+            parametersOf(AccountScreenViewModelContract.Params(userId = userId))
+        }
         // The toolbar renders inside the household graph, so its household list is resolved here.
-        val householdsViewModel: HouseholdScreenViewModelContract =
-            koinViewModel(key = "toolbar-households-$userId", viewModelStoreOwner = accountViewModelScope)
-        val state =
-            rememberNavigationState(startRoot = PortalDestination.Household) {
-                subclass(PortalDestination.Household::class)
-                subclass(PortalDestination.Households::class)
-                subclass(PortalDestination.Account::class)
-            }
+        val householdsViewModel: HouseholdScreenViewModelContract = koinViewModel(key = "toolbar-households-$userId", viewModelStoreOwner = accountViewModelScope)
+        val state = rememberNavigationState(startRoot = PortalDestination.Household) {
+            subclass(PortalDestination.Household::class)
+            subclass(PortalDestination.Households::class)
+            subclass(PortalDestination.Account::class)
+        }
         val navigator = remember(state) { Navigator(state = state) }
         val pendingPush by PendingPush.destination.collectAsState()
         LaunchedEffect(pendingPush, context?.id) {
@@ -116,8 +111,7 @@ internal fun PortalHost(
             val householdsState by householdsViewModel.state.collectAsState()
             PortalToolbar(
                 householdId = context?.id,
-                householdPicturePath =
-                    householdsState.items.firstOrNull { it.id == context?.id }?.imagePath,
+                householdPicturePath = householdsState.items.firstOrNull { it.id == context?.id }?.imagePath,
                 userId = userId,
                 avatarPath = accountState.profile?.avatarPath,
                 householdName = context?.name,

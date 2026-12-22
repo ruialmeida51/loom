@@ -58,18 +58,16 @@ class GetExpenseFormUseCase(
             val expense = expenseRequest.await()
             ExpenseFormDomain(
                 account = account,
-                members =
-                    account.withGuests(membersRequest.await()).filter {
-                        it.id in account.participantIds &&
-                            (it.active ||
-                                it.id == expense?.paidBy ||
-                                it.id in expense?.shares.orEmpty())
-                    },
+                members = account.withGuests(membersRequest.await()).filter {
+                    it.id in account.participantIds &&
+                        (it.active ||
+                            it.id == expense?.paidBy ||
+                            it.id in expense?.shares.orEmpty())
+                },
                 expense = expense,
-                accounts =
-                    accountsRequest.await().ifEmpty {
-                        if (expenseId == null) listOf(account) else emptyList()
-                    },
+                accounts = accountsRequest.await().ifEmpty {
+                    if (expenseId == null) listOf(account) else emptyList()
+                },
             )
         }
     }

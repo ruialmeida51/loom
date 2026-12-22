@@ -19,8 +19,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.picture.RemotePicture
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
-private val AvatarSize =
-    32.dp // Compact identity cue; the adjacent name carries accessibility text.
+private val AvatarSize = 32.dp // Compact identity cue; the adjacent name carries accessibility text.
 
 // From this size an avatar is the screen's picture of someone, with initials to match.
 private val LargeAvatarSize = 64.dp
@@ -52,9 +51,11 @@ fun PersonAvatar(
             else
                 Text(
                     text = initials,
-                    style =
-                        if (size >= LargeAvatarSize) MaterialTheme.typography.displaySmall
-                        else MaterialTheme.typography.labelMedium,
+                    style = if (size >= LargeAvatarSize) {
+                        MaterialTheme.typography.displaySmall
+                    } else {
+                        MaterialTheme.typography.labelMedium
+                    },
                     color = contentColor,
                 )
         }

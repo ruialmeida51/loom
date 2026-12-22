@@ -23,8 +23,7 @@ fun DestructiveButton(
         enabled = enabled,
         loading = loading,
         containerColor = if (filled) MaterialTheme.colorScheme.error else Color.Transparent,
-        contentColor =
-            if (filled) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
+        contentColor = if (filled) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
         outlineColor = if (filled) null else MaterialTheme.colorScheme.error,
     )
 }

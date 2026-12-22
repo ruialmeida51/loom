@@ -57,53 +57,52 @@ data class ExpenseFormState(
     /** The currency the amount is typed in. */
     val amountCurrency: String = entryCurrency ?: currency
 
-    val enteredAmount: EnteredAmountDomain =
-        EnteredAmountDomain(
-            text = amount,
-            currency = amountCurrency,
-            accountCurrency = currency,
-            rate = rate,
-        )
+    val enteredAmount: EnteredAmountDomain = EnteredAmountDomain(
+        text = amount,
+        currency = amountCurrency,
+        accountCurrency = currency,
+        rate = rate,
+    )
 
     /** "= €55.42 in this account" while the amount is in another currency and can be converted. */
-    val convertedAmount: String? =
-        if (!enteredAmount.isForeign || rate == null) null
-        else
-            runCatching {
-                    MoneyDomain(minorUnits = enteredAmount.accountMinor(), currency = currency)
-                        .formatted()
-                }
-                .getOrNull()
+    val convertedAmount: String? = if (!enteredAmount.isForeign || rate == null) {
+        null
+    } else {
+        runCatching {
+                MoneyDomain(minorUnits = enteredAmount.accountMinor(), currency = currency)
+                    .formatted()
+            }
+            .getOrNull()
+    }
 
     /** Other currencies are for one-off expenses; recurring bills stay in the account's. */
     val canChooseCurrency: Boolean = !recurring && !busy && !receiptPending
 
     /** Each person's share while splitting equally, once an amount is typed. */
-    val equalShare: String? =
-        if (split.method != ExpenseSplitMethodDomain.EQUAL || split.participants.isEmpty()) null
-        else
-            runCatching {
-                    val total = MoneyDomain.parse(text = amount, currency = amountCurrency)
-                    ExpenseSplitDomain.equal(total.minorUnits, split.participants.toList())
-                        .values
-                        .minOrNull()
-                        ?.let { MoneyDomain(minorUnits = it, currency = amountCurrency).formatted() }
-                }
-                .getOrNull()
+    val equalShare: String? = if (split.method != ExpenseSplitMethodDomain.EQUAL || split.participants.isEmpty()) {
+        null
+    } else {
+        runCatching {
+                val total = MoneyDomain.parse(text = amount, currency = amountCurrency)
+                ExpenseSplitDomain.equal(total.minorUnits, split.participants.toList())
+                    .values
+                    .minOrNull()
+                    ?.let { MoneyDomain(minorUnits = it, currency = amountCurrency).formatted() }
+            }
+            .getOrNull()
+    }
 
     /** A new expense can move between accounts until it is saved. */
-    val canChooseAccount: Boolean =
-        !editing && !busy && !receiptPending && !switchingAccount && accounts.size > 1
+    val canChooseAccount: Boolean = !editing && !busy && !receiptPending && !switchingAccount && accounts.size > 1
 
     /** The day of the month a repeating expense recurs on, from its date. */
     val repeatDay: Int? = occurredOn?.day
-    val canSave: Boolean =
-        !receiptPreparing &&
-            !loading &&
-            !busy &&
-            !switchingAccount &&
-            (!enteredAmount.isForeign || rate != null) &&
-            title.isNotBlank() &&
-            amount.isNotBlank() &&
-            account?.canAddExpense(userId = userId) == true
+    val canSave: Boolean = !receiptPreparing &&
+        !loading &&
+        !busy &&
+        !switchingAccount &&
+        (!enteredAmount.isForeign || rate != null) &&
+        title.isNotBlank() &&
+        amount.isNotBlank() &&
+        account?.canAddExpense(userId = userId) == true
 }

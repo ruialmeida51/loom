@@ -14,8 +14,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import kotlinx.collections.immutable.ImmutableList
 
-internal val FeedPreviewWidth =
-    264.dp // Reveal the next card on a narrow phone; large text grows vertically.
+internal val FeedPreviewWidth = 264.dp // Reveal the next card on a narrow phone; large text grows vertically.
 internal const val FeedPreviewTitleLines = 3
 
 /** A manually scrolled carousel of [ArticleCard]s; the destination owns opening them. */

@@ -25,24 +25,23 @@ fun rememberPicturePicker(
     val scope = rememberCoroutineScope()
     val picked by rememberUpdatedState(onPicked)
     val failed by rememberUpdatedState(onError)
-    val launcher =
-        rememberFilePickerLauncher(
-            type = FileKitType.Image,
-            onError = { failed(PictureError.Unreadable(cause = it)) },
-        ) { file ->
-            if (file == null) return@rememberFilePickerLauncher
-            scope.launch {
-                try {
-                    if (file.size() > PICTURE_MAXIMUM_SOURCE_BYTES) throw PictureError.TooLarge()
-                    picked(file.readBytes())
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: PictureError) {
-                    failed(error)
-                } catch (error: Exception) {
-                    failed(PictureError.Unreadable(cause = error))
-                }
+    val launcher = rememberFilePickerLauncher(
+        type = FileKitType.Image,
+        onError = { failed(PictureError.Unreadable(cause = it)) },
+    ) { file ->
+        if (file == null) return@rememberFilePickerLauncher
+        scope.launch {
+            try {
+                if (file.size() > PICTURE_MAXIMUM_SOURCE_BYTES) throw PictureError.TooLarge()
+                picked(file.readBytes())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: PictureError) {
+                failed(error)
+            } catch (error: Exception) {
+                failed(PictureError.Unreadable(cause = error))
             }
         }
+    }
     return { launcher.launch() }
 }

@@ -30,8 +30,7 @@ internal fun FeedSourceFilters(
     LazyRow(
         contentPadding = PaddingValues(horizontal = LoomSpacing.content, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-        modifier =
-            Modifier.bleedHorizontally(LoomSpacing.content).testTag("feed_source_filters"),
+        modifier = Modifier.bleedHorizontally(LoomSpacing.content).testTag("feed_source_filters"),
     ) {
         item(key = "all") {
             PillChip(

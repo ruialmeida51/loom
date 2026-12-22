@@ -32,23 +32,21 @@ internal fun taskFromInput(
     if (title.trim().length !in 1..MAX_TITLE_LENGTH) return AppResult.Failure(TaskError.InvalidTitle())
     if (date == null && (recurrence != TaskRecurrenceDomain.NONE || notificationEnabled))
         return AppResult.Failure(TaskError.DateRequired())
-    val instant =
-        try {
-            date?.let { LocalDateTime(date = it, time = time).toInstant(TimeZone.of(timeZone)) }
-        } catch (_: IllegalArgumentException) {
-            return AppResult.Failure(TaskError.InvalidDateTime())
-        }
-    val task =
-        TaskDomain(
-            id = id,
-            title = title.trim(),
-            dueAt = instant,
-            recurrence = recurrence,
-            completed = completed,
-            notificationEnabled = notificationEnabled,
-            assigneeId = assigneeId,
-            rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
-        )
+    val instant = try {
+        date?.let { LocalDateTime(date = it, time = time).toInstant(TimeZone.of(timeZone)) }
+    } catch (_: IllegalArgumentException) {
+        return AppResult.Failure(TaskError.InvalidDateTime())
+    }
+    val task = TaskDomain(
+        id = id,
+        title = title.trim(),
+        dueAt = instant,
+        recurrence = recurrence,
+        completed = completed,
+        notificationEnabled = notificationEnabled,
+        assigneeId = assigneeId,
+        rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
+    )
     if (!task.hasValidPeople()) return AppResult.Failure(TaskError.InvalidAssignee())
     return AppResult.Success(task)
 }

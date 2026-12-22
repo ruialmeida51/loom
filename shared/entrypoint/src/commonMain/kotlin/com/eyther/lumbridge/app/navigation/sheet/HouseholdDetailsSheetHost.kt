@@ -37,24 +37,24 @@ internal fun HouseholdDetailsSheetHost(
             key(target.requestId) {
                 val memberId = confirmation.balanceMemberId
                 val balanceOwner = rememberHostViewModelStoreOwner()
-                val balances: MemberAccountPositionsScreenViewModelContract? =
-                    if (memberId != null)
-                        koinViewModel(viewModelStoreOwner = balanceOwner) {
-                            parametersOf(
-                                MemberAccountPositionsScreenViewModelContract.Params(
-                                    memberId = memberId,
-                                ),
-                            )
-                        }
-                    else null
+                val balances: MemberAccountPositionsScreenViewModelContract? = if (memberId != null) {
+                    koinViewModel(viewModelStoreOwner = balanceOwner) {
+                        parametersOf(
+                            MemberAccountPositionsScreenViewModelContract.Params(
+                                memberId = memberId,
+                            ),
+                        )
+                    }
+                } else {
+                    null
+                }
                 val balancesState = balances?.state?.platformCollectAsStateOnStart()?.value
                 HouseholdConfirmationBottomSheet(
                     confirmation = confirmation,
                     name = state.householdName,
                     confirmationName = state.confirmationName,
                     busy = state.busy,
-                    canConfirm =
-                        state.canConfirm && (memberId == null || balancesState?.ready == true),
+                    canConfirm = state.canConfirm && (memberId == null || balancesState?.ready == true),
                     error = state.confirmationError,
                     onNameChanged = viewModel::onConfirmationNameChanged,
                     onConfirm = viewModel::onConfirm,

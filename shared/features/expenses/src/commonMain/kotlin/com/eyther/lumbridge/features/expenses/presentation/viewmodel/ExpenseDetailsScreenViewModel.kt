@@ -49,11 +49,10 @@ class ExpenseDetailsScreenViewModel(
     private var receiptToDelete: ExpenseReceiptDomain? = null
     private var successJob: Job? = null
     private var receiptPreviewJob: Job? = null
-    private val mutableState =
-        MutableStateFlow(ExpenseDetailsState(userId = context.userId, receiptLoading = true))
-            .launchWith(viewModelScope) { state ->
-                loadDetails(state = state)
-            }
+    private val mutableState = MutableStateFlow(ExpenseDetailsState(userId = context.userId, receiptLoading = true))
+        .launchWith(viewModelScope) { state ->
+            loadDetails(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onReceiptPicked(bytes: ByteArray) {
@@ -206,21 +205,18 @@ class ExpenseDetailsScreenViewModel(
     private suspend fun loadReceipt() {
         val revision = ++receiptReadRevision
         receiptPreviewJob?.cancel()
-        val result =
-            getExpenseReceiptUseCase(expenseId = params.expenseId, accountId = params.accountId)
+        val result = getExpenseReceiptUseCase(expenseId = params.expenseId, accountId = params.accountId)
         if (revision != receiptReadRevision) return
         mutableState.update { oldState ->
             when (result) {
                 is AppResult.Success ->
                     oldState.copy(
                         receipt = result.value,
-                        receiptPreview =
-                            oldState.receiptPreview?.takeIf { it.id == result.value.objectPath },
+                        receiptPreview = oldState.receiptPreview?.takeIf { it.id == result.value.objectPath },
                         receiptReady = true,
                         receiptLoading = false,
                         receiptPreviewLoading = false,
-                        receiptError =
-                            if (oldState.receiptPhoto == null) null else oldState.receiptError,
+                        receiptError = if (oldState.receiptPhoto == null) null else oldState.receiptError,
                     )
                 is AppResult.Failure ->
                     oldState.copy(
@@ -252,10 +248,11 @@ class ExpenseDetailsScreenViewModel(
                     is AppResult.Failure ->
                         oldState.copy(
                             receiptPreviewLoading = false,
-                            receiptError =
-                                if (oldState.receiptPhoto == null && !oldState.receiptPreparing)
-                                    result.error.toExpensesTextResource()
-                                else oldState.receiptError,
+                            receiptError = if (oldState.receiptPhoto == null && !oldState.receiptPreparing) {
+                                result.error.toExpensesTextResource()
+                            } else {
+                                oldState.receiptError
+                            },
                         )
                 }
             }
@@ -343,17 +340,15 @@ class ExpenseDetailsScreenViewModel(
         reading = true
         try {
             when (
-                val result =
-                    delayAtLeast(
-                        timeToWaitInMillis =
-                            if (state.value.loading || state.value.refreshing) 300L else 0L,
-                    ) {
-                        getExpenseFormUseCase(
-                            accountId = params.accountId,
-                            expenseId = params.expenseId,
-                            refreshReferences = true,
-                        )
-                    }
+                val result = delayAtLeast(
+                    timeToWaitInMillis = if (state.value.loading || state.value.refreshing) 300L else 0L,
+                ) {
+                    getExpenseFormUseCase(
+                        accountId = params.accountId,
+                        expenseId = params.expenseId,
+                        refreshReferences = true,
+                    )
+                }
             ) {
                 is AppResult.Success -> {
                     state.update { oldState ->

@@ -38,9 +38,11 @@ private fun InitialBadge(id: String, name: String, size: Dp) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             Text(
                 householdInitial(name),
-                style =
-                    if (size >= 44.dp) MaterialTheme.typography.titleLarge
-                    else MaterialTheme.typography.labelLarge,
+                style = if (size >= 44.dp) {
+                    MaterialTheme.typography.titleLarge
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
                 fontWeight = FontWeight.SemiBold,
             )
         }

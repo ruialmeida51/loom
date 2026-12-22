@@ -80,10 +80,9 @@ fun ShoppingItemRow(
                 onCheckedChange = { if (selectionMode) onSelect() else onToggle(item) },
                 enabled = !busy,
                 square = selectionMode,
-                modifier =
-                    Modifier.size(48.dp).testTag("check_${item.name}").semantics {
-                        contentDescription = item.displayName()
-                    },
+                modifier = Modifier.size(48.dp).testTag("check_${item.name}").semantics {
+                    contentDescription = item.displayName()
+                },
             )
             if (editing)
                 ShoppingLineInput(
@@ -92,21 +91,20 @@ fun ShoppingItemRow(
                     onNext = onEditingNext,
                     onFocusLost = { onEditingFinished(item.id) },
                     onDeleteEmpty = onEditingDeleteEmpty,
-                    textDecoration =
-                        if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
+                    textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
                     modifier = Modifier.weight(1f).testTag("edit_input_${item.name}"),
                 )
             else
                 Column(
-                    modifier =
-                        Modifier.weight(1f)
-                            .clickable(
-                                enabled = !busy,
-                                onClick = {
-                                    if (selectionMode) onSelect() else onStartEditing(item)
-                                },
-                            )
-                            .testTag("edit_${item.name}"),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(
+                            enabled = !busy,
+                            onClick = {
+                                if (selectionMode) onSelect() else onStartEditing(item)
+                            },
+                        )
+                        .testTag("edit_${item.name}"),
                 ) {
                     ShoppingItemName(
                         parts = remember(item.name) { item.nameParts().toImmutableList() },
@@ -130,36 +128,34 @@ fun ShoppingItemRow(
                 ActionMenu(
                     contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
                     modifier = Modifier.testTag("actions_${item.name}"),
-                    items =
-                        buildList {
+                    items = buildList {
+                        add(
+                            ActionMenuItem(
+                                text = TextResource.Resource(
+                                    if (item.favorite) Res.string.ui_favorite_remove
+                                    else Res.string.ui_favorite_add,
+                                ),
+                                onClick = { onFavorite(item) },
+                                enabled = !busy,
+                            ),
+                        )
+                        if (canMove)
                             add(
                                 ActionMenuItem(
-                                    text =
-                                        TextResource.Resource(
-                                            if (item.favorite) Res.string.ui_favorite_remove
-                                            else Res.string.ui_favorite_add,
-                                        ),
-                                    onClick = { onFavorite(item) },
+                                    text = TextResource.Resource(Res.string.ui_move_to_list),
+                                    onClick = { onMove(item) },
                                     enabled = !busy,
                                 ),
                             )
-                            if (canMove)
-                                add(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.ui_move_to_list),
-                                        onClick = { onMove(item) },
-                                        enabled = !busy,
-                                    ),
-                                )
-                            add(
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.ui_remove),
-                                    onClick = { onRemove(item) },
-                                    enabled = !busy,
-                                    destructive = true,
-                                ),
-                            )
-                        },
+                        add(
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.ui_remove),
+                                onClick = { onRemove(item) },
+                                enabled = !busy,
+                                destructive = true,
+                            ),
+                        )
+                    },
                 )
         }
     }

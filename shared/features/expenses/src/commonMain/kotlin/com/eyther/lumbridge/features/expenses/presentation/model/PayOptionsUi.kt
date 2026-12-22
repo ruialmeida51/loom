@@ -17,14 +17,12 @@ data class PayOptionsUi(
     val currency: String,
     val linkWithoutAmount: Boolean = false,
 ) {
-    val paypalLink: String? =
-        amount?.let { handles.paypalLink(amount = it, currency = currency) }
-            ?: handles.paypalProfileLink()?.takeIf { linkWithoutAmount }
+    val paypalLink: String? = amount?.let { handles.paypalLink(amount = it, currency = currency) }
+        ?: handles.paypalProfileLink()?.takeIf { linkWithoutAmount }
     val revolutLink: String? = handles.revolutLink()
 
     /** The amount as people read it, such as "€20.22"; the links keep [amount]. */
-    val amountLabel: String =
-        amount
-            ?.let { runCatching { MoneyDomain.parse(text = it, currency = currency).formatted() }.getOrNull() }
-            .orEmpty()
+    val amountLabel: String = amount
+        ?.let { runCatching { MoneyDomain.parse(text = it, currency = currency).formatted() }.getOrNull() }
+        .orEmpty()
 }

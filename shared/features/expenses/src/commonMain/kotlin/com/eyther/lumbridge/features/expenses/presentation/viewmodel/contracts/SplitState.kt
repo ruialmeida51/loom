@@ -18,24 +18,22 @@ data class SplitState(
     val error: TextResource? = null,
     val confirmed: ExpenseSplitSelectionDomain? = null,
 ) {
-    val canDecrease =
-        selected
-            .filter { id ->
-                method.steppedInput(
-                    value = custom[id].orEmpty(),
-                    currency = currency,
-                    increase = false,
-                ) != custom[id].orEmpty()
-            }
-            .toImmutableSet()
-    val canIncrease =
-        selected
-            .filter { id ->
-                method.steppedInput(
-                    value = custom[id].orEmpty(),
-                    currency = currency,
-                    increase = true,
-                ) != custom[id].orEmpty()
-            }
-            .toImmutableSet()
+    val canDecrease = selected
+        .filter { id ->
+            method.steppedInput(
+                value = custom[id].orEmpty(),
+                currency = currency,
+                increase = false,
+            ) != custom[id].orEmpty()
+        }
+        .toImmutableSet()
+    val canIncrease = selected
+        .filter { id ->
+            method.steppedInput(
+                value = custom[id].orEmpty(),
+                currency = currency,
+                increase = true,
+            ) != custom[id].orEmpty()
+        }
+        .toImmutableSet()
 }

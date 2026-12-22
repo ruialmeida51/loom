@@ -45,22 +45,21 @@ class ExpenseAccountFormScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState(currency = context.currency))
     private val accountId = params.accountId ?: newId()
     private var initialized = false
-    private val mutableState =
-        MutableStateFlow(
-                ExpenseAccountFormState(userId = context.userId, currency = context.currency),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        name = input.name,
-                        currency = input.currency,
-                        icon = input.icon,
-                        selected = input.selected,
-                        guests = account?.activeGuests ?: input.draftGuests,
-                    )
-                }
+    private val mutableState = MutableStateFlow(
+        ExpenseAccountFormState(userId = context.userId, currency = context.currency),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    name = input.name,
+                    currency = input.currency,
+                    icon = input.icon,
+                    selected = input.selected,
+                    guests = account?.activeGuests ?: input.draftGuests,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
@@ -80,8 +79,7 @@ class ExpenseAccountFormScreenViewModel(
         if (params.accountId != null || id == context.userId) return
         inputState.update { oldState ->
             oldState.copy(
-                selected =
-                    if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
+                selected = if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
             )
         }
     }
@@ -105,12 +103,11 @@ class ExpenseAccountFormScreenViewModel(
         if (account == null) {
             inputState.update { oldState ->
                 oldState.copy(
-                    draftGuests =
-                        oldState.draftGuests.map {
-                            if (it.id == id && it.copy(name = name).hasValidName())
-                                it.copy(name = name.trim())
-                            else it
-                        },
+                    draftGuests = oldState.draftGuests.map {
+                        if (it.id == id && it.copy(name = name).hasValidName())
+                            it.copy(name = name.trim())
+                        else it
+                    },
                 )
             }
             return
@@ -164,22 +161,20 @@ class ExpenseAccountFormScreenViewModel(
         mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
         launch {
             val result = safeCall {
-                val account =
-                    before?.copy(name = input.name, icon = input.icon)
-                        ?: ExpenseAccountDomain(
-                            id = accountId,
-                            name = input.name,
-                            currency = input.currency,
-                            memberIds = input.selected,
-                            createdBy = context.userId,
-                            icon = input.icon,
-                        )
-                val saved =
-                    saveExpenseAccountUseCase(
-                            account = account,
-                            newGuests = if (before == null) input.draftGuests else emptyList(),
-                        )
-                        .getOrThrow()
+                val account = before?.copy(name = input.name, icon = input.icon)
+                    ?: ExpenseAccountDomain(
+                        id = accountId,
+                        name = input.name,
+                        currency = input.currency,
+                        memberIds = input.selected,
+                        createdBy = context.userId,
+                        icon = input.icon,
+                    )
+                val saved = saveExpenseAccountUseCase(
+                    account = account,
+                    newGuests = if (before == null) input.draftGuests else emptyList(),
+                )
+                    .getOrThrow()
                 selectExpenseAccountUseCase(id = saved.id).getOrThrow()
                 saved.id
             }
@@ -215,8 +210,7 @@ class ExpenseAccountFormScreenViewModel(
                             name = data.account?.name.orEmpty(),
                             currency = data.account?.currency ?: context.currency,
                             icon = data.account?.displayIcon ?: ExpenseAccountIconDomain.TRAVEL,
-                            selected =
-                                data.account?.memberIds ?: data.members.map { it.id }.toSet(),
+                            selected = data.account?.memberIds ?: data.members.map { it.id }.toSet(),
                         )
                     initialized = true
                 }

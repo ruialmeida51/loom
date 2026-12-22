@@ -32,11 +32,10 @@ fun BottomSheetLayout(
     val requestedSheet by controller.currentSheet
     var displayedSheet by remember { mutableStateOf<BottomSheetType?>(null) }
     val canDismiss by rememberUpdatedState(dismissEnabled)
-    val sheetState =
-        rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
-            confirmValueChange = { target -> target != SheetValue.Hidden || canDismiss },
-        )
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { target -> target != SheetValue.Hidden || canDismiss },
+    )
     LaunchedEffect(requestedSheet) {
         if (displayedSheet != requestedSheet) {
             if (displayedSheet != null) sheetState.hide()
@@ -58,11 +57,10 @@ fun BottomSheetLayout(
                         controller.hideBottomSheet()
                         onDismissed()
                     },
-                    properties =
-                        ModalBottomSheetProperties(
-                            shouldDismissOnBackPress = dismissEnabled,
-                            shouldDismissOnClickOutside = dismissEnabled,
-                        ),
+                    properties = ModalBottomSheetProperties(
+                        shouldDismissOnBackPress = dismissEnabled,
+                        shouldDismissOnClickOutside = dismissEnabled,
+                    ),
                 ) {
                     controller.registry[sheet::class]?.invoke(sheet)
                 }

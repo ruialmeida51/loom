@@ -135,17 +135,16 @@ private fun InnerTasksScreen(
         if (showsPeople)
             item(key = "filter") {
                 SegmentedTabs(
-                    tabs =
-                        listOf(
-                            SegmentedTab(
-                                label = stringResource(Res.string.task_filter_all),
-                                tag = "tasks_filter_all",
-                            ),
-                            SegmentedTab(
-                                label = stringResource(Res.string.task_filter_mine),
-                                tag = "tasks_filter_mine",
-                            ),
+                    tabs = listOf(
+                        SegmentedTab(
+                            label = stringResource(Res.string.task_filter_all),
+                            tag = "tasks_filter_all",
                         ),
+                        SegmentedTab(
+                            label = stringResource(Res.string.task_filter_mine),
+                            tag = "tasks_filter_mine",
+                        ),
+                    ),
                     selectedIndex = filter.ordinal,
                     onSelect = { index -> onFilter(TaskFilterUi.entries[index]) },
                     modifier = Modifier.padding(bottom = LoomSpacing.small),
@@ -189,17 +188,15 @@ private fun InnerTasksScreen(
             if (completedRows.isNotEmpty()) {
                 item(key = "completed_header") {
                     SelectorButton(
-                        text =
-                            pluralStringResource(
-                                Res.plurals.tasks_completed,
-                                completedRows.size,
-                                completedRows.size,
-                            ),
+                        text = pluralStringResource(
+                            Res.plurals.tasks_completed,
+                            completedRows.size,
+                            completedRows.size,
+                        ),
                         expanded = showCompleted,
                         onClick = { onShowCompleted(!showCompleted) },
                         textStyle = MaterialTheme.typography.labelLarge,
-                        modifier =
-                            Modifier.padding(top = LoomSpacing.small).testTag("tasks_completed"),
+                        modifier = Modifier.padding(top = LoomSpacing.small).testTag("tasks_completed"),
                     )
                 }
                 if (showCompleted)
@@ -231,8 +228,7 @@ private val TaskRowSpacing = LoomSpacing.extraSmall
 @Composable
 private fun TaskGroupHeader(kind: TaskGroupKindUi, count: Int) {
     Text(
-        text =
-            "${stringResource(
+        text = "${stringResource(
                 when (kind) {
                     TaskGroupKindUi.OVERDUE -> Res.string.tasks_group_overdue
                     TaskGroupKindUi.TODAY -> Res.string.tasks_group_today
@@ -242,11 +238,13 @@ private fun TaskGroupHeader(kind: TaskGroupKindUi, count: Int) {
                 },
             )} · $count",
         style = MaterialTheme.typography.titleSmall,
-        color =
-            if (kind == TaskGroupKindUi.OVERDUE) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier =
-            Modifier.padding(top = LoomSpacing.small, bottom = 2.dp, start = 4.dp)
-                .testTag("task_group_${kind.name.lowercase()}"),
+        color = if (kind == TaskGroupKindUi.OVERDUE) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier
+            .padding(top = LoomSpacing.small, bottom = 2.dp, start = 4.dp)
+            .testTag("task_group_${kind.name.lowercase()}"),
     )
 }

@@ -39,21 +39,20 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
                 return cached
             }
         }
-        val picture =
-            try {
-                download(path = path)?.let { bytes ->
-                    encodeJpeg(
-                        bytes = bytes,
-                        maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
-                        jpegQualities = WebPictureJpegQualities,
-                        maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
-                    )
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                null
+        val picture = try {
+            download(path = path)?.let { bytes ->
+                encodeJpeg(
+                    bytes = bytes,
+                    maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
+                    jpegQualities = WebPictureJpegQualities,
+                    maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
+                )
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
         if (picture == null || picture.isEmpty()) return null
         mutex.withLock {
             cache[path] = picture

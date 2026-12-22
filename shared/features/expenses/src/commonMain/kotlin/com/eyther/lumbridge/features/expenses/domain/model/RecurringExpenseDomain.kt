@@ -20,12 +20,11 @@ data class RecurringExpenseDomain(
     val splitValues: Map<String, Long> = shares,
 ) {
 
-    val status: RecurringExpenseStatusDomain =
-        when {
-            cancelled -> RecurringExpenseStatusDomain.CANCELLED
-            active -> RecurringExpenseStatusDomain.ACTIVE
-            else -> RecurringExpenseStatusDomain.PAUSED
-        }
+    val status: RecurringExpenseStatusDomain = when {
+        cancelled -> RecurringExpenseStatusDomain.CANCELLED
+        active -> RecurringExpenseStatusDomain.ACTIVE
+        else -> RecurringExpenseStatusDomain.PAUSED
+    }
 
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         !cancelled && canDelete(userId = userId, isOwner = isOwner)

@@ -22,17 +22,14 @@ data class MemberProfileDomain(
     val tasks: List<TaskDomain>,
 ) {
     /** The repayments that would settle the everyday account and involve this member. */
-    val settlements: List<SuggestedSettlementDomain> =
-        (safeCall { HouseholdLedgerDomain.suggestions(balances) } as? AppResult.Success)
-            ?.value
-            .orEmpty()
-            .filter { it.from == member.id || it.to == member.id }
+    val settlements: List<SuggestedSettlementDomain> = (safeCall { HouseholdLedgerDomain.suggestions(balances) } as? AppResult.Success)?.value
+        .orEmpty()
+        .filter { it.from == member.id || it.to == member.id }
 
     /** Their open tasks, soonest first and undated ones last. */
-    val openTasks: List<TaskDomain> =
-        tasks
-            .filter { !it.completed && it.assigneeId == member.id }
-            .sortedWith(
-                compareBy<TaskDomain> { it.dueAt == null }.thenBy { it.dueAt }.thenBy { it.id },
-            )
+    val openTasks: List<TaskDomain> = tasks
+        .filter { !it.completed && it.assigneeId == member.id }
+        .sortedWith(
+            compareBy<TaskDomain> { it.dueAt == null }.thenBy { it.dueAt }.thenBy { it.id },
+        )
 }

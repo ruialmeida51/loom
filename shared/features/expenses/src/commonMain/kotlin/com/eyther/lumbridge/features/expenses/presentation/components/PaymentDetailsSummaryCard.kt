@@ -18,12 +18,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PaymentDetailsSummaryCard(details: PaymentDetailsUi) {
-    val emphasis =
-        when {
-            details.isUserSender -> MaterialTheme.colorScheme.error
-            details.isUserRecipient -> LoomColors.positive
-            else -> MaterialTheme.colorScheme.primary
-        }
+    val emphasis = when {
+        details.isUserSender -> MaterialTheme.colorScheme.error
+        details.isUserRecipient -> LoomColors.positive
+        else -> MaterialTheme.colorScheme.primary
+    }
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -38,13 +37,12 @@ internal fun PaymentDetailsSummaryCard(details: PaymentDetailsUi) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text =
-                    paymentTitle(
-                        fromName = details.fromName,
-                        toName = details.toName,
-                        isUserSender = details.isUserSender,
-                        isUserRecipient = details.isUserRecipient,
-                    ),
+                text = paymentTitle(
+                    fromName = details.fromName,
+                    toName = details.toName,
+                    isUserSender = details.isUserSender,
+                    isUserRecipient = details.isUserRecipient,
+                ),
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(

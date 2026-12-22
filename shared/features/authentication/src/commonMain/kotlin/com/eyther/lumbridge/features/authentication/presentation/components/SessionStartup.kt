@@ -49,11 +49,10 @@ internal fun SessionStartup(
         if (error == null && onRetry == null)
             LinearProgressIndicator(modifier = Modifier.width(StartupProgressWidth))
         Text(
-            text =
-                stringResource(
-                    if (reconnecting) Res.string.startup_reconnecting
-                    else Res.string.startup_restoring,
-                ),
+            text = stringResource(
+                if (reconnecting) Res.string.startup_reconnecting
+                else Res.string.startup_restoring,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

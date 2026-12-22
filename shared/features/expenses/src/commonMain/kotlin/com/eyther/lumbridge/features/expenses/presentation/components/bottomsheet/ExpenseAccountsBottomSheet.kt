@@ -110,37 +110,34 @@ private fun AccountSelectionGroup(
                         trailingGlyph = if (account.id == selectedId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
                         onClick = { onSelect(account.id) },
                         enabled = !busy && !account.archived,
-                        modifier =
-                            Modifier.weight(1f).testTag("manage_account_${account.id}").semantics {
-                                selected = account.id == selectedId
-                            },
+                        modifier = Modifier.weight(1f).testTag("manage_account_${account.id}").semantics {
+                            selected = account.id == selectedId
+                        },
                     )
                     if (account.id in manageableAccountIds)
                         ActionMenu(
                             modifier = Modifier.testTag("account_actions_${account.name}"),
-                            items =
-                                listOf(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_rename),
-                                        onClick = { onEdit(account) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (account.archived) Res.string.account_restore
-                                                else Res.string.account_archive,
-                                            ),
-                                        onClick = { onArchive(account) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_delete),
-                                        onClick = { onDelete(account) },
-                                        enabled = !busy,
-                                        destructive = true,
-                                    ),
+                            items = listOf(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_rename),
+                                    onClick = { onEdit(account) },
+                                    enabled = !busy,
                                 ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (account.archived) Res.string.account_restore
+                                        else Res.string.account_archive,
+                                    ),
+                                    onClick = { onArchive(account) },
+                                    enabled = !busy,
+                                ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_delete),
+                                    onClick = { onDelete(account) },
+                                    enabled = !busy,
+                                    destructive = true,
+                                ),
+                            ),
                         )
                 }
             }

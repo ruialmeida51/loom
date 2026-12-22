@@ -21,20 +21,20 @@ class JoinHouseholdScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
 
-    private val mutableState =
-        MutableStateFlow(JoinHouseholdState()).observeWith(viewModelScope) { state ->
-            inputState.updateState(state) { input -> copy(token = input.token) }
-        }
+    private val mutableState = MutableStateFlow(JoinHouseholdState()).observeWith(viewModelScope) { state ->
+        inputState.updateState(state) { input -> copy(token = input.token) }
+    }
 
     override val state = mutableState.asStateFlow()
 
     override fun onInvitationCodeChanged(value: String) {
         inputState.update { oldState ->
             oldState.copy(
-                token =
-                    if (value.trim().length == 64 && InvitationCodeDomain.isComplete(value.trim()))
-                        value.trim()
-                    else value.trim().uppercase().take(InvitationCodeDomain.LENGTH),
+                token = if (value.trim().length == 64 && InvitationCodeDomain.isComplete(value.trim())) {
+                    value.trim()
+                } else {
+                    value.trim().uppercase().take(InvitationCodeDomain.LENGTH)
+                },
             )
         }
     }

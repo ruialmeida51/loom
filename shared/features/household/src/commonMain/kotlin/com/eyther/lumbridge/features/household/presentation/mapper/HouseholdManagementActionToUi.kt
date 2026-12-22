@@ -36,33 +36,30 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                 HouseholdMemberActionDomain.PROMOTE ->
                     HouseholdConfirmationContentUi(
                         title = TextResource.Resource(Res.string.management_promote_title),
-                        message =
-                            TextResource.Resource(
-                                Res.string.management_promote_message,
-                                args = listOf(member.name),
-                            ),
+                        message = TextResource.Resource(
+                            Res.string.management_promote_message,
+                            args = listOf(member.name),
+                        ),
                         action = TextResource.Resource(Res.string.management_promote),
                         destructive = false,
                     )
                 HouseholdMemberActionDomain.DEMOTE ->
                     HouseholdConfirmationContentUi(
                         title = TextResource.Resource(Res.string.management_demote_title),
-                        message =
-                            TextResource.Resource(
-                                Res.string.management_demote_message,
-                                args = listOf(member.name),
-                            ),
+                        message = TextResource.Resource(
+                            Res.string.management_demote_message,
+                            args = listOf(member.name),
+                        ),
                         action = TextResource.Resource(Res.string.management_demote),
                         destructive = true,
                     )
                 HouseholdMemberActionDomain.REMOVE ->
                     HouseholdConfirmationContentUi(
                         title = TextResource.Resource(Res.string.management_remove_title),
-                        message =
-                            TextResource.Resource(
-                                Res.string.management_departure_message,
-                                args = listOf(member.name),
-                            ),
+                        message = TextResource.Resource(
+                            Res.string.management_departure_message,
+                            args = listOf(member.name),
+                        ),
                         action = TextResource.Resource(Res.string.management_remove),
                         destructive = true,
                         balanceMemberId = member.id,
@@ -78,30 +75,27 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
             }
         is HouseholdManagementActionUi.InvitationChange ->
             HouseholdConfirmationContentUi(
-                title =
-                    TextResource.Resource(
-                        when {
-                            revoke -> Res.string.invitation_revoke_title
-                            invitation != null -> Res.string.invitation_replace_title
-                            else -> Res.string.details_invite
-                        },
-                    ),
-                message =
-                    TextResource.Resource(
-                        when {
-                            revoke -> Res.string.invitation_revoke_message
-                            invitation != null -> Res.string.invitation_replace_message
-                            else -> Res.string.invitation_reusable_description
-                        },
-                    ),
-                action =
-                    TextResource.Resource(
-                        when {
-                            revoke -> Res.string.invitation_revoke
-                            invitation != null -> Res.string.invitation_replace
-                            else -> Res.string.details_invite
-                        },
-                    ),
+                title = TextResource.Resource(
+                    when {
+                        revoke -> Res.string.invitation_revoke_title
+                        invitation != null -> Res.string.invitation_replace_title
+                        else -> Res.string.details_invite
+                    },
+                ),
+                message = TextResource.Resource(
+                    when {
+                        revoke -> Res.string.invitation_revoke_message
+                        invitation != null -> Res.string.invitation_replace_message
+                        else -> Res.string.invitation_reusable_description
+                    },
+                ),
+                action = TextResource.Resource(
+                    when {
+                        revoke -> Res.string.invitation_revoke
+                        invitation != null -> Res.string.invitation_replace
+                        else -> Res.string.details_invite
+                    },
+                ),
                 destructive = revoke,
             )
         is HouseholdManagementActionUi.Delete ->

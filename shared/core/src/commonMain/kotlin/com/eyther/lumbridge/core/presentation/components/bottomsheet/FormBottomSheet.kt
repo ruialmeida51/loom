@@ -45,15 +45,14 @@ fun FormBottomSheet(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            modifier =
-                Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         )
         Column(
-            modifier =
-                Modifier.weight(1f, fill = false)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
             verticalArrangement = Arrangement.spacedBy(contentSpacing),
             content = content,
         )

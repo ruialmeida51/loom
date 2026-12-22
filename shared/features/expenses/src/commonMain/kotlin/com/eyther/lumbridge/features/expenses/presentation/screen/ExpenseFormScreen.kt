@@ -74,11 +74,10 @@ fun ExpenseFormScreen(
     onViewReceipt: () -> Unit = {},
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickers =
-        rememberReceiptPickers(
-            onPicked = viewModel::onReceiptPicked,
-            onError = viewModel::onReceiptPickFailed,
-        )
+    val pickers = rememberReceiptPickers(
+        onPicked = viewModel::onReceiptPicked,
+        onError = viewModel::onReceiptPickFailed,
+    )
     LaunchedEffect(state.redirectTo) {
         when (val redirect = state.redirectTo) {
             ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
@@ -105,18 +104,17 @@ fun ExpenseFormScreen(
         canChooseCurrency = state.canChooseCurrency,
         onCurrency = viewModel::onEntryCurrencyChanged,
         onRate = viewModel::onRateChanged,
-        conversion =
-            state.entryCurrency?.let { from ->
-                ConversionUi(
-                    from = from,
-                    to = state.currency,
-                    converted = state.convertedAmount,
-                    rate = state.rate,
-                    custom = state.rateIsCustom,
-                    loading = state.rateLoading,
-                    error = state.rateError,
-                )
-            },
+        conversion = state.entryCurrency?.let { from ->
+            ConversionUi(
+                from = from,
+                to = state.currency,
+                converted = state.convertedAmount,
+                rate = state.rate,
+                custom = state.rateIsCustom,
+                loading = state.rateLoading,
+                error = state.rateError,
+            )
+        },
         repeatDay = state.repeatDay,
         accounts = state.accounts,
         canChooseAccount = state.canChooseAccount,
@@ -284,16 +282,15 @@ private fun InnerExpenseFormScreen(
                     } else
                         NavigationRow(
                             title = stringResource(Res.string.form_split),
-                            value =
-                                stringResource(
-                                    Res.string.split_summary,
-                                    splitMethodLabel(splitMethod),
-                                    pluralStringResource(
-                                        Res.plurals.split_participant_count,
-                                        participantCount,
-                                        participantCount,
-                                    ),
+                            value = stringResource(
+                                Res.string.split_summary,
+                                splitMethodLabel(splitMethod),
+                                pluralStringResource(
+                                    Res.plurals.split_participant_count,
+                                    participantCount,
+                                    participantCount,
                                 ),
+                            ),
                             onClick = onSplit,
                             enabled = !busy && !receiptPending,
                         )
@@ -308,10 +305,11 @@ private fun InnerExpenseFormScreen(
                         LoomDivider()
                         NavigationRow(
                             title = stringResource(Res.string.form_monthly),
-                            description =
-                                if (recurring && repeatDay != null)
-                                    stringResource(Res.string.form_repeat_on, repeatDay)
-                                else stringResource(Res.string.form_repeat_off),
+                            description = if (recurring && repeatDay != null) {
+                                stringResource(Res.string.form_repeat_on, repeatDay)
+                            } else {
+                                stringResource(Res.string.form_repeat_off)
+                            },
                             glyph = Glyph.REPEAT,
                             onClick = { onRecurring(!recurring) },
                             enabled = !busy && !receiptPending,
@@ -370,10 +368,10 @@ private fun InnerExpenseFormScreen(
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .testTag("save_expense")
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("save_expense")
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         )
     }
 }

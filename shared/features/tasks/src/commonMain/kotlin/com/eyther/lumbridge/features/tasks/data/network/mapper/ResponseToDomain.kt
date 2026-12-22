@@ -10,13 +10,12 @@ internal fun TaskResponse.toDomain(): TaskDomain =
         id = id,
         title = title,
         dueAt = dueAt?.let { Instant.parse(it) },
-        recurrence =
-            when (recurrence) {
-                "none" -> TaskRecurrenceDomain.NONE
-                "daily" -> TaskRecurrenceDomain.DAILY
-                "weekly" -> TaskRecurrenceDomain.WEEKLY
-                else -> throw IllegalArgumentException("Unknown task recurrence")
-            },
+        recurrence = when (recurrence) {
+            "none" -> TaskRecurrenceDomain.NONE
+            "daily" -> TaskRecurrenceDomain.DAILY
+            "weekly" -> TaskRecurrenceDomain.WEEKLY
+            else -> throw IllegalArgumentException("Unknown task recurrence")
+        },
         completed = completed,
         notificationEnabled = notificationEnabled,
         assigneeId = assigneeId,

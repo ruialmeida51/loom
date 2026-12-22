@@ -29,11 +29,10 @@ class DemoExpenseReceiptDataSource(private val store: DemoHouseholdStore) :
         receipt: ExpenseReceiptDomain,
     ): AppResult<ReceiptPhotoDomain> {
         val path = receipt.objectPath ?: return AppResult.Failure(ReceiptError.NotFound())
-        val photo =
-            photos[receipt.expenseId]
-                ?: if (path.startsWith("demo/"))
-                    ReceiptPhotoDomain(data = ByteString(loadDemoReceiptBytes()), id = path)
-                else null
+        val photo = photos[receipt.expenseId]
+            ?: if (path.startsWith("demo/"))
+                ReceiptPhotoDomain(data = ByteString(loadDemoReceiptBytes()), id = path)
+            else null
         return photo?.let { AppResult.Success(it) }
             ?: AppResult.Failure(ReceiptError.PhotoUnavailable())
     }
