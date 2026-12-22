@@ -191,7 +191,7 @@ class CommonExpenseAccountDataSource(
 
     private suspend fun writeGuest(
         accountId: String,
-        call: suspend (SupabaseClient) -> Unit,
+        call: suspend (client: SupabaseClient) -> Unit,
     ): AppResult<ExpenseAccountDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access.write { client -> call(client) }

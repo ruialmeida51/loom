@@ -21,8 +21,8 @@ fun FollowFeedBottomSheet(
     busy: Boolean,
     formError: TextResource?,
     canFollow: Boolean,
-    onUrl: (String) -> Unit,
-    onShowFollow: (Boolean) -> Unit,
+    onUrl: (url: String) -> Unit,
+    onShowFollow: (show: Boolean) -> Unit,
     onDismiss: () -> Unit,
     onFollow: () -> Unit,
 ) {

@@ -64,9 +64,9 @@ private fun InnerFeedSubscriptionsScreen(
     busyId: String?,
     error: TextResource?,
     onAdd: () -> Unit,
-    onEdit: (FeedSubscriptionDomain) -> Unit,
-    onRefresh: (FeedSubscriptionDomain) -> Unit,
-    onRemove: (FeedSubscriptionDomain) -> Unit,
+    onEdit: (subscription: FeedSubscriptionDomain) -> Unit,
+    onRefresh: (subscription: FeedSubscriptionDomain) -> Unit,
+    onRemove: (subscription: FeedSubscriptionDomain) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {

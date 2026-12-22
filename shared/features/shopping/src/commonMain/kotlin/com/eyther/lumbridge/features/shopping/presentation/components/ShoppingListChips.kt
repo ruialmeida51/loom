@@ -57,7 +57,7 @@ fun ShoppingListChips(
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
     favoritesEnabled: Boolean,
-    onSelect: (String) -> Unit,
+    onSelect: (listId: String) -> Unit,
     onManage: () -> Unit,
     onCreate: () -> Unit,
     onFavorites: () -> Unit,

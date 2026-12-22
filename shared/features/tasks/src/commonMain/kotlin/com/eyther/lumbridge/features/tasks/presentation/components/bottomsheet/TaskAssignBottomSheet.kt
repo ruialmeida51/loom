@@ -22,8 +22,8 @@ fun TaskAssignBottomSheet(
     takesTurns: Boolean,
     canTakeTurns: Boolean,
     busy: Boolean,
-    onAssignee: (String?) -> Unit,
-    onTakesTurns: (Boolean) -> Unit,
+    onAssignee: (memberId: String?) -> Unit,
+    onTakesTurns: (enabled: Boolean) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {

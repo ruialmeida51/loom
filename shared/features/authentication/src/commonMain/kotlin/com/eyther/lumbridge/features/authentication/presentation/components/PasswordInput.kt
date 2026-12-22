@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PasswordInput(
     value: String,
-    onValueChanged: (String) -> Unit,
+    onValueChanged: (value: String) -> Unit,
     enabled: Boolean,
     onSubmit: () -> Unit,
 ) {

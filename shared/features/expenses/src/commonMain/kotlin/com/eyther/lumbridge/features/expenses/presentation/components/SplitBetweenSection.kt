@@ -44,7 +44,7 @@ internal fun SplitBetweenSection(
     selected: Set<String>,
     share: String?,
     enabled: Boolean,
-    onToggle: (String) -> Unit,
+    onToggle: (memberId: String) -> Unit,
     onChangeMethod: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

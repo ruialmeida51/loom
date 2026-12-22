@@ -22,13 +22,13 @@ fun <T> AppResult<T>.getOrThrow(): T =
         is AppResult.Failure -> throw error
     }
 
-inline fun <T, R> AppResult<T>.mapToResult(transform: (T) -> R): AppResult<R> =
+inline fun <T, R> AppResult<T>.mapToResult(transform: (value: T) -> R): AppResult<R> =
     when (this) {
         is AppResult.Success -> AppResult.Success(transform(value))
         is AppResult.Failure -> this
     }
 
-inline fun <T, R> AppResult<T>.andThen(execute: (T) -> AppResult<R>): AppResult<R> =
+inline fun <T, R> AppResult<T>.andThen(execute: (value: T) -> AppResult<R>): AppResult<R> =
     when (this) {
         is AppResult.Success -> execute(value)
         is AppResult.Failure -> this

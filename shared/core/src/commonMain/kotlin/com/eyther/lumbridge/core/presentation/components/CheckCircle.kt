@@ -33,7 +33,7 @@ private val CheckCircleBorderWidth = 2.dp
 @Composable
 fun CheckCircle(
     checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
+    onCheckedChange: ((checked: Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     square: Boolean = false,

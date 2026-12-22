@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ExpenseAccountChips(
     accounts: ImmutableList<ExpenseAccountDomain>,
     selected: ExpenseAccountDomain?,
-    onSelect: (String) -> Unit,
+    onSelect: (accountId: String) -> Unit,
     onCreate: () -> Unit,
     menu: List<ActionMenuItem>,
     onShare: () -> Unit,

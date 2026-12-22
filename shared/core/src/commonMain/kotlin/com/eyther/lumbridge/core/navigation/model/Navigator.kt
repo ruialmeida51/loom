@@ -161,7 +161,7 @@ class Navigator(
 @Suppress("ComposableNaming")
 @Composable
 fun Navigator.observeCurrentRoute(
-    onRouteChanged: (NavKey) -> Unit,
+    onRouteChanged: (key: NavKey) -> Unit,
 ) {
     LaunchedEffect(state) {
         snapshotFlow {

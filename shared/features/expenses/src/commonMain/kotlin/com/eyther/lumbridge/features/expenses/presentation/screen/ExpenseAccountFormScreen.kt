@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ExpenseAccountFormScreen(
     viewModel: ExpenseAccountFormScreenViewModelContract,
-    onSaved: (String) -> Unit,
+    onSaved: (accountId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
@@ -91,7 +91,7 @@ private fun InnerExpenseAccountFormScreen(
     name: String,
     currency: String,
     icon: ExpenseAccountIconDomain,
-    onIcon: (ExpenseAccountIconDomain) -> Unit,
+    onIcon: (icon: ExpenseAccountIconDomain) -> Unit,
     members: List<MemberDomain>,
     selected: Set<String>,
     guests: List<ExpenseGuestDomain>,
@@ -104,12 +104,12 @@ private fun InnerExpenseAccountFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
-    onName: (String) -> Unit,
-    onCurrency: (String) -> Unit,
-    onParticipant: (String) -> Unit,
-    onGuestAdded: (String) -> Unit,
-    onGuestRenamed: (String, String) -> Unit,
-    onGuestRemoved: (String) -> Unit,
+    onName: (name: String) -> Unit,
+    onCurrency: (currency: String) -> Unit,
+    onParticipant: (memberId: String) -> Unit,
+    onGuestAdded: (name: String) -> Unit,
+    onGuestRenamed: (guestId: String, name: String) -> Unit,
+    onGuestRemoved: (guestId: String) -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,

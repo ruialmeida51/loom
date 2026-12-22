@@ -26,7 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun HomeHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
     onShopping: () -> Unit,
     onTasks: () -> Unit,
     onMoney: () -> Unit,

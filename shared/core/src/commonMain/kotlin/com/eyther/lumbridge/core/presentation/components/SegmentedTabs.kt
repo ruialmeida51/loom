@@ -35,7 +35,7 @@ data class SegmentedTab(val label: String, val tag: String)
 fun SegmentedTabs(
     tabs: List<SegmentedTab>,
     selectedIndex: Int,
-    onSelect: (Int) -> Unit,
+    onSelect: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(

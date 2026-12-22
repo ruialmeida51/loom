@@ -28,8 +28,8 @@ fun ShoppingListNameBottomSheet(
     busy: Boolean,
     formError: TextResource?,
     onCloseListForm: () -> Unit,
-    onListName: (String) -> Unit,
-    onListIcon: (ShoppingListIconDomain) -> Unit,
+    onListName: (name: String) -> Unit,
+    onListIcon: (icon: ShoppingListIconDomain) -> Unit,
     onSaveList: () -> Unit,
     onDismiss: () -> Unit,
 ) {

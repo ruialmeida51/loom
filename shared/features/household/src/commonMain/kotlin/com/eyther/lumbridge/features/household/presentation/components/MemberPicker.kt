@@ -23,7 +23,7 @@ fun MemberPicker(
     label: String,
     members: List<MemberDomain>,
     selectedId: String,
-    onSelected: (String) -> Unit,
+    onSelected: (memberId: String) -> Unit,
     enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }

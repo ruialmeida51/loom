@@ -34,9 +34,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun RegisterScreen(
     viewModel: RegisterScreenViewModelContract,
-    onVerifyEmail: (String) -> Unit,
+    onVerifyEmail: (email: String) -> Unit,
     onBack: () -> Unit,
-    onOpenLegalDocument: (LegalDocumentDomain) -> Unit,
+    onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleRedirects(
@@ -69,13 +69,13 @@ private fun InnerRegisterScreen(
     busy: Boolean,
     canSubmit: Boolean,
     error: TextResource?,
-    onEmailChanged: (String) -> Unit,
-    onPasswordChanged: (String) -> Unit,
-    onTermsAccepted: (Boolean) -> Unit,
+    onEmailChanged: (email: String) -> Unit,
+    onPasswordChanged: (password: String) -> Unit,
+    onTermsAccepted: (accepted: Boolean) -> Unit,
     onSubmit: () -> Unit,
     onDismissError: () -> Unit,
     onBack: () -> Unit,
-    onOpenLegalDocument: (LegalDocumentDomain) -> Unit,
+    onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     AuthenticationLayout(title = stringResource(Res.string.ui_create_account), onBack = onBack) {
         PageHeading(
@@ -121,7 +121,7 @@ private fun InnerRegisterScreen(
 @Composable
 private fun HandleRedirects(
     redirectTo: RedirectTo?,
-    onVerifyEmail: (String) -> Unit,
+    onVerifyEmail: (email: String) -> Unit,
     onHandled: () -> Unit,
 ) {
     LaunchedEffect(redirectTo) {

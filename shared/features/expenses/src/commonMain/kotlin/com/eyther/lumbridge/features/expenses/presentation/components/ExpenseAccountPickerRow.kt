@@ -34,7 +34,7 @@ internal fun ExpenseAccountPickerRow(
     accounts: List<ExpenseAccountDomain>,
     canChoose: Boolean,
     editing: Boolean,
-    onSelected: (String) -> Unit,
+    onSelected: (accountId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }

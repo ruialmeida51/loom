@@ -137,7 +137,7 @@ fun rememberNavigationState(
  */
 @Composable
 fun NavigationState.toEntries(
-    entryProvider: (NavKey) -> NavEntry<NavKey>,
+    entryProvider: (key: NavKey) -> NavEntry<NavKey>,
 ): SnapshotStateList<NavEntry<NavKey>> {
     // Decorate entries for ALL back stacks, not just the active one. This ensures that when we
     // switch between roots, the state of each back stack is preserved.

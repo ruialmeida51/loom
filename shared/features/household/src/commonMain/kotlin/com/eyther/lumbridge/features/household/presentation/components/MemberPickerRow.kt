@@ -29,13 +29,13 @@ fun MemberPickerRow(
     label: String,
     members: List<MemberDomain>,
     selectedId: String,
-    onSelected: (String) -> Unit,
+    onSelected: (memberId: String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     currentUserId: String? = null,
     emphasisColor: Color = Color.Unspecified,
     /** A short qualifier shown after a name, such as "Guest" for people outside the household. */
-    qualifier: (MemberDomain) -> String? = { null },
+    qualifier: (member: MemberDomain) -> String? = { null },
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedMember = members.firstOrNull { it.id == selectedId }

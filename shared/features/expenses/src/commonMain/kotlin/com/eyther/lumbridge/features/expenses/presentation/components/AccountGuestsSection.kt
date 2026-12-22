@@ -58,9 +58,9 @@ fun AccountGuestsSection(
     canAdd: Boolean,
     busyId: String?,
     enabled: Boolean,
-    onAdd: (String) -> Unit,
-    onRename: (String, String) -> Unit,
-    onRemove: (String) -> Unit,
+    onAdd: (name: String) -> Unit,
+    onRename: (guestId: String, name: String) -> Unit,
+    onRemove: (guestId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var naming by remember { mutableStateOf<GuestNaming?>(null) }
@@ -159,7 +159,7 @@ private fun GuestNameDialog(
     initial: String,
     renaming: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
+    onConfirm: (name: String) -> Unit,
 ) {
     var name by remember { mutableStateOf(initial) }
     val valid = ExpenseGuestDomain(id = "", name = name).hasValidName()

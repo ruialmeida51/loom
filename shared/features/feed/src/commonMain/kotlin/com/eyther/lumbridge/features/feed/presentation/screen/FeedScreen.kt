@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun FeedScreen(
     viewModel: FeedScreenViewModelContract,
-    onOpen: (String) -> Unit,
+    onOpen: (url: String) -> Unit,
     onManageFeeds: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -78,10 +78,10 @@ private fun InnerFeedScreen(
     listState: LazyListState,
     items: ImmutableList<ArticlePreviewUi>,
     suggestions: ImmutableList<StarterFeedDomain>,
-    onStarterFeed: (StarterFeedDomain) -> Unit,
+    onStarterFeed: (feed: StarterFeedDomain) -> Unit,
     sources: ImmutableList<FeedSourceFilterUi>,
     selectedSourceIds: ImmutableSet<String>,
-    onSource: (String) -> Unit,
+    onSource: (subscriptionId: String) -> Unit,
     onAllSources: () -> Unit,
     pagination: PaginationUi,
     onLoadMore: () -> Unit,
@@ -89,7 +89,7 @@ private fun InnerFeedScreen(
     loading: Boolean,
     hasLoaded: Boolean,
     error: TextResource?,
-    onOpen: (String) -> Unit,
+    onOpen: (url: String) -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
     onManageFeeds: () -> Unit,

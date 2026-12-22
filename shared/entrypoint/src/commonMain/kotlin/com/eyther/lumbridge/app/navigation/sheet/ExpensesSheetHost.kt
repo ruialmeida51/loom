@@ -21,7 +21,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 internal fun ExpensesSheetHost(
     viewModel: ExpensesScreenViewModelContract,
     onCreateAccount: () -> Unit,
-    onEditAccount: (ExpenseAccountDomain) -> Unit,
+    onEditAccount: (account: ExpenseAccountDomain) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()

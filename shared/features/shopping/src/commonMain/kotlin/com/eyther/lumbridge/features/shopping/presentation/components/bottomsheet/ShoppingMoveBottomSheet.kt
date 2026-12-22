@@ -24,7 +24,7 @@ fun ShoppingMoveBottomSheet(
     itemName: String,
     targets: ImmutableList<ShoppingListDomain>,
     busy: Boolean,
-    onMove: (String) -> Unit,
+    onMove: (listId: String) -> Unit,
 ) {
     FormBottomSheet(title = stringResource(Res.string.move_title)) {
         Text(

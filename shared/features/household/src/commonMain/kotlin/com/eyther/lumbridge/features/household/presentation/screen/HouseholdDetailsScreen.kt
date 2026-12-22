@@ -71,7 +71,7 @@ import org.jetbrains.compose.resources.stringResource
 fun HouseholdDetailsScreen(
     viewModel: HouseholdDetailsScreenViewModelContract,
     context: HouseholdContextDomain,
-    onMember: (String) -> Unit,
+    onMember: (memberId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val pickPicture = rememberPicturePicker(
@@ -135,8 +135,8 @@ private fun InnerHouseholdDetailsScreen(
     onRevoke: () -> Unit,
     onCopied: () -> Unit,
     onShareUnavailable: () -> Unit,
-    onMemberAction: (String, HouseholdMemberActionDomain) -> Unit,
-    onMember: (String) -> Unit,
+    onMemberAction: (memberId: String, action: HouseholdMemberActionDomain) -> Unit,
+    onMember: (memberId: String) -> Unit,
     onLeave: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,

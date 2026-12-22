@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CreateHouseholdScreen(
     viewModel: CreateHouseholdScreenViewModelContract,
-    onCreated: (HouseholdDomain) -> Unit,
+    onCreated: (household: HouseholdDomain) -> Unit,
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -56,8 +56,8 @@ private fun InnerCreateHouseholdScreen(
     busy: Boolean,
     canSubmit: Boolean,
     error: TextResource?,
-    onNameChanged: (String) -> Unit,
-    onCurrencyChanged: (String) -> Unit,
+    onNameChanged: (name: String) -> Unit,
+    onCurrencyChanged: (currency: String) -> Unit,
     onSubmit: () -> Unit,
     onDismissError: () -> Unit,
     onBack: () -> Unit,
@@ -99,7 +99,7 @@ private fun InnerCreateHouseholdScreen(
 @Composable
 private fun HandleRedirects(
     redirectTo: CreateHouseholdScreenViewModelContract.RedirectTo?,
-    onCreated: (HouseholdDomain) -> Unit,
+    onCreated: (household: HouseholdDomain) -> Unit,
     onHandled: () -> Unit,
 ) {
     LaunchedEffect(redirectTo) {

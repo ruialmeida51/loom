@@ -43,11 +43,11 @@ fun ExpenseAccountsBottomSheet(
     selectedId: String?,
     busy: Boolean,
     error: TextResource?,
-    onSelect: (String) -> Unit,
+    onSelect: (accountId: String) -> Unit,
     onCreate: () -> Unit,
-    onEdit: (ExpenseAccountDomain) -> Unit,
-    onArchive: (ExpenseAccountDomain) -> Unit,
-    onDelete: (ExpenseAccountDomain) -> Unit,
+    onEdit: (account: ExpenseAccountDomain) -> Unit,
+    onArchive: (account: ExpenseAccountDomain) -> Unit,
+    onDelete: (account: ExpenseAccountDomain) -> Unit,
     onDismissError: () -> Unit,
 ) {
     FormBottomSheet(
@@ -93,10 +93,10 @@ private fun AccountSelectionGroup(
     manageableAccountIds: ImmutableSet<String>,
     selectedId: String?,
     busy: Boolean,
-    onSelect: (String) -> Unit,
-    onEdit: (ExpenseAccountDomain) -> Unit,
-    onArchive: (ExpenseAccountDomain) -> Unit,
-    onDelete: (ExpenseAccountDomain) -> Unit,
+    onSelect: (accountId: String) -> Unit,
+    onEdit: (account: ExpenseAccountDomain) -> Unit,
+    onArchive: (account: ExpenseAccountDomain) -> Unit,
+    onDelete: (account: ExpenseAccountDomain) -> Unit,
 ) {
     GroupedSurface {
         accounts.forEachIndexed { index, account ->

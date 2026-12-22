@@ -41,8 +41,8 @@ fun TaskPeopleFields(
     canTakeTurns: Boolean,
     repeats: Boolean,
     enabled: Boolean,
-    onAssignee: (String?) -> Unit,
-    onTakesTurns: (Boolean) -> Unit,
+    onAssignee: (memberId: String?) -> Unit,
+    onTakesTurns: (enabled: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

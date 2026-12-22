@@ -44,8 +44,8 @@ fun UsageDataConsentBottomSheet(
     ready: Boolean,
     busy: Boolean,
     error: TextResource?,
-    onAnalytics: (Boolean) -> Unit,
-    onCrashReports: (Boolean) -> Unit,
+    onAnalytics: (enabled: Boolean) -> Unit,
+    onCrashReports: (enabled: Boolean) -> Unit,
     onAllowAll: () -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
@@ -134,7 +134,7 @@ private fun ConsentRow(
     description: String,
     checked: Boolean,
     enabled: Boolean,
-    onChanged: (Boolean) -> Unit,
+    onChanged: (enabled: Boolean) -> Unit,
     tag: String,
 ) {
     Row(

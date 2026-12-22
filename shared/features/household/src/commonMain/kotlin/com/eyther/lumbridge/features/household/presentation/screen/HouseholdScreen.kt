@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HouseholdScreen(
     viewModel: HouseholdScreenViewModelContract,
-    onSelect: (HouseholdDomain) -> Unit,
+    onSelect: (household: HouseholdDomain) -> Unit,
     onCreate: () -> Unit,
     onJoin: () -> Unit,
     currentHouseholdId: String? = null,
@@ -67,7 +67,7 @@ private fun InnerHouseholdScreen(
     items: List<HouseholdDomain>,
     busy: Boolean,
     error: TextResource?,
-    onSelect: (HouseholdDomain) -> Unit,
+    onSelect: (household: HouseholdDomain) -> Unit,
     onDismiss: () -> Unit,
     onCreate: () -> Unit,
     onJoin: () -> Unit,

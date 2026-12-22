@@ -22,7 +22,7 @@ fun FeedSubscriptionFormBottomSheet(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
-    onUrl: (String) -> Unit,
+    onUrl: (url: String) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
     onDismissError: () -> Unit,

@@ -17,7 +17,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun AuthenticationHost(onOpenLegalDocument: (LegalDocumentDomain) -> Unit) {
+internal fun AuthenticationHost(onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit) {
     val state = rememberNavigationState(
         startRoot = AuthenticationDestination.Login,
         roots = setOf(AuthenticationDestination.Login),

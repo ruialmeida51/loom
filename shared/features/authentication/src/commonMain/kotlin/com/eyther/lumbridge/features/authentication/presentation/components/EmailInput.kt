@@ -17,7 +17,7 @@ import com.eyther.lumbridge.features.authentication.generated.resources.ui_email
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun EmailInput(value: String, onValueChanged: (String) -> Unit, enabled: Boolean) {
+internal fun EmailInput(value: String, onValueChanged: (value: String) -> Unit, enabled: Boolean) {
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().testTag("auth_email").semantics { contentType = ContentType.EmailAddress },
         value = value,

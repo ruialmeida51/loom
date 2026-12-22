@@ -28,7 +28,7 @@ private val IconChoiceSize = 48.dp // A full touch target per choice.
 fun ShoppingListIconPicker(
     selected: ShoppingListIconDomain,
     enabled: Boolean,
-    onSelected: (ShoppingListIconDomain) -> Unit,
+    onSelected: (icon: ShoppingListIconDomain) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(

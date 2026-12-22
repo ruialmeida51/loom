@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 actual object PushPlatform {
     private var permissionOwner: Any? = null
-    private var permissionRequester: (((Boolean) -> Unit) -> Unit)? = null
+    private var permissionRequester: ((onResult: (granted: Boolean) -> Unit) -> Unit)? = null
     private var canAskAgain: (() -> Boolean)? = null
 
     /**
@@ -32,7 +32,7 @@ actual object PushPlatform {
     fun attachPermissionRequester(
         owner: Any,
         canAskAgainAfterDenial: () -> Boolean = { false },
-        requester: ((Boolean) -> Unit) -> Unit,
+        requester: (onResult: (granted: Boolean) -> Unit) -> Unit,
     ) {
         permissionOwner = owner
         permissionRequester = requester

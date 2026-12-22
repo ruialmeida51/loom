@@ -34,12 +34,12 @@ fun ShoppingListsBottomSheet(
     lists: List<ShoppingListDomain>,
     activeLists: List<ShoppingListDomain>,
     selectedListId: String,
-    onSelect: (String) -> Unit,
+    onSelect: (listId: String) -> Unit,
     busy: Boolean,
     formError: TextResource?,
-    onListForm: (ShoppingListDomain?) -> Unit,
-    onArchive: (ShoppingListDomain) -> Unit,
-    onDelete: (ShoppingListDomain) -> Unit,
+    onListForm: (list: ShoppingListDomain?) -> Unit,
+    onArchive: (list: ShoppingListDomain) -> Unit,
+    onDelete: (list: ShoppingListDomain) -> Unit,
     onDismiss: () -> Unit,
 ) {
     FormBottomSheet(

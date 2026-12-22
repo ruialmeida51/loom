@@ -64,11 +64,11 @@ internal fun ExpenseCaptureFields(
     title: String,
     currency: String?,
     enabled: Boolean,
-    onAmount: (String) -> Unit,
-    onTitle: (String) -> Unit,
-    onCurrency: ((String) -> Unit)? = null,
+    onAmount: (amount: String) -> Unit,
+    onTitle: (title: String) -> Unit,
+    onCurrency: ((currency: String) -> Unit)? = null,
     conversion: ConversionUi? = null,
-    onChangeRate: (String) -> Unit = {},
+    onChangeRate: (rate: String) -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     var currencyMenu by remember { mutableStateOf(false) }
@@ -163,7 +163,7 @@ internal data class ConversionUi(
 )
 
 @Composable
-private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeRate: (String) -> Unit) {
+private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeRate: (rate: String) -> Unit) {
     var editing by remember { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("expense_conversion"),
@@ -234,7 +234,7 @@ private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeR
 }
 
 @Composable
-private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: (rate: String) -> Unit) {
     var text by remember { mutableStateOf(conversion.rate.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,

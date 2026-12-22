@@ -50,8 +50,8 @@ internal fun ExpenseSplitParticipantRow(
     canDecrease: Boolean,
     canIncrease: Boolean,
     onToggle: () -> Unit,
-    onValue: (String) -> Unit,
-    onStep: (Boolean) -> Unit,
+    onValue: (value: String) -> Unit,
+    onStep: (increase: Boolean) -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,

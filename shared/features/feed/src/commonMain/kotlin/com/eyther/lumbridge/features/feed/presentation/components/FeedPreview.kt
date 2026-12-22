@@ -21,7 +21,7 @@ internal const val FeedPreviewTitleLines = 3
 @Composable
 fun FeedPreview(
     articles: ImmutableList<ArticlePreviewUi>,
-    onOpen: (ArticlePreviewUi) -> Unit,
+    onOpen: (article: ArticlePreviewUi) -> Unit,
 ) {
     LazyRow(
         modifier = Modifier.fillMaxWidth().testTag("home_feed_preview"),

@@ -25,9 +25,12 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 fun SessionScreen(
     viewModel: SessionScreenViewModelContract,
     signedOutContent: @Composable () -> Unit,
-    authenticatedContent:
-        @Composable
-        (String, HouseholdContextDomain?, Boolean, TextResource?) -> Unit,
+    authenticatedContent: @Composable (
+        userId: String,
+        context: HouseholdContextDomain?,
+        signingOut: Boolean,
+        signOutError: TextResource?,
+    ) -> Unit,
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPause() }
@@ -73,9 +76,12 @@ private fun InnerSessionScreen(
     onChooseHousehold: () -> Unit,
     onDismissSelectionError: () -> Unit,
     signedOutContent: @Composable () -> Unit,
-    authenticatedContent:
-        @Composable
-        (String, HouseholdContextDomain?, Boolean, TextResource?) -> Unit,
+    authenticatedContent: @Composable (
+        userId: String,
+        context: HouseholdContextDomain?,
+        signingOut: Boolean,
+        signOutError: TextResource?,
+    ) -> Unit,
 ) {
     when (stage) {
         SessionStageUi.RESTORING ->

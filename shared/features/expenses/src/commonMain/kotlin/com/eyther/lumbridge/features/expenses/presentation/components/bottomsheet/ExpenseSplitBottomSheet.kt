@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ExpenseSplitBottomSheet(
     viewModel: ExpenseSplitViewModelContract,
-    onConfirmed: (ExpenseSplitSelectionDomain) -> Unit,
+    onConfirmed: (selection: ExpenseSplitSelectionDomain) -> Unit,
     onClose: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -76,10 +76,10 @@ private fun InnerExpenseSplitBottomSheet(
     canIncrease: ImmutableSet<String>,
     error: TextResource?,
     canConfirm: Boolean,
-    onMethod: (ExpenseSplitMethodDomain) -> Unit,
-    onParticipant: (String) -> Unit,
-    onCustom: (String, String) -> Unit,
-    onStep: (String, Boolean) -> Unit,
+    onMethod: (method: ExpenseSplitMethodDomain) -> Unit,
+    onParticipant: (memberId: String) -> Unit,
+    onCustom: (memberId: String, value: String) -> Unit,
+    onStep: (memberId: String, increase: Boolean) -> Unit,
     onConfirm: () -> Unit,
     onClose: () -> Unit,
 ) {

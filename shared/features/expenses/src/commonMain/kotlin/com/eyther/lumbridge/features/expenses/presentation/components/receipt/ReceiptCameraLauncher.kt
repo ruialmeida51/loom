@@ -8,6 +8,6 @@ import io.github.vinceglb.filekit.PlatformFile
 
 @Composable
 internal expect fun rememberReceiptCameraLauncher(
-    onResult: (PlatformFile?) -> Unit,
+    onResult: (file: PlatformFile?) -> Unit,
     onError: () -> Unit,
 ): ReceiptCameraLauncher

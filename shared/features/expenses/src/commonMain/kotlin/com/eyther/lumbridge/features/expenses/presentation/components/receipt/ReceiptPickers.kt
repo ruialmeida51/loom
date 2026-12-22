@@ -32,8 +32,8 @@ internal class ReceiptPickers(
 /** Remember at the Screen root so iOS always presents from a stable view controller. */
 @Composable
 internal fun rememberReceiptPickers(
-    onPicked: (ByteArray) -> Unit,
-    onError: (ReceiptError) -> Unit,
+    onPicked: (bytes: ByteArray) -> Unit,
+    onError: (error: ReceiptError) -> Unit,
 ): ReceiptPickers {
     val scope = rememberCoroutineScope()
     val reading = remember { mutableStateOf(false) }

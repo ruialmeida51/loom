@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
  */
 private fun <T, R> MutableStateFlow<T>.launchEagerly(
     scope: CoroutineScope,
-    block: suspend (MutableStateFlow<T>) -> R,
+    block: suspend (state: MutableStateFlow<T>) -> R,
 ) {
     scope.launch { block(this@launchEagerly) }
 }
@@ -30,7 +30,7 @@ private fun <T, R> MutableStateFlow<T>.launchEagerly(
  */
 private fun <T, R> MutableStateFlow<T>.launchLazily(
     scope: CoroutineScope,
-    block: suspend (MutableStateFlow<T>) -> R,
+    block: suspend (state: MutableStateFlow<T>) -> R,
 ) {
     scope.launch {
         waitForFirstSubscriber()
@@ -63,7 +63,7 @@ private fun <T, R> MutableStateFlow<T>.launchLazily(
 fun <T, R> MutableStateFlow<T>.launchWith(
     scope: CoroutineScope,
     launchStrategy: CoroutineLaunchStrategy = CoroutineLaunchStrategy.Lazily,
-    block: suspend (MutableStateFlow<T>) -> R,
+    block: suspend (state: MutableStateFlow<T>) -> R,
 ): MutableStateFlow<T> {
 
     when (launchStrategy) {

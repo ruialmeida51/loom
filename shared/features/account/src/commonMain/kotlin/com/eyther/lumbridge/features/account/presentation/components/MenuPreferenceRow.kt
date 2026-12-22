@@ -28,9 +28,9 @@ internal fun <T> MenuPreferenceRow(
     glyph: Glyph,
     choices: List<T>,
     selected: T,
-    label: @Composable (T) -> String,
+    label: @Composable (value: T) -> String,
     enabled: Boolean,
-    onSelected: (T) -> Unit,
+    onSelected: (value: T) -> Unit,
     tag: String,
 ) {
     var expanded by remember { mutableStateOf(false) }

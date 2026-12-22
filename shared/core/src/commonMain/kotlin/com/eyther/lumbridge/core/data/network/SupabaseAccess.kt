@@ -27,7 +27,7 @@ class SupabaseAccess(
     /**
      * A scoped read waits for SDK recovery; only the existing narrow read-recovery race may retry.
      */
-    suspend fun <T> read(action: suspend (SupabaseClient) -> T): T {
+    suspend fun <T> read(action: suspend (client: SupabaseClient) -> T): T {
         val client = requireClient()
         return client.readAuthenticated { action(client) }
     }
@@ -39,7 +39,7 @@ class SupabaseAccess(
     private val localWrites = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Runs a server write; on success every open [watch] reloads once. */
-    suspend fun <T> write(action: suspend (SupabaseClient) -> T): T =
+    suspend fun <T> write(action: suspend (client: SupabaseClient) -> T): T =
         action(requireClient()).also { localWrites.tryEmit(Unit) }
 
     /**

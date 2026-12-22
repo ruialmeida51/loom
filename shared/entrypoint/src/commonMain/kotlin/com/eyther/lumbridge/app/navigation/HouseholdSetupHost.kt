@@ -30,7 +30,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun HouseholdSetupHost(
     userId: String,
-    onSelect: (HouseholdDomain) -> Unit,
+    onSelect: (household: HouseholdDomain) -> Unit,
     onBack: (() -> Unit)? = null,
     onAccount: (() -> Unit)? = null,
     currentHouseholdId: String? = null,

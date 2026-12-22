@@ -6,6 +6,6 @@ import io.github.vinceglb.filekit.PlatformFile
 
 @Composable
 internal actual fun rememberReceiptCameraLauncher(
-    onResult: (PlatformFile?) -> Unit,
+    onResult: (file: PlatformFile?) -> Unit,
     onError: () -> Unit,
 ): ReceiptCameraLauncher = remember { ReceiptCameraLauncher(supported = false, launch = {}) }

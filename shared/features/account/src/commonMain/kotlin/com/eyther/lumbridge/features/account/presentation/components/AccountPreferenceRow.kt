@@ -22,7 +22,7 @@ internal fun AccountPreferenceRow(
     glyph: Glyph,
     description: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: (checked: Boolean) -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {

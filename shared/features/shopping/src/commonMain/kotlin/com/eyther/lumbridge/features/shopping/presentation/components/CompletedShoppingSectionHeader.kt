@@ -33,8 +33,8 @@ internal fun CompletedShoppingSectionHeader(
     expanded: Boolean,
     selecting: Boolean,
     busy: Boolean,
-    onExpanded: (Boolean) -> Unit,
-    onSelecting: (Boolean) -> Unit,
+    onExpanded: (expanded: Boolean) -> Unit,
+    onSelecting: (selecting: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val expansionState = stringResource(

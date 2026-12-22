@@ -66,7 +66,7 @@ import org.koin.dsl.koinApplication
 internal fun DemoPortalHost(
     stores: Map<String, DemoHouseholdStore>,
     selectedId: String,
-    onSelect: (String) -> Unit,
+    onSelect: (householdId: String) -> Unit,
     onSignOut: () -> Unit,
     signingOut: Boolean = false,
     signOutError: TextResource? = null,

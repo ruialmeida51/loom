@@ -67,7 +67,7 @@ private fun InnerEmailVerificationScreen(
     resendInSeconds: Int,
     error: TextResource?,
     message: TextResource?,
-    onCodeChanged: (String) -> Unit,
+    onCodeChanged: (code: String) -> Unit,
     onVerify: () -> Unit,
     onResend: () -> Unit,
     onDismissError: () -> Unit,

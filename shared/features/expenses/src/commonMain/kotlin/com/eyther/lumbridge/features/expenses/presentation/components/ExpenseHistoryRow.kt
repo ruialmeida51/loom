@@ -60,12 +60,12 @@ internal fun ExpenseHistoryRow(
     enabled: Boolean,
     first: Boolean,
     last: Boolean,
-    onOpen: (ExpenseDomain) -> Unit,
-    onOpenPayment: (SettlementDomain) -> Unit,
-    onEditExpense: (ExpenseDomain) -> Unit,
-    onDeleteExpense: (ExpenseDomain) -> Unit,
-    onEditSettlement: (SettlementDomain) -> Unit,
-    onDeleteSettlement: (SettlementDomain) -> Unit,
+    onOpen: (expense: ExpenseDomain) -> Unit,
+    onOpenPayment: (settlement: SettlementDomain) -> Unit,
+    onEditExpense: (expense: ExpenseDomain) -> Unit,
+    onDeleteExpense: (expense: ExpenseDomain) -> Unit,
+    onEditSettlement: (settlement: SettlementDomain) -> Unit,
+    onDeleteSettlement: (settlement: SettlementDomain) -> Unit,
 ) {
     val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
     val date = calendarShortDateText(item.calendarDate, currentYear = currentYear)

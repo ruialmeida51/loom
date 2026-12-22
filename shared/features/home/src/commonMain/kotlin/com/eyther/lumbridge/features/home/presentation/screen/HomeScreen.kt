@@ -71,7 +71,7 @@ fun HomeScreen(
     onAddTask: () -> Unit,
     onBalances: () -> Unit,
     onFeed: () -> Unit,
-    onOpenStory: (String) -> Unit,
+    onOpenStory: (url: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
@@ -153,7 +153,7 @@ private fun InnerHomeScreen(
     onAddExpense: () -> Unit,
     onAddTask: () -> Unit,
     onFeed: () -> Unit,
-    onOpenStory: (ArticlePreviewUi) -> Unit,
+    onOpenStory: (article: ArticlePreviewUi) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("home_content"),

@@ -49,7 +49,7 @@ import org.koin.core.parameter.parametersOf
 internal fun BalancesHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = BalancesDestination.Overview) {
         subclass(BalancesDestination.Overview::class)

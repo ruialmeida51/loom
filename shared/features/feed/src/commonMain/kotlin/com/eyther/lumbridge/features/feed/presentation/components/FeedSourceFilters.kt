@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedSourceFilters(
     sources: ImmutableList<FeedSourceFilterUi>,
     selectedIds: ImmutableSet<String>,
-    onSource: (String) -> Unit,
+    onSource: (subscriptionId: String) -> Unit,
     onAll: () -> Unit,
 ) {
     // The same pills as shopping lists and Money, scrolling to the screen edges.

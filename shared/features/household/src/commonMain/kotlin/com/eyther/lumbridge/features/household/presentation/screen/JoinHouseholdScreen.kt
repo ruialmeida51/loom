@@ -46,7 +46,7 @@ private fun InnerJoinHouseholdScreen(
     busy: Boolean,
     canSubmit: Boolean,
     error: TextResource?,
-    onTokenChanged: (String) -> Unit,
+    onTokenChanged: (code: String) -> Unit,
     onSubmit: () -> Unit,
     onDismissError: () -> Unit,
     onBack: () -> Unit,

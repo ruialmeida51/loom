@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 fun LoginScreen(
     viewModel: LoginScreenViewModelContract,
     onRegister: () -> Unit,
-    onVerifyEmail: (String, Boolean, EmailCodePurposeDomain) -> Unit,
-    onOpenLegalDocument: (LegalDocumentDomain) -> Unit,
+    onVerifyEmail: (email: String, codeRequested: Boolean, purpose: EmailCodePurposeDomain) -> Unit,
+    onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleRedirects(
@@ -79,14 +79,14 @@ private fun InnerLoginScreen(
     canRequestCode: Boolean,
     canSubmit: Boolean,
     error: TextResource?,
-    onEmailChanged: (String) -> Unit,
-    onPasswordChanged: (String) -> Unit,
+    onEmailChanged: (email: String) -> Unit,
+    onPasswordChanged: (password: String) -> Unit,
     onSubmit: () -> Unit,
     onGoogleSignIn: () -> Unit,
     onRegister: () -> Unit,
     onRequestCode: () -> Unit,
     onDismissError: () -> Unit,
-    onOpenLegalDocument: (LegalDocumentDomain) -> Unit,
+    onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     AuthenticationLayout(title = stringResource(Res.string.ui_sign_in)) {
         PageHeading(
@@ -144,7 +144,7 @@ private fun InnerLoginScreen(
 private fun HandleRedirects(
     redirectTo: RedirectTo?,
     onRegister: () -> Unit,
-    onVerifyEmail: (String, Boolean, EmailCodePurposeDomain) -> Unit,
+    onVerifyEmail: (email: String, codeRequested: Boolean, purpose: EmailCodePurposeDomain) -> Unit,
     onHandled: () -> Unit,
 ) {
     LaunchedEffect(redirectTo) {

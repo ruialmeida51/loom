@@ -19,8 +19,8 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun rememberPicturePicker(
-    onPicked: (ByteArray) -> Unit,
-    onError: (PictureError) -> Unit,
+    onPicked: (bytes: ByteArray) -> Unit,
+    onError: (error: PictureError) -> Unit,
 ): () -> Unit {
     val scope = rememberCoroutineScope()
     val picked by rememberUpdatedState(onPicked)

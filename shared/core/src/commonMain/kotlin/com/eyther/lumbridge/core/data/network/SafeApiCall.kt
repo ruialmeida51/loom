@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 
 suspend fun <T> safeApiCall(
-    mapError: (Exception) -> AppError = Exception::toAppError,
+    mapError: (error: Exception) -> AppError = Exception::toAppError,
     action: suspend () -> T,
 ): AppResult<T> =
     withContext(Dispatchers.IO) {
@@ -34,7 +34,7 @@ suspend fun <T> safeApiCall(
  * retry.
  */
 fun <T> Flow<T>.asApiResult(
-    mapError: (Exception) -> AppError = Exception::toAppError,
+    mapError: (error: Exception) -> AppError = Exception::toAppError,
     retryTransientFailures: Boolean = false,
 ): Flow<AppResult<T>> =
     map<T, AppResult<T>> { value ->

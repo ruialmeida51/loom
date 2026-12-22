@@ -31,9 +31,9 @@ fun PaymentDetailsBottomSheet(
     paypalUsername: String,
     error: TextResource?,
     busy: Boolean,
-    onMbwayPhone: (String) -> Unit,
-    onRevolutUsername: (String) -> Unit,
-    onPaypalUsername: (String) -> Unit,
+    onMbwayPhone: (phone: String) -> Unit,
+    onRevolutUsername: (username: String) -> Unit,
+    onPaypalUsername: (username: String) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -86,7 +86,7 @@ private fun PaymentField(
     hint: String,
     keyboardType: KeyboardType,
     enabled: Boolean,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     tag: String,
 ) {
     OutlinedTextField(

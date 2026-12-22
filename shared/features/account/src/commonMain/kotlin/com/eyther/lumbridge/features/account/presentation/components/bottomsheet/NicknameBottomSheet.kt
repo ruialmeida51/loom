@@ -21,7 +21,7 @@ fun NicknameBottomSheet(
     error: TextResource?,
     busy: Boolean,
     canSave: Boolean,
-    onChanged: (String) -> Unit,
+    onChanged: (nickname: String) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
 ) {

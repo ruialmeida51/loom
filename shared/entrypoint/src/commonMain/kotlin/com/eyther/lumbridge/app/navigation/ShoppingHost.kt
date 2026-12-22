@@ -16,7 +16,7 @@ import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.S
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun ShoppingHost(portalToolbar: @Composable () -> Unit, onRootChanged: (Boolean) -> Unit) {
+internal fun ShoppingHost(portalToolbar: @Composable () -> Unit, onRootChanged: (isRoot: Boolean) -> Unit) {
     LaunchedEffect(Unit) { onRootChanged(true) }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.SHOPPING)
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()

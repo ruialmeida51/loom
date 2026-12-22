@@ -33,8 +33,8 @@ fun ShoppingFavoritesBottomSheet(
     favorites: ImmutableList<ShoppingFavoriteUi>,
     busy: Boolean,
     error: TextResource?,
-    onReuse: (ShoppingItemDomain) -> Unit,
-    onRemoveFavorite: (ShoppingItemDomain) -> Unit,
+    onReuse: (item: ShoppingItemDomain) -> Unit,
+    onRemoveFavorite: (item: ShoppingItemDomain) -> Unit,
     onDismissError: () -> Unit,
 ) {
     FormBottomSheet(title = stringResource(Res.string.favorites_title)) {

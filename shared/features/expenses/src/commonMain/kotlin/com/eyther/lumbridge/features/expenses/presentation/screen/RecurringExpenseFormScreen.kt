@@ -50,7 +50,7 @@ fun RecurringExpenseFormScreen(
     viewModel: RecurringExpenseFormScreenViewModelContract,
     onSaved: () -> Unit,
     onDate: () -> Unit,
-    onSplit: (Long) -> Unit,
+    onSplit: (amountMinor: Long) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
@@ -102,9 +102,9 @@ private fun InnerRecurringExpenseFormScreen(
     canSave: Boolean,
     splitEnabled: Boolean,
     error: TextResource?,
-    onTitle: (String) -> Unit,
-    onAmount: (String) -> Unit,
-    onPayer: (String) -> Unit,
+    onTitle: (title: String) -> Unit,
+    onAmount: (amount: String) -> Unit,
+    onPayer: (memberId: String) -> Unit,
     onDate: () -> Unit,
     onSplit: () -> Unit,
     onSave: () -> Unit,

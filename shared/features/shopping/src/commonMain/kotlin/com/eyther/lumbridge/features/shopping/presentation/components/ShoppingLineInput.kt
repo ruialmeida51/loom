@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ShoppingLineInput(
     value: String,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     onNext: () -> Unit,
     onFocusLost: () -> Unit,
     modifier: Modifier = Modifier,

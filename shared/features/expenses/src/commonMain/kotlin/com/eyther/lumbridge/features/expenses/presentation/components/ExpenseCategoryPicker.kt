@@ -45,7 +45,7 @@ private val CategoryItemWidth = 76.dp
 internal fun ExpenseCategoryPicker(
     selected: ExpenseCategoryDomain,
     enabled: Boolean,
-    onSelect: (ExpenseCategoryDomain) -> Unit,
+    onSelect: (category: ExpenseCategoryDomain) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {

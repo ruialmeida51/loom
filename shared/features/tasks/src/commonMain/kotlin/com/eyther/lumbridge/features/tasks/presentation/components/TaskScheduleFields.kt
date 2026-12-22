@@ -65,11 +65,11 @@ internal fun TaskScheduleFields(
     recurrence: TaskRecurrenceDomain,
     busy: Boolean,
     timeZone: String,
-    onDate: (LocalDate) -> Unit,
-    onTime: (LocalTime) -> Unit,
-    onDueDateEnabled: (Boolean) -> Unit,
-    onNotificationEnabled: (Boolean) -> Unit,
-    onRecurrence: (TaskRecurrenceDomain) -> Unit,
+    onDate: (date: LocalDate) -> Unit,
+    onTime: (time: LocalTime) -> Unit,
+    onDueDateEnabled: (enabled: Boolean) -> Unit,
+    onNotificationEnabled: (enabled: Boolean) -> Unit,
+    onRecurrence: (recurrence: TaskRecurrenceDomain) -> Unit,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }

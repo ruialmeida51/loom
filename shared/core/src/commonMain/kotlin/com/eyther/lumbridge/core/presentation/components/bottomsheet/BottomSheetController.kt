@@ -19,7 +19,7 @@ class BottomSheetController {
     val registry = mutableMapOf<KClass<out BottomSheetType>, @Composable (BottomSheetType) -> Unit>()
 
     inline fun <reified T : BottomSheetType> registerBottomSheet(
-        noinline content: @Composable (T) -> Unit,
+        noinline content: @Composable (value: T) -> Unit,
     ) {
         registry[T::class] = { sheet -> content(sheet as T) }
     }

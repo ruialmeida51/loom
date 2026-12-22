@@ -49,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 fun HouseholdHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onHouseholdExited: (String, Boolean) -> Unit,
+    onHouseholdExited: (householdId: String, explicit: Boolean) -> Unit,
 ) {
     val roots = setOf(
         HouseholdDestination.Home,

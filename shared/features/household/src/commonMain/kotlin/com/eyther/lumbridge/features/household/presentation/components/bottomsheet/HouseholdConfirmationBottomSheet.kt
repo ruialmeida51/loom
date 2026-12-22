@@ -23,7 +23,7 @@ fun HouseholdConfirmationBottomSheet(
     busy: Boolean,
     canConfirm: Boolean,
     error: TextResource?,
-    onNameChanged: (String) -> Unit,
+    onNameChanged: (name: String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     balanceContent: @Composable () -> Unit,

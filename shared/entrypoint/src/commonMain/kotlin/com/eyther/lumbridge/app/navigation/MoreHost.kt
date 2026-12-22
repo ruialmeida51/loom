@@ -35,9 +35,9 @@ import org.koin.core.parameter.parametersOf
 internal fun MoreHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
-    onHouseholdExited: (Boolean) -> Unit,
+    onHouseholdExited: (explicit: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = MoreDestination.Overview) {
         subclass(MoreDestination.Overview::class)

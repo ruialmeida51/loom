@@ -23,7 +23,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LegalLinks(
-    onOpenDocument: (LegalDocumentDomain) -> Unit,
+    onOpenDocument: (document: LegalDocumentDomain) -> Unit,
     showAccountDeletion: Boolean = false,
     showIntroduction: Boolean = false,
 ) {

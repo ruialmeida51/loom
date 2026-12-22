@@ -201,7 +201,7 @@ class CommonExpenseDataSource(
      * a later chunk.
      */
     private suspend fun <T> selectAll(
-        id: (T) -> String,
+        id: (value: T) -> String,
         chunk: suspend (afterId: String?) -> List<T>,
     ): List<T> {
         val rows = mutableListOf<T>()

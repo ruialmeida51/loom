@@ -28,7 +28,7 @@ private val IconChoiceSize = 48.dp // A full touch target per choice.
 internal fun AccountIconPicker(
     selected: ExpenseAccountIconDomain,
     enabled: Boolean,
-    onSelected: (ExpenseAccountIconDomain) -> Unit,
+    onSelected: (icon: ExpenseAccountIconDomain) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(

@@ -63,7 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun RecurringExpensesScreen(
     viewModel: RecurringExpensesScreenViewModelContract,
-    onEdit: (RecurringExpenseDomain) -> Unit,
+    onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
     onCreate: (accountId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -112,9 +112,9 @@ private fun InnerRecurringExpensesScreen(
     loading: Boolean,
     busy: Boolean,
     error: TextResource?,
-    onEdit: (RecurringExpenseDomain) -> Unit,
-    onDeleteRequested: (RecurringExpenseDomain) -> Unit,
-    onControl: (RecurringExpenseDomain, RecurringExpenseActionDomain) -> Unit,
+    onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
+    onDeleteRequested: (recurringExpense: RecurringExpenseDomain) -> Unit,
+    onControl: (recurringExpense: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -166,9 +166,9 @@ private fun InnerRecurringExpensesScreen(
 private fun RecurringBillCard(
     row: RecurringExpenseUi,
     busy: Boolean,
-    onEdit: (RecurringExpenseDomain) -> Unit,
-    onDeleteRequested: (RecurringExpenseDomain) -> Unit,
-    onControl: (RecurringExpenseDomain, RecurringExpenseActionDomain) -> Unit,
+    onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
+    onDeleteRequested: (recurringExpense: RecurringExpenseDomain) -> Unit,
+    onControl: (recurringExpense: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
 ) {
     val rule = row.rule
     LoomCard(

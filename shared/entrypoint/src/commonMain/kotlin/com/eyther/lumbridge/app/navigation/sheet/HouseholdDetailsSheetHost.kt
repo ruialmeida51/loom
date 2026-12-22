@@ -19,7 +19,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun HouseholdDetailsSheetHost(
     viewModel: HouseholdDetailsScreenViewModelContract,
-    onExited: (Boolean) -> Unit,
+    onExited: (explicit: Boolean) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()

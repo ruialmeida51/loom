@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ShoppingDraftRow(
     value: String,
     indented: Boolean,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     onNext: () -> Unit,
     onFinished: () -> Unit,
     onDeleteEmpty: () -> Unit = {},

@@ -44,7 +44,7 @@ fun ShoppingEntryRow(
     value: String,
     enabled: Boolean,
     canSubmit: Boolean,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleteEmpty: () -> Unit = {},

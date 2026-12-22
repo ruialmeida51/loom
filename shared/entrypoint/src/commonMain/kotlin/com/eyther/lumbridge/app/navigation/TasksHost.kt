@@ -20,7 +20,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun TasksHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
     LaunchedEffect(Unit) { onRootChanged(true) }
