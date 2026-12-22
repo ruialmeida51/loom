@@ -1,20 +1,9 @@
 plugins {
-    alias(libs.plugins.kmp)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.loom.kmp.targets)
     alias(libs.plugins.serialization)
 }
 
 kotlin {
-    android {
-        namespace = "com.eyther.lumbridge.shared.features.insights"
-        compileSdk = 37
-        minSdk = 30
-        withHostTest {}
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
             api(projects.shared.core)

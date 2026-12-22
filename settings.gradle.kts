@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("buildsystem")
     repositories {
         google()
         mavenCentral()

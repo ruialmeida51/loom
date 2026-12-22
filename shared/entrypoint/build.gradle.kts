@@ -1,22 +1,12 @@
 plugins {
-    alias(libs.plugins.kmp)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.loom.kmp.targets)
     alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
 }
 
 kotlin {
-    android {
-        namespace = "com.eyther.lumbridge.shared.entrypoint"
-        compileSdk = 37
-        minSdk = 30
-        withHostTest {}
-        androidResources { enable = true }
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
+    android { androidResources { enable = true } }
 
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
         binaries.framework {
