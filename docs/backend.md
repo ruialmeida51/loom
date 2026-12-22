@@ -130,6 +130,26 @@ Storage API. Replaced/deleted photos are queued immediately; unattached uploads 
 not cover network I/O. Failed deletions remain retryable. Preserve the existing worker authentication
 and schedule when deploying this update. Storage metadata deletion alone does not remove a blob.
 
+## Administrators and system monitoring
+
+`loom_private.app_admins` lists the accounts that can open the admin screen. No API role can read or
+change it, and it starts empty. Add someone from the Supabase SQL editor, with the email they sign in
+with; never put that email in this repository:
+
+```sql
+insert into loom_private.app_admins(user_id)
+select id from auth.users where email = '<their sign-in email>';
+```
+
+Remove access by deleting the row. `is_app_admin` only decides whether the app shows the screen.
+`admin_statistics` and `admin_health` check the list themselves and return totals only: no names,
+identifiers or household content. Keep it that way when adding a number.
+
+Both scheduled functions call `record_job_run` when they finish, so a job that stops is visible.
+The feed job also refreshes `website_milestones`, which the website build reads without signing in.
+It holds rounded-down totals and stays empty below ten households. Deploy both functions together
+with the `admin_statistics_and_milestones` migration.
+
 ## Account guests and household features
 
 Trip and event accounts can hold guests (`expense_account_guests`): named people without a Loom

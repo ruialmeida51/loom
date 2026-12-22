@@ -1,4 +1,9 @@
-import { isWorker, response, serviceClient } from "../_shared/backend.ts";
+import {
+  isWorker,
+  recordJobRun,
+  response,
+  serviceClient,
+} from "../_shared/backend.ts";
 import { allowedFeedHosts, fetchFeed, parseFeed } from "../_shared/rss.ts";
 
 Deno.serve(async (request) => {
@@ -40,6 +45,7 @@ Deno.serve(async (request) => {
     );}
   const { data: subscriptions, error } = await query;
   if (error) {
+    if (worker) await recordJobRun(database, "feeds", false);
     return response({ error: "Could not load feed subscriptions" }, 500);
   }
   const hosts = allowedFeedHosts(Deno.env.get("RSS_ALLOWED_HOSTS"));
@@ -107,6 +113,8 @@ Deno.serve(async (request) => {
       failures.push(message);
     }
   }
+  // One broken feed is counted separately; the job itself still ran.
+  if (worker) await recordJobRun(database, "feeds", true);
   return response(
     { refreshed, errors: failures },
     failures.length && !worker ? 422 : 200,

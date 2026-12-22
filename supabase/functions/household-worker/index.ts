@@ -1,4 +1,9 @@
-import { isWorker, response, serviceClient } from "../_shared/backend.ts";
+import {
+  isWorker,
+  recordJobRun,
+  response,
+  serviceClient,
+} from "../_shared/backend.ts";
 import { cleanupPictures, cleanupReceipts } from "../_shared/receipts.ts";
 import { deliver, type Delivery } from "../_shared/push.ts";
 
@@ -20,6 +25,7 @@ Deno.serve(async (request) => {
   });
   if (error) {
     await Promise.all([receiptCleanup, pictureCleanup]);
+    await recordJobRun(database, "household", false);
     return response({ error: "Could not claim household work" }, 500);
   }
   const deliveries = (data ?? []) as Delivery[];
@@ -48,10 +54,13 @@ Deno.serve(async (request) => {
       }),
     );
   }
+  const receiptsRemoved = await receiptCleanup;
+  const picturesRemoved = await pictureCleanup;
+  await recordJobRun(database, "household", true);
   return response({
     claimed: deliveries.length,
     sent,
-    receiptsRemoved: await receiptCleanup,
-    picturesRemoved: await pictureCleanup,
+    receiptsRemoved,
+    picturesRemoved,
   });
 });
