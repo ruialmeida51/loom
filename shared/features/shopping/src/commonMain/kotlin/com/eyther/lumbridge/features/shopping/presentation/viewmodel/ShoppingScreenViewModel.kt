@@ -143,9 +143,7 @@ class ShoppingScreenViewModel(
                                     AppResult.Success(
                                         merged.copy(
                                             items = merged.items.map { remote ->
-                                                pendingItemUpdates[remote.id]?.takeIf {
-                                                    it.version >= remote.version
-                                                } ?: remote
+                                                remote.orNewer(pendingItemUpdates[remote.id])
                                             },
                                         ),
                                     )
@@ -1054,9 +1052,8 @@ class ShoppingScreenViewModel(
                             undoMessage = null,
                         )
                     }
-                    state.value.selectedListId
-                        .takeIf { it.isNotBlank() }
-                        ?.let { selectShoppingListUseCase(id = it) }
+                    val listId = state.value.selectedListId
+                    if (listId.isNotBlank()) selectShoppingListUseCase(id = listId)
                 }
                 is AppResult.Failure ->
                     mutableState.update { oldState ->
@@ -1125,9 +1122,7 @@ class ShoppingScreenViewModel(
                             },
                             snapshot = oldState.snapshot.copy(
                                 items = oldState.snapshot.items.map { existing ->
-                                    saved[existing.id]?.takeIf {
-                                        it.version >= existing.version
-                                    } ?: existing
+                                    existing.orNewer(saved[existing.id])
                                 },
                             ),
                         )
@@ -1156,9 +1151,7 @@ class ShoppingScreenViewModel(
                             },
                             snapshot = oldState.snapshot.copy(
                                 items = oldState.snapshot.items.map { existing ->
-                                    original[existing.id]?.takeIf {
-                                        existing.version <= it.version
-                                    } ?: existing
+                                    existing.orNewer(original[existing.id])
                                 },
                             ),
                         )
@@ -1218,3 +1211,7 @@ class ShoppingScreenViewModel(
         }
     }
 }
+
+/** This item, or [other] when it is at least as recent. */
+private fun ShoppingItemDomain.orNewer(other: ShoppingItemDomain?): ShoppingItemDomain =
+    if (other != null && other.version >= version) other else this

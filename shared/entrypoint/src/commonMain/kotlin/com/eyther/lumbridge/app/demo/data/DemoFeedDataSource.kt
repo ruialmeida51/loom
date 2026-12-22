@@ -48,14 +48,12 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
                     .thenByDescending { it.id },
             )
         val page = rows.take(query.pageSize)
+        val lastArticle = if (rows.size > query.pageSize) page.lastOrNull() else null
         FeedPageDomain(
             items = page,
-            nextCursor = page
-                .lastOrNull()
-                ?.takeIf { rows.size > query.pageSize }
-                ?.let {
-                    FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
-                },
+            nextCursor = lastArticle?.let {
+                FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
+            },
         )
     }
 

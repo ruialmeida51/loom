@@ -84,7 +84,7 @@ fun ExpenseDetailsScreen(
             receiptPreparing = state.receiptPreparing || pickers.reading,
             receiptCanManage = state.canEdit && state.receiptReady,
             receiptBusy = state.busy,
-            receiptError = state.receiptError.takeUnless { state.showReceiptDeletion },
+            receiptError = if (state.showReceiptDeletion) null else state.receiptError,
             cameraSupported = pickers.camera.supported,
             onReceiptGallery = pickers.gallery,
             onReceiptCamera = pickers.camera.launch,

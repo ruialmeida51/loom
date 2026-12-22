@@ -15,8 +15,12 @@ class ReferenceSnapshot<T>(
 
     private val entry = MutableStateFlow<Entry<T>?>(null)
 
-    fun get(key: String): T? =
-        entry.value?.takeIf { it.key == key && it.writtenAt.elapsedNow() < maxAge }?.value
+    fun get(key: String): T? {
+        val saved = entry.value ?: return null
+        val isFresh = saved.key == key && saved.writtenAt.elapsedNow() < maxAge
+
+        return if (isFresh) saved.value else null
+    }
 
     fun put(key: String, value: T) {
         entry.value = Entry(key = key, value = value, writtenAt = timeSource.markNow())

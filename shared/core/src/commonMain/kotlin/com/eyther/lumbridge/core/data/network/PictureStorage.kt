@@ -55,8 +55,9 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
                 }
             }
             .getOrNull()
-            ?.takeIf { it.isNotEmpty() && it.size <= PICTURE_MAXIMUM_BYTES * 2 }
             ?: return null
+        if (bytes.isEmpty() || bytes.size > PICTURE_MAXIMUM_BYTES * 2) return null
+
         remember(path = path, bytes = bytes)
         return bytes
     }

@@ -69,6 +69,8 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
             .bodyAsChannel()
             .readRemaining(WEB_PICTURE_SOURCE_BYTES + 1)
             .readByteArray()
-        return bytes.takeIf { it.isNotEmpty() && it.size <= WEB_PICTURE_SOURCE_BYTES }
+        val isUsable = bytes.isNotEmpty() && bytes.size <= WEB_PICTURE_SOURCE_BYTES
+
+        return if (isUsable) bytes else null
     }
 }

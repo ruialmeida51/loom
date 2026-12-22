@@ -358,7 +358,7 @@ class TasksScreenViewModel(
             val editing = state.value.editingTask
             val takesTurns = input.takesTurns && state.value.canTakeTurns
             val memberIds = state.value.members.map { it.id }
-            val date = input.date.takeIf { input.hasDueDate }
+            val date = if (input.hasDueDate) input.date else null
             when (
                 val result = if (editing != null) {
                     updateTaskUseCase(

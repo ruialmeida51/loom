@@ -32,7 +32,10 @@ internal fun parseGoogleSignInCallback(value: String): AppResult<String>? {
             },
         )
     }
-    val code = url.parameters.getAll("code")?.singleOrNull()?.takeIf { it.isNotBlank() }
-        ?: return AppResult.Failure(AuthenticationError.GoogleSignInFailed())
+    val code = url.parameters.getAll("code")?.singleOrNull()
+    if (code.isNullOrBlank()) {
+        return AppResult.Failure(AuthenticationError.GoogleSignInFailed())
+    }
+
     return AppResult.Success(code)
 }

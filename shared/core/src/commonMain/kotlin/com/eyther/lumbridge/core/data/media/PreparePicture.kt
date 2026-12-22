@@ -31,5 +31,7 @@ suspend fun preparePicture(bytes: ByteArray): ByteArray {
     } catch (error: Exception) {
         throw PictureError.Unreadable(cause = error)
     }
-    return encoded?.takeIf { it.isNotEmpty() } ?: throw PictureError.TooLarge()
+    if (encoded == null || encoded.isEmpty()) throw PictureError.TooLarge()
+
+    return encoded
 }

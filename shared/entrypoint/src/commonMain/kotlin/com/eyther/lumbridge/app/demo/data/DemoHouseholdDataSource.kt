@@ -28,7 +28,7 @@ class DemoHouseholdDataSource(private val store: DemoHouseholdStore) : Household
                         name = it.name,
                         currency = it.currency,
                         timeZone = it.timeZone,
-                        imagePath = picture.takeIf { _ -> it.id == store.context.id },
+                        imagePath = if (it.id == store.context.id) picture else null,
                     )
                 },
             )

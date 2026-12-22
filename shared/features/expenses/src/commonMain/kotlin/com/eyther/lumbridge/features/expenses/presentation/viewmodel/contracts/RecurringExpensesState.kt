@@ -28,7 +28,11 @@ data class RecurringExpensesState(
 ) {
 
     // Where "New recurring bill" adds one: the account shown, when this person can add to it.
-    val newBillAccountId: String? = account?.takeIf { it.canAddExpense(userId = userId) }?.id
+    val newBillAccountId: String? = if (account?.canAddExpense(userId = userId) == true) {
+        account.id
+    } else {
+        null
+    }
 
     val deletionConfirmation: DestructiveConfirmationUi? = deletion?.let {
         DestructiveConfirmationUi(

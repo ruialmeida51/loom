@@ -19,11 +19,17 @@ class DemoExpenseReceiptDataSource(private val store: DemoHouseholdStore) :
     override suspend fun getReceipt(
         expenseId: String,
         accountId: String,
-    ): AppResult<ExpenseReceiptDomain> =
-        AppResult.Success(
-            receipts[expenseId]?.takeIf { it.accountId == accountId }
-                ?: ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
+    ): AppResult<ExpenseReceiptDomain> {
+        val receipt = receipts[expenseId]
+
+        return AppResult.Success(
+            if (receipt?.accountId == accountId) {
+                receipt
+            } else {
+                ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId)
+            },
         )
+    }
 
     override suspend fun downloadPhoto(
         receipt: ExpenseReceiptDomain,

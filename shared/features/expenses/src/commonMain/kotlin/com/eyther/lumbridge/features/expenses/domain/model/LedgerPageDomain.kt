@@ -44,9 +44,11 @@ data class LedgerPageDomain(
                     settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
                 .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
             val records = candidates.take(limit)
+            val hasMore = candidates.size > limit
+
             return LedgerPageDomain(
                 records = records,
-                nextCursor = records.lastOrNull()?.cursor?.takeIf { candidates.size > limit },
+                nextCursor = if (hasMore) records.lastOrNull()?.cursor else null,
             )
         }
     }

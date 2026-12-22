@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Device-wide theme state shared by the composition root and household preference sources. */
 object ThemePreferences {
     private val mutable = MutableStateFlow(
-        PlatformStorage.get("theme")?.takeIf { it in setOf("SYSTEM", "LIGHT", "DARK") }
+        setOf("SYSTEM", "LIGHT", "DARK").firstOrNull { it == PlatformStorage.get("theme") }
             ?: "SYSTEM",
     )
     val mode = mutable.asStateFlow()

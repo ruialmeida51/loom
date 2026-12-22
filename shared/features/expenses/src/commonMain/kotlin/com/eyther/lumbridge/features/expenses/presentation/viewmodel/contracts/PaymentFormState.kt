@@ -30,19 +30,7 @@ data class PaymentFormState(
 
     // Ways to send this payment, when the person paying is the one recording it and the recipient
     // shares how they like to be paid. The amount is in major units, ready for a payment link.
-    val payOptions: PayOptionsUi? = paymentHandles[to]
-        ?.takeIf { payment == null && from == userId && to != userId && !it.isEmpty }
-        ?.let { handles ->
-            PayOptionsUi(
-                recipientName = members.firstOrNull { it.id == to }?.name.orEmpty(),
-                handles = handles,
-                amount = runCatching { MoneyDomain.parse(text = amount, currency = currency) }
-                    .getOrNull()
-                    ?.takeIf { it.minorUnits > 0 }
-                    ?.inputText(),
-                currency = currency,
-            )
-        }
+    val payOptions: PayOptionsUi? = payOptions()
     val date: LocalDate? = occurredOn
     val canSave: Boolean = !loading &&
         !busy &&
@@ -58,4 +46,19 @@ data class PaymentFormState(
                 userId = userId,
                 isOwner = members.any { it.id == userId && it.role == "owner" },
             ))
+
+    private fun payOptions(): PayOptionsUi? {
+        val handles = paymentHandles[to] ?: return null
+        val isPayingSomeone = payment == null && from == userId && to != userId
+        if (!isPayingSomeone || handles.isEmpty) return null
+        val typed = runCatching { MoneyDomain.parse(text = amount, currency = currency) }
+            .getOrNull()
+
+        return PayOptionsUi(
+            recipientName = members.firstOrNull { it.id == to }?.name.orEmpty(),
+            handles = handles,
+            amount = if (typed != null && typed.minorUnits > 0) typed.inputText() else null,
+            currency = currency,
+        )
+    }
 }

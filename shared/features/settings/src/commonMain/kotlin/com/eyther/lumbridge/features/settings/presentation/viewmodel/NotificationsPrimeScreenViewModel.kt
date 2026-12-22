@@ -112,8 +112,11 @@ class NotificationsPrimeScreenViewModel(
                     waitingForSettings = false,
                     permission = permission.getOrNull() ?: oldState.permission,
                     // A refusal is explained by the sheet itself, which now offers settings.
-                    error = error?.takeUnless { it is SettingsError.PermissionDenied }
-                        ?.toSettingsTextResource(),
+                    error = if (error is SettingsError.PermissionDenied) {
+                        null
+                    } else {
+                        error?.toSettingsTextResource()
+                    },
                 )
             }
         }

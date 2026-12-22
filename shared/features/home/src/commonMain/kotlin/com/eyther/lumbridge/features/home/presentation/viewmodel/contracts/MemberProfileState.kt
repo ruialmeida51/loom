@@ -52,21 +52,19 @@ data class MemberProfileState(
 
     // Ways to pay this member, offered to everyone else. When you owe them on the everyday account
     // PayPal opens with that amount filled in; otherwise it opens their page.
-    val payOptions: PayOptionsUi? = profile
-        ?.takeUnless { isCurrentUser }
-        ?.let { profile ->
-            profile.handles?.let { handles ->
-                PayOptionsUi(
-                    recipientName = profile.member.name,
-                    handles = handles,
-                    amount = profile.settlements
-                        .firstOrNull { it.from == userId && it.to == profile.member.id }
-                        ?.let { MoneyDomain(it.amountMinor, currency).inputText() },
-                    currency = currency,
-                    linkWithoutAmount = true,
-                )
-            }
-        }
+    val payOptions: PayOptionsUi? = if (profile?.handles != null && !isCurrentUser) {
+        PayOptionsUi(
+            recipientName = profile.member.name,
+            handles = profile.handles,
+            amount = profile.settlements
+                .firstOrNull { it.from == userId && it.to == profile.member.id }
+                ?.let { MoneyDomain(it.amountMinor, currency).inputText() },
+            currency = currency,
+            linkWithoutAmount = true,
+        )
+    } else {
+        null
+    }
 
     val tasks: ImmutableList<HomeTaskUi> = profile
         ?.openTasks

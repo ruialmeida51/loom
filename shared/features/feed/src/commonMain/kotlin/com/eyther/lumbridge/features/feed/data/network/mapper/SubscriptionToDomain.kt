@@ -9,7 +9,7 @@ internal fun FeedSubscriptionResponse.toDomain(): FeedSubscriptionDomain =
     FeedSubscriptionDomain(
         id = id,
         url = url,
-        publisher = publisher?.takeIf { it.isNotBlank() } ?: Url(url).host,
+        publisher = if (publisher.isNullOrBlank()) Url(url).host else publisher,
         lastFetchedAt = lastFetchedAt,
         status = when {
             lastError == "This publisher is not supported yet" ->

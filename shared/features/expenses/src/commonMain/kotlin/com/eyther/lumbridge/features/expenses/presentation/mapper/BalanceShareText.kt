@@ -62,7 +62,8 @@ suspend fun balanceShareText(
     fun name(id: String): String = names[id]?.ifBlank { null } ?: former
     fun money(minor: Long): String = MoneyDomain(minor, account.currency).formattedMagnitude()
     return buildString {
-        val summary = spending?.takeIf { !account.isDefault && it.totalMinor > 0 }
+        val hasSpending = !account.isDefault && spending != null && spending.totalMinor > 0
+        val summary = if (hasSpending) spending else null
         appendLine(
             "${account.displayIcon.shareEmoji()} " +
                 getString(
@@ -105,25 +106,24 @@ suspend fun balanceShareText(
             }
         }
         // Only worth saying when the readers have someone to pay: you.
-        ownHandles
-            ?.takeIf { !it.isEmpty && suggestions.any { s -> s.to == userId } }
-            ?.let { handles ->
-                appendLine()
-                appendLine(getString(Res.string.balance_share_pay_me))
-                handles.mbwayPhone?.let {
-                    appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}")
-                }
-                handles.revolutLink()?.let {
-                    appendLine(
-                        "${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}",
-                    )
-                }
-                handles.paypalProfileLink()?.let {
-                    appendLine(
-                        "${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}",
-                    )
-                }
+        val isOwed = suggestions.any { it.to == userId }
+        if (ownHandles != null && !ownHandles.isEmpty && isOwed) {
+            appendLine()
+            appendLine(getString(Res.string.balance_share_pay_me))
+            ownHandles.mbwayPhone?.let {
+                appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}")
             }
+            ownHandles.revolutLink()?.let {
+                appendLine(
+                    "${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}",
+                )
+            }
+            ownHandles.paypalProfileLink()?.let {
+                appendLine(
+                    "${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}",
+                )
+            }
+        }
         appendLine()
         append(getString(Res.string.balance_share_footer))
     }

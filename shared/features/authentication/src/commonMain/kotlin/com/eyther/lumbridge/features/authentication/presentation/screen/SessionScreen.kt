@@ -89,7 +89,7 @@ private fun InnerSessionScreen(
                 reconnecting = reconnecting,
                 error = sessionRecoveryError,
                 retrying = recoveringSession,
-                onRetry = onRetrySession.takeIf { sessionRecoveryAvailable },
+                onRetry = if (sessionRecoveryAvailable) onRetrySession else null,
             )
         SessionStageUi.HOUSEHOLD_RESTORE_FAILED ->
             SessionStartup(

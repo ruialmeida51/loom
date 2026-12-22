@@ -46,9 +46,11 @@ class GetMemberProfileStreamUseCase(
             }
         }
 
-    private suspend fun loadHandles(memberId: String): PaymentHandlesDomain? =
-        getPaymentHandlesUseCase(userIds = listOf(memberId))
+    private suspend fun loadHandles(memberId: String): PaymentHandlesDomain? {
+        val handles = getPaymentHandlesUseCase(userIds = listOf(memberId))
             .getOrNull()
             ?.firstOrNull()
-            ?.takeUnless { it.isEmpty }
+
+        return if (handles?.isEmpty == true) null else handles
+    }
 }

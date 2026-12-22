@@ -36,7 +36,9 @@ fun HandleOnLoadMore(
                 val layout = listState.layoutInfo
                 val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index
                     ?: return@snapshotFlow null
-                layout.totalItemsCount.takeIf { lastVisible >= it - 1 - threshold }
+                val total = layout.totalItemsCount
+
+                if (lastVisible >= total - 1 - threshold) total else null
             }
             .distinctUntilChanged()
             .filterNotNull()

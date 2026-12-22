@@ -14,11 +14,13 @@ const val DEMO_NEWS_PICTURES = "https://pictures.loom.example/"
 object DemoPictures : PictureLoader {
     private val stored = mutableMapOf<String, ByteArray>()
 
-    override suspend fun load(path: String): ByteArray? =
-        stored[path]
-            ?: path.removePrefix(DEMO_NEWS_PICTURES).takeIf { it != path }?.let { name ->
-                runCatching { Res.readBytes("files/demo/$name") }.getOrNull()
-            }
+    override suspend fun load(path: String): ByteArray? {
+        stored[path]?.let { return it }
+        if (!path.startsWith(DEMO_NEWS_PICTURES)) return null
+        val name = path.removePrefix(DEMO_NEWS_PICTURES)
+
+        return runCatching { Res.readBytes("files/demo/$name") }.getOrNull()
+    }
 
     /** Stores [bytes] under [folder], removing [previous]; returns the new path. */
     suspend fun replace(folder: String, bytes: ByteArray?, previous: String?): String? {

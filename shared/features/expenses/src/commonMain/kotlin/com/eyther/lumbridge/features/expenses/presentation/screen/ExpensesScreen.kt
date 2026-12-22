@@ -227,6 +227,7 @@ private fun InnerExpensesScreen(
     recurringSummary: RecurringSummaryUi? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
+        val managedAccount = if (canManageAccount) account else null
         PaginatedLazyColumn(
             modifier = Modifier.fillMaxSize().testTag("expenses_content"),
             listState = listState,
@@ -249,41 +250,35 @@ private fun InnerExpensesScreen(
                             text = TextResource.Resource(Res.string.ui_recurring_expenses),
                             onClick = onRecurringExpenses,
                         ),
-                        account
-                            ?.takeIf { canManageAccount }
-                            ?.let {
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.account_rename),
-                                    onClick = { onEditAccount(it) },
-                                    enabled = !busy,
-                                )
-                            },
-                        account
-                            ?.takeIf { canManageAccount }
-                            ?.let {
-                                ActionMenuItem(
-                                    text = TextResource.Resource(
-                                        if (it.archived) Res.string.account_restore
-                                        else Res.string.account_archive,
-                                    ),
-                                    onClick = { onArchiveAccount(it) },
-                                    enabled = !busy,
-                                )
-                            },
+                        managedAccount?.let {
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.account_rename),
+                                onClick = { onEditAccount(it) },
+                                enabled = !busy,
+                            )
+                        },
+                        managedAccount?.let {
+                            ActionMenuItem(
+                                text = TextResource.Resource(
+                                    if (it.archived) Res.string.account_restore
+                                    else Res.string.account_archive,
+                                ),
+                                onClick = { onArchiveAccount(it) },
+                                enabled = !busy,
+                            )
+                        },
                         ActionMenuItem(
                             text = TextResource.Resource(Res.string.account_manage),
                             onClick = onManage,
                         ),
-                        account
-                            ?.takeIf { canManageAccount }
-                            ?.let {
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.account_delete),
-                                    onClick = { onDeleteAccount(it) },
-                                    enabled = !busy,
-                                    destructive = true,
-                                )
-                            },
+                        managedAccount?.let {
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.account_delete),
+                                onClick = { onDeleteAccount(it) },
+                                enabled = !busy,
+                                destructive = true,
+                            )
+                        },
                     ),
                     onShare = onShareBalances,
                     shareEnabled = account != null && !loading && !preparingShare,
@@ -325,13 +320,18 @@ private fun InnerExpensesScreen(
             when {
                 loading -> item { LoadingRows() }
                 account != null && selectedView == ExpensesViewUi.EXPENSES -> {
-                    recurringSummary
-                        ?.takeIf { !account.archived || it.activeCount + it.pausedCount > 0 }
-                        ?.let { summary ->
-                            item(key = "recurring_summary") {
-                                RecurringBillsRow(summary = summary, onClick = onRecurringExpenses)
-                            }
+                    // An archived account with no bills has nothing to open.
+                    val showsBills = recurringSummary != null &&
+                        (!account.archived ||
+                            recurringSummary.activeCount + recurringSummary.pausedCount > 0)
+                    if (recurringSummary != null && showsBills) {
+                        item(key = "recurring_summary") {
+                            RecurringBillsRow(
+                                summary = recurringSummary,
+                                onClick = onRecurringExpenses,
+                            )
                         }
+                    }
                     if (history.isEmpty())
                         item {
                             Text(

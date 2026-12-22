@@ -135,12 +135,15 @@ internal fun TaskListRow(
                         onClick = { onEdit(task) },
                         enabled = !completing,
                     ),
-                    ActionMenuItem(
+                    if (showsPeople) {
+                        ActionMenuItem(
                             text = TextResource.Resource(Res.string.task_assign_action),
                             onClick = { onAssign(task) },
                             enabled = !completing && !task.completed,
                         )
-                        .takeIf { showsPeople },
+                    } else {
+                        null
+                    },
                     ActionMenuItem(
                         text = TextResource.Resource(Res.string.task_delete_action),
                         onClick = { onRemove(task.id) },

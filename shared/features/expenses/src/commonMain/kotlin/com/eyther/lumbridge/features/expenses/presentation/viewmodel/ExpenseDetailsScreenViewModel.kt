@@ -248,8 +248,12 @@ class ExpenseDetailsScreenViewModel(
                 is AppResult.Success ->
                     oldState.copy(
                         receipt = result.value,
-                        receiptPreview = oldState.receiptPreview?.takeIf {
-                            it.id == result.value.objectPath
+                        receiptPreview = if (
+                            oldState.receiptPreview?.id == result.value.objectPath
+                        ) {
+                            oldState.receiptPreview
+                        } else {
+                            null
                         },
                         receiptReady = true,
                         receiptLoading = false,

@@ -100,7 +100,7 @@ fun ExpenseFormScreen(
         date = state.occurredOn?.let { calendarDateText(it) }.orEmpty(),
         category = state.category,
         recurring = state.recurring,
-        amountCurrency = state.amountCurrency.takeIf { state.account != null },
+        amountCurrency = if (state.account != null) state.amountCurrency else null,
         canChooseCurrency = state.canChooseCurrency,
         onCurrency = viewModel::onEntryCurrencyChanged,
         onRate = viewModel::onRateChanged,

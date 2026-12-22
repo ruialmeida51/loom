@@ -103,8 +103,8 @@ data class ShoppingSnapshotDomain(
             it.id == afterId && it.listId == item.listId && !it.removed
         }
             ?: return listOf(item)
-        val parentId = anchor.parentId
-            ?: anchor.id.takeIf { id -> items.any { it.parentId == id && !it.removed } }
+        val anchorHasChildren = items.any { it.parentId == anchor.id && !it.removed }
+        val parentId = anchor.parentId ?: if (anchorHasChildren) anchor.id else null
         val moved = items
             .filter { it.listId == item.listId && it.position > anchor.position }
             .map { it.copy(position = it.position + 1) }
