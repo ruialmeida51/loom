@@ -131,6 +131,7 @@ For the desktop development preview, `desktopApp` starts the dedicated `LoomDemo
   :shared:features:expenses:jvmTest :shared:features:feed:jvmTest \
   :shared:features:insights:jvmTest :shared:features:tasks:jvmTest \
   :shared:entrypoint:jvmTest :androidApp:assembleDebug
+./gradlew detekt :tools:detekt-rules:test
 python3 tools/audit_project.py
 python3 -m unittest discover -s tools/tests -p 'test_*.py'
 node --test tools/tests/*.mjs

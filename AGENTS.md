@@ -36,7 +36,10 @@ Follow the Plannot-derived architecture described in `docs/architecture.md` and 
 - Give observable state, contract APIs, navigation models and reusable components focused files and packages. Keep reducers pure and use `updateState` within `observeWith`.
 - Use named Gradle project references such as `projects.shared.features.household`.
 - Keep all DI providers and graph assembly in the dedicated `shared/di` Gradle module. Follow Plannot's annotated provider pattern: `@Module`, `@Single` returning domain ports, and `@KoinViewModel(binds = [Contract::class])` returning contracts. Feature classes remain free of DI registration. Use Koin's compiler plugin for Kotlin 2.4; do not add KSP or manual `single`/`viewModel` registrations in features or entrypoint. Preview implementations stay in the dedicated demo package and are supplied through the central port-binding module.
-- Run `python3 tools/audit_project.py` before committing changes.
+- Write code the way [ai/PATTERNS_STYLE.md](ai/PATTERNS_STYLE.md) describes. `./gradlew detekt` enforces the rules it marks, using Loom's own rule set in `tools/detekt-rules` and `config/detekt/detekt.yml`; there is no baseline and no `@Suppress` of a house rule, so fix the code or change the rule. A new or changed rule needs a case in `HouseRulesTest` (`./gradlew :tools:detekt-rules:test`).
+- Run `./gradlew detekt` and `python3 tools/audit_project.py` before committing changes.
+- Audit a finished change with [ai/SKILLS_AUDIT.md](ai/SKILLS_AUDIT.md): patterns, correctness and readability finders, then a pragmatic ruling. Fix what survives and audit the final diff again.
+- Shared modules apply the `loom.kmp.targets` convention plugin (`buildsystem/convention`), which declares the Android, JVM and iOS targets and derives the namespace from the Gradle path. Add only what a module needs beyond that.
 - Do not add Repository classes or inner layer/composables Gradle modules.
 - Keep form inputs private and mirror them through `observeWith`; state reducers must be pure.
 - Screens collect state; InnerScreens receive individual values and callbacks. Hosts own navigation and shared ViewModels.

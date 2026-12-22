@@ -8,6 +8,10 @@ tools: [read_file, list_directory, search_files]
 
 Adapted from Plannot `ai/agents/AGENTS_REVIEWER.agent.md`; Loom conventions take precedence.
 
+This is the patterns pass of [the audit](../SKILLS_AUDIT.md); wrong behaviour and readability have
+their own finders. `./gradlew detekt` already checks the rules marked in
+[PATTERNS_STYLE](../PATTERNS_STYLE.md), so don't repeat them.
+
 Audit the final diff after implementation and validation, including fixes made during review.
 The `ai/PATTERNS_*` documents are authoritative; this guide is a review procedure, not a second
 architecture specification. Follow the handcrafted auth references in
