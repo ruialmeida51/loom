@@ -6,45 +6,28 @@
     <string name="error_invalid_quantity">Mantém a quantidade abaixo de 40 caracteres.</string>
     <string name="error_invalid_list_or_category">Escolhe uma lista e uma categoria.</string>
     <string name="error_invalid_list_name">Dá um nome à lista, até 60 caracteres.</string>
-    <string name="message_couldn_t_load_your_shopping_lists">Não foi possível carregar as tuas listas de compras.</string>
     <string name="item_updated">Artigo atualizado</string>
     <string name="item_removed">Artigo removido</string>
     <string name="favorite_updated">Favoritos atualizados</string>
     <string name="action_undo">Anular</string>
     <string name="favorites_title">Favoritos</string>
     <string name="favorites_empty">Marca artigos com estrela para os guardares aqui para a próxima.</string>
-    <string name="favorites_on_list">Já está nesta lista</string>
+    <string name="favorites_on_list">Já está na lista</string>
     <string name="item_moved">Artigo movido</string>
     <string name="item_restored">Artigo reposto</string>
-    <string name="ui_one_less_thing_to_remember">MENOS UMA COISA PARA LEMBRAR</string>
-    <string name="ui_the_shopping_list">A lista de compras</string>
-    <string name="ui_1_s_things_left_to_pick_up_everyone_s">Faltam %1$s coisas para trazer. Toda a gente sabe o que falta.</string>
-    <string name="ui_manage_lists">Gerir listas</string>
     <string name="ui_refresh_and_retry">Atualizar e tentar novamente</string>
-    <string name="ui_undo">Anular</string>
-    <string name="ui_add_an_item">Adicionar um artigo</string>
-    <string name="ui_to_pick_up">Para trazer</string>
-    <string name="ui_all_items">Todos os artigos</string>
-    <string name="ui_all_picked_up">Já está tudo.</string>
-    <string name="ui_your_list_is_clear_add_something_whenever_you_think">A tua lista está vazia. Adiciona qualquer coisa quando te lembrares.</string>
-    <string name="ui_move">Mover</string>
-    <string name="ui_remove">Remover</string>
-    <string name="ui_buy_again">Comprar outra vez</string>
     <string name="ui_add_to_the_list">Adicionar à lista</string>
     <string name="ui_what_do_we_need">Do que precisamos?</string>
     <string name="ui_one_item_per_line_for_quick_entry">Um artigo por linha para adicionares mais depressa.</string>
     <string name="ui_quantity_or_note">Quantidade ou nota</string>
     <string name="ui_category">Categoria</string>
     <string name="ui_cancel">Cancelar</string>
-    <string name="ui_shopping_lists">Listas de compras</string>
-    <string name="ui_rename">Mudar o nome</string>
+    <string name="ui_shopping_lists">As tuas listas</string>
     <string name="ui_restore">Repor</string>
     <string name="ui_archive">Arquivar</string>
     <string name="ui_new_list">Nova lista</string>
-    <string name="ui_done">Concluído</string>
-    <string name="ui_name_your_list">Dá um nome à lista</string>
-    <string name="ui_list_name">Nome da lista</string>
-    <string name="list_icon">Ícone</string>
+    <string name="ui_list_name">Nome</string>
+    <string name="list_icon">Imagem</string>
     <string name="error_active_list_required">Escolhe uma lista de compras ativa nesta casa.</string>
     <string name="error_access_denied">Acesso à casa negado.</string>
     <string name="error_list_changed">Esta lista mudou. Atualiza e tenta novamente.</string>
@@ -58,10 +41,6 @@
     <string name="token_dairy_eggs">Lacticínios e ovos</string>
     <string name="token_pantry">Despensa</string>
     <string name="token_household">Casa</string>
-    <plurals name="items_to_pick_up">
-        <item quantity="one">Falta %1$d coisa para trazer. Toda a gente sabe o que falta.</item>
-        <item quantity="other">Faltam %1$d coisas para trazer. Toda a gente sabe o que falta.</item>
-    </plurals>
     <string name="ui_favorite_add">Adicionar aos favoritos</string>
     <string name="ui_favorite_remove">Remover dos favoritos</string>
     <string name="error_list_name_already_exists">Já existe uma lista com este nome.</string>
@@ -71,7 +50,6 @@
     <string name="ui_item_name">Nome do artigo</string>
     <string name="ui_item_options">Opções de %1$s</string>
     <string name="checklist_add_item">Adicionar um artigo</string>
-    <string name="checklist_add">Adicionar</string>
     <string name="entry_retry">Tentar novamente</string>
     <string name="lists_empty">Abre espaço para a próxima lista</string>
     <string name="lists_empty_description">Cria uma lista que todos nesta casa podem usar.</string>
@@ -91,7 +69,6 @@
     <string name="share_empty">Não falta comprar nada ✨</string>
     <string name="share_footer">Partilhado a partir do Loom</string>
     <string name="basket_title">No cesto</string>
-    <string name="basket_progress">%1$d de %2$d no cesto</string>
     <string name="basket_clear">Limpar</string>
     <string name="basket_clear_title">Limpar o cesto?</string>
     <string name="basket_clear_message">Tudo o que está no cesto é eliminado para todos nesta casa.</string>
@@ -102,4 +79,18 @@
     <string name="item_move_down">Mover para baixo</string>
     <string name="shopping_title">Compras</string>
     <string name="items_added">Adicionado à lista</string>
+    <string name="list_new_short">Nova</string>
+    <string name="list_archived">Arquivada</string>
+    <string name="list_edit">Editar</string>
+    <string name="list_edit_title">Editar lista</string>
+    <string name="all_bought_title">Tudo comprado</string>
+    <string name="all_bought_message">Escreve o próximo artigo quando te faltar.</string>
+    <plurals name="to_buy">
+        <item quantity="one">%1$d por comprar</item>
+        <item quantity="other">%1$d por comprar</item>
+    </plurals>
+    <plurals name="in_the_basket">
+        <item quantity="one">%1$d no cesto</item>
+        <item quantity="other">%1$d no cesto</item>
+    </plurals>
 </resources>

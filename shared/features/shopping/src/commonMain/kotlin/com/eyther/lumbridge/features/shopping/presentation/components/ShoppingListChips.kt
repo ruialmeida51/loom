@@ -10,37 +10,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AddPill
 import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_new_list
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_shopping_lists
-import com.eyther.lumbridge.features.shopping.presentation.mapper.toGlyph
+import com.eyther.lumbridge.features.shopping.generated.resources.list_new_short
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * One pill per active list, scrolling edge to edge. Tapping another list switches to it; tapping
- * the current one opens the lists manager (rename, icon, archive), which its caret signals.
- * "+ New list" ends the row.
- */
+/** One pill per active list, scrolling edge to edge. "+ New" ends the row. */
 @Composable
 internal fun ShoppingListChips(
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
     onSelect: (listId: String) -> Unit,
-    onManage: () -> Unit,
     onCreate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val manage = stringResource(Res.string.ui_shopping_lists)
     Row(
         modifier = modifier
             .bleedHorizontally(LoomSpacing.content)
@@ -56,25 +45,16 @@ internal fun ShoppingListChips(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         lists.forEach { list ->
-            val selected = list.id == selectedListId
             PillChip(
-                modifier = if (selected) {
-                    Modifier.testTag("manage_lists").semantics {
-                        contentDescription = "${list.name}, $manage"
-                    }
-                } else {
-                    Modifier.testTag("list_chip_${list.name}")
-                },
+                modifier = Modifier.testTag("list_chip_${list.name}"),
                 text = list.name,
-                selected = selected,
-                leadingGlyph = list.icon.toGlyph(),
-                trailingGlyph = if (selected) Glyph.CHEVRON_DOWN else null,
-                onClick = { if (selected) onManage() else onSelect(list.id) },
+                selected = list.id == selectedListId,
+                onClick = { onSelect(list.id) },
             )
         }
         AddPill(
             modifier = Modifier.testTag("shopping_new_list"),
-            label = stringResource(Res.string.ui_new_list),
+            label = stringResource(Res.string.list_new_short),
             onClick = onCreate,
         )
     }

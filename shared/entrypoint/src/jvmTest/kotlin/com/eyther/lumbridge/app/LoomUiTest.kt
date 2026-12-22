@@ -75,7 +75,7 @@ class LoomUiTest {
         }
 
     @Test
-    fun inlineShoppingSavesTheTypedLineWhenVisitingMyAccount() =
+    fun inlineShoppingSavesTheTypedLineWhenVisitingAnotherTab() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             ThemePreferences.set("LIGHT")
             setContent {
@@ -98,9 +98,9 @@ class LoomUiTest {
             capture("shopping-light", tag = "loom_app")
             // Leaving with a typed line saves it: no Next needed, nothing left to clear.
             onNodeWithTag("shopping_inline_input").performTextInput("Keep this line")
-            onNodeWithTag("open_my_account").performClick()
-            onNodeWithText("My account").assertExists()
-            onNodeWithContentDescription("Back").performClick()
+            onNodeWithTag("navigation_home").performClick()
+            awaitLoadedDestination(tag = "home_content")
+            onNodeWithTag("navigation_shopping").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Keep this line").fetchSemanticsNodes().isNotEmpty()
             }

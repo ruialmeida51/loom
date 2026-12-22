@@ -19,6 +19,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.list_delete_ti
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingEntryUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingFavoriteUi
+import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingManagedListUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -58,6 +59,7 @@ data class ShoppingState(
     val showLists: Boolean = false,
     val showFavorites: Boolean = false,
     val showListForm: Boolean = false,
+    val editsList: Boolean = false,
     val listName: String = "",
     val listIcon: ShoppingListIconDomain = ShoppingListIconDomain.BAG,
     val busy: Boolean = false,
@@ -104,9 +106,6 @@ data class ShoppingState(
     val displayError: TextResource? = error ?: loadError
 
     val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists.toImmutableList()
-    val orderedLists: ImmutableList<ShoppingListDomain> = snapshot.lists
-        .sortedBy { it.name.lowercase() }
-        .toImmutableList()
     val selectedList: ShoppingListDomain? = activeLists.firstOrNull { it.id == selectedListId }
     val favorites: ImmutableList<ShoppingFavoriteUi> = snapshot
         .favorites(selectedListId)
@@ -178,6 +177,22 @@ data class ShoppingState(
         if (draftAfterId != null && none { it is ShoppingRowUi.Draft })
             add(ShoppingRowUi.Draft(indented = false))
     }.toImmutableList()
+    val toBuyCount: Int = items.count { !it.checked } + visiblePendingEntries.size
+    val basketCount: Int = items.count { it.checked }
+    private val toBuyByList: Map<String, Int> = snapshot.activeItems
+        .filterNot { it.checked }
+        .groupingBy { it.listId }
+        .eachCount()
+    val managedLists: ImmutableList<ShoppingManagedListUi> = snapshot.lists
+        .sortedBy { it.name.lowercase() }
+        .map { list ->
+            ShoppingManagedListUi(
+                list = list,
+                toBuyCount = toBuyByList[list.id] ?: 0,
+                selected = list.id == selectedListId,
+            )
+        }
+        .toImmutableList()
     val canAddInline: Boolean = inlineName.isNotBlank() &&
         selectedList != null &&
         !busy &&

@@ -85,7 +85,7 @@ class DesignFlowsUiTest {
             onNodeWithTag("actions_Limes").performClick()
             onNodeWithText("Move to another list").assertDoesNotExist()
             onNodeWithText("Group under previous item").assertDoesNotExist()
-            onNodeWithText("Remove").assertIsDisplayed()
+            onNodeWithText("Delete").assertIsDisplayed()
         }
 
     @Test

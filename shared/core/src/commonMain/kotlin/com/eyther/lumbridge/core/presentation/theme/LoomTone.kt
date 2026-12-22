@@ -11,6 +11,7 @@ enum class LoomTone {
     LILAC,
     ROSE,
     SAGE,
+    BUTTER,
 }
 
 /** @param content Icons and figures drawn on [container]; body text keeps the theme's own ink. */

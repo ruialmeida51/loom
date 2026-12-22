@@ -67,6 +67,10 @@ internal val LoomLightSemanticColors = LoomSemanticColors(
             container = Color(0xFFE9ECD8),
             content = Color(0xFF535F1B),
         ),
+        LoomTone.BUTTER to ToneColors(
+            container = Color(0xFFFBF0CF),
+            content = Color(0xFF7A5900),
+        ),
     ),
 )
 internal val LoomDarkSemanticColors = LoomSemanticColors(
@@ -111,6 +115,10 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
         LoomTone.SAGE to ToneColors(
             container = Color(0xFF2C301B),
             content = Color(0xFFC3CE84),
+        ),
+        LoomTone.BUTTER to ToneColors(
+            container = Color(0xFF382F14),
+            content = Color(0xFFEBC868),
         ),
     ),
 )

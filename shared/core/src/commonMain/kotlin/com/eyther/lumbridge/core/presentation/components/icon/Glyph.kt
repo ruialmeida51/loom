@@ -35,4 +35,5 @@ enum class Glyph {
     BOLT,
     CUP,
     GRIP,
+    MORE,
 }

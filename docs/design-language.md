@@ -81,8 +81,8 @@ sit up to four dated things in one card, chores and bills together (a bill only 
 two `ToneCard` tiles for Shopping and Money, and one News story. Tapping a block opens its tab. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the labelled Chore FAB. A household with
 nothing in it yet gets three first steps instead of empty blocks.
-`LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills.
-Use them for the blocks that lead a screen, never for whole lists. `Drawing` holds Loom's own small
+`LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills,
+butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
 Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say what kind of thing it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Kind filters appear only when there is more than one kind to show. A tab with nothing on it uses `DrawnEmptyState`.
@@ -110,9 +110,11 @@ IME. Serialize writes in entry order; preserve composer identity and checkbox/te
 pending/acknowledged rows. Failures keep per-row retry/removal. Server-owned positions preserve order.
 The dots before each checkbox drag a row, with its grouped items, to a new place; a grouped item
 stays inside its group. The new order shows at once and is saved when the row is dropped; the same
-moves exist as accessibility actions. A row shows its add button and overflow menu only while it is
-being edited. Checked items sit under In the basket with one Clear action, and the header counts
-them. Confirmed clearing freezes record
+moves exist as accessibility actions. A row shows its add button only while it is being edited; its
+overflow menu is always there, except in the basket. Checked items sit under In the basket with one
+Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
+an All bought picture, with the add row still below it, when nothing is left. Favourites, Share and
+Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies

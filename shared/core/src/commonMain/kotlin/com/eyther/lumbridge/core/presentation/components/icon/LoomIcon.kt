@@ -37,6 +37,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_household
 import com.eyther.lumbridge.core.generated.resources.icon_language
 import com.eyther.lumbridge.core.generated.resources.icon_log_out
 import com.eyther.lumbridge.core.generated.resources.icon_money
+import com.eyther.lumbridge.core.generated.resources.icon_more
 import com.eyther.lumbridge.core.generated.resources.icon_next
 import com.eyther.lumbridge.core.generated.resources.icon_person
 import com.eyther.lumbridge.core.generated.resources.icon_pets
@@ -94,6 +95,7 @@ fun LoomIcon(
             Glyph.BOLT -> Res.string.icon_bills
             Glyph.CUP -> Res.string.icon_food_drink
             Glyph.GRIP -> Res.string.icon_grip
+            Glyph.MORE -> Res.string.icon_more
         },
     )
     Canvas(
@@ -117,6 +119,10 @@ fun LoomIcon(
                 StrokeCap.Round,
             )
         when (glyph) {
+            Glyph.MORE ->
+                listOf(5f, 12f, 19f).forEach { y ->
+                    drawCircle(tint, 1.7f * s, Offset(12f * s, y * s))
+                }
             Glyph.GRIP -> {
                 listOf(6f, 12f, 18f).forEach { y ->
                     drawCircle(tint, 1.7f * s, Offset(9f * s, y * s))

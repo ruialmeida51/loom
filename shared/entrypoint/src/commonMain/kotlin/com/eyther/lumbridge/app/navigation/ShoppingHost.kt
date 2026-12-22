@@ -17,14 +17,13 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun ShoppingHost(
-    portalToolbar: @Composable () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     LaunchedEffect(Unit) { onRootChanged(true) }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.SHOPPING)
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
     DisposableEffect(viewModel) { onDispose { viewModel.onDismissUndo() } }
-    Scaffold(topBar = portalToolbar) { padding ->
+    Scaffold { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             ShoppingSheetHost(viewModel = viewModel) { ShoppingScreen(viewModel = viewModel) }
         }

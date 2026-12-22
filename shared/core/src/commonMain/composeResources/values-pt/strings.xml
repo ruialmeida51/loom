@@ -82,4 +82,5 @@
     <string name="calendar_next_month">Mês seguinte</string>
     <string name="calendar_today">Hoje</string>
     <string name="calendar_has_plans">Com planos</string>
+    <string name="icon_more">Mais</string>
 </resources>

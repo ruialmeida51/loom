@@ -961,6 +961,7 @@ class ShoppingScreenViewModel(
             oldState.copy(
                 showLists = false,
                 showListForm = true,
+                editsList = list != null,
                 formError = null,
             )
         }

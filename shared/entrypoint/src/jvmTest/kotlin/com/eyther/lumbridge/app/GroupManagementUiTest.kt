@@ -54,7 +54,7 @@ class GroupManagementUiTest {
             }
             onNodeWithTag("shopping_inline_input").assertDoesNotExist()
             onNodeWithText("Create list").performClick()
-            onNodeWithText("List name").performTextInput("Weekend groceries")
+            onNodeWithText("Name").performTextInput("Weekend groceries")
             onNodeWithTag("save_shopping_list").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Weekend groceries").fetchSemanticsNodes().isNotEmpty()
@@ -69,7 +69,7 @@ class GroupManagementUiTest {
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
             onNodeWithTag("shopping_new_list").performClick()
-            onNodeWithText("List name").performTextInput("Holiday")
+            onNodeWithText("Name").performTextInput("Holiday")
             onNodeWithTag("list_icon_travel").performClick().assertIsSelected()
             waitForIdle()
             val screenshot = Image.makeFromBitmap(captureToImage().asSkiaBitmap())
@@ -85,7 +85,7 @@ class GroupManagementUiTest {
             }
             onNodeWithTag("manage_lists").performClick()
             onNodeWithTag("list_actions_Holiday").performClick()
-            onNodeWithText("Rename").performClick()
+            onNodeWithText("Edit").performClick()
             onNodeWithTag("list_icon_travel").assertIsSelected()
             onNodeWithTag("list_icon_bag").assertIsNotSelected()
         }

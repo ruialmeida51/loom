@@ -10,7 +10,8 @@
 - Chores can now repeat every month or every year, and new ones start with quick picks for when, how often and who.
 - Shopping: drag the dots beside an item to put your list in any order. Everyone sees the same order.
 - Shopping: tap an item, then + to add another right below it.
-- Shopping has a calmer look: see how much is in the basket, and tap Clear to empty it.
+- Shopping has a brighter look: what's left to buy at the top, how much is in the basket, and Clear to empty it.
+- Your lists and favourites are now at the top of Shopping. Tap a favourite to put it back on the list.
 
 ## [4.0.32] - 2026-12-02
 

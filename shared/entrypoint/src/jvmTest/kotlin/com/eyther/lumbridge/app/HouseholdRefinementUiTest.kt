@@ -10,9 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,7 +19,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -41,9 +38,9 @@ class HouseholdRefinementUiTest {
             startApp()
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination("shopping_content")
-            onNodeWithText("1 of 6 in the basket").assertExists()
+            onNodeWithText("1 in the basket").assertExists()
             onNodeWithTag("check_Avocados").performClick()
-            onNodeWithText("2 of 6 in the basket").assertExists()
+            onNodeWithText("2 in the basket").assertExists()
             onNodeWithText("Clear").performScrollTo().performClick()
             onNodeWithText("Clear the basket?").assertExists()
             capture("shopping-clear-basket")
@@ -54,6 +51,23 @@ class HouseholdRefinementUiTest {
             onNodeWithTag("check_Avocados").assertDoesNotExist()
             onNodeWithTag("check_Coffee beans").assertDoesNotExist()
             onNodeWithTag("edit_Cherry tomatoes").assertExists()
+        }
+
+    @Test
+    fun aListWithNothingLeftSaysSoAndStillTakesTheNextItem() =
+        runSkikoComposeUiTest(size = Size(440f, 860f)) {
+            startApp()
+            onNodeWithTag("navigation_shopping").performClick()
+            awaitLoadedDestination("shopping_content")
+            onNodeWithTag("shopping_to_buy").assertTextEquals("5 to buy")
+            rowNames().filter { it != "Coffee beans" }.forEach { name ->
+                onNodeWithTag("check_$name").performClick()
+                waitForIdle()
+            }
+            onNodeWithTag("shopping_to_buy").assertDoesNotExist()
+            onNodeWithTag("shopping_all_bought").assertIsDisplayed()
+            onNodeWithTag("shopping_inline_input").assertIsDisplayed()
+            capture("shopping-all-bought")
         }
 
     @Test
@@ -112,6 +126,7 @@ class HouseholdRefinementUiTest {
             onNodeWithTag("home_shopping_card").performScrollTo().performClick()
             awaitLoadedDestination("shopping_content")
             onNodeWithContentDescription("Back").assertDoesNotExist()
+            onNodeWithTag("navigation_home").performClick()
             onNodeWithTag("open_my_account").performClick()
             awaitLoadedDestination("account_content")
             val profileBottom =

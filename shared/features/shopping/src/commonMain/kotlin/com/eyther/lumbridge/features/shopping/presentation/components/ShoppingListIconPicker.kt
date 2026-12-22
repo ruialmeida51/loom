@@ -44,7 +44,7 @@ fun ShoppingListIconPicker(
                     .clip(LoomSquircle)
                     .background(
                         if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceContainer,
+                        else MaterialTheme.colorScheme.surfaceContainerLow,
                     )
                     .selectable(
                         selected = isSelected,

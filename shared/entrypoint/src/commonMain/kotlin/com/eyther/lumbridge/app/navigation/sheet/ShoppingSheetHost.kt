@@ -57,9 +57,7 @@ internal fun ShoppingSheetHost(
     }
     controller.registerBottomSheet<ShoppingSheets.ShoppingLists> {
         ShoppingListsBottomSheet(
-            lists = state.orderedLists,
-            activeLists = state.activeLists,
-            selectedListId = state.selectedListId,
+            lists = state.managedLists,
             onSelect = viewModel::onListSelected,
             busy = state.busy || state.addingInline || state.savingItemIds.isNotEmpty(),
             formError = state.formError,
@@ -73,6 +71,7 @@ internal fun ShoppingSheetHost(
         ShoppingListNameBottomSheet(
             listName = state.listName,
             listIcon = state.listIcon,
+            editing = state.editsList,
             busy = state.busy,
             formError = state.formError,
             onCloseListForm = viewModel::onCloseListForm,
@@ -84,7 +83,6 @@ internal fun ShoppingSheetHost(
     }
     controller.registerBottomSheet<ShoppingSheets.ShoppingFavorites> {
         ShoppingFavoritesBottomSheet(
-            listName = state.selectedList?.name.orEmpty(),
             favorites = state.favorites,
             busy = state.busy || state.savingItemIds.isNotEmpty(),
             error = state.displayError,

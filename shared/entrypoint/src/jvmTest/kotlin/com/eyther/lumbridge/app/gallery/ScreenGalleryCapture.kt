@@ -166,12 +166,14 @@ class ScreenGalleryCapture {
             open("shopping", "shopping_content")
             onNodeWithTag("manage_lists").tap()
             save("shopping-lists")
+        },
+        householdTour("shopping-list-form") { save ->
+            open("shopping", "shopping_content")
             onNodeWithTag("shopping_new_list").tap()
             save("shopping-list-form")
         },
         householdTour("shopping-favourites") { save ->
             open("shopping", "shopping_content")
-            onNodeWithTag("edit_Avocados").tap()
             onNodeWithTag("actions_Avocados").tap()
             onNodeWithText("Add to favourites").tap()
             onNodeWithTag("shopping_favorites").performScrollTo().tap()

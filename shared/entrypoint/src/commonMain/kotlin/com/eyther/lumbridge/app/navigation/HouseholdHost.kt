@@ -153,10 +153,7 @@ fun HouseholdHost(
                         onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                     )
                 HouseholdDestination.Shopping ->
-                    ShoppingHost(
-                        portalToolbar = portalToolbar,
-                        onRootChanged = { showTabs = it },
-                    )
+                    ShoppingHost(onRootChanged = { showTabs = it })
                 HouseholdDestination.Balances ->
                     BalancesHost(
                         context = context,

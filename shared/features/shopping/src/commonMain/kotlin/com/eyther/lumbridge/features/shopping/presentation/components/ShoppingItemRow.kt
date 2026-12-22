@@ -2,7 +2,7 @@ package com.eyther.lumbridge.features.shopping.presentation.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,24 +35,27 @@ import com.eyther.lumbridge.core.presentation.components.menu.ActionMenuState
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.menu.rememberActionMenuState
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_confirm
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_add
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_remove
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_item_options
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_move_to_list
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_remove
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 // Tall enough to grab the handle comfortably.
 internal val ShoppingRowHeight = 56.dp
 private val QuantityMaximumWidth = 120.dp
+private const val LARGE_TEXT_SCALE = 1.2f
 
 /**
- * A checklist row. Tapping the name edits it in place, which is also when its add button and
- * overflow menu appear. [handle] fills the space before the checkbox.
+ * A checklist row. Tapping the name edits it in place, which is also when its add button
+ * appears. [handle] fills the space before the checkbox.
  */
 @Composable
 fun ShoppingItemRow(
@@ -128,8 +132,8 @@ fun ShoppingItemRow(
                     modifier = Modifier.testTag("add_below_${item.name}"),
                     onClick = { onAddBelow(item) },
                 )
-            // An open menu outlives the edit it started from.
-            if (editing || menu.expanded)
+            // Bought rows stay quiet until tapped. An open menu outlives the edit it started from.
+            if (!item.checked || editing || menu.expanded)
                 ItemMenu(
                     item = item,
                     busy = busy,
@@ -150,6 +154,8 @@ private fun RestingItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Large text needs the whole width for the name.
+    val stacksQuantity = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     Row(
         modifier = modifier
             .heightIn(min = ShoppingRowHeight)
@@ -158,27 +164,33 @@ private fun RestingItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
-        Box(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f)) {
             ShoppingItemName(
                 parts = remember(item.name) { item.nameParts().toImmutableList() },
                 checked = item.checked,
             )
+            if (stacksQuantity) ItemQuantity(quantity = item.quantity)
         }
-        if (item.quantity.isNotBlank())
-            Text(
-                modifier = Modifier.widthIn(max = QuantityMaximumWidth),
-                text = item.quantity,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         if (item.favorite)
             LoomIcon(
                 modifier = Modifier.size(16.dp),
                 glyph = Glyph.STAR,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LoomColors.tone(LoomTone.BUTTER).content,
                 decorative = true,
             )
+        if (!stacksQuantity) ItemQuantity(quantity = item.quantity)
     }
+}
+
+@Composable
+private fun ItemQuantity(quantity: String) {
+    if (quantity.isNotBlank())
+        Text(
+            modifier = Modifier.widthIn(max = QuantityMaximumWidth),
+            text = quantity,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 }
 
 @Composable
@@ -219,7 +231,7 @@ private fun ItemMenu(
                 )
             add(
                 ActionMenuItem(
-                    text = TextResource.Resource(Res.string.ui_remove),
+                    text = TextResource.Resource(Res.string.item_delete_confirm),
                     onClick = { onRemove(item) },
                     enabled = !busy,
                     destructive = true,

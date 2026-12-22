@@ -3,10 +3,8 @@ package com.eyther.lumbridge.features.shopping.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -27,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
@@ -59,7 +56,6 @@ import com.eyther.lumbridge.features.shopping.generated.resources.basket_title
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_create
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty_description
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_refresh_and_retry
 import com.eyther.lumbridge.features.shopping.presentation.components.PendingShoppingItemRow
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingDraftRow
@@ -69,6 +65,7 @@ import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingIt
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingListHeader
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingReorderHandle
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingReorderState
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingSummaryCard
 import com.eyther.lumbridge.features.shopping.presentation.components.rememberShoppingReorderState
 import com.eyther.lumbridge.features.shopping.presentation.mapper.shoppingListShareText
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
@@ -118,6 +115,8 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             nestingParentIds = state.nestingParentIds,
             indentedItemIds = state.indentedItemIds,
             completedItems = state.completedItems,
+            toBuyCount = state.toBuyCount,
+            basketCount = state.basketCount,
             canMove = state.activeLists.size > 1,
             editingItemId = state.editingItemId,
             editingName = state.editingName,
@@ -202,6 +201,8 @@ private fun InnerShoppingScreen(
     nestingParentIds: ImmutableMap<String, String>,
     indentedItemIds: ImmutableSet<String>,
     completedItems: ImmutableList<ShoppingItemDomain>,
+    toBuyCount: Int,
+    basketCount: Int,
     canMove: Boolean,
     editingItemId: String?,
     editingName: String,
@@ -270,20 +271,23 @@ private fun InnerShoppingScreen(
         verticalArrangement = Arrangement.spacedBy(ChecklistRowSpacing),
     ) {
         item(key = "list_selector") {
+            // The summary shares this item: the entry row is scrolled to by its position.
             ShoppingListHeader(
-                modifier = Modifier.padding(bottom = LoomSpacing.medium),
                 lists = lists,
                 selectedListId = selectedListId,
-                loading = loading,
                 actionsEnabled = hasList && !busy && !loading,
-                basketCount = completedItems.size,
-                totalCount = completedItems.size + uncheckedRows.itemIds().size,
                 onSelect = onSelectList,
                 onManage = onShowLists,
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
                 onShare = onShare,
             )
+            if (!loading && hasList)
+                ShoppingSummaryCard(
+                    modifier = Modifier.padding(vertical = LoomSpacing.medium),
+                    toBuyCount = toBuyCount,
+                    basketCount = basketCount,
+                )
         }
         error?.let { message ->
             item {
