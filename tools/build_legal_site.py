@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import shutil
 
+from website_milestones import fetch_milestones
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def configuration(allow_draft=False):
@@ -21,7 +23,16 @@ def configuration(allow_draft=False):
     return values
 
 
-def build(output, allow_draft=False):
+def milestone_cards(milestones):
+    if not milestones:
+        return ''
+    cards = (('households', 'households run on Loom'), ('people', 'people sharing a home'))
+    return '<div class="milestones">' + ''.join(
+        f'<p><strong>{milestones[key]:,}+</strong><span>{label}</span></p>' for key, label in cards
+    ) + '</div>'
+
+
+def build(output, allow_draft=False, milestones=None):
     config = configuration(allow_draft)
     output.mkdir(parents=True, exist_ok=True)
     publisher = escape(config['PUBLISHER_NAME'] or '[publisher name awaiting confirmation]')
@@ -36,6 +47,7 @@ def build(output, allow_draft=False):
         '': ('Life, woven together.', f'''
             <p class="lead">A little less household admin. A little more life together.</p>
             <p>Loom helps roommates and couples manage shared shopping lists, reminders, expenses, recurring bills and household feeds.</p>
+            {milestone_cards(milestones)}
             <div class="cards">
                 <a href="{prefix}/privacy/"><strong>Your privacy</strong><span>Understand the data behind your household.</span></a>
                 <a href="{prefix}/terms/"><strong>Terms of use</strong><span>The agreement for using Loom together.</span></a>
@@ -93,7 +105,7 @@ def build(output, allow_draft=False):
             <h2>Analytics and your device</h2><p>Turn off analytics and crash reports independently in My account → Usage &amp; diagnostics on Android or iOS. Turning off analytics resets its local analytics identifier; turning off crash reporting deletes unsent reports and stops future uploads. Contact us about historic analytics data requests; we do not link analytics events to your Loom account. Uninstalling alone does not submit an account deletion request.</p>
             <h2>Contact</h2><p>{provider} See the <a href="{prefix}/privacy/">Privacy Policy</a> for the complete data-handling explanation.</p>'''),
     }
-    style = '''*{box-sizing:border-box}body{margin:0;background:#fbf8f1;color:#2d302b;font:17px/1.75 system-ui,-apple-system,sans-serif}a{color:#78551b;text-underline-offset:4px}a:focus-visible{outline:3px solid #9b772b;outline-offset:5px}header,main,footer{max-width:900px;margin:auto;padding:28px}header{display:flex;gap:24px;align-items:center;justify-content:space-between;border-bottom:1px solid #e4ddce}header>a{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:24px;font-weight:750;color:#2d302b}header img{width:44px;height:44px;border-radius:12px}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}main{padding-top:64px;padding-bottom:72px}h1{font-size:clamp(35px,6vw,58px);line-height:1.12;letter-spacing:-.04em;font-weight:650;max-width:750px;margin:0 0 24px}h2{font-size:24px;line-height:1.3;margin-top:42px;letter-spacing:-.02em}.eyebrow{text-transform:uppercase;letter-spacing:.18em;color:#78551b;font-size:12px;font-weight:750}.lead{font-size:23px;line-height:1.5;color:#65675f;max-width:700px}li{padding:5px 0}footer{font-size:13px;border-top:1px solid #e4ddce;color:#65675f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:44px 0}.cards a,.request{border:1px solid #ded6c4;border-radius:20px;background:#fffdf7;padding:24px}.cards a{text-decoration:none}.cards span{display:block;color:#65675f;font-size:15px;margin-top:12px}.request h2{margin-top:0}.button{display:inline-block;background:#78551b;color:white;border-radius:12px;padding:12px 22px;text-decoration:none}.draft{padding:12px;background:#fff0c4;border:1px solid #b18a2f}@media(max-width:640px){header{align-items:flex-start;flex-direction:column;gap:16px}.cards{grid-template-columns:1fr}main{padding-top:36px}body{font-size:16px}}'''
+    style = '''*{box-sizing:border-box}body{margin:0;background:#fbf8f1;color:#2d302b;font:17px/1.75 system-ui,-apple-system,sans-serif}a{color:#78551b;text-underline-offset:4px}a:focus-visible{outline:3px solid #9b772b;outline-offset:5px}header,main,footer{max-width:900px;margin:auto;padding:28px}header{display:flex;gap:24px;align-items:center;justify-content:space-between;border-bottom:1px solid #e4ddce}header>a{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:24px;font-weight:750;color:#2d302b}header img{width:44px;height:44px;border-radius:12px}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}main{padding-top:64px;padding-bottom:72px}h1{font-size:clamp(35px,6vw,58px);line-height:1.12;letter-spacing:-.04em;font-weight:650;max-width:750px;margin:0 0 24px}h2{font-size:24px;line-height:1.3;margin-top:42px;letter-spacing:-.02em}.eyebrow{text-transform:uppercase;letter-spacing:.18em;color:#78551b;font-size:12px;font-weight:750}.lead{font-size:23px;line-height:1.5;color:#65675f;max-width:700px}li{padding:5px 0}footer{font-size:13px;border-top:1px solid #e4ddce;color:#65675f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:44px 0}.cards a,.request{border:1px solid #ded6c4;border-radius:20px;background:#fffdf7;padding:24px}.cards a{text-decoration:none}.cards span{display:block;color:#65675f;font-size:15px;margin-top:12px}.milestones{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:44px 0 -28px}.milestones p{margin:0;border-radius:20px;background:#fffdf7;border:1px solid #ded6c4;padding:24px}.milestones strong{display:block;font-size:44px;line-height:1.1;letter-spacing:-.03em;color:#1e6b57}.milestones span{display:block;margin-top:8px}.request h2{margin-top:0}.button{display:inline-block;background:#78551b;color:white;border-radius:12px;padding:12px 22px;text-decoration:none}.draft{padding:12px;background:#fff0c4;border:1px solid #b18a2f}@media(max-width:640px){header{align-items:flex-start;flex-direction:column;gap:16px}.cards,.milestones{grid-template-columns:1fr}main{padding-top:36px}body{font-size:16px}}'''
     (output / 'assets').mkdir(exist_ok=True)
     (output / 'assets/style.css').write_text(style)
     logo = ROOT / 'shared/entrypoint/src/commonMain/composeResources/drawable/loom_logo.png'
@@ -111,9 +123,10 @@ def build(output, allow_draft=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--draft', action='store_true')
+    parser.add_argument('--milestones', action='store_true', help='show the rounded public totals')
     parser.add_argument('--output', type=Path, default=ROOT/'legal-site/dist')
     arguments = parser.parse_args()
     try:
-        build(arguments.output, arguments.draft)
+        build(arguments.output, arguments.draft, fetch_milestones() if arguments.milestones else None)
     except ValueError as error:
         raise SystemExit(str(error))

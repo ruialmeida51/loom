@@ -1,6 +1,9 @@
 name: Legal pages
 on:
   workflow_dispatch:
+  schedule:
+    # Refreshes the rounded household totals once a week.
+    - cron: '17 5 * * 1'
   push:
     branches: [main]
     paths:
@@ -8,6 +11,7 @@ on:
       - config/loom-legal.properties
       - tools/build_legal_site.py
       - tools/check_legal_site.py
+      - tools/website_milestones.py
       - .github/workflows/legal-pages.yml
 permissions:
   contents: read
@@ -24,7 +28,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/build_legal_site.py
+      - run: python3 tools/build_legal_site.py --milestones
       - run: python3 tools/check_legal_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
