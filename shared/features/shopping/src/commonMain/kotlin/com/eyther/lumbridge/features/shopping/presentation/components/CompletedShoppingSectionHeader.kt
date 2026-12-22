@@ -49,23 +49,23 @@ internal fun CompletedShoppingSectionHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SelectorButton(
+                modifier = Modifier.weight(1f).testTag("shopping_completed").semantics {
+                    stateDescription = expansionState
+                },
                 text = pluralStringResource(Res.plurals.checklist_completed, count, count),
                 onClick = { onExpanded(!expanded) },
                 expanded = expanded,
                 textStyle = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f).testTag("shopping_completed").semantics {
-                    stateDescription = expansionState
-                },
             )
             LoomSecondaryButton(
+                modifier = Modifier.testTag("select_completed").semantics {
+                    contentDescription = selectionLabel
+                },
                 text = stringResource(
                     if (selecting) Res.string.ui_done else Res.string.completed_select_short,
                 ),
                 onClick = { onSelecting(!selecting) },
                 enabled = !busy,
-                modifier = Modifier.testTag("select_completed").semantics {
-                    contentDescription = selectionLabel
-                },
             )
         }
     }

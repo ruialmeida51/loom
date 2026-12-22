@@ -51,9 +51,9 @@ internal fun ShoppingItemName(
         }
     }
     Text(
+        modifier = modifier,
         text = text,
         style = MaterialTheme.typography.bodyLarge,
         textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
-        modifier = modifier,
     )
 }

@@ -125,17 +125,18 @@ private fun InnerPaymentFormScreen(
                 loading -> LoadingForm()
                 members.isNotEmpty() -> {
                     OutlinedTextField(
+                        modifier = Modifier.fillMaxWidth().testTag("repayment_amount"),
                         value = amount,
                         onValueChange = onAmount,
                         label = { Text(stringResource(Res.string.ui_amount_1_s, currency)) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.titleLarge,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth().testTag("repayment_amount"),
                         enabled = !busy,
                     )
                     GroupedSurface {
                         MemberPickerRow(
+                            modifier = Modifier.testTag("payment_sender"),
                             label = stringResource(Res.string.ui_money_sent_by),
                             members = members,
                             qualifier = guestQualifier(),
@@ -144,10 +145,10 @@ private fun InnerPaymentFormScreen(
                             onSelected = onFrom,
                             enabled = !busy,
                             emphasisColor = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.testTag("payment_sender"),
                         )
                         LoomDivider()
                         MemberPickerRow(
+                            modifier = Modifier.testTag("payment_recipient"),
                             label = stringResource(Res.string.ui_received_by),
                             members = members,
                             qualifier = guestQualifier(),
@@ -156,16 +157,15 @@ private fun InnerPaymentFormScreen(
                             onSelected = onTo,
                             enabled = !busy,
                             emphasisColor = LoomColors.positive,
-                            modifier = Modifier.testTag("payment_recipient"),
                         )
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("repayment_date"),
                             title = stringResource(Res.string.form_date),
                             description = date?.let { calendarDateText(it) },
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
                             enabled = !busy,
-                            modifier = Modifier.testTag("repayment_date"),
                         )
                     }
                     payOptions?.let { PayWithSection(options = it) }
@@ -189,14 +189,14 @@ private fun InnerPaymentFormScreen(
             }
         }
         LoomButton(
-            text = stringResource(Res.string.form_save),
-            onClick = onSave,
-            enabled = canSave,
-            loading = busy,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
                 .testTag("record_repayment_submit"),
+            text = stringResource(Res.string.form_save),
+            onClick = onSave,
+            enabled = canSave,
+            loading = busy,
         )
     }
 }

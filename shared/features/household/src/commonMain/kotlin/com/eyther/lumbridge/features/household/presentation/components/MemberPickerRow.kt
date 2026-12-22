@@ -41,6 +41,7 @@ fun MemberPickerRow(
     val selectedMember = members.firstOrNull { it.id == selectedId }
     val you = stringResource(Res.string.member_selector_you)
     NavigationRow(
+        modifier = modifier,
         title = if (selectedMember != null && selectedMember.id == currentUserId) {
             you
         } else {
@@ -53,14 +54,13 @@ fun MemberPickerRow(
         onClick = { expanded = true },
         enabled = enabled,
         emphasisColor = emphasisColor,
-        modifier = modifier,
         trailingContent = {
             Box(modifier = Modifier.testTag("member_menu_anchor")) {
                 LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
                 DropdownMenu(
+                    modifier = Modifier.testTag("member_menu"),
                     expanded = expanded && enabled,
                     onDismissRequest = { expanded = false },
-                    modifier = Modifier.testTag("member_menu"),
                 ) {
                     members.forEach { member ->
                         DropdownMenuItem(

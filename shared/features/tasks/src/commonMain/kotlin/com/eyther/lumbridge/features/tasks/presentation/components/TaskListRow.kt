@@ -127,8 +127,8 @@ internal fun TaskListRow(
             }
         else
             ActionMenu(
-                contentDescription = stringResource(Res.string.task_options, task.title),
                 modifier = Modifier.testTag("task_actions_${task.id}"),
+                contentDescription = stringResource(Res.string.task_options, task.title),
                 items = listOfNotNull(
                     ActionMenuItem(
                         text = TextResource.Resource(Res.string.task_edit_action),
@@ -165,16 +165,16 @@ private fun TaskPeopleLine(row: TaskRowUi, userId: String) {
     }
     val next = row.next?.let { if (it.id == userId) you else it.name }
     Row(
+        modifier = Modifier.testTag("task_people_${row.task.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.testTag("task_people_${row.task.id}"),
     ) {
         if (assignee != null)
             MemberAvatar(
+                modifier = Modifier.size(18.dp),
                 memberId = assignee.id,
                 name = assignee.name,
                 picturePath = assignee.avatarPath,
-                modifier = Modifier.size(18.dp),
             )
         Text(
             text = when {

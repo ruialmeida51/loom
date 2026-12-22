@@ -104,15 +104,15 @@ private fun AccountSelectionGroup(
                 if (index > 0) LoomDivider()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NavigationRow(
+                        modifier = Modifier.weight(1f).testTag("manage_account_${account.id}").semantics {
+                            selected = account.id == selectedId
+                        },
                         title = accountLabel(account),
                         glyph = account.glyph(),
                         description = account.currency,
                         trailingGlyph = if (account.id == selectedId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
                         onClick = { onSelect(account.id) },
                         enabled = !busy && !account.archived,
-                        modifier = Modifier.weight(1f).testTag("manage_account_${account.id}").semantics {
-                            selected = account.id == selectedId
-                        },
                     )
                     if (account.id in manageableAccountIds)
                         ActionMenu(

@@ -25,9 +25,9 @@ fun DestructiveIconButton(
     loading: Boolean = false,
 ) {
     OutlinedIconButton(
+        modifier = modifier.size(48.dp).semantics { contentDescription = description },
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.size(48.dp).semantics { contentDescription = description },
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = IconButtonDefaults.outlinedIconButtonColors(
             contentColor = MaterialTheme.colorScheme.error,
@@ -36,8 +36,8 @@ fun DestructiveIconButton(
         if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         else
             LoomIcon(
-                glyph = Glyph.DELETE,
                 modifier = Modifier.clearAndSetSemantics {},
+                glyph = Glyph.DELETE,
                 tint = MaterialTheme.colorScheme.error,
             )
     }

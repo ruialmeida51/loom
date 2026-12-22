@@ -44,8 +44,8 @@ internal fun DefaultLoomButton(
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     Button(
-        onClick = onClick,
         modifier = modifier.heightIn(min = MinimumButtonHeight),
+        onClick = onClick,
         enabled = enabled && !loading,
         shape = CircleShape,
         border = outlineColor?.let { BorderStroke(width = ButtonBorderWidth, color = it) },

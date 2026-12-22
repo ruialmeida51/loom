@@ -50,8 +50,8 @@ fun ShoppingPreview(
     onOpen: () -> Unit,
 ) {
     LoomCard(
-        onClick = onOpen,
         modifier = Modifier.testTag("home_shopping_card"),
+        onClick = onOpen,
         contentPadding = PaddingValues(),
         verticalArrangement = Arrangement.Top,
     ) {
@@ -78,10 +78,10 @@ fun ShoppingPreview(
                 )
             }
             LoomIcon(
+                modifier = Modifier.size(18.dp),
                 glyph = Glyph.CHEVRON_RIGHT,
                 tint = MaterialTheme.colorScheme.outline,
                 decorative = true,
-                modifier = Modifier.size(18.dp),
             )
         }
         LoomDivider()
@@ -91,10 +91,10 @@ fun ShoppingPreview(
             items.forEach { item -> PreviewLine(item = item) }
             if (moreCount > 0)
                 Text(
-                    pluralStringResource(Res.plurals.preview_more, moreCount, moreCount),
+                    modifier = Modifier.padding(start = BulletSize + 12.dp, top = 4.dp, bottom = 6.dp),
+                    text = pluralStringResource(Res.plurals.preview_more, moreCount, moreCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = BulletSize + 12.dp, top = 4.dp, bottom = 6.dp),
                 )
         }
     }
@@ -109,17 +109,17 @@ private fun PreviewLine(item: ShoppingItemDomain) {
     ) {
         // A quiet ring echoes the list's checkboxes without pretending to be one.
         Surface(
+            modifier = Modifier.size(BulletSize),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.size(BulletSize),
         ) {}
         Text(
-            item.displayName(),
+            modifier = Modifier.weight(1f, fill = false),
+            text = item.displayName(),
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
         )
         if (item.quantity.isNotBlank())
             Text(

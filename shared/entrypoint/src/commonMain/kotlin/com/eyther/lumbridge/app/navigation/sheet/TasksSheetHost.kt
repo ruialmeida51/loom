@@ -124,10 +124,10 @@ internal fun TasksSheetHost(
             Box(Modifier.fillMaxSize()) {
                 content()
                 SuccessSnackbar(
-                    message = state.successMessage,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = snackbarBottomPadding),
+                    message = state.successMessage,
                 )
             }
         },

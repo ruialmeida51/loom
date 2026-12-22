@@ -20,5 +20,5 @@ fun RetryNotice(
     retryModifier: Modifier = Modifier,
 ) {
     ErrorNotice(message = message, onDismiss = onDismiss)
-    LoomSecondaryButton(text = retryText, onClick = onRetry, modifier = retryModifier)
+    LoomSecondaryButton(modifier = retryModifier, text = retryText, onClick = onRetry)
 }

@@ -50,8 +50,8 @@ private fun InnerMemberAccountPositionsScreen(
     onRetry: () -> Unit,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         modifier = Modifier.testTag("departure_balances"),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         Text(
             stringResource(Res.string.departure_balances),

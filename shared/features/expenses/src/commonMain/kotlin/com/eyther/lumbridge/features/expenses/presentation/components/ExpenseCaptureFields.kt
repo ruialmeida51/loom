@@ -74,6 +74,7 @@ internal fun ExpenseCaptureFields(
     var currencyMenu by remember { mutableStateOf(false) }
     val currencyDescription = stringResource(Res.string.currency_choose_description, currency.orEmpty())
     OutlinedTextField(
+        modifier = Modifier.fillMaxWidth().testTag("expense_amount"),
         value = amount,
         onValueChange = onAmount,
         label = { Text(stringResource(Res.string.form_amount_label)) },
@@ -84,15 +85,15 @@ internal fun ExpenseCaptureFields(
             {
                 Box {
                     Surface(
-                        onClick = { currencyMenu = true },
-                        enabled = enabled,
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .heightIn(min = 40.dp)
                             .testTag("expense_currency")
                             .semantics { contentDescription = currencyDescription },
+                        onClick = { currencyMenu = true },
+                        enabled = enabled,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp),
@@ -101,19 +102,20 @@ internal fun ExpenseCaptureFields(
                         ) {
                             Text(currency, style = MaterialTheme.typography.labelLarge)
                             LoomIcon(
+                                modifier = Modifier.size(16.dp),
                                 glyph = Glyph.CHEVRON_DOWN,
                                 decorative = true,
-                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
                     DropdownMenu(
+                        modifier = Modifier.heightIn(max = 360.dp),
                         expanded = currencyMenu,
                         onDismissRequest = { currencyMenu = false },
-                        modifier = Modifier.heightIn(max = 360.dp),
                     ) {
                         TravelCurrencyDomain.codes.forEach { code ->
                             DropdownMenuItem(
+                                modifier = Modifier.testTag("currency_$code"),
                                 text = { Text(code) },
                                 trailingIcon = {
                                     if (code == currency)
@@ -123,7 +125,6 @@ internal fun ExpenseCaptureFields(
                                     currencyMenu = false
                                     onCurrency(code)
                                 },
-                                modifier = Modifier.testTag("currency_$code"),
                             )
                         }
                     }
@@ -135,10 +136,10 @@ internal fun ExpenseCaptureFields(
         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
         singleLine = true,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().testTag("expense_amount"),
     )
     conversion?.let { ConversionCard(conversion = it, enabled = enabled, onChangeRate = onChangeRate) }
     OutlinedTextField(
+        modifier = Modifier.fillMaxWidth().testTag("expense_title"),
         value = title,
         onValueChange = onTitle,
         label = { Text(stringResource(Res.string.form_description)) },
@@ -146,7 +147,6 @@ internal fun ExpenseCaptureFields(
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         singleLine = true,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().testTag("expense_title"),
     )
 }
 
@@ -166,10 +166,10 @@ internal data class ConversionUi(
 private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeRate: (String) -> Unit) {
     var editing by remember { mutableStateOf(false) }
     Surface(
+        modifier = Modifier.fillMaxWidth().testTag("expense_conversion"),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth().testTag("expense_conversion"),
     ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -210,18 +210,18 @@ private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeR
                 }
             }
             Surface(
+                modifier = Modifier.heightIn(min = 44.dp).testTag("change_rate"),
                 onClick = { editing = true },
                 enabled = enabled && !conversion.loading,
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.heightIn(min = 44.dp).testTag("change_rate"),
             ) {
                 Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        stringResource(Res.string.currency_change_rate),
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        text = stringResource(Res.string.currency_change_rate),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(vertical = 12.dp),
                     )
                 }
             }
@@ -241,6 +241,7 @@ private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: 
         title = { Text(stringResource(Res.string.currency_rate_title)) },
         text = {
             OutlinedTextField(
+                modifier = Modifier.fillMaxWidth().testTag("rate_field"),
                 value = text,
                 onValueChange = { text = it },
                 label = {
@@ -248,7 +249,6 @@ private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: 
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth().testTag("rate_field"),
             )
         },
         confirmButton = {

@@ -54,20 +54,20 @@ private fun InnerJoinHouseholdScreen(
     HouseholdFormLayout(title = stringResource(Res.string.ui_join_household), onBack = onBack) {
         Text(stringResource(Res.string.join_household_description))
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
             value = token,
             onValueChange = onTokenChanged,
             label = { Text(stringResource(Res.string.ui_invitation_code)) },
             singleLine = true,
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
         )
         error?.let { message ->
             ErrorNotice(message = message, onDismiss = onDismissError)
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("join_household_submit"),
             text = stringResource(Res.string.ui_join_household),
             onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth().testTag("join_household_submit"),
             loading = busy,
             enabled = canSubmit,
         )

@@ -38,6 +38,7 @@ internal fun HouseholdPictureHeader(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         EditablePicture(
+            modifier = Modifier.testTag("household_picture"),
             description = description,
             shape = LoomSquircle,
             size = HeaderBadgeSize,
@@ -45,7 +46,6 @@ internal fun HouseholdPictureHeader(
             saving = saving,
             onChoose = onChange,
             onRemove = if (picturePath != null) onRemove else null,
-            modifier = Modifier.testTag("household_picture"),
         ) {
             HouseholdBadge(
                 id = householdId,

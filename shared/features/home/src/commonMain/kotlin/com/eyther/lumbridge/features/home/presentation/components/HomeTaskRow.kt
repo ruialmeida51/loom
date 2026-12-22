@@ -53,10 +53,10 @@ internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
             task.date?.let { TaskDueDate(date = it) }
         }
         LoomIcon(
+            modifier = Modifier.size(18.dp),
             glyph = Glyph.CHEVRON_RIGHT,
             tint = MaterialTheme.colorScheme.outline,
             decorative = true,
-            modifier = Modifier.size(18.dp),
         )
     }
 }

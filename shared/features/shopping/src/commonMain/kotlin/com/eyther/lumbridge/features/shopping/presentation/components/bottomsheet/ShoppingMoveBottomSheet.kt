@@ -36,11 +36,11 @@ fun ShoppingMoveBottomSheet(
                 key(target.id) {
                     if (index > 0) LoomDivider()
                     NavigationRow(
+                        modifier = Modifier.testTag("move_to_${target.name}"),
                         title = target.name,
                         glyph = Glyph.SHOPPING,
                         enabled = !busy,
                         onClick = { onMove(target.id) },
-                        modifier = Modifier.testTag("move_to_${target.name}"),
                     )
                 }
             }

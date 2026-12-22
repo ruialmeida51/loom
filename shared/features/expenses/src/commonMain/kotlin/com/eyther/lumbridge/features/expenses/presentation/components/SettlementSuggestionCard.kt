@@ -32,13 +32,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord: () -> Unit) {
     Surface(
-        onClick = onRecord,
-        enabled = repayment.recordEnabled,
         modifier = Modifier
             .fillMaxWidth()
             .then(
                 if (repayment.canRecord) Modifier.testTag("record_payment") else Modifier,
             ),
+        onClick = onRecord,
+        enabled = repayment.recordEnabled,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -93,7 +93,7 @@ internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord:
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
-                if (repayment.canRecord) LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                if (repayment.canRecord) LoomIcon(modifier = Modifier.size(18.dp), glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline)
             }
         }
     }

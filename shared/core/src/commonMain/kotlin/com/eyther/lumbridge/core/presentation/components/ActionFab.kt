@@ -23,8 +23,8 @@ val FloatingActionContentPadding = 88.dp
 @Composable
 fun ActionFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
-        onClick = onClick,
         modifier = modifier,
+        onClick = onClick,
         shape = CircleShape,
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,

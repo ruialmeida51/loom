@@ -268,13 +268,14 @@ private fun InnerShoppingScreen(
         }
     }
     LazyColumn(
-        state = listState,
         modifier = Modifier.fillMaxSize().imePadding().testTag("shopping_content"),
+        state = listState,
         contentPadding = rootContentPadding(),
         verticalArrangement = Arrangement.spacedBy(ChecklistRowSpacing),
     ) {
         item(key = "list_selector") {
             ShoppingListChips(
+                modifier = Modifier.fillMaxWidth().padding(bottom = LoomSpacing.content),
                 lists = lists,
                 selectedListId = selectedListId,
                 favoritesEnabled = hasList && !busy && !loading,
@@ -283,7 +284,6 @@ private fun InnerShoppingScreen(
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
                 onShare = onShare,
-                modifier = Modifier.fillMaxWidth().padding(bottom = LoomSpacing.content),
             )
         }
         error?.let { message ->
@@ -368,6 +368,9 @@ private fun InnerShoppingScreen(
                         .padding(horizontal = CardInset)
                 ) {
                 ShoppingEntryRow(
+                    modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
+                        entryFocused = it.hasFocus
+                    },
                     value = inlineName,
                     enabled = !busy,
                     canSubmit = canAddInline,
@@ -375,15 +378,12 @@ private fun InnerShoppingScreen(
                     onSubmit = onAdd,
                     onDeleteEmpty = onEntryDeleteEmpty,
                     onFocusLost = onAdd,
-                    modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
-                        entryFocused = it.hasFocus
-                    },
                 )
                 inlineError?.let {
                     Text(
-                        it.getString(),
-                        color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(start = 48.dp, bottom = 12.dp),
+                        text = it.getString(),
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 }

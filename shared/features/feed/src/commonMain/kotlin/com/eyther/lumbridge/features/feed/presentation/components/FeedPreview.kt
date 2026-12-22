@@ -24,16 +24,16 @@ fun FeedPreview(
     onOpen: (ArticlePreviewUi) -> Unit,
 ) {
     LazyRow(
+        modifier = Modifier.fillMaxWidth().testTag("home_feed_preview"),
         contentPadding = PaddingValues(horizontal = LoomSpacing.content, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
-        modifier = Modifier.fillMaxWidth().testTag("home_feed_preview"),
     ) {
         items(articles, key = { it.id }) { article ->
             ArticleCard(
+                modifier = Modifier.width(FeedPreviewWidth),
                 article = article,
                 onOpen = { onOpen(article) },
                 compact = true,
-                modifier = Modifier.width(FeedPreviewWidth),
             )
         }
     }

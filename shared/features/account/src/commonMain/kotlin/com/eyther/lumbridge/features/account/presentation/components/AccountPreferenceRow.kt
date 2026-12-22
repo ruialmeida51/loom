@@ -41,10 +41,10 @@ internal fun AccountPreferenceRow(
             )
         }
         Switch(
+            modifier = modifier.semantics { contentDescription = title },
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            modifier = modifier.semantics { contentDescription = title },
         )
     }
 }

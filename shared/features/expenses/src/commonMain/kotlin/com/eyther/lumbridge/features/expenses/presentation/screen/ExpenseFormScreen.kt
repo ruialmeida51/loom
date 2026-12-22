@@ -244,9 +244,9 @@ private fun InnerExpenseFormScreen(
                 ErrorNotice(message = message, onDismiss = if (account == null) null else onDismiss)
                 if (account == null)
                     LoomSecondaryButton(
+                        modifier = Modifier,
                         text = stringResource(Res.string.balance_retry),
                         onClick = onRetry,
-                        modifier = Modifier,
                     )
             }
             if (loading && account == null && readyForInput) LoadingRow()
@@ -304,6 +304,7 @@ private fun InnerExpenseFormScreen(
                     if (!editing) {
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("expense_repeat_row"),
                             title = stringResource(Res.string.form_monthly),
                             description = if (recurring && repeatDay != null) {
                                 stringResource(Res.string.form_repeat_on, repeatDay)
@@ -313,7 +314,6 @@ private fun InnerExpenseFormScreen(
                             glyph = Glyph.REPEAT,
                             onClick = { onRecurring(!recurring) },
                             enabled = !busy && !receiptPending,
-                            modifier = Modifier.testTag("expense_repeat_row"),
                             trailingContent = {
                                 Switch(
                                     modifier = Modifier.testTag("expense_recurring"),
@@ -351,9 +351,9 @@ private fun InnerExpenseFormScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     LoomSecondaryButton(
+                        modifier = Modifier.testTag("keep_expense"),
                         text = stringResource(Res.string.receipt_keep_expense),
                         onClick = onKeepExpense,
-                        modifier = Modifier.testTag("keep_expense"),
                     )
                 }
                 if (editing && recurring)
@@ -364,14 +364,14 @@ private fun InnerExpenseFormScreen(
             }
         }
         LoomButton(
-            text = stringResource(Res.string.form_save),
-            onClick = onSave,
-            enabled = canSave,
-            loading = busy,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("save_expense")
                 .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            text = stringResource(Res.string.form_save),
+            onClick = onSave,
+            enabled = canSave,
+            loading = busy,
         )
     }
 }

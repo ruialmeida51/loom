@@ -215,10 +215,10 @@ private fun InnerExpenseDetailsScreen(
                 item(key = "shares") {
                     GroupedSurface {
                         Text(
+                            modifier = Modifier.padding(LoomSpacing.content),
                             text = splitMethodLabel(expense.splitMethod),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(LoomSpacing.content),
                         )
                         expense.shares.forEachIndexed { index, share ->
                             key(share.id) {

@@ -58,9 +58,9 @@ internal fun ExpenseSplitParticipantRow(
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
         Checkbox(
+            modifier = Modifier.semantics { contentDescription = member.name },
             checked = selected,
             onCheckedChange = { onToggle() },
-            modifier = Modifier.semantics { contentDescription = member.name },
         )
         MemberAvatar(
             memberId = member.id,
@@ -86,14 +86,21 @@ internal fun ExpenseSplitParticipantRow(
         }
         if (selected && method != ExpenseSplitMethodDomain.EQUAL) {
             SplitStepperButton(
+                modifier = Modifier.testTag("split_decrease_${member.id}"),
                 increase = false,
                 label = stringResource(Res.string.split_decrease, member.name),
                 enabled = canDecrease,
-                modifier = Modifier.testTag("split_decrease_${member.id}"),
                 onClick = { onStep(false) },
             )
             val participantLabel = stringResource(Res.string.split_value, member.name)
             OutlinedTextField(
+                modifier = Modifier
+                    .width(
+                        if (method == ExpenseSplitMethodDomain.SHARES) ShareInputWidth
+                        else AmountInputWidth,
+                    )
+                    .testTag("split_${member.id}")
+                    .semantics { contentDescription = participantLabel },
                 value = value,
                 onValueChange = onValue,
                 singleLine = true,
@@ -105,19 +112,12 @@ internal fun ExpenseSplitParticipantRow(
                         KeyboardType.Decimal
                     },
                 ),
-                modifier = Modifier
-                    .width(
-                        if (method == ExpenseSplitMethodDomain.SHARES) ShareInputWidth
-                        else AmountInputWidth,
-                    )
-                    .testTag("split_${member.id}")
-                    .semantics { contentDescription = participantLabel },
             )
             SplitStepperButton(
+                modifier = Modifier.testTag("split_increase_${member.id}"),
                 increase = true,
                 label = stringResource(Res.string.split_increase, member.name),
                 enabled = canIncrease,
-                modifier = Modifier.testTag("split_increase_${member.id}"),
                 onClick = { onStep(true) },
             )
         }
@@ -133,10 +133,10 @@ private fun SplitStepperButton(
     onClick: () -> Unit,
 ) {
     FilledTonalIconButton(
+        modifier = modifier.size(StepperTargetSize).semantics { contentDescription = label },
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
-        modifier = modifier.size(StepperTargetSize).semantics { contentDescription = label },
     ) {
         val color = LocalContentColor.current
         Canvas(Modifier.size(StepperIconSize)) {

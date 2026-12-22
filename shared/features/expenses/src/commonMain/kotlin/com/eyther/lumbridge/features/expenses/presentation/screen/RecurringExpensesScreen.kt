@@ -73,9 +73,9 @@ fun RecurringExpensesScreen(
         floatingActionButton = {
             state.newBillAccountId?.let { accountId ->
                 ActionFab(
+                    modifier = Modifier.testTag("new_recurring_bill"),
                     text = stringResource(Res.string.recurring_new_bill),
                     onClick = { onCreate(accountId) },
-                    modifier = Modifier.testTag("new_recurring_bill"),
                 )
             }
         },
@@ -172,8 +172,8 @@ private fun RecurringBillCard(
 ) {
     val rule = row.rule
     LoomCard(
-        onClick = { if (row.canManage && !busy) onEdit(rule) },
         modifier = Modifier.testTag("recurring_bill_${rule.title}"),
+        onClick = { if (row.canManage && !busy) onEdit(rule) },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -189,11 +189,11 @@ private fun RecurringBillCard(
                     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
                 ) {
                     Text(
-                        rule.title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = rule.title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (rule.status != RecurringExpenseStatusDomain.ACTIVE)
                         StatusTag(
@@ -276,9 +276,9 @@ private fun StatusTag(text: String) {
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Text(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }

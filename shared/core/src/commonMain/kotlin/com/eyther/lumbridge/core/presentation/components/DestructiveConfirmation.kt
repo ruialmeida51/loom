@@ -35,9 +35,9 @@ fun DestructiveConfirmation(
                 Text(confirmation.message.getString())
                 error?.let {
                     Text(
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         text = it.getString(),
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             }

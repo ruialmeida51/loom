@@ -118,9 +118,9 @@ fun ExpensesScreen(
         floatingActionButton = {
             if (state.canCreateExpense)
                 ActionFab(
+                    modifier = Modifier.testTag("add_expense"),
                     text = stringResource(Res.string.ui_add_expense),
                     onClick = onAddExpense,
-                    modifier = Modifier.testTag("add_expense"),
                 )
         },
     ) {
@@ -226,16 +226,17 @@ private fun InnerExpensesScreen(
 ) {
     Box(Modifier.fillMaxSize()) {
         PaginatedLazyColumn(
+            modifier = Modifier.fillMaxSize().testTag("expenses_content"),
             listState = listState,
             pagination = historyPagination,
             onLoadMore = onLoadMoreHistory,
             onRetryLoadMore = onRetryLoadMoreHistory,
-            modifier = Modifier.fillMaxSize().testTag("expenses_content"),
             contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
             item {
                 ExpenseAccountChips(
+                    modifier = Modifier.padding(bottom = LoomSpacing.small),
                     accounts = accounts,
                     selected = account,
                     onSelect = onSelectAccount,
@@ -284,7 +285,6 @@ private fun InnerExpensesScreen(
                     ),
                     onShare = onShareBalances,
                     shareEnabled = account != null && !loading && !preparingShare,
-                    modifier = Modifier.padding(bottom = LoomSpacing.small),
                 )
                 if (account?.archived == true)
                     Text(
@@ -377,11 +377,11 @@ private fun InnerExpensesScreen(
                     item(key = "member_balances_toggle") {
                         GroupedSurface {
                             NavigationRow(
+                                modifier = Modifier.testTag("member_balances_toggle"),
                                 title = stringResource(Res.string.balance_everyone),
                                 glyph = Glyph.PERSON,
                                 trailingGlyph = Glyph.CHEVRON_DOWN,
                                 onClick = { onMemberBalances(!showMemberBalances) },
-                                modifier = Modifier.testTag("member_balances_toggle"),
                             )
                         }
                     }

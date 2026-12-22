@@ -19,10 +19,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun EmailInput(value: String, onValueChanged: (String) -> Unit, enabled: Boolean) {
     OutlinedTextField(
+        modifier = Modifier.fillMaxWidth().testTag("auth_email").semantics { contentType = ContentType.EmailAddress },
         value = value,
         onValueChange = onValueChanged,
         label = { Text(stringResource(Res.string.ui_email)) },
-        modifier = Modifier.fillMaxWidth().testTag("auth_email").semantics { contentType = ContentType.EmailAddress },
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(

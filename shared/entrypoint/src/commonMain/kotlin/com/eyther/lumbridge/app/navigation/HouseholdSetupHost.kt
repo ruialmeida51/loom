@@ -61,11 +61,11 @@ internal fun HouseholdSetupHost(
                             actions = {
                                 if (onAccount != null)
                                     LoomSecondaryButton(
+                                        modifier = Modifier,
                                         text = stringResource(
                                             Res.string.portal_my_account,
                                         ),
                                         onClick = onAccount,
-                                        modifier = Modifier,
                                     )
                             },
                         )

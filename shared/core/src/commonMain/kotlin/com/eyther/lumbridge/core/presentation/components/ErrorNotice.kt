@@ -31,9 +31,9 @@ fun ErrorNotice(message: TextResource, onDismiss: (() -> Unit)? = null) {
             )
             onDismiss?.let { dismiss ->
                 LoomSecondaryButton(
+                    modifier = Modifier,
                     text = stringResource(Res.string.ui_dismiss),
                     onClick = dismiss,
-                    modifier = Modifier,
                 )
             }
         }

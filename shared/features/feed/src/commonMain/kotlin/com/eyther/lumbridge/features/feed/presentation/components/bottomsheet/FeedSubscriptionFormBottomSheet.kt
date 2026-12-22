@@ -36,11 +36,11 @@ fun FeedSubscriptionFormBottomSheet(
         actionModifier = Modifier.testTag("save_feed_subscription"),
     ) {
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
             value = url,
             onValueChange = onUrl,
             label = { Text(stringResource(Res.string.ui_feed_url_hint)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         )
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }

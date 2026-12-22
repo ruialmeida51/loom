@@ -95,21 +95,21 @@ private fun InnerFeedScreen(
     onManageFeeds: () -> Unit,
 ) {
     PaginatedLazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("feed_content"),
         listState = listState,
         pagination = pagination,
         onLoadMore = onLoadMore,
         onRetryLoadMore = onRetryLoadMore,
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("feed_content"),
         contentPadding = PaddingValues(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "manage_feeds") {
             GroupedSurface {
                 NavigationRow(
+                    modifier = Modifier.testTag("manage_feeds"),
                     title = stringResource(Res.string.feed_manage),
                     glyph = Glyph.FEED,
                     onClick = onManageFeeds,
-                    modifier = Modifier.testTag("manage_feeds"),
                 )
             }
         }
@@ -158,9 +158,9 @@ private fun InnerFeedScreen(
         if (!loading)
             items(items, key = { it.id }) { article ->
                 ArticleCard(
+                    modifier = Modifier.fillMaxWidth(),
                     article = article,
                     onOpen = { onOpen(article.url) },
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
     }

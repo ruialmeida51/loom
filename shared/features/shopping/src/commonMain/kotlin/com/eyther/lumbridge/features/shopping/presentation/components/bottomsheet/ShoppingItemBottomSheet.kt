@@ -45,11 +45,11 @@ fun ShoppingItemBottomSheet(
         actionModifier = Modifier.testTag("save_shopping_item"),
     ) {
         OutlinedTextField(
-            name,
-            onName,
+            modifier = Modifier.fillMaxWidth(),
+            value = name,
+            onValueChange = onName,
             label = { Text(stringResource(Res.string.ui_what_do_we_need)) },
             maxLines = 5,
-            modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         )
         Text(
@@ -57,11 +57,11 @@ fun ShoppingItemBottomSheet(
             style = MaterialTheme.typography.bodySmall,
         )
         OutlinedTextField(
-            quantity,
-            onQuantity,
+            modifier = Modifier.fillMaxWidth(),
+            value = quantity,
+            onValueChange = onQuantity,
             label = { Text(stringResource(Res.string.ui_quantity_or_note)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         )
         Text(
@@ -71,11 +71,11 @@ fun ShoppingItemBottomSheet(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Produce", "Bakery", "Dairy & eggs", "Pantry", "Household").forEach { option ->
                 FilterChip(
+                    modifier = Modifier.testTag("category_$option"),
                     selected = category == option,
                     onClick = { onCategory(option) },
                     label = { Text(shoppingCategoryLabel(option)) },
                     enabled = !busy,
-                    modifier = Modifier.testTag("category_$option"),
                 )
             }
         }

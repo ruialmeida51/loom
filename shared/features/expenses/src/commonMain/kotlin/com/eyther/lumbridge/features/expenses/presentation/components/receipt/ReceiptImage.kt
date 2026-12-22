@@ -42,10 +42,10 @@ internal fun ReceiptImage(
     when {
         bitmap != null -> {
             Image(
+                modifier = modifier,
                 bitmap = bitmap,
                 contentDescription = stringResource(Res.string.receipt_photo_description),
                 contentScale = contentScale,
-                modifier = modifier,
             )
         }
         result == null -> {

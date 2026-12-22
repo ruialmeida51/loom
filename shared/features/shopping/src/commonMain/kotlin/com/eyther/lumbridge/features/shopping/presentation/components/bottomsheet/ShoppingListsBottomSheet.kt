@@ -58,15 +58,15 @@ fun ShoppingListsBottomSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         NavigationRow(
+                            modifier = Modifier.weight(1f).testTag("list_${list.name}").semantics {
+                                selected = list.id == selectedListId
+                            },
                             title = list.name,
                             glyph = list.icon.toGlyph(),
                             trailingGlyph = if (list.id == selectedListId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
                             description = if (list.archived) stringResource(Res.string.ui_archive) else null,
                             onClick = { onSelect(list.id) },
                             enabled = !busy && !list.archived,
-                            modifier = Modifier.weight(1f).testTag("list_${list.name}").semantics {
-                                selected = list.id == selectedListId
-                            },
                         )
                         ActionMenu(
                             modifier = Modifier.testTag("list_actions_${list.name}"),

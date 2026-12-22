@@ -34,18 +34,18 @@ fun ShoppingDraftRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CheckCircle(
+            modifier = Modifier.size(48.dp),
             checked = false,
             onCheckedChange = null,
-            modifier = Modifier.size(48.dp),
         )
         ShoppingLineInput(
+            modifier = Modifier.weight(1f).testTag("shopping_draft_input"),
             value = value,
             onValue = onValue,
             onNext = onNext,
             onFocusLost = onFinished,
             onDeleteEmpty = onDeleteEmpty,
             placeholder = stringResource(Res.string.checklist_add_item),
-            modifier = Modifier.weight(1f).testTag("shopping_draft_input"),
         )
     }
 }

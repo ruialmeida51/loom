@@ -60,14 +60,14 @@ internal fun HomeBalanceCard(
         if (balance == null) BalanceSkeleton() else BalanceSummary(balance)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LoomButton(
+                modifier = Modifier.weight(1f).testTag("home_add_expense"),
                 text = stringResource(Res.string.home_add_expense),
                 onClick = onAddExpense,
-                modifier = Modifier.weight(1f).testTag("home_add_expense"),
             )
             LoomTonalButton(
+                modifier = Modifier.weight(1f).testTag("home_balances"),
                 text = stringResource(Res.string.home_balances),
                 onClick = onBalances,
-                modifier = Modifier.weight(1f).testTag("home_balances"),
             )
         }
     }
@@ -93,7 +93,8 @@ private fun BalanceSummary(balance: HomeBalanceUi) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            if (balance.status == HomeBalanceStatusUi.SETTLED)
+            modifier = Modifier.testTag("home_balance_amount"),
+            text = if (balance.status == HomeBalanceStatusUi.SETTLED)
                 stringResource(Res.string.home_balance_settled_amount)
             else balance.amount,
             style = if (balance.status == HomeBalanceStatusUi.SETTLED) {
@@ -102,7 +103,6 @@ private fun BalanceSummary(balance: HomeBalanceUi) {
                 MaterialTheme.typography.displayMedium
             },
             color = amountColor,
-            modifier = Modifier.testTag("home_balance_amount"),
         )
     }
     if (balance.counterparties.isNotEmpty())
@@ -114,10 +114,10 @@ private fun BalanceSummary(balance: HomeBalanceUi) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MemberAvatar(
+                        modifier = Modifier.size(MemberAvatarSize),
                         memberId = person.memberId,
                         name = person.name,
                         picturePath = person.avatarPath,
-                        modifier = Modifier.size(MemberAvatarSize),
                     )
                     Text(
                         stringResource(

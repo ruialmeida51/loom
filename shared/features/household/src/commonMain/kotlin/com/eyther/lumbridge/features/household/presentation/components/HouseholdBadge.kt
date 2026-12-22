@@ -27,7 +27,7 @@ fun HouseholdBadge(
     size: Dp = 32.dp,
     picturePath: String? = null,
 ) {
-    RemotePicture(path = picturePath, shape = LoomSquircle, modifier = modifier.size(size)) {
+    RemotePicture(modifier = modifier.size(size), path = picturePath, shape = LoomSquircle) {
         InitialBadge(id = id, name = name, size = size)
     }
 }

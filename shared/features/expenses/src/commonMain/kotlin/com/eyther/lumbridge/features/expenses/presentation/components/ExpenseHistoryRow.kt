@@ -164,14 +164,14 @@ private fun HistoryCard(
 ) {
     val recurringLabel = stringResource(Res.string.history_recurring)
     Surface(
-        onClick = onOpen,
-        enabled = enabled,
-        shape = cardSegmentShape(first = first, last = last),
-        color = Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
             .cardSegment(first = first, last = last, gap = HistoryRowGap)
             .testTag(cardTag),
+        onClick = onOpen,
+        enabled = enabled,
+        shape = cardSegmentShape(first = first, last = last),
+        color = Color.Transparent,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(LoomSpacing.medium),
@@ -188,20 +188,20 @@ private fun HistoryCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        text = title,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     // Recurring bills keep their category icon and get a small repeat mark.
                     if (recurring)
                         LoomIcon(
-                            glyph = Glyph.REPEAT,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp).semantics {
                                 contentDescription = recurringLabel
                             },
+                            glyph = Glyph.REPEAT,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             decorative = true,
                         )
                 }

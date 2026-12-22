@@ -102,16 +102,16 @@ private fun InnerHouseholdScreen(
             }
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("open_create_household"),
             text = stringResource(Res.string.ui_create_household),
             onClick = onCreate,
-            modifier = Modifier.fillMaxWidth().testTag("open_create_household"),
             enabled = !busy,
         )
         LoomSecondaryButton(
+            modifier = Modifier.fillMaxWidth().testTag("open_join_household"),
             text = stringResource(Res.string.ui_join_household),
             onClick = onJoin,
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth().testTag("open_join_household"),
         )
     }
 }

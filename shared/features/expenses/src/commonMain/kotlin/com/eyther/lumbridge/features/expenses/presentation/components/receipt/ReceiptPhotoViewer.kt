@@ -46,35 +46,35 @@ internal fun ReceiptPhotoViewer(photo: ReceiptPhotoUi, onInvalidPhoto: () -> Uni
                 .transformable(transform),
         ) {
             ReceiptImage(
-                photo = photo,
-                onInvalidPhoto = onInvalidPhoto,
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     scaleX = state.scale
                     scaleY = state.scale
                     translationX = state.offset.x
                     translationY = state.offset.y
                 },
+                photo = photo,
+                onInvalidPhoto = onInvalidPhoto,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
             FilledTonalIconButton(
+                modifier = Modifier.semantics { contentDescription = zoomOut },
                 onClick = state::zoomOut,
                 enabled = state.canZoomOut,
-                modifier = Modifier.semantics { contentDescription = zoomOut },
             ) {
                 Text("−")
             }
             FilledTonalIconButton(
+                modifier = Modifier.semantics { contentDescription = zoomIn },
                 onClick = state::zoomIn,
                 enabled = state.canZoomIn,
-                modifier = Modifier.semantics { contentDescription = zoomIn },
             ) {
                 Text("+")
             }
             LoomSecondaryButton(
+                modifier = Modifier.weight(1f).testTag("receipt_zoom_reset"),
                 text = stringResource(Res.string.receipt_zoom_reset),
                 onClick = state::reset,
-                modifier = Modifier.weight(1f).testTag("receipt_zoom_reset"),
             )
         }
     }

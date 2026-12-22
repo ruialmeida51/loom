@@ -40,12 +40,12 @@ fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
     }
     val absolute = calendarDateText(day = date.day, month = Month.entries[date.month - 1], year = date.year)
     Text(
+        modifier = modifier,
         text = if (date.time == null) {
             stringResource(Res.string.date_label_without_time, relative, absolute)
         } else {
             stringResource(Res.string.date_label, relative, absolute, date.time)
         },
-        modifier = modifier,
         style = MaterialTheme.typography.bodyMedium,
         color = if (date.daysFromToday < 0) {
             MaterialTheme.colorScheme.error

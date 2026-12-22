@@ -152,11 +152,11 @@ private fun ProfileHeader(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         MemberAvatar(
+            modifier = Modifier.testTag("member_profile_picture"),
             memberId = memberId,
             name = name,
             picturePath = avatarPath,
             size = ProfileAvatarSize,
-            modifier = Modifier.testTag("member_profile_picture"),
         )
         Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Row(
@@ -181,9 +181,9 @@ private fun BalanceSection(settlements: ImmutableList<MemberSettlementUi>) {
         GroupedSurface(modifier = Modifier.testTag("member_balance")) {
             if (settlements.isEmpty())
                 Text(
-                    stringResource(Res.string.member_profile_settled),
-                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(LoomSpacing.content),
+                    text = stringResource(Res.string.member_profile_settled),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             settlements.forEachIndexed { index, settlement ->
                 if (index > 0) LoomDivider()
@@ -218,7 +218,7 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
             name = settlement.otherName,
             picturePath = settlement.otherAvatarPath,
         )
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(modifier = Modifier.weight(1f), text = text, style = MaterialTheme.typography.bodyLarge)
         Text(
             settlement.amount,
             style = MaterialTheme.typography.titleSmall,
@@ -237,6 +237,7 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
         SectionTitle(title = stringResource(Res.string.member_profile_payment))
         if (payOptions != null)
             PayWithSection(
+                modifier = Modifier.testTag("member_payment"),
                 options = payOptions,
                 title = if (payOptions.amount != null) {
                     stringResource(Res.string.member_profile_pay, name, payOptions.amountLabel)
@@ -244,7 +245,6 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
                     null
                 },
                 hint = null,
-                modifier = Modifier.testTag("member_payment"),
             )
         else
             Text(

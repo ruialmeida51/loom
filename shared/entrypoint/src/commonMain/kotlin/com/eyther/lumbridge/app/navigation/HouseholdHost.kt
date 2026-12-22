@@ -130,6 +130,7 @@ fun HouseholdHost(
                             .forEach { (destination, label, glyph) ->
                                 val selected = state.activeRoot == destination
                                 NavigationBarItem(
+                                    modifier = Modifier.testTag("navigation_${glyph.name.lowercase()}"),
                                     selected = selected,
                                     onClick = { navigator.navigateTo(destination) },
                                     colors = NavigationBarItemDefaults.colors(
@@ -149,6 +150,11 @@ fun HouseholdHost(
                                     },
                                     label = {
                                         Text(
+                                            // Use the full tab width before truncating accessible
+                                            // larger text.
+                                            modifier = Modifier
+                                                .wrapContentWidth(unbounded = true)
+                                                .widthIn(max = tabWidth),
                                             text = label,
                                             fontWeight = if (selected) {
                                                 FontWeight.SemiBold
@@ -158,14 +164,8 @@ fun HouseholdHost(
                                             maxLines = 1,
                                             softWrap = false,
                                             overflow = TextOverflow.Ellipsis,
-                                            // Use the full tab width before truncating accessible
-                                            // larger text.
-                                            modifier = Modifier
-                                                .wrapContentWidth(unbounded = true)
-                                                .widthIn(max = tabWidth),
                                         )
                                     },
-                                    modifier = Modifier.testTag("navigation_${glyph.name.lowercase()}"),
                                 )
                             }
                     }

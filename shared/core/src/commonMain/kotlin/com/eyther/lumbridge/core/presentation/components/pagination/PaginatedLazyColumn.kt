@@ -47,8 +47,8 @@ fun PaginatedLazyColumn(
         threshold = fetchThreshold,
     )
     LazyColumn(
-        state = listState,
         modifier = modifier,
+        state = listState,
         contentPadding = contentPadding,
         verticalArrangement = verticalArrangement,
     ) {
@@ -64,9 +64,9 @@ fun PaginatedLazyColumn(
                     ) {
                         ErrorNotice(message = loadMoreError)
                         LoomSecondaryButton(
+                            modifier = Modifier.testTag("pagination_retry"),
                             text = stringResource(Res.string.ui_try_again),
                             onClick = onRetryLoadMore,
-                            modifier = Modifier.testTag("pagination_retry"),
                         )
                     }
                 }

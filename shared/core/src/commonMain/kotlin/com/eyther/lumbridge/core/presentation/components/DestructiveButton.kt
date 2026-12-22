@@ -17,9 +17,9 @@ fun DestructiveButton(
     filled: Boolean = false,
 ) {
     DefaultLoomButton(
+        modifier = modifier,
         text = text,
         onClick = onClick,
-        modifier = modifier,
         enabled = enabled,
         loading = loading,
         containerColor = if (filled) MaterialTheme.colorScheme.error else Color.Transparent,

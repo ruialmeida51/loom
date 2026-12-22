@@ -33,11 +33,11 @@ fun PendingShoppingItemRow(
     Column(Modifier.padding(start = if (indented) ShoppingIndentation else 0.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CheckCircle(
+                modifier = Modifier.size(48.dp),
                 checked = false,
                 onCheckedChange = null,
-                modifier = Modifier.size(48.dp),
             )
-            Text(name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Text(modifier = Modifier.weight(1f), text = name, style = MaterialTheme.typography.bodyLarge)
             if (error == null)
                 ActionProgress(size = 18.dp)
         }
@@ -49,9 +49,9 @@ fun PendingShoppingItemRow(
                 Text(message.getString(), color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LoomSecondaryButton(
+                        modifier = Modifier.testTag("retry_entry_$name"),
                         text = stringResource(Res.string.entry_retry),
                         onClick = onRetry,
-                        modifier = Modifier.testTag("retry_entry_$name"),
                     )
                     DestructiveIconButton(
                         description = stringResource(Res.string.entry_discard_description, name),

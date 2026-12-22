@@ -39,7 +39,6 @@ internal fun AccountIconPicker(
         ExpenseAccountIconDomain.entries.forEach { icon ->
             val isSelected = icon == selected
             Box(
-                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(IconChoiceSize)
                     .clip(LoomSquircle)
@@ -54,6 +53,7 @@ internal fun AccountIconPicker(
                         onClick = { onSelected(icon) },
                     )
                     .testTag("account_icon_${icon.key}"),
+                contentAlignment = Alignment.Center,
             ) {
                 LoomIcon(
                     glyph = icon.toGlyph(),

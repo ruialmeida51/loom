@@ -17,9 +17,9 @@ fun LoomButton(
     glyph: Glyph? = null,
 ) {
     DefaultLoomButton(
+        modifier = modifier,
         text = text,
         onClick = onClick,
-        modifier = modifier,
         enabled = enabled,
         loading = loading,
         glyph = glyph,
@@ -39,9 +39,9 @@ fun LoomTonalButton(
     glyph: Glyph? = null,
 ) {
     DefaultLoomButton(
+        modifier = modifier,
         text = text,
         onClick = onClick,
-        modifier = modifier,
         enabled = enabled,
         loading = loading,
         glyph = glyph,

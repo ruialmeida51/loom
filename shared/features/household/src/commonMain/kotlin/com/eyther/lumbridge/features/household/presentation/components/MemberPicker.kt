@@ -29,6 +29,12 @@ fun MemberPicker(
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { if (enabled) expanded = it }) {
         OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(
+                    type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                    enabled = enabled,
+                ),
             value = members.firstOrNull { it.id == selectedId }?.name.orEmpty(),
             onValueChange = {},
             label = { Text(label) },
@@ -36,12 +42,6 @@ fun MemberPicker(
             singleLine = true,
             enabled = enabled,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(
-                    type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                    enabled = enabled,
-                ),
         )
         ExposedDropdownMenu(
             expanded = expanded && enabled,

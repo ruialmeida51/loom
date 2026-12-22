@@ -112,17 +112,17 @@ fun UsageDataConsentBottomSheet(
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
             LoomButton(
-                stringResource(Res.string.consent_allow_all),
-                onAllowAll,
+                modifier = Modifier.fillMaxWidth().testTag("consent_allow_all"),
+                text = stringResource(Res.string.consent_allow_all),
+                onClick = onAllowAll,
                 enabled = ready,
                 loading = busy,
-                modifier = Modifier.fillMaxWidth().testTag("consent_allow_all"),
             )
             LoomButton(
-                stringResource(Res.string.consent_save),
-                onSave,
-                enabled = ready && !busy,
                 modifier = Modifier.fillMaxWidth().testTag("consent_save"),
+                text = stringResource(Res.string.consent_save),
+                onClick = onSave,
+                enabled = ready && !busy,
             )
         }
     }
@@ -154,10 +154,10 @@ private fun ConsentRow(
             )
         }
         Switch(
+            modifier = Modifier.testTag(tag),
             checked = checked,
             onCheckedChange = onChanged,
             enabled = enabled,
-            modifier = Modifier.testTag(tag),
         )
     }
 }

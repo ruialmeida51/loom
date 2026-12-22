@@ -66,8 +66,8 @@ internal fun ExpensesSheetHost(
             Box(Modifier.fillMaxSize()) {
                 content()
                 SuccessSnackbar(
-                    message = state.successMessage,
                     modifier = Modifier.align(Alignment.BottomCenter),
+                    message = state.successMessage,
                 )
             }
         },

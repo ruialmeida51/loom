@@ -28,9 +28,9 @@ internal fun MemberBalanceRow(member: MemberBalanceUi) {
         else -> MaterialTheme.colorScheme.error
     }
     Row(
+        modifier = Modifier.padding(vertical = LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
-        modifier = Modifier.padding(vertical = LoomSpacing.small),
     ) {
         MemberAvatar(
             memberId = member.member.id,

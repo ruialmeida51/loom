@@ -57,29 +57,6 @@ internal fun ShoppingLineInput(
     val label = stringResource(Res.string.ui_item_name)
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     BasicTextField(
-        value = shown,
-        onValueChange = { next ->
-            field = next
-            if (next.text != value) onValue(next.text)
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Next,
-        ),
-        keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = MaterialTheme.colorScheme.onSurface,
-            textDecoration = textDecoration,
-        ),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        decorationBox = { input ->
-            Box {
-                if (shown.text.isEmpty() && placeholder != null)
-                    Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                input()
-            }
-        },
         modifier = modifier
             .focusRequester(focusRequester)
             .onFocusChanged { state ->
@@ -104,5 +81,28 @@ internal fun ShoppingLineInput(
                 }
             }
             .semantics { contentDescription = label },
+        value = shown,
+        onValueChange = { next ->
+            field = next
+            if (next.text != value) onValue(next.text)
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Next,
+        ),
+        keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            textDecoration = textDecoration,
+        ),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        decorationBox = { input ->
+            Box {
+                if (shown.text.isEmpty() && placeholder != null)
+                    Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                input()
+            }
+        },
     )
 }

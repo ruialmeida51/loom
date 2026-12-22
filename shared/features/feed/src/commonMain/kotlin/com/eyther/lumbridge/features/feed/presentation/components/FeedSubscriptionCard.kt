@@ -51,6 +51,7 @@ internal fun FeedSubscriptionCard(
     GroupedSurface(modifier = Modifier.testTag("feed_subscription_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NavigationRow(
+                modifier = Modifier.weight(1f).testTag("edit_feed_${subscription.id}"),
                 title = subscription.publisher,
                 description = stringResource(
                     when (subscription.status) {
@@ -65,7 +66,6 @@ internal fun FeedSubscriptionCard(
                 glyph = Glyph.FEED,
                 enabled = enabled,
                 onClick = onEdit,
-                modifier = Modifier.weight(1f).testTag("edit_feed_${subscription.id}"),
             )
             if (loading) {
                 Box(
@@ -99,7 +99,6 @@ internal fun FeedSubscriptionCard(
             }
         }
         Text(
-            text = subscription.url,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -107,6 +106,7 @@ internal fun FeedSubscriptionCard(
                     end = LoomSpacing.content,
                     bottom = LoomSpacing.medium,
                 ),
+            text = subscription.url,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

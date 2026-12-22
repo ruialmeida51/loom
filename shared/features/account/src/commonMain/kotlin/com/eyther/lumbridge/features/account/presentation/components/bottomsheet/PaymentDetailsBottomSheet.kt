@@ -90,6 +90,7 @@ private fun PaymentField(
     tag: String,
 ) {
     OutlinedTextField(
+        modifier = Modifier.fillMaxWidth().testTag(tag),
         value = value,
         onValueChange = onValue,
         label = { Text(label) },
@@ -97,6 +98,5 @@ private fun PaymentField(
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        modifier = Modifier.fillMaxWidth().testTag(tag),
     )
 }

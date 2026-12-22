@@ -33,27 +33,27 @@ fun DialogActions(
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         LoomSecondaryButton(
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("dialog_dismiss"),
             text = dismissText,
             onClick = onDismiss,
             enabled = !busy,
-            modifier = Modifier.weight(1f).fillMaxHeight().testTag("dialog_dismiss"),
         )
         if (destructive)
             DestructiveButton(
+                modifier = confirmModifier.weight(1f).fillMaxHeight(),
                 text = confirmText,
                 onClick = onConfirm,
                 enabled = confirmEnabled,
                 loading = busy,
                 filled = true,
-                modifier = confirmModifier.weight(1f).fillMaxHeight(),
             )
         else
             LoomButton(
+                modifier = confirmModifier.weight(1f).fillMaxHeight(),
                 text = confirmText,
                 onClick = onConfirm,
                 enabled = confirmEnabled,
                 loading = busy,
-                modifier = confirmModifier.weight(1f).fillMaxHeight(),
             )
     }
 }

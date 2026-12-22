@@ -28,7 +28,7 @@ fun FinancialRecordActions(
     onShare: (() -> Unit)? = null,
 ) {
     onShare?.let { share ->
-        IconButton(onClick = share, modifier = Modifier.testTag("${testTag}_share")) {
+        IconButton(modifier = Modifier.testTag("${testTag}_share"), onClick = share) {
             LoomIcon(glyph = Glyph.SHARE)
         }
     }

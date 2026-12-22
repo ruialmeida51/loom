@@ -76,6 +76,7 @@ internal fun TaskScheduleFields(
     GroupedSurface {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NavigationRow(
+                modifier = Modifier.weight(1f).testTag("task_date"),
                 title = stringResource(Res.string.task_due_date),
                 description = if (hasDueDate) {
                     calendarDateText(date)
@@ -85,39 +86,38 @@ internal fun TaskScheduleFields(
                 glyph = Glyph.CALENDAR,
                 onClick = { showDatePicker = true },
                 enabled = !busy,
-                modifier = Modifier.weight(1f).testTag("task_date"),
             )
             if (hasDueDate)
                 DestructiveIconButton(
+                    modifier = Modifier.padding(end = LoomSpacing.small),
                     description = stringResource(Res.string.task_remove_date),
                     onClick = { onDueDateEnabled(false) },
                     enabled = !busy,
-                    modifier = Modifier.padding(end = LoomSpacing.small),
                 )
         }
     }
     if (hasDueDate) {
         val notificationLabel = stringResource(Res.string.task_notify_household)
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(notificationLabel, modifier = Modifier.weight(1f))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(modifier = Modifier.weight(1f), text = notificationLabel)
             Switch(
-                checked = notificationEnabled,
-                onCheckedChange = onNotificationEnabled,
-                enabled = !busy,
                 modifier = Modifier.testTag("task_notification").semantics {
                     contentDescription = notificationLabel
                 },
+                checked = notificationEnabled,
+                onCheckedChange = onNotificationEnabled,
+                enabled = !busy,
             )
         }
         if (notificationEnabled) {
             GroupedSurface {
                 NavigationRow(
+                    modifier = Modifier.testTag("task_time"),
                     title = stringResource(Res.string.task_notification_time),
                     value = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
                     glyph = Glyph.BELL,
                     onClick = { showTimePicker = true },
                     enabled = !busy,
-                    modifier = Modifier.testTag("task_time"),
                 )
             }
             Text(

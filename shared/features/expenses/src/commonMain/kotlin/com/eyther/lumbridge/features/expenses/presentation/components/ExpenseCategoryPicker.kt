@@ -51,9 +51,9 @@ internal fun ExpenseCategoryPicker(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         Text(
+            modifier = Modifier.padding(contentPadding),
             text = stringResource(Res.string.form_category),
             style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(contentPadding),
         )
         Row(
             modifier = Modifier
@@ -98,14 +98,14 @@ private fun CategoryItem(
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
         IconTile(
-            glyph = category.toGlyph(),
-            size = CategoryTileSize,
-            tint = category.toTint(),
             modifier = if (selected) {
                 Modifier.border(width = 2.dp, color = tint, shape = LoomSquircle)
             } else {
                 Modifier
             },
+            glyph = category.toGlyph(),
+            size = CategoryTileSize,
+            tint = category.toTint(),
         )
         Text(
             text = category.label(),

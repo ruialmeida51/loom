@@ -29,10 +29,10 @@ fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
+            modifier = Modifier.weight(1f),
             text = value,
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
         )
     }
 }

@@ -36,11 +36,11 @@ fun FollowFeedBottomSheet(
     ) {
         Text(stringResource(Res.string.ui_paste_an_rss_or_atom_feed_url_articles_will))
         OutlinedTextField(
-            url,
-            onUrl,
+            modifier = Modifier.fillMaxWidth(),
+            value = url,
+            onValueChange = onUrl,
             label = { Text(stringResource(Res.string.ui_feed_url_hint)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         )
         formError?.let { message ->

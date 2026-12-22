@@ -81,11 +81,11 @@ fun AccountGuestsSection(
             )
         }
         LoomSecondaryButton(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("add_account_guest"),
             text = stringResource(Res.string.account_guest_add),
             onClick = { naming = GuestNaming(guest = null) },
             enabled = canAdd,
             glyph = Glyph.PLUS,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("add_account_guest"),
         )
         if (guests.size >= ExpenseGuestDomain.MAXIMUM_PER_ACCOUNT)
             Text(
@@ -125,16 +125,17 @@ private fun GuestRow(
     ) {
         MemberAvatar(memberId = guest.id, name = guest.name)
         Text(
-            guest.name,
+            modifier = Modifier.weight(1f),
+            text = guest.name,
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
         GuestTag()
         if (busy) ActionProgress()
         else
             ActionMenu(
+                modifier = Modifier.testTag("guest_actions_${guest.name}"),
                 items = listOf(
                     ActionMenuItem(
                         text = TextResource.Resource(Res.string.account_guest_rename),
@@ -149,7 +150,6 @@ private fun GuestRow(
                     ),
                 ),
                 contentDescription = stringResource(Res.string.account_guest_actions, guest.name),
-                modifier = Modifier.testTag("guest_actions_${guest.name}"),
             )
     }
 }
@@ -175,11 +175,11 @@ private fun GuestNameDialog(
         },
         text = {
             OutlinedTextField(
+                modifier = Modifier.fillMaxWidth().testTag("guest_name_field"),
                 value = name,
                 onValueChange = { name = it.take(ExpenseGuestDomain.MAXIMUM_NAME_LENGTH) },
                 singleLine = true,
                 label = { Text(stringResource(Res.string.account_guest_name)) },
-                modifier = Modifier.fillMaxWidth().testTag("guest_name_field"),
             )
         },
         confirmButton = {

@@ -42,7 +42,6 @@ fun CheckCircle(
     val shape = if (square) RoundedCornerShape(6.dp) else CircleShape
     val colors = MaterialTheme.colorScheme
     Box(
-        contentAlignment = Alignment.Center,
         modifier = modifier
             .size(CheckCircleTouchSize)
             .then(
@@ -55,9 +54,9 @@ fun CheckCircle(
                         onValueChange = onCheckedChange,
                     ),
             ),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(CheckCircleSize)
                 .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
@@ -73,13 +72,14 @@ fun CheckCircle(
                             shape,
                         ),
                 ),
+            contentAlignment = Alignment.Center,
         ) {
             if (checked)
                 LoomIcon(
+                    modifier = Modifier.size(CheckCircleGlyphSize),
                     glyph = Glyph.CHECK,
                     tint = colors.onPrimary,
                     decorative = true,
-                    modifier = Modifier.size(CheckCircleGlyphSize),
                 )
         }
     }

@@ -43,12 +43,12 @@ internal fun PasswordInput(
 ) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChanged,
-        label = { Text(stringResource(Res.string.ui_password)) },
         modifier = Modifier.fillMaxWidth().testTag("auth_password").semantics {
             contentType = ContentType.Password
         },
+        value = value,
+        onValueChange = onValueChanged,
+        label = { Text(stringResource(Res.string.ui_password)) },
         enabled = enabled,
         singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),

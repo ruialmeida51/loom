@@ -76,23 +76,23 @@ fun ShoppingItemRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CheckCircle(
+                modifier = Modifier.size(48.dp).testTag("check_${item.name}").semantics {
+                    contentDescription = item.displayName()
+                },
                 checked = if (selectionMode) selected else item.checked,
                 onCheckedChange = { if (selectionMode) onSelect() else onToggle(item) },
                 enabled = !busy,
                 square = selectionMode,
-                modifier = Modifier.size(48.dp).testTag("check_${item.name}").semantics {
-                    contentDescription = item.displayName()
-                },
             )
             if (editing)
                 ShoppingLineInput(
+                    modifier = Modifier.weight(1f).testTag("edit_input_${item.name}"),
                     value = editingName,
                     onValue = onEditingName,
                     onNext = onEditingNext,
                     onFocusLost = { onEditingFinished(item.id) },
                     onDeleteEmpty = onEditingDeleteEmpty,
                     textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
-                    modifier = Modifier.weight(1f).testTag("edit_input_${item.name}"),
                 )
             else
                 Column(
@@ -119,15 +119,15 @@ fun ShoppingItemRow(
                 }
             if (item.favorite)
                 LoomIcon(
+                    modifier = Modifier.size(16.dp),
                     glyph = Glyph.STAR,
                     tint = MaterialTheme.colorScheme.primary,
                     decorative = true,
-                    modifier = Modifier.size(16.dp),
                 )
             if (!selectionMode)
                 ActionMenu(
-                    contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
                     modifier = Modifier.testTag("actions_${item.name}"),
+                    contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
                     items = buildList {
                         add(
                             ActionMenuItem(

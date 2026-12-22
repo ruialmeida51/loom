@@ -130,12 +130,12 @@ private fun InnerExpenseAccountFormScreen(
             }
             if (members.isNotEmpty()) {
                 OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = name,
                     onValueChange = onName,
                     singleLine = true,
                     enabled = !busy,
                     label = { Text(stringResource(Res.string.account_name)) },
-                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     stringResource(Res.string.account_icon),
@@ -167,11 +167,12 @@ private fun InnerExpenseAccountFormScreen(
                             onCheckedChange = { onParticipant(member.id) },
                             enabled = !editing && !busy && member.id != userId,
                         )
-                        Text(member.name, modifier = Modifier.padding(top = 12.dp))
+                        Text(modifier = Modifier.padding(top = 12.dp), text = member.name)
                     }
                 }
                 if (showsGuests)
                     AccountGuestsSection(
+                        modifier = Modifier.padding(top = 8.dp),
                         guests = guests,
                         canAdd = canAddGuest,
                         busyId = guestBusyId,
@@ -179,16 +180,15 @@ private fun InnerExpenseAccountFormScreen(
                         onAdd = onGuestAdded,
                         onRename = onGuestRenamed,
                         onRemove = onGuestRemoved,
-                        modifier = Modifier.padding(top = 8.dp),
                     )
             }
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("save_expense_account"),
             text = stringResource(Res.string.account_save),
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("save_expense_account"),
         )
     }
 }

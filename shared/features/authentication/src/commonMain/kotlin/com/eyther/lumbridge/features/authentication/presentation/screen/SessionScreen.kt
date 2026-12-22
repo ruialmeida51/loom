@@ -98,8 +98,8 @@ private fun InnerSessionScreen(
                 Box(Modifier.fillMaxSize()) {
                     authenticatedContent(id, context, signingOut, signOutError)
                     SuccessSnackbar(
-                        message = selectionMessage,
                         modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
+                        message = selectionMessage,
                     )
                     selectionError?.let { message ->
                         Box(

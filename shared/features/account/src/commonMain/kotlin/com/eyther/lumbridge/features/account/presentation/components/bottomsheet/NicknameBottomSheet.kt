@@ -38,10 +38,10 @@ fun NicknameBottomSheet(
             style = MaterialTheme.typography.bodyMedium,
         )
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("nickname_input"),
             value = nickname,
             onValueChange = onChanged,
             label = { Text(stringResource(Res.string.ui_nickname_title)) },
-            modifier = Modifier.fillMaxWidth().testTag("nickname_input"),
             singleLine = true,
             enabled = !busy,
             isError = error != null,

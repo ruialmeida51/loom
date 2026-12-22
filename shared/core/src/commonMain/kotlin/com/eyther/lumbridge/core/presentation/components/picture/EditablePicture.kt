@@ -60,12 +60,12 @@ fun EditablePicture(
     }
     Box(modifier = modifier) {
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(size)
                 .clip(shape)
                 .clickable(enabled = enabled && !saving, role = Role.Button, onClick = open)
                 .semantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
         ) {
             content()
             if (saving)
@@ -73,36 +73,37 @@ fun EditablePicture(
         }
         // A Surface takes the touches over it, so the badge itself must open the picker too.
         Surface(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(PencilBadgeSize)
+                .testTag("picture_edit_badge")
+                .clearAndSetSemantics {},
             onClick = open,
             enabled = enabled && !saving,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(PencilBadgeSize)
-                .testTag("picture_edit_badge")
-                .clearAndSetSemantics {},
         ) {
             LoomIcon(
+                modifier = Modifier.padding(7.dp),
                 glyph = Glyph.EDIT,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 decorative = true,
-                modifier = Modifier.padding(7.dp),
             )
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
+                modifier = Modifier.testTag("picture_choose"),
                 text = { Text(stringResource(Res.string.picture_choose)) },
                 onClick = {
                     menuOpen = false
                     onChoose()
                 },
-                modifier = Modifier.testTag("picture_choose"),
             )
             onRemove?.let { remove ->
                 DropdownMenuItem(
+                    modifier = Modifier.testTag("picture_remove"),
                     text = {
                         Text(
                             stringResource(Res.string.picture_remove),
@@ -113,7 +114,6 @@ fun EditablePicture(
                         menuOpen = false
                         remove()
                     },
-                    modifier = Modifier.testTag("picture_remove"),
                 )
             }
         }

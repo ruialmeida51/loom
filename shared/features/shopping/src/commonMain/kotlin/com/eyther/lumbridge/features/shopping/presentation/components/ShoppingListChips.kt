@@ -68,18 +68,18 @@ fun ShoppingListChips(
     Column(modifier = modifier) {
         PillRowHeader(title = stringResource(Res.string.lists_header)) {
             PillRowAction(
+                modifier = Modifier.testTag("shopping_share"),
                 label = stringResource(Res.string.share_list),
                 glyph = Glyph.SHARE,
                 onClick = onShare,
                 enabled = favoritesEnabled,
-                modifier = Modifier.testTag("shopping_share"),
             )
             PillRowAction(
+                modifier = Modifier.testTag("shopping_favorites"),
                 label = stringResource(Res.string.favorites_title),
                 glyph = Glyph.STAR,
                 onClick = onFavorites,
                 enabled = favoritesEnabled,
-                modifier = Modifier.testTag("shopping_favorites"),
             )
         }
         Row(
@@ -99,11 +99,6 @@ fun ShoppingListChips(
             lists.forEach { list ->
                 val selected = list.id == selectedListId
                 PillChip(
-                    text = list.name,
-                    selected = selected,
-                    leadingGlyph = list.icon.toGlyph(),
-                    trailingGlyph = if (selected) Glyph.CHEVRON_DOWN else null,
-                    onClick = { if (selected) onManage() else onSelect(list.id) },
                     modifier = if (selected) {
                         Modifier.testTag("manage_lists").semantics {
                             contentDescription = "${list.name}, $manage"
@@ -111,12 +106,17 @@ fun ShoppingListChips(
                     } else {
                         Modifier.testTag("list_chip_${list.name}")
                     },
+                    text = list.name,
+                    selected = selected,
+                    leadingGlyph = list.icon.toGlyph(),
+                    trailingGlyph = if (selected) Glyph.CHEVRON_DOWN else null,
+                    onClick = { if (selected) onManage() else onSelect(list.id) },
                 )
             }
             AddPill(
+                modifier = Modifier.testTag("shopping_new_list"),
                 label = stringResource(Res.string.ui_new_list),
                 onClick = onCreate,
-                modifier = Modifier.testTag("shopping_new_list"),
             )
         }
     }

@@ -32,16 +32,16 @@ fun SectionTitle(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(modifier = Modifier.weight(1f), text = title, style = MaterialTheme.typography.titleLarge)
         if (action != null)
             // A quiet header link: the section's content carries the visual weight.
             Box(
-                contentAlignment = Alignment.CenterEnd,
                 modifier = Modifier
                     .heightIn(min = SectionActionMinimumHeight)
                     .clip(MaterialTheme.shapes.extraSmall)
                     .clickable(role = Role.Button, onClick = onAction)
                     .padding(horizontal = LoomSpacing.extraSmall),
+                contentAlignment = Alignment.CenterEnd,
             ) {
                 Text(
                     text = action,

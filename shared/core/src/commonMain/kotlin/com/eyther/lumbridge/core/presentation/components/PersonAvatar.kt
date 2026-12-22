@@ -76,11 +76,11 @@ fun MemberAvatar(
     size: Dp = AvatarSize,
 ) {
     // The stored photo, when there is one, replaces the coloured initials.
-    RemotePicture(path = picturePath, shape = CircleShape, modifier = modifier.size(size)) {
+    RemotePicture(modifier = modifier.size(size), path = picturePath, shape = CircleShape) {
         PersonAvatar(
+            modifier = Modifier.fillMaxSize(),
             initials = memberInitial(name),
             size = size,
-            modifier = Modifier.fillMaxSize(),
             containerColor = LoomColors.member(memberId),
             contentColor = LoomColors.onMember,
         )

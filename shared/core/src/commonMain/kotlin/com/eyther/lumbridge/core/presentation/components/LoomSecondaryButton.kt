@@ -24,9 +24,9 @@ fun LoomSecondaryButton(
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     DefaultLoomButton(
+        modifier = modifier,
         text = text,
         onClick = onClick,
-        modifier = modifier,
         enabled = enabled,
         loading = loading,
         glyph = glyph,

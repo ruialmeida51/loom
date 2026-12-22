@@ -52,6 +52,11 @@ fun PillChip(
     role: Role = Role.Tab,
 ) {
     Surface(
+        modifier = modifier
+            .heightIn(min = PillHeight)
+            .widthIn(max = PillMaximumWidth)
+            .clip(CircleShape)
+            .selectable(selected = selected, role = role, onClick = onClick),
         shape = CircleShape,
         color = if (selected) {
             MaterialTheme.colorScheme.inverseSurface
@@ -65,11 +70,6 @@ fun PillChip(
         },
         shadowElevation = if (!selected && LoomColors.cardShadow) 1.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, LoomColors.cardBorder),
-        modifier = modifier
-            .heightIn(min = PillHeight)
-            .widthIn(max = PillMaximumWidth)
-            .clip(CircleShape)
-            .selectable(selected = selected, role = role, onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(
@@ -81,26 +81,26 @@ fun PillChip(
         ) {
             leadingGlyph?.let {
                 LoomIcon(
+                    modifier = Modifier.size(PillGlyphSize),
                     glyph = it,
                     tint = LocalContentColor.current,
                     decorative = true,
-                    modifier = Modifier.size(PillGlyphSize),
                 )
             }
             Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             trailingGlyph?.let {
                 LoomIcon(
+                    modifier = Modifier.size(16.dp),
                     glyph = it,
                     tint = LocalContentColor.current,
                     decorative = true,
-                    modifier = Modifier.size(16.dp),
                 )
             }
         }
@@ -114,12 +114,12 @@ fun PillChip(
 @Composable
 fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier.heightIn(min = PillHeight).semantics { role = Role.Button },
         onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.primary,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
-        modifier = modifier.heightIn(min = PillHeight).semantics { role = Role.Button },
     ) {
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 16.dp),
@@ -127,10 +127,10 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             LoomIcon(
+                modifier = Modifier.size(PillGlyphSize),
                 glyph = Glyph.PLUS,
                 tint = LocalContentColor.current,
                 decorative = true,
-                modifier = Modifier.size(PillGlyphSize),
             )
             Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
@@ -153,10 +153,10 @@ fun PillRowHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
+            modifier = Modifier.weight(1f),
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
@@ -176,12 +176,12 @@ fun PillRowAction(
     enabled: Boolean = true,
 ) {
     Surface(
+        modifier = modifier.heightIn(min = 36.dp),
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = modifier.heightIn(min = 36.dp),
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 14.dp),
@@ -189,10 +189,10 @@ fun PillRowAction(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             LoomIcon(
+                modifier = Modifier.size(16.dp),
                 glyph = glyph,
                 tint = LocalContentColor.current,
                 decorative = true,
-                modifier = Modifier.size(16.dp),
             )
             Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }

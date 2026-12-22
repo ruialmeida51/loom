@@ -53,11 +53,11 @@ internal fun ExpenseAccountChips(
     Column(modifier = modifier) {
         PillRowHeader(title = stringResource(Res.string.account_header)) {
             PillRowAction(
+                modifier = Modifier.testTag("share_balances"),
                 label = stringResource(Res.string.balance_share_action),
                 glyph = Glyph.SHARE,
                 onClick = onShare,
                 enabled = shareEnabled,
-                modifier = Modifier.testTag("share_balances"),
             )
             ActionMenu(modifier = Modifier.testTag("balances_actions"), items = menu)
         }
@@ -80,21 +80,21 @@ internal fun ExpenseAccountChips(
                 val label = accountLabel(account)
                 // A chip only selects; the header's ⋮ holds what can be done with the selection.
                 PillChip(
-                    text = label,
-                    selected = isSelected,
-                    leadingGlyph = account.glyph(),
-                    onClick = { if (!isSelected) onSelect(account.id) },
                     modifier = if (isSelected) {
                         Modifier.testTag("expense_accounts")
                     } else {
                         Modifier.testTag("account_chip_${account.name}")
                     },
+                    text = label,
+                    selected = isSelected,
+                    leadingGlyph = account.glyph(),
+                    onClick = { if (!isSelected) onSelect(account.id) },
                 )
             }
             AddPill(
+                modifier = Modifier.testTag("expense_new_account"),
                 label = stringResource(Res.string.account_new_short),
                 onClick = onCreate,
-                modifier = Modifier.testTag("expense_new_account"),
             )
         }
     }

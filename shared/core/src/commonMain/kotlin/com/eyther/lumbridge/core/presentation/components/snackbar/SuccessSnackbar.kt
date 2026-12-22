@@ -101,23 +101,22 @@ fun SuccessSnackbar(
                 ) {
                     if (!hasAction) {
                         LoomIcon(
+                            modifier = Modifier.size(SnackbarIconSize),
                             glyph = Glyph.CHECK,
                             tint = LoomColors.snackbarAction,
                             decorative = true,
-                            modifier = Modifier.size(SnackbarIconSize),
                         )
                         Box(Modifier.size(width = 10.dp, height = 1.dp))
                     }
                     Text(
-                        text = message?.getString().orEmpty(),
                         modifier = Modifier.padding(vertical = 12.dp).weight(1f, fill = false),
+                        text = message?.getString().orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (hasAction)
                         Box(
-                            contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .padding(start = 8.dp)
                                 .heightIn(min = SnackbarActionMinimumSize)
@@ -129,6 +128,7 @@ fun SuccessSnackbar(
                                 )
                                 .padding(horizontal = 12.dp)
                                 .testTag("snackbar_action"),
+                            contentAlignment = Alignment.Center,
                         ) {
                             if (actionLoading)
                                 CircularProgressIndicator(

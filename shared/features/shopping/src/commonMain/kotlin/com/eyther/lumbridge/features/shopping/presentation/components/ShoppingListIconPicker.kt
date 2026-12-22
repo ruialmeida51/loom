@@ -39,7 +39,6 @@ fun ShoppingListIconPicker(
         ShoppingListIconDomain.entries.forEach { icon ->
             val isSelected = icon == selected
             Box(
-                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(IconChoiceSize)
                     .clip(LoomSquircle)
@@ -54,6 +53,7 @@ fun ShoppingListIconPicker(
                         onClick = { onSelected(icon) },
                     )
                     .testTag("list_icon_${icon.key}"),
+                contentAlignment = Alignment.Center,
             ) {
                 LoomIcon(
                     glyph = icon.toGlyph(),

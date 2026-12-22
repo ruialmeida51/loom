@@ -34,6 +34,10 @@ internal fun PersonalBalanceCard(balance: BalanceSummaryUi, everyoneSettled: Boo
             },
         ) {
             Text(
+                modifier = Modifier.padding(
+                    horizontal = LoomSpacing.small,
+                    vertical = LoomSpacing.extraSmall,
+                ),
                 text = stringResource(
                     when {
                         balance.isSettled && everyoneSettled -> Res.string.balance_all_settled
@@ -48,10 +52,6 @@ internal fun PersonalBalanceCard(balance: BalanceSummaryUi, everyoneSettled: Boo
                     balance.isOwed -> LoomColors.onPositiveContainer
                     else -> MaterialTheme.colorScheme.onErrorContainer
                 },
-                modifier = Modifier.padding(
-                    horizontal = LoomSpacing.small,
-                    vertical = LoomSpacing.extraSmall,
-                ),
             )
         }
         if (!balance.isSettled)

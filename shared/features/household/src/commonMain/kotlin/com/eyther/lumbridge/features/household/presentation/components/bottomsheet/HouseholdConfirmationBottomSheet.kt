@@ -42,12 +42,12 @@ fun HouseholdConfirmationBottomSheet(
         balanceContent()
         if (confirmation.requiresName)
             OutlinedTextField(
+                modifier = Modifier.fillMaxWidth().testTag("household_confirmation_name"),
                 value = confirmationName,
                 onValueChange = onNameChanged,
                 label = { Text(stringResource(Res.string.management_confirm_name, name)) },
                 singleLine = true,
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().testTag("household_confirmation_name"),
             )
         error?.let { ErrorNotice(message = it) }
     }

@@ -40,6 +40,7 @@ internal fun ProfilePictureHeader(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         EditablePicture(
+            modifier = Modifier.testTag("profile_picture"),
             description = description,
             shape = CircleShape,
             size = HeaderAvatarSize,
@@ -47,7 +48,6 @@ internal fun ProfilePictureHeader(
             saving = saving,
             onChoose = onChange,
             onRemove = if (hasPicture) onRemove else null,
-            modifier = Modifier.testTag("profile_picture"),
         ) {
             MemberAvatar(
                 memberId = userId,

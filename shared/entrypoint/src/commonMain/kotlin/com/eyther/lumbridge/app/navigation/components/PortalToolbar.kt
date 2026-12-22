@@ -97,28 +97,28 @@ internal fun PortalToolbar(
                 picturePath = householdPicturePath,
             )
             Text(
-                name,
+                modifier = Modifier.weight(1f, fill = false),
+                text = name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             LoomIcon(
+                modifier = Modifier.size(18.dp),
                 glyph = Glyph.CHEVRON_DOWN,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 decorative = true,
-                modifier = Modifier.size(18.dp),
             )
         }
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onAccount)
                 .testTag("open_my_account")
                 .semantics { contentDescription = accountLabel },
+            contentAlignment = Alignment.Center,
         ) {
             if (loadingProfile)
                 Box(
@@ -134,10 +134,10 @@ internal fun PortalToolbar(
                     },
                 ) {
                     MemberAvatar(
+                        modifier = Modifier.size(AvatarSize),
                         memberId = userId,
                         name = nickname.ifBlank { accountLabel },
                         picturePath = avatarPath,
-                        modifier = Modifier.size(AvatarSize),
                     )
                 }
             }

@@ -79,12 +79,12 @@ private fun InnerEmailVerificationScreen(
             subtitle = stringResource(Res.string.verification_description, email),
         )
         OutlinedTextField(
-            value = code,
-            onValueChange = onCodeChanged,
-            label = { Text(stringResource(Res.string.verification_code_label)) },
             modifier = Modifier.fillMaxWidth().testTag("verification_code").semantics {
                 contentType = ContentType.SmsOtpCode
             },
+            value = code,
+            onValueChange = onCodeChanged,
+            label = { Text(stringResource(Res.string.verification_code_label)) },
             singleLine = true,
             enabled = !verifying && !resending,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -95,9 +95,9 @@ private fun InnerEmailVerificationScreen(
             Text(value.getString(), color = MaterialTheme.colorScheme.secondary)
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("verification_submit"),
             text = stringResource(Res.string.verification_submit),
             onClick = onVerify,
-            modifier = Modifier.fillMaxWidth().testTag("verification_submit"),
             loading = verifying,
             enabled = canVerify,
         )
@@ -106,9 +106,9 @@ private fun InnerEmailVerificationScreen(
             style = MaterialTheme.typography.bodySmall,
         )
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
             text = stringResource(Res.string.verification_resend),
             onClick = onResend,
-            modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
             loading = resending,
             enabled = canResend,
         )

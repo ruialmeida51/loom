@@ -35,19 +35,19 @@ internal fun <T> MenuPreferenceRow(
 ) {
     var expanded by remember { mutableStateOf(false) }
     NavigationRow(
+        modifier = Modifier.testTag("${tag}_preference"),
         title = title,
         value = label(selected),
         glyph = glyph,
         onClick = { expanded = true },
         enabled = enabled,
-        modifier = Modifier.testTag("${tag}_preference"),
         trailingContent = {
             Box(modifier = Modifier.testTag("${tag}_menu_anchor")) {
                 LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
                 DropdownMenu(
+                    modifier = Modifier.testTag("${tag}_menu"),
                     expanded = expanded && enabled,
                     onDismissRequest = { expanded = false },
-                    modifier = Modifier.testTag("${tag}_menu"),
                 ) {
                     choices.forEach { choice ->
                         DropdownMenuItem(

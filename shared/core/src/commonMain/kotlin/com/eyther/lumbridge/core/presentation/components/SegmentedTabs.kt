@@ -50,15 +50,6 @@ fun SegmentedTabs(
             tabs.forEachIndexed { index, tab ->
                 val selected = index == selectedIndex
                 Surface(
-                    shape = CircleShape,
-                    color = when {
-                        !selected -> Color.Transparent
-                        LoomColors.cardShadow -> {
-                            MaterialTheme.colorScheme.surfaceContainerLowest
-                        }
-                        else -> MaterialTheme.colorScheme.surfaceBright
-                    },
-                    shadowElevation = if (selected && LoomColors.cardShadow) 1.dp else 0.dp,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 40.dp)
@@ -69,9 +60,19 @@ fun SegmentedTabs(
                             onClick = { onSelect(index) },
                         )
                         .testTag(tab.tag),
+                    shape = CircleShape,
+                    color = when {
+                        !selected -> Color.Transparent
+                        LoomColors.cardShadow -> {
+                            MaterialTheme.colorScheme.surfaceContainerLowest
+                        }
+                        else -> MaterialTheme.colorScheme.surfaceBright
+                    },
+                    shadowElevation = if (selected && LoomColors.cardShadow) 1.dp else 0.dp,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                             text = tab.label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
@@ -82,7 +83,6 @@ fun SegmentedTabs(
                             },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         )
                     }
                 }

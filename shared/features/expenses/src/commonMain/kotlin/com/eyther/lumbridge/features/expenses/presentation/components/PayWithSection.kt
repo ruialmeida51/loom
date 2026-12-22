@@ -65,6 +65,7 @@ fun PayWithSection(
                 options.paypalLink?.let { link ->
                     @Composable {
                         NavigationRow(
+                            modifier = Modifier.testTag("pay_paypal"),
                             title = stringResource(Res.string.pay_paypal),
                             description = if (options.amount != null) {
                                 stringResource(
@@ -76,13 +77,13 @@ fun PayWithSection(
                             },
                             glyph = Glyph.MONEY,
                             onClick = { uriHandler.openUri(link) },
-                            modifier = Modifier.testTag("pay_paypal"),
                         )
                     }
                 },
                 options.revolutLink?.let { link ->
                     @Composable {
                         NavigationRow(
+                            modifier = Modifier.testTag("pay_revolut"),
                             title = stringResource(Res.string.pay_revolut),
                             description = if (options.amount != null) {
                                 stringResource(Res.string.pay_revolut_hint)
@@ -97,13 +98,13 @@ fun PayWithSection(
                                 }
                                 uriHandler.openUri(link)
                             },
-                            modifier = Modifier.testTag("pay_revolut"),
                         )
                     }
                 },
                 options.handles.mbwayPhone?.let { phone ->
                     @Composable {
                         NavigationRow(
+                            modifier = Modifier.testTag("pay_mbway"),
                             title = stringResource(Res.string.pay_mbway),
                             description = when {
                                 copied != "mbway" -> formatPhone(phone)
@@ -122,7 +123,6 @@ fun PayWithSection(
                                 copied = "mbway"
                                 runCatching { uriHandler.openUri(MbWayAppLink) }
                             },
-                            modifier = Modifier.testTag("pay_mbway"),
                             trailingContent = {
                                 Text(
                                     stringResource(

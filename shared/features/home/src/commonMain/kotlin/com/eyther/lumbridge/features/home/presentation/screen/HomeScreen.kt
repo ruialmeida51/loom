@@ -162,6 +162,7 @@ private fun InnerHomeScreen(
     ) {
         item(key = "greeting") {
             RootHeading(
+                modifier = Modifier.padding(horizontal = LoomSpacing.content).testTag("home_greeting"),
                 title = stringResource(
                     when (greeting) {
                         HomeGreetingUi.MORNING -> Res.string.home_greeting_morning
@@ -169,7 +170,6 @@ private fun InnerHomeScreen(
                         HomeGreetingUi.EVENING -> Res.string.home_greeting_evening
                     },
                 ),
-                modifier = Modifier.padding(horizontal = LoomSpacing.content).testTag("home_greeting"),
             )
         }
         item(key = "balance") {
@@ -193,10 +193,10 @@ private fun InnerHomeScreen(
                 skeleton = {
                     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
                         SectionTitle(
+                            modifier = Modifier.padding(horizontal = LoomSpacing.content),
                             title = stringResource(Res.string.home_news),
                             action = stringResource(Res.string.home_all_news),
                             onAction = onFeed,
-                            modifier = Modifier.padding(horizontal = LoomSpacing.content),
                         )
                         FeedPreviewLoading()
                     }
@@ -204,10 +204,10 @@ private fun InnerHomeScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
                     SectionTitle(
+                        modifier = Modifier.padding(horizontal = LoomSpacing.content),
                         title = stringResource(Res.string.home_news),
                         action = stringResource(Res.string.home_all_news),
                         onAction = onFeed,
-                        modifier = Modifier.padding(horizontal = LoomSpacing.content),
                     )
                     when {
                         feedLoading -> FeedPreviewLoading()
@@ -260,12 +260,12 @@ private fun InnerHomeScreen(
                             }
                             if (tasks.isEmpty() && hasTasks) {
                                 Text(
-                                    stringResource(Res.string.home_nothing_due),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .padding(LoomSpacing.content)
                                         .testTag("home_tasks_empty"),
+                                    text = stringResource(Res.string.home_nothing_due),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 LoomDivider()
                             }
@@ -292,10 +292,10 @@ private fun InnerHomeScreen(
                     skeleton = { HomeRefreshLoading() },
                 ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
                         modifier = Modifier
                             .padding(horizontal = LoomSpacing.content)
                             .testTag("home_shopping_preview"),
+                        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
                     ) {
                         SectionTitle(
                             title = stringResource(Res.string.home_shopping),

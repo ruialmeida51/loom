@@ -52,23 +52,24 @@ fun TaskPeopleFields(
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
             FilterChip(
+                modifier = Modifier.testTag("task_assignee_anyone"),
                 selected = assigneeId == null,
                 onClick = { onAssignee(null) },
                 enabled = enabled,
                 label = { Text(stringResource(Res.string.task_anyone)) },
-                modifier = Modifier.testTag("task_assignee_anyone"),
             )
             members.forEach { member ->
                 FilterChip(
+                    modifier = Modifier.testTag("task_assignee_${member.name}"),
                     selected = assigneeId == member.id,
                     onClick = { onAssignee(member.id) },
                     enabled = enabled,
                     leadingIcon = {
                         MemberAvatar(
+                            modifier = Modifier.size(20.dp),
                             memberId = member.id,
                             name = member.name,
                             picturePath = member.avatarPath,
-                            modifier = Modifier.size(20.dp),
                         )
                     },
                     label = {
@@ -77,7 +78,6 @@ fun TaskPeopleFields(
                             else member.name,
                         )
                     },
-                    modifier = Modifier.testTag("task_assignee_${member.name}"),
                 )
             }
         }
@@ -101,10 +101,10 @@ fun TaskPeopleFields(
                 )
             }
             Switch(
+                modifier = Modifier.testTag("task_take_turns"),
                 checked = takesTurns && canTakeTurns,
                 onCheckedChange = onTakesTurns,
                 enabled = enabled && canTakeTurns,
-                modifier = Modifier.testTag("task_take_turns"),
             )
         }
     }

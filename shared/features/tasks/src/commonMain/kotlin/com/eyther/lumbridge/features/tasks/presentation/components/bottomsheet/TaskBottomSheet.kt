@@ -59,11 +59,11 @@ fun TaskBottomSheet(
         actionModifier = Modifier.testTag("save_task"),
     ) {
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth().testTag("task_title"),
             value = title,
             onValueChange = onTitle,
             label = { Text(stringResource(Res.string.ui_what_needs_doing)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("task_title"),
             enabled = !busy,
         )
         TaskScheduleFields(

@@ -56,9 +56,9 @@ fun RemotePicture(
     if (image == null) Box(modifier) { fallback() }
     else
         Image(
+            modifier = modifier.clip(shape),
             bitmap = image,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = modifier.clip(shape),
         )
 }

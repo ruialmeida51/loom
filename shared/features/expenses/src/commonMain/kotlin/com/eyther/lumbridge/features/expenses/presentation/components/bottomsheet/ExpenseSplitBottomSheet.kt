@@ -93,15 +93,16 @@ private fun InnerExpenseSplitBottomSheet(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.split_total),
+                modifier = Modifier.weight(1f),
+                text = stringResource(Res.string.split_total),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
             )
             Text(total, style = MaterialTheme.typography.titleLarge)
         }
         // The ways to split sit side by side, so the choice is visible rather than in a menu.
         SegmentedTabs(
+            modifier = Modifier.testTag("split_method"),
             tabs = ExpenseSplitMethodDomain.entries.map { choice ->
                 SegmentedTab(
                     label = splitMethodTabLabel(choice),
@@ -110,7 +111,6 @@ private fun InnerExpenseSplitBottomSheet(
             },
             selectedIndex = method.ordinal,
             onSelect = { index -> onMethod(ExpenseSplitMethodDomain.entries[index]) },
-            modifier = Modifier.testTag("split_method"),
         )
         members.forEach { member ->
             ExpenseSplitParticipantRow(

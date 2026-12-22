@@ -43,10 +43,10 @@ internal fun ExpenseDetailsSummaryCard(details: ExpenseDetailsUi) {
                     IconTile(glyph = category.toGlyph(), size = 32.dp, tint = category.toTint())
                 }
                 Text(
+                    modifier = Modifier.weight(1f),
                     text = details.category.label(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.weight(1f),
                 )
                 if (details.recurring)
                     Text(
@@ -67,18 +67,18 @@ internal fun ExpenseDetailsSummaryCard(details: ExpenseDetailsUi) {
             )
             details.originalAmount?.let { paid ->
                 Text(
+                    modifier = Modifier.testTag("expense_original_amount"),
                     text = stringResource(Res.string.detail_original, paid, details.originalRate.orEmpty()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.testTag("expense_original_amount"),
                 )
             }
             details.ownShare?.let { share ->
                 Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
                     Text(
+                        modifier = Modifier.weight(1f),
                         text = stringResource(Res.string.detail_your_share),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(

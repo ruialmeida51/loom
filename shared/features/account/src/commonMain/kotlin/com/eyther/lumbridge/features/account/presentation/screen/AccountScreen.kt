@@ -189,15 +189,16 @@ private fun InnerAccountScreen(
                 else
                     GroupedSurface {
                         NavigationRow(
+                            modifier = Modifier.testTag("edit_nickname"),
                             title = nickname.ifBlank { stringResource(Res.string.ui_nickname_title) },
                             description = stringResource(Res.string.nickname_description),
                             onClick = onEditNickname,
                             glyph = Glyph.PERSON,
                             enabled = canEditNickname,
-                            modifier = Modifier.testTag("edit_nickname"),
                         )
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("edit_payment_details"),
                             title = stringResource(Res.string.payment_details_title),
                             description = if (paymentMethodCount == 0) {
                                 stringResource(Res.string.payment_details_empty)
@@ -211,7 +212,6 @@ private fun InnerAccountScreen(
                             onClick = onEditPaymentDetails,
                             glyph = Glyph.MONEY,
                             enabled = canEditNickname,
-                            modifier = Modifier.testTag("edit_payment_details"),
                         )
                     }
             }
@@ -258,12 +258,12 @@ private fun InnerAccountScreen(
                     )
                     LoomDivider()
                     NavigationRow(
+                        modifier = Modifier.testTag("usage_data_settings"),
                         title = stringResource(Res.string.usage_data_title),
                         description = stringResource(Res.string.usage_data_description),
                         glyph = Glyph.SHIELD,
                         onClick = onUsageData,
                         enabled = !busy,
-                        modifier = Modifier.testTag("usage_data_settings"),
                     )
                 }
             }
@@ -278,25 +278,25 @@ private fun InnerAccountScreen(
         item {
             GroupedSurface {
                 NavigationRow(
+                    modifier = Modifier.testTag("sign_out"),
                     title = stringResource(Res.string.sign_out),
                     glyph = Glyph.LOG_OUT,
                     emphasisColor = MaterialTheme.colorScheme.error,
                     onClick = onSignOut,
                     enabled = !busy,
-                    modifier = Modifier.testTag("sign_out"),
                 )
             }
         }
         item {
             GroupedSurface {
                 NavigationRow(
+                    modifier = Modifier.testTag("delete_account"),
                     title = stringResource(Res.string.delete_account),
                     description = stringResource(Res.string.account_deletion_description),
                     glyph = Glyph.DELETE,
                     emphasisColor = MaterialTheme.colorScheme.error,
                     onClick = { onOpenLegalDocument(LegalDocumentDomain.ACCOUNT_DELETION) },
                     enabled = !busy,
-                    modifier = Modifier.testTag("delete_account"),
                 )
             }
         }

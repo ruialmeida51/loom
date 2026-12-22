@@ -87,19 +87,19 @@ fun NavigationRow(
         }
         value?.let {
             Text(
+                modifier = Modifier.widthIn(max = MaximumSummaryWidth),
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.widthIn(max = MaximumSummaryWidth),
             )
         }
         if (trailingContent != null) trailingContent()
         else
             LoomIcon(
+                modifier = Modifier.size(TrailingIconSize),
                 glyph = trailingGlyph,
                 tint = MaterialTheme.colorScheme.outline,
                 decorative = true,
-                modifier = Modifier.size(TrailingIconSize),
             )
     }
 }

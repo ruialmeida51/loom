@@ -60,10 +60,10 @@ internal fun SplitBetweenSection(
                 )
                 share?.let {
                     Text(
-                        stringResource(Res.string.split_each, it),
+                        modifier = Modifier.testTag("split_each"),
+                        text = stringResource(Res.string.split_each, it),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("split_each"),
                     )
                 }
             }
@@ -77,6 +77,7 @@ internal fun SplitBetweenSection(
             members.forEach { member ->
                 val isIn = member.id in selected
                 FilterChip(
+                    modifier = Modifier.testTag("split_person_${member.name}"),
                     selected = isIn,
                     onClick = { onToggle(member.id) },
                     enabled = enabled,
@@ -88,19 +89,19 @@ internal fun SplitBetweenSection(
                     // People left out fade, so who shares the cost reads at a glance.
                     leadingIcon = {
                         MemberAvatar(
+                            modifier = Modifier.size(20.dp).alpha(if (isIn) 1f else 0.4f),
                             memberId = member.id,
                             name = member.name,
                             picturePath = member.avatarPath,
-                            modifier = Modifier.size(20.dp).alpha(if (isIn) 1f else 0.4f),
                         )
                     },
                     trailingIcon = if (isIn) {
                         {
                             LoomIcon(
+                                modifier = Modifier.size(16.dp),
                                 glyph = Glyph.CHECK,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 decorative = true,
-                                modifier = Modifier.size(16.dp),
                             )
                         }
                     } else {
@@ -109,7 +110,6 @@ internal fun SplitBetweenSection(
                     label = {
                         Text(if (member.isGuest) "${member.name} · $guest" else member.name)
                     },
-                    modifier = Modifier.testTag("split_person_${member.name}"),
                 )
             }
         }
@@ -120,12 +120,12 @@ internal fun SplitBetweenSection(
 @Composable
 private fun SplitMethodPill(enabled: Boolean, onClick: () -> Unit) {
     Surface(
+        modifier = Modifier.heightIn(min = 40.dp).testTag("split_method_pill"),
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.heightIn(min = 40.dp).testTag("split_method_pill"),
     ) {
         Row(
             modifier = Modifier.padding(start = 14.dp, end = 10.dp),
@@ -134,10 +134,10 @@ private fun SplitMethodPill(enabled: Boolean, onClick: () -> Unit) {
         ) {
             Text(stringResource(Res.string.split_equally), style = MaterialTheme.typography.labelLarge)
             LoomIcon(
+                modifier = Modifier.size(16.dp),
                 glyph = Glyph.CHEVRON_DOWN,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 decorative = true,
-                modifier = Modifier.size(16.dp),
             )
         }
     }

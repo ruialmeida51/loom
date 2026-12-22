@@ -52,12 +52,12 @@ internal fun RecurringBillsRow(
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         NavigationRow(
+            modifier = Modifier.testTag("recurring_bills_row"),
             title = stringResource(Res.string.ui_recurring_expenses),
             description = description,
             value = summary.nextAmount,
             glyph = Glyph.REPEAT,
             onClick = onClick,
-            modifier = Modifier.testTag("recurring_bills_row"),
         )
     }
 }

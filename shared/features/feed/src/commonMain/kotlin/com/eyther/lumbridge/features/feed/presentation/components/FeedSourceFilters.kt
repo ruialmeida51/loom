@@ -28,26 +28,26 @@ internal fun FeedSourceFilters(
 ) {
     // The same pills as shopping lists and Money, scrolling to the screen edges.
     LazyRow(
+        modifier = Modifier.bleedHorizontally(LoomSpacing.content).testTag("feed_source_filters"),
         contentPadding = PaddingValues(horizontal = LoomSpacing.content, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-        modifier = Modifier.bleedHorizontally(LoomSpacing.content).testTag("feed_source_filters"),
     ) {
         item(key = "all") {
             PillChip(
+                modifier = Modifier.testTag("feed_all_sources"),
                 text = stringResource(Res.string.feed_all_sources),
                 selected = selectedIds.isEmpty(),
                 onClick = onAll,
                 role = Role.Checkbox,
-                modifier = Modifier.testTag("feed_all_sources"),
             )
         }
         items(items = sources, key = { it.id }) { source ->
             PillChip(
+                modifier = Modifier.testTag("feed_source_${source.id}"),
                 text = source.label,
                 selected = source.id in selectedIds,
                 onClick = { onSource(source.id) },
                 role = Role.Checkbox,
-                modifier = Modifier.testTag("feed_source_${source.id}"),
             )
         }
     }

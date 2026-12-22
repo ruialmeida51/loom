@@ -39,12 +39,12 @@ internal fun ExpenseAccountPickerRow(
 ) {
     var expanded by remember { mutableStateOf(false) }
     NavigationRow(
+        modifier = modifier.testTag("expense_account_picker"),
         title = accountLabel(account),
         description = stringResource(if (editing) Res.string.form_account_fixed else Res.string.form_account),
         glyph = account.glyph(),
         onClick = { expanded = true },
         enabled = canChoose,
-        modifier = modifier.testTag("expense_account_picker"),
         trailingContent = if (!canChoose) {
             ({})
         } else {

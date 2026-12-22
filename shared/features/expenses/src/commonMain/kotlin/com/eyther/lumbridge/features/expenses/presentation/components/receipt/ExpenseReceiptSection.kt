@@ -83,11 +83,11 @@ internal fun ExpenseReceiptSection(
             canManage || attached || photo != null -> GroupedSurface {
                 if (photo != null)
                     ReceiptImage(
-                        photo = photo,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(DraftPreviewHeight)
                             .padding(LoomSpacing.small),
+                        photo = photo,
                         onInvalidPhoto = onInvalidPhoto,
                     )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -107,8 +107,8 @@ internal fun ExpenseReceiptSection(
                             .testTag("receipt_thumbnail")
                         if (preview != null)
                             ReceiptImage(
-                                photo = preview,
                                 modifier = thumbnailModifier,
+                                photo = preview,
                                 contentScale = ContentScale.Crop,
                                 onInvalidPhoto = onInvalidPhoto,
                             )
@@ -121,6 +121,7 @@ internal fun ExpenseReceiptSection(
                             )
                     }
                     NavigationRow(
+                        modifier = Modifier.weight(1f).testTag("expense_receipt"),
                         title = stringResource(
                             if (attached || photo != null) Res.string.receipt_title
                             else Res.string.receipt_add,
@@ -133,14 +134,13 @@ internal fun ExpenseReceiptSection(
                         glyph = if (hasThumbnail) null else Glyph.PHOTO,
                         onClick = if (attached && photo == null) onView else menu::show,
                         enabled = !busy && (canManage || attached),
-                        modifier = Modifier.weight(1f).testTag("expense_receipt"),
                         trailingContent = {
                             when {
                                 preparing -> ActionProgress()
                                 canManage -> ActionMenu(
+                                    modifier = Modifier.testTag("receipt_options"),
                                     state = menu,
                                     contentDescription = stringResource(Res.string.receipt_options),
-                                    modifier = Modifier.testTag("receipt_options"),
                                     items = buildList {
                                         add(
                                             ActionMenuItem(
@@ -185,7 +185,7 @@ internal fun ExpenseReceiptSection(
                                     },
                                 )
                                 else -> {
-                                    LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                                    LoomIcon(modifier = Modifier.size(18.dp), glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline)
                                 }
                             }
                         },
@@ -205,16 +205,16 @@ internal fun ExpenseReceiptSection(
         if (photo != null && showDraftActions)
             Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
                 LoomSecondaryButton(
+                    modifier = Modifier.weight(1f),
                     text = stringResource(Res.string.ui_cancel),
                     onClick = onDiscard,
                     enabled = !busy,
-                    modifier = Modifier.weight(1f),
                 )
                 LoomButton(
+                    modifier = Modifier.weight(1f).testTag("save_receipt"),
                     text = stringResource(Res.string.form_save),
                     onClick = onSave,
                     loading = busy,
-                    modifier = Modifier.weight(1f).testTag("save_receipt"),
                 )
             }
     }

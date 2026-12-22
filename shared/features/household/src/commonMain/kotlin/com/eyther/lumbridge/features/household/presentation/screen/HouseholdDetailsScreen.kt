@@ -223,12 +223,12 @@ private fun InnerHouseholdDetailsScreen(
                 if (invitation == null)
                     GroupedSurface {
                         NavigationRow(
+                            modifier = Modifier.testTag("create_invitation"),
                             title = stringResource(Res.string.details_invite),
                             description = stringResource(Res.string.details_invite_hint),
                             glyph = Glyph.PLUS,
                             onClick = onInvite,
                             enabled = !busy,
-                            modifier = Modifier.testTag("create_invitation"),
                         )
                     }
                 else
@@ -245,6 +245,7 @@ private fun InnerHouseholdDetailsScreen(
             item(key = "household_actions") {
                 GroupedSurface {
                     NavigationRow(
+                        modifier = Modifier.testTag("leave_household"),
                         title = stringResource(Res.string.management_leave_row),
                         description = if (canLeave) {
                             null
@@ -255,17 +256,16 @@ private fun InnerHouseholdDetailsScreen(
                         emphasisColor = MaterialTheme.colorScheme.error,
                         onClick = onLeave,
                         enabled = !busy,
-                        modifier = Modifier.testTag("leave_household"),
                     )
                     if (isOwner) {
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("delete_household"),
                             title = stringResource(Res.string.management_delete_row),
                             glyph = Glyph.DELETE,
                             emphasisColor = MaterialTheme.colorScheme.error,
                             onClick = onDelete,
                             enabled = !busy,
-                            modifier = Modifier.testTag("delete_household"),
                         )
                     }
                 }
@@ -296,9 +296,9 @@ private fun ActiveInvitationCard(
     LoomCard {
         Row {
             Text(
-                stringResource(Res.string.invitation_active),
-                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
+                text = stringResource(Res.string.invitation_active),
+                style = MaterialTheme.typography.titleSmall,
             )
             ActionMenu(
                 modifier = Modifier.testTag("invitation_actions"),
@@ -320,10 +320,10 @@ private fun ActiveInvitationCard(
         if (code != null) {
             SelectionContainer {
                 Text(
-                    code,
+                    modifier = Modifier.testTag("active_invitation_code"),
+                    text = code,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("active_invitation_code"),
                 )
             }
             Text(
@@ -331,19 +331,19 @@ private fun ActiveInvitationCard(
                 style = MaterialTheme.typography.bodySmall,
             )
             LoomSecondaryButton(
+                modifier = Modifier.fillMaxWidth().testTag("copy_invitation"),
                 text = stringResource(Res.string.invitation_copy),
                 onClick = {
                     clipboard.setText(AnnotatedString(code))
                     onCopied()
                 },
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().testTag("copy_invitation"),
             )
             LoomSecondaryButton(
+                modifier = Modifier.fillMaxWidth().testTag("share_invitation"),
                 text = stringResource(Res.string.invitation_share),
                 onClick = { if (shareText != null && !share(shareText)) onShareUnavailable() },
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().testTag("share_invitation"),
             )
         } else
             Text(

@@ -43,9 +43,9 @@ fun FormBottomSheet(
 ) {
     Column(modifier = Modifier.fillMaxWidth().testTag("form_sheet")) {
         Text(
+            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         )
         Column(
             modifier = Modifier
@@ -65,29 +65,29 @@ fun FormBottomSheet(
                 when {
                     onAction != null && destructiveAction -> {
                         DestructiveButton(
+                            modifier = actionModifier.fillMaxWidth(),
                             text = actionLabel,
                             onClick = onAction,
                             loading = busy,
                             enabled = actionEnabled,
-                            modifier = actionModifier.fillMaxWidth(),
                         )
                     }
                     onAction != null -> {
                         LoomButton(
+                            modifier = actionModifier.fillMaxWidth(),
                             text = actionLabel,
                             onClick = onAction,
                             loading = busy,
                             enabled = actionEnabled,
-                            modifier = actionModifier.fillMaxWidth(),
                         )
                     }
                 }
                 onDismiss?.let { dismiss ->
                     LoomSecondaryButton(
+                        modifier = Modifier.fillMaxWidth(),
                         text = dismissLabel,
                         onClick = dismiss,
                         enabled = !busy,
-                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

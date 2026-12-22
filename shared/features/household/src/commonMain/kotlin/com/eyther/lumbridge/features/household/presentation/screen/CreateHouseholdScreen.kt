@@ -65,12 +65,12 @@ private fun InnerCreateHouseholdScreen(
     HouseholdFormLayout(title = stringResource(Res.string.ui_create_household), onBack = onBack) {
         Text(stringResource(Res.string.create_household_description))
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChanged,
             label = { Text(stringResource(Res.string.ui_household_name)) },
             singleLine = true,
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
         )
         Text(stringResource(Res.string.ui_household_currency))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -87,9 +87,9 @@ private fun InnerCreateHouseholdScreen(
             ErrorNotice(message = message, onDismiss = onDismissError)
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("create_household_submit"),
             text = stringResource(Res.string.ui_create_household),
             onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth().testTag("create_household_submit"),
             loading = busy,
             enabled = canSubmit,
         )

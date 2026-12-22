@@ -53,11 +53,34 @@ fun ShoppingEntryRow(
     var focused by remember { mutableStateOf(false) }
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         CheckCircle(
+            modifier = Modifier.size(48.dp).testTag("shopping_entry_checkbox"),
             checked = false,
             onCheckedChange = null,
-            modifier = Modifier.size(48.dp).testTag("shopping_entry_checkbox"),
         )
         BasicTextField(
+            modifier = Modifier
+                .weight(1f)
+                .testTag("shopping_inline_input")
+                .onFocusChanged { state ->
+                    if (focused && !state.isFocused) onFocusLost()
+                    focused = state.isFocused
+                }
+                .onPreviewKeyEvent { event ->
+                    when {
+                        event.type == KeyEventType.KeyDown &&
+                            (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
+                            onSubmit()
+                            true
+                        }
+                        event.type == KeyEventType.KeyDown &&
+                            event.key == Key.Backspace &&
+                            value.isEmpty() -> {
+                            onDeleteEmpty()
+                            true
+                        }
+                        else -> false
+                    }
+                },
             value = value,
             onValueChange = onValue,
             enabled = enabled,
@@ -86,29 +109,6 @@ fun ShoppingEntryRow(
                     }
                 }
             },
-            modifier = Modifier
-                .weight(1f)
-                .testTag("shopping_inline_input")
-                .onFocusChanged { state ->
-                    if (focused && !state.isFocused) onFocusLost()
-                    focused = state.isFocused
-                }
-                .onPreviewKeyEvent { event ->
-                    when {
-                        event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
-                            onSubmit()
-                            true
-                        }
-                        event.type == KeyEventType.KeyDown &&
-                            event.key == Key.Backspace &&
-                            value.isEmpty() -> {
-                            onDeleteEmpty()
-                            true
-                        }
-                        else -> false
-                    }
-                },
         )
     }
 }

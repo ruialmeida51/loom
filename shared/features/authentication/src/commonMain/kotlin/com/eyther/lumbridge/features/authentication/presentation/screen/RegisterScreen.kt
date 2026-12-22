@@ -91,10 +91,10 @@ private fun InnerRegisterScreen(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
+                modifier = Modifier.testTag("accept_terms"),
                 checked = acceptedTerms,
                 onCheckedChange = onTermsAccepted,
                 enabled = !busy,
-                modifier = Modifier.testTag("accept_terms"),
             )
             Text(stringResource(Res.string.accept_terms))
         }
@@ -103,17 +103,17 @@ private fun InnerRegisterScreen(
             ErrorNotice(message = message, onDismiss = onDismissError)
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("register_submit"),
             text = stringResource(Res.string.ui_create_account),
             onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth().testTag("register_submit"),
             loading = busy,
             enabled = canSubmit,
         )
         LoomSecondaryButton(
+            modifier = Modifier,
             text = stringResource(Res.string.ui_already_have_an_account_sign_in),
             onClick = onBack,
             enabled = !busy,
-            modifier = Modifier,
         )
     }
 }

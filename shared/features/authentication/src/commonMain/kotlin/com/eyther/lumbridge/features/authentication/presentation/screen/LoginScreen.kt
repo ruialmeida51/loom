@@ -117,24 +117,24 @@ private fun InnerLoginScreen(
             onSubmit = onSubmit,
         )
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("login_submit"),
             text = stringResource(Res.string.ui_sign_in),
             onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth().testTag("login_submit"),
             loading = signingIn,
             enabled = canSubmit && !requestingCode && !startingGoogle,
         )
         LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("login_email_code"),
             text = stringResource(Res.string.login_email_code),
             onClick = onRequestCode,
-            modifier = Modifier.fillMaxWidth().testTag("login_email_code"),
             loading = requestingCode,
             enabled = canRequestCode && !signingIn && !startingGoogle,
         )
         LoomSecondaryButton(
+            modifier = Modifier,
             text = stringResource(Res.string.ui_new_here_create_an_account),
             onClick = onRegister,
             enabled = !busy,
-            modifier = Modifier,
         )
         LegalLinks(onOpenDocument = onOpenLegalDocument, showAccountDeletion = true)
     }

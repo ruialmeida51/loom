@@ -40,6 +40,11 @@ fun HouseholdChoiceCard(
     onClick: () -> Unit,
 ) {
     Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 76.dp)
+            .semantics { selected = current }
+            .testTag("household_choice_${household.name}"),
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
@@ -59,11 +64,6 @@ fun HouseholdChoiceCard(
         } else {
             BorderStroke(1.dp, LoomColors.cardBorder)
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .semantics { selected = current }
-            .testTag("household_choice_${household.name}"),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -97,17 +97,17 @@ fun HouseholdChoiceCard(
             }
             if (current)
                 LoomIcon(
+                    modifier = Modifier.size(22.dp),
                     glyph = Glyph.CHECK,
                     tint = MaterialTheme.colorScheme.primary,
                     decorative = true,
-                    modifier = Modifier.size(22.dp),
                 )
             else
                 LoomIcon(
+                    modifier = Modifier.size(18.dp),
                     glyph = Glyph.CHEVRON_RIGHT,
                     tint = MaterialTheme.colorScheme.outline,
                     decorative = true,
-                    modifier = Modifier.size(18.dp),
                 )
         }
     }

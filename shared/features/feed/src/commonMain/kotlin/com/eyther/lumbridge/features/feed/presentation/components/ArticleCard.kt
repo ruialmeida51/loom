@@ -55,19 +55,19 @@ fun ArticleCard(
 ) {
     val hasPicture = compact || article.imageUrl != null
     LoomCard(
-        onClick = onOpen,
         modifier = modifier.testTag("article_card_${article.id}"),
+        onClick = onOpen,
         contentPadding = PaddingValues(),
         verticalArrangement = Arrangement.Top,
     ) {
         if (hasPicture)
             ArticlePicture(
-                path = article.imageUrl,
                 modifier = if (compact) {
                     Modifier.fillMaxWidth().height(ArticlePictureHeight)
                 } else {
                     Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio)
                 },
+                path = article.imageUrl,
             )
         Column(
             Modifier.padding(start = LoomSpacing.content, bottom = LoomSpacing.content, top = 12.dp),
@@ -81,12 +81,12 @@ fun ArticleCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            article.source,
+                            modifier = Modifier.weight(1f, fill = false),
+                            text = article.source,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                     article.publishedOn?.let {
@@ -126,9 +126,9 @@ fun ArticleCard(
 @Composable
 private fun ArticlePicture(path: String?, modifier: Modifier) {
     RemotePicture(
+        modifier = modifier.testTag(if (path == null) "article_picture_none" else "article_picture"),
         path = path,
         shape = RectangleShape,
-        modifier = modifier.testTag(if (path == null) "article_picture_none" else "article_picture"),
     ) {
         Box(
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh),

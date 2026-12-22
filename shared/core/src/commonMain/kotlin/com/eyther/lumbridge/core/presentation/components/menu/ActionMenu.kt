@@ -26,7 +26,7 @@ fun ActionMenu(
     state: ActionMenuState = rememberActionMenuState(),
 ) {
     Box {
-        IconButton(onClick = state::show, modifier = modifier) {
+        IconButton(modifier = modifier, onClick = state::show) {
             Icon(
                 painter = painterResource(Res.drawable.ic_more_vertical),
                 contentDescription = contentDescription ?: stringResource(Res.string.action_menu_more_actions),

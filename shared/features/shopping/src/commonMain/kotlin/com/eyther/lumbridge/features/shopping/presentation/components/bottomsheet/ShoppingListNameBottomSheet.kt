@@ -42,11 +42,11 @@ fun ShoppingListNameBottomSheet(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
             OutlinedTextField(
-                listName,
-                onListName,
+                modifier = Modifier.fillMaxWidth(),
+                value = listName,
+                onValueChange = onListName,
                 label = { Text(stringResource(Res.string.ui_list_name)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
                 enabled = !busy,
             )
             Text(

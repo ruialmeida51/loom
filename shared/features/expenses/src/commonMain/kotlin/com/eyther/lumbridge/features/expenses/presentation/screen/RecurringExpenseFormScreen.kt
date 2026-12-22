@@ -141,21 +141,21 @@ private fun InnerRecurringExpenseFormScreen(
                         )
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("recurring_split"),
                             title = stringResource(Res.string.form_split),
                             value = splitMethodLabel(split.method),
                             glyph = Glyph.PERSON,
                             onClick = onSplit,
                             enabled = !busy && splitEnabled,
-                            modifier = Modifier.testTag("recurring_split"),
                         )
                         LoomDivider()
                         NavigationRow(
+                            modifier = Modifier.testTag("recurring_date"),
                             title = stringResource(Res.string.bill_next_date),
                             description = nextOn?.let { calendarDateText(it) }.orEmpty(),
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
                             enabled = !busy,
-                            modifier = Modifier.testTag("recurring_date"),
                         )
                     }
                     Text(
@@ -173,11 +173,11 @@ private fun InnerRecurringExpenseFormScreen(
                 )
         }
         LoomButton(
+            modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content).testTag("save_recurring"),
             text = stringResource(Res.string.form_save),
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content).testTag("save_recurring"),
         )
     }
 }

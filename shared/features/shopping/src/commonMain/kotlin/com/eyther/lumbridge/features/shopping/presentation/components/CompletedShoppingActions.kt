@@ -29,20 +29,20 @@ internal fun CompletedShoppingActions(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LoomSecondaryButton(
+            modifier = Modifier.testTag("select_all_completed"),
             text = stringResource(
                 if (allSelected) Res.string.completed_deselect_all
                 else Res.string.completed_select_all,
             ),
             onClick = onSelectAll,
             enabled = !busy,
-            modifier = Modifier.testTag("select_all_completed"),
         )
         DestructiveButton(
+            modifier = Modifier.testTag("delete_completed"),
             text = stringResource(Res.string.completed_delete_selected, selectedCount),
             onClick = onDelete,
             enabled = selectedCount > 0,
             loading = busy,
-            modifier = Modifier.testTag("delete_completed"),
         )
     }
 }

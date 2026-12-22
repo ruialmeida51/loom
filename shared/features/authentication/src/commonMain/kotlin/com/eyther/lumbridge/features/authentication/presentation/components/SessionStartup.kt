@@ -64,17 +64,17 @@ internal fun SessionStartup(
                 error?.let { message -> ErrorNotice(message = message) }
                 onRetry?.let { retry ->
                     LoomButton(
+                        modifier = Modifier.fillMaxWidth().testTag("retry_session"),
                         text = stringResource(Res.string.session_retry),
                         onClick = retry,
                         loading = retrying,
-                        modifier = Modifier.fillMaxWidth().testTag("retry_session"),
                     )
                 }
                 onChooseHousehold?.let { chooseHousehold ->
                     LoomSecondaryButton(
+                        modifier = Modifier.fillMaxWidth(),
                         text = stringResource(Res.string.session_choose_household),
                         onClick = chooseHousehold,
-                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
