@@ -88,6 +88,15 @@ tasks.withType<Test>().configureEach {
         "loom.screenshots.dir",
         rootProject.layout.buildDirectory.dir("screenshots").get().asFile.absolutePath,
     )
+    // Design review captures run only on request: ./gradlew ... -PloomGalleryCapture=true
+    systemProperty(
+        "loom.gallery.capture",
+        providers.gradleProperty("loomGalleryCapture").getOrElse("false"),
+    )
+    systemProperty(
+        "loom.gallery.dir",
+        rootProject.layout.buildDirectory.dir("screen-gallery").get().asFile.absolutePath,
+    )
     // Store listing captures run only on request: ./gradlew ... -PloomStoreCapture=true
     systemProperty("loom.store.capture", providers.gradleProperty("loomStoreCapture").getOrElse("false"))
     systemProperty("loom.store.locale", providers.gradleProperty("loomStoreLocale").getOrElse("en-GB"))
