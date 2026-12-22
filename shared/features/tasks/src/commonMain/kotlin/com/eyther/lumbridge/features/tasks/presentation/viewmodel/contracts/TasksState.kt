@@ -25,17 +25,19 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
+/**
+ * @param members Current household members, in the order turns go round.
+ * @param assigningTask The task whose people are being changed, with the draft choice.
+ * @param editingTask The task the form is editing; null while it adds a new one.
+ */
 data class TasksState(
     val items: List<TaskDomain> = emptyList(),
     val userId: String = "",
-    /** Current household members, in the order turns go round. */
     val members: List<MemberDomain> = emptyList(),
     val filter: TaskFilterUi = TaskFilterUi.ALL,
     val assigneeId: String? = null,
     val takesTurns: Boolean = false,
-    /** The task whose people are being changed, with the draft choice. */
     val assigningTask: TaskDomain? = null,
-    /** The task the form is editing; null while it adds a new one. */
     val editingTask: TaskDomain? = null,
     val assignDraftId: String? = null,
     val assignDraftTurns: Boolean = false,
@@ -91,7 +93,7 @@ data class TasksState(
             .thenBy { it.id },
     )
 
-    /** People are worth showing once someone else shares the household. */
+    // People are worth showing once someone else shares the household.
     val showsPeople: Boolean = members.size > 1
 
     val rows = orderedTasks
@@ -110,7 +112,7 @@ data class TasksState(
         }
         .toImmutableList()
 
-    /** The add form says who takes turns: everyone, starting with the chosen person. */
+    // The add form says who takes turns: everyone, starting with the chosen person.
     val canTakeTurns: Boolean = assigneeId != null && recurrence != TaskRecurrenceDomain.NONE
     val assignCanTakeTurns: Boolean = assignDraftId != null && assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 

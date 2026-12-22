@@ -2,6 +2,9 @@ package com.eyther.lumbridge.features.expenses.domain.model
 
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 
+/**
+ * @param icon Chosen icon; null keeps the default, a house for Everyday and a plane for trips.
+ */
 data class ExpenseAccountDomain(
     val id: String,
     val name: String,
@@ -12,18 +15,17 @@ data class ExpenseAccountDomain(
     val version: Long = 0,
     val createdBy: String = "",
     val guests: List<ExpenseGuestDomain> = emptyList(),
-    /** Chosen icon; null keeps the default, a house for Everyday and a plane for trips. */
     val icon: ExpenseAccountIconDomain? = null,
 ) {
     val displayIcon: ExpenseAccountIconDomain = icon ?: if (isDefault) ExpenseAccountIconDomain.HOME else ExpenseAccountIconDomain.TRAVEL
 
-    /** Everyone who can appear on this account's records: members and guests. */
+    // Everyone who can appear on this account's records: members and guests.
     val participantIds: Set<String> = memberIds + guests.map { it.id }
 
-    /** Only trip and event accounts take guests; Everyday is the household itself. */
+    // Only trip and event accounts take guests; Everyday is the household itself.
     val acceptsGuests: Boolean = !isDefault
 
-    /** Guests still on the account, in the order they were added. */
+    // Guests still on the account, in the order they were added.
     val activeGuests: List<ExpenseGuestDomain> = guests.filterNot { it.removed }
 
     fun canAddExpense(userId: String): Boolean = !archived && userId in memberIds

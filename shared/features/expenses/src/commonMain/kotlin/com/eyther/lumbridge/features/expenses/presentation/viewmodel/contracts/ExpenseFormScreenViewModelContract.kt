@@ -9,10 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 
 abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
+    /**
+     * @param recurring Opens a new expense with "Repeat every month" already on.
+     */
     data class Params(
         val accountId: String,
         val expenseId: String? = null,
-        /** Opens a new expense with "Repeat every month" already on. */
         val recurring: Boolean = false,
     )
 

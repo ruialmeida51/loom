@@ -49,6 +49,9 @@ class ExpenseFormScreenViewModel(
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
     private val getExchangeRateUseCase: GetExchangeRateUseCase,
 ) : ExpenseFormScreenViewModelContract() {
+    /**
+     * @param entryCurrency The currency the amount is typed in; null means the account's own.
+     */
     private data class InnerInputState(
         val title: String = "",
         val amount: String = "",
@@ -56,7 +59,6 @@ class ExpenseFormScreenViewModel(
         val occurredOn: LocalDate? = null,
         val category: ExpenseCategoryDomain = ExpenseCategoryDomain.OTHER,
         val recurring: Boolean = false,
-        /** The currency the amount is typed in; null means the account's own. */
         val entryCurrency: String? = null,
         val rate: String? = null,
         val rateIsCustom: Boolean = false,

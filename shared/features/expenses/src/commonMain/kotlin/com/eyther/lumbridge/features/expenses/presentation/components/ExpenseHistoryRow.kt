@@ -51,7 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val EntryIconSize = 40.dp // Round badge, shared by expenses and recorded payments.
 
-/** Matches the overview list's item spacing, which the joined card bridges. */
+// Matches the overview list's item spacing, which the joined card bridges.
 internal val HistoryRowGap = LoomSpacing.small
 
 @Composable

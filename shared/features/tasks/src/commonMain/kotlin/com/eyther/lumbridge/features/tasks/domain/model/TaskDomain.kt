@@ -7,6 +7,10 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
+/**
+ * @param assigneeId Whose job this is; null means anyone in the household.
+ * @param rotation Who takes turns, in order. Completing an occurrence passes it to the next one.
+ */
 data class TaskDomain(
     val id: String,
     val title: String,
@@ -14,9 +18,7 @@ data class TaskDomain(
     val recurrence: TaskRecurrenceDomain,
     val completed: Boolean,
     val notificationEnabled: Boolean = false,
-    /** Whose job this is; null means anyone in the household. */
     val assigneeId: String? = null,
-    /** Who takes turns, in order. Completing an occurrence passes it to the next one. */
     val rotation: List<String> = emptyList(),
 ) {
     val takesTurns: Boolean = rotation.isNotEmpty()

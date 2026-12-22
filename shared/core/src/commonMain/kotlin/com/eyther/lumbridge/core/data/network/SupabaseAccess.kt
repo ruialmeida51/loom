@@ -32,10 +32,8 @@ class SupabaseAccess(
         return client.readAuthenticated { action(client) }
     }
 
-    /**
-     * Writes made through this app. Each one reloads the streams that are currently open once,
-     * so a list reflects changes saved on another screen without live server subscriptions.
-     */
+    // Writes made through this app. Each one reloads the streams that are currently open once, so a
+    // list reflects changes saved on another screen without live server subscriptions.
     private val localWrites = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Runs a server write; on success every open [watch] reloads once. */

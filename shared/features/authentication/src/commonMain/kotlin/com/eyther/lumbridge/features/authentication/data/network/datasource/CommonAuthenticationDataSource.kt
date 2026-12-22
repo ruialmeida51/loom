@@ -197,7 +197,7 @@ class CommonAuthenticationDataSource(
     }
 }
 
-/** The SDK refreshes once 80% of a token's lifetime has passed. */
+// The SDK refreshes once 80% of a token's lifetime has passed.
 private const val SDK_REFRESH_THRESHOLD = 0.8
 
 private fun UserSession.refreshDue(): Boolean =

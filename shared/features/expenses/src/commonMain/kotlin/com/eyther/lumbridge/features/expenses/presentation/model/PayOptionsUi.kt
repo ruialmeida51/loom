@@ -21,7 +21,7 @@ data class PayOptionsUi(
         ?: handles.paypalProfileLink()?.takeIf { linkWithoutAmount }
     val revolutLink: String? = handles.revolutLink()
 
-    /** The amount as people read it, such as "€20.22"; the links keep [amount]. */
+    // The amount as people read it, such as "€20.22"; the links keep [amount].
     val amountLabel: String = amount
         ?.let { runCatching { MoneyDomain.parse(text = it, currency = currency).formatted() }.getOrNull() }
         .orEmpty()

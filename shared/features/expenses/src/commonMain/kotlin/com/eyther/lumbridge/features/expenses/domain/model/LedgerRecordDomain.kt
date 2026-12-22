@@ -6,10 +6,10 @@ import kotlin.time.Instant
 sealed interface LedgerRecordDomain {
     val id: String
 
-    /** Identifies the record across both tables, which may in principle share an id. */
+    // Identifies the record across both tables, which may in principle share an id.
     val key: String
 
-    /** When the record was entered; a record the server has not stamped sorts last. */
+    // When the record was entered; a record the server has not stamped sorts last.
     val createdAt: Instant
 
     val cursor: LedgerCursorDomain
@@ -32,7 +32,7 @@ sealed interface LedgerRecordDomain {
     }
 
     companion object {
-        /** Newest entry first, whatever date it carries. The server pages in this same order. */
+        // Newest entry first, whatever date it carries. The server pages in this same order.
         val NEWEST_FIRST: Comparator<LedgerRecordDomain> = compareByDescending<LedgerRecordDomain> { it.createdAt }.thenBy { it.id }
 
         private fun enteredAt(value: String): Instant =

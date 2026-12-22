@@ -1,10 +1,12 @@
 package com.eyther.lumbridge.features.shopping.domain.model
 
+/**
+ * @param items Live items (not removed) of every list.
+ * @param history The most recently removed items, read only to suggest what to add again.
+ */
 data class ShoppingSnapshotDomain(
     val lists: List<ShoppingListDomain> = emptyList(),
-    /** Live items (not removed) of every list. */
     val items: List<ShoppingItemDomain> = emptyList(),
-    /** The most recently removed items, read only to suggest what to add again. */
     val history: List<ShoppingItemDomain> = emptyList(),
 ) {
 
@@ -139,7 +141,7 @@ data class ShoppingSnapshotDomain(
             .take(8)
 
     companion object {
-        /** Removed items kept for suggestions; older history stays on the server only. */
+        // Removed items kept for suggestions; older history stays on the server only.
         const val HISTORY_SIZE = 100
     }
 }

@@ -28,10 +28,8 @@ data class PaymentFormState(
 ) {
     val currency: String = account?.currency ?: "EUR"
 
-    /**
-     * Ways to send this payment, when the person paying is the one recording it and the recipient
-     * shares how they like to be paid. The amount is in major units, ready for a payment link.
-     */
+    // Ways to send this payment, when the person paying is the one recording it and the recipient
+    // shares how they like to be paid. The amount is in major units, ready for a payment link.
     val payOptions: PayOptionsUi? = paymentHandles[to]
         ?.takeIf { payment == null && from == userId && to != userId && !it.isEmpty }
         ?.let { handles ->

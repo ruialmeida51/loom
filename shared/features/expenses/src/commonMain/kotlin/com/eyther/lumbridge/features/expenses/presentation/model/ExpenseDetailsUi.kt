@@ -6,6 +6,9 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDom
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param originalAmount "Paid £48.00 · 1 GBP = 1.1546 EUR" for an expense paid in another currency.
+ */
 @Immutable
 data class ExpenseDetailsUi(
     val title: String,
@@ -19,7 +22,6 @@ data class ExpenseDetailsUi(
     val splitMethod: ExpenseSplitMethodDomain,
     val ownShare: String?,
     val shares: ImmutableList<ExpenseShareUi>,
-    /** "Paid £48.00 · 1 GBP = 1.1546 EUR" for an expense paid in another currency. */
     val originalAmount: String? = null,
     val originalRate: String? = null,
 )

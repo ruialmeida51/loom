@@ -13,7 +13,7 @@ fun interface FeatureGate {
     suspend fun isEnabled(feature: Feature): Boolean
 
     companion object {
-        /** Every feature on: previews, demo and tests. */
+        // Every feature on: previews, demo and tests.
         val AllOn: FeatureGate = FeatureGate { true }
     }
 }

@@ -9,20 +9,23 @@ import kotlinx.datetime.LocalDate
 sealed interface ExpenseHistoryItemUi {
     val key: String
 
-    /** When the record was entered, which orders the ledger. */
+    // When the record was entered, which orders the ledger.
     val addedAt: String
     val calendarDate: LocalDate
     val amount: String
 
+    /**
+     * @param payerAvatarPath The payer's photo, beside their name in the row.
+     * @param originalAmount What was paid in another currency, such as "£48.00"; null when paid in
+     *   the account's.
+     */
     @Stable
     data class Purchase(
         val expense: ExpenseDomain,
         val payerName: String?,
         val canManage: Boolean = false,
         override val amount: String,
-        /** The payer's photo, beside their name in the row. */
         val payerAvatarPath: String? = null,
-        /** What was paid in another currency, such as "£48.00"; null when paid in the account's. */
         val originalAmount: String? = null,
     ) : ExpenseHistoryItemUi {
         override val key: String = "expense-${expense.id}"

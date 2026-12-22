@@ -308,7 +308,7 @@ class CommonExpenseDataSource(
         }
 
     private companion object {
-        /** Below PostgREST's default response cap, so a full chunk always means more may follow. */
+        // Below PostgREST's default response cap, so a full chunk always means more may follow.
         const val FULL_HISTORY_CHUNK = 500
     }
 }

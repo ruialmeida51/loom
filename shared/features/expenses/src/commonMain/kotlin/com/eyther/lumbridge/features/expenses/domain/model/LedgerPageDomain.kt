@@ -20,10 +20,10 @@ data class LedgerPageDomain(
         )
 
     companion object {
-        /** Records the ledger shows per page while scrolling. */
+        // Records the ledger shows per page while scrolling.
         const val PAGE_SIZE: Int = 50
 
-        /** Records fetched per request when a reload restores a longer list. */
+        // Records fetched per request when a reload restores a longer list.
         const val RELOAD_CHUNK: Int = 200
 
         /**

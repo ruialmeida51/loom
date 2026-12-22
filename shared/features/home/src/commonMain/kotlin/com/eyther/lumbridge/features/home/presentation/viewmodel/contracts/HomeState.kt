@@ -43,7 +43,7 @@ data class HomeState(
 ) {
     val refreshing: Boolean = tasksRefreshing || shoppingRefreshing || feedRefreshing || balanceRefreshing
 
-    /** Null until the first load, so the card shows its skeleton rather than a false zero. */
+    // Null until the first load, so the card shows its skeleton rather than a false zero.
     val balance: HomeBalanceUi? = balances?.let {
         homeBalanceUi(
             balances = it,
@@ -65,5 +65,5 @@ data class HomeState(
     val articles: ImmutableList<ArticlePreviewUi> = feedItems.orEmpty().take(3).map { it.toPreviewUi(timeZone = timeZone) }.toImmutableList()
 }
 
-/** Enough lines to recognise the list at a glance; the rest collapse into “+N more”. */
+// Enough lines to recognise the list at a glance; the rest collapse into “+N more”.
 private const val HOME_SHOPPING_ROWS = 4

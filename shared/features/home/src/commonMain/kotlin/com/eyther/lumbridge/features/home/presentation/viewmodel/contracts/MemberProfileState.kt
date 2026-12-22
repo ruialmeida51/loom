@@ -46,10 +46,8 @@ data class MemberProfileState(
         .orEmpty()
         .toImmutableList()
 
-    /**
-     * Ways to pay this member, offered to everyone else. When you owe them on the everyday account
-     * PayPal opens with that amount filled in; otherwise it opens their page.
-     */
+    // Ways to pay this member, offered to everyone else. When you owe them on the everyday account
+    // PayPal opens with that amount filled in; otherwise it opens their page.
     val payOptions: PayOptionsUi? = profile
         ?.takeUnless { isCurrentUser }
         ?.let { profile ->

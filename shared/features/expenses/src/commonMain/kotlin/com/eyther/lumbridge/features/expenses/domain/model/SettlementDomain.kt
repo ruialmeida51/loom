@@ -2,6 +2,9 @@ package com.eyther.lumbridge.features.expenses.domain.model
 
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param createdAt ISO-8601 instant the record was entered; empty until the server stores it.
+ */
 data class SettlementDomain(
     val id: String,
     val from: String,
@@ -11,7 +14,6 @@ data class SettlementDomain(
     val accountId: String = "",
     val createdBy: String = "",
     val version: Long = 0,
-    /** ISO-8601 instant the record was entered; empty until the server stores it. */
     val createdAt: String = "",
 ) {
     fun canManage(userId: String, isOwner: Boolean): Boolean =

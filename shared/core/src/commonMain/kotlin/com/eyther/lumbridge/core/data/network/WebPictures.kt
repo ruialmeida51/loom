@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.readByteArray
 
-/** Story pictures fill a card about 264–360dp wide, so 800px stays sharp on a 3x screen. */
+// Story pictures fill a card about 264–360dp wide, so 800px stays sharp on a 3x screen.
 private const val WEB_PICTURE_MAXIMUM_EDGE = 800
 private val WebPictureJpegQualities = listOf(80, 70)
 private const val WEB_PICTURE_MAXIMUM_BYTES = 200_000

@@ -8,7 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
  * account's currency. [rate] is a decimal with up to [RATE_DECIMALS] places, such as "1.1546".
  */
 data class OriginalAmountDomain(val currency: String, val amountMinor: Long, val rate: String) {
-    /** The rate in millionths, so conversion stays exact in whole numbers. */
+    // The rate in millionths, so conversion stays exact in whole numbers.
     private val rateMicros: Long = parseRateMicros(rate)
 
     /** The account-currency amount: the original times the rate, rounded half up to a cent. */
@@ -21,7 +21,7 @@ data class OriginalAmountDomain(val currency: String, val amountMinor: Long, val
         const val RATE_DECIMALS = 6
         private const val MICROS = 1_000_000L
 
-        /** Keeps amount × rate inside a Long: ten million units at a rate of up to 1000. */
+        // Keeps amount × rate inside a Long: ten million units at a rate of up to 1000.
         const val MAXIMUM_ORIGINAL_MINOR = 1_000_000_000L
         private const val MAXIMUM_RATE_MICROS = 1_000L * MICROS
 

@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.core.presentation.components.button.DefaultLoomButton
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 
-/** Secondary actions share the primary button's shape and touch height. */
+// Secondary actions share the primary button's shape and touch height.
 // A visible but quiet edge on both white cards and the warm grey ground.
 private const val SecondaryOutlineAlpha = 0.6f
 

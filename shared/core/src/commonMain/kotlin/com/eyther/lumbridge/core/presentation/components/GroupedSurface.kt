@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
-/** Cards lift off the ground with a soft shadow in light mode and a hairline in dark mode. */
+// Cards lift off the ground with a soft shadow in light mode and a hairline in dark mode.
 internal val CardShadowElevation = 1.dp
 
 /** One boundary for related rows; rows own their internal spacing and separators. */

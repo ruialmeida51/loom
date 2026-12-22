@@ -44,7 +44,7 @@ class FeedScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
     private var requestGeneration = 0
 
-    /** The in-flight next-page read; touched on the main thread only. */
+    // The in-flight next-page read; touched on the main thread only.
     private var loadMoreJob: Job? = null
 
     private val mutableState = MutableStateFlow(

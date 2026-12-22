@@ -16,7 +16,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
-/** Scroll clearance for a 56 dp action with its surrounding content gap. */
+// Scroll clearance for a 56 dp action with its surrounding content gap.
 val FloatingActionContentPadding = 88.dp
 
 /** One labelled primary add action. The Screen positions it inside its host-consumed insets. */

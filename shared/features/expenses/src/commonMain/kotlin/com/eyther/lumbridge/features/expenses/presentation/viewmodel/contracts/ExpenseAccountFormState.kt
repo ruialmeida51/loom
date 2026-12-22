@@ -6,6 +6,10 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDom
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 
+/**
+ * @param guests Guests still on the account: saved ones when editing, the draft when creating.
+ * @param guestBusyId The guest whose change is being saved, while it is.
+ */
 data class ExpenseAccountFormState(
     val userId: String,
     val name: String = "",
@@ -13,10 +17,8 @@ data class ExpenseAccountFormState(
     val icon: ExpenseAccountIconDomain = ExpenseAccountIconDomain.TRAVEL,
     val members: List<MemberDomain> = emptyList(),
     val selected: Set<String> = emptySet(),
-    /** Guests still on the account: saved ones when editing, the draft when creating. */
     val guests: List<ExpenseGuestDomain> = emptyList(),
     val guestsEnabled: Boolean = true,
-    /** The guest whose change is being saved, while it is. */
     val guestBusyId: String? = null,
     val account: ExpenseAccountDomain? = null,
     val loading: Boolean = true,
@@ -26,7 +28,7 @@ data class ExpenseAccountFormState(
 ) {
     val canSave: Boolean = !loading && !busy && name.isNotBlank() && userId in selected
 
-    /** Everyday never takes guests; new accounts are always trips or events. */
+    // Everyday never takes guests; new accounts are always trips or events.
     val showsGuests: Boolean = !loading && (account?.acceptsGuests ?: true) && (guestsEnabled || guests.isNotEmpty())
 
     val canAddGuest: Boolean = guestsEnabled &&

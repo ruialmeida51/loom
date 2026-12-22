@@ -36,10 +36,10 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
-/** Plain confirmations only need a glance. */
+// Plain confirmations only need a glance.
 const val DEFAULT_ALERT_DURATION: Long = 2_500L
 
-/** Long enough to reach Undo without the message lingering over the screen. */
+// Long enough to reach Undo without the message lingering over the screen.
 const val DEFAULT_ACTION_ALERT_DURATION: Long = 5_000L
 
 private val SnackbarMaximumWidth = 360.dp // Sized to its words, never a full-width banner.

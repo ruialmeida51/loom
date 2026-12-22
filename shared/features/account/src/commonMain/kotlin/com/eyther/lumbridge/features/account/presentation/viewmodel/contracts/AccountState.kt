@@ -13,11 +13,13 @@ import com.eyther.lumbridge.features.account.generated.resources.sign_out_title
 import com.eyther.lumbridge.features.account.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.settings.domain.model.SettingsDomain
 
+/**
+ * @param paymentHandles What this person shares for being paid back, and the sheet's draft of it.
+ */
 data class AccountState(
     val profile: ProfileDomain? = null,
     val nickname: String = "",
     val showNickname: Boolean = false,
-    /** What this person shares for being paid back, and the sheet's draft of it. */
     val paymentHandles: PaymentHandlesDomain? = null,
     val showPaymentDetails: Boolean = false,
     val mbwayPhone: String = "",
@@ -47,7 +49,7 @@ data class AccountState(
     }
     val theme: ThemeMode = ThemeMode.entries.firstOrNull { it.name == preferences.theme } ?: ThemeMode.SYSTEM
     val displayError: TextResource? = error ?: loadError
-    /** How many ways to be paid are shared, for the profile row. */
+    // How many ways to be paid are shared, for the profile row.
     val paymentMethodCount: Int = listOfNotNull(
         paymentHandles?.mbwayPhone,
         paymentHandles?.revolutUsername,

@@ -54,7 +54,7 @@ data class ExpenseFormState(
 
     val currency: String = account?.currency ?: "EUR"
 
-    /** The currency the amount is typed in. */
+    // The currency the amount is typed in.
     val amountCurrency: String = entryCurrency ?: currency
 
     val enteredAmount: EnteredAmountDomain = EnteredAmountDomain(
@@ -64,7 +64,7 @@ data class ExpenseFormState(
         rate = rate,
     )
 
-    /** "= €55.42 in this account" while the amount is in another currency and can be converted. */
+    // "= €55.42 in this account" while the amount is in another currency and can be converted.
     val convertedAmount: String? = if (!enteredAmount.isForeign || rate == null) {
         null
     } else {
@@ -75,10 +75,10 @@ data class ExpenseFormState(
             .getOrNull()
     }
 
-    /** Other currencies are for one-off expenses; recurring bills stay in the account's. */
+    // Other currencies are for one-off expenses; recurring bills stay in the account's.
     val canChooseCurrency: Boolean = !recurring && !busy && !receiptPending
 
-    /** Each person's share while splitting equally, once an amount is typed. */
+    // Each person's share while splitting equally, once an amount is typed.
     val equalShare: String? = if (split.method != ExpenseSplitMethodDomain.EQUAL || split.participants.isEmpty()) {
         null
     } else {
@@ -92,10 +92,10 @@ data class ExpenseFormState(
             .getOrNull()
     }
 
-    /** A new expense can move between accounts until it is saved. */
+    // A new expense can move between accounts until it is saved.
     val canChooseAccount: Boolean = !editing && !busy && !receiptPending && !switchingAccount && accounts.size > 1
 
-    /** The day of the month a repeating expense recurs on, from its date. */
+    // The day of the month a repeating expense recurs on, from its date.
     val repeatDay: Int? = occurredOn?.day
     val canSave: Boolean = !receiptPreparing &&
         !loading &&

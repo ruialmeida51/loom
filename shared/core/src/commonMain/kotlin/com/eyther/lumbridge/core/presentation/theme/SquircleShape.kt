@@ -41,5 +41,5 @@ class SquircleShape(private val exponent: Double = 4.5) : Shape {
     }
 }
 
-/** The shared squircle for icon tiles and avatars' icon backgrounds. */
+// The shared squircle for icon tiles and avatars' icon backgrounds.
 val LoomSquircle: Shape = SquircleShape()

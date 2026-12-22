@@ -37,11 +37,16 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 
+/**
+ * @param ownPaymentHandles How you like to be paid, added to shared balances when someone owes you.
+ * @param shareRequest A share the screen should send now, and whether its trip summary is still
+ *   loading.
+ * @param balances Everyone's balance over the account's whole history, as the server adds it up.
+ * @param hasMoreHistory Older ledger records exist beyond the loaded pages.
+ */
 data class ExpensesState(
     val userId: String = "",
-    /** How you like to be paid, added to shared balances when someone owes you. */
     val ownPaymentHandles: PaymentHandlesDomain? = null,
-    /** A share the screen should send now, and whether its trip summary is still loading. */
     val shareRequest: BalanceShareRequestUi? = null,
     val preparingShare: Boolean = false,
     val account: ExpenseAccountDomain? = null,
@@ -49,9 +54,7 @@ data class ExpensesState(
     val expenses: List<ExpenseDomain> = emptyList(),
     val settlements: List<SettlementDomain> = emptyList(),
     val members: List<MemberDomain> = emptyList(),
-    /** Everyone's balance over the account's whole history, as the server adds it up. */
     val balances: Map<String, Long> = emptyMap(),
-    /** Older ledger records exist beyond the loaded pages. */
     val hasMoreHistory: Boolean = false,
     val loadingMoreHistory: Boolean = false,
     val loadMoreHistoryError: TextResource? = null,
@@ -73,7 +76,7 @@ data class ExpensesState(
     val currency: String = account?.currency ?: "EUR"
     val role: String? = members.firstOrNull { it.id == userId }?.role
     val isOwner: Boolean = members.any { it.id == userId && it.isOwner }
-    /** Household members plus this account's guests: everyone balances and names cover. */
+    // Household members plus this account's guests: everyone balances and names cover.
     private val participants: List<MemberDomain> = account?.withGuests(members) ?: members
     val accountMembers: List<MemberDomain> = participants.filter {
         it.id in account?.participantIds.orEmpty()
@@ -125,7 +128,7 @@ data class ExpensesState(
     }
     val displayError: TextResource? = error ?: loadError
 
-    /** Only the Expenses view pages; balances and suggestions come whole from the server. */
+    // Only the Expenses view pages; balances and suggestions come whole from the server.
     val historyPagination: PaginationUi = PaginationUi(
         hasMore = hasMoreHistory,
         loadingMore = loadingMoreHistory,
@@ -176,7 +179,7 @@ data class ExpensesState(
         money = MoneyDomain(minorUnits = balances[userId] ?: 0L, currency = currency),
     )
     val showPersonalSummary: Boolean = suggestedRepayments.count { it.isCurrentUserSender || it.isCurrentUserRecipient } != 1
-    /** The shortcut above the ledger: how many bills repeat here and which comes next. */
+    // The shortcut above the ledger: how many bills repeat here and which comes next.
     val recurringSummary: RecurringSummaryUi? = account?.let {
         RecurringSummaryUi.from(rules = recurring, currency = currency)
     }
@@ -192,7 +195,7 @@ data class ExpensesState(
             )
         }
         .toImmutableList()
-    /** The loaded records, newest entry first in the order people added them. */
+    // The loaded records, newest entry first in the order people added them.
     val history: ImmutableList<ExpenseHistoryItemUi> = (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
             settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
         // The same order the server pages in, so a new page only ever adds rows below.

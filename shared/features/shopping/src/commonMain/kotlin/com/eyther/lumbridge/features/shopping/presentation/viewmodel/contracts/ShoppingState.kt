@@ -117,10 +117,8 @@ data class ShoppingState(
                 snapshot.items.none { it.id == entry.item.id }
         }
         .toImmutableList()
-    /**
-     * Unchecked rows in display order. The newest line below a row is closest to it, matching the
-     * server, which always inserts directly below the anchor.
-     */
+    // Unchecked rows in display order. The newest line below a row is closest to it, matching the
+    // server, which always inserts directly below the anchor.
     val uncheckedRows: ImmutableList<ShoppingRowUi> = buildList {
         val anchored = visiblePendingEntries.filter { it.afterId != null }.groupBy { it.afterId }
         val placed = mutableSetOf<String>()

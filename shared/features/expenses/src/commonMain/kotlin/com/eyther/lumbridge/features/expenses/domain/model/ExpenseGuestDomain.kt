@@ -2,7 +2,7 @@ package com.eyther.lumbridge.features.expenses.domain.model
 
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 
-/** The role a guest takes when listed with household members as an account participant. */
+// The role a guest takes when listed with household members as an account participant.
 const val GUEST_ROLE = "guest"
 
 /**
@@ -28,6 +28,6 @@ data class ExpenseGuestDomain(
     }
 }
 
-/** Whether this participant is a guest rather than a household member. */
+// Whether this participant is a guest rather than a household member.
 val MemberDomain.isGuest: Boolean
     get() = role == GUEST_ROLE
