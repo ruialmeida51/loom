@@ -387,8 +387,6 @@ class UsabilityDeviceTest {
     fun titleOnlyTaskSavesFromHomeAndSystemBackFromTasksReturnsHome() {
         val taskTitle = "Check hallway smoke alarm"
         awaitDestination(tag = "home_content")
-        // Add task sits below Home's tiles; bring it fully on screen first.
-        compose.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_task"))
         compose.onNodeWithTag("home_add_task").performClick()
         compose.onNodeWithTag("task_title").performTextInput(taskTitle)
         compose.onNodeWithTag("task_notification").assertDoesNotExist()
@@ -398,7 +396,7 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
         }
         awaitDestination(tag = "home_content")
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
@@ -427,7 +425,7 @@ class UsabilityDeviceTest {
     @Test
     fun taskFabKeepsSubmitReachableWithTheRealKeyboardAndReturnsToTheList() {
         val title = "Book an annual boiler inspection"
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.onNodeWithTag("add_task").assertIsDisplayed().performClick()
         compose.onNodeWithTag("task_title").performClick().performTextInput(title)
@@ -528,7 +526,7 @@ class UsabilityDeviceTest {
 
     @Test
     fun systemBackCancelsDangerousActionsWithoutLeavingTheCurrentScreen() {
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
@@ -619,7 +617,7 @@ class UsabilityDeviceTest {
             )
             val title = "Receipt through gallery"
             compose.onNodeWithTag("home_content")
-                .performScrollToNode(hasTestTag("home_add_expense"))
+                .performScrollToNode(hasTestTag("home_balance_card"))
             compose.onNodeWithTag("home_add_expense").performClick()
             compose.onNodeWithTag("expense_title").performTextInput(title)
             compose.onNodeWithTag("expense_amount").performTextInput("8.40")

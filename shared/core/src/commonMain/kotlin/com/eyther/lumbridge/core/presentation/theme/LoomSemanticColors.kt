@@ -21,10 +21,7 @@ internal data class LoomSemanticColors(
     val snackbarAction: Color,
     val members: List<Color>,
     val onMember: Color,
-    val hero: Color,
-    val onHero: Color,
-    val onHeroVariant: Color,
-    val heroDivider: Color,
+    val tones: Map<LoomTone, ToneColors>,
 )
 
 internal val LoomLightSemanticColors = LoomSemanticColors(
@@ -45,10 +42,32 @@ internal val LoomLightSemanticColors = LoomSemanticColors(
         Color(0xFF5E6B1F),
     ),
     onMember = Color(0xFFFFFFFF),
-    hero = Color(0xFF1E6B57),
-    onHero = Color(0xFFFFFFFF),
-    onHeroVariant = Color(0xFFCFE8DF),
-    heroDivider = Color(0xFF3F8471),
+    tones = mapOf(
+        LoomTone.MINT to ToneColors(
+            container = Color(0xFFDDEFE8),
+            content = Color(0xFF1E6B57),
+        ),
+        LoomTone.PEACH to ToneColors(
+            container = Color(0xFFFBE9DA),
+            content = Color(0xFF8F4D12),
+        ),
+        LoomTone.SKY to ToneColors(
+            container = Color(0xFFE1ECF6),
+            content = Color(0xFF265F91),
+        ),
+        LoomTone.LILAC to ToneColors(
+            container = Color(0xFFEBE7F7),
+            content = Color(0xFF5B4AA0),
+        ),
+        LoomTone.ROSE to ToneColors(
+            container = Color(0xFFF8E4EC),
+            content = Color(0xFF943462),
+        ),
+        LoomTone.SAGE to ToneColors(
+            container = Color(0xFFE9ECD8),
+            content = Color(0xFF535F1B),
+        ),
+    ),
 )
 internal val LoomDarkSemanticColors = LoomSemanticColors(
     positive = Color(0xFF7FDABD),
@@ -68,10 +87,32 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
         Color(0xFFC9D684),
     ),
     onMember = Color(0xFF141413),
-    hero = Color(0xFF1E4D40),
-    onHero = Color(0xFFEFFAF6),
-    onHeroVariant = Color(0xFFADD9CA),
-    heroDivider = Color(0xFF356657),
+    tones = mapOf(
+        LoomTone.MINT to ToneColors(
+            container = Color(0xFF17362D),
+            content = Color(0xFF84D3B9),
+        ),
+        LoomTone.PEACH to ToneColors(
+            container = Color(0xFF3C2A1B),
+            content = Color(0xFFEFB57E),
+        ),
+        LoomTone.SKY to ToneColors(
+            container = Color(0xFF1A2E40),
+            content = Color(0xFF8FC1EE),
+        ),
+        LoomTone.LILAC to ToneColors(
+            container = Color(0xFF2C2745),
+            content = Color(0xFFC1B4F3),
+        ),
+        LoomTone.ROSE to ToneColors(
+            container = Color(0xFF3C2130),
+            content = Color(0xFFEDA3C8),
+        ),
+        LoomTone.SAGE to ToneColors(
+            container = Color(0xFF2C301B),
+            content = Color(0xFFC3CE84),
+        ),
+    ),
 )
 internal val LocalLoomSemanticColors = staticCompositionLocalOf { LoomLightSemanticColors }
 
@@ -103,18 +144,10 @@ object LoomColors {
     val onMember: Color
         @Composable get() = LocalLoomSemanticColors.current.onMember
 
-    // The one coloured card that leads a screen, such as Today on Home.
-    val hero: Color
-        @Composable get() = LocalLoomSemanticColors.current.hero
-
-    val onHero: Color
-        @Composable get() = LocalLoomSemanticColors.current.onHero
-
-    val onHeroVariant: Color
-        @Composable get() = LocalLoomSemanticColors.current.onHeroVariant
-
-    val heroDivider: Color
-        @Composable get() = LocalLoomSemanticColors.current.heroDivider
+    /** The soft card colour of [tone] and the ink that stays readable on it. */
+    @Composable
+    fun tone(tone: LoomTone): ToneColors =
+        LocalLoomSemanticColors.current.tones.getValue(tone)
 
     /**
      * One of the accent colours, for things people pick a colour for (such as an expense

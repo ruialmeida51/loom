@@ -62,4 +62,12 @@
     <string name="picture_remove">Remove photo</string>
     <string name="icon_bills">Bills</string>
     <string name="icon_food_drink">Food and drink</string>
+    <string name="calendar_monday">Monday</string>
+    <string name="calendar_tuesday">Tuesday</string>
+    <string name="calendar_wednesday">Wednesday</string>
+    <string name="calendar_thursday">Thursday</string>
+    <string name="calendar_friday">Friday</string>
+    <string name="calendar_saturday">Saturday</string>
+    <string name="calendar_sunday">Sunday</string>
+    <string name="calendar_weekday_date">%1$s, %2$s</string>
 </resources>

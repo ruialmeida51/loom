@@ -1,16 +1,14 @@
 package com.eyther.lumbridge.features.home.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,202 +16,186 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.LoomCard
-import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.extensions.shimmer
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.components.LoadingLine
+import com.eyther.lumbridge.core.presentation.components.ToneCard
+import com.eyther.lumbridge.core.presentation.components.ToneIconButton
+import com.eyther.lumbridge.core.presentation.components.drawing.Drawing
+import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.home.generated.resources.Res
-import com.eyther.lumbridge.features.home.generated.resources.home_balance
+import com.eyther.lumbridge.features.home.generated.resources.home_add_expense
+import com.eyther.lumbridge.features.home.generated.resources.home_add_item
 import com.eyther.lumbridge.features.home.generated.resources.home_balance_owed
 import com.eyther.lumbridge.features.home.generated.resources.home_balance_owes
 import com.eyther.lumbridge.features.home.generated.resources.home_balance_settled
-import com.eyther.lumbridge.features.home.generated.resources.home_bill_when
-import com.eyther.lumbridge.features.home.generated.resources.home_counterparty_owes_you
-import com.eyther.lumbridge.features.home.generated.resources.home_counterparty_you_owe
+import com.eyther.lumbridge.features.home.generated.resources.home_balance_settled_detail
 import com.eyther.lumbridge.features.home.generated.resources.home_former_member
-import com.eyther.lumbridge.features.home.generated.resources.home_next_bill
+import com.eyther.lumbridge.features.home.generated.resources.home_owe_you_two
+import com.eyther.lumbridge.features.home.generated.resources.home_owes_you_one
+import com.eyther.lumbridge.features.home.generated.resources.home_to_buy
+import com.eyther.lumbridge.features.home.generated.resources.home_to_buy_none
+import com.eyther.lumbridge.features.home.generated.resources.home_you_owe_one
+import com.eyther.lumbridge.features.home.generated.resources.home_you_owe_two
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceStatusUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeBillUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeCounterpartyUi
-import kotlinx.collections.immutable.ImmutableList
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val TileFooterHeight = 24.dp
-private val MemberAvatarSize = 24.dp
+private val TileDrawingWidth = 66.dp
+private val TileDrawingHeight = 51.dp
 
-/**
- * Money at a glance: where the user stands and the next bill, side by side. A null [balance] is
- * still loading; without a [bill] the balance takes the whole row.
- */
+/** Shopping and Money side by side: how things stand, and a plus that adds without leaving Home. */
 @Composable
 internal fun HomeTiles(
+    toBuyCount: Int?,
+    toBuyNames: String,
     balance: HomeBalanceUi?,
-    bill: HomeBillUi?,
-    billLoading: Boolean,
+    onShopping: () -> Unit,
+    onAddItem: () -> Unit,
     onMoney: () -> Unit,
+    onAddExpense: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        val tile = Modifier.weight(1f).fillMaxHeight()
-        if (balance == null) TileLoading(tile)
-        else BalanceTile(modifier = tile, balance = balance, onClick = onMoney)
-        when {
-            billLoading -> TileLoading(tile)
-            bill != null -> BillTile(modifier = tile, bill = bill, onClick = onMoney)
-        }
-    }
-}
-
-@Composable
-private fun BalanceTile(balance: HomeBalanceUi, onClick: () -> Unit, modifier: Modifier) {
-    val settled = balance.status == HomeBalanceStatusUi.SETTLED
-    Tile(
-        modifier = modifier.testTag("home_balance_card"),
-        label = stringResource(
-            when (balance.status) {
-                HomeBalanceStatusUi.OWED -> Res.string.home_balance_owed
-                HomeBalanceStatusUi.OWES -> Res.string.home_balance_owes
-                HomeBalanceStatusUi.SETTLED -> Res.string.home_balance
+        Tile(
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("home_shopping_card"),
+            tone = LoomTone.PEACH,
+            drawing = LoomDrawing.BASKET,
+            value = toBuyCount?.let { toBuyText(it) },
+            detail = toBuyNames,
+            valueColor = MaterialTheme.colorScheme.onSurface,
+            valueTag = "home_to_buy",
+            addLabel = stringResource(Res.string.home_add_item),
+            addTag = "home_add_item",
+            onClick = onShopping,
+            onAdd = onAddItem,
+        )
+        Tile(
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("home_balance_card"),
+            tone = LoomTone.MINT,
+            drawing = LoomDrawing.PIGGY,
+            value = balance?.let { balanceText(it) },
+            detail = balance?.let { balanceDetailText(it) }.orEmpty(),
+            valueColor = when (balance?.status) {
+                HomeBalanceStatusUi.OWED -> LoomColors.positive
+                HomeBalanceStatusUi.OWES -> MaterialTheme.colorScheme.error
+                HomeBalanceStatusUi.SETTLED, null -> MaterialTheme.colorScheme.onSurface
             },
-        ),
-        value = if (settled) stringResource(Res.string.home_balance_settled) else balance.amount,
-        valueColor = when (balance.status) {
-            HomeBalanceStatusUi.OWED -> LoomColors.positive
-            HomeBalanceStatusUi.OWES -> MaterialTheme.colorScheme.error
-            HomeBalanceStatusUi.SETTLED -> MaterialTheme.colorScheme.onSurface
-        },
-        valueTag = "home_balance_amount",
-        onClick = onClick,
-        footer = if (balance.counterparties.isEmpty()) {
-            null
-        } else {
-            { Counterparties(people = balance.counterparties) }
-        },
-    )
-}
-
-@Composable
-private fun BillTile(bill: HomeBillUi, onClick: () -> Unit, modifier: Modifier) {
-    Tile(
-        modifier = modifier.testTag("home_bill_card"),
-        label = stringResource(Res.string.home_next_bill),
-        value = bill.amount,
-        valueColor = MaterialTheme.colorScheme.onSurface,
-        valueTag = "home_bill_amount",
-        onClick = onClick,
-    ) {
-        Text(
-            text = stringResource(
-                Res.string.home_bill_when,
-                bill.title,
-                calendarDateText(day = bill.date.day, month = bill.date.month),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            valueTag = "home_balance_amount",
+            addLabel = stringResource(Res.string.home_add_expense),
+            addTag = "home_add_expense",
+            onClick = onMoney,
+            onAdd = onAddExpense,
         )
     }
 }
 
+/** A null [value] is still loading; the drawing and the plus are there from the start. */
 @Composable
 private fun Tile(
-    label: String,
-    value: String,
+    tone: LoomTone,
+    drawing: LoomDrawing,
+    value: String?,
+    detail: String,
     valueColor: Color,
     valueTag: String,
+    addLabel: String,
+    addTag: String,
     onClick: () -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier,
-    footer: (@Composable () -> Unit)?,
 ) {
-    LoomCard(
+    ToneCard(
         modifier = modifier,
+        tone = tone,
         onClick = onClick,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            modifier = Modifier.testTag(valueTag),
-            text = value,
-            style = MaterialTheme.typography.headlineSmall,
-            color = valueColor,
-        )
-        if (footer != null)
-            Box(
-                modifier = Modifier.heightIn(min = TileFooterHeight),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                footer()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Drawing(
+                modifier = Modifier.size(width = TileDrawingWidth, height = TileDrawingHeight),
+                drawing = drawing,
+            )
+            ToneIconButton(
+                modifier = Modifier.testTag(addTag),
+                tone = tone,
+                glyph = Glyph.PLUS,
+                label = addLabel,
+                onClick = onAdd,
+            )
+        }
+        if (value == null) {
+            LoadingLine(
+                modifier = Modifier.testTag("loading_rows"),
+                widthFraction = 0.7f,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            LoadingLine(widthFraction = 0.9f, style = MaterialTheme.typography.bodySmall)
+        } else {
+            Column {
+                Text(
+                    modifier = Modifier.testTag(valueTag),
+                    text = value,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = valueColor,
+                )
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
     }
 }
 
-/** Avatars say who the balance is with; one person is named, and all of them are read aloud. */
 @Composable
-private fun Counterparties(people: ImmutableList<HomeCounterpartyUi>) {
+private fun toBuyText(count: Int): String =
+    if (count == 0) stringResource(Res.string.home_to_buy_none)
+    else pluralStringResource(Res.plurals.home_to_buy, count, count)
+
+@Composable
+private fun balanceText(balance: HomeBalanceUi): String =
+    if (balance.status == HomeBalanceStatusUi.SETTLED) {
+        stringResource(Res.string.home_balance_settled)
+    } else {
+        balance.amount
+    }
+
+/** Says which way the money goes and with whom, so the colour is never the only clue. */
+@Composable
+private fun balanceDetailText(balance: HomeBalanceUi): String {
     val former = stringResource(Res.string.home_former_member)
-    val description = people
-        .map { person ->
-            stringResource(
-                if (person.owesYou) Res.string.home_counterparty_owes_you
-                else Res.string.home_counterparty_you_owe,
-                person.name ?: former,
-                person.amount,
-            )
-        }
-        .joinToString(separator = ", ")
-    Row(
-        modifier = Modifier.semantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        people.forEach { person ->
-            MemberAvatar(
-                modifier = Modifier.size(MemberAvatarSize),
-                memberId = person.memberId,
-                name = person.name,
-                picturePath = person.avatarPath,
-            )
-        }
-        people.singleOrNull()?.let { person ->
-            Text(
-                text = person.name ?: former,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun TileLoading(modifier: Modifier) {
-    LoomCard(modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.width(80.dp).height(14.dp).shimmer(true, shape = CircleShape))
-            Box(
-                Modifier
-                    .width(104.dp)
-                    .height(26.dp)
-                    .shimmer(true, shape = MaterialTheme.shapes.small),
-            )
-            Box(Modifier.width(64.dp).height(20.dp).shimmer(true, shape = CircleShape))
-        }
+    val names = balance.people.map { it ?: former }
+    val owed = balance.status == HomeBalanceStatusUi.OWED
+    return when {
+        balance.status == HomeBalanceStatusUi.SETTLED ->
+            stringResource(Res.string.home_balance_settled_detail)
+        names.size == 1 -> stringResource(
+            if (owed) Res.string.home_owes_you_one else Res.string.home_you_owe_one,
+            names[0],
+        )
+        names.size == 2 -> stringResource(
+            if (owed) Res.string.home_owe_you_two else Res.string.home_you_owe_two,
+            names[0],
+            names[1],
+        )
+        owed -> stringResource(Res.string.home_balance_owed)
+        else -> stringResource(Res.string.home_balance_owes)
     }
 }

@@ -30,9 +30,10 @@ class HomeLoadingUiTest {
                         HomeScreen(
                             viewModel = viewModel,
                             onShopping = {},
-                            onTasks = {},
+                            onPlan = {},
                             onAddExpense = {},
-                            onAddTask = {},
+                            onInvite = {},
+                            onAddChore = {},
                             onMoney = {},
                             onAddItem = {},
                             onFeed = {},
@@ -49,8 +50,7 @@ class HomeLoadingUiTest {
                 onNodeWithText("Water the plants").assertIsDisplayed()
                 fixture.releaseSecondaryReads()
                 waitUntil(timeoutMillis = 5000) { !viewModel.state.value.refreshing }
-                onNodeWithTag("home_content").performScrollToNode(hasText("Avocados"))
-                onNodeWithText("Avocados").assertIsDisplayed()
+                onNodeWithText("5 to buy").assertIsDisplayed()
                 onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
                 onNodeWithTag("home_feed_preview").assertExists()
             } finally {

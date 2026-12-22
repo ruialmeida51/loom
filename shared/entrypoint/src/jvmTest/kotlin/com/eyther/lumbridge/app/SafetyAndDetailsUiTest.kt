@@ -68,7 +68,7 @@ class SafetyAndDetailsUiTest {
     fun deletingARecurringTaskIsExplicitAndCancelKeepsTheTask() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, 1.3f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithContentDescription("Task options: Water the plants")
                 .performScrollTo()
@@ -93,7 +93,7 @@ class SafetyAndDetailsUiTest {
     fun householdDetailsAndInvitationRevocationKeepTheCodeUntilConfirmed() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithText("Currency").assertIsDisplayed()
             onNodeWithText("Time zone").assertIsDisplayed()
@@ -124,7 +124,7 @@ class SafetyAndDetailsUiTest {
     fun tappingAHousemateOpensTheirProfileWithPaymentDetailsBalanceAndTasks() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp()
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
             awaitLoadedDestination("member_profile")
@@ -142,7 +142,7 @@ class SafetyAndDetailsUiTest {
     fun aHousematesProfileReadsInTheDarkTheme() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
             awaitLoadedDestination("member_profile")

@@ -62,4 +62,12 @@
     <string name="picture_remove">Remover fotografia</string>
     <string name="icon_bills">Contas</string>
     <string name="icon_food_drink">Comida e bebida</string>
+    <string name="calendar_monday">Segunda-feira</string>
+    <string name="calendar_tuesday">Terça-feira</string>
+    <string name="calendar_wednesday">Quarta-feira</string>
+    <string name="calendar_thursday">Quinta-feira</string>
+    <string name="calendar_friday">Sexta-feira</string>
+    <string name="calendar_saturday">Sábado</string>
+    <string name="calendar_sunday">Domingo</string>
+    <string name="calendar_weekday_date">%1$s, %2$s</string>
 </resources>

@@ -20,9 +20,8 @@ class GetHomeShoppingStreamUseCase(
             result.mapToResult { snapshot ->
                 val listId = snapshot.resolveActiveListId(selectedId.orEmpty())
                 HomeShoppingDomain(
-                    list = snapshot.activeLists.firstOrNull { it.id == listId },
                     items = snapshot.activeItems.filter { !it.checked && it.listId == listId },
-                    snapshot = snapshot,
+                    started = snapshot.activeItems.isNotEmpty(),
                 )
             }
         }

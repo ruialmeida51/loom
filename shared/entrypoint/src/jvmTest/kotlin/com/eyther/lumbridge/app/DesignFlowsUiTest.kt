@@ -139,9 +139,10 @@ class DesignFlowsUiTest {
                         HomeScreen(
                             viewModel = EmptyHomeViewModel(),
                             onAddExpense = { openedExpense = true },
-                            onTasks = {},
+                            onPlan = {},
                             onShopping = {},
-                            onAddTask = {},
+                            onInvite = {},
+                            onAddChore = {},
                             onMoney = {},
                             onAddItem = {},
                             onFeed = {},
@@ -150,13 +151,12 @@ class DesignFlowsUiTest {
                     }
                 }
             }
-            onNodeWithTag("home_tasks_empty").assertExists()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_preview"))
-            onNodeWithTag("home_shopping_preview").assertExists()
-            onNodeWithText("Nothing to pick up. You’re all stocked up.").assertExists()
+            onNodeWithText("Welcome home").assertExists()
+            onNodeWithText("Invite your people").assertExists()
+            onNodeWithText("Write the first list").assertExists()
+            onNodeWithTag("home_balance_card").assertDoesNotExist()
             capture(name = "home-empty-light", tag = "empty_home")
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_expense"))
-            onNodeWithTag("home_add_expense").performClick()
+            onNodeWithText("Add an expense").performClick()
             assertTrue(openedExpense)
         }
 
@@ -171,9 +171,10 @@ class DesignFlowsUiTest {
                         HomeScreen(
                             viewModel = viewModel,
                             onAddExpense = {},
-                            onTasks = {},
+                            onPlan = {},
                             onShopping = {},
-                            onAddTask = {},
+                            onInvite = {},
+                            onAddChore = {},
                             onMoney = {},
                             onAddItem = {},
                             onFeed = {},
@@ -185,10 +186,9 @@ class DesignFlowsUiTest {
                     onAllNodesWithText("Try again").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithText("Check your connection and try again.").assertExists()
-                onNodeWithTag("home_tasks_empty").assertDoesNotExist()
-                onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_preview"))
-                onNodeWithTag("home_shopping_preview").assertExists()
-                onNodeWithText("All settled up").assertDoesNotExist()
+                onNodeWithText("Welcome home").assertDoesNotExist()
+                onNodeWithText("Nothing left to do today").assertDoesNotExist()
+                onNodeWithText("All settled").assertDoesNotExist()
                 onNodeWithText("Try again").performClick()
                 waitUntil(timeoutMillis = 5000) { viewModel.state.value.taskItems != null }
                 onNodeWithText("Check your connection and try again.").assertDoesNotExist()

@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
 private val CheckCircleTouchSize = 48.dp
 private val CheckCircleSize = 22.dp
@@ -27,7 +26,7 @@ private val CheckCircleBorderWidth = 2.dp
 /**
  * The round checklist control used by shopping and tasks. With [onCheckedChange] null the parent
  * owns the toggle; [muted] (the default then) draws the faint ring of rows that cannot be checked
- * yet, so a parent-toggled row passes `muted = false`. [onHero] recolours it for the hero card.
+ * yet, so a parent-toggled row passes `muted = false`.
  */
 @Composable
 fun CheckCircle(
@@ -36,16 +35,9 @@ fun CheckCircle(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     muted: Boolean = onCheckedChange == null,
-    onHero: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val fillColor = if (onHero) LoomColors.onHero else colors.primary
-    val glyphColor = if (onHero) LoomColors.hero else colors.onPrimary
-    val ringColor = when {
-        onHero -> LoomColors.onHero
-        muted -> colors.outlineVariant
-        else -> colors.outline
-    }
+    val ringColor = if (muted) colors.outlineVariant else colors.outline
     Box(
         modifier = modifier
             .size(CheckCircleTouchSize)
@@ -67,7 +59,7 @@ fun CheckCircle(
                 .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
                 .clip(CircleShape)
                 .then(
-                    if (checked) Modifier.background(fillColor)
+                    if (checked) Modifier.background(colors.primary)
                     else
                         Modifier.border(
                             BorderStroke(CheckCircleBorderWidth, ringColor),
@@ -80,7 +72,7 @@ fun CheckCircle(
                 LoomIcon(
                     modifier = Modifier.size(CheckCircleGlyphSize),
                     glyph = Glyph.CHECK,
-                    tint = glyphColor,
+                    tint = colors.onPrimary,
                     decorative = true,
                 )
         }

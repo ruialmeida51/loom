@@ -12,11 +12,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 /**
  * The one icon background in the app: a tinted squircle. Pass [tint] for a semantic colour (the
- * tile then uses it at 12%); otherwise it uses the primary container.
+ * tile then uses it at 12%) or [tone] for one of the soft card colours; otherwise it uses the
+ * primary container.
  */
 @Composable
 fun IconTile(
@@ -24,13 +27,17 @@ fun IconTile(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
     tint: Color? = null,
+    tone: LoomTone? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val toneColors = tone?.let { LoomColors.tone(it) }
     Box(
         modifier = modifier
             .size(size)
             .background(
-                color = tint?.copy(alpha = 0.12f) ?: colors.primaryContainer,
+                color = toneColors?.container
+                    ?: tint?.copy(alpha = 0.12f)
+                    ?: colors.primaryContainer,
                 shape = LoomSquircle,
             ),
         contentAlignment = Alignment.Center,
@@ -38,7 +45,7 @@ fun IconTile(
         LoomIcon(
             modifier = Modifier.size(size * 0.5f),
             glyph = glyph,
-            tint = tint ?: colors.onPrimaryContainer,
+            tint = toneColors?.content ?: tint ?: colors.onPrimaryContainer,
             decorative = true,
         )
     }

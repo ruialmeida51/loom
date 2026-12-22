@@ -20,14 +20,12 @@ import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
-import kotlin.math.abs
 import kotlin.test.Test
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class HomeMoreUiTest {
     @Test
-    fun homeLeadsWithTodayAndTheFullTaskListHasItsOwnTab() =
+    fun homeSumsUpTheDayAndEveryTabStaysOneTapAway() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
@@ -36,10 +34,10 @@ class HomeMoreUiTest {
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithTag("home_greeting").assertIsDisplayed()
-            onNodeWithTag("home_today_card").assertIsDisplayed()
+            onNodeWithTag("home_next").assertIsDisplayed()
             onNodeWithTag("home_balance_card").assertIsDisplayed()
             onNodeWithTag("home_balance_amount", useUnmergedTree = true).assertTextEquals("€26.33")
-            onNodeWithTag("home_bill_amount", useUnmergedTree = true).assertTextEquals("€39.90")
+            onNodeWithTag("home_to_buy", useUnmergedTree = true).assertTextEquals("5 to buy")
             capture("home-light")
             onNodeWithTag("household_switch").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -52,18 +50,17 @@ class HomeMoreUiTest {
                 onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText("Feed").assertDoesNotExist()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_task"))
             onNodeWithTag("home_add_task").performClick()
             onNodeWithTag("form_sheet").assertIsDisplayed()
             onNodeWithText("Cancel").performClick()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_expense"))
             onNodeWithTag("home_add_expense").assertIsDisplayed()
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
             capture("more-light")
             onNodeWithTag("household_details_content").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination(tag = "tasks_content")
             capture("tasks-light")
             onNodeWithContentDescription("Back").assertDoesNotExist()
@@ -78,9 +75,9 @@ class HomeMoreUiTest {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
             waitUntil(timeoutMillis = 10000) {
-                onAllNodesWithTag("home_today_card").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("home_greeting").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
             onNodeWithTag("household_details_content").assertIsDisplayed()
             capture("more-short-large-text")
         }
@@ -99,12 +96,6 @@ class HomeMoreUiTest {
                 onAllNodesWithTag("home_feed_preview").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("home_feed_preview").assertExists()
-            val carousel = onNodeWithTag("home_feed_preview").fetchSemanticsNode().boundsInRoot
-            val page = onNodeWithTag("home_content").fetchSemanticsNode().boundsInRoot
-            assertTrue(
-                abs(carousel.left - page.left) < 1f && abs(carousel.right - page.right) < 1f,
-                "The news viewport reaches both screen edges",
-            )
             capture("home-news-light")
             onNodeWithText("All news").performClick()
             onNodeWithText("The reading corner").assertExists()

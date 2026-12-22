@@ -29,7 +29,7 @@
   <string name="tab_house">House</string>
   <string name="toolbar_feed_subscriptions">Manage feeds</string>
   <string name="toolbar_feed">The reading corner</string>
-    <string name="tab_tasks">Tasks</string>
+    <string name="tab_plan">Plan</string>
     <string name="flow_receipt">Receipt photo</string>
     <string name="flow_payment_details">Payment details</string>
     <string name="flow_record_payment">Record payment</string>

@@ -109,13 +109,7 @@ class HouseholdRefinementUiTest {
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
             awaitLoadedDestination(tag = "home_content")
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_preview"))
-            onNodeWithTag("home_shopping_preview").assertIsDisplayed()
-            onNodeWithText("Coffee beans").assertDoesNotExist()
-            capture("home-shopping-preview")
-            onNode(hasText("All ", substring = true) and hasAnyAncestor(hasTestTag("home_shopping_preview")))
-                .performScrollTo()
-                .performClick()
+            onNodeWithTag("home_shopping_card").performScrollTo().performClick()
             awaitLoadedDestination("shopping_content")
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("open_my_account").performClick()
@@ -131,8 +125,7 @@ class HouseholdRefinementUiTest {
     fun completingARecurringTaskAcknowledgesTheOccurrenceOnANarrowScreen() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, fontScale = 1.2f)) {
             startApp()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_all_tasks"))
-            onNodeWithTag("home_all_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onAllNodes(isToggleable())[0].performClick()
             waitUntil(timeoutMillis = 5_000) {

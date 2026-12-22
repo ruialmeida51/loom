@@ -228,7 +228,7 @@ class ScreenGalleryCapture {
             save("recurring-form")
         },
         householdTour("tasks") { save ->
-            open("tasks", "tasks_content")
+            open("plan", "tasks_content")
             save("tasks")
             onNodeWithTag("add_task").tap()
             awaitTag("task_title")
@@ -236,19 +236,19 @@ class ScreenGalleryCapture {
             save("task-form")
         },
         householdTour("house") { save ->
-            open("household", "household_details_content")
+            open("house", "household_details_content")
             save("house")
             onNodeWithTag("create_invitation").performScrollTo().tap()
             save("house-invitation")
         },
         householdTour("member-profile") { save ->
-            open("household", "household_details_content")
+            open("house", "household_details_content")
             onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().tap()
             awaitTag("member_profile")
             save("member-profile")
         },
         householdTour("member-remove") { save ->
-            open("household", "household_details_content")
+            open("house", "household_details_content")
             onNodeWithTag("member_actions_Alex").performScrollTo().tap()
             onNodeWithText("Remove").tap()
             save("member-remove")

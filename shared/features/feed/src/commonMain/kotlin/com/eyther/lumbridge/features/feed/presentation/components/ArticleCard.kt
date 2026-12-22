@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -39,22 +38,17 @@ import com.eyther.lumbridge.features.feed.generated.resources.Res
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import org.jetbrains.compose.resources.stringResource
 
-internal val ArticlePictureHeight = 108.dp
 private const val ArticlePictureRatio = 2.4f
+private const val ARTICLE_TITLE_LINES = 3
 
-/**
- * One article as a single tap target: tapping anywhere opens it. [compact] is the Home carousel
- * variant, which reserves title lines and the picture so cards align; in the list, only stories
- * with a picture show one.
- */
+/** One article as a single tap target; only stories with a picture show one. */
 @Composable
 fun ArticleCard(
     article: ArticlePreviewUi,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
 ) {
-    val hasPicture = compact || article.imageUrl != null
+    val hasPicture = article.imageUrl != null
     LoomCard(
         modifier = modifier.testTag("article_card_${article.id}"),
         onClick = onOpen,
@@ -63,11 +57,7 @@ fun ArticleCard(
     ) {
         if (hasPicture)
             ArticlePicture(
-                modifier = if (compact) {
-                    Modifier.fillMaxWidth().height(ArticlePictureHeight)
-                } else {
-                    Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio)
-                },
+                modifier = Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio),
                 path = article.imageUrl,
             )
         Column(
@@ -110,11 +100,10 @@ fun ArticleCard(
                 Text(
                     article.title,
                     style = MaterialTheme.typography.titleMedium,
-                    minLines = if (compact) FeedPreviewTitleLines else 1,
-                    maxLines = FeedPreviewTitleLines,
+                    maxLines = ARTICLE_TITLE_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!compact && article.summary.isNotBlank())
+                if (article.summary.isNotBlank())
                     Text(
                         article.summary,
                         maxLines = 2,
@@ -129,7 +118,7 @@ fun ArticleCard(
 
 /** The publisher's picture, or a soft tile while it loads and when there is none. */
 @Composable
-private fun ArticlePicture(path: String?, modifier: Modifier) {
+internal fun ArticlePicture(path: String?, modifier: Modifier) {
     RemotePicture(
         modifier = modifier.testTag(
             if (path == null) "article_picture_none" else "article_picture",

@@ -33,7 +33,7 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 ## Navigation and editing
 
-- Home, Shopping, Money, Tasks and More are peers. Preserve each tab's stack. Peer changes do not play
+- Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
   push/pop slides. Android Back from a non-Home root returns Home; only Home root exits.
 - Root toolbars contain household selection and the global profile. Selectors use a label-adjacent
   caret and generous touch areas. Child Hosts own Back, title and contextual actions. Global account
@@ -75,20 +75,25 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 ## Daily workflows
 
-Home answers "what now?" first. It leads with one coloured Today card (`LoomColors.hero`, used once per
-screen): up to three tasks due by tonight, ticked off in place, and a line about tomorrow. Below it sit
-two tiles (balance, next bill), three tonal quick-add buttons (Expense, Task, Item), the next three items
-of the selected shopping list, also ticked in place with Undo, and a secondary News preview. Each section has an explicit route to the full destination. Optional task dates
+Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
+follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
+sit up to four dated things in one card, chores and bills together (a bill only in its last week),
+two `ToneCard` tiles for Shopping and Money, and one News story. Tapping a block opens its tab. Adding
+stays one tap away: a `ToneIconButton` plus on each tile and the labelled Chore FAB. A household with
+nothing in it yet gets three first steps instead of empty blocks.
+`LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills.
+Use them for the blocks that lead a screen, never for whole lists. `Drawing` holds Loom's own small
+pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
 Tasks allows title-only capture. Date, repeat and household notification are optional progressive controls; removing the date also removes repeat and notification intent. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
-Home's own writes keep their state in Home's ViewModel; the add forms are the owning feature's sheets.
-Tasks and Money share one labelled add FAB outside the skeleton overlay, with matching list clearance.
+Home's add forms are the owning feature's sheets.
+Home, Plan and Money share one labelled add FAB outside the skeleton overlay, with matching list clearance.
 News is manually scrolled, never auto-advances, and does not gate household content.
 
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
 Read 20 articles per page with an explicit Load more action; append failures retain existing rows
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
-until refresh or returning from Manage feeds, while Home keeps a live three-article preview.
+until refresh or returning from Manage feeds, while Home shows the newest story.
 Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
 pending or failed subscriptions remain visible even without articles.
 

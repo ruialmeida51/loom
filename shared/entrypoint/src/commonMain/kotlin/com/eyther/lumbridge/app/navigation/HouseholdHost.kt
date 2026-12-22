@@ -28,20 +28,14 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.model.HouseholdDestination
+import com.eyther.lumbridge.app.navigation.model.HouseholdTab
 import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_money
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_house
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.tab_tasks
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.token_home
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.ui_shopping
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,13 +45,7 @@ fun HouseholdHost(
     portalToolbar: @Composable () -> Unit,
     onHouseholdExited: (householdId: String, explicit: Boolean) -> Unit,
 ) {
-    val roots = setOf(
-        HouseholdDestination.Home,
-        HouseholdDestination.Shopping,
-        HouseholdDestination.Balances,
-        HouseholdDestination.Tasks,
-        HouseholdDestination.More,
-    )
+    val roots = HouseholdTab.entries.map { it.destination }.toSet()
     val state = rememberNavigationState(startRoot = HouseholdDestination.Home, roots = roots) {
         subclass(HouseholdDestination.Home::class)
         subclass(HouseholdDestination.Shopping::class)
@@ -101,76 +89,49 @@ fun HouseholdHost(
                         containerColor = colors.surfaceContainerLow,
                         tonalElevation = 0.dp,
                     ) {
-                        listOf(
-                                Triple(
-                                    HouseholdDestination.Home,
-                                    stringResource(Res.string.token_home),
-                                    Glyph.HOME,
+                        HouseholdTab.entries.forEach { tab ->
+                            val selected = state.activeRoot == tab.destination
+                            NavigationBarItem(
+                                modifier = Modifier.testTag(
+                                    "navigation_${tab.name.lowercase()}",
                                 ),
-                                Triple(
-                                    HouseholdDestination.Shopping,
-                                    stringResource(Res.string.ui_shopping),
-                                    Glyph.SHOPPING,
+                                selected = selected,
+                                onClick = { navigator.navigateTo(tab.destination) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = colors.primaryContainer,
+                                    selectedTextColor = colors.onPrimaryContainer,
+                                    unselectedTextColor = colors.onSurfaceVariant,
                                 ),
-                                Triple(
-                                    HouseholdDestination.Balances,
-                                    stringResource(Res.string.tab_money),
-                                    Glyph.MONEY,
-                                ),
-                                Triple(
-                                    HouseholdDestination.Tasks,
-                                    stringResource(Res.string.tab_tasks),
-                                    Glyph.TASKS,
-                                ),
-                                Triple(
-                                    HouseholdDestination.More,
-                                    stringResource(Res.string.tab_house),
-                                    Glyph.HOUSEHOLD,
-                                ),
+                                icon = {
+                                    LoomIcon(
+                                        glyph = tab.glyph,
+                                        tint = if (selected) {
+                                            colors.onPrimaryContainer
+                                        } else {
+                                            colors.onSurfaceVariant
+                                        },
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        // Use the full tab width before truncating accessible
+                                        // larger text.
+                                        modifier = Modifier
+                                            .wrapContentWidth(unbounded = true)
+                                            .widthIn(max = tabWidth),
+                                        text = stringResource(tab.label),
+                                        fontWeight = if (selected) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Medium
+                                        },
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                             )
-                            .forEach { (destination, label, glyph) ->
-                                val selected = state.activeRoot == destination
-                                NavigationBarItem(
-                                    modifier = Modifier.testTag(
-                                        "navigation_${glyph.name.lowercase()}",
-                                    ),
-                                    selected = selected,
-                                    onClick = { navigator.navigateTo(destination) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = colors.primaryContainer,
-                                        selectedTextColor = colors.onPrimaryContainer,
-                                        unselectedTextColor = colors.onSurfaceVariant,
-                                    ),
-                                    icon = {
-                                        LoomIcon(
-                                            glyph = glyph,
-                                            tint = if (selected) {
-                                                colors.onPrimaryContainer
-                                            } else {
-                                                colors.onSurfaceVariant
-                                            },
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            // Use the full tab width before truncating accessible
-                                            // larger text.
-                                            modifier = Modifier
-                                                .wrapContentWidth(unbounded = true)
-                                                .widthIn(max = tabWidth),
-                                            text = label,
-                                            fontWeight = if (selected) {
-                                                FontWeight.SemiBold
-                                            } else {
-                                                FontWeight.Medium
-                                            },
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    },
-                                )
-                            }
+                        }
                     }
                 }
         },
@@ -187,8 +148,9 @@ fun HouseholdHost(
                         portalToolbar = portalToolbar,
                         onRootChanged = { showTabs = it },
                         onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
-                        onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
+                        onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
                         onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
+                        onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                     )
                 HouseholdDestination.Shopping ->
                     ShoppingHost(

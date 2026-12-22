@@ -3,11 +3,13 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,42 +23,25 @@ import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.test.Test
 
-/** Home is where the day gets ticked off, without opening Tasks or Shopping. */
+/** Home only informs, but adding something never needs a trip to another tab. */
 @OptIn(ExperimentalTestApi::class)
-class HomeTickingUiTest {
+class HomeAddingUiTest {
 
     @Test
-    fun aTaskIsTickedOffOnTheTodayCard() =
+    fun readingHomeOpensTheTabInsteadOfTickingAnythingOff() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startHome()
+            onAllNodes(isToggleable()).assertCountEquals(0)
             onNodeWithText("Water the plants").performClick()
-            awaitText("Water the plants completed")
-            onNodeWithTag("home_content").assertIsDisplayed()
-            capture("home-task-ticked")
-        }
-
-    @Test
-    fun anItemGoesInTheBasketAndUndoBringsItBack() =
-        runSkikoComposeUiTest(size = Size(440f, 900f)) {
-            startHome()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_card"))
-            onNodeWithText("All 5").assertExists()
-            onNodeWithText("Avocados").performClick()
-            awaitText("Avocados is in the basket")
-            onNodeWithText("Avocados").assertDoesNotExist()
-            onNodeWithText("All 4").assertExists()
-            capture("home-item-ticked")
-            onNodeWithTag("snackbar_action").performClick()
-            awaitText("Avocados")
-            onNodeWithText("All 5").assertExists()
-            onNodeWithTag("success_snackbar").assertDoesNotExist()
+            awaitLoadedDestination("tasks_content")
+            onNodeWithContentDescription("Water the plants").assertExists()
         }
 
     @Test
     fun anItemIsAddedFromHomeAndHomeConfirmsIt() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startHome()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_item"))
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_card"))
             onNodeWithTag("home_add_item").performClick()
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("shopping_item_name").fetchSemanticsNodes().isNotEmpty()
@@ -64,8 +49,7 @@ class HomeTickingUiTest {
             onNodeWithTag("shopping_item_name").performTextInput("Dish soap")
             onNodeWithTag("save_shopping_item").performClick()
             awaitText("Added to the list")
-            onNodeWithTag("home_content").performScrollToNode(hasText("All 6"))
-            onNodeWithText("All 6").assertIsDisplayed()
+            awaitText("6 to buy")
         }
 
     @Test
@@ -75,10 +59,10 @@ class HomeTickingUiTest {
             density = Density(density = 1f, fontScale = 1.5f),
         ) {
             startHome()
-            listOf("home_add_expense", "home_add_task", "home_add_item").forEach { tag ->
-                onNodeWithTag("home_content").performScrollToNode(hasTestTag(tag))
-                onNodeWithTag(tag).assertIsDisplayed()
-            }
+            onNodeWithTag("home_add_task").assertIsDisplayed()
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_card"))
+            onNodeWithTag("home_add_item").assertIsDisplayed()
+            onNodeWithTag("home_add_expense").assertIsDisplayed()
             capture("home-narrow-large-text")
         }
 

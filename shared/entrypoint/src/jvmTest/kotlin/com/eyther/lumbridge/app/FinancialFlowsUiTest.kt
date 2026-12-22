@@ -160,7 +160,9 @@ class FinancialFlowsUiTest {
     fun splitControlsAndFooterStayReachableOnANarrowScreenWithLargerText() =
         runSkikoComposeUiTest(size = Size(360f, 640f), density = Density(1f, 1.4f)) {
             startApp()
-            onNodeWithTag("home_add_expense").performScrollTo().performClick()
+            // Reading on to the news lifts the tiles clear of the floating button.
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
+            onNodeWithTag("home_add_expense").performClick()
             onNodeWithTag("expense_amount").performTextInput("30.00")
             onNodeWithTag("expense_title").performTextInput("Weekend food")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()

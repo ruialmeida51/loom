@@ -76,7 +76,7 @@ class ChoreTurnsUiTest {
         waitUntil(timeoutMillis = 10_000) {
             onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty()
         }
-        onNodeWithTag("navigation_tasks").performClick()
+        onNodeWithTag("navigation_plan").performClick()
         awaitLoadedDestination(tag = "tasks_content")
         waitUntil(timeoutMillis = 5000) {
             onAllNodesWithText("Alex’s turn", substring = true).fetchSemanticsNodes().isNotEmpty()

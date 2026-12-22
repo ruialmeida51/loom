@@ -35,8 +35,9 @@ internal fun HomeHost(
     portalToolbar: @Composable () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
     onShopping: () -> Unit,
-    onTasks: () -> Unit,
+    onPlan: () -> Unit,
     onMoney: () -> Unit,
+    onInvite: () -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = HomeDestination.Home) {
         subclass(HomeDestination.Home::class)
@@ -65,14 +66,15 @@ internal fun HomeHost(
                                 onShopping = onShopping,
                                 onFeed = { navigator.navigateTo(HomeDestination.Feed) },
                                 onOpenStory = uriHandler::openUri,
-                                onTasks = onTasks,
+                                onPlan = onPlan,
+                                onInvite = onInvite,
                                 onMoney = onMoney,
                                 onAddExpense = {
                                     navigator.navigateTo(
                                         HomeDestination.ExpenseForm(accountId = context.id),
                                     )
                                 },
-                                onAddTask = {
+                                onAddChore = {
                                     quickTaskViewModel.onAddSheetVisibilityChanged(true)
                                 },
                                 onAddItem = {
@@ -90,7 +92,7 @@ internal fun HomeHost(
                 LaunchedEffect(key) {
                     navigator.resetTo(HomeDestination.Home)
                     if (key.compose) quickTaskViewModel.onAddSheetVisibilityChanged(true)
-                    else onTasks()
+                    else onPlan()
                 }
             is HomeDestination.ExpenseForm ->
                 ExpenseFormHost(

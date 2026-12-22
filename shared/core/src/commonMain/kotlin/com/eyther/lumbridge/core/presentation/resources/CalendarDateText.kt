@@ -16,6 +16,15 @@ import com.eyther.lumbridge.core.generated.resources.calendar_may
 import com.eyther.lumbridge.core.generated.resources.calendar_november
 import com.eyther.lumbridge.core.generated.resources.calendar_october
 import com.eyther.lumbridge.core.generated.resources.calendar_september
+import com.eyther.lumbridge.core.generated.resources.calendar_friday
+import com.eyther.lumbridge.core.generated.resources.calendar_monday
+import com.eyther.lumbridge.core.generated.resources.calendar_saturday
+import com.eyther.lumbridge.core.generated.resources.calendar_sunday
+import com.eyther.lumbridge.core.generated.resources.calendar_thursday
+import com.eyther.lumbridge.core.generated.resources.calendar_tuesday
+import com.eyther.lumbridge.core.generated.resources.calendar_wednesday
+import com.eyther.lumbridge.core.generated.resources.calendar_weekday_date
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import org.jetbrains.compose.resources.stringResource
@@ -24,6 +33,29 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun calendarDateText(date: LocalDate): String =
     calendarDateText(day = date.dayOfMonth, month = date.month, year = date.year)
+
+/** A day with its weekday and no year, such as "Tuesday, 22 December". */
+@Composable
+fun weekdayDateText(date: LocalDate): String =
+    stringResource(
+        Res.string.calendar_weekday_date,
+        weekdayName(date.dayOfWeek),
+        calendarDateText(day = date.dayOfMonth, month = date.month),
+    )
+
+@Composable
+private fun weekdayName(day: DayOfWeek): String =
+    stringResource(
+        when (day) {
+            DayOfWeek.MONDAY -> Res.string.calendar_monday
+            DayOfWeek.TUESDAY -> Res.string.calendar_tuesday
+            DayOfWeek.WEDNESDAY -> Res.string.calendar_wednesday
+            DayOfWeek.THURSDAY -> Res.string.calendar_thursday
+            DayOfWeek.FRIDAY -> Res.string.calendar_friday
+            DayOfWeek.SATURDAY -> Res.string.calendar_saturday
+            DayOfWeek.SUNDAY -> Res.string.calendar_sunday
+        },
+    )
 
 /**
  * A short date for scanning lists, such as "1 Dec", with the year only when it is not

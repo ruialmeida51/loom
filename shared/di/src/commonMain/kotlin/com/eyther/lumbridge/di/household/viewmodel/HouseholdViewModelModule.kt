@@ -203,8 +203,6 @@ class HouseholdViewModelModule {
         getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
         getNextBillStreamUseCase: GetNextBillStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
-        completeTaskUseCase: CompleteTaskUseCase,
-        saveShoppingItemUseCase: SaveShoppingItemUseCase,
         context: HouseholdContextDomain,
     ): HomeScreenViewModelContract =
         HomeScreenViewModel(
@@ -214,8 +212,6 @@ class HouseholdViewModelModule {
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             getNextBillStreamUseCase = getNextBillStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
-            completeTaskUseCase = completeTaskUseCase,
-            saveShoppingItemUseCase = saveShoppingItemUseCase,
             context = context,
         )
 

@@ -32,7 +32,6 @@ class TasksUiTest {
     fun titleOnlyQuickAddStaysOnHomeAndTasksCanBeCompletedAndReopened() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_task"))
             onNodeWithTag("home_add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Fix hallway lamp")
             onNodeWithTag("task_notification").assertDoesNotExist()
@@ -43,7 +42,7 @@ class TasksUiTest {
             onNodeWithTag("home_content").assertIsDisplayed()
             onNodeWithText("Task added").assertExists()
             onNodeWithContentDescription("Back").assertDoesNotExist()
-            onNodeWithTag("home_all_tasks").performScrollTo().performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
@@ -69,7 +68,7 @@ class TasksUiTest {
     fun dateRepeatAndNotificationAreOptionalAndCanBeRemovedBeforeSaving() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Water balcony plants")
@@ -99,10 +98,10 @@ class TasksUiTest {
     fun taskActionsAndFiveTabsFitANarrowViewportWithLargeText() =
         runSkikoComposeUiTest(size = Size(360f, 640f), density = Density(1f, 1.3f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("navigation_money").assertIsDisplayed()
-            onNodeWithTag("navigation_household").assertIsDisplayed()
+            onNodeWithTag("navigation_house").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             capture("tasks-dark-narrow")
             onNodeWithTag("add_task").performClick()

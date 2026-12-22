@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -29,8 +30,8 @@ class NewsPicturesUiTest {
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            val reads = onAllNodesWithText("Today’s reads").fetchSemanticsNodes().single()
-            val today = onAllNodesWithText("Today").fetchSemanticsNodes().single()
+            val reads = onAllNodesWithText("News").fetchSemanticsNodes().single()
+            val today = onNodeWithTag("home_next").fetchSemanticsNode()
             assertTrue(
                 today.boundsInRoot.top < reads.boundsInRoot.top,
                 "The day's tasks come before the news",

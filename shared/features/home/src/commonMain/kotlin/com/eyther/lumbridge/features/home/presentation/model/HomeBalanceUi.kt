@@ -10,22 +10,10 @@ enum class HomeBalanceStatusUi {
     SETTLED,
 }
 
-/**
- * One person the user settles with: [owesYou] tells the direction, [amount] is formatted, and a
- * null [name] means a former member.
- */
-@Immutable
-data class HomeCounterpartyUi(
-    val memberId: String,
-    val name: String?,
-    val amount: String,
-    val owesYou: Boolean,
-    val avatarPath: String? = null,
-)
-
+/** @param people Who the user settles with; a null name means a former member. */
 @Immutable
 data class HomeBalanceUi(
     val status: HomeBalanceStatusUi,
     val amount: String,
-    val counterparties: ImmutableList<HomeCounterpartyUi>,
+    val people: ImmutableList<String?>,
 )
