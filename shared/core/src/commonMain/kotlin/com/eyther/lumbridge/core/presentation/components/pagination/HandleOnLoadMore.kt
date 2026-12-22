@@ -34,7 +34,8 @@ fun HandleOnLoadMore(
         withFrameNanos {}
         snapshotFlow {
                 val layout = listState.layoutInfo
-                val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: return@snapshotFlow null
+                val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index
+                    ?: return@snapshotFlow null
                 layout.totalItemsCount.takeIf { lastVisible >= it - 1 - threshold }
             }
             .distinctUntilChanged()

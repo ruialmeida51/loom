@@ -158,7 +158,8 @@ class TasksScreenViewModel(
                 title = task.title,
                 date = due?.date ?: LocalDate.parse(todayIso(context.timeZone)),
                 // The form picks hours and minutes; a stored due time can carry seconds.
-                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) } ?: InnerInputState().time,
+                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) }
+                    ?: InnerInputState().time,
                 recurrence = task.recurrence,
                 hasDueDate = due != null,
                 notificationEnabled = task.notificationEnabled,

@@ -49,7 +49,9 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRecurringChanged(value: Boolean)
 
-    /** The currency the amount was paid in; today's rate is fetched when it is not the account's. */
+    /**
+     * The currency the amount was paid in; today's rate is fetched when it is not the account's.
+     */
     abstract fun onEntryCurrencyChanged(code: String)
 
     /** A rate the person typed, which then sticks over the fetched one. */

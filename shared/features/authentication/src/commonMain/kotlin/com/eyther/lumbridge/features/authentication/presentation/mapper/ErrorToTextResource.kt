@@ -23,21 +23,47 @@ import com.eyther.lumbridge.features.authentication.generated.resources.error_ve
 import com.eyther.lumbridge.features.authentication.generated.resources.error_weak_password
 
 fun AppError.toAuthenticationTextResource(): TextResource = when (this) {
-    is AuthenticationError.GoogleSignInFailed -> TextResource.Resource(Res.string.error_google_sign_in_failed)
-    is AuthenticationError.GoogleSignInCancelled -> TextResource.Resource(Res.string.error_google_sign_in_cancelled)
-    is AuthenticationError.TermsNotAccepted -> TextResource.Resource(Res.string.error_terms_not_accepted)
-    is AuthenticationError.InvalidRegistration -> TextResource.Resource(Res.string.error_invalid_registration)
-    is AuthenticationError.MissingCredentials -> TextResource.Resource(Res.string.error_missing_credentials)
+    is AuthenticationError.GoogleSignInFailed -> TextResource.Resource(
+        Res.string.error_google_sign_in_failed,
+    )
+    is AuthenticationError.GoogleSignInCancelled -> TextResource.Resource(
+        Res.string.error_google_sign_in_cancelled,
+    )
+    is AuthenticationError.TermsNotAccepted -> TextResource.Resource(
+        Res.string.error_terms_not_accepted,
+    )
+    is AuthenticationError.InvalidRegistration -> TextResource.Resource(
+        Res.string.error_invalid_registration,
+    )
+    is AuthenticationError.MissingCredentials -> TextResource.Resource(
+        Res.string.error_missing_credentials,
+    )
     is AuthenticationError.MissingEmail -> TextResource.Resource(Res.string.error_missing_email)
     is AuthenticationError.InvalidEmail -> TextResource.Resource(Res.string.error_invalid_email)
-    is AuthenticationError.InvalidVerificationCode -> TextResource.Resource(Res.string.error_invalid_code)
-    is AuthenticationError.VerificationCodeExpired -> TextResource.Resource(Res.string.error_code_expired)
-    is AuthenticationError.VerificationFailed -> TextResource.Resource(Res.string.error_verification_failed)
-    is AuthenticationError.EmailDeliveryUnavailable -> TextResource.Resource(Res.string.error_email_delivery_unavailable)
-    is AuthenticationError.InvalidCredentials -> TextResource.Resource(Res.string.error_invalid_credentials)
-    is AuthenticationError.EmailNotConfirmed -> TextResource.Resource(Res.string.error_email_not_confirmed)
-    is AuthenticationError.EmailAlreadyRegistered -> TextResource.Resource(Res.string.error_email_already_registered)
-    is AuthenticationError.TooManyAttempts -> TextResource.Resource(Res.string.error_too_many_attempts)
+    is AuthenticationError.InvalidVerificationCode -> TextResource.Resource(
+        Res.string.error_invalid_code,
+    )
+    is AuthenticationError.VerificationCodeExpired -> TextResource.Resource(
+        Res.string.error_code_expired,
+    )
+    is AuthenticationError.VerificationFailed -> TextResource.Resource(
+        Res.string.error_verification_failed,
+    )
+    is AuthenticationError.EmailDeliveryUnavailable -> TextResource.Resource(
+        Res.string.error_email_delivery_unavailable,
+    )
+    is AuthenticationError.InvalidCredentials -> TextResource.Resource(
+        Res.string.error_invalid_credentials,
+    )
+    is AuthenticationError.EmailNotConfirmed -> TextResource.Resource(
+        Res.string.error_email_not_confirmed,
+    )
+    is AuthenticationError.EmailAlreadyRegistered -> TextResource.Resource(
+        Res.string.error_email_already_registered,
+    )
+    is AuthenticationError.TooManyAttempts -> TextResource.Resource(
+        Res.string.error_too_many_attempts,
+    )
     is AuthenticationError.WeakPassword -> TextResource.Resource(Res.string.error_weak_password)
     else -> toTextResource()
 }

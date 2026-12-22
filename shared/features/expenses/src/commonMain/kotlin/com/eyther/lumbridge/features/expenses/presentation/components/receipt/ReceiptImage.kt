@@ -49,7 +49,12 @@ internal fun ReceiptImage(
             )
         }
         result == null -> {
-            Box(modifier = modifier.shimmer(shouldShimmer = true, shape = MaterialTheme.shapes.medium))
+            Box(
+                modifier = modifier.shimmer(
+                    shouldShimmer = true,
+                    shape = MaterialTheme.shapes.medium,
+                ),
+            )
         }
         else -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
             LoomIcon(glyph = Glyph.PHOTO, decorative = true)

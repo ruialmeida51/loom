@@ -129,12 +129,11 @@ class SessionScreenViewModel(
                                                 )
                                             }
                                     }
-                                    is AppResult.Failure ->
-                                        state.update { oldState ->
-                                            oldState.copy(
-                                                accessError = result.error.toHouseholdTextResource(),
-                                            )
-                                        }
+                                    is AppResult.Failure -> state.update { oldState ->
+                                        oldState.copy(
+                                            accessError = result.error.toHouseholdTextResource(),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -241,8 +240,16 @@ class SessionScreenViewModel(
                 context = null,
                 accessError = null,
                 stage = SessionStageUi.READY,
-                selectionError = if (explicit) null else HouseholdError.AccessDenied().toHouseholdTextResource(),
-                selectionMessage = if (explicit) TextResource.Resource(Res.string.household_exited) else null,
+                selectionError = if (explicit) {
+                    null
+                } else {
+                    HouseholdError.AccessDenied().toHouseholdTextResource()
+                },
+                selectionMessage = if (explicit) {
+                    TextResource.Resource(Res.string.household_exited)
+                } else {
+                    null
+                },
             )
         }
         selectionJob = launch {

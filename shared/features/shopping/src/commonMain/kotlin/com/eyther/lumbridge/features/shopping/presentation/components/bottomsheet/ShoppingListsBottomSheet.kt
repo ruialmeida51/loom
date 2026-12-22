@@ -63,8 +63,16 @@ fun ShoppingListsBottomSheet(
                             },
                             title = list.name,
                             glyph = list.icon.toGlyph(),
-                            trailingGlyph = if (list.id == selectedListId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
-                            description = if (list.archived) stringResource(Res.string.ui_archive) else null,
+                            trailingGlyph = if (list.id == selectedListId) {
+                                Glyph.CHECK
+                            } else {
+                                Glyph.CHEVRON_RIGHT
+                            },
+                            description = if (list.archived) {
+                                stringResource(Res.string.ui_archive)
+                            } else {
+                                null
+                            },
                             onClick = { onSelect(list.id) },
                             enabled = !busy && !list.archived,
                         )

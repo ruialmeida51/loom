@@ -56,6 +56,10 @@ internal fun ProfilePictureHeader(
                 size = HeaderAvatarSize,
             )
         }
-        Text(nickname, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            nickname,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }

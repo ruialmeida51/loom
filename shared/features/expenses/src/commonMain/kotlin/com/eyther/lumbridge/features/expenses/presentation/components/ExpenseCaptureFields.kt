@@ -72,7 +72,10 @@ internal fun ExpenseCaptureFields(
 ) {
     val focusManager = LocalFocusManager.current
     var currencyMenu by remember { mutableStateOf(false) }
-    val currencyDescription = stringResource(Res.string.currency_choose_description, currency.orEmpty())
+    val currencyDescription = stringResource(
+        Res.string.currency_choose_description,
+        currency.orEmpty(),
+    )
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().testTag("expense_amount"),
         value = amount,
@@ -132,12 +135,17 @@ internal fun ExpenseCaptureFields(
             }
         },
         textStyle = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Decimal,
+            imeAction = ImeAction.Next,
+        ),
         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
         singleLine = true,
         enabled = enabled,
     )
-    conversion?.let { ConversionCard(conversion = it, enabled = enabled, onChangeRate = onChangeRate) }
+    conversion?.let {
+        ConversionCard(conversion = it, enabled = enabled, onChangeRate = onChangeRate)
+    }
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().testTag("expense_title"),
         value = title,
@@ -163,7 +171,11 @@ internal data class ConversionUi(
 )
 
 @Composable
-private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeRate: (rate: String) -> Unit) {
+private fun ConversionCard(
+    conversion: ConversionUi,
+    enabled: Boolean,
+    onChangeRate: (rate: String) -> Unit,
+) {
     var editing by remember { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("expense_conversion"),
@@ -183,7 +195,10 @@ private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeR
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     conversion.error != null && conversion.rate == null ->
-                        Text(conversion.error.getString(), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            conversion.error.getString(),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     else -> {
                         conversion.converted?.let {
                             Text(
@@ -234,7 +249,11 @@ private fun ConversionCard(conversion: ConversionUi, enabled: Boolean, onChangeR
 }
 
 @Composable
-private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: (rate: String) -> Unit) {
+private fun RateDialog(
+    conversion: ConversionUi,
+    onDismiss: () -> Unit,
+    onSave: (rate: String) -> Unit,
+) {
     var text by remember { mutableStateOf(conversion.rate.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -245,7 +264,13 @@ private fun RateDialog(conversion: ConversionUi, onDismiss: () -> Unit, onSave: 
                 value = text,
                 onValueChange = { text = it },
                 label = {
-                    Text(stringResource(Res.string.currency_rate_label, conversion.from, conversion.to))
+                    Text(
+                        stringResource(
+                            Res.string.currency_rate_label,
+                            conversion.from,
+                            conversion.to,
+                        ),
+                    )
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

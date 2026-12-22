@@ -21,5 +21,6 @@ class DemoAnalyticsDataSource : AnalyticsDataSource {
         return AppResult.Success(Unit)
     }
 
-    override suspend fun track(event: AnalyticsEventDomain): AppResult<Unit> = AppResult.Success(Unit)
+    override suspend fun track(event: AnalyticsEventDomain): AppResult<Unit> =
+        AppResult.Success(Unit)
 }

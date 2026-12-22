@@ -43,7 +43,10 @@ fun FormBottomSheet(
 ) {
     Column(modifier = Modifier.fillMaxWidth().testTag("form_sheet")) {
         Text(
-            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            modifier = Modifier.padding(
+                horizontal = LoomSpacing.content,
+                vertical = LoomSpacing.medium,
+            ),
             text = title,
             style = MaterialTheme.typography.titleLarge,
         )

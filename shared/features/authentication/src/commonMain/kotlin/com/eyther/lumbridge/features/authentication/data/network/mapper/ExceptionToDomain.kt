@@ -26,7 +26,8 @@ internal fun Exception.toAuthenticationError(): AppError {
     }
 }
 
-internal fun Exception.toGoogleSignInError(): AppError = when (val failure = toAuthenticationError()) {
-    is CommonError.Unknown -> AuthenticationError.GoogleSignInFailed(cause = this)
-    else -> failure
-}
+internal fun Exception.toGoogleSignInError(): AppError =
+    when (val failure = toAuthenticationError()) {
+        is CommonError.Unknown -> AuthenticationError.GoogleSignInFailed(cause = this)
+        else -> failure
+    }

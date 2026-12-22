@@ -23,7 +23,9 @@ data class MemberProfileDomain(
     val tasks: List<TaskDomain>,
 ) {
     // The repayments that would settle the everyday account and involve this member.
-    val settlements: List<SuggestedSettlementDomain> = (safeCall { HouseholdLedgerDomain.suggestions(balances) } as? AppResult.Success)?.value
+    val settlements: List<SuggestedSettlementDomain> = (safeCall {
+        HouseholdLedgerDomain.suggestions(balances)
+    } as? AppResult.Success)?.value
         .orEmpty()
         .filter { it.from == member.id || it.to == member.id }
 

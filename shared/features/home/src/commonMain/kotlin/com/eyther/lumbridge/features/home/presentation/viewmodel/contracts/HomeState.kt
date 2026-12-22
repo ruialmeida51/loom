@@ -41,7 +41,10 @@ data class HomeState(
     val shoppingError: TextResource? = null,
     val feedError: TextResource? = null,
 ) {
-    val refreshing: Boolean = tasksRefreshing || shoppingRefreshing || feedRefreshing || balanceRefreshing
+    val refreshing: Boolean = tasksRefreshing ||
+        shoppingRefreshing ||
+        feedRefreshing ||
+        balanceRefreshing
 
     // Null until the first load, so the card shows its skeleton rather than a false zero.
     val balance: HomeBalanceUi? = balances?.let {
@@ -58,11 +61,18 @@ data class HomeState(
         .take(3)
         .map { it.toHomeUi(today = today, timeZone = timeZone) }
         .toImmutableList()
-    val shoppingItems: ImmutableList<ShoppingItemDomain> = shoppingPreview?.items.orEmpty().take(HOME_SHOPPING_ROWS).toImmutableList()
+    val shoppingItems: ImmutableList<ShoppingItemDomain> = shoppingPreview?.items
+        .orEmpty()
+        .take(HOME_SHOPPING_ROWS)
+        .toImmutableList()
     val shoppingCount: Int = shoppingPreview?.items?.size ?: 0
     val moreShoppingCount: Int = (shoppingCount - shoppingItems.size).coerceAtLeast(0)
     val shoppingList: ShoppingListDomain? = shoppingPreview?.list
-    val articles: ImmutableList<ArticlePreviewUi> = feedItems.orEmpty().take(3).map { it.toPreviewUi(timeZone = timeZone) }.toImmutableList()
+    val articles: ImmutableList<ArticlePreviewUi> = feedItems
+        .orEmpty()
+        .take(3)
+        .map { it.toPreviewUi(timeZone = timeZone) }
+        .toImmutableList()
 }
 
 // Enough lines to recognise the list at a glance; the rest collapse into “+N more”.

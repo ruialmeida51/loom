@@ -29,7 +29,8 @@ fun ActionMenu(
         IconButton(modifier = modifier, onClick = state::show) {
             Icon(
                 painter = painterResource(Res.drawable.ic_more_vertical),
-                contentDescription = contentDescription ?: stringResource(Res.string.action_menu_more_actions),
+                contentDescription = contentDescription
+                    ?: stringResource(Res.string.action_menu_more_actions),
             )
         }
         DropdownMenu(

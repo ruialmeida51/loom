@@ -166,7 +166,11 @@ private fun InnerTasksScreen(
                 item(key = "group_${group.kind}", contentType = "group_header") {
                     TaskGroupHeader(kind = group.kind, count = group.rows.size)
                 }
-                itemsIndexed(group.rows, key = { _, row -> row.task.id }, contentType = { _, _ -> "task" }) {
+                itemsIndexed(
+                    group.rows,
+                    key = { _, row -> row.task.id },
+                    contentType = { _, _ -> "task" },
+                ) {
                     index,
                     row ->
                     TaskListRow(
@@ -188,7 +192,9 @@ private fun InnerTasksScreen(
             if (completedRows.isNotEmpty()) {
                 item(key = "completed_header") {
                     SelectorButton(
-                        modifier = Modifier.padding(top = LoomSpacing.small).testTag("tasks_completed"),
+                        modifier = Modifier
+                            .padding(top = LoomSpacing.small)
+                            .testTag("tasks_completed"),
                         text = pluralStringResource(
                             Res.plurals.tasks_completed,
                             completedRows.size,
@@ -200,7 +206,11 @@ private fun InnerTasksScreen(
                     )
                 }
                 if (showCompleted)
-                    itemsIndexed(completedRows, key = { _, row -> row.task.id }, contentType = { _, _ -> "task" }) {
+                    itemsIndexed(
+                        completedRows,
+                        key = { _, row -> row.task.id },
+                        contentType = { _, _ -> "task" },
+                    ) {
                         index,
                         row ->
                         TaskListRow(

@@ -43,9 +43,13 @@ internal fun AccountHost(
 ) {
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val consentViewModel: UsageDataConsentScreenViewModelContract = koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val consentViewModel: UsageDataConsentScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val consentState by consentViewModel.state.platformCollectAsStateOnStart()
-    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val notificationState by notificationViewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationViewModel.onResume() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.ACCOUNT)
@@ -103,7 +107,10 @@ internal fun AccountHost(
     }
     BottomSheetLayout(
         controller = controller,
-        dismissEnabled = !state.busy && !signingOut && !consentState.busy && !notificationState.busy,
+        dismissEnabled = !state.busy &&
+            !signingOut &&
+            !consentState.busy &&
+            !notificationState.busy,
         onDismissed = {
             when {
                 consentState.visible -> consentViewModel.onDismiss()
@@ -126,7 +133,8 @@ internal fun AccountHost(
                 onSignOutDismissed = onSignOutDismissed,
                 onUsageData = consentViewModel::onOpen,
                 onAllowNotifications = notificationViewModel::onOpen,
-                notificationsBlocked = notificationState.permission == NotificationPermissionDomain.DENIED,
+                notificationsBlocked = notificationState.permission ==
+                    NotificationPermissionDomain.DENIED,
                 onOpenLegalDocument = { document ->
                     uriHandler.openUri(legalDocuments().url(document = document))
                 },

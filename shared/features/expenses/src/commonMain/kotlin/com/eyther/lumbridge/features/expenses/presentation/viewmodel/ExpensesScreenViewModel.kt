@@ -58,7 +58,10 @@ class ExpensesScreenViewModel(
     private val context: HouseholdContextDomain,
 ) : ExpensesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
-    private val loadMoreRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val loadMoreRequests = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     private var successJob: Job? = null
     private val mutableState = MutableStateFlow(ExpensesState(userId = context.userId))
         .observeWith(viewModelScope) { state ->
@@ -78,27 +81,26 @@ class ExpensesScreenViewModel(
                 }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success ->
-                            copy(
-                                account = result.value.account,
-                                expenses = result.value.history.expenses,
-                                settlements = result.value.history.settlements,
-                                balances = result.value.balances,
-                                hasMoreHistory = result.value.history.nextCursor != null,
-                                loadingMoreHistory = result.value.loadingMore,
-                                loadMoreHistoryError = result.value.loadMoreError?.toExpensesTextResource(),
-                                loading = false,
-                                refreshing = false,
-                                loadError = null,
-                            )
-                        is AppResult.Failure ->
-                            copy(
-                                loading = false,
-                                refreshing = false,
-                                loadingMoreHistory = false,
-                                loadMoreHistoryError = null,
-                                loadError = result.error.toExpensesTextResource(),
-                            )
+                        is AppResult.Success -> copy(
+                            account = result.value.account,
+                            expenses = result.value.history.expenses,
+                            settlements = result.value.history.settlements,
+                            balances = result.value.balances,
+                            hasMoreHistory = result.value.history.nextCursor != null,
+                            loadingMoreHistory = result.value.loadingMore,
+                            loadMoreHistoryError = result.value.loadMoreError
+                                ?.toExpensesTextResource(),
+                            loading = false,
+                            refreshing = false,
+                            loadError = null,
+                        )
+                        is AppResult.Failure -> copy(
+                            loading = false,
+                            refreshing = false,
+                            loadingMoreHistory = false,
+                            loadMoreHistoryError = null,
+                            loadError = result.error.toExpensesTextResource(),
+                        )
                     }
                 }
         }
@@ -172,7 +174,9 @@ class ExpensesScreenViewModel(
         }
         launch {
             // The summary is a bonus: without it the balances are still worth sending.
-            val spending = (getAccountSpendingUseCase(accountId = account.id) as? AppResult.Success)?.value
+            val spending = (getAccountSpendingUseCase(
+                accountId = account.id,
+            ) as? AppResult.Success)?.value
             mutableState.update { oldState ->
                 oldState.copy(
                     preparingShare = false,
@@ -332,7 +336,9 @@ class ExpensesScreenViewModel(
             )
         }
         launch {
-            val result = saveExpenseAccountUseCase(account = account.copy(archived = !account.archived))
+            val result = saveExpenseAccountUseCase(
+                account = account.copy(archived = !account.archived),
+            )
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,

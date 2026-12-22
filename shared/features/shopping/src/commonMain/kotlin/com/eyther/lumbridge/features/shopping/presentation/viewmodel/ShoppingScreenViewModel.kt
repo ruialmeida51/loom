@@ -338,7 +338,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRetryEntry(id: String) {
-        val entry = state.value.pendingEntries.firstOrNull { it.item.id == id && !it.saving } ?: return
+        val entry = state.value.pendingEntries.firstOrNull { it.item.id == id && !it.saving }
+            ?: return
         mutableState.update { oldState ->
             oldState.copy(
                 pendingEntries = oldState.pendingEntries.map {
@@ -354,7 +355,9 @@ class ShoppingScreenViewModel(
     override fun onDiscardEntry(id: String) {
         mutableState.update { oldState ->
             oldState.copy(
-                pendingEntries = oldState.pendingEntries.filterNot { it.item.id == id && !it.saving },
+                pendingEntries = oldState.pendingEntries.filterNot {
+                    it.item.id == id && !it.saving
+                },
             )
         }
     }
@@ -371,7 +374,9 @@ class ShoppingScreenViewModel(
                 mutableState.update { oldState ->
                     val existingIds = oldState.snapshot.items.map { it.id }.toSet()
                     oldState.copy(
-                        pendingEntries = oldState.pendingEntries.filterNot { it.item.id == item.id },
+                        pendingEntries = oldState.pendingEntries.filterNot {
+                            it.item.id == item.id
+                        },
                         snapshot = oldState.snapshot.copy(
                             items = oldState.snapshot.items.map { existing ->
                                 // Shifted rows keep their version; keep newer local edits.
@@ -491,7 +496,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEditingNext() {
-        val item = state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId } ?: return
+        val item = state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId }
+            ?: return
         commitEditing()
         if (!item.checked && state.value.selectedList != null) {
             inputState.update { oldState ->
@@ -1040,7 +1046,9 @@ class ShoppingScreenViewModel(
                             snapshot = snapshot,
                             selectedListId = snapshot.resolveActiveListId(oldState.selectedListId),
                             deletingList = null,
-                            pendingEntries = oldState.pendingEntries.filterNot { it.item.listId == list.id },
+                            pendingEntries = oldState.pendingEntries.filterNot {
+                                it.item.listId == list.id
+                            },
                             busy = false,
                             showLists = snapshot.activeLists.isNotEmpty(),
                             undoMessage = null,
@@ -1107,7 +1115,10 @@ class ShoppingScreenViewModel(
                             savingItemIds = oldState.savingItemIds.removeAll(ids),
                             undoMessage = if (offerUndo) message else oldState.undoMessage,
                             successMessage = if (offerUndo) null else oldState.successMessage,
-                            deletingItem = if (item.removed && oldState.deletingItem?.id == item.id) {
+                            deletingItem = if (
+                                item.removed &&
+                                oldState.deletingItem?.id == item.id
+                            ) {
                                 null
                             } else {
                                 oldState.deletingItem
@@ -1181,7 +1192,9 @@ class ShoppingScreenViewModel(
                         oldState.copy(
                             busy = false,
                             showListForm = false,
-                            selectedListId = snapshot.resolveActiveListId(preferredId = result.value.id),
+                            selectedListId = snapshot.resolveActiveListId(
+                                preferredId = result.value.id,
+                            ),
                             snapshot = snapshot,
                         )
                     }

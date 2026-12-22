@@ -23,7 +23,9 @@ class LoomMessagingService : FirebaseMessagingService() {
                     PackageManager.PERMISSION_GRANTED
         )
             return
-        val id = (message.data["notification_id"] ?: message.messageId ?: message.sentTime.toString())
+        val id = (message.data["notification_id"]
+            ?: message.messageId
+            ?: message.sentTime.toString())
             .hashCode()
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

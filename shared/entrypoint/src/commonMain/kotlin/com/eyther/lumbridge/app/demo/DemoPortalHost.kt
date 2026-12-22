@@ -99,8 +99,12 @@ internal fun DemoPortalHost(
                 providedHouseholdModules(
                     context = store.context,
                     householdDataSource = DemoHouseholdDataSource(store = store),
-                    householdManagementDataSource = DemoHouseholdManagementDataSource(store = store),
-                    memberAccountPositionDataSource = DemoMemberAccountPositionDataSource(store = store),
+                    householdManagementDataSource = DemoHouseholdManagementDataSource(
+                        store = store,
+                    ),
+                    memberAccountPositionDataSource = DemoMemberAccountPositionDataSource(
+                        store = store,
+                    ),
                     analyticsDataSource = analytics,
                     shoppingDataSource = DemoShoppingDataSource(store = store),
                     shoppingSelectionDataSource = DemoShoppingSelectionDataSource(store = store),
@@ -123,7 +127,10 @@ internal fun DemoPortalHost(
     DisposableEffect(householdGraph) { onDispose { householdGraph.close() } }
     val accountViewModelScope = rememberHostViewModelStoreOwner()
     KoinIsolatedContext(context = accountGraph) {
-        val accountViewModel: AccountScreenViewModelContract = koinViewModel(key = "preview-account", viewModelStoreOwner = accountViewModelScope) {
+        val accountViewModel: AccountScreenViewModelContract = koinViewModel(
+            key = "preview-account",
+            viewModelStoreOwner = accountViewModelScope,
+        ) {
             parametersOf(
                 AccountScreenViewModelContract.Params(userId = DemoHouseholdStore.USER),
             )

@@ -61,7 +61,8 @@ class DemoHouseholdManagementDataSource(private val store: DemoHouseholdStore) :
         requestId: String,
     ): AppResult<Unit> = safeCall {
         if (action != HouseholdMemberActionDomain.LEAVE) requireOwner()
-        val current = store.members.firstOrNull { it.id == member.id } ?: throw HouseholdError.Changed()
+        val current = store.members.firstOrNull { it.id == member.id }
+            ?: throw HouseholdError.Changed()
         if (!current.active || current.version != member.version) throw HouseholdError.Changed()
         if (
             current.isOwner &&

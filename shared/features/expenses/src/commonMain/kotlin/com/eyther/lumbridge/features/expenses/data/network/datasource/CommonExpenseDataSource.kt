@@ -273,7 +273,10 @@ class CommonExpenseDataSource(
             access.write { client ->
                 client
                     .postgrest
-                    .rpc("record_account_settlement", settlement.toRequest(householdId = context.id))
+                    .rpc(
+                        "record_account_settlement",
+                        settlement.toRequest(householdId = context.id),
+                    )
             }
             Unit
         }

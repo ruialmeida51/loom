@@ -106,7 +106,9 @@ data class TasksState(
                 date = task.toDateUi(today = LocalDate.parse(today), timeZone = timeZone),
                 assignee = assignee,
                 assigneeMissing = task.assigneeId != null && assignee == null,
-                next = task.nextAssignee(activeIds)?.let { id -> members.firstOrNull { it.id == id } },
+                next = task
+                    .nextAssignee(activeIds)
+                    ?.let { id -> members.firstOrNull { it.id == id } },
                 isMine = task.assigneeId == userId,
             )
         }
@@ -114,7 +116,8 @@ data class TasksState(
 
     // The add form says who takes turns: everyone, starting with the chosen person.
     val canTakeTurns: Boolean = assigneeId != null && recurrence != TaskRecurrenceDomain.NONE
-    val assignCanTakeTurns: Boolean = assignDraftId != null && assigningTask?.recurrence != TaskRecurrenceDomain.NONE
+    val assignCanTakeTurns: Boolean = assignDraftId != null &&
+        assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
     val openRows = rows.filterNot { it.task.completed }.toImmutableList()
     val completedRows = rows.filter { it.task.completed }.toImmutableList()

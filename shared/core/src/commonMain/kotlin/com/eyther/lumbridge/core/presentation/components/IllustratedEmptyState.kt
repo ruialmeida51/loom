@@ -31,7 +31,11 @@ fun IllustratedEmptyState(title: String, glyph: Glyph, modifier: Modifier = Modi
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
             IconTile(glyph = glyph)
-            Text(modifier = Modifier.weight(1f), text = title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

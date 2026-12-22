@@ -32,7 +32,9 @@ class CommonExchangeRateDataSource(private val client: HttpClient) : ExchangeRat
                 parameter("base", from)
                 parameter("symbols", to)
             }
-            if (!response.status.isSuccess()) return AppResult.Failure(ExpenseError.RateUnavailable())
+            if (!response.status.isSuccess()) {
+                return AppResult.Failure(ExpenseError.RateUnavailable())
+            }
             val rate = json
                 .decodeFromString<ExchangeRateResponse>(response.bodyAsText())
                 .rates[to]

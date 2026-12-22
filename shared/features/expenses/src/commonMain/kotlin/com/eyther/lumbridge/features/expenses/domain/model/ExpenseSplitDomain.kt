@@ -62,7 +62,9 @@ object ExpenseSplitDomain {
             ExpenseError.InvalidShare()
         }
         val totalWeight = weights.values.sum()
-        val shares = weights.mapValues { (_, weight) -> amountMinor * weight / totalWeight }.toMutableMap()
+        val shares = weights
+            .mapValues { (_, weight) -> amountMinor * weight / totalWeight }
+            .toMutableMap()
         val remainder = amountMinor - shares.values.sum()
         weights.keys
             .sortedWith(

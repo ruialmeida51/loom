@@ -58,7 +58,9 @@ internal fun ExpenseFormHost(
     }
     sheets.registerBottomSheet<ExpenseFormSheets.Split> { sheet ->
         val splitOwner = rememberHostViewModelStoreOwner()
-        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(viewModelStoreOwner = splitOwner) {
+        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(
+            viewModelStoreOwner = splitOwner,
+        ) {
             parametersOf(
                 ExpenseSplitViewModelContract.Params(
                     amountMinor = sheet.amountMinor,

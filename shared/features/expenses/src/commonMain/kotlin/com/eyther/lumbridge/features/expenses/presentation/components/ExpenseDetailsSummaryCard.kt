@@ -68,7 +68,11 @@ internal fun ExpenseDetailsSummaryCard(details: ExpenseDetailsUi) {
             details.originalAmount?.let { paid ->
                 Text(
                     modifier = Modifier.testTag("expense_original_amount"),
-                    text = stringResource(Res.string.detail_original, paid, details.originalRate.orEmpty()),
+                    text = stringResource(
+                        Res.string.detail_original,
+                        paid,
+                        details.originalRate.orEmpty(),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )

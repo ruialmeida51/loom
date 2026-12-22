@@ -95,7 +95,10 @@ class LoginScreenViewModel(
         }
 
         launch {
-            val result = requestEmailCodeUseCase(email = email, purpose = EmailCodePurposeDomain.SIGN_IN)
+            val result = requestEmailCodeUseCase(
+                email = email,
+                purpose = EmailCodePurposeDomain.SIGN_IN,
+            )
             if (result is AppResult.Success) clearPassword()
             mutableState.update { oldState ->
                 when (result) {

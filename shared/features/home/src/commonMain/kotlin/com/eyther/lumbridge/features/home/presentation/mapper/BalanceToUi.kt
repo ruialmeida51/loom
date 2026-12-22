@@ -20,7 +20,9 @@ internal fun homeBalanceUi(
     memberPictures: Map<String, String?> = emptyMap(),
 ): HomeBalanceUi {
     val own = balances[userId] ?: 0L
-    val counterparties = (safeCall { HouseholdLedgerDomain.suggestions(balances) } as? AppResult.Success)?.value
+    val counterparties = (safeCall {
+        HouseholdLedgerDomain.suggestions(balances)
+    } as? AppResult.Success)?.value
         .orEmpty()
         .filter { it.from == userId || it.to == userId }
         .map { suggestion ->

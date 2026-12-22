@@ -89,7 +89,11 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
         snackbarHost = {
             SuccessSnackbar(
                 message = state.undoMessage ?: state.successMessage,
-                actionText = if (state.undoMessage != null) stringResource(Res.string.action_undo) else null,
+                actionText = if (state.undoMessage != null) {
+                    stringResource(Res.string.action_undo)
+                } else {
+                    null
+                },
                 actionEnabled = !state.busy && state.savingItemIds.isEmpty(),
                 actionLoading = state.busy,
                 onAction = viewModel::onUndo,
@@ -316,8 +320,16 @@ private fun InnerShoppingScreen(
             }
         }
         if (!loading)
-            itemsIndexed(uncheckedRows, key = { _, row -> row.key }, contentType = { _, _ -> "checklist_item" }) { index, row ->
-                Box(Modifier.cardSegment(first = index == 0, last = false).padding(horizontal = CardInset)) {
+            itemsIndexed(
+                uncheckedRows,
+                key = { _, row -> row.key },
+                contentType = { _, _ -> "checklist_item" },
+            ) { index, row ->
+                Box(
+                    Modifier
+                        .cardSegment(first = index == 0, last = false)
+                        .padding(horizontal = CardInset),
+                ) {
                 when (row) {
                     is ShoppingRowUi.Item ->
                         ShoppingItemRow(
@@ -413,7 +425,10 @@ private fun InnerShoppingScreen(
             if (showCompleted)
                 itemsIndexed(completedItems, key = { _, item -> item.id }) { index, item ->
                     Box(
-                        Modifier.cardSegment(first = index == 0, last = index == completedItems.lastIndex)
+                        Modifier.cardSegment(
+                            first = index == 0,
+                            last = index == completedItems.lastIndex,
+                        )
                             .padding(horizontal = CardInset)
                     ) {
                     ShoppingItemRow(

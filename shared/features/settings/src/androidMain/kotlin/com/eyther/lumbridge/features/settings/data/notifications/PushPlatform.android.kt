@@ -52,7 +52,9 @@ actual object PushPlatform {
         val permissionGranted = Build.VERSION.SDK_INT < 33 ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-        val notificationsEnabled = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+        val notificationsEnabled = (context.getSystemService(
+            Context.NOTIFICATION_SERVICE,
+        ) as NotificationManager)
             .areNotificationsEnabled()
         val requestedBefore = PlatformStorage.get("notification-os-requested") == "true"
         return when {

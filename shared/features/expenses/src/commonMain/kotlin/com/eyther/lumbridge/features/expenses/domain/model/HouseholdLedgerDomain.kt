@@ -39,7 +39,10 @@ object HouseholdLedgerDomain {
         }
         val ordered = balances.entries.sortedBy { it.key }
         val debtors = ordered.filter { it.value < 0 }
-        val creditors = ordered.filter { it.value > 0 }.associate { it.key to it.value }.toMutableMap()
+        val creditors = ordered
+            .filter { it.value > 0 }
+            .associate { it.key to it.value }
+            .toMutableMap()
         val result = mutableListOf<SuggestedSettlementDomain>()
         for ((debtor, originalDebt) in debtors) {
             var debt = -originalDebt
@@ -48,7 +51,11 @@ object HouseholdLedgerDomain {
                 val credit = creditors.getValue(creditor)
                 val amount = minOf(debt, credit)
                 if (amount > 0) {
-                    result += SuggestedSettlementDomain(from = debtor, to = creditor, amountMinor = amount)
+                    result += SuggestedSettlementDomain(
+                        from = debtor,
+                        to = creditor,
+                        amountMinor = amount,
+                    )
                     debt -= amount
                     creditors[creditor] = credit - amount
                 }

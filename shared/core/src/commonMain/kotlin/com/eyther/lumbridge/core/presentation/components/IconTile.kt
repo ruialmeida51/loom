@@ -29,7 +29,10 @@ fun IconTile(
     Box(
         modifier = modifier
             .size(size)
-            .background(color = tint?.copy(alpha = 0.12f) ?: colors.primaryContainer, shape = LoomSquircle),
+            .background(
+                color = tint?.copy(alpha = 0.12f) ?: colors.primaryContainer,
+                shape = LoomSquircle,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         LoomIcon(

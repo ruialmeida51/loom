@@ -52,7 +52,9 @@ fun TaskBottomSheet(
     editing: Boolean = false,
 ) {
     FormBottomSheet(
-        title = stringResource(if (editing) Res.string.task_edit_title else Res.string.ui_a_little_task),
+        title = stringResource(
+            if (editing) Res.string.task_edit_title else Res.string.ui_a_little_task,
+        ),
         onAction = onAdd,
         onDismiss = { onShowAdd(false) },
         busy = busy,

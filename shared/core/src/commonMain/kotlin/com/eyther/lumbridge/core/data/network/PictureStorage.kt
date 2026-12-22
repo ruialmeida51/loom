@@ -21,7 +21,9 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
     private val mutex = Mutex()
     private val cache = linkedMapOf<String, ByteArray>()
 
-    /** Prepares [bytes] and stores them under [folder] (such as `profiles/<id>`); returns the path. */
+    /**
+     * Prepares [bytes] and stores them under [folder] (such as `profiles/<id>`); returns the path.
+     */
     suspend fun upload(folder: String, bytes: ByteArray): String {
         val picture = preparePicture(bytes = bytes)
         val path = "$folder/${newId()}.jpg"

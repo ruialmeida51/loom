@@ -161,7 +161,9 @@ class CommonHouseholdDataSource(
 
     override suspend fun setPicture(householdId: String, bytes: ByteArray?): AppResult<Unit> =
         safeApiCall(mapError = Exception::toHouseholdError) {
-            val path = bytes?.let { pictures.upload(folder = "households/$householdId", bytes = it) }
+            val path = bytes?.let {
+                pictures.upload(folder = "households/$householdId", bytes = it)
+            }
             try {
                 // The server links the new picture and queues the previous one for deletion.
                 access.write { client ->

@@ -25,7 +25,9 @@ data class OriginalAmountDomain(val currency: String, val amountMinor: Long, val
         const val MAXIMUM_ORIGINAL_MINOR = 1_000_000_000L
         private const val MAXIMUM_RATE_MICROS = 1_000L * MICROS
 
-        /** A rate as people type it ("1,1546" or "1.1546"), or null when it is not a usable rate. */
+        /**
+         * A rate as people type it ("1,1546" or "1.1546"), or null when it is not a usable rate.
+         */
         fun normalizeRate(text: String): String? {
             val clean = text.trim().replace(',', '.')
             if (!Regex("[0-9]{1,4}(?:[.][0-9]{1,$RATE_DECIMALS})?").matches(clean)) return null

@@ -41,7 +41,8 @@ class NotificationsPrimeScreenViewModel(
             when (val result = getPermission()) {
                 is AppResult.Success -> {
                     val permission = result.value
-                    val shouldShow = explicit || permission == NotificationPermissionDomain.NOT_REQUESTED
+                    val shouldShow = explicit ||
+                        permission == NotificationPermissionDomain.NOT_REQUESTED
                     if (shouldShow)
                         mutableState.update { oldState ->
                             oldState.copy(
@@ -95,7 +96,11 @@ class NotificationsPrimeScreenViewModel(
         }
         launch {
             val registrationResult = setNotifications(enabled = true)
-            val result = if (registrationResult is AppResult.Success) markAnswered() else registrationResult
+            val result = if (registrationResult is AppResult.Success) {
+                markAnswered()
+            } else {
+                registrationResult
+            }
             val permission = getPermission()
             val error = (result as? AppResult.Failure)?.error
             mutableState.update { oldState ->

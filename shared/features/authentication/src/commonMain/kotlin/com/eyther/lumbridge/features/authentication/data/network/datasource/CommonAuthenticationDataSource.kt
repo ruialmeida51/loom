@@ -98,8 +98,9 @@ class CommonAuthenticationDataSource(
                 // owns refresh-token rotation and must never race a manual refresh.
                 when {
                     auth.isAutoRefreshRunning -> {
-                        // Deep sleep pauses the job's monotonic delay, so a resumed device can hold a
-                        // token past its refresh point. Re-importing replaces the job, never races it.
+                        // Deep sleep pauses the job's monotonic delay, so a resumed device can hold
+                        // a token past its refresh point. Re-importing replaces the job, never
+                        // races it.
                         val session = auth.currentSessionOrNull()
                         if (
                             auth.sessionStatus.value is SessionStatus.Authenticated &&

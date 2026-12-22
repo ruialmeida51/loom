@@ -67,7 +67,9 @@ internal fun ExpenseHistoryRow(
     onEditSettlement: (settlement: SettlementDomain) -> Unit,
     onDeleteSettlement: (settlement: SettlementDomain) -> Unit,
 ) {
-    val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
+    val currentYear = remember {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
+    }
     val date = calendarShortDateText(item.calendarDate, currentYear = currentYear)
     when (item) {
         is ExpenseHistoryItemUi.Purchase ->

@@ -6,7 +6,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-/** Retains a cold-start callback until the application authentication source is ready to consume it. */
+/**
+ * Retains a cold-start callback until the application authentication source is ready to consume it.
+ */
 object NativeAuthenticationBridge {
 
     private val pendingCallbacks = Channel<AppResult<String>>(capacity = Channel.CONFLATED)

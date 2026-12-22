@@ -14,7 +14,8 @@ class RestoreHouseholdUseCase(
 ) {
 
     suspend operator fun invoke(userId: String): AppResult<HouseholdDomain?> = safeCall {
-        val selectedId = selectionDataSource.getLastSelected(userId).getOrThrow() ?: return@safeCall null
+        val selectedId = selectionDataSource.getLastSelected(userId).getOrThrow()
+            ?: return@safeCall null
         val households = getHouseholdsUseCase().getOrThrow()
         currentCoroutineContext().ensureActive()
         val household = households.firstOrNull { it.id == selectedId }

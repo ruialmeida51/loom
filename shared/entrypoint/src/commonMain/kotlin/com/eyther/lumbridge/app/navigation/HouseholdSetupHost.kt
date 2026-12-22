@@ -36,7 +36,9 @@ internal fun HouseholdSetupHost(
     currentHouseholdId: String? = null,
 ) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.HOUSEHOLDS)
-    val selectionViewModel: HouseholdScreenViewModelContract = koinViewModel(key = "households-$userId")
+    val selectionViewModel: HouseholdScreenViewModelContract = koinViewModel(
+        key = "households-$userId",
+    )
     val state = rememberNavigationState(
         startRoot = HouseholdSetupDestination.Select,
         roots = setOf(HouseholdSetupDestination.Select),

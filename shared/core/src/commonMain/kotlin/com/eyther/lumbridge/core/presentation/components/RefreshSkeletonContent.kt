@@ -37,11 +37,14 @@ fun RefreshSkeletonContent(
         }
         if (isRefreshing) {
             Surface(
-                modifier = Modifier.matchParentSize().testTag("refresh_skeleton").pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) awaitPointerEvent().changes.forEach { it.consume() }
-                    }
-                },
+                modifier = Modifier
+                    .matchParentSize()
+                    .testTag("refresh_skeleton")
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                        }
+                    },
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 skeleton()

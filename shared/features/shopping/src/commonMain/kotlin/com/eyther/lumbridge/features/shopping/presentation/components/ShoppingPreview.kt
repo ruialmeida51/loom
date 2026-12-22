@@ -91,7 +91,11 @@ fun ShoppingPreview(
             items.forEach { item -> PreviewLine(item = item) }
             if (moreCount > 0)
                 Text(
-                    modifier = Modifier.padding(start = BulletSize + 12.dp, top = 4.dp, bottom = 6.dp),
+                    modifier = Modifier.padding(
+                        start = BulletSize + 12.dp,
+                        top = 4.dp,
+                        bottom = 6.dp,
+                    ),
                     text = pluralStringResource(Res.plurals.preview_more, moreCount, moreCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,

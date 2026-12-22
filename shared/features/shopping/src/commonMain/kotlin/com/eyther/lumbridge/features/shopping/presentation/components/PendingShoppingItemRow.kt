@@ -37,7 +37,11 @@ fun PendingShoppingItemRow(
                 checked = false,
                 onCheckedChange = null,
             )
-            Text(modifier = Modifier.weight(1f), text = name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                modifier = Modifier.weight(1f),
+                text = name,
+                style = MaterialTheme.typography.bodyLarge,
+            )
             if (error == null)
                 ActionProgress(size = 18.dp)
         }

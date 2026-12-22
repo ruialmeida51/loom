@@ -87,7 +87,10 @@ private fun InnerEmailVerificationScreen(
             label = { Text(stringResource(Res.string.verification_code_label)) },
             singleLine = true,
             enabled = !verifying && !resending,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+            ),
             keyboardActions = KeyboardActions(onDone = { onVerify() }),
         )
         error?.let { value -> ErrorNotice(message = value, onDismiss = onDismissError) }

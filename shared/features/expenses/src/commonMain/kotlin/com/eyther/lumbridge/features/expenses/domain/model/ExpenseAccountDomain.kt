@@ -17,7 +17,8 @@ data class ExpenseAccountDomain(
     val guests: List<ExpenseGuestDomain> = emptyList(),
     val icon: ExpenseAccountIconDomain? = null,
 ) {
-    val displayIcon: ExpenseAccountIconDomain = icon ?: if (isDefault) ExpenseAccountIconDomain.HOME else ExpenseAccountIconDomain.TRAVEL
+    val displayIcon: ExpenseAccountIconDomain = icon
+        ?: if (isDefault) ExpenseAccountIconDomain.HOME else ExpenseAccountIconDomain.TRAVEL
 
     // Everyone who can appear on this account's records: members and guests.
     val participantIds: Set<String> = memberIds + guests.map { it.id }
@@ -38,7 +39,8 @@ data class ExpenseAccountDomain(
 
     /** [members] followed by this account's guests, as one participant list. */
     fun withGuests(members: List<MemberDomain>): List<MemberDomain> =
-        members + guests.map { it.asParticipant() }.filter { guest -> members.none { it.id == guest.id } }
+        members +
+            guests.map { it.asParticipant() }.filter { guest -> members.none { it.id == guest.id } }
 
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         !isDefault && (createdBy == userId || isOwner)

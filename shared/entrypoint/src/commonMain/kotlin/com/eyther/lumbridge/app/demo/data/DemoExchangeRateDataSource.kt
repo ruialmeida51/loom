@@ -13,6 +13,8 @@ class DemoExchangeRateDataSource : ExchangeRateDataSource {
         val toPerEuro = perEuro[to] ?: return AppResult.Failure(ExpenseError.RateUnavailable())
         val micros = kotlin.math.round(toPerEuro / fromPerEuro * 1_000_000).toLong()
         val fraction = (micros % 1_000_000).toString().padStart(6, '0').trimEnd('0')
-        return AppResult.Success("${micros / 1_000_000}" + if (fraction.isEmpty()) "" else ".$fraction")
+        return AppResult.Success(
+            "${micros / 1_000_000}" + if (fraction.isEmpty()) "" else ".$fraction",
+        )
     }
 }

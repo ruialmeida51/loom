@@ -102,7 +102,9 @@ fun ExpensesScreen(
                 balanceShareText(
                     account = account,
                     names = state.memberNames,
-                    balances = state.memberBalances.map { it.member.id to it.balance.money.minorUnits },
+                    balances = state.memberBalances.map {
+                        it.member.id to it.balance.money.minorUnits
+                    },
                     suggestions = state.suggestions,
                     userId = state.userId,
                     ownHandles = state.ownPaymentHandles,

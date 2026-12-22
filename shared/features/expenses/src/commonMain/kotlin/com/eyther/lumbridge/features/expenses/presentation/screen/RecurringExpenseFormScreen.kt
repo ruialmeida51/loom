@@ -173,7 +173,10 @@ private fun InnerRecurringExpenseFormScreen(
                 )
         }
         LoomButton(
-            modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content).testTag("save_recurring"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(LoomSpacing.content)
+                .testTag("save_recurring"),
             text = stringResource(Res.string.form_save),
             onClick = onSave,
             enabled = canSave,

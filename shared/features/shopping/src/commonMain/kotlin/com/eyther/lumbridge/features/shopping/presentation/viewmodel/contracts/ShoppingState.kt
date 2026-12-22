@@ -71,7 +71,10 @@ data class ShoppingState(
     val itemDeleteConfirmation: DestructiveConfirmationUi? = deletingItem?.let { item ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.item_delete_title),
-            message = TextResource.Resource(Res.string.item_delete_message, args = listOf(item.displayName())),
+            message = TextResource.Resource(
+                Res.string.item_delete_message,
+                args = listOf(item.displayName()),
+            ),
             confirmText = TextResource.Resource(Res.string.item_delete_confirm),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
@@ -81,7 +84,10 @@ data class ShoppingState(
     val deleteConfirmation: DestructiveConfirmationUi? = deletingList?.let { target ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.list_delete_title),
-            message = TextResource.Resource(Res.string.list_delete_message, args = listOf(target.name)),
+            message = TextResource.Resource(
+                Res.string.list_delete_message,
+                args = listOf(target.name),
+            ),
             confirmText = TextResource.Resource(Res.string.list_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
@@ -89,27 +95,43 @@ data class ShoppingState(
     val displayError: TextResource? = error ?: loadError
 
     val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists.toImmutableList()
-    val orderedLists: ImmutableList<ShoppingListDomain> = snapshot.lists.sortedBy { it.name.lowercase() }.toImmutableList()
+    val orderedLists: ImmutableList<ShoppingListDomain> = snapshot.lists
+        .sortedBy { it.name.lowercase() }
+        .toImmutableList()
     val selectedList: ShoppingListDomain? = activeLists.firstOrNull { it.id == selectedListId }
     val favorites: ImmutableList<ShoppingFavoriteUi> = snapshot
         .favorites(selectedListId)
         .map { item ->
             ShoppingFavoriteUi(
                 item = item,
-                alreadyOnList = snapshot.containsUncheckedItem(listId = selectedListId, name = item.name),
+                alreadyOnList = snapshot.containsUncheckedItem(
+                    listId = selectedListId,
+                    name = item.name,
+                ),
             )
         }
         .toImmutableList()
-    val items: ImmutableList<ShoppingItemDomain> = snapshot.activeItems.filter { it.listId == selectedListId }.toImmutableList()
+    val items: ImmutableList<ShoppingItemDomain> = snapshot.activeItems
+        .filter { it.listId == selectedListId }
+        .toImmutableList()
     private val itemById = items.associateBy { it.id }
 
     private fun groupCompleted(item: ShoppingItemDomain): Boolean =
         itemById[item.parentId]?.checked ?: item.checked
 
-    val uncheckedItems: ImmutableList<ShoppingItemDomain> = items.filterNot(::groupCompleted).toImmutableList()
-    val completedItems: ImmutableList<ShoppingItemDomain> = items.filter(::groupCompleted).toImmutableList()
-    val indentedItemIds: ImmutableSet<String> = items.filter { it.parentId in itemById }.map { it.id }.toPersistentSet()
-    val nestingParentIds: ImmutableMap<String, String> = snapshot.nestingParents(selectedListId).toImmutableMap()
+    val uncheckedItems: ImmutableList<ShoppingItemDomain> = items
+        .filterNot(::groupCompleted)
+        .toImmutableList()
+    val completedItems: ImmutableList<ShoppingItemDomain> = items
+        .filter(::groupCompleted)
+        .toImmutableList()
+    val indentedItemIds: ImmutableSet<String> = items
+        .filter { it.parentId in itemById }
+        .map { it.id }
+        .toPersistentSet()
+    val nestingParentIds: ImmutableMap<String, String> = snapshot
+        .nestingParents(selectedListId)
+        .toImmutableMap()
     val addingInline: Boolean = pendingEntries.any { it.saving }
     val visiblePendingEntries: ImmutableList<ShoppingEntryUi> = pendingEntries
         .filter { entry ->
@@ -135,7 +157,10 @@ data class ShoppingState(
             add(ShoppingRowUi.Item(item = item, indented = item.id in indentedItemIds))
             addBelow(
                 id = item.id,
-                indented = snapshot.placeBelow(item = item, afterId = item.id).first().parentId != null,
+                indented = snapshot
+                    .placeBelow(item = item, afterId = item.id)
+                    .first()
+                    .parentId != null,
             )
         }
         visiblePendingEntries
@@ -144,9 +169,17 @@ data class ShoppingState(
         if (draftAfterId != null && none { it is ShoppingRowUi.Draft })
             add(ShoppingRowUi.Draft(indented = false))
     }.toImmutableList()
-    val canAddInline: Boolean = inlineName.isNotBlank() && selectedList != null && !busy && !refreshing
-    val selectedCompletedItems: ImmutableList<ShoppingItemDomain> = completedItems.filter { it.id in selectedCompletedIds }.toImmutableList()
-    val allCompletedSelected: Boolean = completedItems.isNotEmpty() && selectedCompletedItems.size == completedItems.size
+    val canAddInline: Boolean = inlineName.isNotBlank() &&
+        selectedList != null &&
+        !busy &&
+        !refreshing
+    val selectedCompletedItems: ImmutableList<ShoppingItemDomain> = completedItems
+        .filter { it.id in selectedCompletedIds }
+        .toImmutableList()
+    val allCompletedSelected: Boolean = completedItems.isNotEmpty() &&
+        selectedCompletedItems.size == completedItems.size
 
-    val moveTargets: ImmutableList<ShoppingListDomain> = activeLists.filterNot { it.id == (movingItem?.listId ?: selectedListId) }.toImmutableList()
+    val moveTargets: ImmutableList<ShoppingListDomain> = activeLists
+        .filterNot { it.id == (movingItem?.listId ?: selectedListId) }
+        .toImmutableList()
 }

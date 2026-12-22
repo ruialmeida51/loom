@@ -27,7 +27,8 @@ class DemoShoppingDataSource(private val store: DemoHouseholdStore) : ShoppingDa
         }
         store.shopping.update {
             it.copy(
-                items = it.items.filterNot { row -> row.id in saved.map { item -> item.id } } + saved,
+                items = it.items.filterNot { row -> row.id in saved.map { item -> item.id } } +
+                    saved,
             )
         }
         saved

@@ -93,7 +93,14 @@ internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord:
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
-                if (repayment.canRecord) LoomIcon(modifier = Modifier.size(18.dp), glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline)
+                if (repayment.canRecord) {
+                    LoomIcon(
+                        modifier = Modifier.size(18.dp),
+                        glyph = Glyph.CHEVRON_RIGHT,
+                        decorative = true,
+                        tint = MaterialTheme.colorScheme.outline,
+                    )
+                }
             }
         }
     }

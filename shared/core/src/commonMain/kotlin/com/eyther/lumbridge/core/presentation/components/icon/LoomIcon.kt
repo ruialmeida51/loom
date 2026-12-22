@@ -443,8 +443,24 @@ fun LoomIcon(
                 line(21f, 7f, 21f, 10f)
                 line(3f, 10f, 21f, 10f)
                 line(12f, 7f, 12f, 21f)
-                drawArc(tint, 180f, 180f, false, Offset(7 * s, 3 * s), Size(5 * s, 8 * s), style = Stroke(1.7f * s))
-                drawArc(tint, 180f, 180f, false, Offset(12 * s, 3 * s), Size(5 * s, 8 * s), style = Stroke(1.7f * s))
+                drawArc(
+                    tint,
+                    180f,
+                    180f,
+                    false,
+                    Offset(7 * s, 3 * s),
+                    Size(5 * s, 8 * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawArc(
+                    tint,
+                    180f,
+                    180f,
+                    false,
+                    Offset(12 * s, 3 * s),
+                    Size(5 * s, 8 * s),
+                    style = Stroke(1.7f * s),
+                )
             }
             Glyph.PLANE -> {
                 val plane = Path().apply {
@@ -462,11 +478,21 @@ fun LoomIcon(
                 drawCircle(tint, 1.8f * s, Offset(10 * s, 6 * s), style = Stroke(1.7f * s))
                 drawCircle(tint, 1.8f * s, Offset(14 * s, 6 * s), style = Stroke(1.7f * s))
                 drawCircle(tint, 1.8f * s, Offset(18 * s, 10 * s), style = Stroke(1.7f * s))
-                drawOval(tint, Offset(7.5f * s, 12 * s), Size(9 * s, 8 * s), style = Stroke(1.7f * s))
+                drawOval(
+                    tint,
+                    Offset(7.5f * s, 12 * s),
+                    Size(9 * s, 8 * s),
+                    style = Stroke(1.7f * s),
+                )
             }
             Glyph.GLOBE -> {
                 drawCircle(tint, 8.5f * s, Offset(12 * s, 12 * s), style = Stroke(1.7f * s))
-                drawOval(tint, Offset(8 * s, 3.5f * s), Size(8 * s, 17 * s), style = Stroke(1.7f * s))
+                drawOval(
+                    tint,
+                    Offset(8 * s, 3.5f * s),
+                    Size(8 * s, 17 * s),
+                    style = Stroke(1.7f * s),
+                )
                 line(3.5f, 12f, 20.5f, 12f)
             }
             Glyph.SHARE -> {

@@ -41,7 +41,9 @@ internal fun ExpenseAccountPickerRow(
     NavigationRow(
         modifier = modifier.testTag("expense_account_picker"),
         title = accountLabel(account),
-        description = stringResource(if (editing) Res.string.form_account_fixed else Res.string.form_account),
+        description = stringResource(
+            if (editing) Res.string.form_account_fixed else Res.string.form_account,
+        ),
         glyph = account.glyph(),
         onClick = { expanded = true },
         enabled = canChoose,

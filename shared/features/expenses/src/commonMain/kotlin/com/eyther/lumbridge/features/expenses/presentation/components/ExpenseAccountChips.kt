@@ -49,7 +49,11 @@ internal fun ExpenseAccountChips(
     modifier: Modifier = Modifier,
 ) {
     // An archived account being viewed keeps its pill so the selection stays visible.
-    val shown = if (selected != null && accounts.none { it.id == selected.id }) accounts + selected else accounts
+    val shown = if (selected != null && accounts.none { it.id == selected.id }) {
+        accounts + selected
+    } else {
+        accounts
+    }
     Column(modifier = modifier) {
         PillRowHeader(title = stringResource(Res.string.account_header)) {
             PillRowAction(

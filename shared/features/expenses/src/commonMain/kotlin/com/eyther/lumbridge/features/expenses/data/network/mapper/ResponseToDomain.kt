@@ -26,7 +26,11 @@ internal fun ExpenseResponse.toDomain(): ExpenseDomain =
         splitMethod = splitMethod.toSplitMethod(),
         splitValues = splitValues,
         createdAt = createdAt,
-        original = if (originalCurrency != null && originalAmountMinor != null && exchangeRate != null) {
+        original = if (
+            originalCurrency != null &&
+            originalAmountMinor != null &&
+            exchangeRate != null
+        ) {
             OriginalAmountDomain(
                 currency = originalCurrency,
                 amountMinor = originalAmountMinor,

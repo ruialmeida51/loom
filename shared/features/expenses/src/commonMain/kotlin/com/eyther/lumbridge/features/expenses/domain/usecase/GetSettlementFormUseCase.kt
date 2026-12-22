@@ -43,7 +43,9 @@ class GetSettlementFormUseCase(
                 it.id in account.participantIds
             }
             // Payment details only make paying easier; the form works without them.
-            val handles = (getPaymentHandlesUseCase(userIds = account.memberIds) as? AppResult.Success)?.value
+            val handles = (getPaymentHandlesUseCase(
+                userIds = account.memberIds,
+            ) as? AppResult.Success)?.value
                 .orEmpty()
             SettlementFormDomain(
                 account = account,

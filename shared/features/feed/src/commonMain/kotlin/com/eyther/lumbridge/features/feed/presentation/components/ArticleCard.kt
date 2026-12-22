@@ -43,8 +43,9 @@ internal val ArticlePictureHeight = 108.dp
 private const val ArticlePictureRatio = 2.4f
 
 /**
- * One article as a single tap target: tapping anywhere opens it. [compact] is the Home carousel variant, which reserves title lines and the picture so
- * cards align; in the list, only stories with a picture show one.
+ * One article as a single tap target: tapping anywhere opens it. [compact] is the Home carousel
+ * variant, which reserves title lines and the picture so cards align; in the list, only stories
+ * with a picture show one.
  */
 @Composable
 fun ArticleCard(
@@ -70,7 +71,11 @@ fun ArticleCard(
                 path = article.imageUrl,
             )
         Column(
-            Modifier.padding(start = LoomSpacing.content, bottom = LoomSpacing.content, top = 12.dp),
+            Modifier.padding(
+                start = LoomSpacing.content,
+                bottom = LoomSpacing.content,
+                top = 12.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -126,7 +131,9 @@ fun ArticleCard(
 @Composable
 private fun ArticlePicture(path: String?, modifier: Modifier) {
     RemotePicture(
-        modifier = modifier.testTag(if (path == null) "article_picture_none" else "article_picture"),
+        modifier = modifier.testTag(
+            if (path == null) "article_picture_none" else "article_picture",
+        ),
         path = path,
         shape = RectangleShape,
     ) {

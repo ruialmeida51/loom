@@ -43,7 +43,9 @@ data class FeedState(
     val displayError: TextResource? = error ?: loadError ?: sourcesError
 
     val query: FeedQueryDomain = FeedQueryDomain(subscriptionIds = selectedSourceIds)
-    val sourceFilters = sources.map { FeedSourceFilterUi(id = it.id, label = it.publisher) }.toImmutableList()
+    val sourceFilters = sources
+        .map { FeedSourceFilterUi(id = it.id, label = it.publisher) }
+        .toImmutableList()
     val visibleArticles: List<ArticleDomain> = items.filter {
         selectedSourceIds.isEmpty() || it.subscriptionId in selectedSourceIds
     }

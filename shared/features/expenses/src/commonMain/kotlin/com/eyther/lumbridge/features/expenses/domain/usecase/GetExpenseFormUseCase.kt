@@ -37,7 +37,9 @@ class GetExpenseFormUseCase(
                         householdDataSource.getMembers(householdId = context.id).getOrThrow()
                     }
                     else -> {
-                        householdDataSource.getMemberReferences(householdId = context.id).getOrThrow()
+                        householdDataSource
+                            .getMemberReferences(householdId = context.id)
+                            .getOrThrow()
                     }
                 }
             }

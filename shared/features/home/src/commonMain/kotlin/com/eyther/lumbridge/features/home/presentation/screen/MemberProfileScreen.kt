@@ -104,7 +104,11 @@ private fun InnerMemberProfileScreen(
     ) {
         error?.let { message ->
             item(key = "error") {
-                RetryNotice(message = message, onRetry = onRetry, retryText = stringResource(Res.string.ui_try_again))
+                RetryNotice(
+                    message = message,
+                    onRetry = onRetry,
+                    retryText = stringResource(Res.string.ui_try_again),
+                )
             }
         }
         when {
@@ -218,7 +222,11 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
             name = settlement.otherName,
             picturePath = settlement.otherAvatarPath,
         )
-        Text(modifier = Modifier.weight(1f), text = text, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            modifier = Modifier.weight(1f),
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+        )
         Text(
             settlement.amount,
             style = MaterialTheme.typography.titleSmall,
@@ -228,8 +236,8 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
 }
 
 /**
- * How to pay them. When you owe them PayPal opens with that amount filled in ("Pay Alex"); otherwise
- * the section lists their details.
+ * How to pay them. When you owe them PayPal opens with that amount filled in ("Pay Alex");
+ * otherwise the section lists their details.
  */
 @Composable
 private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {

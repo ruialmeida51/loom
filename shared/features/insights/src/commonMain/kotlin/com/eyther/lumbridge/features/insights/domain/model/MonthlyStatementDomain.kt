@@ -29,8 +29,8 @@ data class MonthlyStatementDomain(
     fun csv(
         currency: String,
         userId: String,
-        summaryHeader: String =
-            "month,currency,household_total_minor,you_paid_minor,your_share_minor,opening_balance_minor,closing_balance_minor",
+        summaryHeader: String = "month,currency,household_total_minor,you_paid_minor," +
+            "your_share_minor,opening_balance_minor,closing_balance_minor",
         expenseHeader: String = "date,description,category,amount_minor,your_share_minor",
     ): String {
         fun quote(value: String): String {
@@ -44,13 +44,17 @@ data class MonthlyStatementDomain(
         val lines = mutableListOf(
             summaryHeader,
         )
-        lines +=
-            "$month,$currency,$totalMinor,$paidMinor,$shareMinor,$openingBalanceMinor,$closingBalanceMinor"
+        lines += "$month,$currency,$totalMinor,$paidMinor,$shareMinor," +
+            "$openingBalanceMinor,$closingBalanceMinor"
         lines += ""
         lines += expenseHeader
         expenses.forEach { expense ->
             lines +=
-                "${expense.occurredOn},${quote(expense.title)},${quote(expense.category.key)},${expense.amountMinor},${expense.shares[userId]?:0}"
+                "${expense.occurredOn},${quote(
+                    expense.title,
+                )},${quote(
+                    expense.category.key,
+                )},${expense.amountMinor},${expense.shares[userId]?:0}"
         }
         return lines.joinToString("\r\n")
     }
@@ -79,8 +83,15 @@ data class MonthlyStatementDomain(
                 totalMinor = selected.sumOf { it.amountMinor },
                 paidMinor = selected.filter { it.paidBy == userId }.sumOf { it.amountMinor },
                 shareMinor = selected.sumOf { it.shares[userId] ?: 0 },
-                openingBalanceMinor = HouseholdLedgerDomain.balances(beforeExpenses, beforeSettlements)[userId] ?: 0,
-                closingBalanceMinor = HouseholdLedgerDomain.balances(throughExpenses, throughSettlements)[userId]
+                openingBalanceMinor = HouseholdLedgerDomain.balances(
+                    beforeExpenses,
+                    beforeSettlements,
+                )[userId]
+                    ?: 0,
+                closingBalanceMinor = HouseholdLedgerDomain.balances(
+                    throughExpenses,
+                    throughSettlements,
+                )[userId]
                     ?: 0,
                 categories = selected
                     .groupBy { it.category }

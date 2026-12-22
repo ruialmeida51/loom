@@ -308,7 +308,10 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             ArticleDomain(
                 newId(),
                 demoText("A slower Sunday starts at home", "Um domingo mais calmo começa em casa"),
-                demoText("Small rituals for a weekend that feels like your own.", "Pequenos rituais para um fim de semana que seja mesmo teu."),
+                demoText(
+                    "Small rituals for a weekend that feels like your own.",
+                    "Pequenos rituais para um fim de semana que seja mesmo teu.",
+                ),
                 "https://www.theguardian.com/lifeandstyle",
                 demoText("The weekend edit", "Edição de fim de semana"),
                 Clock.System.now(),
@@ -318,7 +321,10 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             ArticleDomain(
                 newId(),
                 demoText("Good food, less waste", "Boa comida, menos desperdício"),
-                demoText("Making the most of what is already in your fridge.", "Tirar o melhor partido do que já tens no frigorífico."),
+                demoText(
+                    "Making the most of what is already in your fridge.",
+                    "Tirar o melhor partido do que já tens no frigorífico.",
+                ),
                 "https://www.bbcgoodfood.com/",
                 demoText("Around the table", "À volta da mesa"),
                 Clock.System.now(),
@@ -327,8 +333,15 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             ),
             ArticleDomain(
                 newId(),
-                demoText("Rents steady across the city this autumn", "Rendas estáveis na cidade neste outono"),
-                demoText("What the latest figures mean if your lease is up for renewal.", "O que os números mais recentes significam se o teu contrato está para renovar."),
+                demoText(
+                    "Rents steady across the city this autumn",
+                    "Rendas estáveis na cidade neste outono",
+                ),
+                demoText(
+                    "What the latest figures mean if your lease is up for renewal.",
+                    "O que os números mais recentes significam se o " +
+                        "teu contrato está para renovar.",
+                ),
                 "https://www.theguardian.com/money",
                 demoText("The weekend edit", "Edição de fim de semana"),
                 Clock.System.now() - 3.hours,

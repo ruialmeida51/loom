@@ -34,7 +34,11 @@ fun HouseholdBadge(
 
 @Composable
 private fun InitialBadge(id: String, name: String, size: Dp) {
-    Surface(color = LoomColors.member(id), contentColor = LoomColors.onMember, shape = LoomSquircle) {
+    Surface(
+        color = LoomColors.member(id),
+        contentColor = LoomColors.onMember,
+        shape = LoomSquircle,
+    ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             Text(
                 householdInitial(name),

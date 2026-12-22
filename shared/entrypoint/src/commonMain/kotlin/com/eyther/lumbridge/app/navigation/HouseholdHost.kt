@@ -66,6 +66,7 @@ fun HouseholdHost(
         subclass(HouseholdDestination.More::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
+    val colors = MaterialTheme.colorScheme
     var showTabs by remember { mutableStateOf(true) }
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     NavigationBackHandler(
@@ -97,7 +98,7 @@ fun HouseholdHost(
                     LoomDivider()
                     NavigationBar(
                         modifier = Modifier.padding(top = 1.dp),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = colors.surfaceContainerLow,
                         tonalElevation = 0.dp,
                     ) {
                         listOf(
@@ -130,21 +131,23 @@ fun HouseholdHost(
                             .forEach { (destination, label, glyph) ->
                                 val selected = state.activeRoot == destination
                                 NavigationBarItem(
-                                    modifier = Modifier.testTag("navigation_${glyph.name.lowercase()}"),
+                                    modifier = Modifier.testTag(
+                                        "navigation_${glyph.name.lowercase()}",
+                                    ),
                                     selected = selected,
                                     onClick = { navigator.navigateTo(destination) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        indicatorColor = colors.primaryContainer,
+                                        selectedTextColor = colors.onPrimaryContainer,
+                                        unselectedTextColor = colors.onSurfaceVariant,
                                     ),
                                     icon = {
                                         LoomIcon(
                                             glyph = glyph,
                                             tint = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                                colors.onPrimaryContainer
                                             } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                                colors.onSurfaceVariant
                                             },
                                         )
                                     },

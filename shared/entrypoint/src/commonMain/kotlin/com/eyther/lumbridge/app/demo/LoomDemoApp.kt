@@ -50,7 +50,9 @@ fun LoomDemoApp(showPreviewLabel: Boolean = true) {
                         if (showPreviewLabel)
                             Text(
                                 stringResource(Res.string.ui_loom_preview_sample_data),
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.secondary,
                             )
@@ -61,7 +63,10 @@ fun LoomDemoApp(showPreviewLabel: Boolean = true) {
                                 onSelect = { selectedId = it },
                                 onSignOut = { started = false },
                             )
-                        else LoomButton(stringResource(Res.string.ui_open_preview), { started = true })
+                        else LoomButton(
+                            stringResource(Res.string.ui_open_preview),
+                            { started = true },
+                        )
                     }
                 }
             }

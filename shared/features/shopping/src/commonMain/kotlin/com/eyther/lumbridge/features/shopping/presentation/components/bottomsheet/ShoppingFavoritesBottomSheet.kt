@@ -48,7 +48,9 @@ fun ShoppingFavoritesBottomSheet(
                             LoomDivider()
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             NavigationRow(
-                                modifier = Modifier.weight(1f).testTag("favorite_${favorite.item.name}"),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("favorite_${favorite.item.name}"),
                                 title = favorite.item.name,
                                 glyph = Glyph.STAR,
                                 description = if (favorite.alreadyOnList) {
@@ -56,7 +58,11 @@ fun ShoppingFavoritesBottomSheet(
                                 } else {
                                     null
                                 },
-                                trailingGlyph = if (favorite.alreadyOnList) Glyph.CHECK else Glyph.PLUS,
+                                trailingGlyph = if (favorite.alreadyOnList) {
+                                    Glyph.CHECK
+                                } else {
+                                    Glyph.PLUS
+                                },
                                 enabled = !busy && !favorite.alreadyOnList,
                                 onClick = { onReuse(favorite.item) },
                             )

@@ -68,7 +68,10 @@ class CommonProfileDataSource(
             try {
                 // The server links the new picture and queues the previous one for deletion.
                 access.write { client ->
-                    client.postgrest.rpc("set_profile_picture", SetProfilePictureRequest(path = path))
+                    client.postgrest.rpc(
+                        "set_profile_picture",
+                        SetProfilePictureRequest(path = path),
+                    )
                 }
             } catch (error: Exception) {
                 if (error !is CancellationException) path?.let { pictures.discard(it) }

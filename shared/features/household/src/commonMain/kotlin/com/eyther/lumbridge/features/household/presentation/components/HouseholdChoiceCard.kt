@@ -85,7 +85,9 @@ fun HouseholdChoiceCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (current) "${stringResource(Res.string.household_current)} · ${household.currency}"
+                    if (current) "${stringResource(
+                        Res.string.household_current,
+                    )} · ${household.currency}"
                     else household.currency,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (current) {

@@ -47,7 +47,10 @@ fun FeedPreviewLoading() {
                         Modifier.padding(LoomSpacing.content),
                         verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
                     ) {
-                        LoadingLine(widthFraction = .5f, style = MaterialTheme.typography.labelMedium)
+                        LoadingLine(
+                            widthFraction = .5f,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                         Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
                             repeat(FeedPreviewTitleLines) {
                                 LoadingLine(style = MaterialTheme.typography.titleMedium)

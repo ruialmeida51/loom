@@ -37,7 +37,9 @@ class ApplicationDataSourceModule {
     fun provideDiagnosticsDataSource(): DiagnosticsDataSource = CommonDiagnosticsDataSource()
 
     @Single
-    fun providePictureStorage(access: SupabaseAccess): PictureStorage = PictureStorage(access = access)
+    fun providePictureStorage(
+        access: SupabaseAccess,
+    ): PictureStorage = PictureStorage(access = access)
 
     @Single fun provideHttpClient(): HttpClient = createLoomHttpClient()
 

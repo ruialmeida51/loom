@@ -54,7 +54,9 @@ internal fun RecurringExpenseFormHost(
     }
     sheets.registerBottomSheet<RecurringExpenseFormSheets.Split> { sheet ->
         val splitOwner = rememberHostViewModelStoreOwner()
-        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(viewModelStoreOwner = splitOwner) {
+        val splitViewModel: ExpenseSplitViewModelContract = koinViewModel(
+            viewModelStoreOwner = splitOwner,
+        ) {
             parametersOf(
                 ExpenseSplitViewModelContract.Params(
                     amountMinor = sheet.amountMinor,

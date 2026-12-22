@@ -38,7 +38,8 @@ internal suspend fun <T> SupabaseClient.readAuthenticated(action: suspend () -> 
     } catch (cause: Exception) {
         val status = auth.sessionStatus.value
         val error = cause.toAppError()
-        val recovering = status is SessionStatus.RefreshFailure || status is SessionStatus.Initializing
+        val recovering = status is SessionStatus.RefreshFailure ||
+            status is SessionStatus.Initializing
         if (
             !recovering ||
                 (error !is CommonError.NotAuthenticated && error !is CommonError.AccessDenied)

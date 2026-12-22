@@ -162,7 +162,9 @@ private fun InnerHomeScreen(
     ) {
         item(key = "greeting") {
             RootHeading(
-                modifier = Modifier.padding(horizontal = LoomSpacing.content).testTag("home_greeting"),
+                modifier = Modifier
+                    .padding(horizontal = LoomSpacing.content)
+                    .testTag("home_greeting"),
                 title = stringResource(
                     when (greeting) {
                         HomeGreetingUi.MORNING -> Res.string.home_greeting_morning
@@ -183,7 +185,11 @@ private fun InnerHomeScreen(
                     onBalances = onBalances,
                 )
                 balanceError?.let {
-                    HomeSectionError(message = it, onDismiss = onDismissBalanceError, onRetry = onRetry)
+                    HomeSectionError(
+                        message = it,
+                        onDismiss = onDismissBalanceError,
+                        onRetry = onRetry,
+                    )
                 }
             }
         }
@@ -215,13 +221,15 @@ private fun InnerHomeScreen(
                             articles = articles,
                             onOpen = onOpenStory,
                         )
-                        hasFeed && feedError == null -> Column(Modifier.padding(horizontal = LoomSpacing.content)) {
-                            GroupedSurface {
-                                NavigationRow(
-                                    title = stringResource(Res.string.home_choose_sources),
-                                    description = stringResource(Res.string.home_news_empty),
-                                    onClick = onFeed,
-                                )
+                        hasFeed && feedError == null -> {
+                            Column(Modifier.padding(horizontal = LoomSpacing.content)) {
+                                GroupedSurface {
+                                    NavigationRow(
+                                        title = stringResource(Res.string.home_choose_sources),
+                                        description = stringResource(Res.string.home_news_empty),
+                                        onClick = onFeed,
+                                    )
+                                }
                             }
                         }
                     }

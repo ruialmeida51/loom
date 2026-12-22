@@ -100,7 +100,10 @@ class HouseholdDataSourceModule(
     fun providePaymentHandlesDataSource(
         access: SupabaseAccess,
         context: HouseholdContextDomain,
-    ): PaymentHandlesDataSource = CommonPaymentHandlesDataSource(access = access, userId = context.userId)
+    ): PaymentHandlesDataSource = CommonPaymentHandlesDataSource(
+        access = access,
+        userId = context.userId,
+    )
 
     @Single
     fun provideExchangeRateDataSource(): ExchangeRateDataSource = exchangeRateDataSource

@@ -114,7 +114,10 @@ private fun InnerRecurringExpensesScreen(
     error: TextResource?,
     onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
     onDeleteRequested: (recurringExpense: RecurringExpenseDomain) -> Unit,
-    onControl: (recurringExpense: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
+    onControl: (
+        recurringExpense: RecurringExpenseDomain,
+        action: RecurringExpenseActionDomain,
+    ) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -168,7 +171,10 @@ private fun RecurringBillCard(
     busy: Boolean,
     onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
     onDeleteRequested: (recurringExpense: RecurringExpenseDomain) -> Unit,
-    onControl: (recurringExpense: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
+    onControl: (
+        recurringExpense: RecurringExpenseDomain,
+        action: RecurringExpenseActionDomain,
+    ) -> Unit,
 ) {
     val rule = row.rule
     LoomCard(

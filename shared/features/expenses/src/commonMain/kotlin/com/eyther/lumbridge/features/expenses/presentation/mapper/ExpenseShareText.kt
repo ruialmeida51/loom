@@ -17,7 +17,11 @@ private const val Rule = "━━━━━━━━━━━━"
  */
 suspend fun expenseShareText(details: ExpenseDetailsUi, date: String): String {
     val former = getString(Res.string.former_member)
-    val account = if (details.isEveryday) getString(Res.string.account_everyday) else details.accountName
+    val account = if (details.isEveryday) {
+        getString(Res.string.account_everyday)
+    } else {
+        details.accountName
+    }
     return buildString {
         appendLine("🧾 ${details.title}")
         appendLine(Rule)
@@ -31,7 +35,9 @@ suspend fun expenseShareText(details: ExpenseDetailsUi, date: String): String {
         if (details.shares.isNotEmpty()) {
             appendLine()
             appendLine(getString(Res.string.expense_share_split))
-            details.shares.forEach { share -> appendLine("• ${share.name ?: former} ${share.amount}") }
+            details.shares.forEach { share ->
+                appendLine("• ${share.name ?: former} ${share.amount}")
+            }
         }
         appendLine()
         append(getString(Res.string.balance_share_footer))

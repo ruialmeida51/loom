@@ -27,7 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 
 // One hierarchy level without shrinking the checkbox touch target.
 internal val ShoppingIndentation = 24.dp
-private val SwipeThreshold = 56.dp // Require an intentional horizontal gesture before changing the group.
+// Require an intentional horizontal gesture before changing the group.
+private val SwipeThreshold = 56.dp
 
 /** Only drag feedback is transient; the committed relationship belongs to the feature VM. */
 @Composable

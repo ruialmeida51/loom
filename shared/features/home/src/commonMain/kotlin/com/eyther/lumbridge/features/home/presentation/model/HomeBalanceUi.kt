@@ -11,8 +11,8 @@ enum class HomeBalanceStatusUi {
 }
 
 /**
- * One person the user settles with: [owesYou] tells the direction, [amount] is formatted, and a null
- * [name] means a former member.
+ * One person the user settles with: [owesYou] tells the direction, [amount] is formatted, and a
+ * null [name] means a former member.
  */
 @Immutable
 data class HomeCounterpartyUi(

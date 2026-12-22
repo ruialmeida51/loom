@@ -23,6 +23,9 @@ data class PayOptionsUi(
 
     // The amount as people read it, such as "€20.22"; the links keep [amount].
     val amountLabel: String = amount
-        ?.let { runCatching { MoneyDomain.parse(text = it, currency = currency).formatted() }.getOrNull() }
+        ?.let {
+            runCatching { MoneyDomain.parse(text = it, currency = currency).formatted() }
+                .getOrNull()
+        }
         .orEmpty()
 }

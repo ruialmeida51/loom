@@ -49,7 +49,9 @@ internal fun SplitBetweenSection(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = LoomSpacing.content, vertical = 12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = LoomSpacing.content, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +134,10 @@ private fun SplitMethodPill(enabled: Boolean, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(Res.string.split_equally), style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(Res.string.split_equally),
+                style = MaterialTheme.typography.labelLarge,
+            )
             LoomIcon(
                 modifier = Modifier.size(16.dp),
                 glyph = Glyph.CHEVRON_DOWN,

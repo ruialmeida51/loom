@@ -114,7 +114,9 @@ internal fun TaskScheduleFields(
                 NavigationRow(
                     modifier = Modifier.testTag("task_time"),
                     title = stringResource(Res.string.task_notification_time),
-                    value = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
+                    value = "${time.hour
+                        .toString()
+                        .padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
                     glyph = Glyph.BELL,
                     onClick = { showTimePicker = true },
                     enabled = !busy,

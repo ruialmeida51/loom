@@ -168,7 +168,8 @@ class AccountScreenViewModel(
         if (result is AppResult.Success)
             mutableState.update { oldState ->
                 oldState.copy(
-                    paymentHandles = result.value.firstOrNull() ?: PaymentHandlesDomain(userId = params.userId),
+                    paymentHandles = result.value.firstOrNull()
+                        ?: PaymentHandlesDomain(userId = params.userId),
                 )
             }
     }

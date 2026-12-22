@@ -19,12 +19,13 @@ internal actual object NativeAnalyticsPlatform : AnalyticsPlatform {
         } else {
             FirebaseAnalytics.ConsentStatus.DENIED
         }
+        val denied = FirebaseAnalytics.ConsentStatus.DENIED
         analytics.setConsent(
             mapOf(
                 FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE to analyticsConsent,
-                FirebaseAnalytics.ConsentType.AD_STORAGE to FirebaseAnalytics.ConsentStatus.DENIED,
-                FirebaseAnalytics.ConsentType.AD_USER_DATA to FirebaseAnalytics.ConsentStatus.DENIED,
-                FirebaseAnalytics.ConsentType.AD_PERSONALIZATION to FirebaseAnalytics.ConsentStatus.DENIED,
+                FirebaseAnalytics.ConsentType.AD_STORAGE to denied,
+                FirebaseAnalytics.ConsentType.AD_USER_DATA to denied,
+                FirebaseAnalytics.ConsentType.AD_PERSONALIZATION to denied,
             ),
         )
         analytics.setAnalyticsCollectionEnabled(enabled)
@@ -35,10 +36,13 @@ internal actual object NativeAnalyticsPlatform : AnalyticsPlatform {
         val parameters = Bundle().apply {
             event.parameters.forEach { (key, value) -> putString(key, value) }
         }
-        FirebaseAnalytics.getInstance(PlatformStorage.applicationContext).logEvent(event.name, parameters)
+        FirebaseAnalytics.getInstance(PlatformStorage.applicationContext)
+            .logEvent(event.name, parameters)
     }
 
     actual override fun clearData() {
-        if (available) FirebaseAnalytics.getInstance(PlatformStorage.applicationContext).resetAnalyticsData()
+        if (available) {
+            FirebaseAnalytics.getInstance(PlatformStorage.applicationContext).resetAnalyticsData()
+        }
     }
 }

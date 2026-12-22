@@ -34,8 +34,16 @@ fun ActionFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LoomIcon(glyph = Glyph.PLUS, decorative = true, tint = MaterialTheme.colorScheme.onPrimary)
-            Text(text = text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            LoomIcon(
+                glyph = Glyph.PLUS,
+                decorative = true,
+                tint = MaterialTheme.colorScheme.onPrimary,
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }

@@ -79,7 +79,10 @@ data class ExpenseFormState(
     val canChooseCurrency: Boolean = !recurring && !busy && !receiptPending
 
     // Each person's share while splitting equally, once an amount is typed.
-    val equalShare: String? = if (split.method != ExpenseSplitMethodDomain.EQUAL || split.participants.isEmpty()) {
+    val equalShare: String? = if (
+        split.method != ExpenseSplitMethodDomain.EQUAL ||
+        split.participants.isEmpty()
+    ) {
         null
     } else {
         runCatching {
@@ -93,7 +96,11 @@ data class ExpenseFormState(
     }
 
     // A new expense can move between accounts until it is saved.
-    val canChooseAccount: Boolean = !editing && !busy && !receiptPending && !switchingAccount && accounts.size > 1
+    val canChooseAccount: Boolean = !editing &&
+        !busy &&
+        !receiptPending &&
+        !switchingAccount &&
+        accounts.size > 1
 
     // The day of the month a repeating expense recurs on, from its date.
     val repeatDay: Int? = occurredOn?.day

@@ -111,7 +111,11 @@ class ExpenseSplitViewModel(
     override fun onParticipantToggled(id: String) {
         inputState.update { oldState ->
             oldState.copy(
-                selected = if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
+                selected = if (id in oldState.selected) {
+                    oldState.selected - id
+                } else {
+                    oldState.selected + id
+                },
                 custom = if (id in oldState.custom) {
                     oldState.custom
                 } else {

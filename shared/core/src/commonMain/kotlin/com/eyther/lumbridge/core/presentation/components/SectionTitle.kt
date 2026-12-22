@@ -32,7 +32,11 @@ fun SectionTitle(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(modifier = Modifier.weight(1f), text = title, style = MaterialTheme.typography.titleLarge)
+        Text(
+            modifier = Modifier.weight(1f),
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+        )
         if (action != null)
             // A quiet header link: the section's content carries the visual weight.
             Box(

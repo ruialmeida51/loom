@@ -47,7 +47,9 @@ internal fun AuthenticationHost(onOpenLegalDocument: (document: LegalDocumentDom
             AuthenticationDestination.Register -> RegisterScreen(
                 viewModel = koinViewModel(),
                 onVerifyEmail = { email ->
-                    navigator.navigateTo(AuthenticationDestination.VerifyEmail(email = email, codeRequested = true))
+                    navigator.navigateTo(
+                        AuthenticationDestination.VerifyEmail(email = email, codeRequested = true),
+                    )
                 },
                 onBack = navigator::goBack,
                 onOpenLegalDocument = onOpenLegalDocument,

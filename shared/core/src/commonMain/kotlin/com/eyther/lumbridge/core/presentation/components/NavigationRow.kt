@@ -54,7 +54,11 @@ fun NavigationRow(
     } else {
         emphasisColor
     }
-    val iconColor = if (emphasisColor == Color.Unspecified) MaterialTheme.colorScheme.primary else emphasisColor
+    val iconColor = if (emphasisColor == Color.Unspecified) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        emphasisColor
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()

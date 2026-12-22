@@ -24,7 +24,9 @@ private fun recall(path: String?): ImageBitmap? =
 
 private fun remember(path: String, bitmap: ImageBitmap) {
     decodedPictures[path] = bitmap
-    if (decodedPictures.size > MAX_DECODED_PICTURES) decodedPictures.remove(decodedPictures.keys.first())
+    if (decodedPictures.size > MAX_DECODED_PICTURES) {
+        decodedPictures.remove(decodedPictures.keys.first())
+    }
 }
 
 /**

@@ -39,7 +39,8 @@ class RecordSettlementUseCase(
         ) {
             ExpenseError.SettlementNotPermitted()
         }
-        val people = members(id = context.id, includeInactive = true).getOrThrow().map { it.id } + guestIds
+        val people = members(id = context.id, includeInactive = true).getOrThrow().map { it.id } +
+            guestIds
         requireDomain(settlement.from in people && settlement.to in people) {
             ExpenseError.InvalidSettlementMembers()
         }

@@ -138,12 +138,16 @@ class HouseholdUseCaseModule {
     @Single
     fun provideSetHouseholdPictureUseCase(
         householdDataSource: HouseholdDataSource,
-    ): SetHouseholdPictureUseCase = SetHouseholdPictureUseCase(householdDataSource = householdDataSource)
+    ): SetHouseholdPictureUseCase = SetHouseholdPictureUseCase(
+        householdDataSource = householdDataSource,
+    )
 
     @Single
     fun provideHouseholdPicturesStreamUseCase(
         householdDataSource: HouseholdDataSource,
-    ): GetHouseholdsStreamUseCase = GetHouseholdsStreamUseCase(householdDataSource = householdDataSource)
+    ): GetHouseholdsStreamUseCase = GetHouseholdsStreamUseCase(
+        householdDataSource = householdDataSource,
+    )
 
     @Single
     fun provideDeleteHouseholdUseCase(
@@ -516,7 +520,9 @@ class HouseholdUseCaseModule {
     @Single
     fun provideGetExchangeRateUseCase(
         exchangeRateDataSource: ExchangeRateDataSource,
-    ): GetExchangeRateUseCase = GetExchangeRateUseCase(exchangeRateDataSource = exchangeRateDataSource)
+    ): GetExchangeRateUseCase = GetExchangeRateUseCase(
+        exchangeRateDataSource = exchangeRateDataSource,
+    )
 
     @Single
     fun provideGetExpenseAccountUseCase(
@@ -685,7 +691,9 @@ class HouseholdUseCaseModule {
             getSettlementUseCase = getSettlementUseCase,
             householdDataSource = householdDataSource,
             context = context,
-            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
+            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(
+                paymentHandlesDataSource = paymentHandlesDataSource,
+            ),
         )
 
     @Single
@@ -700,7 +708,9 @@ class HouseholdUseCaseModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             getTasksStreamUseCase = getTasksStreamUseCase,
-            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(paymentHandlesDataSource = paymentHandlesDataSource),
+            getPaymentHandlesUseCase = GetPaymentHandlesUseCase(
+                paymentHandlesDataSource = paymentHandlesDataSource,
+            ),
             context = context,
         )
 

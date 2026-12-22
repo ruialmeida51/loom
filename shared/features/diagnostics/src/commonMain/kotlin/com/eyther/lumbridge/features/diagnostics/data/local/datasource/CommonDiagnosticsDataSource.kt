@@ -25,7 +25,9 @@ internal constructor(
 
     private val mutex = Mutex()
     private var initialized = false
-    private val preferences = MutableStateFlow(DiagnosticsPreferencesDomain(available = platform.available))
+    private val preferences = MutableStateFlow(
+        DiagnosticsPreferencesDomain(available = platform.available),
+    )
 
     override fun stream() = preferences.asStateFlow()
 

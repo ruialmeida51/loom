@@ -48,7 +48,8 @@ class ProvidedHouseholdDataSourceModule(
 ) {
     @Single fun provideExchangeRateDataSource(): ExchangeRateDataSource = exchangeRateDataSource
 
-    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource = paymentHandlesDataSource
+    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource =
+        paymentHandlesDataSource
 
 
     @Single fun provideFeatureGate(): FeatureGate = featureGate

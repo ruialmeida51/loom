@@ -89,11 +89,17 @@ internal fun PortalHost(
     DisposableEffect(householdGraph) { onDispose { householdGraph?.close() } }
     val accountViewModelScope = rememberHostViewModelStoreOwner()
     KoinIsolatedContext(context = accountGraph) {
-        val accountViewModel: AccountScreenViewModelContract = koinViewModel(key = "account-$userId", viewModelStoreOwner = accountViewModelScope) {
+        val accountViewModel: AccountScreenViewModelContract = koinViewModel(
+            key = "account-$userId",
+            viewModelStoreOwner = accountViewModelScope,
+        ) {
             parametersOf(AccountScreenViewModelContract.Params(userId = userId))
         }
         // The toolbar renders inside the household graph, so its household list is resolved here.
-        val householdsViewModel: HouseholdScreenViewModelContract = koinViewModel(key = "toolbar-households-$userId", viewModelStoreOwner = accountViewModelScope)
+        val householdsViewModel: HouseholdScreenViewModelContract = koinViewModel(
+            key = "toolbar-households-$userId",
+            viewModelStoreOwner = accountViewModelScope,
+        )
         val state = rememberNavigationState(startRoot = PortalDestination.Household) {
             subclass(PortalDestination.Household::class)
             subclass(PortalDestination.Households::class)
@@ -111,7 +117,9 @@ internal fun PortalHost(
             val householdsState by householdsViewModel.state.collectAsState()
             PortalToolbar(
                 householdId = context?.id,
-                householdPicturePath = householdsState.items.firstOrNull { it.id == context?.id }?.imagePath,
+                householdPicturePath = householdsState.items.firstOrNull {
+                    it.id == context?.id
+                }?.imagePath,
                 userId = userId,
                 avatarPath = accountState.profile?.avatarPath,
                 householdName = context?.name,

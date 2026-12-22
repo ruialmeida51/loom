@@ -61,7 +61,9 @@ internal fun PortalToolbar(
     onAccount: () -> Unit,
 ) {
     val name = householdName ?: stringResource(Res.string.portal_households)
-    val householdLabel = householdName?.let { stringResource(Res.string.toolbar_switch_household, it) }
+    val householdLabel = householdName?.let {
+        stringResource(Res.string.toolbar_switch_household, it)
+    }
         ?: stringResource(Res.string.portal_households)
     val accountLabel = stringResource(Res.string.portal_my_account)
     Row(

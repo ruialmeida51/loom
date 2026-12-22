@@ -23,10 +23,11 @@ class PaymentDetailsScreenViewModel(
     private val removeSettlementUseCase: RemoveSettlementUseCase,
     context: HouseholdContextDomain,
 ) : PaymentDetailsScreenViewModelContract() {
-    private val mutableState = MutableStateFlow(PaymentDetailsState(userId = context.userId)).launchWith(viewModelScope) {
-        state ->
-        loadDetails(state = state, transition = true)
-    }
+    private val mutableState = MutableStateFlow(PaymentDetailsState(userId = context.userId))
+        .launchWith(viewModelScope) {
+            state ->
+            loadDetails(state = state, transition = true)
+        }
     override val state = mutableState.asStateFlow()
     private var reading: Boolean = false
 

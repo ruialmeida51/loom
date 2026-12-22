@@ -29,7 +29,9 @@ internal fun taskFromInput(
     timeZone: String,
     completed: Boolean = false,
 ): AppResult<TaskDomain> {
-    if (title.trim().length !in 1..MAX_TITLE_LENGTH) return AppResult.Failure(TaskError.InvalidTitle())
+    if (title.trim().length !in 1..MAX_TITLE_LENGTH) {
+        return AppResult.Failure(TaskError.InvalidTitle())
+    }
     if (date == null && (recurrence != TaskRecurrenceDomain.NONE || notificationEnabled))
         return AppResult.Failure(TaskError.DateRequired())
     val instant = try {

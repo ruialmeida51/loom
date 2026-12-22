@@ -36,7 +36,9 @@ internal fun TasksSheetHost(
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val notificationState by notificationViewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationViewModel.onResume() }
     LaunchedEffect(primeOnOpen, state.loading, state.notificationPrimeRequest) {

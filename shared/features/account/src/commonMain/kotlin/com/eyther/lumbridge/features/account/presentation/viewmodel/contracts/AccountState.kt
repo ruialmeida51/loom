@@ -47,7 +47,8 @@ data class AccountState(
     } else {
         null
     }
-    val theme: ThemeMode = ThemeMode.entries.firstOrNull { it.name == preferences.theme } ?: ThemeMode.SYSTEM
+    val theme: ThemeMode = ThemeMode.entries.firstOrNull { it.name == preferences.theme }
+        ?: ThemeMode.SYSTEM
     val displayError: TextResource? = error ?: loadError
     // How many ways to be paid are shared, for the profile row.
     val paymentMethodCount: Int = listOfNotNull(
@@ -59,5 +60,7 @@ data class AccountState(
     val canEditNickname: Boolean = profile != null && !busy
     val hasPicture: Boolean = profile?.avatarPath != null
     val canChangePicture: Boolean = profile != null && !busy && !savingPicture
-    val canSaveNickname: Boolean = nickname.trim().isNotEmpty() && nickname.trim() != profile?.nickname && !busy
+    val canSaveNickname: Boolean = nickname.trim().isNotEmpty() &&
+        nickname.trim() != profile?.nickname &&
+        !busy
 }

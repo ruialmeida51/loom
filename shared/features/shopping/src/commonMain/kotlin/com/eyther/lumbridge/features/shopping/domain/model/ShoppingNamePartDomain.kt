@@ -21,7 +21,9 @@ sealed interface ShoppingNamePartDomain {
             for (match in Address.findAll(text)) {
                 val raw = match.value.trimLink()
                 val link = raw.toLink() ?: continue
-                if (match.range.first > start) parts += Text(text.substring(start, match.range.first))
+                if (match.range.first > start) {
+                    parts += Text(text.substring(start, match.range.first))
+                }
                 parts += link
                 start = match.range.first + raw.length
             }
@@ -29,12 +31,15 @@ sealed interface ShoppingNamePartDomain {
             return parts.ifEmpty { listOf(Text(text)) }
         }
 
-        /** Sentence punctuation after a pasted address is not part of it; nor is an unmatched ")". */
+        /**
+         * Sentence punctuation after a pasted address is not part of it; nor is an unmatched ")".
+         */
         private fun String.trimLink(): String {
             var end = length
             while (end > 0) {
                 val last = this[end - 1]
-                val unmatchedParenthesis = last == ')' && substring(0, end).count { it == '(' } < substring(0, end).count { it == ')' }
+                val unmatchedParenthesis = last == ')' &&
+                    substring(0, end).count { it == '(' } < substring(0, end).count { it == ')' }
                 if (last in TRAILING_PUNCTUATION || unmatchedParenthesis) end-- else break
             }
             return substring(0, end)

@@ -179,7 +179,9 @@ private fun InnerHouseholdDetailsScreen(
                             HouseholdMemberRow(member = member, onClick = { onMember(member.id) }) {
                                 if (member.canManage)
                                     ActionMenu(
-                                        modifier = Modifier.testTag("member_actions_${member.name}"),
+                                        modifier = Modifier.testTag(
+                                            "member_actions_${member.name}",
+                                        ),
                                         items = listOf(
                                             ActionMenuItem(
                                                 text = TextResource.Resource(

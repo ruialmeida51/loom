@@ -402,7 +402,11 @@ class ExpenseFormScreenViewModel(
         inputState.update { oldState ->
             val split = oldState.split
             if (split.method != ExpenseSplitMethodDomain.EQUAL) return@update oldState
-            val participants = if (id in split.participants) split.participants - id else split.participants + id
+            val participants = if (id in split.participants) {
+                split.participants - id
+            } else {
+                split.participants + id
+            }
             // Someone always carries the cost.
             if (participants.isEmpty()) oldState
             else oldState.copy(

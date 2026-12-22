@@ -98,7 +98,9 @@ class HouseholdDetailsScreenViewModel(
                 when (result) {
                     is AppResult.Success ->
                         copy(
-                            picturePath = result.value.firstOrNull { it.id == context.id }?.imagePath,
+                            picturePath = result.value.firstOrNull {
+                                it.id == context.id
+                            }?.imagePath,
                         )
                     // The picture is decoration; the badge falls back to the initial.
                     is AppResult.Failure -> this
@@ -330,6 +332,7 @@ class HouseholdDetailsScreenViewModel(
                     val exited = target is HouseholdManagementActionUi.Delete ||
                         (target is HouseholdManagementActionUi.MemberChange &&
                             target.action == HouseholdMemberActionDomain.LEAVE)
+                    val invitationChanged = target is HouseholdManagementActionUi.InvitationChange
                     inputState.value = InnerInputState()
                     mutableState.update { oldState ->
                         oldState.copy(
@@ -338,7 +341,7 @@ class HouseholdDetailsScreenViewModel(
                             error = null,
                             exited = exited,
                             exitExplicit = exited,
-                            invitation = if (target is HouseholdManagementActionUi.InvitationChange) {
+                            invitation = if (invitationChanged) {
                                 result.value
                             } else {
                                 oldState.invitation

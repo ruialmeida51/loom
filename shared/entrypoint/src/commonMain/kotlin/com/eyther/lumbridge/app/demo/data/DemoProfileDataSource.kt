@@ -13,7 +13,11 @@ class DemoProfileDataSource(private val stores: Collection<DemoHouseholdStore>) 
         stores.first().memberUpdates.map { members ->
             val member = members.first { it.id == userId }
             AppResult.Success(
-                ProfileDomain(id = member.id, nickname = member.name, avatarPath = member.avatarPath),
+                ProfileDomain(
+                    id = member.id,
+                    nickname = member.name,
+                    avatarPath = member.avatarPath,
+                ),
             )
         }
 
@@ -33,7 +37,11 @@ class DemoProfileDataSource(private val stores: Collection<DemoHouseholdStore>) 
 
     override suspend fun setPicture(userId: String, bytes: ByteArray?): AppResult<Unit> = safeCall {
         val previous = stores.first().members.firstOrNull { it.id == userId }?.avatarPath
-        val path = DemoPictures.replace(folder = "profiles/$userId", bytes = bytes, previous = previous)
+        val path = DemoPictures.replace(
+            folder = "profiles/$userId",
+            bytes = bytes,
+            previous = previous,
+        )
         stores.forEach { store ->
             store.members =
                 store.members.map { member ->

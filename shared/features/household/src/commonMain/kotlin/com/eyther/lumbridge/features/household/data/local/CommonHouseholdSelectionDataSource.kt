@@ -14,7 +14,10 @@ class CommonHouseholdSelectionDataSource : HouseholdSelectionDataSource {
         PlatformStorage.get("household-selection-$userId")
     }
 
-    override suspend fun select(userId: String, householdId: String?): AppResult<Unit> = safeApiCall(
+    override suspend fun select(
+        userId: String,
+        householdId: String?,
+    ): AppResult<Unit> = safeApiCall(
         mapError = { CommonError.LocalStorage(cause = it) },
     ) {
         PlatformStorage.put("household-selection-$userId", householdId)

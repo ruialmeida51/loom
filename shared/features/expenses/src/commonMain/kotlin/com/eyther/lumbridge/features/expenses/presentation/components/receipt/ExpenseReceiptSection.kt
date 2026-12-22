@@ -48,7 +48,8 @@ import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import org.jetbrains.compose.resources.stringResource
 
-private val DraftPreviewHeight = 144.dp // A useful preview without turning expense capture into a photo screen.
+// A useful preview without turning expense capture into a photo screen.
+private val DraftPreviewHeight = 144.dp
 private val ReceiptThumbnailHeight = 80.dp
 private val ReceiptThumbnailWidth = 64.dp
 
@@ -185,7 +186,12 @@ internal fun ExpenseReceiptSection(
                                     },
                                 )
                                 else -> {
-                                    LoomIcon(modifier = Modifier.size(18.dp), glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline)
+                                    LoomIcon(
+                                        modifier = Modifier.size(18.dp),
+                                        glyph = Glyph.CHEVRON_RIGHT,
+                                        decorative = true,
+                                        tint = MaterialTheme.colorScheme.outline,
+                                    )
                                 }
                             }
                         },

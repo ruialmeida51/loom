@@ -92,7 +92,11 @@ fun ShoppingItemRow(
                     onNext = onEditingNext,
                     onFocusLost = { onEditingFinished(item.id) },
                     onDeleteEmpty = onEditingDeleteEmpty,
-                    textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None,
+                    textDecoration = if (item.checked) {
+                        TextDecoration.LineThrough
+                    } else {
+                        TextDecoration.None
+                    },
                 )
             else
                 Column(
@@ -127,7 +131,10 @@ fun ShoppingItemRow(
             if (!selectionMode)
                 ActionMenu(
                     modifier = Modifier.testTag("actions_${item.name}"),
-                    contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
+                    contentDescription = stringResource(
+                        Res.string.ui_item_options,
+                        item.displayName(),
+                    ),
                     items = buildList {
                         add(
                             ActionMenuItem(

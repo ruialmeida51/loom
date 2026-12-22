@@ -142,15 +142,23 @@ data class ExpensesState(
                 .thenBy { it.name.lowercase() },
         )
         .toImmutableList()
-    val archivedAccounts: ImmutableList<ExpenseAccountDomain> = accounts.filter { it.archived }.sortedBy { it.name.lowercase() }.toImmutableList()
+    val archivedAccounts: ImmutableList<ExpenseAccountDomain> = accounts
+        .filter { it.archived }
+        .sortedBy { it.name.lowercase() }
+        .toImmutableList()
     val manageableAccountIds: ImmutableSet<String> = accounts
         .filter {
             it.canManage(userId = userId, isOwner = isOwner)
         }
         .map { it.id }
         .toImmutableSet()
-    val memberNames: ImmutableMap<String, String> = participants.associate { it.id to it.name }.toImmutableMap()
-    val suggestions: ImmutableList<SuggestedSettlementDomain> = HouseholdLedgerDomain.suggestions(balances).toImmutableList()
+    val memberNames: ImmutableMap<String, String> = participants
+        .associate { it.id to it.name }
+        .toImmutableMap()
+    val suggestions: ImmutableList<SuggestedSettlementDomain> = HouseholdLedgerDomain.suggestions(
+        balances,
+    )
+        .toImmutableList()
     val suggestedRepayments: ImmutableList<SuggestedRepaymentUi> = suggestions
         .map { settlement ->
             SuggestedRepaymentUi(
@@ -178,13 +186,17 @@ data class ExpensesState(
     val ownBalance: BalanceSummaryUi = BalanceSummaryUi(
         money = MoneyDomain(minorUnits = balances[userId] ?: 0L, currency = currency),
     )
-    val showPersonalSummary: Boolean = suggestedRepayments.count { it.isCurrentUserSender || it.isCurrentUserRecipient } != 1
+    val showPersonalSummary: Boolean = suggestedRepayments.count {
+        it.isCurrentUserSender || it.isCurrentUserRecipient
+    } != 1
     // The shortcut above the ledger: how many bills repeat here and which comes next.
     val recurringSummary: RecurringSummaryUi? = account?.let {
         RecurringSummaryUi.from(rules = recurring, currency = currency)
     }
 
-    val memberBalances: ImmutableList<MemberBalanceUi> = (account?.memberIds.orEmpty() + account?.guests.orEmpty().filterNot { it.removed }.map { it.id } + balances.keys)
+    val memberBalances: ImmutableList<MemberBalanceUi> = (account?.memberIds.orEmpty() +
+        account?.guests.orEmpty().filterNot { it.removed }.map { it.id } +
+        balances.keys)
         .map { id ->
             MemberBalanceUi(
                 member = participants.firstOrNull { it.id == id }
@@ -196,8 +208,10 @@ data class ExpensesState(
         }
         .toImmutableList()
     // The loaded records, newest entry first in the order people added them.
-    val history: ImmutableList<ExpenseHistoryItemUi> = (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
-            settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
+    val history: ImmutableList<ExpenseHistoryItemUi> = (expenses.map {
+        LedgerRecordDomain.Purchase(expense = it)
+    } +
+        settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
         // The same order the server pages in, so a new page only ever adds rows below.
         .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
         .map { record ->

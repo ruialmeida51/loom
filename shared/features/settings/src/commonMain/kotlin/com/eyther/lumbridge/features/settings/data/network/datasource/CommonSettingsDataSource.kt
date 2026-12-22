@@ -30,7 +30,9 @@ class CommonSettingsDataSource(
         SettingsDomain(
             theme = ThemePreferences.mode.value,
             notifications = PlatformStorage.get("notifications-${userId}") == "true",
-            notificationPrimeAnswered = PlatformStorage.get("notification-prime-${userId}") == "true",
+            notificationPrimeAnswered = PlatformStorage.get(
+                "notification-prime-${userId}",
+            ) == "true",
         ),
     )
 

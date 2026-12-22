@@ -38,7 +38,11 @@ fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
                     -date.daysFromToday,
                 )
     }
-    val absolute = calendarDateText(day = date.day, month = Month.entries[date.month - 1], year = date.year)
+    val absolute = calendarDateText(
+        day = date.day,
+        month = Month.entries[date.month - 1],
+        year = date.year,
+    )
     Text(
         modifier = modifier,
         text = if (date.time == null) {

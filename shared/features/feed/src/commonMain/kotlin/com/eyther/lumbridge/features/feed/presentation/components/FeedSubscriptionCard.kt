@@ -33,7 +33,8 @@ import com.eyther.lumbridge.features.feed.generated.resources.feed_status_ready
 import com.eyther.lumbridge.features.feed.generated.resources.feed_status_unsupported
 import org.jetbrains.compose.resources.stringResource
 
-private val RefreshTargetSize = 48.dp // Match the overflow control while an individual feed refreshes.
+// Match the overflow control while an individual feed refreshes.
+private val RefreshTargetSize = 48.dp
 private val RefreshIndicatorSize = 20.dp
 
 /**

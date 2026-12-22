@@ -190,7 +190,9 @@ private fun InnerAccountScreen(
                     GroupedSurface {
                         NavigationRow(
                             modifier = Modifier.testTag("edit_nickname"),
-                            title = nickname.ifBlank { stringResource(Res.string.ui_nickname_title) },
+                            title = nickname.ifBlank {
+                                stringResource(Res.string.ui_nickname_title)
+                            },
                             description = stringResource(Res.string.nickname_description),
                             onClick = onEditNickname,
                             glyph = Glyph.PERSON,

@@ -93,7 +93,9 @@ internal fun MoreHost(
             MoreDestination.HouseholdDetails ->
                 LaunchedEffect(Unit) { navigator.resetTo(MoreDestination.Overview) }
             is MoreDestination.MemberProfile -> {
-                val viewModel: MemberProfileScreenViewModelContract = koinViewModel(key = key.memberId) {
+                val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
+                    key = key.memberId,
+                ) {
                     parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
                 }
                 val profileState by viewModel.state.platformCollectAsStateOnStart()

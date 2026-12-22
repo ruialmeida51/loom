@@ -91,7 +91,11 @@ class ExpenseAccountFormScreenViewModel(
         if (params.accountId != null || id == context.userId) return
         inputState.update { oldState ->
             oldState.copy(
-                selected = if (id in oldState.selected) oldState.selected - id else oldState.selected + id,
+                selected = if (id in oldState.selected) {
+                    oldState.selected - id
+                } else {
+                    oldState.selected + id
+                },
             )
         }
     }
@@ -247,7 +251,8 @@ class ExpenseAccountFormScreenViewModel(
                             name = data.account?.name.orEmpty(),
                             currency = data.account?.currency ?: context.currency,
                             icon = data.account?.displayIcon ?: ExpenseAccountIconDomain.TRAVEL,
-                            selected = data.account?.memberIds ?: data.members.map { it.id }.toSet(),
+                            selected = data.account?.memberIds
+                                ?: data.members.map { it.id }.toSet(),
                         )
                     initialized = true
                 }

@@ -30,7 +30,11 @@ data class MemberProfileState(
             val names = profile.members.associate { it.id to it.name.ifBlank { null } }
             val pictures = profile.members.associate { it.id to it.avatarPath }
             profile.settlements.map { settlement ->
-                val other = if (settlement.from == profile.member.id) settlement.to else settlement.from
+                val other = if (settlement.from == profile.member.id) {
+                    settlement.to
+                } else {
+                    settlement.from
+                }
                 MemberSettlementUi(
                     fromName = names[settlement.from],
                     toName = names[settlement.to],

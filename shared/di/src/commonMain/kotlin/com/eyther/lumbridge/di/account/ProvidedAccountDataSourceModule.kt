@@ -18,7 +18,8 @@ class ProvidedAccountDataSourceModule(
     private val settingsDataSource: SettingsDataSource,
     private val paymentHandlesDataSource: PaymentHandlesDataSource,
 ) {
-    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource = paymentHandlesDataSource
+    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource =
+        paymentHandlesDataSource
 
     @Single fun provideHouseholdDataSource(): HouseholdDataSource = householdDataSource
 

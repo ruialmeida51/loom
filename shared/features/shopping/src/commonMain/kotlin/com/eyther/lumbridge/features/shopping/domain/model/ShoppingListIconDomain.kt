@@ -12,6 +12,7 @@ enum class ShoppingListIconDomain(val key: String) {
     HEALTH("health");
 
     companion object {
-        fun fromKey(key: String?): ShoppingListIconDomain = entries.firstOrNull { it.key == key } ?: BAG
+        fun fromKey(key: String?): ShoppingListIconDomain =
+            entries.firstOrNull { it.key == key } ?: BAG
     }
 }

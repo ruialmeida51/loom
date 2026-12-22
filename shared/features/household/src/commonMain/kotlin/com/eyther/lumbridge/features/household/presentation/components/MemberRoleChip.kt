@@ -26,8 +26,13 @@ fun MemberRoleChip(isOwner: Boolean, modifier: Modifier = Modifier) {
         },
     ) {
         Text(
-            modifier = Modifier.padding(horizontal = LoomSpacing.small, vertical = LoomSpacing.extraSmall),
-            text = stringResource(if (isOwner) Res.string.details_owner else Res.string.details_member),
+            modifier = Modifier.padding(
+                horizontal = LoomSpacing.small,
+                vertical = LoomSpacing.extraSmall,
+            ),
+            text = stringResource(
+                if (isOwner) Res.string.details_owner else Res.string.details_member,
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = if (isOwner) {
                 LoomColors.onPositiveContainer

@@ -115,7 +115,10 @@ class PaymentFormScreenViewModel(
                     id = paymentId,
                     from = input.from,
                     to = input.to,
-                    amountMinor = MoneyDomain.parse(text = input.amount, currency = account.currency).minorUnits,
+                    amountMinor = MoneyDomain.parse(
+                        text = input.amount,
+                        currency = account.currency,
+                    ).minorUnits,
                     occurredOn = input.occurredOn,
                     accountId = account.id,
                     version = before?.version ?: 0,

@@ -17,7 +17,9 @@ actual suspend fun encodeJpeg(
 ): ByteArray? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalArgumentException(UNREADABLE_IMAGE)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        throw IllegalArgumentException(UNREADABLE_IMAGE)
+    }
     var sample = 1
     while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maximumEdge) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }

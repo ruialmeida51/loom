@@ -90,7 +90,9 @@ suspend fun balanceShareText(
         if (suggestions.isEmpty()) appendLine(getString(Res.string.balance_share_settled))
         else {
             appendLine(getString(Res.string.balance_share_settle_up))
-            suggestions.forEach { appendLine("• ${name(it.from)} → ${name(it.to)}: ${money(it.amountMinor)}") }
+            suggestions.forEach {
+                appendLine("• ${name(it.from)} → ${name(it.to)}: ${money(it.amountMinor)}")
+            }
             appendLine()
             appendLine(getString(Res.string.balance_share_everyone))
             balances.forEach { (id, minor) ->
@@ -108,12 +110,18 @@ suspend fun balanceShareText(
             ?.let { handles ->
                 appendLine()
                 appendLine(getString(Res.string.balance_share_pay_me))
-                handles.mbwayPhone?.let { appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}") }
+                handles.mbwayPhone?.let {
+                    appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}")
+                }
                 handles.revolutLink()?.let {
-                    appendLine("${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}")
+                    appendLine(
+                        "${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}",
+                    )
                 }
                 handles.paypalProfileLink()?.let {
-                    appendLine("${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}")
+                    appendLine(
+                        "${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}",
+                    )
                 }
             }
         appendLine()

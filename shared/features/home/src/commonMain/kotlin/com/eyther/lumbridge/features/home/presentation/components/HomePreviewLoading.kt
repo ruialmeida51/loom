@@ -20,7 +20,8 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.feed.presentation.components.FeedPreviewLoading
 
-private val SectionHeaderHeight = 48.dp // Match the title/action row while keeping the news rail below it.
+// Match the title/action row while keeping the news rail below it.
+private val SectionHeaderHeight = 48.dp
 
 /** Matches the three compact task previews instead of presenting an uncontained six-row list. */
 @Composable

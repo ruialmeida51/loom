@@ -8,13 +8,19 @@ import androidx.navigation3.ui.NavDisplay
 
 private const val DEFAULT_ANIMATION_DURATION_MS = 250
 
-val fadeInTransitionSpec = fadeIn(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt())) togetherWith
+val fadeInTransitionSpec = fadeIn(
+    animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()),
+) togetherWith
     fadeOut(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()))
 
-val fadePopInTransitionSpec = fadeIn(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt())) togetherWith
+val fadePopInTransitionSpec = fadeIn(
+    animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()),
+) togetherWith
     fadeOut(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()))
 
-val fadePredictivePopTransitionSpec = fadeIn(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt())) togetherWith
+val fadePredictivePopTransitionSpec = fadeIn(
+    animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()),
+) togetherWith
     fadeOut(animationSpec = tween(DEFAULT_ANIMATION_DURATION_MS.toInt()))
 
 val fadeInNavMetadata = NavDisplay.transitionSpec {
