@@ -6,6 +6,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdInvitationD
 import com.eyther.lumbridge.features.household.domain.model.HouseholdManagementDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,7 @@ internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource
             id = "invite",
             version = 2,
             code = "ABC234",
-            expiresAt = "2030-01-01T18:00:00Z",
+            expiresAt = Instant.parse("2030-01-01T18:00:00Z"),
             reusable = true,
         )
     val owner = MemberDomain(id = "you", name = "Rui", role = "owner")

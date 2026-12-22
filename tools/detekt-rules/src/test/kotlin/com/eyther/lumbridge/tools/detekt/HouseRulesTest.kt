@@ -179,4 +179,29 @@ class HouseRulesTest {
         assertEquals(1, NoInstantParse(Config.empty).lint(code, compile = false).size)
         assertEquals(1, NoSharedViewModelInScreen(Config.empty).lint(code, compile = false).size)
     }
+
+    @Test
+    fun `helpers mappers and hosts keep their own calls`() {
+        val helper = """
+            package com.eyther.lumbridge.core.viewmodel.lifecycle
+
+            fun ViewModel.launch(block: () -> Unit) = viewModelScope.launch(block = block)
+        """.trimIndent()
+        val mapper = """
+            package com.eyther.lumbridge.features.tasks.data.network.mapper
+
+            fun TaskResponse.toDomain() = TaskDomain(dueAt = Instant.parse(dueAt))
+        """.trimIndent()
+        val host = """
+            package com.eyther.lumbridge.app.navigation
+
+            fun AccountHost() {
+                koinViewModel(viewModelStoreOwner = owner)
+            }
+        """.trimIndent()
+
+        assertEquals(0, NoViewModelScopeLaunch(Config.empty).lint(helper, compile = false).size)
+        assertEquals(0, NoInstantParse(Config.empty).lint(mapper, compile = false).size)
+        assertEquals(0, NoSharedViewModelInScreen(Config.empty).lint(host, compile = false).size)
+    }
 }

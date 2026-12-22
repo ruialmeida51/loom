@@ -7,16 +7,23 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClassOrObject
 
-/** Times come in through `toLocalDateTime()` / `toUtcISOString()`, never a hand-rolled parse. */
+/**
+ * A wire timestamp becomes an `Instant` in its data mapper, inside the DataSource's error handling,
+ * so domain and presentation never parse one.
+ */
 class NoInstantParse(config: Config) : Rule(
     config,
-    "Use the datetime helpers (toLocalDateTime, toUtcISOString) instead of Instant.parse.",
+    "Parse timestamps in the data mapper, not in domain or presentation.",
 ) {
 
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)
 
-        if (expression.calleeName() == "parse" && expression.receiverText() == "Instant") {
+        val isInMapper = expression.packageName().contains(".data.")
+        val parsesInstant = expression.calleeName() == "parse" &&
+            expression.receiverText() == "Instant"
+
+        if (parsesInstant && !isInMapper) {
             report(Finding(Entity.from(expression), description))
         }
     }

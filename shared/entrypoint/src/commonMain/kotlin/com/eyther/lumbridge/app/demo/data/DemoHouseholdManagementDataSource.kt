@@ -40,7 +40,7 @@ class DemoHouseholdManagementDataSource(private val store: DemoHouseholdStore) :
                 id = newId(),
                 version = 1,
                 code = "ABC234",
-                expiresAt = (Clock.System.now() + 24.hours).toString(),
+                expiresAt = Clock.System.now() + 24.hours,
                 reusable = true,
             )
             .also { invitation.value = it }

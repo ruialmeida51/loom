@@ -16,7 +16,11 @@ class NoViewModelScopeLaunch(config: Config) : Rule(
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)
 
-        if (expression.calleeName() == "launch" && expression.receiverText() == "viewModelScope") {
+        val isHelper = expression.packageName().endsWith(".viewmodel.lifecycle")
+        val launchesOnScope = expression.calleeName() == "launch" &&
+            expression.receiverText() == "viewModelScope"
+
+        if (launchesOnScope && !isHelper) {
             report(Finding(Entity.from(expression), description))
         }
     }

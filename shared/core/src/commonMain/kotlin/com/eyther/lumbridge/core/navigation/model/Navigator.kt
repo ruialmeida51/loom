@@ -136,7 +136,7 @@ class Navigator(
 
     /**
      * Pops the last entry from the active back stack. A no-op at the stack's own root (a single
-     * remaining entry) — this navigator only owns one stack and has no notion of what "leaving" it
+     * remaining entry): this navigator only owns one stack and has no notion of what "leaving" it
      * should mean, so it leaves that decision to whoever is above it rather than emptying the
      * stack, which [NavDisplay] isn't designed to render.
      */

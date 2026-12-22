@@ -4,13 +4,14 @@ import com.eyther.lumbridge.features.household.data.network.model.response.House
 import com.eyther.lumbridge.features.household.data.network.model.response.HouseholdManagementResponse
 import com.eyther.lumbridge.features.household.domain.model.HouseholdInvitationDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdManagementDomain
+import kotlin.time.Instant
 
 internal fun HouseholdInvitationResponse.toDomain(): HouseholdInvitationDomain =
     HouseholdInvitationDomain(
         id = id,
         version = version,
         code = code,
-        expiresAt = expiresAt,
+        expiresAt = Instant.parse(expiresAt),
         reusable = reusable,
     )
 

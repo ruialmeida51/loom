@@ -157,6 +157,6 @@ inline fun <T, State> Flow<T>.updateState(
     crossinline updateBlock: suspend State.(value: T) -> State,
 ): Flow<T> {
     return this.onEach { value ->
-        state.update { it.updateBlock(value) }
+        state.update { oldState -> oldState.updateBlock(value) }
     }
 }
