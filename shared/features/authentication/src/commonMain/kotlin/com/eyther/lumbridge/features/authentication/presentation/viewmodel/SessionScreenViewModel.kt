@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.FlowLaunchStrategy
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.model.AuthenticationStateDomain
@@ -192,7 +193,7 @@ class SessionScreenViewModel(
                 oldState.copy(
                     recoveringSession = false,
                     sessionRecoveryAvailable = true,
-                    sessionRecoveryError = (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
+                    sessionRecoveryError = result.errorOrNull()?.toAuthenticationTextResource(),
                 )
             }
         }
@@ -221,7 +222,7 @@ class SessionScreenViewModel(
                 if (revision == identityRevision) {
                     mutableState.update { oldState ->
                         oldState.copy(
-                            selectionError = (result as? AppResult.Failure)?.error?.toHouseholdTextResource(),
+                            selectionError = result.errorOrNull()?.toHouseholdTextResource(),
                         )
                     }
                 }
@@ -330,7 +331,7 @@ class SessionScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     signingOut = false,
-                    signOutError = (result as? AppResult.Failure)?.error?.toAuthenticationTextResource(),
+                    signOutError = result.errorOrNull()?.toAuthenticationTextResource(),
                 )
             }
         }

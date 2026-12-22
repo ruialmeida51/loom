@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
@@ -50,9 +51,9 @@ class GetExpenseFormUseCase(
                 if (expenseId != null) emptyList()
                 else
                     // A missing list only hides the choice; the expense still goes to its account.
-                    (runCatching { expenseAccountDataSource.stream().first() }.getOrNull()
-                            as? AppResult.Success)
-                        ?.value
+                    runCatching { expenseAccountDataSource.stream().first() }
+                        .getOrNull()
+                        ?.getOrNull()
                         ?.filter { it.canAddExpense(userId = context.userId) }
                         .orEmpty()
             }

@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsActionDomain
@@ -322,7 +323,7 @@ class ExpenseFormScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     rateLoading = false,
-                    rateError = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
+                    rateError = result.errorOrNull()?.toExpensesTextResource(),
                 )
             }
         }

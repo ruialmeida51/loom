@@ -1,6 +1,6 @@
 package com.eyther.lumbridge.features.home.domain.model
 
-import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
@@ -23,9 +23,10 @@ data class MemberProfileDomain(
     val tasks: List<TaskDomain>,
 ) {
     // The repayments that would settle the everyday account and involve this member.
-    val settlements: List<SuggestedSettlementDomain> = (safeCall {
+    val settlements: List<SuggestedSettlementDomain> = safeCall {
         HouseholdLedgerDomain.suggestions(balances)
-    } as? AppResult.Success)?.value
+    }
+        .getOrNull()
         .orEmpty()
         .filter { it.from == member.id || it.to == member.id }
 

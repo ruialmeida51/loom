@@ -5,6 +5,8 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -174,9 +176,7 @@ class ExpensesScreenViewModel(
         }
         launch {
             // The summary is a bonus: without it the balances are still worth sending.
-            val spending = (getAccountSpendingUseCase(
-                accountId = account.id,
-            ) as? AppResult.Success)?.value
+            val spending = getAccountSpendingUseCase(accountId = account.id).getOrNull()
             mutableState.update { oldState ->
                 oldState.copy(
                     preparingShare = false,
@@ -342,7 +342,7 @@ class ExpensesScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
-                    error = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
+                    error = result.errorOrNull()?.toExpensesTextResource(),
                 )
             }
         }

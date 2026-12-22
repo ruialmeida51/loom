@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.features.settings.domain.usecase.GetUsageDataPreferencesStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.InitializeUsageDataConsentUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SaveUsageDataConsentUseCase
@@ -37,7 +38,7 @@ class UsageDataConsentScreenViewModel(
             val result = initializeConsent()
             state.update { oldState ->
                 oldState.copy(
-                    error = (result as? AppResult.Failure)?.error?.toUsageDataTextResource(),
+                    error = result.errorOrNull()?.toUsageDataTextResource(),
                 )
             }
         }
@@ -123,7 +124,7 @@ class UsageDataConsentScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
-                    error = (result as? AppResult.Failure)?.error?.toUsageDataTextResource(),
+                    error = result.errorOrNull()?.toUsageDataTextResource(),
                 )
             }
         }

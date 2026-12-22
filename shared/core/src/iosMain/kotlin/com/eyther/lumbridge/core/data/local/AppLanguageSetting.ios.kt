@@ -16,8 +16,10 @@ actual object AppLanguageSetting {
     actual fun get(): AppLanguage {
         val bundleId = NSBundle.mainBundle.bundleIdentifier ?: return AppLanguage.SYSTEM
         val own = NSUserDefaults.standardUserDefaults.persistentDomainForName(bundleId)
-        val languages = own?.get(APPLE_LANGUAGES) as? List<*>
-        return AppLanguage.fromTag(languages?.firstOrNull() as? String)
+        val languages = own?.get(APPLE_LANGUAGES)
+        val preferred = if (languages is List<*>) languages.firstOrNull() else null
+
+        return AppLanguage.fromTag(if (preferred is String) preferred else null)
     }
 
     actual suspend fun set(language: AppLanguage) {

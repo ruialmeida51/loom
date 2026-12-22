@@ -3,7 +3,8 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
@@ -57,7 +58,7 @@ class ExpenseSplitViewModel(
                         )
                 }
                 .updateState(state) { (input, result) ->
-                    val selection = (result as? AppResult.Success)?.value
+                    val selection = result.getOrNull()
                     val amounts = selection
                         ?.let {
                             ExpenseSplitDomain.resolve(
@@ -74,7 +75,7 @@ class ExpenseSplitViewModel(
                         amounts = amounts.mapValues {
                             MoneyDomain(it.value, params.currency).formatted()
                         },
-                        error = (result as? AppResult.Failure)?.error?.toExpensesTextResource(),
+                        error = result.errorOrNull()?.toExpensesTextResource(),
                     )
                 }
         }

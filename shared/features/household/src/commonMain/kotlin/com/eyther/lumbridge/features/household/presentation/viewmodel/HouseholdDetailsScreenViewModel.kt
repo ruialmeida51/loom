@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.errors.PictureError
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.mapToResult
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -138,7 +139,7 @@ class HouseholdDetailsScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     savingPicture = false,
-                    error = (result as? AppResult.Failure)?.error?.toHouseholdTextResource(),
+                    error = result.errorOrNull()?.toHouseholdTextResource(),
                 )
             }
         }

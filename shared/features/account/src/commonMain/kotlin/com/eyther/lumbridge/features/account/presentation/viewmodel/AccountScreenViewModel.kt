@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.domain.errors.PictureError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
@@ -318,7 +319,7 @@ class AccountScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     savingPicture = false,
-                    error = (result as? AppResult.Failure)?.error?.toAccountTextResource(),
+                    error = result.errorOrNull()?.toAccountTextResource(),
                 )
             }
         }
@@ -329,7 +330,7 @@ class AccountScreenViewModel(
             val result = setThemeUseCase(value)
             mutableState.update { oldState ->
                 oldState.copy(
-                    error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                    error = result.errorOrNull()?.toSettingsTextResource(),
                 )
             }
         }
@@ -340,7 +341,7 @@ class AccountScreenViewModel(
             val result = setLanguageUseCase(language = language)
             mutableState.update { oldState ->
                 oldState.copy(
-                    error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                    error = result.errorOrNull()?.toSettingsTextResource(),
                 )
             }
         }
@@ -359,7 +360,7 @@ class AccountScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
-                    error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                    error = result.errorOrNull()?.toSettingsTextResource(),
                 )
             }
         }

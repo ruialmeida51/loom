@@ -1,6 +1,8 @@
 package com.eyther.lumbridge.features.settings.presentation.viewmodel
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.features.settings.domain.errors.SettingsError
 import com.eyther.lumbridge.features.settings.domain.model.NotificationPermissionDomain
 import com.eyther.lumbridge.features.settings.domain.usecase.GetNotificationPermissionUseCase
@@ -80,7 +82,7 @@ class NotificationsPrimeScreenViewModel(
                     oldState.copy(
                         busy = false,
                         waitingForSettings = result is AppResult.Success,
-                        error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                        error = result.errorOrNull()?.toSettingsTextResource(),
                     )
                 }
             }
@@ -102,13 +104,13 @@ class NotificationsPrimeScreenViewModel(
                 registrationResult
             }
             val permission = getPermission()
-            val error = (result as? AppResult.Failure)?.error
+            val error = result.errorOrNull()
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
                     visible = result !is AppResult.Success,
                     waitingForSettings = false,
-                    permission = (permission as? AppResult.Success)?.value ?: oldState.permission,
+                    permission = permission.getOrNull() ?: oldState.permission,
                     // A refusal is explained by the sheet itself, which now offers settings.
                     error = error?.takeUnless { it is SettingsError.PermissionDenied }
                         ?.toSettingsTextResource(),
@@ -131,7 +133,7 @@ class NotificationsPrimeScreenViewModel(
                     busy = false,
                     visible = result !is AppResult.Success,
                     waitingForSettings = false,
-                    error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                    error = result.errorOrNull()?.toSettingsTextResource(),
                 )
             }
         }

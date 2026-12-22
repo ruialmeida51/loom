@@ -22,6 +22,18 @@ fun <T> AppResult<T>.getOrThrow(): T =
         is AppResult.Failure -> throw error
     }
 
+fun <T> AppResult<T>.getOrNull(): T? =
+    when (this) {
+        is AppResult.Success -> value
+        is AppResult.Failure -> null
+    }
+
+fun AppResult<*>.errorOrNull(): AppError? =
+    when (this) {
+        is AppResult.Success -> null
+        is AppResult.Failure -> error
+    }
+
 inline fun <T, R> AppResult<T>.mapToResult(transform: (value: T) -> R): AppResult<R> =
     when (this) {
         is AppResult.Success -> AppResult.Success(transform(value))

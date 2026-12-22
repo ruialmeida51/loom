@@ -1,6 +1,6 @@
 package com.eyther.lumbridge.features.home.presentation.mapper
 
-import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
@@ -20,9 +20,8 @@ internal fun homeBalanceUi(
     memberPictures: Map<String, String?> = emptyMap(),
 ): HomeBalanceUi {
     val own = balances[userId] ?: 0L
-    val counterparties = (safeCall {
-        HouseholdLedgerDomain.suggestions(balances)
-    } as? AppResult.Success)?.value
+    val counterparties = safeCall { HouseholdLedgerDomain.suggestions(balances) }
+        .getOrNull()
         .orEmpty()
         .filter { it.from == userId || it.to == userId }
         .map { suggestion ->

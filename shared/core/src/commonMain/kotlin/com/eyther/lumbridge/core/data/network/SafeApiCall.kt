@@ -42,7 +42,7 @@ fun <T> Flow<T>.asApiResult(
         }
         .retryWhen { cause, attempt ->
             if (cause is CancellationException) throw cause
-            val error = (cause as? Exception)?.let(mapError)
+            val error = if (cause is Exception) mapError(cause) else null
             if (
                 retryTransientFailures &&
                     (error is CommonError.NoConnection || error is CommonError.ServiceUnavailable)
