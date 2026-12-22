@@ -45,7 +45,7 @@ fun ShoppingItemBottomSheet(
         actionModifier = Modifier.testTag("save_shopping_item"),
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("shopping_item_name"),
             value = name,
             onValueChange = onName,
             label = { Text(stringResource(Res.string.ui_what_do_we_need)) },

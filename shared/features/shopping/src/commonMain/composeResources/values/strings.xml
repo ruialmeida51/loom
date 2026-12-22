@@ -72,14 +72,6 @@
   <string name="ui_item_options">Options for %1$s</string>
     <string name="checklist_add_item">Add an item</string>
     <string name="checklist_add">Add</string>
-    <plurals name="preview_to_pick_up">
-        <item quantity="one">%1$d thing to pick up</item>
-        <item quantity="other">%1$d things to pick up</item>
-    </plurals>
-    <plurals name="preview_more">
-        <item quantity="one">+%1$d more</item>
-        <item quantity="other">+%1$d more</item>
-    </plurals>
     <string name="entry_retry">Retry</string>
     <string name="lists_empty">Make room for your next list</string>
     <string name="lists_empty_description">Create a checklist everyone in this household can use.</string>
@@ -109,4 +101,5 @@
     <string name="item_move_up">Move up</string>
     <string name="item_move_down">Move down</string>
     <string name="shopping_title">Shopping</string>
+    <string name="items_added">Added to the list</string>
 </resources>

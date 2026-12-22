@@ -75,11 +75,13 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 ## Daily workflows
 
-Home starts with two compact quick actions with square icon areas, followed by one Tasks
-section with up to three pending items, a three-item preview of the selected shopping list and a
-secondary News preview. Each section has an explicit route to the full destination. Optional task dates
+Home answers "what now?" first. It leads with one coloured Today card (`LoomColors.hero`, used once per
+screen): up to three tasks due by tonight, ticked off in place, and a line about tomorrow. Below it sit
+two tiles (balance, next bill), three tonal quick-add buttons (Expense, Task, Item), the next three items
+of the selected shopping list, also ticked in place with Undo, and a secondary News preview. Each section has an explicit route to the full destination. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
 Tasks allows title-only capture. Date, repeat and household notification are optional progressive controls; removing the date also removes repeat and notification intent. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
+Home's own writes keep their state in Home's ViewModel; the add forms are the owning feature's sheets.
 Tasks and Money share one labelled add FAB outside the skeleton overlay, with matching list clearance.
 News is manually scrolled, never auto-advances, and does not gate household content.
 

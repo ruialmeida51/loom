@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActio
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 
 class RecurringExpenseFixtureDataSource : RecurringExpenseDataSource {
@@ -29,12 +30,13 @@ class RecurringExpenseFixtureDataSource : RecurringExpenseDataSource {
             splitMethod = ExpenseSplitMethodDomain.EQUAL,
             splitValues = emptyMap(),
         )
+    var rules: List<RecurringExpenseDomain> = emptyList()
     val saves = mutableListOf<RecurringExpenseDomain>()
     var saveGate: CompletableDeferred<AppResult<RecurringExpenseDomain>>? = null
     var saveResult: AppResult<RecurringExpenseDomain>? = null
 
     override fun stream(accountId: String): Flow<AppResult<List<RecurringExpenseDomain>>> =
-        error("Not used")
+        flowOf(AppResult.Success(rules.filter { it.accountId == accountId }))
 
     override suspend fun getRule(id: String, accountId: String): AppResult<RecurringExpenseDomain> =
         AppResult.Success(rule)

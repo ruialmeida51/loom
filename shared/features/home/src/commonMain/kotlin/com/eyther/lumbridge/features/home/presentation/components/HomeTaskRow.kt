@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,28 +56,6 @@ internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
             glyph = Glyph.CHEVRON_RIGHT,
             tint = MaterialTheme.colorScheme.outline,
             decorative = true,
-        )
-    }
-}
-
-/** The last row of Home's task card: a quiet way in to add one more. */
-@Composable
-internal fun HomeAddTaskRow(label: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 52.dp)
-            .padding(horizontal = LoomSpacing.content)
-            .testTag("home_add_task"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        IconTile(glyph = Glyph.PLUS)
-        Text(
-            label,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
         )
     }
 }

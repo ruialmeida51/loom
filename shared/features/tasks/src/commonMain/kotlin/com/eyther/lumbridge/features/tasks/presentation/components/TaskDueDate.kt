@@ -20,24 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
-    val relative = when (date.daysFromToday) {
-        0 -> stringResource(Res.string.date_today)
-        1 -> stringResource(Res.string.date_tomorrow)
-        -1 -> stringResource(Res.string.date_yesterday)
-        else ->
-            if (date.daysFromToday > 0)
-                pluralStringResource(
-                    Res.plurals.date_in_days,
-                    date.daysFromToday,
-                    date.daysFromToday,
-                )
-            else
-                pluralStringResource(
-                    Res.plurals.date_days_ago,
-                    -date.daysFromToday,
-                    -date.daysFromToday,
-                )
-    }
+    val relative = taskRelativeDayText(date.daysFromToday)
     val absolute = calendarDateText(
         day = date.day,
         month = Month.entries[date.month - 1],
@@ -58,3 +41,25 @@ fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
         },
     )
 }
+
+/** The day a task is due, in words: today, tomorrow, yesterday or how far away it is. */
+@Composable
+fun taskRelativeDayText(daysFromToday: Int): String =
+    when (daysFromToday) {
+        0 -> stringResource(Res.string.date_today)
+        1 -> stringResource(Res.string.date_tomorrow)
+        -1 -> stringResource(Res.string.date_yesterday)
+        else ->
+            if (daysFromToday > 0)
+                pluralStringResource(
+                    Res.plurals.date_in_days,
+                    daysFromToday,
+                    daysFromToday,
+                )
+            else
+                pluralStringResource(
+                    Res.plurals.date_days_ago,
+                    -daysFromToday,
+                    -daysFromToday,
+                )
+    }

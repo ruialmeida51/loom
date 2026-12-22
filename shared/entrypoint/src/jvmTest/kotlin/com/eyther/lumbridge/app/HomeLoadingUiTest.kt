@@ -33,7 +33,8 @@ class HomeLoadingUiTest {
                             onTasks = {},
                             onAddExpense = {},
                             onAddTask = {},
-                            onBalances = {},
+                            onMoney = {},
+                            onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
                         )

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -26,7 +27,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class HomeMoreUiTest {
     @Test
-    fun homeLeadsWithTheBalanceAndTheFullTaskListHasItsOwnTab() =
+    fun homeLeadsWithTodayAndTheFullTaskListHasItsOwnTab() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
@@ -35,10 +36,10 @@ class HomeMoreUiTest {
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithTag("home_greeting").assertIsDisplayed()
+            onNodeWithTag("home_today_card").assertIsDisplayed()
             onNodeWithTag("home_balance_card").assertIsDisplayed()
-            waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithTag("home_balance_amount").fetchSemanticsNodes().isNotEmpty()
-            }
+            onNodeWithTag("home_balance_amount", useUnmergedTree = true).assertTextEquals("€26.33")
+            onNodeWithTag("home_bill_amount", useUnmergedTree = true).assertTextEquals("€39.90")
             capture("home-light")
             onNodeWithTag("household_switch").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -77,7 +78,7 @@ class HomeMoreUiTest {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
             waitUntil(timeoutMillis = 10000) {
-                onAllNodesWithTag("home_add_expense").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("home_today_card").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("navigation_household").performClick()
             onNodeWithTag("household_details_content").assertIsDisplayed()

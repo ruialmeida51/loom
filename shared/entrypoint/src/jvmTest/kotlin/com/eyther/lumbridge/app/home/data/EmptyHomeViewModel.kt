@@ -3,6 +3,7 @@ package com.eyther.lumbridge.app.home.data
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeState
+import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -20,12 +21,20 @@ internal class EmptyHomeViewModel : HomeScreenViewModelContract() {
                 feedLoading = false,
                 balances = emptyMap(),
                 balanceLoading = false,
+                billLoading = false,
             ),
         )
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() = Unit
 
+    override fun onCompleteTask(taskId: String) = Unit
+
+    override fun onTickItem(item: ShoppingItemDomain) = Unit
+
+    override fun onUndo() = Unit
+
+    override fun onDismissUndo() = Unit
 
     override fun onTasksErrorDismissed() = Unit
 

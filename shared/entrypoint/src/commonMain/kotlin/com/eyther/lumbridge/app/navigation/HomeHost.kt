@@ -7,10 +7,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import com.eyther.lumbridge.app.navigation.model.HomeDestination
+import com.eyther.lumbridge.app.navigation.sheet.ShoppingSheetHost
 import com.eyther.lumbridge.app.navigation.sheet.TasksSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -18,6 +24,7 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.features.home.presentation.screen.HomeScreen
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -39,6 +46,8 @@ internal fun HomeHost(
     }
     val navigator = remember(state) { Navigator(state = state) }
     val quickTaskViewModel: TasksScreenViewModelContract = koinViewModel()
+    var addsItems by rememberSaveable { mutableStateOf(false) }
+    var itemRequests by remember { mutableIntStateOf(0) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == HomeDestination.Home) }
     val uriHandler = LocalUriHandler.current
@@ -57,7 +66,7 @@ internal fun HomeHost(
                                 onFeed = { navigator.navigateTo(HomeDestination.Feed) },
                                 onOpenStory = uriHandler::openUri,
                                 onTasks = onTasks,
-                                onBalances = onMoney,
+                                onMoney = onMoney,
                                 onAddExpense = {
                                     navigator.navigateTo(
                                         HomeDestination.ExpenseForm(accountId = context.id),
@@ -66,8 +75,14 @@ internal fun HomeHost(
                                 onAddTask = {
                                     quickTaskViewModel.onAddSheetVisibilityChanged(true)
                                 },
+                                onAddItem = {
+                                    addsItems = true
+                                    itemRequests += 1
+                                },
                             )
                         }
+                        // Loads Shopping's own data only once someone adds an item from here.
+                        if (addsItems) QuickItemHost(requests = itemRequests)
                     }
                 }
             HomeDestination.Feed -> FeedHost(onBack = navigator::goBack)
@@ -86,4 +101,12 @@ internal fun HomeHost(
                 )
         }
     }
+}
+
+/** Shopping's add form over Home, writing to the list Shopping has selected. */
+@Composable
+private fun QuickItemHost(requests: Int) {
+    val viewModel: ShoppingScreenViewModelContract = koinViewModel()
+    LaunchedEffect(requests) { if (requests > 0) viewModel.onAddSheetVisibilityChanged(true) }
+    ShoppingSheetHost(viewModel = viewModel, showsFeedback = true) {}
 }

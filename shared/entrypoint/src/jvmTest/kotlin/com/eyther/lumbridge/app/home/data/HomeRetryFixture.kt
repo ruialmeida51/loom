@@ -4,12 +4,14 @@ import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedDataSource
 import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -22,8 +24,10 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSour
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
+import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -93,6 +97,12 @@ internal class HomeRetryFixture(
                         GetAccountBalancesStreamUseCase(expenseDataSource = expenses),
                     context = context,
                 ),
+            getNextBillStreamUseCase =
+                GetNextBillStreamUseCase(
+                    recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
+                ),
+            completeTaskUseCase = CompleteTaskUseCase(taskDataSource = failingTasks),
+            saveShoppingItemUseCase = SaveShoppingItemUseCase(shoppingDataSource = shopping),
             getMembersStreamUseCase =
                 GetMembersStreamUseCase(householdDataSource = DemoHouseholdDataSource(store = store)),
             context = context,

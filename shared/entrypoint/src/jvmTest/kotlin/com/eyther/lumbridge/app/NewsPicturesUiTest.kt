@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class NewsPicturesUiTest {
     @Test
-    fun todaysReadsSitUnderTheBalanceWithTheirPictures() =
+    fun todaysReadsCloseTheHouseOverviewWithTheirPictures() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
@@ -32,8 +32,8 @@ class NewsPicturesUiTest {
             val reads = onAllNodesWithText("Today’s reads").fetchSemanticsNodes().single()
             val today = onAllNodesWithText("Today").fetchSemanticsNodes().single()
             assertTrue(
-                reads.boundsInRoot.top < today.boundsInRoot.top,
-                "The news comes before the day's tasks",
+                today.boundsInRoot.top < reads.boundsInRoot.top,
+                "The day's tasks come before the news",
             )
             capture("home-todays-reads")
             onNodeWithText("All news").performClick()

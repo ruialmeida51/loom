@@ -16,6 +16,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsS
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
@@ -200,7 +201,10 @@ class HouseholdViewModelModule {
         getHomeShoppingStreamUseCase: GetHomeShoppingStreamUseCase,
         getFeedStreamUseCase: GetFeedStreamUseCase,
         getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
+        getNextBillStreamUseCase: GetNextBillStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
+        completeTaskUseCase: CompleteTaskUseCase,
+        saveShoppingItemUseCase: SaveShoppingItemUseCase,
         context: HouseholdContextDomain,
     ): HomeScreenViewModelContract =
         HomeScreenViewModel(
@@ -208,7 +212,10 @@ class HouseholdViewModelModule {
             getHomeShoppingStreamUseCase = getHomeShoppingStreamUseCase,
             getFeedStreamUseCase = getFeedStreamUseCase,
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
+            getNextBillStreamUseCase = getNextBillStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
+            completeTaskUseCase = completeTaskUseCase,
+            saveShoppingItemUseCase = saveShoppingItemUseCase,
             context = context,
         )
 

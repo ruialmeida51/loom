@@ -138,7 +138,7 @@ class ScreenGalleryCapture {
     private val householdTours = listOf(
         householdTour("home") { save ->
             save("home")
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_card"))
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
             save("home-scrolled")
         },
         householdTour("feed") { save ->

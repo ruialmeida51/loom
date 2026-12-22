@@ -72,14 +72,6 @@
     <string name="ui_item_options">Opções de %1$s</string>
     <string name="checklist_add_item">Adicionar um artigo</string>
     <string name="checklist_add">Adicionar</string>
-    <plurals name="preview_to_pick_up">
-        <item quantity="one">%1$d coisa para trazer</item>
-        <item quantity="other">%1$d coisas para trazer</item>
-    </plurals>
-    <plurals name="preview_more">
-        <item quantity="one">+%1$d</item>
-        <item quantity="other">+%1$d</item>
-    </plurals>
     <string name="entry_retry">Tentar novamente</string>
     <string name="lists_empty">Abre espaço para a próxima lista</string>
     <string name="lists_empty_description">Cria uma lista que todos nesta casa podem usar.</string>
@@ -109,4 +101,5 @@
     <string name="item_move_up">Mover para cima</string>
     <string name="item_move_down">Mover para baixo</string>
     <string name="shopping_title">Compras</string>
+    <string name="items_added">Adicionado à lista</string>
 </resources>

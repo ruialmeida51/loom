@@ -28,7 +28,10 @@ fun LoomButton(
     )
 }
 
-/** A soft secondary action that still reads as positive, such as Settle up beside Add expense. */
+/**
+ * A soft secondary action that still reads as positive, such as Settle up beside Add expense.
+ * [compact] tightens the sides for short labels that share a row.
+ */
 @Composable
 fun LoomTonalButton(
     text: String,
@@ -37,6 +40,7 @@ fun LoomTonalButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     glyph: Glyph? = null,
+    compact: Boolean = false,
 ) {
     DefaultLoomButton(
         modifier = modifier,
@@ -45,6 +49,7 @@ fun LoomTonalButton(
         enabled = enabled,
         loading = loading,
         glyph = glyph,
+        compact = compact,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     )

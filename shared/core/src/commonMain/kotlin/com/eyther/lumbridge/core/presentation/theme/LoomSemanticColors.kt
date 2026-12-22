@@ -21,6 +21,10 @@ internal data class LoomSemanticColors(
     val snackbarAction: Color,
     val members: List<Color>,
     val onMember: Color,
+    val hero: Color,
+    val onHero: Color,
+    val onHeroVariant: Color,
+    val heroDivider: Color,
 )
 
 internal val LoomLightSemanticColors = LoomSemanticColors(
@@ -41,6 +45,10 @@ internal val LoomLightSemanticColors = LoomSemanticColors(
         Color(0xFF5E6B1F),
     ),
     onMember = Color(0xFFFFFFFF),
+    hero = Color(0xFF1E6B57),
+    onHero = Color(0xFFFFFFFF),
+    onHeroVariant = Color(0xFFCFE8DF),
+    heroDivider = Color(0xFF3F8471),
 )
 internal val LoomDarkSemanticColors = LoomSemanticColors(
     positive = Color(0xFF7FDABD),
@@ -60,6 +68,10 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
         Color(0xFFC9D684),
     ),
     onMember = Color(0xFF141413),
+    hero = Color(0xFF1E4D40),
+    onHero = Color(0xFFEFFAF6),
+    onHeroVariant = Color(0xFFADD9CA),
+    heroDivider = Color(0xFF356657),
 )
 internal val LocalLoomSemanticColors = staticCompositionLocalOf { LoomLightSemanticColors }
 
@@ -90,6 +102,19 @@ object LoomColors {
 
     val onMember: Color
         @Composable get() = LocalLoomSemanticColors.current.onMember
+
+    // The one coloured card that leads a screen, such as Today on Home.
+    val hero: Color
+        @Composable get() = LocalLoomSemanticColors.current.hero
+
+    val onHero: Color
+        @Composable get() = LocalLoomSemanticColors.current.onHero
+
+    val onHeroVariant: Color
+        @Composable get() = LocalLoomSemanticColors.current.onHeroVariant
+
+    val heroDivider: Color
+        @Composable get() = LocalLoomSemanticColors.current.heroDivider
 
     /**
      * One of the accent colours, for things people pick a colour for (such as an expense

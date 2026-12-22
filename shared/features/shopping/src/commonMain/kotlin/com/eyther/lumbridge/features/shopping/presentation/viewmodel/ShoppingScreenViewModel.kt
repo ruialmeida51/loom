@@ -31,6 +31,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.item_moved
 import com.eyther.lumbridge.features.shopping.generated.resources.item_removed
 import com.eyther.lumbridge.features.shopping.generated.resources.item_restored
 import com.eyther.lumbridge.features.shopping.generated.resources.item_updated
+import com.eyther.lumbridge.features.shopping.generated.resources.items_added
 import com.eyther.lumbridge.features.shopping.presentation.mapper.toShoppingTextResource
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingEntryUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
@@ -224,18 +225,9 @@ class ShoppingScreenViewModel(
                             clearingBasket = false,
                             basketToClear = persistentListOf(),
                             undoMessage = null,
-                            successMessage = TextResource.Resource(Res.string.basket_cleared),
                         )
                     }
-                    feedbackJob?.cancel()
-                    feedbackJob = launch {
-                        delay(DEFAULT_ALERT_DURATION)
-                        mutableState.update { oldState ->
-                            oldState.copy(
-                                successMessage = null,
-                            )
-                        }
-                    }
+                    showSuccess(TextResource.Resource(Res.string.basket_cleared))
                 }
                 is AppResult.Failure ->
                     mutableState.update { oldState ->
@@ -773,6 +765,8 @@ class ShoppingScreenViewModel(
                         )
                 }
             }
+            if (result is AppResult.Success)
+                showSuccess(TextResource.Resource(Res.string.items_added))
         }
     }
 
@@ -1071,6 +1065,23 @@ class ShoppingScreenViewModel(
                             formError = result.error.toShoppingTextResource(),
                         )
                     }
+            }
+        }
+    }
+
+    private fun showSuccess(message: TextResource) {
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
+        feedbackJob = launch {
+            delay(DEFAULT_ALERT_DURATION)
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
             }
         }
     }

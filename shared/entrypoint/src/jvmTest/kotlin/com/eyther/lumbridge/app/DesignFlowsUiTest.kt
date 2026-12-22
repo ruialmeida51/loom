@@ -142,7 +142,8 @@ class DesignFlowsUiTest {
                             onTasks = {},
                             onShopping = {},
                             onAddTask = {},
-                            onBalances = {},
+                            onMoney = {},
+                            onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
                         )
@@ -173,7 +174,8 @@ class DesignFlowsUiTest {
                             onTasks = {},
                             onShopping = {},
                             onAddTask = {},
-                            onBalances = {},
+                            onMoney = {},
+                            onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
                         )

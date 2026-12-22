@@ -119,7 +119,7 @@ class LoomUiTest {
                 onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Streaming service")
             onNodeWithTag("expense_amount").performTextInput("15.00")
             onNodeWithTag("expense_category_picker").performScrollToNode(hasTestTag("expense_category_bills"))

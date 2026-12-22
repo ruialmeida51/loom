@@ -27,6 +27,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUs
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSelectedExpenseAccountStreamUseCase
@@ -264,6 +265,14 @@ class HouseholdUseCaseModule {
         GetRecurringExpensesStreamUseCase(
             recurringExpenseDataSource = recurringExpenseDataSource,
             getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
+        )
+
+    @Single
+    fun provideGetNextBillStreamUseCase(
+        recurringExpenseDataSource: RecurringExpenseDataSource,
+    ): GetNextBillStreamUseCase =
+        GetNextBillStreamUseCase(
+            recurringExpenseDataSource = recurringExpenseDataSource,
         )
 
     @Single

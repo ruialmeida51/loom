@@ -86,7 +86,7 @@ class FinancialFlowsUiTest {
     fun expenseDetailsEditAndDeleteReturnToTheSameAccount() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Electrician")
             onNodeWithTag("expense_amount").performTextInput("12.00")
             onNodeWithTag("save_expense").performClick()
@@ -129,7 +129,7 @@ class FinancialFlowsUiTest {
     fun percentagesAndExactAmountsHaveFocusedEditorsAndPreserveTheDraft() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Shared dinner")
             onNodeWithTag("expense_amount").performTextInput("12.00")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()

@@ -1,136 +1,101 @@
 package com.eyther.lumbridge.features.shopping.presentation.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.IconTile
+import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
-import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
-import com.eyther.lumbridge.features.shopping.generated.resources.Res
-import com.eyther.lumbridge.features.shopping.generated.resources.preview_more
-import com.eyther.lumbridge.features.shopping.generated.resources.preview_to_pick_up
-import com.eyther.lumbridge.features.shopping.presentation.mapper.toGlyph
 import kotlinx.collections.immutable.ImmutableList
-import org.jetbrains.compose.resources.pluralStringResource
+import kotlinx.collections.immutable.PersistentSet
 
-private val BulletSize = 18.dp
+private val PreviewRowHeight = 52.dp
+private val QuantityMaximumWidth = 140.dp // Keeps a long quantity from hiding the name.
 
 /**
- * Home's view of the selected list as one card: its icon, name and count, then the first few
- * items as quiet checklist lines. Any tap opens the list in the owning Host.
+ * The next few items of a list as one card, for screens outside Shopping. Tapping a row puts the
+ * item in the basket; rows in [tickingIds] already look ticked while that is saved.
  */
 @Composable
 fun ShoppingPreview(
-    list: ShoppingListDomain?,
     items: ImmutableList<ShoppingItemDomain>,
-    totalCount: Int,
-    moreCount: Int,
-    onOpen: () -> Unit,
+    tickingIds: PersistentSet<String>,
+    onTick: (item: ShoppingItemDomain) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LoomCard(
-        modifier = Modifier.testTag("home_shopping_card"),
-        onClick = onOpen,
+        modifier = modifier.testTag("home_shopping_card"),
         contentPadding = PaddingValues(),
         verticalArrangement = Arrangement.Top,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            IconTile(glyph = list?.icon?.toGlyph() ?: Glyph.SHOPPING)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                list?.let {
-                    Text(
-                        it.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    pluralStringResource(Res.plurals.preview_to_pick_up, totalCount, totalCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LoomIcon(
-                modifier = Modifier.size(18.dp),
-                glyph = Glyph.CHEVRON_RIGHT,
-                tint = MaterialTheme.colorScheme.outline,
-                decorative = true,
-            )
-        }
-        LoomDivider()
-        Column(
-            modifier = Modifier.padding(horizontal = LoomSpacing.content, vertical = 8.dp),
-        ) {
-            items.forEach { item -> PreviewLine(item = item) }
-            if (moreCount > 0)
-                Text(
-                    modifier = Modifier.padding(
-                        start = BulletSize + 12.dp,
-                        top = 4.dp,
-                        bottom = 6.dp,
-                    ),
-                    text = pluralStringResource(Res.plurals.preview_more, moreCount, moreCount),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+        items.forEachIndexed { index, item ->
+            if (index > 0) LoomDivider()
+            PreviewRow(item = item, ticking = item.id in tickingIds, onTick = onTick)
         }
     }
 }
 
 @Composable
-private fun PreviewLine(item: ShoppingItemDomain) {
+private fun PreviewRow(
+    item: ShoppingItemDomain,
+    ticking: Boolean,
+    onTick: (item: ShoppingItemDomain) -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = ticking,
+                enabled = !ticking,
+                role = Role.Checkbox,
+                onValueChange = { onTick(item) },
+            )
+            .testTag("home_item_${item.id}")
+            .heightIn(min = PreviewRowHeight)
+            .padding(start = LoomSpacing.extraSmall, end = LoomSpacing.content),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // A quiet ring echoes the list's checkboxes without pretending to be one.
-        Surface(
-            modifier = Modifier.size(BulletSize),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-        ) {}
+        CheckCircle(checked = ticking, onCheckedChange = null, muted = false)
         Text(
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
             text = item.displayName(),
             style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
+            color = if (ticking) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            textDecoration = if (ticking) TextDecoration.LineThrough else null,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (item.quantity.isNotBlank())
             Text(
-                item.quantity,
-                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .padding(start = LoomSpacing.small)
+                    .widthIn(max = QuantityMaximumWidth),
+                text = item.quantity,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
     }
 }

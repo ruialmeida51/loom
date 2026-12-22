@@ -43,7 +43,7 @@ class TasksUiTest {
             onNodeWithTag("home_content").assertIsDisplayed()
             onNodeWithText("Task added").assertExists()
             onNodeWithContentDescription("Back").assertDoesNotExist()
-            onNodeWithText("All tasks").performScrollTo().performClick()
+            onNodeWithTag("home_all_tasks").performScrollTo().performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()

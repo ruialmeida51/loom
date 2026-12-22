@@ -22,6 +22,7 @@ class GetHomeShoppingStreamUseCase(
                 HomeShoppingDomain(
                     list = snapshot.activeLists.firstOrNull { it.id == listId },
                     items = snapshot.activeItems.filter { !it.checked && it.listId == listId },
+                    snapshot = snapshot,
                 )
             }
         }

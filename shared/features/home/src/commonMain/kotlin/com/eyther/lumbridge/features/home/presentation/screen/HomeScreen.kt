@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -14,7 +12,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IllustratedEmptyState
-import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
@@ -23,6 +20,7 @@ import com.eyther.lumbridge.core.presentation.components.container.PullToRefresh
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
+import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -30,37 +28,39 @@ import com.eyther.lumbridge.features.feed.presentation.components.FeedPreview
 import com.eyther.lumbridge.features.feed.presentation.components.FeedPreviewLoading
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.home.generated.resources.Res
-import com.eyther.lumbridge.features.home.generated.resources.home_add_task
 import com.eyther.lumbridge.features.home.generated.resources.home_all_news
-import com.eyther.lumbridge.features.home.generated.resources.home_all_tasks
 import com.eyther.lumbridge.features.home.generated.resources.home_choose_sources
 import com.eyther.lumbridge.features.home.generated.resources.home_greeting_afternoon
 import com.eyther.lumbridge.features.home.generated.resources.home_greeting_evening
 import com.eyther.lumbridge.features.home.generated.resources.home_greeting_morning
 import com.eyther.lumbridge.features.home.generated.resources.home_news
 import com.eyther.lumbridge.features.home.generated.resources.home_news_empty
-import com.eyther.lumbridge.features.home.generated.resources.home_nothing_due
 import com.eyther.lumbridge.features.home.generated.resources.home_shopping
+import com.eyther.lumbridge.features.home.generated.resources.home_shopping_all
 import com.eyther.lumbridge.features.home.generated.resources.home_shopping_empty
-import com.eyther.lumbridge.features.home.generated.resources.home_shopping_view_all
-import com.eyther.lumbridge.features.home.generated.resources.home_tasks
-import com.eyther.lumbridge.features.home.generated.resources.home_today
+import com.eyther.lumbridge.features.home.generated.resources.home_shopping_open
+import com.eyther.lumbridge.features.home.generated.resources.home_undo
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.home.presentation.components.HomeAddTaskRow
-import com.eyther.lumbridge.features.home.presentation.components.HomeBalanceCard
+import com.eyther.lumbridge.features.home.presentation.components.HomeQuickAdd
 import com.eyther.lumbridge.features.home.presentation.components.HomeRefreshLoading
 import com.eyther.lumbridge.features.home.presentation.components.HomeShoppingLoading
-import com.eyther.lumbridge.features.home.presentation.components.HomeTaskRow
-import com.eyther.lumbridge.features.home.presentation.components.HomeTasksLoading
+import com.eyther.lumbridge.features.home.presentation.components.HomeTiles
+import com.eyther.lumbridge.features.home.presentation.components.HomeTodayCard
+import com.eyther.lumbridge.features.home.presentation.components.HomeTodayLoading
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeBillUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeTodayUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingPreview
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.PersistentSet
 import org.jetbrains.compose.resources.stringResource
+
+// Tighter than the shared section gap: Home's blocks are cards that read as one overview.
+private val HomeSectionSpacing = 16.dp
 
 @Composable
 fun HomeScreen(
@@ -69,7 +69,8 @@ fun HomeScreen(
     onTasks: () -> Unit,
     onAddExpense: () -> Unit,
     onAddTask: () -> Unit,
-    onBalances: () -> Unit,
+    onAddItem: () -> Unit,
+    onMoney: () -> Unit,
     onFeed: () -> Unit,
     onOpenStory: (url: String) -> Unit,
 ) {
@@ -78,6 +79,19 @@ fun HomeScreen(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRetry,
         coverContentOnRefresh = false,
+        snackbarHost = {
+            SuccessSnackbar(
+                message = state.undoMessage ?: state.successMessage,
+                actionText = if (state.undoMessage != null) {
+                    stringResource(Res.string.home_undo)
+                } else {
+                    null
+                },
+                actionLoading = state.undoing,
+                onAction = viewModel::onUndo,
+                onDismiss = viewModel::onDismissUndo,
+            )
+        },
     ) {
         InnerHomeScreen(
             greeting = state.greeting,
@@ -85,10 +99,15 @@ fun HomeScreen(
             balanceRefreshing = state.balanceRefreshing,
             balanceError = state.balanceError,
             onDismissBalanceError = viewModel::onBalanceErrorDismissed,
-            onBalances = onBalances,
-            tasks = state.tasks,
+            onMoney = onMoney,
+            bill = state.bill,
+            billLoading = state.billLoading || state.billRefreshing,
+            today = state.todayTasks,
+            completingTaskIds = state.completingTaskIds,
+            onCompleteTask = viewModel::onCompleteTask,
+            tickingItemIds = state.tickingItemIds,
+            onTickItem = viewModel::onTickItem,
             shoppingItems = state.shoppingItems,
-            moreShoppingCount = state.moreShoppingCount,
             shoppingList = state.shoppingList,
             shoppingCount = state.shoppingCount,
             articles = state.articles,
@@ -112,6 +131,7 @@ fun HomeScreen(
             onShopping = onShopping,
             onAddExpense = onAddExpense,
             onAddTask = onAddTask,
+            onAddItem = onAddItem,
             onFeed = onFeed,
             onOpenStory = { article -> onOpenStory(article.url) },
         )
@@ -125,10 +145,15 @@ private fun InnerHomeScreen(
     balanceRefreshing: Boolean,
     balanceError: TextResource?,
     onDismissBalanceError: () -> Unit,
-    onBalances: () -> Unit,
-    tasks: ImmutableList<HomeTaskUi>,
+    onMoney: () -> Unit,
+    bill: HomeBillUi?,
+    billLoading: Boolean,
+    today: HomeTodayUi,
+    completingTaskIds: PersistentSet<String>,
+    onCompleteTask: (taskId: String) -> Unit,
+    tickingItemIds: PersistentSet<String>,
+    onTickItem: (item: ShoppingItemDomain) -> Unit,
     shoppingItems: ImmutableList<ShoppingItemDomain>,
-    moreShoppingCount: Int,
     shoppingList: ShoppingListDomain?,
     shoppingCount: Int,
     articles: ImmutableList<ArticlePreviewUi>,
@@ -152,13 +177,14 @@ private fun InnerHomeScreen(
     onTasks: () -> Unit,
     onAddExpense: () -> Unit,
     onAddTask: () -> Unit,
+    onAddItem: () -> Unit,
     onFeed: () -> Unit,
     onOpenStory: (article: ArticlePreviewUi) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("home_content"),
         contentPadding = rootContentPadding(horizontal = 0.dp),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.section),
+        verticalArrangement = Arrangement.spacedBy(HomeSectionSpacing),
     ) {
         item(key = "greeting") {
             RootHeading(
@@ -174,15 +200,44 @@ private fun InnerHomeScreen(
                 ),
             )
         }
-        item(key = "balance") {
+        item(key = "today") {
             Column(
                 Modifier.padding(horizontal = LoomSpacing.content),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             ) {
-                HomeBalanceCard(
+                when {
+                    tasksLoading -> HomeTodayLoading()
+                    hasTasks -> RefreshSkeletonContent(
+                        isRefreshing = tasksRefreshing,
+                        skeleton = { HomeTodayLoading(Modifier.fillMaxSize()) },
+                    ) {
+                        HomeTodayCard(
+                            today = today,
+                            completingIds = completingTaskIds,
+                            onComplete = onCompleteTask,
+                            onTasks = onTasks,
+                        )
+                    }
+                }
+                tasksError?.let {
+                    HomeSectionError(
+                        message = it,
+                        onDismiss = if (hasTasks) onDismissTasksError else null,
+                        onRetry = onRetry,
+                    )
+                }
+            }
+        }
+        item(key = "money") {
+            Column(
+                Modifier.padding(horizontal = LoomSpacing.content),
+                verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+            ) {
+                HomeTiles(
                     balance = if (balanceRefreshing) null else balance,
-                    onAddExpense = onAddExpense,
-                    onBalances = onBalances,
+                    bill = bill,
+                    billLoading = billLoading,
+                    onMoney = onMoney,
                 )
                 balanceError?.let {
                     HomeSectionError(
@@ -193,6 +248,57 @@ private fun InnerHomeScreen(
                 }
             }
         }
+        item(key = "quick_add") {
+            HomeQuickAdd(
+                modifier = Modifier.padding(horizontal = LoomSpacing.content),
+                onAddExpense = onAddExpense,
+                onAddTask = onAddTask,
+                onAddItem = onAddItem,
+            )
+        }
+        if (shoppingLoading || hasShopping || shoppingError != null)
+            item(key = "shopping_preview") {
+                RefreshSkeletonContent(
+                    isRefreshing = shoppingRefreshing,
+                    skeleton = { HomeRefreshLoading() },
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = LoomSpacing.content)
+                            .testTag("home_shopping_preview"),
+                        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                    ) {
+                        SectionTitle(
+                            title = shoppingList?.name ?: stringResource(Res.string.home_shopping),
+                            action = if (shoppingCount == 0) {
+                                stringResource(Res.string.home_shopping_open)
+                            } else {
+                                stringResource(Res.string.home_shopping_all, shoppingCount)
+                            },
+                            onAction = onShopping,
+                        )
+                        when {
+                            shoppingLoading -> HomeShoppingLoading()
+                            shoppingItems.isNotEmpty() -> ShoppingPreview(
+                                items = shoppingItems,
+                                tickingIds = tickingItemIds,
+                                onTick = onTickItem,
+                            )
+                            hasShopping && shoppingError == null -> IllustratedEmptyState(
+                                title = stringResource(Res.string.home_shopping_empty),
+                                glyph = Glyph.SHOPPING,
+                            )
+                        }
+                        shoppingError?.let {
+                            HomeSectionError(
+                                message = it,
+                                onDismiss = if (hasShopping) onDismissShoppingError else null,
+                                onRetry = onRetry,
+                            )
+                        }
+                    }
+                }
+            }
         item(key = "news") {
             RefreshSkeletonContent(
                 isRefreshing = feedRefreshing,
@@ -245,95 +351,6 @@ private fun InnerHomeScreen(
                 }
             }
         }
-        item(key = "tasks") {
-            RefreshSkeletonContent(
-                isRefreshing = tasksRefreshing,
-                skeleton = { HomeRefreshLoading() },
-            ) {
-                Column(
-                    Modifier.padding(horizontal = LoomSpacing.content),
-                    verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                ) {
-                    SectionTitle(
-                        title = stringResource(Res.string.home_today),
-                        action = stringResource(Res.string.home_all_tasks),
-                        onAction = onTasks,
-                    )
-                    when {
-                        tasksLoading -> HomeTasksLoading()
-                        tasksError == null || hasTasks -> GroupedSurface {
-                            tasks.forEach { task ->
-                                HomeTaskRow(task = task, onClick = onTasks)
-                                LoomDivider()
-                            }
-                            if (tasks.isEmpty() && hasTasks) {
-                                Text(
-                                    modifier = Modifier
-                                        .padding(LoomSpacing.content)
-                                        .testTag("home_tasks_empty"),
-                                    text = stringResource(Res.string.home_nothing_due),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                LoomDivider()
-                            }
-                            HomeAddTaskRow(
-                                label = stringResource(Res.string.home_add_task),
-                                onClick = onAddTask,
-                            )
-                        }
-                    }
-                    tasksError?.let {
-                        HomeSectionError(
-                            message = it,
-                            onDismiss = if (hasTasks) onDismissTasksError else null,
-                            onRetry = onRetry,
-                        )
-                    }
-                }
-            }
-        }
-        if (shoppingLoading || hasShopping || shoppingError != null)
-            item(key = "shopping_preview") {
-                RefreshSkeletonContent(
-                    isRefreshing = shoppingRefreshing,
-                    skeleton = { HomeRefreshLoading() },
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(horizontal = LoomSpacing.content)
-                            .testTag("home_shopping_preview"),
-                        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                    ) {
-                        SectionTitle(
-                            title = stringResource(Res.string.home_shopping),
-                            action = stringResource(Res.string.home_shopping_view_all),
-                            onAction = onShopping,
-                        )
-                        when {
-                            shoppingLoading -> HomeShoppingLoading()
-                            shoppingItems.isNotEmpty() -> ShoppingPreview(
-                                list = shoppingList,
-                                items = shoppingItems,
-                                totalCount = shoppingCount,
-                                moreCount = moreShoppingCount,
-                                onOpen = onShopping,
-                            )
-                            hasShopping && shoppingError == null -> IllustratedEmptyState(
-                                title = stringResource(Res.string.home_shopping_empty),
-                                glyph = Glyph.SHOPPING,
-                            )
-                        }
-                        shoppingError?.let {
-                            HomeSectionError(
-                                message = it,
-                                onDismiss = if (hasShopping) onDismissShoppingError else null,
-                                onRetry = onRetry,
-                            )
-                        }
-                    }
-                }
-            }
     }
 }
 

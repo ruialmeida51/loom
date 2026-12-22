@@ -3,6 +3,7 @@ package com.eyther.lumbridge.core.presentation.components.button
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +29,8 @@ private val MinimumButtonHeight = 48.dp
 private const val DisabledContentAlpha = 0.38f
 private val ButtonProgressSize = 18.dp
 private val ButtonBorderWidth = 1.dp
+private val ButtonGlyphSize = 18.dp
+private val CompactButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 /** Shared Plannot button geometry; the hidden label preserves size while progress is displayed. */
 @Composable
@@ -42,12 +46,14 @@ internal fun DefaultLoomButton(
     glyph: Glyph? = null,
     trailingGlyph: Glyph? = null,
     leadingContent: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     Button(
         modifier = modifier.heightIn(min = MinimumButtonHeight),
         onClick = onClick,
         enabled = enabled && !loading,
         shape = CircleShape,
+        contentPadding = if (compact) CompactButtonPadding else ButtonDefaults.ContentPadding,
         border = outlineColor?.let { BorderStroke(width = ButtonBorderWidth, color = it) },
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
@@ -73,13 +79,13 @@ internal fun DefaultLoomButton(
                 horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             ) {
                 if (leadingContent != null) leadingContent()
-                else glyph?.let { LoomIcon(glyph = it, decorative = true) }
+                else glyph?.let { ButtonGlyph(glyph = it) }
                 Text(
                     text = text,
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
                 )
-                trailingGlyph?.let { LoomIcon(glyph = it, decorative = true) }
+                trailingGlyph?.let { ButtonGlyph(glyph = it) }
             }
             if (loading)
                 CircularProgressIndicator(
@@ -89,4 +95,15 @@ internal fun DefaultLoomButton(
                 )
         }
     }
+}
+
+/** Matches the label's colour, including when the button is disabled. */
+@Composable
+private fun ButtonGlyph(glyph: Glyph) {
+    LoomIcon(
+        modifier = Modifier.size(ButtonGlyphSize),
+        glyph = glyph,
+        tint = LocalContentColor.current,
+        decorative = true,
+    )
 }
