@@ -57,7 +57,7 @@
   <string name="management_leave_message">You will lose access. Your financial history and outstanding balances stay. Existing recurring bills keep running with the same payer and split, including future charges for you. You will need a new invitation to rejoin.</string>
   <string name="management_delete">Delete</string>
   <string name="management_delete_title">Delete household?</string>
-  <string name="management_delete_message">This permanently deletes this household and its shopping lists, tasks, spending accounts, expenses, payments, history, feeds, invitations and receipt photos. Outstanding balances will be lost too. Your account and other households stay.</string>
+  <string name="management_delete_message">This permanently deletes this household and its shopping lists, chores, spending accounts, expenses, payments, history, feeds, invitations and receipt photos. Outstanding balances will be lost too. Your account and other households stay.</string>
   <string name="management_delete_row">Delete household</string>
   <string name="management_leave_row">Leave household</string>
   <string name="management_confirm_name">Type %1$s to confirm</string>

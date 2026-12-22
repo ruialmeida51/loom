@@ -7,16 +7,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_title
-import com.eyther.lumbridge.features.tasks.generated.resources.ui_a_little_task
+import com.eyther.lumbridge.features.tasks.generated.resources.task_new_title
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_what_needs_doing
-import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleFields
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleChips
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskReminderFields
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskScheduleFields
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskTurnsRow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -25,6 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TaskBottomSheet(
     title: String,
+    today: LocalDate,
     date: LocalDate,
     time: LocalTime,
     hasDueDate: Boolean,
@@ -51,9 +56,10 @@ fun TaskBottomSheet(
     onTakesTurns: (enabled: Boolean) -> Unit = {},
     editing: Boolean = false,
 ) {
+    val showsPeople = members.size > 1
     FormBottomSheet(
         title = stringResource(
-            if (editing) Res.string.task_edit_title else Res.string.ui_a_little_task,
+            if (editing) Res.string.task_edit_title else Res.string.task_new_title,
         ),
         onAction = onAdd,
         onDismiss = { onShowAdd(false) },
@@ -69,31 +75,47 @@ fun TaskBottomSheet(
             enabled = !busy,
         )
         TaskScheduleFields(
+            today = today,
             date = date,
-            time = time,
             hasDueDate = hasDueDate,
-            notificationEnabled = notificationEnabled,
             recurrence = recurrence,
-            busy = busy,
-            timeZone = timeZone,
+            enabled = !busy,
             onDate = onDate,
-            onTime = onTime,
             onDueDateEnabled = onDueDateEnabled,
-            onNotificationEnabled = onNotificationEnabled,
             onRecurrence = onRecurrence,
         )
-        if (members.size > 1)
-            TaskPeopleFields(
+        if (showsPeople)
+            TaskPeopleChips(
                 members = members,
                 userId = userId,
                 assigneeId = assigneeId,
-                takesTurns = takesTurns,
-                canTakeTurns = canTakeTurns,
-                repeats = recurrence != TaskRecurrenceDomain.NONE,
                 enabled = !busy,
                 onAssignee = onAssignee,
-                onTakesTurns = onTakesTurns,
             )
+        if (showsPeople || hasDueDate)
+            GroupedSurface {
+                if (showsPeople)
+                    TaskTurnsRow(
+                        members = members,
+                        userId = userId,
+                        assigneeId = assigneeId,
+                        takesTurns = takesTurns,
+                        canTakeTurns = canTakeTurns,
+                        repeats = recurrence != TaskRecurrenceDomain.NONE,
+                        enabled = !busy,
+                        onTakesTurns = onTakesTurns,
+                    )
+                if (showsPeople && hasDueDate) LoomDivider()
+                if (hasDueDate)
+                    TaskReminderFields(
+                        time = time,
+                        notificationEnabled = notificationEnabled,
+                        timeZone = timeZone,
+                        enabled = !busy,
+                        onTime = onTime,
+                        onNotificationEnabled = onNotificationEnabled,
+                    )
+            }
         formError?.let { message -> ErrorNotice(message = message, onDismiss = onDismiss) }
     }
 }

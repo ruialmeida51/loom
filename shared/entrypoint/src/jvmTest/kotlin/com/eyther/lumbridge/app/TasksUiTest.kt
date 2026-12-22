@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -40,7 +41,7 @@ class TasksUiTest {
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
             onNodeWithTag("home_content").assertIsDisplayed()
-            onNodeWithText("Task added").assertExists()
+            onNodeWithText("Chore added").assertExists()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
@@ -79,15 +80,15 @@ class TasksUiTest {
             capture("task-calendar-equal-actions")
             onNodeWithTag("confirm_task_date").performClick()
             onNodeWithTag("task_notification").assertIsOff()
-            onNodeWithText("Daily").performScrollTo().performClick()
+            onNodeWithTag("task_repeat_daily").performScrollTo().performClick()
             onNodeWithTag("task_notification").performScrollTo().performClick()
             onNodeWithTag("task_time").performScrollTo().performClick()
             onNodeWithTag("confirm_task_time").performClick()
             capture("task-schedule-light")
-            onNodeWithContentDescription("Remove due date").performScrollTo().performClick()
+            onNodeWithTag("task_anytime").performScrollTo().performClick()
             onNodeWithTag("task_notification").assertDoesNotExist()
             onNodeWithTag("task_time").assertDoesNotExist()
-            onNodeWithText("Daily").assertDoesNotExist()
+            onNodeWithTag("task_repeat_none").assertIsSelected()
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Water balcony plants"))
@@ -112,6 +113,27 @@ class TasksUiTest {
             awaitSheetDismissed()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Book a boiler service"))
             onNodeWithContentDescription("Book a boiler service").assertIsDisplayed()
+        }
+
+    @Test
+    fun theWeekOpensIntoAMonthAndTheWayBackToTodayIsOneTap() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            startApp()
+            onNodeWithTag("navigation_plan").performClick()
+            awaitLoadedDestination("tasks_content")
+            onNodeWithTag("calendar_today").assertDoesNotExist()
+            onNodeWithTag("calendar_toggle").performClick()
+            onNodeWithText("Show week").assertExists()
+            capture("plan-month")
+            onNodeWithTag("calendar_next").performClick()
+            onNodeWithTag("calendar_today").performClick()
+            onNodeWithTag("calendar_today").assertDoesNotExist()
+            onNodeWithTag("plan_kind_bills").performClick()
+            onNodeWithText("Water the plants").assertDoesNotExist()
+            onNodeWithTag("tasks_content").performScrollToNode(hasText("Internet"))
+            capture("plan-bills")
+            onNodeWithText("Internet").performClick()
+            awaitLoadedDestination("expenses_content")
         }
 
     private fun SkikoComposeUiTest.startApp(theme: String = "LIGHT") {

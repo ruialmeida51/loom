@@ -23,6 +23,7 @@ import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.N
 import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskAssignBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
+import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -64,6 +65,7 @@ internal fun TasksSheetHost(
     controller.registerBottomSheet<TasksSheets.Task> {
         TaskBottomSheet(
             title = state.title,
+            today = LocalDate.parse(state.today),
             date = state.date,
             time = state.time,
             hasDueDate = state.hasDueDate,

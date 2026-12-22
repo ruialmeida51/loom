@@ -1,6 +1,6 @@
 <resources>
     <string name="ui_loom">Loom</string>
-    <string name="toolbar_tasks">Tasks</string>
+    <string name="toolbar_tasks">Chores</string>
     <string name="toolbar_recurring_expenses">Recurring bills</string>
     <string name="toolbar_insights">Monthly insights</string>
     <string name="toolbar_settings">Settings</string>

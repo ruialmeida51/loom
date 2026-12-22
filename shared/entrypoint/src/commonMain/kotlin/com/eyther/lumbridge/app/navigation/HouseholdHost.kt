@@ -166,7 +166,7 @@ fun HouseholdHost(
                 HouseholdDestination.Tasks ->
                     TasksHost(
                         context = context,
-                        portalToolbar = portalToolbar,
+                        onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
                         onRootChanged = { showTabs = it },
                     )
                 HouseholdDestination.More ->

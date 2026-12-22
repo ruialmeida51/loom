@@ -78,6 +78,35 @@ class CommonTaskDataSourceTest {
     }
 
     @Test
+    fun aMonthlyChoreIsStillWeeklyToOlderApps() = runTest {
+        val client =
+            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { request ->
+                    val body =
+                        Json.parseToJsonElement(request.body.toByteArray().decodeToString())
+                            .jsonArray
+                            .single()
+                            .jsonObject
+                    assertEquals("weekly", body.getValue("recurrence").jsonPrimitive.content)
+                    assertEquals("1", body.getValue("repeat_months").jsonPrimitive.content)
+                    assertEquals("31", body.getValue("repeat_day").jsonPrimitive.content)
+                    respond(content = "", status = HttpStatusCode.Created)
+                }
+            }
+        try {
+            assertIs<AppResult.Success<Unit>>(
+                CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+                    .addTask(
+                        task.copy(recurrence = TaskRecurrenceDomain.MONTHLY, repeatDay = 31),
+                    ),
+            )
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun undatedCompletionUsesTheCanonicalRpcWithoutInventingAnExpectedDate() = runTest {
         val client =
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {

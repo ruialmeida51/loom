@@ -33,22 +33,22 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_assign_action
-import com.eyther.lumbridge.features.tasks.generated.resources.task_assigned_to
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_former_member
+import com.eyther.lumbridge.features.tasks.generated.resources.task_nobody_yet
 import com.eyther.lumbridge.features.tasks.generated.resources.task_options
 import com.eyther.lumbridge.features.tasks.generated.resources.task_turn_then
-import com.eyther.lumbridge.features.tasks.generated.resources.task_you
+import com.eyther.lumbridge.features.tasks.generated.resources.task_you_inline
 import com.eyther.lumbridge.features.tasks.generated.resources.task_your_turn_then
-import com.eyther.lumbridge.features.tasks.generated.resources.ui_repeats_1_s
-import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRecurrenceLabel
+import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One row of a grouped task card. The whole row toggles completion; deleting lives in the row's
- * overflow menu, which opens the confirmation. [first], [last] and [gap] join rows into one card.
+ * One chore of a grouped card. The whole row toggles completion; everything else lives in its
+ * overflow menu. [showsDay] puts the day where the avatar would be, for groups that hold more than
+ * one. [first], [last] and [gap] join rows into one card.
  */
 @Composable
 internal fun TaskListRow(
@@ -64,6 +64,7 @@ internal fun TaskListRow(
     first: Boolean = true,
     last: Boolean = true,
     gap: Dp = 0.dp,
+    showsDay: Boolean = false,
 ) {
     val task = row.task
     Row(
@@ -108,18 +109,30 @@ internal fun TaskListRow(
                         MaterialTheme.colorScheme.onSurface
                     },
                 )
-                row.date?.let { TaskDueDate(date = it) }
-                if (showsPeople) TaskPeopleLine(row = row, userId = userId)
-                if (task.recurrence != TaskRecurrenceDomain.NONE)
+                val detail = taskDetailText(
+                    row = row,
+                    userId = userId,
+                    showsPeople = showsPeople,
+                    namesAssignee = showsDay,
+                )
+                if (detail.isNotEmpty())
                     Text(
-                        stringResource(
-                            Res.string.ui_repeats_1_s,
-                            taskRecurrenceLabel(task.recurrence),
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("task_detail_${task.id}"),
+                        text = detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
             }
+            if (showsDay) row.date?.let { PlanDayLabel(it.date, it.daysFromToday) }
+            if (showsPeople && !showsDay)
+                row.assignee?.let {
+                    MemberAvatar(
+                        memberId = it.id,
+                        name = it.name,
+                        picturePath = it.avatarPath,
+                        size = TaskAvatarSize,
+                    )
+                }
         }
         if (removing)
             Box(Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
@@ -155,47 +168,46 @@ internal fun TaskListRow(
     }
 }
 
-/** Whose job it is, and for turns who goes next, beside their avatar. */
+/** The small print under a chore: when it reminds, how often it repeats and whose turn it is. */
 @Composable
-private fun TaskPeopleLine(row: TaskRowUi, userId: String) {
-    val assignee = row.assignee
-    if (assignee == null && !row.assigneeMissing) return
-    val you = stringResource(Res.string.task_you)
-    val name = when {
-        assignee == null -> stringResource(Res.string.task_former_member)
-        assignee.id == userId -> you
-        else -> assignee.name
+private fun taskDetailText(
+    row: TaskRowUi,
+    userId: String,
+    showsPeople: Boolean,
+    namesAssignee: Boolean,
+): String {
+    val repeat = taskRepeatText(row.task.recurrence)
+    val people = if (showsPeople) {
+        taskPeopleText(row = row, userId = userId, namesAssignee = namesAssignee)
+    } else {
+        null
     }
+    return listOfNotNull(row.date?.time, repeat, people)
+        .joinToString()
+        .replaceFirstChar { it.uppercase() }
+}
+
+/**
+ * Whose job it is. Next to their avatar the name would only repeat it, so [namesAssignee] is for
+ * rows without one.
+ */
+@Composable
+private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolean): String? {
+    val assignee = row.assignee
+    val you = stringResource(Res.string.task_you_inline)
     val next = row.next?.let { if (it.id == userId) you else it.name }
-    Row(
-        modifier = Modifier.testTag("task_people_${row.task.id}"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (assignee != null)
-            MemberAvatar(
-                modifier = Modifier.size(18.dp),
-                memberId = assignee.id,
-                name = assignee.name,
-                picturePath = assignee.avatarPath,
-            )
-        Text(
-            text = when {
-                next == null -> stringResource(Res.string.task_assigned_to, name)
-                assignee?.id == userId -> stringResource(Res.string.task_your_turn_then, next)
-                else -> stringResource(Res.string.task_turn_then, name, next)
-            },
-            style = MaterialTheme.typography.labelMedium,
-            color = if (row.isMine) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+    return when {
+        row.assigneeMissing -> stringResource(Res.string.task_former_member)
+        assignee == null -> stringResource(Res.string.task_nobody_yet)
+        next == null && !namesAssignee -> null
+        next == null -> if (row.isMine) you else assignee.name
+        row.isMine -> stringResource(Res.string.task_your_turn_then, next)
+        else -> stringResource(Res.string.task_turn_then, assignee.name, next)
     }
 }
 
 // Reserve the same leading geometry while a completion request is running.
 private val TaskCheckSlot = 48.dp
 private val TaskProgressSize = 22.dp
+private val TaskAvatarSize = 26.dp
 private val TaskRowMinimumHeight = 60.dp

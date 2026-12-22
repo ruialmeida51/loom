@@ -70,4 +70,16 @@
     <string name="calendar_saturday">Sábado</string>
     <string name="calendar_sunday">Domingo</string>
     <string name="calendar_weekday_date">%1$s, %2$s</string>
+    <string name="calendar_month_year">%1$s de %2$d</string>
+    <string name="calendar_range">%1$s – %2$s</string>
+    <string name="calendar_range_in_month">%1$d–%2$s</string>
+    <string name="calendar_show_month">Ver mês</string>
+    <string name="calendar_show_week">Ver semana</string>
+    <string name="calendar_return_to_today">Voltar a hoje</string>
+    <string name="calendar_previous_week">Semana anterior</string>
+    <string name="calendar_next_week">Semana seguinte</string>
+    <string name="calendar_previous_month">Mês anterior</string>
+    <string name="calendar_next_month">Mês seguinte</string>
+    <string name="calendar_today">Hoje</string>
+    <string name="calendar_has_plans">Com planos</string>
 </resources>

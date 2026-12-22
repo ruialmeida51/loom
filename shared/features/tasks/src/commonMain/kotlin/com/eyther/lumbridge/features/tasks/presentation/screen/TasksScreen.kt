@@ -4,57 +4,67 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
-import com.eyther.lumbridge.core.presentation.components.IllustratedEmptyState
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
-import com.eyther.lumbridge.core.presentation.components.SegmentedTab
-import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
+import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.SelectorButton
+import com.eyther.lumbridge.core.presentation.components.calendar.CalendarActions
+import com.eyther.lumbridge.core.presentation.components.calendar.CalendarCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
-import com.eyther.lumbridge.features.tasks.generated.resources.task_filter_all
-import com.eyther.lumbridge.features.tasks.generated.resources.task_filter_mine
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_completed
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_group_anytime
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_group_later
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_group_overdue
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_group_today
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_group_tomorrow
-import com.eyther.lumbridge.features.tasks.generated.resources.tasks_title
-import com.eyther.lumbridge.features.tasks.generated.resources.ui_add_a_task
-import com.eyther.lumbridge.features.tasks.generated.resources.ui_nothing_on_your_mind
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_add_chore
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_any_time
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_coming_up
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_completed
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_day_empty
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_message
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_title
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_only_mine
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanBillRow
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanKindChips
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskGroupKindUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskGroupUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TasksScreen(viewModel: TasksScreenViewModelContract) {
+fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
@@ -62,30 +72,40 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
         floatingActionButton = {
             ActionFab(
                 modifier = Modifier.testTag("add_task"),
-                text = stringResource(Res.string.ui_add_a_task),
+                text = stringResource(Res.string.plan_add_chore),
                 onClick = { viewModel.onAddSheetVisibilityChanged(true) },
             )
         },
     ) {
         InnerTasksScreen(
-            openGroups = state.openGroups,
+            plan = state.plan,
+            kind = state.shownKind,
+            showsKinds = state.showsKinds,
+            onlyMine = state.onlyMine,
+            showsPeople = state.showsPeople,
+            showsReturn = state.showsReturn,
+            selectedDay = state.selectedDay,
             completedRows = state.completedRows,
             showCompleted = state.showCompleted,
             completingIds = state.completingIds,
             removingIds = state.removingIds,
+            userId = state.userId,
             loading = state.loading,
             showEmpty = state.showEmpty,
             error = state.displayError,
+            onKind = viewModel::onKindChanged,
+            onOnlyMine = viewModel::onOnlyMineChanged,
+            onDay = viewModel::onDaySelected,
+            onCalendarMoved = viewModel::onCalendarMoved,
+            onMonthToggled = viewModel::onMonthToggled,
+            onReturnToToday = viewModel::onReturnToToday,
             onShowCompleted = viewModel::onCompletedVisibilityChanged,
             onDismiss = viewModel::onDismissError,
             onComplete = viewModel::onCompleteTask,
             onRemove = viewModel::onRemoveTask,
             onAssign = viewModel::onAssignRequested,
             onEdit = viewModel::onEditRequested,
-            showsPeople = state.showsPeople,
-            userId = state.userId,
-            filter = state.filter,
-            onFilter = viewModel::onFilterChanged,
+            onMoney = onMoney,
         )
     }
     state.deleteConfirmation?.let { confirmation ->
@@ -102,101 +122,170 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
 
 @Composable
 private fun InnerTasksScreen(
-    openGroups: ImmutableList<TaskGroupUi>,
+    plan: PlanUi,
+    kind: PlanKindUi,
+    showsKinds: Boolean,
+    onlyMine: Boolean,
+    showsPeople: Boolean,
+    showsReturn: Boolean,
+    selectedDay: LocalDate,
     completedRows: ImmutableList<TaskRowUi>,
     showCompleted: Boolean,
     completingIds: ImmutableSet<String>,
     removingIds: ImmutableSet<String>,
+    userId: String,
     loading: Boolean,
     showEmpty: Boolean,
     error: TextResource?,
+    onKind: (kind: PlanKindUi) -> Unit,
+    onOnlyMine: (onlyMine: Boolean) -> Unit,
+    onDay: (date: LocalDate) -> Unit,
+    onCalendarMoved: (forward: Boolean) -> Unit,
+    onMonthToggled: () -> Unit,
+    onReturnToToday: () -> Unit,
     onShowCompleted: (show: Boolean) -> Unit,
     onDismiss: () -> Unit,
     onComplete: (task: TaskDomain) -> Unit,
     onRemove: (taskId: String) -> Unit,
-    onAssign: (task: TaskDomain) -> Unit = {},
-    onEdit: (task: TaskDomain) -> Unit = {},
-    showsPeople: Boolean = false,
-    userId: String = "",
-    filter: TaskFilterUi = TaskFilterUi.ALL,
-    onFilter: (filter: TaskFilterUi) -> Unit = {},
+    onAssign: (task: TaskDomain) -> Unit,
+    onEdit: (task: TaskDomain) -> Unit,
+    onMoney: () -> Unit,
 ) {
+    val choreRow: @Composable (
+        row: TaskRowUi,
+        showsDay: Boolean,
+        first: Boolean,
+        last: Boolean,
+    ) -> Unit = { row, showsDay, first, last ->
+        TaskListRow(
+            row = row,
+            completing = row.task.id in completingIds,
+            removing = row.task.id in removingIds,
+            onComplete = onComplete,
+            onRemove = onRemove,
+            onAssign = onAssign,
+            onEdit = onEdit,
+            showsPeople = showsPeople,
+            userId = userId,
+            showsDay = showsDay,
+            first = first,
+            last = last,
+            gap = PlanRowSpacing,
+        )
+    }
+    val planRow: @Composable (
+        item: PlanItemUi,
+        showsDay: Boolean,
+        first: Boolean,
+        last: Boolean,
+    ) -> Unit = { item, showsDay, first, last ->
+        when (item) {
+            is PlanItemUi.Chore -> choreRow(item.row, showsDay, first, last)
+            is PlanItemUi.Repeat ->
+                PlanRepeatRow(repeat = item, first = first, last = last, gap = PlanRowSpacing)
+            is PlanItemUi.Bill ->
+                PlanBillRow(
+                    bill = item,
+                    first = first,
+                    last = last,
+                    gap = PlanRowSpacing,
+                    showsDay = showsDay,
+                    onClick = onMoney,
+                )
+        }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("tasks_content"),
         contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
-        verticalArrangement = Arrangement.spacedBy(TaskRowSpacing),
+        verticalArrangement = Arrangement.spacedBy(PlanRowSpacing),
     ) {
         item(key = "header") {
-            RootHeading(
-                modifier = Modifier.padding(bottom = LoomSpacing.content - LoomSpacing.extraSmall),
-                title = stringResource(Res.string.tasks_title),
-            )
+            RootHeading(title = stringResource(Res.string.plan_title)) {
+                if (showsPeople)
+                    PillChip(
+                        modifier = Modifier.testTag("tasks_filter_mine"),
+                        text = stringResource(Res.string.plan_only_mine),
+                        selected = onlyMine,
+                        role = Role.Checkbox,
+                        onClick = { onOnlyMine(!onlyMine) },
+                    )
+            }
         }
-        if (showsPeople)
-            item(key = "filter") {
-                SegmentedTabs(
-                    modifier = Modifier.padding(bottom = LoomSpacing.small),
-                    tabs = listOf(
-                        SegmentedTab(
-                            label = stringResource(Res.string.task_filter_all),
-                            tag = "tasks_filter_all",
-                        ),
-                        SegmentedTab(
-                            label = stringResource(Res.string.task_filter_mine),
-                            tag = "tasks_filter_mine",
-                        ),
-                    ),
-                    selectedIndex = filter.ordinal,
-                    onSelect = { index -> onFilter(TaskFilterUi.entries[index]) },
+        if (showsKinds)
+            item(key = "kinds") {
+                PlanKindChips(
+                    modifier = Modifier.padding(top = LoomSpacing.small),
+                    selected = kind,
+                    onKind = onKind,
                 )
             }
+        item(key = "calendar") {
+            CalendarCard(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                calendar = plan.calendar,
+                onDay = onDay,
+                onPrevious = { onCalendarMoved(false) },
+                onNext = { onCalendarMoved(true) },
+            )
+        }
+        item(key = "calendar_actions") {
+            CalendarActions(
+                modifier = Modifier.padding(top = LoomSpacing.extraSmall),
+                expanded = plan.calendar.expanded,
+                showsReturn = showsReturn,
+                onReturnToToday = onReturnToToday,
+                onToggle = onMonthToggled,
+            )
+        }
         error?.let { message ->
             item(key = "error") { ErrorNotice(message = message, onDismiss = onDismiss) }
         }
         if (loading) item(key = "loading") { LoadingRows(rows = 3) }
         if (showEmpty)
             item(key = "empty") {
-                IllustratedEmptyState(
-                    title = stringResource(Res.string.ui_nothing_on_your_mind),
-                    glyph = Glyph.CHECK,
+                DrawnEmptyState(
+                    modifier = Modifier.padding(top = LoomSpacing.small).testTag("plan_empty"),
+                    drawing = LoomDrawing.PLANT,
+                    tone = LoomTone.SKY,
+                    title = stringResource(Res.string.plan_empty_title),
+                    description = stringResource(Res.string.plan_empty_message),
                 )
             }
         if (!loading) {
-            openGroups.forEach { group ->
-                item(key = "group_${group.kind}", contentType = "group_header") {
-                    TaskGroupHeader(kind = group.kind, count = group.rows.size)
-                }
-                itemsIndexed(
-                    group.rows,
-                    key = { _, row -> row.task.id },
-                    contentType = { _, _ -> "task" },
-                ) {
-                    index,
-                    row ->
-                    TaskListRow(
-                        row = row,
-                        completing = row.task.id in completingIds,
-                        removing = row.task.id in removingIds,
-                        onComplete = onComplete,
-                        onRemove = onRemove,
-                        onAssign = onAssign,
-                        onEdit = onEdit,
-                        showsPeople = showsPeople,
-                        userId = userId,
-                        first = index == 0,
-                        last = index == group.rows.lastIndex,
-                        gap = TaskRowSpacing,
+            planSection(key = "overdue", items = plan.overdue, showsDay = true, row = planRow) {
+                PlanSectionTitle(
+                    text = stringResource(Res.string.plan_overdue),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (!plan.empty)
+                item(key = "day_title") { PlanSectionTitle(text = weekdayDateText(selectedDay)) }
+            if (!plan.empty && plan.onDay.isEmpty())
+                item(key = "day_empty") {
+                    Text(
+                        modifier = Modifier
+                            .padding(start = LoomSpacing.extraSmall)
+                            .testTag("plan_day_empty"),
+                        text = stringResource(Res.string.plan_day_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            planSection(key = "day", items = plan.onDay, showsDay = false, row = planRow)
+            planSection(key = "coming", items = plan.comingUp, showsDay = true, row = planRow) {
+                PlanSectionTitle(text = stringResource(Res.string.plan_coming_up))
             }
-            if (completedRows.isNotEmpty()) {
+            planSection(key = "anytime", items = plan.anytime, showsDay = false, row = planRow) {
+                PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
+            }
+            if (completedRows.isNotEmpty() && kind != PlanKindUi.BILLS) {
                 item(key = "completed_header") {
                     SelectorButton(
                         modifier = Modifier
                             .padding(top = LoomSpacing.small)
                             .testTag("tasks_completed"),
                         text = pluralStringResource(
-                            Res.plurals.tasks_completed,
+                            Res.plurals.plan_completed,
                             completedRows.size,
                             completedRows.size,
                         ),
@@ -208,53 +297,48 @@ private fun InnerTasksScreen(
                 if (showCompleted)
                     itemsIndexed(
                         completedRows,
-                        key = { _, row -> row.task.id },
-                        contentType = { _, _ -> "task" },
-                    ) {
-                        index,
-                        row ->
-                        TaskListRow(
-                            row = row,
-                            completing = row.task.id in completingIds,
-                            removing = row.task.id in removingIds,
-                            onComplete = onComplete,
-                            onRemove = onRemove,
-                            onAssign = onAssign,
-                            onEdit = onEdit,
-                            showsPeople = showsPeople,
-                            userId = userId,
-                            first = index == 0,
-                            last = index == completedRows.lastIndex,
-                            gap = TaskRowSpacing,
-                        )
+                        key = { _, row -> "completed-${row.task.id}" },
+                        contentType = { _, _ -> "plan_row" },
+                    ) { index, row ->
+                        choreRow(row, false, index == 0, index == completedRows.lastIndex)
                     }
             }
         }
     }
 }
 
-private val TaskRowSpacing = LoomSpacing.extraSmall
+private val PlanRowSpacing = LoomSpacing.extraSmall
+
+/** One joined card of plan rows under its [title]; nothing at all when there are no [items]. */
+private fun LazyListScope.planSection(
+    key: String,
+    items: ImmutableList<PlanItemUi>,
+    showsDay: Boolean,
+    row: @Composable (item: PlanItemUi, showsDay: Boolean, first: Boolean, last: Boolean) -> Unit,
+    title: (@Composable () -> Unit)? = null,
+) {
+    if (items.isEmpty()) return
+    if (title != null) item(key = "${key}_title") { title() }
+    itemsIndexed(
+        items,
+        key = { _, item -> item.key },
+        contentType = { _, _ -> "plan_row" },
+    ) { index, item ->
+        row(item, showsDay, index == 0, index == items.lastIndex)
+    }
+}
 
 @Composable
-private fun TaskGroupHeader(kind: TaskGroupKindUi, count: Int) {
+private fun PlanSectionTitle(
+    text: String,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
     Text(
         modifier = Modifier
-            .padding(top = LoomSpacing.small, bottom = 2.dp, start = 4.dp)
-            .testTag("task_group_${kind.name.lowercase()}"),
-        text = "${stringResource(
-                when (kind) {
-                    TaskGroupKindUi.OVERDUE -> Res.string.tasks_group_overdue
-                    TaskGroupKindUi.TODAY -> Res.string.tasks_group_today
-                    TaskGroupKindUi.TOMORROW -> Res.string.tasks_group_tomorrow
-                    TaskGroupKindUi.LATER -> Res.string.tasks_group_later
-                    TaskGroupKindUi.ANYTIME -> Res.string.tasks_group_anytime
-                },
-            )} · $count",
+            .padding(top = LoomSpacing.medium, start = LoomSpacing.extraSmall, bottom = 2.dp)
+            .semantics { heading() },
+        text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = if (kind == TaskGroupKindUi.OVERDUE) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        color = color,
     )
 }

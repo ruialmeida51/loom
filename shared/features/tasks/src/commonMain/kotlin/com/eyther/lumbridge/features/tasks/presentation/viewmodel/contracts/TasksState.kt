@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
@@ -12,11 +13,10 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_messa
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_recurring_message
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_title
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_cancel
+import com.eyther.lumbridge.features.tasks.presentation.mapper.planUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toDateUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskDateUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskGroupKindUi
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskGroupUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentSet
@@ -27,6 +27,8 @@ import kotlinx.datetime.LocalTime
 
 /**
  * @param members Current household members, in the order turns go round.
+ * @param bills The everyday account's repeating bills, soonest first.
+ * @param selectedDay The day whose plans are listed; [anchorDay] is what the calendar shows.
  * @param assigningTask The task whose people are being changed, with the draft choice.
  * @param editingTask The task the form is editing; null while it adds a new one.
  */
@@ -34,7 +36,10 @@ data class TasksState(
     val items: List<TaskDomain> = emptyList(),
     val userId: String = "",
     val members: List<MemberDomain> = emptyList(),
-    val filter: TaskFilterUi = TaskFilterUi.ALL,
+    val bills: List<RecurringExpenseDomain> = emptyList(),
+    val currency: String = "EUR",
+    val kind: PlanKindUi = PlanKindUi.ALL,
+    val onlyMine: Boolean = false,
     val assigneeId: String? = null,
     val takesTurns: Boolean = false,
     val assigningTask: TaskDomain? = null,
@@ -44,6 +49,9 @@ data class TasksState(
     val assigning: Boolean = false,
     val timeZone: String = "UTC",
     val today: String = todayIso(),
+    val selectedDay: LocalDate = LocalDate.parse(today),
+    val anchorDay: LocalDate = selectedDay,
+    val monthOpen: Boolean = false,
     val refreshing: Boolean = false,
     val notificationPrimeRequest: Int = 0,
     val completingIds: PersistentSet<String> = persistentSetOf(),
@@ -81,10 +89,6 @@ data class TasksState(
     val deleting: Boolean = deletingTask?.id in removingIds
 
     val displayError: TextResource? = error ?: loadError
-    val showEmpty: Boolean = !loading &&
-        !refreshing &&
-        items.none { !it.completed && (filter == TaskFilterUi.ALL || it.assigneeId == userId) } &&
-        displayError == null
 
     val orderedTasks: List<TaskDomain> = items.sortedWith(
         compareBy<TaskDomain> { it.completed }
@@ -97,7 +101,7 @@ data class TasksState(
     val showsPeople: Boolean = members.size > 1
 
     val rows = orderedTasks
-        .filter { filter == TaskFilterUi.ALL || it.assigneeId == userId }
+        .filter { !onlyMine || it.assigneeId == userId }
         .map { task ->
             val assignee = members.firstOrNull { it.id == task.assigneeId }
             val activeIds = members.map { it.id }.toSet()
@@ -119,21 +123,25 @@ data class TasksState(
     val assignCanTakeTurns: Boolean = assignDraftId != null &&
         assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
-    val openRows = rows.filterNot { it.task.completed }.toImmutableList()
     val completedRows = rows.filter { it.task.completed }.toImmutableList()
-    val openGroups: ImmutableList<TaskGroupUi> = openRows
-        .groupBy { row -> row.date.toGroupKind() }
-        .entries
-        .sortedBy { it.key.ordinal }
-        .map { (kind, groupRows) -> TaskGroupUi(kind = kind, rows = groupRows.toImmutableList()) }
-        .toImmutableList()
-}
 
-private fun TaskDateUi?.toGroupKind(): TaskGroupKindUi =
-    when {
-        this == null -> TaskGroupKindUi.ANYTIME
-        daysFromToday < 0 -> TaskGroupKindUi.OVERDUE
-        daysFromToday == 0 -> TaskGroupKindUi.TODAY
-        daysFromToday == 1 -> TaskGroupKindUi.TOMORROW
-        else -> TaskGroupKindUi.LATER
-    }
+    // With no bills there is only one kind of thing to show, and nothing to choose.
+    val showsKinds: Boolean = bills.isNotEmpty()
+    val shownKind: PlanKindUi = if (showsKinds) kind else PlanKindUi.ALL
+    val plan: PlanUi = planUi(
+        chores = rows.filter { !it.task.completed && shownKind != PlanKindUi.BILLS },
+        bills = bills.filter {
+            shownKind != PlanKindUi.CHORES && (!onlyMine || it.paidBy == userId)
+        },
+        members = members,
+        userId = userId,
+        currency = currency,
+        timeZone = timeZone,
+        today = LocalDate.parse(today),
+        selected = selectedDay,
+        anchor = anchorDay,
+        monthOpen = monthOpen,
+    )
+    val showsReturn: Boolean = selectedDay != LocalDate.parse(today) || !plan.calendar.showsToday
+    val showEmpty: Boolean = !loading && !refreshing && plan.empty && displayError == null
+}

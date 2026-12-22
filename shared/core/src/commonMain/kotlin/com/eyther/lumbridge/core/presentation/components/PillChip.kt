@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +40,8 @@ private val PillMaximumWidth = 220.dp
 
 /**
  * The one pill used to pick among peers: shopping lists, Money views and similar. The selected
- * pill is solid ink; the others sit on the card surface.
+ * pill is solid ink; the others sit on the card surface. [leading] is for a picture, such as a
+ * person's avatar.
  */
 @Composable
 fun PillChip(
@@ -48,15 +50,22 @@ fun PillChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingGlyph: Glyph? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailingGlyph: Glyph? = null,
     role: Role = Role.Tab,
+    enabled: Boolean = true,
 ) {
     Surface(
         modifier = modifier
             .heightIn(min = PillHeight)
             .widthIn(max = PillMaximumWidth)
             .clip(CircleShape)
-            .selectable(selected = selected, role = role, onClick = onClick),
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = role,
+                onClick = onClick,
+            ),
         shape = CircleShape,
         color = if (selected) {
             MaterialTheme.colorScheme.inverseSurface
@@ -73,12 +82,17 @@ fun PillChip(
     ) {
         Row(
             modifier = Modifier.padding(
-                start = if (leadingGlyph != null) 12.dp else 16.dp,
+                start = when {
+                    leading != null -> 6.dp
+                    leadingGlyph != null -> 12.dp
+                    else -> 16.dp
+                },
                 end = if (trailingGlyph != null) 10.dp else 16.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
+            leading?.invoke()
             leadingGlyph?.let {
                 LoomIcon(
                     modifier = Modifier.size(PillGlyphSize),
@@ -174,14 +188,15 @@ fun PillRowAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    glyphRotation: Float = 0f,
 ) {
     Surface(
         modifier = modifier.heightIn(min = 36.dp),
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 14.dp),
@@ -189,7 +204,7 @@ fun PillRowAction(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             LoomIcon(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(16.dp).rotate(glyphRotation),
                 glyph = glyph,
                 tint = LocalContentColor.current,
                 decorative = true,

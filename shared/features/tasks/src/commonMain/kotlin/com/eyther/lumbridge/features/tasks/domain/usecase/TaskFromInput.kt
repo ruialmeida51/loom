@@ -15,6 +15,7 @@ private const val MAX_TITLE_LENGTH = 160
 /**
  * The task the form describes, checked the same way whether it is new or edited: a title of
  * 1–160 characters, a date for anything that repeats or reminds, and people who can take it.
+ * [previous] is the task being edited.
  */
 internal fun taskFromInput(
     id: String,
@@ -28,6 +29,7 @@ internal fun taskFromInput(
     memberIds: List<String>,
     timeZone: String,
     completed: Boolean = false,
+    previous: TaskDomain? = null,
 ): AppResult<TaskDomain> {
     if (title.trim().length !in 1..MAX_TITLE_LENGTH) {
         return AppResult.Failure(TaskError.InvalidTitle())
@@ -39,6 +41,8 @@ internal fun taskFromInput(
     } catch (_: IllegalArgumentException) {
         return AppResult.Failure(TaskError.InvalidDateTime())
     }
+    // Saving other changes in a short month must not forget that this one belongs to the 31st.
+    val keepsDay = previous?.dueAt == instant && previous?.recurrence == recurrence
     val task = TaskDomain(
         id = id,
         title = title.trim(),
@@ -48,6 +52,11 @@ internal fun taskFromInput(
         notificationEnabled = notificationEnabled,
         assigneeId = assigneeId,
         rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
+        repeatDay = when {
+            !recurrence.followsTheMonth -> null
+            keepsDay -> previous?.repeatDay
+            else -> date?.day
+        },
     )
     if (!task.hasValidPeople()) return AppResult.Failure(TaskError.InvalidAssignee())
     return AppResult.Success(task)

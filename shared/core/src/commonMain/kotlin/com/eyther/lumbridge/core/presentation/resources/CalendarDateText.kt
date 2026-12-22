@@ -18,6 +18,9 @@ import com.eyther.lumbridge.core.generated.resources.calendar_october
 import com.eyther.lumbridge.core.generated.resources.calendar_september
 import com.eyther.lumbridge.core.generated.resources.calendar_friday
 import com.eyther.lumbridge.core.generated.resources.calendar_monday
+import com.eyther.lumbridge.core.generated.resources.calendar_month_year
+import com.eyther.lumbridge.core.generated.resources.calendar_range
+import com.eyther.lumbridge.core.generated.resources.calendar_range_in_month
 import com.eyther.lumbridge.core.generated.resources.calendar_saturday
 import com.eyther.lumbridge.core.generated.resources.calendar_sunday
 import com.eyther.lumbridge.core.generated.resources.calendar_thursday
@@ -43,8 +46,33 @@ fun weekdayDateText(date: LocalDate): String =
         calendarDateText(day = date.dayOfMonth, month = date.month),
     )
 
+/** The first letters of a weekday, for a calendar's columns. */
 @Composable
-private fun weekdayName(day: DayOfWeek): String =
+fun shortWeekdayText(day: DayOfWeek): String = weekdayName(day).take(3)
+
+/** The month a calendar shows, such as "December 2026". */
+@Composable
+fun monthYearText(date: LocalDate): String =
+    stringResource(Res.string.calendar_month_year, monthName(date.month), date.year)
+        .replaceFirstChar { it.uppercase() }
+
+/** A week in words, such as "21–27 December", naming both months when it crosses into another. */
+@Composable
+fun dateRangeText(first: LocalDate, last: LocalDate): String {
+    val end = calendarDateText(day = last.day, month = last.month)
+    return if (first.month == last.month) {
+        stringResource(Res.string.calendar_range_in_month, first.day, end)
+    } else {
+        stringResource(
+            Res.string.calendar_range,
+            calendarDateText(day = first.day, month = first.month),
+            end,
+        )
+    }
+}
+
+@Composable
+fun weekdayName(day: DayOfWeek): String =
     stringResource(
         when (day) {
             DayOfWeek.MONDAY -> Res.string.calendar_monday

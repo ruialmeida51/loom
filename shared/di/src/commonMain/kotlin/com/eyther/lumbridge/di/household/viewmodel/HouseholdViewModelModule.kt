@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccoun
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
@@ -224,6 +225,7 @@ class HouseholdViewModelModule {
         removeTaskUseCase: RemoveTaskUseCase,
         assignTaskUseCase: AssignTaskUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
+        getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
         context: HouseholdContextDomain,
     ): TasksScreenViewModelContract =
         TasksScreenViewModel(
@@ -235,6 +237,7 @@ class HouseholdViewModelModule {
             removeTaskUseCase = removeTaskUseCase,
             assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
+            getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,
         )
 
     @KoinViewModel(binds = [HouseholdDetailsScreenViewModelContract::class])

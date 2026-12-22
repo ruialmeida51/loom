@@ -33,7 +33,7 @@ Nested shopping and receipts: [Shopping groups](docs/screenshots/shopping-nested
 - Home, Shopping, Money, Tasks and More tabs, with compact Home quick actions, a full Tasks list and secondary News under More and on Home. Household selection and global My account follow Plannot’s portal pattern.
 - Multiple households, owner invitations, quick switching, and restoring the last accessible household. My account is available before the first household exists.
 - Named shared shopping lists with aligned Enter-to-add, completed-item selection and bulk deletion, Keep-style swipe nesting, optional editing, undo, favorites, moving items, and list rename/archive/restore/delete.
-- Household tasks with optional dates/notifications, daily/weekly repeats and completion feedback.
+- Household tasks with optional dates/notifications, daily/weekly/monthly/yearly repeats and completion feedback.
 - Short skeleton transitions for first loads and pull-to-refresh, preserving drafts and scroll underneath, compact Home shopping previews and six-character household invitations.
 - Independent Everyday and trip/event accounts with one currency each and household-member participants.
 - Dedicated expense entry/detail/editing, equal/weighted-share/exact-amount/percentage splits with steppers, who-pays-whom balances and repayments. Attach one private receipt photo from the camera/gallery, retry an upload without repeating the expense, and zoom to read or confirm deletion.

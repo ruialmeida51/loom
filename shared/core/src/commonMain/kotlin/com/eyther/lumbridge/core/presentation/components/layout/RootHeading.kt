@@ -1,6 +1,8 @@
 package com.eyther.lumbridge.core.presentation.components.layout
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
@@ -9,16 +11,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 private val RootHeadingMinimumHeight = 48.dp // Align static headings with accessible selectors.
 
-/** Static root headings share the height and baseline of the shopping/account selectors. */
+/** A tab's name, with the [actions] that concern the whole page at its end. */
 @Composable
-fun RootHeading(title: String, modifier: Modifier = Modifier) {
-    Box(
+fun RootHeading(
+    title: String,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
         modifier = modifier.fillMaxWidth().heightIn(min = RootHeadingMinimumHeight),
-        contentAlignment = Alignment.CenterStart,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
-        Text(text = title, style = MaterialTheme.typography.displaySmall)
+        Text(
+            modifier = Modifier.weight(1f),
+            text = title,
+            style = MaterialTheme.typography.displaySmall,
+        )
+        actions()
     }
 }

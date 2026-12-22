@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.date_days_ago
 import com.eyther.lumbridge.features.tasks.generated.resources.date_in_days
@@ -14,18 +14,16 @@ import com.eyther.lumbridge.features.tasks.generated.resources.date_today
 import com.eyther.lumbridge.features.tasks.generated.resources.date_tomorrow
 import com.eyther.lumbridge.features.tasks.generated.resources.date_yesterday
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskDateUi
-import kotlinx.datetime.Month
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TaskDueDate(date: TaskDateUi, modifier: Modifier = Modifier) {
     val relative = taskRelativeDayText(date.daysFromToday)
-    val absolute = calendarDateText(
-        day = date.day,
-        month = Month.entries[date.month - 1],
-        year = date.year,
-    )
+    val today = date.date.minus(DatePeriod(days = date.daysFromToday))
+    val absolute = calendarShortDateText(date = date.date, currentYear = today.year)
     Text(
         modifier = modifier,
         text = if (date.time == null) {

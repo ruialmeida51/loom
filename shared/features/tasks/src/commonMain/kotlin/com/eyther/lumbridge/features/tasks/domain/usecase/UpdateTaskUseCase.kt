@@ -38,6 +38,7 @@ class UpdateTaskUseCase(
                 memberIds = memberIds,
                 timeZone = context.timeZone,
                 completed = task.completed,
+                previous = task,
             )
             .andThen { updated ->
                 when (val result = taskDataSource.updateTask(updated)) {

@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.domain
 
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,9 @@ import kotlinx.datetime.LocalDate
 class NextBillTest {
     private val source = RecurringExpenseFixtureDataSource()
     private val getNextBillStreamUseCase = GetNextBillStreamUseCase(
-        recurringExpenseDataSource = source,
+        getActiveBillsStreamUseCase = GetActiveBillsStreamUseCase(
+            recurringExpenseDataSource = source,
+        ),
     )
 
     @Test

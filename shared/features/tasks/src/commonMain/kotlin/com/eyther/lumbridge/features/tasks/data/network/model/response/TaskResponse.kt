@@ -15,4 +15,6 @@ internal data class TaskResponse(
     @SerialName("notification_enabled") val notificationEnabled: Boolean = true,
     @SerialName("assignee_id") val assigneeId: String? = null,
     @SerialName("rotation") val rotation: List<String> = emptyList(),
+    @SerialName("repeat_months") val repeatMonths: Int? = null,
+    @SerialName("repeat_day") val repeatDay: Int? = null,
 )

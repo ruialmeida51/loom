@@ -6,6 +6,8 @@
 - Tap + on Home to add an item or an expense, or + Chore for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.
 - The tabs have a new order: Home, Shopping, Plan, Money and House. Plan is where Tasks was.
+- Plan shows your week at a glance, with chores and bills on their days. Tap Show month for the whole month.
+- Chores can now repeat every month or every year, and new ones start with quick picks for when, how often and who.
 - Shopping: drag the dots beside an item to put your list in any order. Everyone sees the same order.
 - Shopping: tap an item, then + to add another right below it.
 - Shopping has a calmer look: see how much is in the basket, and tap Clear to empty it.

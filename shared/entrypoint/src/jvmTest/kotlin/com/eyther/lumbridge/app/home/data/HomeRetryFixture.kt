@@ -10,6 +10,7 @@ import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedDataSource
@@ -97,7 +98,11 @@ internal class HomeRetryFixture(
                 ),
             getNextBillStreamUseCase =
                 GetNextBillStreamUseCase(
-                    recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
+                    getActiveBillsStreamUseCase =
+                        GetActiveBillsStreamUseCase(
+                            recurringExpenseDataSource =
+                                DemoRecurringExpenseDataSource(store = store),
+                        ),
                 ),
             getMembersStreamUseCase =
                 GetMembersStreamUseCase(householdDataSource = DemoHouseholdDataSource(store = store)),

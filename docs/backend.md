@@ -110,6 +110,11 @@ locked/expected-date `complete_task` RPC. Keep both compatibility endpoints unti
 retired. The local SQL suite tests old/new completion, membership isolation, daylight saving and
 notification queue cancellation using disposable fixtures, never hosted household records.
 
+`20261222230000_monthly_and_yearly_tasks.sql` adds `repeat_months` (1 or 12) and `repeat_day` to
+tasks. Apply it before distributing a build that offers monthly chores. Older builds fail on a
+recurrence they do not know, so those chores keep `recurrence = 'weekly'` for them; completing one
+from any build still moves it by its real interval.
+
 ## Shopping groups and receipts
 
 `reorder_shopping_items` takes the order a client shows and swaps the positions those rows already

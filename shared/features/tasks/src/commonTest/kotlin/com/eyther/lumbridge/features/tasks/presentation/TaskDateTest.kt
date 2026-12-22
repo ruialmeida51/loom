@@ -30,9 +30,8 @@ class TaskDateTest {
             assertNotNull(task.toDateUi(today = LocalDate(2026, 11, 16), timeZone = "Asia/Tokyo"))
         assertEquals(1, lisbon.daysFromToday)
         assertEquals(2, tokyo.daysFromToday)
-        assertEquals(18, tokyo.day)
+        assertEquals(LocalDate(2026, 11, 18), tokyo.date)
         assertEquals("08:30", tokyo.time)
-        assertNull(tokyo.year)
     }
 
     @Test
@@ -47,8 +46,7 @@ class TaskDateTest {
             )
         val date = assertNotNull(task.toDateUi(today = LocalDate(2027, 1, 2), timeZone = "UTC"))
         assertEquals(-2, date.daysFromToday)
-        assertEquals(2026, date.year)
-        assertEquals(12, date.month)
+        assertEquals(LocalDate(2026, 12, 31), date.date)
         assertNull(date.time, "A due date alone is not a notification time")
     }
 

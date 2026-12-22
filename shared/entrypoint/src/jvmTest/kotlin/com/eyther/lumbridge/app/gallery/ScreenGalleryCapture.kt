@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -230,6 +231,14 @@ class ScreenGalleryCapture {
         householdTour("tasks") { save ->
             open("plan", "tasks_content")
             save("tasks")
+            onNodeWithTag("calendar_toggle").tap()
+            save("plan-month")
+            onNodeWithTag("calendar_toggle").tap()
+            onNodeWithContentDescription("Chore options: Take the recycling out").tap()
+            onNodeWithText("Change who does it").tap()
+            awaitTag("save_task_assignee")
+            save("task-who")
+            onNodeWithText("Cancel").tap()
             onNodeWithTag("add_task").tap()
             awaitTag("task_title")
             onNodeWithTag("task_title").performTextInput("Clean the bathroom")

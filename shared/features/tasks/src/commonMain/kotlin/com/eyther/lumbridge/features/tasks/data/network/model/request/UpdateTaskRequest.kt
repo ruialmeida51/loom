@@ -12,4 +12,6 @@ internal data class UpdateTaskRequest(
     @SerialName("notification_enabled") val notificationEnabled: Boolean,
     @SerialName("assignee_id") val assigneeId: String?,
     @SerialName("rotation") val rotation: List<String>,
+    @SerialName("repeat_months") val repeatMonths: Int?,
+    @SerialName("repeat_day") val repeatDay: Int?,
 )

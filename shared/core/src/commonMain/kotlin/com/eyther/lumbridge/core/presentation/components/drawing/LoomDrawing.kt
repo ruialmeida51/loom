@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.drawing_basket
 import com.eyther.lumbridge.core.generated.resources.drawing_house
 import com.eyther.lumbridge.core.generated.resources.drawing_piggy
+import com.eyther.lumbridge.core.generated.resources.drawing_plant
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -15,6 +16,7 @@ enum class LoomDrawing(internal val resource: DrawableResource) {
     BASKET(Res.drawable.drawing_basket),
     HOUSE(Res.drawable.drawing_house),
     PIGGY(Res.drawable.drawing_piggy),
+    PLANT(Res.drawable.drawing_plant),
 }
 
 /** A picture that decorates the words beside it, so screen readers skip it. */

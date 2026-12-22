@@ -15,7 +15,7 @@ This document records the agreed direction. Planned capabilities below are not y
 
 ## Existing foundation
 
-The app already supports multiple households, creating and joining households, invitations, household switching, multiple named shared shopping lists with editing, undo, favorites, and reuse, tasks with optional dates/notifications and daily/weekly repeats, expense splitting and repayments, monthly recurring expense schedules with pause/resume/cancel controls, current account balances and settlements, manageable RSS subscriptions, and light/dark/system themes.
+The app already supports multiple households, creating and joining households, invitations, household switching, multiple named shared shopping lists with editing, undo, favorites, and reuse, tasks with optional dates/notifications and daily/weekly/monthly/yearly repeats, expense splitting and repayments, monthly recurring expense schedules with pause/resume/cancel controls, current account balances and settlements, manageable RSS subscriptions, and light/dark/system themes.
 
 The live app currently requires a connection. Sample-household changes are held in memory. Real push delivery still requires Firebase/APNs configuration as described in [backend setup](backend.md).
 

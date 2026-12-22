@@ -6,8 +6,11 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
+import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -25,7 +28,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_reopened
 import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,6 +54,7 @@ class TasksScreenViewModel(
     private val removeTaskUseCase: RemoveTaskUseCase,
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
+    private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
 ) : TasksScreenViewModelContract() {
 
     private data class InnerInputState(
@@ -74,6 +78,7 @@ class TasksScreenViewModel(
             timeZone = context.timeZone,
             today = todayIso(context.timeZone),
             userId = context.userId,
+            currency = context.currency,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -104,6 +109,19 @@ class TasksScreenViewModel(
                 }
         }
         .observeWith(viewModelScope) { state ->
+            // Bills belong to Money; the plan is still useful when they cannot be read.
+            refreshRequests
+                .flatMapLatest { getActiveBillsStreamUseCase(accountId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            bills = result.value,
+                        )
+                        is AppResult.Failure -> this
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
                     getTasksStreamUseCase()
@@ -113,20 +131,19 @@ class TasksScreenViewModel(
                 }
                 .map { it to todayIso(context.timeZone) }
                 .updateState(state) { (result, currentDate) ->
+                    val current = withToday(currentDate)
                     when (result) {
                         is AppResult.Success ->
-                            copy(
+                            current.copy(
                                 items = result.value,
                                 loading = false,
                                 refreshing = false,
-                                today = currentDate,
                                 loadError = null,
                             )
                         is AppResult.Failure ->
-                            copy(
+                            current.copy(
                                 loading = false,
                                 refreshing = false,
-                                today = currentDate,
                                 loadError = result.error.toTasksTextResource(),
                             )
                     }
@@ -138,8 +155,15 @@ class TasksScreenViewModel(
     override fun onAddSheetVisibilityChanged(value: Boolean) {
         if (!value && state.value.busy) return
 
-        if (value)
-            inputState.value = InnerInputState(date = LocalDate.parse(todayIso(context.timeZone)))
+        if (value) {
+            val today = LocalDate.parse(todayIso(context.timeZone))
+            // Adding while a later day is open means adding to that day.
+            val planned = state.value.selectedDay > today
+            inputState.value = InnerInputState(
+                date = if (planned) state.value.selectedDay else today,
+                hasDueDate = planned,
+            )
+        }
 
         mutableState.update { oldState ->
             oldState.copy(
@@ -202,8 +226,10 @@ class TasksScreenViewModel(
 
     override fun onRecurrenceChanged(value: TaskRecurrenceDomain) {
         inputState.update { oldState ->
+            // Repeating needs a day to start from; the form already holds one to offer.
             oldState.copy(
                 recurrence = value,
+                hasDueDate = oldState.hasDueDate || value != TaskRecurrenceDomain.NONE,
             )
         }
     }
@@ -261,10 +287,63 @@ class TasksScreenViewModel(
         }
     }
 
-    override fun onFilterChanged(value: TaskFilterUi) {
+    override fun onKindChanged(value: PlanKindUi) {
         mutableState.update { oldState ->
             oldState.copy(
-                filter = value,
+                kind = value,
+            )
+        }
+    }
+
+    override fun onOnlyMineChanged(value: Boolean) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                onlyMine = value,
+            )
+        }
+    }
+
+    override fun onDaySelected(value: LocalDate) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedDay = value,
+                anchorDay = value,
+            )
+        }
+    }
+
+    override fun onCalendarMoved(forward: Boolean) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                anchorDay = calendarStep(
+                    anchor = oldState.anchorDay,
+                    expanded = oldState.monthOpen,
+                    forward = forward,
+                ),
+            )
+        }
+    }
+
+    override fun onMonthToggled() {
+        mutableState.update { oldState ->
+            // Folding keeps the chosen day in sight when it belongs to the month on show.
+            val showsSelected = oldState.selectedDay in calendarDates(
+                anchor = oldState.anchorDay,
+                expanded = oldState.monthOpen,
+            )
+            oldState.copy(
+                monthOpen = !oldState.monthOpen,
+                anchorDay = if (showsSelected) oldState.selectedDay else oldState.anchorDay,
+            )
+        }
+    }
+
+    override fun onReturnToToday() {
+        mutableState.update { oldState ->
+            val today = LocalDate.parse(oldState.today)
+            oldState.copy(
+                selectedDay = today,
+                anchorDay = today,
             )
         }
     }
@@ -539,4 +618,15 @@ class TasksScreenViewModel(
             }
         }
     }
+}
+
+/** Moves on to a new day, taking the calendar along unless the user is looking at another one. */
+private fun TasksState.withToday(value: String): TasksState {
+    val old = LocalDate.parse(today)
+    val new = LocalDate.parse(value)
+    return copy(
+        today = value,
+        selectedDay = if (selectedDay == old) new else selectedDay,
+        anchorDay = if (anchorDay == old) new else anchorDay,
+    )
 }

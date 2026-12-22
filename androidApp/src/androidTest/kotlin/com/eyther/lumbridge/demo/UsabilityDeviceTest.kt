@@ -532,7 +532,7 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
         compose
-            .onNodeWithContentDescription("Task options: Water the plants")
+            .onNodeWithContentDescription("Chore options: Water the plants")
             .performScrollTo()
             .performClick()
         compose.onNodeWithText("Delete").performClick()

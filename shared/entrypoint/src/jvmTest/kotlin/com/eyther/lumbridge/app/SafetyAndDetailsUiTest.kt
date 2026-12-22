@@ -70,23 +70,23 @@ class SafetyAndDetailsUiTest {
             startApp(theme = "DARK")
             onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
-            onNodeWithContentDescription("Task options: Water the plants")
+            onNodeWithContentDescription("Chore options: Water the plants")
                 .performScrollTo()
                 .performClick()
             onNodeWithText("Delete").performClick()
-            onNodeWithText("Delete task?").assertIsDisplayed()
+            onNodeWithText("Delete chore?").assertIsDisplayed()
             onNodeWithText("Future repetitions will also stop.", substring = true).assertExists()
             capture("task-delete-confirmation-dark-narrow")
             onNodeWithText("Cancel").performClick()
             onNodeWithContentDescription("Water the plants").assertExists()
-            onNodeWithContentDescription("Task options: Water the plants")
+            onNodeWithContentDescription("Chore options: Water the plants")
                 .performScrollTo()
                 .performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_task").performClick()
             onNodeWithTag("confirm_delete_task").assertDoesNotExist()
             onNodeWithContentDescription("Water the plants").assertDoesNotExist()
-            onNodeWithText("Task deleted").assertExists()
+            onNodeWithText("Chore deleted").assertExists()
         }
 
     @Test
@@ -134,7 +134,7 @@ class SafetyAndDetailsUiTest {
                 .performScrollToNode(hasTestTag("member_payment"))
             onNodeWithTag("pay_mbway").assertExists()
             onNodeWithTag("pay_paypal").assertExists()
-            onNodeWithText("Tasks").assertExists()
+            onNodeWithText("Chores").assertExists()
             capture("member-profile-light")
         }
 
