@@ -112,6 +112,10 @@ notification queue cancellation using disposable fixtures, never hosted househol
 
 ## Shopping groups and receipts
 
+`reorder_shopping_items` takes the order a client shows and swaps the positions those rows already
+hold. It never changes versions or groups, ignores rows it cannot find, and leaves rows the client
+did not list where they are.
+
 `shopping_items.parent_id` supports one same-household/list nesting level. The group RPC freezes all
 affected versions before applying parent/child changes; legacy single-item writes are reconciled by
 triggers. Bulk completed removal returns the current list rows, including children promoted by parent
