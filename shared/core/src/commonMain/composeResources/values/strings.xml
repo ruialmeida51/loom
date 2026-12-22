@@ -57,6 +57,7 @@
     <string name="icon_repeat">Repeats</string>
     <string name="icon_language">Language</string>
     <string name="icon_share">Share</string>
+    <string name="icon_grip">Drag handle</string>
     <string name="picture_choose">Choose photo</string>
     <string name="picture_remove">Remove photo</string>
     <string name="icon_bills">Bills</string>

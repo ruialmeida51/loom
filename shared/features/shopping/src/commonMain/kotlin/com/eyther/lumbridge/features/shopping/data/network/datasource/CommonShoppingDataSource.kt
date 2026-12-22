@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.shopping.data.network.model.request.AddShop
 import com.eyther.lumbridge.features.shopping.data.network.model.request.InsertShoppingItemAfterRequest
 import com.eyther.lumbridge.features.shopping.data.network.model.request.DeleteShoppingListRequest
 import com.eyther.lumbridge.features.shopping.data.network.model.request.RemoveCompletedShoppingItemsRequest
+import com.eyther.lumbridge.features.shopping.data.network.model.request.ReorderShoppingItemsRequest
 import com.eyther.lumbridge.features.shopping.data.network.model.request.SaveShoppingGroupRequest
 import com.eyther.lumbridge.features.shopping.data.network.model.response.ShoppingItemResponse
 import com.eyther.lumbridge.features.shopping.data.network.model.response.ShoppingListResponse
@@ -111,6 +112,25 @@ class CommonShoppingDataSource(
                 client
                     .postgrest
                     .rpc("insert_shopping_item_after", request)
+                    .decodeList<ShoppingItemResponse>()
+                    .map { it.toDomain() }
+            }
+        }
+
+    override suspend fun reorderItems(
+        listId: String,
+        itemIds: List<String>,
+    ): AppResult<List<ShoppingItemDomain>> =
+        safeApiCall(mapError = Exception::toShoppingError) {
+            val request = ReorderShoppingItemsRequest(
+                householdId = context.id,
+                listId = listId,
+                itemIds = itemIds,
+            )
+            access.write { client ->
+                client
+                    .postgrest
+                    .rpc("reorder_shopping_items", request)
                     .decodeList<ShoppingItemResponse>()
                     .map { it.toDomain() }
             }

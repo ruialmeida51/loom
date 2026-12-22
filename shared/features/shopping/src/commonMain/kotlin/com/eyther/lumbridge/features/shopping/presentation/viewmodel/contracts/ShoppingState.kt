@@ -7,6 +7,9 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear_message
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear_title
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_confirm
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_message
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_title
@@ -35,11 +38,8 @@ data class ShoppingState(
     val savingItemIds: PersistentSet<String> = persistentSetOf(),
     val pendingEntries: List<ShoppingEntryUi> = emptyList(),
     val entryRevision: Long = 0,
-    val selectingCompleted: Boolean = false,
-    val selectedCompletedIds: PersistentSet<String> = persistentSetOf(),
-    val pendingCompletedDeletion: ImmutableList<ShoppingItemDomain> = persistentListOf(),
-    val confirmingCompletedDeletion: Boolean = false,
-    val deletingCompleted: Boolean = false,
+    val basketToClear: ImmutableList<ShoppingItemDomain> = persistentListOf(),
+    val clearingBasket: Boolean = false,
     val successMessage: TextResource? = null,
     val deletingList: ShoppingListDomain? = null,
     val deletingItem: ShoppingItemDomain? = null,
@@ -55,7 +55,6 @@ data class ShoppingState(
     val draftAfterId: String? = null,
     val draftName: String = "",
     val movingItem: ShoppingItemDomain? = null,
-    val showChecked: Boolean = false,
     val showLists: Boolean = false,
     val showFavorites: Boolean = false,
     val showListForm: Boolean = false,
@@ -76,6 +75,16 @@ data class ShoppingState(
                 args = listOf(item.displayName()),
             ),
             confirmText = TextResource.Resource(Res.string.item_delete_confirm),
+            cancelText = TextResource.Resource(Res.string.ui_cancel),
+        )
+    }
+    val clearBasketConfirmation: DestructiveConfirmationUi? = if (basketToClear.isEmpty()) {
+        null
+    } else {
+        DestructiveConfirmationUi(
+            title = TextResource.Resource(Res.string.basket_clear_title),
+            message = TextResource.Resource(Res.string.basket_clear_message),
+            confirmText = TextResource.Resource(Res.string.basket_clear),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     }
@@ -173,11 +182,6 @@ data class ShoppingState(
         selectedList != null &&
         !busy &&
         !refreshing
-    val selectedCompletedItems: ImmutableList<ShoppingItemDomain> = completedItems
-        .filter { it.id in selectedCompletedIds }
-        .toImmutableList()
-    val allCompletedSelected: Boolean = completedItems.isNotEmpty() &&
-        selectedCompletedItems.size == completedItems.size
 
     val moveTargets: ImmutableList<ShoppingListDomain> = activeLists
         .filterNot { it.id == (movingItem?.listId ?: selectedListId) }

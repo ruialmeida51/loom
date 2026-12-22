@@ -1,10 +1,12 @@
 package com.eyther.lumbridge.features.shopping.presentation.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,10 +31,11 @@ fun ShoppingDraftRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = ShoppingRowHeight)
             .padding(start = if (indented) ShoppingIndentation else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Spacer(Modifier.width(ShoppingHandleWidth))
         CheckCircle(
             modifier = Modifier.size(48.dp),
             checked = false,
@@ -47,5 +50,10 @@ fun ShoppingDraftRow(
             onDeleteEmpty = onDeleteEmpty,
             placeholder = stringResource(Res.string.checklist_add_item),
         )
+        if (value.isNotBlank())
+            ShoppingAddButton(
+                modifier = Modifier.testTag("add_below_draft"),
+                onClick = onNext,
+            )
     }
 }

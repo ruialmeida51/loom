@@ -81,6 +81,7 @@ class DesignFlowsUiTest {
                 rows.indexOf("edit_Limes"),
                 "The new line sits directly below the edited row: $rows",
             )
+            onNodeWithTag("edit_Limes").performClick()
             onNodeWithTag("actions_Limes").performClick()
             onNodeWithText("Move to another list").assertDoesNotExist()
             onNodeWithText("Group under previous item").assertDoesNotExist()

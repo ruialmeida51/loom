@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Shopping: drag the dots beside an item to put your list in any order. Everyone sees the same order.
+- Shopping: tap an item, then + to add another right below it.
+- Shopping has a calmer look: see how much is in the basket, and tap Clear to empty it.
+
 ## [4.0.32] - 2026-12-02
 
 - Recurring bills always lists the bills of the account you're looking at in Money.

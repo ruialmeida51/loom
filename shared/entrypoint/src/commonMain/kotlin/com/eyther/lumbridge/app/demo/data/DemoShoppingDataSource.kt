@@ -58,6 +58,20 @@ class DemoShoppingDataSource(private val store: DemoHouseholdStore) : ShoppingDa
         changes
     }
 
+    override suspend fun reorderItems(
+        listId: String,
+        itemIds: List<String>,
+    ): AppResult<List<ShoppingItemDomain>> = safeCall {
+        requireDomain(store.shopping.value.lists.any { it.id == listId }) {
+            ShoppingError.AccessDenied()
+        }
+        val moved = store.shopping.value.reorder(listId = listId, itemIds = itemIds)
+        store.shopping.update { snapshot ->
+            snapshot.withPositions(positions = moved.associate { it.id to it.position })
+        }
+        moved
+    }
+
     override suspend fun saveItem(item: ShoppingItemDomain) = safeCall {
         val before = store.shopping.value.items.firstOrNull { it.id == item.id }
             ?: throw ShoppingError.ItemNotFound()

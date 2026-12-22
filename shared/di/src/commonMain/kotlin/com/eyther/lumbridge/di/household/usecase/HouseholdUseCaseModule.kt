@@ -90,6 +90,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListU
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
@@ -439,6 +440,14 @@ class HouseholdUseCaseModule {
     ): SetThemeUseCase =
         SetThemeUseCase(
             settingsDataSource = settingsDataSource,
+        )
+
+    @Single
+    fun provideReorderShoppingItemsUseCase(
+        shoppingDataSource: ShoppingDataSource,
+    ): ReorderShoppingItemsUseCase =
+        ReorderShoppingItemsUseCase(
+            shoppingDataSource = shoppingDataSource,
         )
 
     @Single

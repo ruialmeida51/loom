@@ -156,6 +156,8 @@ class ScreenGalleryCapture {
         householdTour("shopping") { save ->
             open("shopping", "shopping_content")
             save("shopping")
+            onNodeWithTag("edit_Avocados").tap()
+            save("shopping-editing")
             onNodeWithTag("actions_Avocados").tap()
             save("shopping-item-menu")
         },
@@ -168,6 +170,7 @@ class ScreenGalleryCapture {
         },
         householdTour("shopping-favourites") { save ->
             open("shopping", "shopping_content")
+            onNodeWithTag("edit_Avocados").tap()
             onNodeWithTag("actions_Avocados").tap()
             onNodeWithText("Add to favourites").tap()
             onNodeWithTag("shopping_favorites").performScrollTo().tap()

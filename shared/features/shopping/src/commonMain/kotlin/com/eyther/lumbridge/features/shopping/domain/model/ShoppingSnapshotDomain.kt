@@ -111,6 +111,28 @@ data class ShoppingSnapshotDomain(
         return listOf(item.copy(parentId = parentId, position = anchor.position + 1)) + moved
     }
 
+    /**
+     * Mirrors the server's reorder rule: the listed rows trade the positions they already hold, and
+     * every other row stays where it is. Returns the rows that moved.
+     */
+    fun reorder(listId: String, itemIds: List<String>): List<ShoppingItemDomain> {
+        val rows = items.filter { it.listId == listId && !it.removed }.associateBy { it.id }
+        val wanted = itemIds.distinct().mapNotNull { rows[it] }
+        val positions = wanted.map { it.position }.sorted()
+        return wanted
+            .zip(positions) { item, position -> item.copy(position = position) }
+            .filter { it.position != rows.getValue(it.id).position }
+    }
+
+    fun withPositions(positions: Map<String, Long>): ShoppingSnapshotDomain =
+        if (positions.isEmpty()) this
+        else
+            copy(
+                items = items.map { item ->
+                    positions[item.id]?.let { item.copy(position = it) } ?: item
+                },
+            )
+
     fun resolveActiveListId(preferredId: String): String =
         activeLists.firstOrNull { it.id == preferredId }?.id
             ?: activeLists.firstOrNull { it.name == "Groceries" }?.id

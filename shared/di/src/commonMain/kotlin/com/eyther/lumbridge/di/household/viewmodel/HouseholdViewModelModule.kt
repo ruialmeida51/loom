@@ -91,6 +91,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListU
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
@@ -283,6 +284,7 @@ class HouseholdViewModelModule {
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
         selectShoppingListUseCase: SelectShoppingListUseCase,
         addShoppingItemsUseCase: AddShoppingItemsUseCase,
+        reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
         saveShoppingItemUseCase: SaveShoppingItemUseCase,
         saveShoppingListUseCase: SaveShoppingListUseCase,
         deleteShoppingListUseCase: DeleteShoppingListUseCase,
@@ -294,6 +296,7 @@ class HouseholdViewModelModule {
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
             selectShoppingListUseCase = selectShoppingListUseCase,
             addShoppingItemsUseCase = addShoppingItemsUseCase,
+            reorderShoppingItemsUseCase = reorderShoppingItemsUseCase,
             saveShoppingItemUseCase = saveShoppingItemUseCase,
             saveShoppingListUseCase = saveShoppingListUseCase,
             deleteShoppingListUseCase = deleteShoppingListUseCase,

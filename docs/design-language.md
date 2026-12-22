@@ -100,7 +100,11 @@ must load the actual record before accepting changes. A failed save retains the 
 Shopping is the working checklist. Enter submits a row and leaves the next draft focused above
 IME. Serialize writes in entry order; preserve composer identity and checkbox/text geometry through
 pending/acknowledged rows. Failures keep per-row retry/removal. Server-owned positions preserve order.
-Completed items stay collapsed and support Select/Select all. Confirmed bulk deletion freezes record
+The dots before each checkbox drag a row, with its grouped items, to a new place; a grouped item
+stays inside its group. The new order shows at once and is saved when the row is dropped; the same
+moves exist as accessibility actions. A row shows its add button and overflow menu only while it is
+being edited. Checked items sit under In the basket with one Clear action, and the header counts
+them. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
@@ -143,8 +147,7 @@ Android system bars/IME and iOS gestures require native verification. Keep those
 ## Shopping groups and receipt photos
 
 Shopping supports a single Keep-style indentation level. Right swipe groups an item beneath the
-preceding root; left swipe moves it out. The overflow menu and accessibility actions provide the same
-commands. Indentation is 24 dp; the root checkbox, pending entry and composer retain identical touch
+preceding root; left swipe moves it out. Accessibility actions provide the same commands. Indentation is 24 dp; the root checkbox, pending entry and composer retain identical touch
 geometry. Parent completion includes children. Moving a parent moves its children; deleting it
 promotes surviving children, and Undo restores the relationship when versions still match.
 

@@ -2,12 +2,14 @@ package com.eyther.lumbridge.features.shopping.presentation.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +30,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
@@ -51,12 +52,22 @@ fun ShoppingEntryRow(
     onFocusLost: () -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CheckCircle(
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = ShoppingRowHeight),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(ShoppingHandleWidth))
+        // Sits where the checkboxes do, so the text lines up with the items above.
+        Box(
             modifier = Modifier.size(48.dp).testTag("shopping_entry_checkbox"),
-            checked = false,
-            onCheckedChange = null,
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            LoomIcon(
+                glyph = Glyph.PLUS,
+                tint = MaterialTheme.colorScheme.primary,
+                decorative = true,
+            )
+        }
         BasicTextField(
             modifier = Modifier
                 .weight(1f)
@@ -104,9 +115,7 @@ fun ShoppingEntryRow(
                             )
                         input()
                     }
-                    IconButton(onClick = onSubmit, enabled = canSubmit) {
-                        LoomIcon(glyph = Glyph.PLUS)
-                    }
+                    if (canSubmit) ShoppingAddButton(onClick = onSubmit)
                 }
             },
         )

@@ -41,7 +41,6 @@
   <string name="ui_restore">Restore</string>
   <string name="ui_archive">Archive</string>
   <string name="ui_new_list">New list</string>
-  <string name="lists_header">Lists</string>
   <string name="ui_done">Done</string>
   <string name="ui_name_your_list">Name your list</string>
   <string name="ui_list_name">List name</string>
@@ -81,10 +80,6 @@
         <item quantity="one">+%1$d more</item>
         <item quantity="other">+%1$d more</item>
     </plurals>
-    <plurals name="checklist_completed">
-        <item quantity="one">Completed (%1$d)</item>
-        <item quantity="other">Completed (%1$d)</item>
-    </plurals>
     <string name="entry_retry">Retry</string>
     <string name="lists_empty">Make room for your next list</string>
     <string name="lists_empty_description">Create a checklist everyone in this household can use.</string>
@@ -92,17 +87,6 @@
     <string name="list_delete">Delete</string>
     <string name="list_delete_title">Delete this list?</string>
     <string name="list_delete_message">“%1$s” and all its items will be permanently deleted for everyone in this household.</string>
-    <string name="completed_select">Select completed</string>
-    <string name="completed_select_short">Select</string>
-    <string name="completed_expanded">Expanded</string>
-    <string name="completed_collapsed">Collapsed</string>
-    <string name="completed_cancel_selection">Cancel selection</string>
-    <string name="completed_select_all">Select all</string>
-    <string name="completed_deselect_all">Deselect all</string>
-    <string name="completed_delete_selected">Delete (%1$d)</string>
-    <string name="completed_delete_title">Delete selected groceries?</string>
-    <string name="completed_delete_message">Remove %1$d completed items for everyone in this household.</string>
-    <string name="completed_deleted">Completed groceries deleted: %1$d</string>
     <string name="entry_discard_description">Discard unsaved grocery: %1$s</string>
     <string name="completed_invalid_selection">Select up to 1,000 completed groceries from one list.</string>
     <string name="item_delete_title">Delete grocery?</string>
@@ -111,8 +95,18 @@
     <string name="group_nest">Group under previous item</string>
     <string name="group_unnest">Move out of group</string>
     <string name="group_invalid">Keep groups one level deep, in the same list. Refresh and try again.</string>
-    <string name="completed_delete_confirm">Delete</string>
     <string name="share_list">Share</string>
     <string name="share_empty">Nothing left to buy ✨</string>
     <string name="share_footer">Shared from Loom</string>
+    <string name="basket_title">In the basket</string>
+    <string name="basket_progress">%1$d of %2$d in the basket</string>
+    <string name="basket_clear">Clear</string>
+    <string name="basket_clear_title">Clear the basket?</string>
+    <string name="basket_clear_message">Everything in the basket is deleted for everyone in this household.</string>
+    <string name="basket_cleared">Basket cleared</string>
+    <string name="item_add_below">Add an item below</string>
+    <string name="item_reorder">Reorder %1$s</string>
+    <string name="item_move_up">Move up</string>
+    <string name="item_move_down">Move down</string>
+    <string name="shopping_title">Shopping</string>
 </resources>

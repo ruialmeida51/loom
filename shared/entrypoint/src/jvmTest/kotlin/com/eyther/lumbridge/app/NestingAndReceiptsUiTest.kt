@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,10 +39,10 @@ class NestingAndReceiptsUiTest {
             waitUntil(timeoutMillis = 5_000) { indent("Cherry tomatoes", "Avocados") > 20f }
             capture("shopping-nested-light")
             onNodeWithTag("check_Avocados").performClick()
-            onNodeWithTag("check_Cherry tomatoes").assertDoesNotExist()
-            onNodeWithText("Completed", substring = true).performClick()
-            onNodeWithTag("check_Cherry tomatoes").assertExists()
-            onNodeWithTag("actions_Avocados").performScrollTo().performClick()
+            onNodeWithText("In the basket").assertExists()
+            onNodeWithTag("check_Cherry tomatoes").assertIsOn()
+            onNodeWithTag("edit_Avocados").performScrollTo().performClick()
+            onNodeWithTag("actions_Avocados").performClick()
             onNodeWithText("Remove").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()
             waitUntil(timeoutMillis = 5_000) { abs(indentFromComposer("Cherry tomatoes")) < 2f }
@@ -100,8 +101,12 @@ class NestingAndReceiptsUiTest {
             awaitLoadedDestination("home_content")
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination("shopping_content")
+            onNodeWithTag("actions_Avocados").assertDoesNotExist()
+            onNodeWithTag("edit_Avocados").performClick()
             onNodeWithTag("actions_Avocados").performClick()
             onNodeWithText("Add to favourites").performClick()
+            onNodeWithTag("actions_Avocados").assertDoesNotExist()
+            onNodeWithTag("edit_Avocados").performClick()
             onNodeWithTag("actions_Avocados").performClick()
             onNodeWithText("Remove").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()

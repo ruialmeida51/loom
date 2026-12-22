@@ -34,4 +34,5 @@ enum class Glyph {
     SHARE,
     BOLT,
     CUP,
+    GRIP,
 }

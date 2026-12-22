@@ -81,8 +81,7 @@ class GroupManagementUiTest {
                 .writeBytes(checkNotNull(screenshot.encodeToData(EncodedImageFormat.PNG)).bytes)
             onNodeWithTag("save_shopping_list").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithTag("list_chip_Holiday").fetchSemanticsNodes().isNotEmpty() ||
-                    onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("manage_lists").performClick()
             onNodeWithTag("list_actions_Holiday").performClick()

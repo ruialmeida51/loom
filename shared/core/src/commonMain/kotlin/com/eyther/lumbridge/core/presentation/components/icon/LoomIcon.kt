@@ -30,6 +30,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_expand
 import com.eyther.lumbridge.core.generated.resources.icon_feed
 import com.eyther.lumbridge.core.generated.resources.icon_food_drink
 import com.eyther.lumbridge.core.generated.resources.icon_gift
+import com.eyther.lumbridge.core.generated.resources.icon_grip
 import com.eyther.lumbridge.core.generated.resources.icon_health
 import com.eyther.lumbridge.core.generated.resources.icon_home
 import com.eyther.lumbridge.core.generated.resources.icon_household
@@ -92,6 +93,7 @@ fun LoomIcon(
             Glyph.SHARE -> Res.string.icon_share
             Glyph.BOLT -> Res.string.icon_bills
             Glyph.CUP -> Res.string.icon_food_drink
+            Glyph.GRIP -> Res.string.icon_grip
         },
     )
     Canvas(
@@ -115,6 +117,12 @@ fun LoomIcon(
                 StrokeCap.Round,
             )
         when (glyph) {
+            Glyph.GRIP -> {
+                listOf(6f, 12f, 18f).forEach { y ->
+                    drawCircle(tint, 1.7f * s, Offset(9f * s, y * s))
+                    drawCircle(tint, 1.7f * s, Offset(15f * s, y * s))
+                }
+            }
             Glyph.STAR -> {
                 val star = Path().apply {
                     moveTo(12f * s, 3f * s)

@@ -41,7 +41,6 @@
     <string name="ui_restore">Repor</string>
     <string name="ui_archive">Arquivar</string>
     <string name="ui_new_list">Nova lista</string>
-    <string name="lists_header">Listas</string>
     <string name="ui_done">Concluído</string>
     <string name="ui_name_your_list">Dá um nome à lista</string>
     <string name="ui_list_name">Nome da lista</string>
@@ -81,10 +80,6 @@
         <item quantity="one">+%1$d</item>
         <item quantity="other">+%1$d</item>
     </plurals>
-    <plurals name="checklist_completed">
-        <item quantity="one">Concluídos (%1$d)</item>
-        <item quantity="other">Concluídos (%1$d)</item>
-    </plurals>
     <string name="entry_retry">Tentar novamente</string>
     <string name="lists_empty">Abre espaço para a próxima lista</string>
     <string name="lists_empty_description">Cria uma lista que todos nesta casa podem usar.</string>
@@ -92,17 +87,6 @@
     <string name="list_delete">Eliminar</string>
     <string name="list_delete_title">Eliminar esta lista?</string>
     <string name="list_delete_message">“%1$s” e todos os seus artigos vão ser eliminados definitivamente para todos nesta casa.</string>
-    <string name="completed_select">Selecionar concluídos</string>
-    <string name="completed_select_short">Selecionar</string>
-    <string name="completed_expanded">Expandido</string>
-    <string name="completed_collapsed">Fechado</string>
-    <string name="completed_cancel_selection">Cancelar seleção</string>
-    <string name="completed_select_all">Selecionar tudo</string>
-    <string name="completed_deselect_all">Desmarcar tudo</string>
-    <string name="completed_delete_selected">Eliminar (%1$d)</string>
-    <string name="completed_delete_title">Eliminar os artigos selecionados?</string>
-    <string name="completed_delete_message">Remover %1$d artigos concluídos para todos nesta casa.</string>
-    <string name="completed_deleted">Artigos concluídos eliminados: %1$d</string>
     <string name="entry_discard_description">Descartar artigo não guardado: %1$s</string>
     <string name="completed_invalid_selection">Seleciona até 1000 artigos concluídos de uma só lista.</string>
     <string name="item_delete_title">Eliminar artigo?</string>
@@ -111,8 +95,18 @@
     <string name="group_nest">Agrupar com o artigo anterior</string>
     <string name="group_unnest">Tirar do grupo</string>
     <string name="group_invalid">Os grupos só têm um nível e ficam na mesma lista. Atualiza e tenta novamente.</string>
-    <string name="completed_delete_confirm">Eliminar</string>
     <string name="share_list">Partilhar</string>
     <string name="share_empty">Não falta comprar nada ✨</string>
     <string name="share_footer">Partilhado a partir do Loom</string>
+    <string name="basket_title">No cesto</string>
+    <string name="basket_progress">%1$d de %2$d no cesto</string>
+    <string name="basket_clear">Limpar</string>
+    <string name="basket_clear_title">Limpar o cesto?</string>
+    <string name="basket_clear_message">Tudo o que está no cesto é eliminado para todos nesta casa.</string>
+    <string name="basket_cleared">Cesto limpo</string>
+    <string name="item_add_below">Adicionar um artigo abaixo</string>
+    <string name="item_reorder">Reordenar %1$s</string>
+    <string name="item_move_up">Mover para cima</string>
+    <string name="item_move_down">Mover para baixo</string>
+    <string name="shopping_title">Compras</string>
 </resources>

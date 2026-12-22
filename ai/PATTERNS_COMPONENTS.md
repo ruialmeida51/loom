@@ -27,7 +27,7 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Forms / sheets | core FormBottomSheet; omit actions for immediate-selection content, feature owns pure content, Host owns controller |
 | Brief dialog footer | core DialogActions, equally weighted Cancel and Save/confirm |
 | Optional task date | tasks TaskDueDate + TaskDateUi (feature-owned) |
-| Checklist / bulk selection | shopping row/action components (feature-owned) |
+| Checklist, drag to reorder | shopping row components and ShoppingReorderState (feature-owned) |
 
 A reusable component has no ViewModel, UseCase or route. Transient picker drafts belong to the
 component state holder; the committed value/error belongs to the owning feature VM. Core remains generic.

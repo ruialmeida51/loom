@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +27,6 @@ private val CheckCircleBorderWidth = 2.dp
  * The round checklist control used by shopping and tasks. With [onCheckedChange] null the parent
  * owns the toggle; [muted] (the default then) draws the faint ring of rows that cannot be checked
  * yet, so a parent-toggled row passes `muted = false`.
- * [square] draws a rounded square for selection mode, so selecting never looks like checking.
  */
 @Composable
 fun CheckCircle(
@@ -36,10 +34,8 @@ fun CheckCircle(
     onCheckedChange: ((checked: Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    square: Boolean = false,
     muted: Boolean = onCheckedChange == null,
 ) {
-    val shape = if (square) RoundedCornerShape(6.dp) else CircleShape
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -60,7 +56,7 @@ fun CheckCircle(
             modifier = Modifier
                 .size(CheckCircleSize)
                 .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
-                .clip(shape)
+                .clip(CircleShape)
                 .then(
                     if (checked) Modifier.background(colors.primary)
                     else
@@ -69,7 +65,7 @@ fun CheckCircle(
                                 CheckCircleBorderWidth,
                                 if (muted) colors.outlineVariant else colors.outline,
                             ),
-                            shape,
+                            CircleShape,
                         ),
                 ),
             contentAlignment = Alignment.Center,
