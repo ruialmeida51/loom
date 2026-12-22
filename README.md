@@ -141,6 +141,8 @@ deno task check
 deno task test
 ```
 
+CI runs once for a pull request into `main`: fast checks first, then only the jobs `tools/plan_ci.py` picks for the changed files. Pull requests stacked on another branch wait until they point at `main`. After a merge, `main` repeats only what the pull request did not already pass with the same files, plus the iOS release archive, which pull requests build only when they touch iOS or Gradle files.
+
 The database test starts a disposable PostgreSQL container, applies the migrations, tests authorization and finance invariants, and removes the container. It never touches the hosted project. Compose tests exercise multi-list creation/rename/archive/restore, item editing and undo, household switching, creating and controlling recurring expenses, navigation, and theme switching; screenshots are saved under `build/screenshots`.
 
 The existing Loom Supabase project is `eeyfhmlyopuobtgdfbql`. Its unused prototype was retired into a private `loom_legacy` schema; existing sign-in accounts were retained. The repository includes baseline markers for its five previous migrations so future migration history remains aligned.

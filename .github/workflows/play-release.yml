@@ -10,6 +10,11 @@ on:
       - config/loom-legal.properties
       - tools/build_legal_site.py
       - tools/check_legal_site.py
+      - tools/website_milestones.py
+      - tools/plan_ci.py
+      - tools/tests/**
+      - .github/workflows/ci.yml
+      - .github/workflows/legal-pages.yml
   workflow_dispatch:
     inputs:
       destination:

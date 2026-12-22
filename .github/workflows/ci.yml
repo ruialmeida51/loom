@@ -1,15 +1,43 @@
 name: Loom CI
-on: [push, pull_request, workflow_dispatch]
+# A pull request into main is tested once. Branches and stacked pull requests are not, so a stack
+# runs when its last pull request is pointed at main.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
 concurrency:
-  group: loom-${{ github.ref }}
-  cancel-in-progress: true
+  # Editing a title must not cancel a run, so those events get a group of their own and do nothing.
+  group: loom-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edited' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
-  android-and-tests:
+  # Minutes, not an hour: everything slower waits for this and runs only for what changed.
+  checks:
+    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ steps.plan.outputs.backend }}
+      android: ${{ steps.plan.outputs.android }}
+      ios: ${{ steps.plan.outputs.ios }}
+      ios_release: ${{ steps.plan.outputs.ios_release }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Choose the jobs this change needs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 tools/plan_ci.py --event "$GITHUB_EVENT_NAME" --base "$BASE" --head "$GITHUB_SHA"
       - run: python3 tools/audit_project.py
       - name: Validate release tooling and legal pages
         run: |
@@ -17,6 +45,31 @@ jobs:
           node --test tools/tests/*.mjs
           python3 tools/build_legal_site.py
           python3 tools/check_legal_site.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check the house rules
+        run: ./gradlew detekt :tools:detekt-rules:test
+  backend:
+    needs: checks
+    if: needs.checks.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/test_database.py
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: deno task check && deno task test
+        working-directory: supabase/functions
+  android-and-tests:
+    needs: checks
+    if: needs.checks.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Configure Android Firebase
         env:
           LOOM_FIREBASE_CONFIG: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -52,12 +105,6 @@ jobs:
           --aapt2 "$ANDROID_HOME/build-tools/37.0.0/aapt2"
           --version-name 0.0.0-ci --version-code 1 --source-commit "$GITHUB_SHA"
           --output androidApp/build/outputs/symbols/release/symbols.json
-      - run: python3 tools/test_database.py
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.9.6
-      - run: deno task check && deno task test
-        working-directory: supabase/functions
       - uses: actions/upload-artifact@v4
         with:
           name: loom-debug
@@ -78,6 +125,8 @@ jobs:
             androidApp/build/outputs/symbols/release/symbols.json
           if-no-files-found: error
   android-device-tests:
+    needs: checks
+    if: needs.checks.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -118,6 +167,21 @@ jobs:
             androidApp/build/outputs/androidTest-results/
             build/device-captures/
   ios:
+    needs: checks
+    if: needs.checks.outputs.ios == 'true'
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :shared:entrypoint:compileKotlinIosSimulatorArm64
+      - run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme Loom -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
+  ios-release:
+    needs: checks
+    if: needs.checks.outputs.ios_release == 'true'
     runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
@@ -144,8 +208,6 @@ jobs:
           distribution: temurin
           java-version: '23'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :shared:entrypoint:compileKotlinIosSimulatorArm64
-      - run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme Loom -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
       - name: Validate iOS release archive and Crashlytics symbols
         if: steps.firebase.outputs.configured == 'true'
         run: >-
