@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.settings.data.notifications
 
 import android.Manifest
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -52,10 +51,8 @@ actual object PushPlatform {
         val permissionGranted = Build.VERSION.SDK_INT < 33 ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-        val notificationsEnabled = (context.getSystemService(
-            Context.NOTIFICATION_SERVICE,
-        ) as NotificationManager)
-            .areNotificationsEnabled()
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
+        val notificationsEnabled = notificationManager.areNotificationsEnabled()
         val requestedBefore = PlatformStorage.get("notification-os-requested") == "true"
         return when {
             permissionGranted && notificationsEnabled -> NotificationPermissionDomain.GRANTED
