@@ -119,49 +119,51 @@ private fun InnerRecurringExpenseFormScreen(
                     .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
-            if (loading) LoadingForm()
-            else if (ready) {
-                ExpenseCaptureFields(
-                    amount = amount,
-                    title = title,
-                    currency = currency,
-                    enabled = !busy,
-                    onAmount = onAmount,
-                    onTitle = onTitle,
-                )
-                GroupedSurface {
-                    MemberPickerRow(
-                        label = stringResource(Res.string.ui_who_paid),
-                        members = members,
-                        qualifier = guestQualifier(),
-                        selectedId = paidBy,
-                        onSelected = onPayer,
+            when {
+                loading -> LoadingForm()
+                ready -> {
+                    ExpenseCaptureFields(
+                        amount = amount,
+                        title = title,
+                        currency = currency,
                         enabled = !busy,
+                        onAmount = onAmount,
+                        onTitle = onTitle,
                     )
-                    LoomDivider()
-                    NavigationRow(
-                        title = stringResource(Res.string.form_split),
-                        value = splitMethodLabel(split.method),
-                        glyph = Glyph.PERSON,
-                        onClick = onSplit,
-                        enabled = !busy && splitEnabled,
-                        modifier = Modifier.testTag("recurring_split"),
-                    )
-                    LoomDivider()
-                    NavigationRow(
-                        title = stringResource(Res.string.bill_next_date),
-                        description = nextOn?.let { calendarDateText(it) }.orEmpty(),
-                        glyph = Glyph.CALENDAR,
-                        onClick = onDate,
-                        enabled = !busy,
-                        modifier = Modifier.testTag("recurring_date"),
+                    GroupedSurface {
+                        MemberPickerRow(
+                            label = stringResource(Res.string.ui_who_paid),
+                            members = members,
+                            qualifier = guestQualifier(),
+                            selectedId = paidBy,
+                            onSelected = onPayer,
+                            enabled = !busy,
+                        )
+                        LoomDivider()
+                        NavigationRow(
+                            title = stringResource(Res.string.form_split),
+                            value = splitMethodLabel(split.method),
+                            glyph = Glyph.PERSON,
+                            onClick = onSplit,
+                            enabled = !busy && splitEnabled,
+                            modifier = Modifier.testTag("recurring_split"),
+                        )
+                        LoomDivider()
+                        NavigationRow(
+                            title = stringResource(Res.string.bill_next_date),
+                            description = nextOn?.let { calendarDateText(it) }.orEmpty(),
+                            glyph = Glyph.CALENDAR,
+                            onClick = onDate,
+                            enabled = !busy,
+                            modifier = Modifier.testTag("recurring_date"),
+                        )
+                    }
+                    Text(
+                        stringResource(Res.string.bill_future_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(
-                    stringResource(Res.string.bill_future_only),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             error?.let { ErrorNotice(message = it, onDismiss = if (ready) onDismiss else null) }
             if (!ready && !loading)

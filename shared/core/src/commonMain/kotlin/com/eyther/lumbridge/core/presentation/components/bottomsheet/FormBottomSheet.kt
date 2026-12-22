@@ -63,22 +63,25 @@ fun FormBottomSheet(
                 modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             ) {
-                if (onAction != null && destructiveAction) {
-                    DestructiveButton(
-                        text = actionLabel,
-                        onClick = onAction,
-                        loading = busy,
-                        enabled = actionEnabled,
-                        modifier = actionModifier.fillMaxWidth(),
-                    )
-                } else if (onAction != null) {
-                    LoomButton(
-                        text = actionLabel,
-                        onClick = onAction,
-                        loading = busy,
-                        enabled = actionEnabled,
-                        modifier = actionModifier.fillMaxWidth(),
-                    )
+                when {
+                    onAction != null && destructiveAction -> {
+                        DestructiveButton(
+                            text = actionLabel,
+                            onClick = onAction,
+                            loading = busy,
+                            enabled = actionEnabled,
+                            modifier = actionModifier.fillMaxWidth(),
+                        )
+                    }
+                    onAction != null -> {
+                        LoomButton(
+                            text = actionLabel,
+                            onClick = onAction,
+                            loading = busy,
+                            enabled = actionEnabled,
+                            modifier = actionModifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 onDismiss?.let { dismiss ->
                     LoomSecondaryButton(

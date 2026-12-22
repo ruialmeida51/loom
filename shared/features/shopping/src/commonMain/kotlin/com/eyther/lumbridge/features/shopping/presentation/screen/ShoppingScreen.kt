@@ -300,9 +300,9 @@ private fun InnerShoppingScreen(
                 )
             }
         }
-        if (loading) item(key = "loading") { LoadingRows() }
-        else if (!hasList && error == null)
-            item(key = "empty_lists") {
+        when {
+            loading -> item(key = "loading") { LoadingRows() }
+            !hasList && error == null -> item(key = "empty_lists") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         stringResource(Res.string.lists_empty),
@@ -318,6 +318,7 @@ private fun InnerShoppingScreen(
                     )
                 }
             }
+        }
         if (!loading)
             itemsIndexed(uncheckedRows, key = { _, row -> row.key }, contentType = { _, _ -> "checklist_item" }) { index, row ->
                 Box(Modifier.cardSegment(first = index == 0, last = false).padding(horizontal = CardInset)) {

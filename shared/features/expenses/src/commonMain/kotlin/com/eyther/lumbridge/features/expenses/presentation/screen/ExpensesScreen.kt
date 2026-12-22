@@ -322,73 +322,76 @@ private fun InnerExpensesScreen(
                     )
                 }
             }
-            if (loading) item { LoadingRows() }
-            else if (account != null && selectedView == ExpensesViewUi.EXPENSES) {
-                recurringSummary
-                    ?.takeIf { !account.archived || it.activeCount + it.pausedCount > 0 }
-                    ?.let { summary ->
-                        item(key = "recurring_summary") {
-                            RecurringBillsRow(summary = summary, onClick = onRecurringExpenses)
+            when {
+                loading -> item { LoadingRows() }
+                account != null && selectedView == ExpensesViewUi.EXPENSES -> {
+                    recurringSummary
+                        ?.takeIf { !account.archived || it.activeCount + it.pausedCount > 0 }
+                        ?.let { summary ->
+                            item(key = "recurring_summary") {
+                                RecurringBillsRow(summary = summary, onClick = onRecurringExpenses)
+                            }
+                        }
+                    if (history.isEmpty())
+                        item {
+                            Text(
+                                stringResource(Res.string.history_empty),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    itemsIndexed(history, key = { _, item -> item.key }) { index, item ->
+                        ExpenseHistoryRow(
+                            item = item,
+                            first = index == 0,
+                            last = index == history.lastIndex,
+                            onOpen = onOpenExpense,
+                            onOpenPayment = onOpenPayment,
+                            enabled = !busy,
+                            onEditExpense = onEditExpense,
+                            onDeleteExpense = onDeleteExpense,
+                            onEditSettlement = onEditSettlement,
+                            onDeleteSettlement = onDeleteSettlement,
+                        )
+                    }
+                }
+                account != null -> {
+                    if (showPersonalSummary)
+                        item(key = "current_position") {
+                            PersonalBalanceCard(
+                                balance = ownBalance,
+                                everyoneSettled = suggestions.isEmpty(),
+                            )
+                        }
+                    if (suggestions.isNotEmpty())
+                        item {
+                            Text(
+                                stringResource(Res.string.balance_who_pays),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                    items(suggestions, key = { "${it.settlement.from}-${it.settlement.to}" }) {
+                        repayment ->
+                        SettlementSuggestionCard(
+                            repayment = repayment,
+                            onRecord = { onRepayment(repayment.settlement) },
+                        )
+                    }
+                    item(key = "member_balances_toggle") {
+                        GroupedSurface {
+                            NavigationRow(
+                                title = stringResource(Res.string.balance_everyone),
+                                glyph = Glyph.PERSON,
+                                trailingGlyph = Glyph.CHEVRON_DOWN,
+                                onClick = { onMemberBalances(!showMemberBalances) },
+                                modifier = Modifier.testTag("member_balances_toggle"),
+                            )
                         }
                     }
-                if (history.isEmpty())
-                    item {
-                        Text(
-                            stringResource(Res.string.history_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                itemsIndexed(history, key = { _, item -> item.key }) { index, item ->
-                    ExpenseHistoryRow(
-                        item = item,
-                        first = index == 0,
-                        last = index == history.lastIndex,
-                        onOpen = onOpenExpense,
-                        onOpenPayment = onOpenPayment,
-                        enabled = !busy,
-                        onEditExpense = onEditExpense,
-                        onDeleteExpense = onDeleteExpense,
-                        onEditSettlement = onEditSettlement,
-                        onDeleteSettlement = onDeleteSettlement,
-                    )
+                    if (showMemberBalances)
+                        items(memberBalances, key = { it.member.id }) { member ->
+                            MemberBalanceRow(member = member)
+                        }
                 }
-            } else if (account != null) {
-                if (showPersonalSummary)
-                    item(key = "current_position") {
-                        PersonalBalanceCard(
-                            balance = ownBalance,
-                            everyoneSettled = suggestions.isEmpty(),
-                        )
-                    }
-                if (suggestions.isNotEmpty())
-                    item {
-                        Text(
-                            stringResource(Res.string.balance_who_pays),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                items(suggestions, key = { "${it.settlement.from}-${it.settlement.to}" }) {
-                    repayment ->
-                    SettlementSuggestionCard(
-                        repayment = repayment,
-                        onRecord = { onRepayment(repayment.settlement) },
-                    )
-                }
-                item(key = "member_balances_toggle") {
-                    GroupedSurface {
-                        NavigationRow(
-                            title = stringResource(Res.string.balance_everyone),
-                            glyph = Glyph.PERSON,
-                            trailingGlyph = Glyph.CHEVRON_DOWN,
-                            onClick = { onMemberBalances(!showMemberBalances) },
-                            modifier = Modifier.testTag("member_balances_toggle"),
-                        )
-                    }
-                }
-                if (showMemberBalances)
-                    items(memberBalances, key = { it.member.id }) { member ->
-                        MemberBalanceRow(member = member)
-                    }
             }
         }
     }

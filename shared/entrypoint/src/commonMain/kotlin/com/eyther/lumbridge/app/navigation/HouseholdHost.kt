@@ -79,12 +79,16 @@ fun HouseholdHost(
     LaunchedEffect(pendingPush, context.id) {
         val target = pendingPush
         if (target != null && target.householdId == context.id) {
-            if (target.route == "money" || target.route == "insights")
-                navigator.navigateTo(HouseholdDestination.Balances)
-            else if (target.route == "tasks" || target.route == "reminders") {
-                navigator.navigateTo(HouseholdDestination.Tasks)
-                PendingPush.clear()
-            } else navigator.navigateTo(HouseholdDestination.Home)
+            when {
+                target.route == "money" || target.route == "insights" -> {
+                    navigator.navigateTo(HouseholdDestination.Balances)
+                }
+                target.route == "tasks" || target.route == "reminders" -> {
+                    navigator.navigateTo(HouseholdDestination.Tasks)
+                    PendingPush.clear()
+                }
+                else -> navigator.navigateTo(HouseholdDestination.Home)
+            }
         }
     }
     Scaffold(

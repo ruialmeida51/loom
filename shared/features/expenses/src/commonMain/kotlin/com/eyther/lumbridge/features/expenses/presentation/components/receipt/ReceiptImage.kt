@@ -40,17 +40,20 @@ internal fun ReceiptImage(
             if (decoded.isFailure) onInvalidPhoto()
         }
     val bitmap = result?.getOrNull()
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = stringResource(Res.string.receipt_photo_description),
-            contentScale = contentScale,
-            modifier = modifier,
-        )
-    } else if (result == null)
-        Box(modifier = modifier.shimmer(shouldShimmer = true, shape = MaterialTheme.shapes.medium))
-    else
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    when {
+        bitmap != null -> {
+            Image(
+                bitmap = bitmap,
+                contentDescription = stringResource(Res.string.receipt_photo_description),
+                contentScale = contentScale,
+                modifier = modifier,
+            )
+        }
+        result == null -> {
+            Box(modifier = modifier.shimmer(shouldShimmer = true, shape = MaterialTheme.shapes.medium))
+        }
+        else -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
             LoomIcon(glyph = Glyph.PHOTO, decorative = true)
         }
+    }
 }

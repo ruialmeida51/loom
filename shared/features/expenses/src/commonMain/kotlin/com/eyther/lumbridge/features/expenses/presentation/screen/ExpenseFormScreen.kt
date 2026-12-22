@@ -221,24 +221,27 @@ private fun InnerExpenseFormScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            if (readyForInput) {
-                ExpenseCaptureFields(
-                    amount = amount,
-                    title = title,
-                    currency = amountCurrency ?: account?.currency,
-                    enabled = !busy && !receiptPending,
-                    onAmount = onAmount,
-                    onTitle = onTitle,
-                    onCurrency = if (canChooseCurrency && account != null) onCurrency else null,
-                    conversion = conversion,
-                    onChangeRate = onRate,
-                )
-                ExpenseCategoryPicker(
-                    selected = category,
-                    enabled = !busy && !receiptPending,
-                    onSelect = onCategory,
-                )
-            } else if (loading) LoadingForm()
+            when {
+                readyForInput -> {
+                    ExpenseCaptureFields(
+                        amount = amount,
+                        title = title,
+                        currency = amountCurrency ?: account?.currency,
+                        enabled = !busy && !receiptPending,
+                        onAmount = onAmount,
+                        onTitle = onTitle,
+                        onCurrency = if (canChooseCurrency && account != null) onCurrency else null,
+                        conversion = conversion,
+                        onChangeRate = onRate,
+                    )
+                    ExpenseCategoryPicker(
+                        selected = category,
+                        enabled = !busy && !receiptPending,
+                        onSelect = onCategory,
+                    )
+                }
+                loading -> LoadingForm()
+            }
             error?.let { message ->
                 ErrorNotice(message = message, onDismiss = if (account == null) null else onDismiss)
                 if (account == null)

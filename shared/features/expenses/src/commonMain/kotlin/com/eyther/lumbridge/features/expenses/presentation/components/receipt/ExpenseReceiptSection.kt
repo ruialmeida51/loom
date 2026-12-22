@@ -79,9 +79,9 @@ internal fun ExpenseReceiptSection(
     val menu = rememberActionMenuState()
     val hasThumbnail = photo == null && (preview != null || previewLoading)
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        if (loading) GroupedSurface { LoadingRow() }
-        else if (canManage || attached || photo != null)
-            GroupedSurface {
+        when {
+            loading -> GroupedSurface { LoadingRow() }
+            canManage || attached || photo != null -> GroupedSurface {
                 if (photo != null)
                     ReceiptImage(
                         photo = photo,
@@ -129,17 +129,19 @@ internal fun ExpenseReceiptSection(
                                 else Res.string.receipt_add,
                             ),
                         description =
-                            if (photo != null) stringResource(Res.string.receipt_ready)
-                            else if (attached) stringResource(Res.string.receipt_view) else null,
+                            when {
+                                photo != null -> stringResource(Res.string.receipt_ready)
+                                attached -> stringResource(Res.string.receipt_view)
+                                else -> null
+                            },
                         glyph = if (hasThumbnail) null else Glyph.PHOTO,
                         onClick = if (attached && photo == null) onView else menu::show,
                         enabled = !busy && (canManage || attached),
                         modifier = Modifier.weight(1f).testTag("expense_receipt"),
                         trailingContent = {
-                            if (preparing)
-                                ActionProgress()
-                            else if (canManage)
-                                ActionMenu(
+                            when {
+                                preparing -> ActionProgress()
+                                canManage -> ActionMenu(
                                     state = menu,
                                     contentDescription = stringResource(Res.string.receipt_options),
                                     modifier = Modifier.testTag("receipt_options"),
@@ -166,8 +168,8 @@ internal fun ExpenseReceiptSection(
                                                         enabled = !busy,
                                                     ),
                                                 )
-                                            if (photo != null)
-                                                add(
+                                            when {
+                                                photo != null -> add(
                                                     ActionMenuItem(
                                                         text =
                                                             TextResource.Resource(
@@ -177,8 +179,7 @@ internal fun ExpenseReceiptSection(
                                                         enabled = !busy,
                                                     ),
                                                 )
-                                            else if (canDelete && attached)
-                                                add(
+                                                canDelete && attached -> add(
                                                     ActionMenuItem(
                                                         text =
                                                             TextResource.Resource(
@@ -189,13 +190,18 @@ internal fun ExpenseReceiptSection(
                                                         destructive = true,
                                                     ),
                                                 )
+                                            }
                                         },
                                 )
-                            else LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                                else -> {
+                                    LoomIcon(glyph = Glyph.CHEVRON_RIGHT, decorative = true, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                                }
+                            }
                         },
                     )
                 }
             }
+        }
         error?.let { message ->
             ErrorNotice(message = message)
             if (photo == null && !preparing)

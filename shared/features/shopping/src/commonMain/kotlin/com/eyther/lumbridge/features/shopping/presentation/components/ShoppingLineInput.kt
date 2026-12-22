@@ -90,21 +90,21 @@ internal fun ShoppingLineInput(
                     focused = state.isFocused
                 }
                 .onPreviewKeyEvent { event ->
-                    if (
+                    when {
                         event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                    ) {
-                        onNext()
-                        true
-                    } else if (
+                            (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
+                            onNext()
+                            true
+                        }
                         onDeleteEmpty != null &&
                             event.type == KeyEventType.KeyDown &&
                             event.key == Key.Backspace &&
-                            shown.text.isEmpty()
-                    ) {
-                        onDeleteEmpty()
-                        true
-                    } else false
+                            shown.text.isEmpty() -> {
+                            onDeleteEmpty()
+                            true
+                        }
+                        else -> false
+                    }
                 }
                 .semantics { contentDescription = label },
     )

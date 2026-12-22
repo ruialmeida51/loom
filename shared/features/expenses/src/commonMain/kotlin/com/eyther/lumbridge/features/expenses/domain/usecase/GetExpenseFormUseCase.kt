@@ -29,11 +29,17 @@ class GetExpenseFormUseCase(
                 else expenseAccountDataSource.getReferenceAccount(id = accountId).getOrThrow()
             }
             val membersRequest = async {
-                if (expenseId != null)
-                    householdDataSource.getMemberHistory(householdId = context.id).getOrThrow()
-                else if (refreshReferences)
-                    householdDataSource.getMembers(householdId = context.id).getOrThrow()
-                else householdDataSource.getMemberReferences(householdId = context.id).getOrThrow()
+                when {
+                    expenseId != null -> {
+                        householdDataSource.getMemberHistory(householdId = context.id).getOrThrow()
+                    }
+                    refreshReferences -> {
+                        householdDataSource.getMembers(householdId = context.id).getOrThrow()
+                    }
+                    else -> {
+                        householdDataSource.getMemberReferences(householdId = context.id).getOrThrow()
+                    }
+                }
             }
             val expenseRequest = async {
                 expenseId?.let { getExpenseUseCase(id = it, accountId = accountId).getOrThrow() }

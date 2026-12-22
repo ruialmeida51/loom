@@ -96,20 +96,20 @@ fun ShoppingEntryRow(
                         focused = state.isFocused
                     }
                     .onPreviewKeyEvent { event ->
-                    if (
+                    when {
                         event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                    ) {
-                        onSubmit()
-                        true
-                    } else if (
+                            (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
+                            onSubmit()
+                            true
+                        }
                         event.type == KeyEventType.KeyDown &&
                             event.key == Key.Backspace &&
-                            value.isEmpty()
-                    ) {
-                        onDeleteEmpty()
-                        true
-                    } else false
+                            value.isEmpty() -> {
+                            onDeleteEmpty()
+                            true
+                        }
+                        else -> false
+                    }
                 },
         )
     }

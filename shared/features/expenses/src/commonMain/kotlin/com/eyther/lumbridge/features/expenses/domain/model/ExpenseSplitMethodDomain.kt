@@ -12,13 +12,17 @@ enum class ExpenseSplitMethodDomain {
     fun steppedInput(value: String, currency: String, increase: Boolean): String {
         if (this == EQUAL) return value
         val current =
-            if (this == AMOUNTS) {
-                try {
-                    MoneyDomain.parseShare(text = value, currency = currency).minorUnits
-                } catch (_: AppError) {
-                    if (value.isBlank()) 0L else return value
+            when {
+                this == AMOUNTS -> {
+                    try {
+                        MoneyDomain.parseShare(text = value, currency = currency).minorUnits
+                    } catch (_: AppError) {
+                        if (value.isBlank()) 0L else return value
+                    }
                 }
-            } else if (value.isBlank()) 0L else value.trim().toLongOrNull() ?: return value
+                value.isBlank() -> 0L
+                else -> value.trim().toLongOrNull() ?: return value
+            }
         if (current < 0L || (!increase && this == SHARES && current <= 1L)) return value
         val step = if (this == AMOUNTS) 100L else 1L
         val maximum =

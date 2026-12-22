@@ -52,9 +52,13 @@ fun SegmentedTabs(
                 Surface(
                     shape = CircleShape,
                     color =
-                        if (!selected) Color.Transparent
-                        else if (LoomColors.cardShadow) MaterialTheme.colorScheme.surfaceContainerLowest
-                        else MaterialTheme.colorScheme.surfaceBright,
+                        when {
+                            !selected -> Color.Transparent
+                            LoomColors.cardShadow -> {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            }
+                            else -> MaterialTheme.colorScheme.surfaceBright
+                        },
                     shadowElevation = if (selected && LoomColors.cardShadow) 1.dp else 0.dp,
                     modifier =
                         Modifier.weight(1f)

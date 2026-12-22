@@ -211,14 +211,13 @@ private fun InnerHomeScreen(
                         onAction = onFeed,
                         modifier = Modifier.padding(horizontal = LoomSpacing.content),
                     )
-                    if (feedLoading) FeedPreviewLoading()
-                    else if (articles.isNotEmpty())
-                        FeedPreview(
+                    when {
+                        feedLoading -> FeedPreviewLoading()
+                        articles.isNotEmpty() -> FeedPreview(
                             articles = articles,
                             onOpen = onOpenStory,
                         )
-                    else if (hasFeed && feedError == null)
-                        Column(Modifier.padding(horizontal = LoomSpacing.content)) {
+                        hasFeed && feedError == null -> Column(Modifier.padding(horizontal = LoomSpacing.content)) {
                             GroupedSurface {
                                 NavigationRow(
                                     title = stringResource(Res.string.home_choose_sources),
@@ -227,6 +226,7 @@ private fun InnerHomeScreen(
                                 )
                             }
                         }
+                    }
                     feedError?.let {
                         Column(Modifier.padding(horizontal = LoomSpacing.content)) {
                             HomeSectionError(
@@ -253,9 +253,9 @@ private fun InnerHomeScreen(
                         action = stringResource(Res.string.home_all_tasks),
                         onAction = onTasks,
                     )
-                    if (tasksLoading) HomeTasksLoading()
-                    else if (tasksError == null || hasTasks)
-                        GroupedSurface {
+                    when {
+                        tasksLoading -> HomeTasksLoading()
+                        tasksError == null || hasTasks -> GroupedSurface {
                             tasks.forEach { task ->
                                 HomeTaskRow(task = task, onClick = onTasks)
                                 LoomDivider()
@@ -276,6 +276,7 @@ private fun InnerHomeScreen(
                                 onClick = onAddTask,
                             )
                         }
+                    }
                     tasksError?.let {
                         HomeSectionError(
                             message = it,
@@ -303,20 +304,20 @@ private fun InnerHomeScreen(
                             action = stringResource(Res.string.home_shopping_view_all),
                             onAction = onShopping,
                         )
-                        if (shoppingLoading) HomeShoppingLoading()
-                        else if (shoppingItems.isNotEmpty())
-                            ShoppingPreview(
+                        when {
+                            shoppingLoading -> HomeShoppingLoading()
+                            shoppingItems.isNotEmpty() -> ShoppingPreview(
                                 list = shoppingList,
                                 items = shoppingItems,
                                 totalCount = shoppingCount,
                                 moreCount = moreShoppingCount,
                                 onOpen = onShopping,
                             )
-                        else if (hasShopping && shoppingError == null)
-                            IllustratedEmptyState(
+                            hasShopping && shoppingError == null -> IllustratedEmptyState(
                                 title = stringResource(Res.string.home_shopping_empty),
                                 glyph = Glyph.SHOPPING,
                             )
+                        }
                         shoppingError?.let {
                             HomeSectionError(
                                 message = it,

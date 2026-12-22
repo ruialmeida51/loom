@@ -130,16 +130,16 @@ class NotificationsPrimeScreenViewModel(
             if (result is AppResult.Success)
                 mutableState.update { oldState -> oldState.copy(permission = result.value) }
             if (!state.value.waitingForSettings && !getSettings().value.notifications) return@launch
-            if (
+            when {
                 result is AppResult.Success &&
                     result.value == NotificationPermissionDomain.GRANTED &&
-                    state.value.waitingForSettings
-            )
-                register()
-            else if (result is AppResult.Failure && state.value.visible)
-                mutableState.update { oldState ->
-                    oldState.copy(error = result.error.toSettingsTextResource())
+                    state.value.waitingForSettings -> register()
+                result is AppResult.Failure && state.value.visible -> {
+                    mutableState.update { oldState ->
+                        oldState.copy(error = result.error.toSettingsTextResource())
+                    }
                 }
+            }
         }
     }
 }

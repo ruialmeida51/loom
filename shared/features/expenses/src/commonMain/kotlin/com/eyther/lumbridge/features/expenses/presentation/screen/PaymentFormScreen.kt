@@ -121,57 +121,59 @@ private fun InnerPaymentFormScreen(
                     .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            if (loading) LoadingForm()
-            else if (members.isNotEmpty()) {
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = onAmount,
-                    label = { Text(stringResource(Res.string.ui_amount_1_s, currency)) },
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.titleLarge,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("repayment_amount"),
-                    enabled = !busy,
-                )
-                GroupedSurface {
-                    MemberPickerRow(
-                        label = stringResource(Res.string.ui_money_sent_by),
-                        members = members,
-                        qualifier = guestQualifier(),
-                        selectedId = from,
-                        currentUserId = userId,
-                        onSelected = onFrom,
+            when {
+                loading -> LoadingForm()
+                members.isNotEmpty() -> {
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = onAmount,
+                        label = { Text(stringResource(Res.string.ui_amount_1_s, currency)) },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().testTag("repayment_amount"),
                         enabled = !busy,
-                        emphasisColor = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("payment_sender"),
                     )
-                    LoomDivider()
-                    MemberPickerRow(
-                        label = stringResource(Res.string.ui_received_by),
-                        members = members,
-                        qualifier = guestQualifier(),
-                        selectedId = to,
-                        currentUserId = userId,
-                        onSelected = onTo,
-                        enabled = !busy,
-                        emphasisColor = LoomColors.positive,
-                        modifier = Modifier.testTag("payment_recipient"),
-                    )
-                    LoomDivider()
-                    NavigationRow(
-                        title = stringResource(Res.string.form_date),
-                        description = date?.let { calendarDateText(it) },
-                        glyph = Glyph.CALENDAR,
-                        onClick = onDate,
-                        enabled = !busy,
-                        modifier = Modifier.testTag("repayment_date"),
+                    GroupedSurface {
+                        MemberPickerRow(
+                            label = stringResource(Res.string.ui_money_sent_by),
+                            members = members,
+                            qualifier = guestQualifier(),
+                            selectedId = from,
+                            currentUserId = userId,
+                            onSelected = onFrom,
+                            enabled = !busy,
+                            emphasisColor = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("payment_sender"),
+                        )
+                        LoomDivider()
+                        MemberPickerRow(
+                            label = stringResource(Res.string.ui_received_by),
+                            members = members,
+                            qualifier = guestQualifier(),
+                            selectedId = to,
+                            currentUserId = userId,
+                            onSelected = onTo,
+                            enabled = !busy,
+                            emphasisColor = LoomColors.positive,
+                            modifier = Modifier.testTag("payment_recipient"),
+                        )
+                        LoomDivider()
+                        NavigationRow(
+                            title = stringResource(Res.string.form_date),
+                            description = date?.let { calendarDateText(it) },
+                            glyph = Glyph.CALENDAR,
+                            onClick = onDate,
+                            enabled = !busy,
+                            modifier = Modifier.testTag("repayment_date"),
+                        )
+                    }
+                    payOptions?.let { PayWithSection(options = it) }
+                    Text(
+                        stringResource(Res.string.ui_this_records_a_payment_you_ve_already_made_or),
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                payOptions?.let { PayWithSection(options = it) }
-                Text(
-                    stringResource(Res.string.ui_this_records_a_payment_you_ve_already_made_or),
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
             error?.let { message ->
                 ErrorNotice(

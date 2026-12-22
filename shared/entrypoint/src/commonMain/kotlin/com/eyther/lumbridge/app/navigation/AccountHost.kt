@@ -64,11 +64,13 @@ internal fun AccountHost(
         notificationState.busy,
         notificationState.error,
     ) {
-        if (consentState.visible) controller.showBottomSheet(AccountSheets.UsageData)
-        else if (notificationState.visible) controller.showBottomSheet(AccountSheets.Notifications)
-        else if (state.showNickname) controller.showBottomSheet(AccountSheets.Nickname)
-        else if (state.showPaymentDetails) controller.showBottomSheet(AccountSheets.PaymentDetails)
-        else controller.hideBottomSheet()
+        when {
+            consentState.visible -> controller.showBottomSheet(AccountSheets.UsageData)
+            notificationState.visible -> controller.showBottomSheet(AccountSheets.Notifications)
+            state.showNickname -> controller.showBottomSheet(AccountSheets.Nickname)
+            state.showPaymentDetails -> controller.showBottomSheet(AccountSheets.PaymentDetails)
+            else -> controller.hideBottomSheet()
+        }
     }
     controller.registerBottomSheet<AccountSheets.Nickname> {
         NicknameBottomSheet(
@@ -106,10 +108,12 @@ internal fun AccountHost(
         dismissEnabled =
             !state.busy && !signingOut && !consentState.busy && !notificationState.busy,
         onDismissed = {
-            if (consentState.visible) consentViewModel.onDismiss()
-            else if (notificationState.visible) notificationViewModel.onNotNow()
-            else if (state.showPaymentDetails) viewModel.onClosePaymentDetails()
-            else viewModel.onCloseNickname()
+            when {
+                consentState.visible -> consentViewModel.onDismiss()
+                notificationState.visible -> notificationViewModel.onNotNow()
+                state.showPaymentDetails -> viewModel.onClosePaymentDetails()
+                else -> viewModel.onCloseNickname()
+            }
         },
     ) {
         FlowScaffold(

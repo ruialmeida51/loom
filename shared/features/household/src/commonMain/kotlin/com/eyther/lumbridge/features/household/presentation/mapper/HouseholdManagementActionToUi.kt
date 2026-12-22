@@ -80,21 +80,27 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
             HouseholdConfirmationContentUi(
                 title =
                     TextResource.Resource(
-                        if (revoke) Res.string.invitation_revoke_title
-                        else if (invitation != null) Res.string.invitation_replace_title
-                        else Res.string.details_invite,
+                        when {
+                            revoke -> Res.string.invitation_revoke_title
+                            invitation != null -> Res.string.invitation_replace_title
+                            else -> Res.string.details_invite
+                        },
                     ),
                 message =
                     TextResource.Resource(
-                        if (revoke) Res.string.invitation_revoke_message
-                        else if (invitation != null) Res.string.invitation_replace_message
-                        else Res.string.invitation_reusable_description,
+                        when {
+                            revoke -> Res.string.invitation_revoke_message
+                            invitation != null -> Res.string.invitation_replace_message
+                            else -> Res.string.invitation_reusable_description
+                        },
                     ),
                 action =
                     TextResource.Resource(
-                        if (revoke) Res.string.invitation_revoke
-                        else if (invitation != null) Res.string.invitation_replace
-                        else Res.string.details_invite,
+                        when {
+                            revoke -> Res.string.invitation_revoke
+                            invitation != null -> Res.string.invitation_replace
+                            else -> Res.string.details_invite
+                        },
                     ),
                 destructive = revoke,
             )

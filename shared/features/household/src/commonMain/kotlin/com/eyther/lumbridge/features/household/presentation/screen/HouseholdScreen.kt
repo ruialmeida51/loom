@@ -86,16 +86,18 @@ private fun InnerHouseholdScreen(
         error?.let { message ->
             ErrorNotice(message = message, onDismiss = onDismiss)
         }
-        if (busy) LoadingRows()
-        else if (items.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items.forEach { household ->
-                    HouseholdChoiceCard(
-                        household = household,
-                        current = household.id == currentHouseholdId,
-                        enabled = !busy,
-                        onClick = { onSelect(household) },
-                    )
+        when {
+            busy -> LoadingRows()
+            items.isNotEmpty() -> {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items.forEach { household ->
+                        HouseholdChoiceCard(
+                            household = household,
+                            current = household.id == currentHouseholdId,
+                            enabled = !busy,
+                            onClick = { onSelect(household) },
+                        )
+                    }
                 }
             }
         }

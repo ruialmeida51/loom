@@ -57,15 +57,16 @@ private fun InnerMemberAccountPositionsScreen(
             stringResource(Res.string.departure_balances),
             style = MaterialTheme.typography.titleSmall,
         )
-        if (loading) LoadingRows(rows = 2)
-        else if (error != null) {
-            RetryNotice(
-                message = error,
-                onRetry = onRetry,
-                retryText = stringResource(Res.string.balance_retry),
-            )
-        } else
-            GroupedSurface {
+        when {
+            loading -> LoadingRows(rows = 2)
+            error != null -> {
+                RetryNotice(
+                    message = error,
+                    onRetry = onRetry,
+                    retryText = stringResource(Res.string.balance_retry),
+                )
+            }
+            else -> GroupedSurface {
                 positions.forEachIndexed { index, row ->
                     if (index > 0)
                         LoomDivider()
@@ -85,9 +86,11 @@ private fun InnerMemberAccountPositionsScreen(
                             )
                             Text(
                                 stringResource(
-                                    if (row.balance.isSettled) Res.string.balance_all_settled
-                                    else if (row.balance.isOwed) Res.string.balance_gets_back
-                                    else Res.string.balance_owes,
+                                    when {
+                                        row.balance.isSettled -> Res.string.balance_all_settled
+                                        row.balance.isOwed -> Res.string.balance_gets_back
+                                        else -> Res.string.balance_owes
+                                    },
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = color,
@@ -101,5 +104,6 @@ private fun InnerMemberAccountPositionsScreen(
                     }
                 }
             }
+        }
     }
 }

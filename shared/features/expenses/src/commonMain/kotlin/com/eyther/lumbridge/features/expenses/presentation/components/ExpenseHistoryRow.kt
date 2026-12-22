@@ -121,9 +121,11 @@ internal fun ExpenseHistoryRow(
                 date = date,
                 glyph = Glyph.CHECK,
                 emphasis =
-                    if (item.isUserSender) MaterialTheme.colorScheme.error
-                    else if (item.isUserRecipient) LoomColors.positive
-                    else MaterialTheme.colorScheme.primary,
+                    when {
+                        item.isUserSender -> MaterialTheme.colorScheme.error
+                        item.isUserRecipient -> LoomColors.positive
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                 canManage = item.canManage,
                 enabled = enabled,
                 first = first,

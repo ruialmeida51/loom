@@ -97,19 +97,22 @@ class CommonAuthenticationDataSource(
                 }
                 // A background callback may have cancelled the SDK job. An active job already
                 // owns refresh-token rotation and must never race a manual refresh.
-                if (auth.isAutoRefreshRunning) {
-                    // Deep sleep pauses the job's monotonic delay, so a resumed device can hold a
-                    // token past its refresh point. Re-importing replaces the job, never races it.
-                    val session = auth.currentSessionOrNull()
-                    if (
-                        auth.sessionStatus.value is SessionStatus.Authenticated &&
-                            session != null &&
-                            session.refreshDue()
-                    )
-                        auth.startAutoRefreshForCurrentSession()
-                } else if (!auth.loadFromStorage()) {
-                    auth.clearSession()
-                    throw CommonError.NotAuthenticated()
+                when {
+                    auth.isAutoRefreshRunning -> {
+                        // Deep sleep pauses the job's monotonic delay, so a resumed device can hold a
+                        // token past its refresh point. Re-importing replaces the job, never races it.
+                        val session = auth.currentSessionOrNull()
+                        if (
+                            auth.sessionStatus.value is SessionStatus.Authenticated &&
+                                session != null &&
+                                session.refreshDue()
+                        )
+                            auth.startAutoRefreshForCurrentSession()
+                    }
+                    !auth.loadFromStorage() -> {
+                        auth.clearSession()
+                        throw CommonError.NotAuthenticated()
+                    }
                 }
                 access.read { Unit }
             }

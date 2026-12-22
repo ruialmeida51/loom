@@ -279,11 +279,14 @@ class ExpenseFormScreenViewModel(
                 accountId = data.account.id
                 // A foreign amount converts into the new account's currency instead.
                 val entryCurrency = inputState.value.entryCurrency
-                if (entryCurrency == data.account.currency)
-                    inputState.update { oldState -> oldState.copy(entryCurrency = null, rate = null) }
-                else if (entryCurrency != null) {
-                    inputState.update { oldState -> oldState.copy(rate = null, rateIsCustom = false) }
-                    loadRate(from = entryCurrency, to = data.account.currency)
+                when {
+                    entryCurrency == data.account.currency -> {
+                        inputState.update { oldState -> oldState.copy(entryCurrency = null, rate = null) }
+                    }
+                    entryCurrency != null -> {
+                        inputState.update { oldState -> oldState.copy(rate = null, rateIsCustom = false) }
+                        loadRate(from = entryCurrency, to = data.account.currency)
+                    }
                 }
                 inputState.update { oldState ->
                     oldState.copy(
