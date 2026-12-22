@@ -20,6 +20,8 @@ rootProject.name = "Loom"
 
 include(":androidApp", ":desktopApp")
 
+include(":tools:detekt-rules")
+
 include(":shared:core")
 
 include(":shared:entrypoint")

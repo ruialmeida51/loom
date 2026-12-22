@@ -1,0 +1,44 @@
+# Only the house rules run; detekt's own rule sets are off (see build.gradle.kts). Rules that need
+# judgement stay with the audit (ai/SKILLS_AUDIT.md).
+loom:
+  active: true
+  NoViewModelScopeLaunch:
+    active: true
+  OldStateParameter:
+    active: true
+  NoSideEffectInUpdate:
+    active: true
+  ExpandedCopyInUpdate:
+    active: true
+  NoTakeIf:
+    active: true
+  NoSafeCast:
+    active: true
+  NoBreakAfterEquals:
+    active: true
+  NoElseIfChain:
+    active: true
+  ModifierFirst:
+    active: true
+  NamedFunctionTypeParameters:
+    active: true
+  MaxLineLength:
+    active: true
+  NoEmDashInComment:
+    active: true
+  NoBlockComment:
+    active: true
+  NoKDocOnProperty:
+    active: true
+  NoCircularProgressIndicator:
+    active: true
+  NoModalBottomSheet:
+    active: true
+  NoViewModelInInnerScreen:
+    active: true
+  NoSharedViewModelInScreen:
+    active: true
+  NoInstantParse:
+    active: true
+  NoRepository:
+    active: true
