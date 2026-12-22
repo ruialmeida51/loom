@@ -47,7 +47,11 @@ class FeedSubscriptionsScreenViewModel(
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(FeedSubscriptionsState())
         .observeWith(viewModelScope) { state ->
-            inputState.updateState(state) { input -> copy(url = input.url) }
+            inputState.updateState(state) { input ->
+                copy(
+                    url = input.url,
+                )
+            }
         }
         .observeWith(viewModelScope) { state ->
             refreshRequests
@@ -80,7 +84,12 @@ class FeedSubscriptionsScreenViewModel(
 
     override fun onRefresh() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         reload()
     }
 
@@ -89,7 +98,11 @@ class FeedSubscriptionsScreenViewModel(
         editingSubscription = null
         inputState.value = InnerInputState()
         mutableState.update { oldState ->
-            oldState.copy(showForm = true, editing = false, formError = null)
+            oldState.copy(
+                showForm = true,
+                editing = false,
+                formError = null,
+            )
         }
     }
 
@@ -98,21 +111,34 @@ class FeedSubscriptionsScreenViewModel(
         editingSubscription = subscription
         inputState.value = InnerInputState(url = subscription.url)
         mutableState.update { oldState ->
-            oldState.copy(showForm = true, editing = true, formError = null)
+            oldState.copy(
+                showForm = true,
+                editing = true,
+                formError = null,
+            )
         }
     }
 
     override fun onUrlChanged(value: String) {
         if (state.value.busy) return
         inputState.value = InnerInputState(url = value)
-        mutableState.update { oldState -> oldState.copy(formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                formError = null,
+            )
+        }
     }
 
     override fun onSaveFeed() {
         if (!state.value.showForm || !state.value.canSave) return
         val target = editingSubscription
         val url = inputState.value.url
-        mutableState.update { oldState -> oldState.copy(busy = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
+        }
         launch {
             if (target == null) {
                 when (val result = followFeedUseCase(url = url)) {
@@ -144,12 +170,23 @@ class FeedSubscriptionsScreenViewModel(
 
     override fun onRefreshFeed(subscription: FeedSubscriptionDomain) {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, busyId = subscription.id) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                busyId = subscription.id,
+            )
+        }
         launch { refresh(id = subscription.id) }
     }
 
     private suspend fun refresh(id: String) {
-        mutableState.update { oldState -> oldState.copy(busy = true, busyId = id, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                busyId = id,
+                error = null,
+            )
+        }
         val result = refreshFeedSubscriptionUseCase(id = id)
         mutableState.update { oldState ->
             when (result) {
@@ -173,14 +210,22 @@ class FeedSubscriptionsScreenViewModel(
 
     override fun onRemoveFeed(subscription: FeedSubscriptionDomain) {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(removing = subscription) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                removing = subscription,
+            )
+        }
     }
 
     override fun onConfirmRemoval() {
         if (state.value.busy) return
         val target = state.value.removing ?: return
         mutableState.update { oldState ->
-            oldState.copy(busy = true, busyId = target.id, error = null)
+            oldState.copy(
+                busy = true,
+                busyId = target.id,
+                error = null,
+            )
         }
         launch {
             val result = removeFeedSubscriptionUseCase(id = target.id)
@@ -208,22 +253,39 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onDismissRemoval() {
-        if (!state.value.busy) mutableState.update { oldState -> oldState.copy(removing = null) }
+        if (!state.value.busy) mutableState.update { oldState ->
+            oldState.copy(
+                removing = null,
+            )
+        }
     }
 
     override fun onCloseForm() {
         if (!state.value.busy)
-            mutableState.update { oldState -> oldState.copy(showForm = false, formError = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    showForm = false,
+                    formError = null,
+                )
+            }
     }
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null, formError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+                formError = null,
+            )
         }
     }
 
     override fun onFeedbackDismissed() {
-        mutableState.update { oldState -> oldState.copy(feedback = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                feedback = null,
+            )
+        }
     }
 
     private fun reload() {
@@ -247,7 +309,10 @@ class FeedSubscriptionsScreenViewModel(
 
     private fun formFailed(result: AppResult.Failure) {
         mutableState.update { oldState ->
-            oldState.copy(busy = false, formError = result.error.toFeedTextResource())
+            oldState.copy(
+                busy = false,
+                formError = result.error.toFeedTextResource(),
+            )
         }
     }
 

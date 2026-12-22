@@ -226,14 +226,23 @@ class ShoppingScreenViewModel(
 
     override fun onDeleteCompletedCancelled() {
         if (!state.value.deletingCompleted)
-            mutableState.update { oldState -> oldState.copy(confirmingCompletedDeletion = false) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    confirmingCompletedDeletion = false,
+                )
+            }
     }
 
     override fun onDeleteCompletedConfirmed() {
         if (state.value.deletingCompleted) return
         val items = state.value.pendingCompletedDeletion
         if (items.isEmpty()) return
-        mutableState.update { oldState -> oldState.copy(deletingCompleted = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingCompleted = true,
+                error = null,
+            )
+        }
         launch {
             when (val result = removeCompletedShoppingItemsUseCase(items = items)) {
                 is AppResult.Success -> {
@@ -260,7 +269,11 @@ class ShoppingScreenViewModel(
                     feedbackJob?.cancel()
                     feedbackJob = launch {
                         delay(DEFAULT_ALERT_DURATION)
-                        mutableState.update { oldState -> oldState.copy(successMessage = null) }
+                        mutableState.update { oldState ->
+                            oldState.copy(
+                                successMessage = null,
+                            )
+                        }
                     }
                 }
                 is AppResult.Failure ->
@@ -276,8 +289,16 @@ class ShoppingScreenViewModel(
     }
 
     override fun onInlineNameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(inlineName = value) }
-        mutableState.update { oldState -> oldState.copy(inlineError = null) }
+        inputState.update { oldState ->
+            oldState.copy(
+                inlineName = value,
+            )
+        }
+        mutableState.update { oldState ->
+            oldState.copy(
+                inlineError = null,
+            )
+        }
     }
 
     init {
@@ -300,7 +321,11 @@ class ShoppingScreenViewModel(
             listId = listId,
         )
         val entry = ShoppingEntryUi(item = item)
-        inputState.update { oldState -> oldState.copy(inlineName = "") }
+        inputState.update { oldState ->
+            oldState.copy(
+                inlineName = "",
+            )
+        }
         mutableState.update { oldState ->
             oldState.copy(
                 inlineName = "",
@@ -317,7 +342,9 @@ class ShoppingScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 pendingEntries = oldState.pendingEntries.map {
-                    if (it.item.id == id) it.copy(error = null) else it
+                    if (it.item.id == id) it.copy(
+                        error = null,
+                    ) else it
                 },
             )
         }
@@ -350,7 +377,9 @@ class ShoppingScreenViewModel(
                                 // Shifted rows keep their version; keep newer local edits.
                                 saved[existing.id]?.let { server ->
                                     if (existing.version > server.version)
-                                        existing.copy(position = server.position)
+                                        existing.copy(
+                                            position = server.position,
+                                        )
                                     else server
                                 } ?: existing
                             } + result.value.filterNot { it.id in existingIds },
@@ -368,7 +397,9 @@ class ShoppingScreenViewModel(
                     oldState.copy(
                         pendingEntries = oldState.pendingEntries.map {
                             if (it.item.id == item.id)
-                                it.copy(error = result.error.toShoppingTextResource())
+                                it.copy(
+                                    error = result.error.toShoppingTextResource(),
+                                )
                             else it
                         },
                     )
@@ -381,7 +412,11 @@ class ShoppingScreenViewModel(
         undoExpiryJob = null
         undoRevision += 1L
         undoChange = null
-        mutableState.update { oldState -> oldState.copy(undoMessage = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                undoMessage = null,
+            )
+        }
     }
 
     override fun onListSelected(id: String) {
@@ -400,7 +435,9 @@ class ShoppingScreenViewModel(
             val result = selectShoppingListUseCase(id = id)
             if (result is AppResult.Failure)
                 mutableState.update { oldState ->
-                    oldState.copy(error = result.error.toShoppingTextResource())
+                    oldState.copy(
+                        error = result.error.toShoppingTextResource(),
+                    )
                 }
         }
     }
@@ -411,7 +448,11 @@ class ShoppingScreenViewModel(
         if (value) {
             requestIds = emptyList()
             inputState.update { oldState ->
-                oldState.copy(name = "", quantity = "", category = "Other")
+                oldState.copy(
+                    name = "",
+                    quantity = "",
+                    category = "Other",
+                )
             }
         }
 
@@ -428,22 +469,41 @@ class ShoppingScreenViewModel(
         if (state.value.editingItemId == item.id) return
         commitEditing()
         submitDraft(continueBelow = false)
-        inputState.update { oldState -> oldState.copy(editingName = item.name) }
+        inputState.update { oldState ->
+            oldState.copy(
+                editingName = item.name,
+            )
+        }
         mutableState.update { oldState ->
-            oldState.copy(editingItemId = item.id, draftAfterId = null)
+            oldState.copy(
+                editingItemId = item.id,
+                draftAfterId = null,
+            )
         }
     }
 
     override fun onEditingNameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(editingName = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                editingName = value,
+            )
+        }
     }
 
     override fun onEditingNext() {
         val item = state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId } ?: return
         commitEditing()
         if (!item.checked && state.value.selectedList != null) {
-            inputState.update { oldState -> oldState.copy(draftName = "") }
-            mutableState.update { oldState -> oldState.copy(draftAfterId = item.id) }
+            inputState.update { oldState ->
+                oldState.copy(
+                    draftName = "",
+                )
+            }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    draftAfterId = item.id,
+                )
+            }
         }
     }
 
@@ -460,7 +520,11 @@ class ShoppingScreenViewModel(
         if (inputState.value.editingName.isNotEmpty()) return
         val item = state.value.snapshot.items.firstOrNull { it.id == id } ?: return
         val neighbour = focusNeighbour(item)
-        mutableState.update { oldState -> oldState.copy(editingItemId = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                editingItemId = null,
+            )
+        }
         saveItem(
             item = item.copy(removed = true),
             message = TextResource.Resource(Res.string.item_removed),
@@ -471,7 +535,11 @@ class ShoppingScreenViewModel(
     override fun onDraftDeleteEmpty() {
         val afterId = state.value.draftAfterId ?: return
         if (inputState.value.draftName.isNotEmpty()) return
-        mutableState.update { oldState -> oldState.copy(draftAfterId = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                draftAfterId = null,
+            )
+        }
         state.value.snapshot.items
             .firstOrNull { it.id == afterId && !it.checked && !it.removed }
             ?.let(::editInPlace)
@@ -498,9 +566,16 @@ class ShoppingScreenViewModel(
     }
 
     private fun editInPlace(item: ShoppingItemDomain) {
-        inputState.update { oldState -> oldState.copy(editingName = item.name) }
+        inputState.update { oldState ->
+            oldState.copy(
+                editingName = item.name,
+            )
+        }
         mutableState.update { oldState ->
-            oldState.copy(editingItemId = item.id, draftAfterId = null)
+            oldState.copy(
+                editingItemId = item.id,
+                draftAfterId = null,
+            )
         }
     }
 
@@ -508,7 +583,11 @@ class ShoppingScreenViewModel(
     private fun commitEditing() {
         val id = state.value.editingItemId ?: return
         val name = inputState.value.editingName.trim()
-        mutableState.update { oldState -> oldState.copy(editingItemId = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                editingItemId = null,
+            )
+        }
         val item = state.value.snapshot.items.firstOrNull { it.id == id } ?: return
         if (name.isNotEmpty() && name != item.name)
             saveItem(
@@ -519,7 +598,11 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDraftNameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(draftName = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                draftName = value,
+            )
+        }
     }
 
     override fun onSubmitDraft() {
@@ -535,9 +618,17 @@ class ShoppingScreenViewModel(
         val afterId = state.value.draftAfterId ?: return
         val listId = state.value.selectedList?.id
         val name = inputState.value.draftName.trim()
-        inputState.update { oldState -> oldState.copy(draftName = "") }
+        inputState.update { oldState ->
+            oldState.copy(
+                draftName = "",
+            )
+        }
         if (name.isEmpty() || listId == null) {
-            mutableState.update { oldState -> oldState.copy(draftAfterId = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    draftAfterId = null,
+                )
+            }
             return
         }
         val entry = ShoppingEntryUi(
@@ -564,37 +655,53 @@ class ShoppingScreenViewModel(
         if (value != inputState.value.name) requestIds = emptyList()
 
         inputState.update { oldState ->
-            oldState.copy(name = value)
+            oldState.copy(
+                name = value,
+            )
         }
     }
 
     override fun onQuantityChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(quantity = value)
+            oldState.copy(
+                quantity = value,
+            )
         }
     }
 
     override fun onCategoryChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(category = value)
+            oldState.copy(
+                category = value,
+            )
         }
     }
 
     override fun onCheckedItemsVisibilityChanged(value: Boolean) {
         mutableState.update { oldState ->
-            oldState.copy(showChecked = value)
+            oldState.copy(
+                showChecked = value,
+            )
         }
     }
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null, formError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+                formError = null,
+            )
         }
     }
 
     override fun onRetry() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+            )
+        }
         onDismissError()
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
@@ -616,7 +723,10 @@ class ShoppingScreenViewModel(
         }
 
         mutableState.update { oldState ->
-            oldState.copy(busy = true, formError = null)
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
         }
 
         launch {
@@ -664,14 +774,20 @@ class ShoppingScreenViewModel(
     override fun onRemoveItem(item: ShoppingItemDomain) {
         if (state.value.busy || item.id in state.value.savingItemIds) return
         mutableState.update { oldState ->
-            oldState.copy(deletingItem = item, itemDeleteError = null)
+            oldState.copy(
+                deletingItem = item,
+                itemDeleteError = null,
+            )
         }
     }
 
     override fun onRemoveItemCancelled() {
         if (state.value.deletingSingleItem) return
         mutableState.update { oldState ->
-            oldState.copy(deletingItem = null, itemDeleteError = null)
+            oldState.copy(
+                deletingItem = null,
+                itemDeleteError = null,
+            )
         }
     }
 
@@ -708,15 +824,27 @@ class ShoppingScreenViewModel(
 
     override fun onMoveRequested(item: ShoppingItemDomain) {
         if (state.value.busy || item.id in state.value.savingItemIds) return
-        mutableState.update { oldState -> oldState.copy(movingItem = item) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                movingItem = item,
+            )
+        }
     }
 
     override fun onMoveDismissed() {
-        mutableState.update { oldState -> oldState.copy(movingItem = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                movingItem = null,
+            )
+        }
     }
 
     override fun onMoveItem(item: ShoppingItemDomain, listId: String) {
-        mutableState.update { oldState -> oldState.copy(movingItem = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                movingItem = null,
+            )
+        }
         saveItem(
             item = item.copy(listId = listId, parentId = null),
             message = TextResource.Resource(Res.string.item_moved),
@@ -728,7 +856,12 @@ class ShoppingScreenViewModel(
         if (state.value.busy || state.value.savingItemIds.isNotEmpty()) return
         undoExpiryJob?.cancel()
         undoExpiryJob = null
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = saveShoppingItemUseCase.saveGroup(
                 items = undo.before.map { it.copy(version = undo.afterVersions.getValue(it.id)) },
@@ -792,12 +925,20 @@ class ShoppingScreenViewModel(
         if (!value && state.value.busy) return
 
         mutableState.update { oldState ->
-            oldState.copy(showLists = value, formError = null)
+            oldState.copy(
+                showLists = value,
+                formError = null,
+            )
         }
     }
 
     override fun onFavoritesVisibilityChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(showFavorites = value, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showFavorites = value,
+                error = null,
+            )
+        }
     }
 
     override fun onOpenListForm(list: ShoppingListDomain?) {
@@ -811,7 +952,11 @@ class ShoppingScreenViewModel(
             )
         }
         mutableState.update { oldState ->
-            oldState.copy(showLists = false, showListForm = true, formError = null)
+            oldState.copy(
+                showLists = false,
+                showListForm = true,
+                formError = null,
+            )
         }
     }
 
@@ -819,17 +964,26 @@ class ShoppingScreenViewModel(
         if (state.value.busy) return
 
         mutableState.update { oldState ->
-            oldState.copy(showListForm = false, formError = null)
+            oldState.copy(
+                showListForm = false,
+                formError = null,
+            )
         }
     }
 
     override fun onListIconChanged(icon: ShoppingListIconDomain) {
-        inputState.update { oldState -> oldState.copy(listIcon = icon) }
+        inputState.update { oldState ->
+            oldState.copy(
+                listIcon = icon,
+            )
+        }
     }
 
     override fun onListNameChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(listName = value)
+            oldState.copy(
+                listName = value,
+            )
         }
     }
 
@@ -846,18 +1000,32 @@ class ShoppingScreenViewModel(
     override fun onDeleteListRequested(list: ShoppingListDomain) {
         if (state.value.busy || state.value.addingInline || state.value.savingItemIds.isNotEmpty())
             return
-        mutableState.update { oldState -> oldState.copy(deletingList = list, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingList = list,
+                formError = null,
+            )
+        }
     }
 
     override fun onCancelDeleteList() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(deletingList = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingList = null,
+            )
+        }
     }
 
     override fun onConfirmDeleteList() {
         val list = state.value.deletingList ?: return
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
+        }
         launch {
             when (val result = deleteShoppingListUseCase(list = list)) {
                 is AppResult.Success -> {
@@ -993,7 +1161,10 @@ class ShoppingScreenViewModel(
         if (state.value.busy) return
 
         mutableState.update { oldState ->
-            oldState.copy(busy = true, formError = null)
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
         }
 
         launch {
@@ -1026,7 +1197,9 @@ class ShoppingScreenViewModel(
                 val selectionResult = selectShoppingListUseCase(id = result.value.id)
                 if (selectionResult is AppResult.Failure)
                     mutableState.update { oldState ->
-                        oldState.copy(error = selectionResult.error.toShoppingTextResource())
+                        oldState.copy(
+                            error = selectionResult.error.toShoppingTextResource(),
+                        )
                     }
             }
         }

@@ -34,14 +34,21 @@ class LoginScreenViewModel(
     private val mutableState = MutableStateFlow(LoginState())
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
-                copy(email = input.email, password = input.password)
+                copy(
+                    email = input.email,
+                    password = input.password,
+                )
             }
         }
         .observeWith(viewModelScope) { state ->
             getGoogleSignInResultsStreamUseCase().updateState(state) { result ->
                 when (result) {
-                    is AppResult.Success -> copy(googleError = null)
-                    is AppResult.Failure -> copy(googleError = result.error.toAuthenticationTextResource())
+                    is AppResult.Success -> copy(
+                        googleError = null,
+                    )
+                    is AppResult.Failure -> copy(
+                        googleError = result.error.toAuthenticationTextResource(),
+                    )
                 }
             }
         }
@@ -50,13 +57,17 @@ class LoginScreenViewModel(
 
     override fun onEmailChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(email = value)
+            oldState.copy(
+                email = value,
+            )
         }
     }
 
     override fun onPasswordChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(password = value)
+            oldState.copy(
+                password = value,
+            )
         }
     }
 
@@ -64,7 +75,11 @@ class LoginScreenViewModel(
         if (state.value.busy) return
         clearPassword()
         mutableState.update { oldState ->
-            oldState.copy(error = null, googleError = null, redirectTo = RedirectTo.Register)
+            oldState.copy(
+                error = null,
+                googleError = null,
+                redirectTo = RedirectTo.Register,
+            )
         }
     }
 
@@ -72,7 +87,11 @@ class LoginScreenViewModel(
         if (state.value.busy) return
         val email = inputState.value.email.trim()
         mutableState.update { oldState ->
-            oldState.copy(requestingCode = true, error = null, googleError = null)
+            oldState.copy(
+                requestingCode = true,
+                error = null,
+                googleError = null,
+            )
         }
 
         launch {
@@ -101,7 +120,11 @@ class LoginScreenViewModel(
         if (state.value.busy) return
         val input = inputState.value
         mutableState.update { oldState ->
-            oldState.copy(signingIn = true, error = null, googleError = null)
+            oldState.copy(
+                signingIn = true,
+                error = null,
+                googleError = null,
+            )
         }
 
         launch {
@@ -114,7 +137,9 @@ class LoginScreenViewModel(
 
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(signingIn = false)
+                    is AppResult.Success -> oldState.copy(
+                        signingIn = false,
+                    )
                     is AppResult.Failure -> {
                         if (result.error is AuthenticationError.EmailNotConfirmed) {
                             oldState.copy(
@@ -126,7 +151,10 @@ class LoginScreenViewModel(
                                 ),
                             )
                         } else {
-                            oldState.copy(signingIn = false, error = result.error.toAuthenticationTextResource())
+                            oldState.copy(
+                                signingIn = false,
+                                error = result.error.toAuthenticationTextResource(),
+                            )
                         }
                     }
                 }
@@ -138,14 +166,20 @@ class LoginScreenViewModel(
         if (state.value.busy) return
         clearPassword()
         mutableState.update { oldState ->
-            oldState.copy(startingGoogle = true, error = null, googleError = null)
+            oldState.copy(
+                startingGoogle = true,
+                error = null,
+                googleError = null,
+            )
         }
 
         launch {
             val result = signInWithGoogleUseCase()
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(startingGoogle = false)
+                    is AppResult.Success -> oldState.copy(
+                        startingGoogle = false,
+                    )
                     is AppResult.Failure -> oldState.copy(
                         startingGoogle = false,
                         googleError = result.error.toAuthenticationTextResource(),
@@ -157,22 +191,31 @@ class LoginScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, googleError = null)
+            oldState.copy(
+                error = null,
+                googleError = null,
+            )
         }
     }
 
     override fun onRedirectHandled() {
         mutableState.update { oldState ->
-            oldState.copy(redirectTo = null)
+            oldState.copy(
+                redirectTo = null,
+            )
         }
     }
 
     private fun clearPassword() {
         inputState.update { oldState ->
-            oldState.copy(password = "")
+            oldState.copy(
+                password = "",
+            )
         }
         mutableState.update { oldState ->
-            oldState.copy(password = "")
+            oldState.copy(
+                password = "",
+            )
         }
     }
 }

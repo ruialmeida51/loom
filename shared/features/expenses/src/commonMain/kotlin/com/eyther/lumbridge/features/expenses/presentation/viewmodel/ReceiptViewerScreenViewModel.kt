@@ -29,7 +29,12 @@ class ReceiptViewerScreenViewModel(
 
     override fun onRetry() {
         if (state.value.loading) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { loadPhoto(mutableState) }
     }
 
@@ -61,7 +66,10 @@ class ReceiptViewerScreenViewModel(
                         photo = ReceiptPhotoUi(id = result.value.id, data = result.value.data),
                     )
                 is AppResult.Failure ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
             }
         }
     }

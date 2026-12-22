@@ -90,12 +90,16 @@ class AccountScreenViewModel(
         }
         .observeWith(viewModelScope) { state ->
             getSettingsStreamUseCase().updateState(state) { preferences ->
-                copy(preferences = preferences)
+                copy(
+                    preferences = preferences,
+                )
             }
         }
         .observeWith(viewModelScope) { state ->
             getAppLanguageStreamUseCase().updateState(state) { language ->
-                copy(language = language)
+                copy(
+                    language = language,
+                )
             }
         }
 
@@ -103,30 +107,54 @@ class AccountScreenViewModel(
 
     override fun onSignOutRequested() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(showSignOutConfirmation = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showSignOutConfirmation = true,
+            )
+        }
     }
 
     override fun onSignOutCancelled() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(showSignOutConfirmation = false) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showSignOutConfirmation = false,
+            )
+        }
     }
 
     override fun onEditNickname() {
         if (!state.value.canEditNickname) return
         inputState.value = InnerInputState(nickname = state.value.profile?.nickname.orEmpty())
-        mutableState.update { oldState -> oldState.copy(showNickname = true, nicknameError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showNickname = true,
+                nicknameError = null,
+            )
+        }
     }
 
     override fun onNicknameChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(nickname = value) }
-        mutableState.update { oldState -> oldState.copy(nicknameError = null) }
+        inputState.update { oldState ->
+            oldState.copy(
+                nickname = value,
+            )
+        }
+        mutableState.update { oldState ->
+            oldState.copy(
+                nicknameError = null,
+            )
+        }
     }
 
     override fun onCloseNickname() {
         if (state.value.busy) return
         mutableState.update { oldState ->
-            oldState.copy(showNickname = false, nicknameError = null)
+            oldState.copy(
+                showNickname = false,
+                nicknameError = null,
+            )
         }
     }
 
@@ -155,31 +183,55 @@ class AccountScreenViewModel(
             )
         }
         mutableState.update { oldState ->
-            oldState.copy(showPaymentDetails = true, paymentError = null)
+            oldState.copy(
+                showPaymentDetails = true,
+                paymentError = null,
+            )
         }
     }
 
     override fun onMbwayPhoneChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(mbwayPhone = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                mbwayPhone = value,
+            )
+        }
     }
 
     override fun onRevolutUsernameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(revolutUsername = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                revolutUsername = value,
+            )
+        }
     }
 
     override fun onPaypalUsernameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(paypalUsername = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                paypalUsername = value,
+            )
+        }
     }
 
     override fun onClosePaymentDetails() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(showPaymentDetails = false) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showPaymentDetails = false,
+            )
+        }
     }
 
     override fun onSavePaymentDetails() {
         if (state.value.busy) return
         val input = inputState.value
-        mutableState.update { oldState -> oldState.copy(busy = true, paymentError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                paymentError = null,
+            )
+        }
         launch {
             val result = savePaymentHandlesUseCase(
                 handles = PaymentHandlesDomain(
@@ -210,13 +262,22 @@ class AccountScreenViewModel(
     override fun onSaveNickname() {
         if (!state.value.canSaveNickname) return
         val nickname = inputState.value.nickname
-        mutableState.update { oldState -> oldState.copy(busy = true, nicknameError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                nicknameError = null,
+            )
+        }
         launch {
             val result = updateNicknameUseCase(userId = params.userId, nickname = nickname)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
-                        oldState.copy(profile = result.value, busy = false, showNickname = false)
+                        oldState.copy(
+                            profile = result.value,
+                            busy = false,
+                            showNickname = false,
+                        )
                     is AppResult.Failure ->
                         oldState.copy(
                             busy = false,
@@ -236,12 +297,21 @@ class AccountScreenViewModel(
     }
 
     override fun onPictureError(error: PictureError) {
-        mutableState.update { oldState -> oldState.copy(error = error.toAccountTextResource()) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = error.toAccountTextResource(),
+            )
+        }
     }
 
     private fun savePicture(bytes: ByteArray?) {
         if (!state.value.canChangePicture) return
-        mutableState.update { oldState -> oldState.copy(savingPicture = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                savingPicture = true,
+                error = null,
+            )
+        }
         launch {
             val result = setProfilePictureUseCase(userId = params.userId, bytes = bytes)
             mutableState.update { oldState ->
@@ -277,7 +347,12 @@ class AccountScreenViewModel(
 
     override fun onNotificationsChanged(enabled: Boolean) {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = setNotificationsUseCase(enabled = enabled)
             mutableState.update { oldState ->
@@ -291,11 +366,21 @@ class AccountScreenViewModel(
 
     override fun onRetry() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+                loadError = null,
+            )
+        }
     }
 }

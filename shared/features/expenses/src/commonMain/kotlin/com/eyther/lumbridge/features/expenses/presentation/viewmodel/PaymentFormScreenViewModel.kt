@@ -64,22 +64,38 @@ class PaymentFormScreenViewModel(
 
     override fun onFromChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(from = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                from = value,
+            )
+        }
     }
 
     override fun onToChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(to = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                to = value,
+            )
+        }
     }
 
     override fun onAmountChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(amount = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                amount = value,
+            )
+        }
     }
 
     override fun onDateChanged(value: LocalDate) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(occurredOn = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                occurredOn = value,
+            )
+        }
     }
 
     override fun onSave() {
@@ -87,7 +103,12 @@ class PaymentFormScreenViewModel(
         val account = state.value.account ?: return
         val input = inputState.value
         val before = state.value.payment
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = safeCall {
                 val payment = SettlementDomain(
@@ -105,9 +126,15 @@ class PaymentFormScreenViewModel(
             }
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(busy = false, redirectTo = RedirectTo.Saved)
+                    is AppResult.Success -> oldState.copy(
+                        busy = false,
+                        redirectTo = RedirectTo.Saved,
+                    )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                 }
             }
         }
@@ -115,12 +142,21 @@ class PaymentFormScreenViewModel(
 
     override fun onRetry() {
         if (state.value.loading || state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { loadForm(state = mutableState, refreshReferences = true) }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadForm(
@@ -176,12 +212,19 @@ class PaymentFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

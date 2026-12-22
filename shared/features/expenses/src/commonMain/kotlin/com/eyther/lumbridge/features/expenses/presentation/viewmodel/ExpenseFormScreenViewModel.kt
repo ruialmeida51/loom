@@ -113,14 +113,20 @@ class ExpenseFormScreenViewModel(
             return
         receiptAtDraft = state.value.receipt
         mutableState.update { oldState ->
-            oldState.copy(receiptPreparing = true, receiptError = null)
+            oldState.copy(
+                receiptPreparing = true,
+                receiptError = null,
+            )
         }
         launch {
             val result = prepareReceiptPhotoUseCase(bytes = bytes)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
-                        oldState.copy(receiptPhoto = result.value, receiptPreparing = false)
+                        oldState.copy(
+                            receiptPhoto = result.value,
+                            receiptPreparing = false,
+                        )
                     is AppResult.Failure ->
                         oldState.copy(
                             receiptPreparing = false,
@@ -133,14 +139,21 @@ class ExpenseFormScreenViewModel(
 
     override fun onReceiptPickFailed(error: ReceiptError) {
         mutableState.update { oldState ->
-            oldState.copy(receiptError = error.toExpensesTextResource())
+            oldState.copy(
+                receiptError = error.toExpensesTextResource(),
+            )
         }
     }
 
     override fun onReceiptDiscarded() {
         if (state.value.busy || state.value.receiptPending) return
         receiptAtDraft = null
-        mutableState.update { oldState -> oldState.copy(receiptPhoto = null, receiptError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                receiptPhoto = null,
+                receiptError = null,
+            )
+        }
     }
 
     override fun onReceiptRetry() {
@@ -150,7 +163,10 @@ class ExpenseFormScreenViewModel(
         }
         if (state.value.receiptLoading || state.value.busy) return
         mutableState.update { oldState ->
-            oldState.copy(receiptLoading = true, receiptError = null)
+            oldState.copy(
+                receiptLoading = true,
+                receiptError = null,
+            )
         }
         launch { loadReceipt() }
     }
@@ -189,27 +205,47 @@ class ExpenseFormScreenViewModel(
 
     override fun onTitleChanged(value: String) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(title = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                title = value,
+            )
+        }
     }
 
     override fun onAmountChanged(value: String) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(amount = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                amount = value,
+            )
+        }
     }
 
     override fun onPayerChanged(value: String) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(paidBy = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                paidBy = value,
+            )
+        }
     }
 
     override fun onDateChanged(value: LocalDate) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(occurredOn = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                occurredOn = value,
+            )
+        }
     }
 
     override fun onCategoryChanged(value: ExpenseCategoryDomain) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(category = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                category = value,
+            )
+        }
     }
 
     override fun onRecurringChanged(value: Boolean) {
@@ -230,31 +266,56 @@ class ExpenseFormScreenViewModel(
         val accountCurrency = state.value.currency
         if (code == accountCurrency) {
             inputState.update { oldState ->
-                oldState.copy(entryCurrency = null, rate = null, rateIsCustom = false)
+                oldState.copy(
+                    entryCurrency = null,
+                    rate = null,
+                    rateIsCustom = false,
+                )
             }
             return
         }
         inputState.update { oldState ->
-            oldState.copy(entryCurrency = code, rate = null, rateIsCustom = false, recurring = false)
+            oldState.copy(
+                entryCurrency = code,
+                rate = null,
+                rateIsCustom = false,
+                recurring = false,
+            )
         }
         loadRate(from = code, to = accountCurrency)
     }
 
     override fun onRateChanged(value: String) {
         val rate = OriginalAmountDomain.normalizeRate(value) ?: return
-        inputState.update { oldState -> oldState.copy(rate = rate, rateIsCustom = true) }
-        mutableState.update { oldState -> oldState.copy(rateError = null) }
+        inputState.update { oldState ->
+            oldState.copy(
+                rate = rate,
+                rateIsCustom = true,
+            )
+        }
+        mutableState.update { oldState ->
+            oldState.copy(
+                rateError = null,
+            )
+        }
     }
 
     private fun loadRate(from: String, to: String) {
-        mutableState.update { oldState -> oldState.copy(rateLoading = true, rateError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                rateLoading = true,
+                rateError = null,
+            )
+        }
         launch {
             val result = getExchangeRateUseCase(from = from, to = to)
             if (result is AppResult.Success)
                 inputState.update { oldState ->
                     // A rate the person typed, or a newer currency choice, wins over a late reply.
                     if (oldState.entryCurrency != from || oldState.rateIsCustom) oldState
-                    else oldState.copy(rate = result.value)
+                    else oldState.copy(
+                        rate = result.value,
+                    )
                 }
             mutableState.update { oldState ->
                 oldState.copy(
@@ -267,7 +328,12 @@ class ExpenseFormScreenViewModel(
 
     override fun onAccountChanged(id: String) {
         if (!state.value.canChooseAccount || id == accountId) return
-        mutableState.update { oldState -> oldState.copy(switchingAccount = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                switchingAccount = true,
+                error = null,
+            )
+        }
         launch {
             val result = getExpenseFormUseCase(accountId = id, expenseId = null)
             if (result is AppResult.Success) {
@@ -277,10 +343,20 @@ class ExpenseFormScreenViewModel(
                 val entryCurrency = inputState.value.entryCurrency
                 when {
                     entryCurrency == data.account.currency -> {
-                        inputState.update { oldState -> oldState.copy(entryCurrency = null, rate = null) }
+                        inputState.update { oldState ->
+                            oldState.copy(
+                                entryCurrency = null,
+                                rate = null,
+                            )
+                        }
                     }
                     entryCurrency != null -> {
-                        inputState.update { oldState -> oldState.copy(rate = null, rateIsCustom = false) }
+                        inputState.update { oldState ->
+                            oldState.copy(
+                                rate = null,
+                                rateIsCustom = false,
+                            )
+                        }
                         loadRate(from = entryCurrency, to = data.account.currency)
                     }
                 }
@@ -305,7 +381,9 @@ class ExpenseFormScreenViewModel(
                             switchingAccount = false,
                             account = result.value.account,
                             members = result.value.members,
-                            receipt = oldState.receipt?.copy(accountId = result.value.account.id),
+                            receipt = oldState.receipt?.copy(
+                                accountId = result.value.account.id,
+                            ),
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -325,7 +403,11 @@ class ExpenseFormScreenViewModel(
             val participants = if (id in split.participants) split.participants - id else split.participants + id
             // Someone always carries the cost.
             if (participants.isEmpty()) oldState
-            else oldState.copy(split = split.copy(participants = participants))
+            else oldState.copy(
+                split = split.copy(
+                    participants = participants,
+                ),
+            )
         }
     }
 
@@ -335,15 +417,23 @@ class ExpenseFormScreenViewModel(
         mutableState.update { oldState ->
             when (result) {
                 is AppResult.Success ->
-                    oldState.copy(redirectTo = RedirectTo.EditSplit(amountMinor = result.value))
-                is AppResult.Failure -> oldState.copy(error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        redirectTo = RedirectTo.EditSplit(amountMinor = result.value),
+                    )
+                is AppResult.Failure -> oldState.copy(
+                    error = result.error.toExpensesTextResource(),
+                )
             }
         }
     }
 
     override fun onSplitConfirmed(selection: ExpenseSplitSelectionDomain) {
         if (state.value.receiptPending || state.value.busy) return
-        inputState.update { oldState -> oldState.copy(split = selection) }
+        inputState.update { oldState ->
+            oldState.copy(
+                split = selection,
+            )
+        }
     }
 
     override fun onSave() {
@@ -354,7 +444,12 @@ class ExpenseFormScreenViewModel(
         val photo = state.value.receiptPhoto
         val receipt = receiptAtDraft ?: state.value.receipt
         val financialAlreadySaved = state.value.receiptPending
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             var savedReceipt: ExpenseReceiptDomain? = null
             val result = safeCall {
@@ -387,7 +482,11 @@ class ExpenseFormScreenViewModel(
                     )
                     saveExpenseUseCase(expense = expense).getOrThrow()
                     if (photo != null)
-                        mutableState.update { oldState -> oldState.copy(receiptPending = true) }
+                        mutableState.update { oldState ->
+                            oldState.copy(
+                                receiptPending = true,
+                            )
+                        }
                 }
                 if (photo != null && receipt != null)
                     savedReceipt =
@@ -439,17 +538,28 @@ class ExpenseFormScreenViewModel(
 
     override fun onRetry() {
         mutableState.update { oldState ->
-            oldState.copy(loading = oldState.account == null, error = null)
+            oldState.copy(
+                loading = oldState.account == null,
+                error = null,
+            )
         }
         launch { loadInitialData(state = mutableState, refreshReferences = true) }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 
     /** Refreshing identities must not replace an in-progress expense draft. */
@@ -481,7 +591,9 @@ class ExpenseFormScreenViewModel(
                         )
                     }
                     inputState.update { oldState ->
-                        if (expense == null) oldState.copy(split = split)
+                        if (expense == null) oldState.copy(
+                            split = split,
+                        )
                         else
                             InnerInputState(
                                 title = expense.title,
@@ -516,7 +628,10 @@ class ExpenseFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }

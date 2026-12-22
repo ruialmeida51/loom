@@ -22,20 +22,29 @@ class CreateHouseholdScreenViewModel(
 
     private val mutableState = MutableStateFlow(CreateHouseholdState())
         .observeWith(viewModelScope) { state ->
-            inputState.updateState(state) { input -> copy(name = input.name, currency = input.currency) }
+            inputState.updateState(state) { input ->
+                copy(
+                    name = input.name,
+                    currency = input.currency,
+                )
+            }
         }
 
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(name = value)
+            oldState.copy(
+                name = value,
+            )
         }
     }
 
     override fun onCurrencyChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(currency = value)
+            oldState.copy(
+                currency = value,
+            )
         }
     }
 
@@ -43,7 +52,10 @@ class CreateHouseholdScreenViewModel(
         if (state.value.busy) return
         val input = inputState.value
         mutableState.update { oldState ->
-            oldState.copy(busy = true, error = null)
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
         }
 
         launch {
@@ -54,7 +66,10 @@ class CreateHouseholdScreenViewModel(
                         busy = false,
                         redirectTo = RedirectTo.OpenHousehold(household = result.value),
                     )
-                    is AppResult.Failure -> oldState.copy(busy = false, error = result.error.toHouseholdTextResource())
+                    is AppResult.Failure -> oldState.copy(
+                        busy = false,
+                        error = result.error.toHouseholdTextResource(),
+                    )
                 }
             }
         }
@@ -62,13 +77,17 @@ class CreateHouseholdScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null)
+            oldState.copy(
+                error = null,
+            )
         }
     }
 
     override fun onRedirectHandled() {
         mutableState.update { oldState ->
-            oldState.copy(redirectTo = null)
+            oldState.copy(
+                redirectTo = null,
+            )
         }
     }
 }

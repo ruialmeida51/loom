@@ -38,7 +38,12 @@ class PaymentDetailsScreenViewModel(
                 state.value.deletingPayment != null
         )
             return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                error = null,
+            )
+        }
         launch { loadDetails(state = mutableState, transition = true) }
     }
 
@@ -56,27 +61,42 @@ class PaymentDetailsScreenViewModel(
     override fun onDeleteRequested() {
         if (!state.value.canEdit || state.value.deletingPayment != null) return
         mutableState.update { oldState ->
-            oldState.copy(deletingPayment = oldState.payment, deleteError = null)
+            oldState.copy(
+                deletingPayment = oldState.payment,
+                deleteError = null,
+            )
         }
     }
 
     override fun onDeleteCancelled() {
         if (state.value.busy) return
         mutableState.update { oldState ->
-            oldState.copy(deletingPayment = null, deleteError = null)
+            oldState.copy(
+                deletingPayment = null,
+                deleteError = null,
+            )
         }
     }
 
     override fun onDeleteConfirmed() {
         if (state.value.busy) return
         val target = state.value.deletingPayment ?: return
-        mutableState.update { oldState -> oldState.copy(busy = true, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                deleteError = null,
+            )
+        }
         launch {
             val result = removeSettlementUseCase(settlement = target)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
-                        oldState.copy(busy = false, redirectTo = RedirectTo.Deleted, deletingPayment = null)
+                        oldState.copy(
+                            busy = false,
+                            redirectTo = RedirectTo.Deleted,
+                            deletingPayment = null,
+                        )
                     is AppResult.Failure ->
                         oldState.copy(
                             busy = false,
@@ -88,7 +108,11 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadDetails(
@@ -129,6 +153,10 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

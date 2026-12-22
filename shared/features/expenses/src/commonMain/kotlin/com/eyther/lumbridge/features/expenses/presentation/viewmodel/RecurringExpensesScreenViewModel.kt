@@ -81,7 +81,9 @@ class RecurringExpensesScreenViewModel(
                                 payerNames = result.value.associate { it.id to it.name },
                             )
                         is AppResult.Failure ->
-                            copy(error = result.error.toHouseholdTextResource())
+                            copy(
+                                error = result.error.toHouseholdTextResource(),
+                            )
                     }
                 }
         }
@@ -95,7 +97,10 @@ class RecurringExpensesScreenViewModel(
         if (state.value.busy) return
 
         mutableState.update { oldState ->
-            oldState.copy(busy = true, error = null)
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
         }
 
         launch {
@@ -137,17 +142,30 @@ class RecurringExpensesScreenViewModel(
                 !rule.canDelete(userId = context.userId, isOwner = state.value.isOwner)
         )
             return
-        mutableState.update { oldState -> oldState.copy(deletion = rule) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletion = rule,
+            )
+        }
     }
 
     override fun onDeleteDismissed() {
-        if (!state.value.busy) mutableState.update { oldState -> oldState.copy(deletion = null) }
+        if (!state.value.busy) mutableState.update { oldState ->
+            oldState.copy(
+                deletion = null,
+            )
+        }
     }
 
     override fun onDeleteConfirmed() {
         val rule = state.value.deletion ?: return
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = deleteRecurringExpenseUseCase(rule = rule)
             refreshRequests.update { oldVersion -> oldVersion + 1 }
@@ -162,7 +180,10 @@ class RecurringExpensesScreenViewModel(
                     }
                 is AppResult.Failure ->
                     mutableState.update { oldState ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                     }
             }
         }
@@ -170,7 +191,10 @@ class RecurringExpensesScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+            )
         }
     }
 
@@ -181,7 +205,11 @@ class RecurringExpensesScreenViewModel(
 
     override fun onRetry() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+            )
+        }
         onDismissError()
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }

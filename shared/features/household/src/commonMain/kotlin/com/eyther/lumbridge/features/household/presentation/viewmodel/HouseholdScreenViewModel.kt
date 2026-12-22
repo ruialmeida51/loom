@@ -26,7 +26,9 @@ class HouseholdScreenViewModel(
         .observeWith(viewModelScope) { state ->
             getHouseholdsStreamUseCase().updateState(state) { result ->
                 when (result) {
-                    is AppResult.Success -> copy(items = result.value)
+                    is AppResult.Success -> copy(
+                        items = result.value,
+                    )
                     is AppResult.Failure -> this
                 }
             }
@@ -36,13 +38,20 @@ class HouseholdScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null)
+            oldState.copy(
+                error = null,
+            )
         }
     }
 
     override fun onRefresh() {
         if (state.value.loading || state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                error = null,
+            )
+        }
         launch { loadHouseholds(state = mutableState) }
     }
 

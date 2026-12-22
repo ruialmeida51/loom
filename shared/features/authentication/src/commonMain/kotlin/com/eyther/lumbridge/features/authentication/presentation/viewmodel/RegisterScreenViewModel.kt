@@ -27,7 +27,11 @@ class RegisterScreenViewModel(
     private val mutableState = MutableStateFlow(RegisterState())
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
-                copy(email = input.email, password = input.password, acceptedTerms = input.acceptedTerms)
+                copy(
+                    email = input.email,
+                    password = input.password,
+                    acceptedTerms = input.acceptedTerms,
+                )
             }
         }
 
@@ -35,19 +39,25 @@ class RegisterScreenViewModel(
 
     override fun onEmailChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(email = value)
+            oldState.copy(
+                email = value,
+            )
         }
     }
 
     override fun onPasswordChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(password = value)
+            oldState.copy(
+                password = value,
+            )
         }
     }
 
     override fun onTermsAcceptedChanged(accepted: Boolean) {
         inputState.update { oldState ->
-            oldState.copy(acceptedTerms = accepted)
+            oldState.copy(
+                acceptedTerms = accepted,
+            )
         }
     }
 
@@ -55,7 +65,10 @@ class RegisterScreenViewModel(
         if (state.value.busy) return
         val input = inputState.value
         mutableState.update { oldState ->
-            oldState.copy(busy = true, error = null)
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
         }
 
         launch {
@@ -66,7 +79,9 @@ class RegisterScreenViewModel(
             )
             if (result is AppResult.Success) {
                 inputState.update { oldState ->
-                    oldState.copy(password = "")
+                    oldState.copy(
+                        password = "",
+                    )
                 }
             }
 
@@ -88,13 +103,17 @@ class RegisterScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null)
+            oldState.copy(
+                error = null,
+            )
         }
     }
 
     override fun onRedirectHandled() {
         mutableState.update { oldState ->
-            oldState.copy(redirectTo = null)
+            oldState.copy(
+                redirectTo = null,
+            )
         }
     }
 }

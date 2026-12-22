@@ -107,9 +107,13 @@ class ExpensesScreenViewModel(
                 .flatMapLatest { getExpenseAccountsStreamUseCase() }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(accounts = result.value)
+                        is AppResult.Success -> copy(
+                            accounts = result.value,
+                        )
                         is AppResult.Failure ->
-                            copy(error = result.error.toExpensesTextResource())
+                            copy(
+                                error = result.error.toExpensesTextResource(),
+                            )
                     }
                 }
         }
@@ -120,9 +124,13 @@ class ExpensesScreenViewModel(
                 }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(members = result.value)
+                        is AppResult.Success -> copy(
+                            members = result.value,
+                        )
                         is AppResult.Failure ->
-                            copy(error = result.error.toHouseholdTextResource())
+                            copy(
+                                error = result.error.toHouseholdTextResource(),
+                            )
                     }
                 }
         }
@@ -132,7 +140,9 @@ class ExpensesScreenViewModel(
                 .flatMapLatest { getRecurringExpensesStreamUseCase() }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(recurring = result.value.rules)
+                        is AppResult.Success -> copy(
+                            recurring = result.value.rules,
+                        )
                         is AppResult.Failure -> this
                     }
                 }
@@ -148,10 +158,18 @@ class ExpensesScreenViewModel(
         if (state.value.preparingShare || state.value.shareRequest != null) return
         // Everyday has no end, so only other accounts (trips and the like) get a summary.
         if (account.isDefault) {
-            mutableState.update { oldState -> oldState.copy(shareRequest = BalanceShareRequestUi()) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    shareRequest = BalanceShareRequestUi(),
+                )
+            }
             return
         }
-        mutableState.update { oldState -> oldState.copy(preparingShare = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                preparingShare = true,
+            )
+        }
         launch {
             // The summary is a bonus: without it the balances are still worth sending.
             val spending = (getAccountSpendingUseCase(accountId = account.id) as? AppResult.Success)?.value
@@ -165,7 +183,11 @@ class ExpensesScreenViewModel(
     }
 
     override fun onShareHandled() {
-        mutableState.update { oldState -> oldState.copy(shareRequest = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                shareRequest = null,
+            )
+        }
     }
 
     private suspend fun loadOwnPaymentHandles() {
@@ -173,23 +195,35 @@ class ExpensesScreenViewModel(
         val result = getPaymentHandlesUseCase(userIds = listOf(context.userId))
         if (result is AppResult.Success)
             mutableState.update { oldState ->
-                oldState.copy(ownPaymentHandles = result.value.firstOrNull())
+                oldState.copy(
+                    ownPaymentHandles = result.value.firstOrNull(),
+                )
             }
     }
 
     override fun onViewChanged(view: ExpensesViewUi) {
-        mutableState.update { oldState -> oldState.copy(selectedView = view) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedView = view,
+            )
+        }
     }
 
     override fun onAccountsVisibilityChanged(value: Boolean) {
         if (state.value.busy) return
         mutableState.update { oldState ->
-            oldState.copy(showAccounts = value)
+            oldState.copy(
+                showAccounts = value,
+            )
         }
     }
 
     override fun onMemberBalancesVisibilityChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(showMemberBalances = value) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showMemberBalances = value,
+            )
+        }
     }
 
     override fun onAccountSelected(id: String) {
@@ -236,18 +270,32 @@ class ExpensesScreenViewModel(
                 !account.canManage(userId = context.userId, isOwner = state.value.isOwner)
         )
             return
-        mutableState.update { oldState -> oldState.copy(deletingAccount = account, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingAccount = account,
+                error = null,
+            )
+        }
     }
 
     override fun onCancelDeleteAccount() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(deletingAccount = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingAccount = null,
+            )
+        }
     }
 
     override fun onConfirmDeleteAccount() {
         val account = state.value.deletingAccount ?: return
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             when (val result = deleteExpenseAccountUseCase(account = account)) {
                 is AppResult.Success -> {
@@ -277,7 +325,12 @@ class ExpensesScreenViewModel(
                 !account.canManage(userId = context.userId, isOwner = state.value.isOwner)
         )
             return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = saveExpenseAccountUseCase(account = account.copy(archived = !account.archived))
             mutableState.update { oldState ->
@@ -335,7 +388,12 @@ class ExpensesScreenViewModel(
         val expense = state.value.deletingExpense
         val payment = state.value.deletingSettlement
         if (expense == null && payment == null) return
-        mutableState.update { oldState -> oldState.copy(busy = true, entryDeleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                entryDeleteError = null,
+            )
+        }
         launch {
             val result = if (expense != null) {
                 deleteExpenseUseCase(expense = expense)
@@ -373,10 +431,18 @@ class ExpensesScreenViewModel(
 
     private fun showSuccess(message: TextResource) {
         successJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(successMessage = message) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
         successJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(successMessage = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
+            }
         }
     }
 
@@ -384,12 +450,20 @@ class ExpensesScreenViewModel(
         // After a failure the reader retries explicitly, rather than every scroll asking again.
         // The flag is set before the request on the main thread, so a second call returns here.
         if (!state.value.historyPagination.canLoadMore) return
-        mutableState.update { oldState -> oldState.copy(loadingMoreHistory = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadingMoreHistory = true,
+            )
+        }
         loadMoreRequests.tryEmit(Unit)
     }
 
     override fun onRetryLoadMoreHistory() {
-        mutableState.update { oldState -> oldState.copy(loadMoreHistoryError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadMoreHistoryError = null,
+            )
+        }
         onLoadMoreHistory()
     }
 
@@ -399,13 +473,20 @@ class ExpensesScreenViewModel(
 
     override fun onRefresh() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+            )
+        }
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+            )
         }
     }
 }

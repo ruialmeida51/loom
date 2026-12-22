@@ -33,7 +33,11 @@ class EmailVerificationScreenViewModel(
 
     private val mutableState = MutableStateFlow(EmailVerificationState(email = params.email))
         .observeWith(viewModelScope) { state ->
-            inputState.updateState(state) { input -> copy(code = input.code) }
+            inputState.updateState(state) { input ->
+                copy(
+                    code = input.code,
+                )
+            }
         }
 
     override val state = mutableState.asStateFlow()
@@ -46,7 +50,9 @@ class EmailVerificationScreenViewModel(
 
     override fun onCodeChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(code = value.filter { it in '0'..'9' }.take(10))
+            oldState.copy(
+                code = value.filter { it in '0'..'9' }.take(10),
+            )
         }
     }
 
@@ -55,19 +61,28 @@ class EmailVerificationScreenViewModel(
         val code = inputState.value.code
         val email = state.value.email
         mutableState.update { oldState ->
-            oldState.copy(verifying = true, error = null, message = null)
+            oldState.copy(
+                verifying = true,
+                error = null,
+                message = null,
+            )
         }
 
         launch {
             val result = verifyEmailUseCase(email = email, code = code)
             if (result is AppResult.Success) {
                 inputState.update { oldState ->
-                    oldState.copy(code = "")
+                    oldState.copy(
+                        code = "",
+                    )
                 }
             }
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(verifying = false, code = "")
+                    is AppResult.Success -> oldState.copy(
+                        verifying = false,
+                        code = "",
+                    )
                     is AppResult.Failure -> oldState.copy(
                         verifying = false,
                         error = result.error.toAuthenticationTextResource(),
@@ -81,7 +96,11 @@ class EmailVerificationScreenViewModel(
         if (!state.value.canResend) return
         val email = state.value.email
         mutableState.update { oldState ->
-            oldState.copy(resending = true, error = null, message = null)
+            oldState.copy(
+                resending = true,
+                error = null,
+                message = null,
+            )
         }
 
         launch {
@@ -108,7 +127,9 @@ class EmailVerificationScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null)
+            oldState.copy(
+                error = null,
+            )
         }
     }
 
@@ -116,13 +137,17 @@ class EmailVerificationScreenViewModel(
     private fun startResendCooldown() {
         cooldownJob?.cancel()
         mutableState.update { oldState ->
-            oldState.copy(resendInSeconds = 60)
+            oldState.copy(
+                resendInSeconds = 60,
+            )
         }
         cooldownJob = launch {
             repeat(60) {
                 delay(1000)
                 mutableState.update { oldState ->
-                    oldState.copy(resendInSeconds = (oldState.resendInSeconds - 1).coerceAtLeast(0))
+                    oldState.copy(
+                        resendInSeconds = (oldState.resendInSeconds - 1).coerceAtLeast(0),
+                    )
                 }
             }
         }

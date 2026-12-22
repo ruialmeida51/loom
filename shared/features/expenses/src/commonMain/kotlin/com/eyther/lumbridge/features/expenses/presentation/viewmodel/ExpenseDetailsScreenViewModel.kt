@@ -60,14 +60,20 @@ class ExpenseDetailsScreenViewModel(
             return
         receiptAtDraft = state.value.receipt
         mutableState.update { oldState ->
-            oldState.copy(receiptPreparing = true, receiptError = null)
+            oldState.copy(
+                receiptPreparing = true,
+                receiptError = null,
+            )
         }
         launch {
             val result = prepareReceiptPhotoUseCase(bytes = bytes)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
-                        oldState.copy(receiptPhoto = result.value, receiptPreparing = false)
+                        oldState.copy(
+                            receiptPhoto = result.value,
+                            receiptPreparing = false,
+                        )
                     is AppResult.Failure ->
                         oldState.copy(
                             receiptPreparing = false,
@@ -80,14 +86,21 @@ class ExpenseDetailsScreenViewModel(
 
     override fun onReceiptPickFailed(error: ReceiptError) {
         mutableState.update { oldState ->
-            oldState.copy(receiptError = error.toExpensesTextResource())
+            oldState.copy(
+                receiptError = error.toExpensesTextResource(),
+            )
         }
     }
 
     override fun onReceiptDiscarded() {
         if (state.value.busy) return
         receiptAtDraft = null
-        mutableState.update { oldState -> oldState.copy(receiptPhoto = null, receiptError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                receiptPhoto = null,
+                receiptError = null,
+            )
+        }
     }
 
     override fun onReceiptRetry() {
@@ -125,7 +138,11 @@ class ExpenseDetailsScreenViewModel(
                             busy = false,
                             receiptPhoto = null,
                             receipt = result.value,
-                            receiptPreview = result.value.objectPath?.let { photo.copy(id = it) },
+                            receiptPreview = result.value.objectPath?.let {
+                                photo.copy(
+                                    id = it,
+                                )
+                            },
                             receiptPreviewLoading = false,
                         )
                     is AppResult.Failure ->
@@ -144,7 +161,10 @@ class ExpenseDetailsScreenViewModel(
         if (!state.value.canEdit || state.value.receipt?.objectPath == null) return
         receiptToDelete = state.value.receipt
         mutableState.update { oldState ->
-            oldState.copy(showReceiptDeletion = true, receiptError = null)
+            oldState.copy(
+                showReceiptDeletion = true,
+                receiptError = null,
+            )
         }
     }
 
@@ -152,7 +172,10 @@ class ExpenseDetailsScreenViewModel(
         if (state.value.busy) return
         receiptToDelete = null
         mutableState.update { oldState ->
-            oldState.copy(showReceiptDeletion = false, receiptError = null)
+            oldState.copy(
+                showReceiptDeletion = false,
+                receiptError = null,
+            )
         }
     }
 
@@ -195,10 +218,18 @@ class ExpenseDetailsScreenViewModel(
 
     private fun showReceiptSuccess(message: TextResource) {
         successJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(successMessage = message) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
         successJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(successMessage = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
+            }
         }
     }
 
@@ -234,7 +265,11 @@ class ExpenseDetailsScreenViewModel(
         val path = receipt.objectPath ?: return
         if (state.value.receiptPreview?.id == path) return
         receiptPreviewJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(receiptPreviewLoading = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                receiptPreviewLoading = true,
+            )
+        }
         receiptPreviewJob = launch {
             val result = downloadReceiptPhotoUseCase(receipt = receipt)
             if (revision != receiptReadRevision) return@launch
@@ -242,7 +277,9 @@ class ExpenseDetailsScreenViewModel(
                 when (result) {
                     is AppResult.Success ->
                         oldState.copy(
-                            receiptPreview = result.value.copy(id = path),
+                            receiptPreview = result.value.copy(
+                                id = path,
+                            ),
                             receiptPreviewLoading = false,
                         )
                     is AppResult.Failure ->
@@ -271,7 +308,12 @@ class ExpenseDetailsScreenViewModel(
                 state.value.receiptPreparing
         )
             return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                error = null,
+            )
+        }
         launch { loadDetails(state = mutableState) }
     }
 
@@ -296,7 +338,10 @@ class ExpenseDetailsScreenViewModel(
         if (!state.value.canEdit || state.value.showDeleteConfirmation) return
         expenseToDelete = state.value.expense ?: return
         mutableState.update { oldState ->
-            oldState.copy(showDeleteConfirmation = true, deleteError = null)
+            oldState.copy(
+                showDeleteConfirmation = true,
+                deleteError = null,
+            )
         }
     }
 
@@ -304,14 +349,22 @@ class ExpenseDetailsScreenViewModel(
         if (state.value.busy) return
         expenseToDelete = null
         mutableState.update { oldState ->
-            oldState.copy(showDeleteConfirmation = false, deleteError = null)
+            oldState.copy(
+                showDeleteConfirmation = false,
+                deleteError = null,
+            )
         }
     }
 
     override fun onDeleteConfirmed() {
         if (!state.value.showDeleteConfirmation || state.value.busy) return
         val expense = expenseToDelete ?: return
-        mutableState.update { oldState -> oldState.copy(busy = true, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                deleteError = null,
+            )
+        }
         launch {
             val result = deleteExpenseUseCase(expense = expense)
             mutableState.update { oldState ->
@@ -333,7 +386,11 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadDetails(state: MutableStateFlow<ExpenseDetailsState>) {
@@ -382,6 +439,10 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

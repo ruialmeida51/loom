@@ -126,7 +126,9 @@ class SessionScreenViewModel(
                                             )
                                         } else
                                             state.update { oldState ->
-                                                oldState.copy(accessError = null)
+                                                oldState.copy(
+                                                    accessError = null,
+                                                )
                                             }
                                     }
                                     is AppResult.Failure ->
@@ -165,7 +167,10 @@ class SessionScreenViewModel(
             delay(STALLED_STARTUP_DELAY_MILLIS)
             mutableState.update { oldState ->
                 if (oldState.userId == null && oldState.stage == SessionStageUi.RESTORING)
-                    oldState.copy(reconnecting = true, sessionRecoveryAvailable = true)
+                    oldState.copy(
+                        reconnecting = true,
+                        sessionRecoveryAvailable = true,
+                    )
                 else oldState
             }
         }
@@ -175,7 +180,10 @@ class SessionScreenViewModel(
         if (state.value.stage != SessionStageUi.RESTORING || sessionRecoveryJob?.isActive == true)
             return
         mutableState.update { oldState ->
-            oldState.copy(recoveringSession = true, sessionRecoveryError = null)
+            oldState.copy(
+                recoveringSession = true,
+                sessionRecoveryError = null,
+            )
         }
         val revision = identityRevision
         sessionRecoveryJob = launch {
@@ -246,14 +254,20 @@ class SessionScreenViewModel(
                 ensureActive()
                 if (revision == identityRevision && result is AppResult.Failure)
                     mutableState.update { oldState ->
-                        oldState.copy(selectionError = result.error.toHouseholdTextResource())
+                        oldState.copy(
+                            selectionError = result.error.toHouseholdTextResource(),
+                        )
                     }
             }
         }
         feedbackJob?.cancel()
         feedbackJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(selectionMessage = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    selectionMessage = null,
+                )
+            }
         }
     }
 
@@ -261,7 +275,10 @@ class SessionScreenViewModel(
         val userId = state.value.userId ?: return
         if (state.value.stage != SessionStageUi.HOUSEHOLD_RESTORE_FAILED) return
         mutableState.update { oldState ->
-            oldState.copy(stage = SessionStageUi.RESTORING, restoreError = null)
+            oldState.copy(
+                stage = SessionStageUi.RESTORING,
+                restoreError = null,
+            )
         }
         restoreHousehold(userId = userId, state = mutableState)
     }
@@ -269,23 +286,39 @@ class SessionScreenViewModel(
     override fun onChooseHousehold() {
         if (state.value.stage != SessionStageUi.HOUSEHOLD_RESTORE_FAILED) return
         mutableState.update { oldState ->
-            oldState.copy(stage = SessionStageUi.READY, restoreError = null)
+            oldState.copy(
+                stage = SessionStageUi.READY,
+                restoreError = null,
+            )
         }
     }
 
     override fun onDismissSelectionError() {
-        mutableState.update { oldState -> oldState.copy(selectionError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectionError = null,
+            )
+        }
     }
 
     override fun onSignOutDismissed() {
         if (state.value.signingOut) return
-        mutableState.update { oldState -> oldState.copy(signOutError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                signOutError = null,
+            )
+        }
     }
 
     override fun onSignOut() {
         if (state.value.stage != SessionStageUi.READY || state.value.signingOut) return
         val revision = identityRevision
-        mutableState.update { oldState -> oldState.copy(signingOut = true, signOutError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                signingOut = true,
+                signOutError = null,
+            )
+        }
         signOutJob = launch {
             val result = signOutUseCase()
             if (revision != identityRevision) return@launch

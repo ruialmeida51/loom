@@ -61,27 +61,47 @@ class RecurringExpenseFormScreenViewModel(
 
     override fun onTitleChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(title = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                title = value,
+            )
+        }
     }
 
     override fun onAmountChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(amount = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                amount = value,
+            )
+        }
     }
 
     override fun onPayerChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(paidBy = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                paidBy = value,
+            )
+        }
     }
 
     override fun onDateChanged(value: LocalDate) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(nextOn = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                nextOn = value,
+            )
+        }
     }
 
     override fun onSplitConfirmed(value: ExpenseSplitSelectionDomain) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(split = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                split = value,
+            )
+        }
     }
 
     override fun onSave() {
@@ -89,7 +109,12 @@ class RecurringExpenseFormScreenViewModel(
         val rule = state.value.rule ?: return
         val currency = state.value.currency
         val input = inputState.value
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = safeCall {
                 val amount = MoneyDomain.parse(text = input.amount, currency = currency).minorUnits
@@ -111,9 +136,15 @@ class RecurringExpenseFormScreenViewModel(
             }
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(busy = false, redirectTo = RedirectTo.Saved)
+                    is AppResult.Success -> oldState.copy(
+                        busy = false,
+                        redirectTo = RedirectTo.Saved,
+                    )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                 }
             }
         }
@@ -121,12 +152,21 @@ class RecurringExpenseFormScreenViewModel(
 
     override fun onRetry() {
         if (state.value.loading || state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { loadForm(state = mutableState) }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadForm(state: MutableStateFlow<RecurringExpenseFormState>) {
@@ -165,12 +205,19 @@ class RecurringExpenseFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

@@ -125,7 +125,11 @@ class ExpenseSplitViewModel(
     }
 
     override fun onCustomChanged(id: String, value: String) {
-        inputState.update { oldState -> oldState.copy(custom = oldState.custom + (id to value)) }
+        inputState.update { oldState ->
+            oldState.copy(
+                custom = oldState.custom + (id to value),
+            )
+        }
     }
 
     override fun onCustomStepped(id: String, increase: Boolean) {
@@ -144,10 +148,18 @@ class ExpenseSplitViewModel(
 
     override fun onConfirm() {
         val selection = state.value.selection ?: return
-        mutableState.update { oldState -> oldState.copy(confirmed = selection) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                confirmed = selection,
+            )
+        }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(confirmed = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                confirmed = null,
+            )
+        }
     }
 }

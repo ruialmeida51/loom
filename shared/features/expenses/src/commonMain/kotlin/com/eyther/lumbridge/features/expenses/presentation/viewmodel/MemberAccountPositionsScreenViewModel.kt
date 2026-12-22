@@ -26,7 +26,12 @@ class MemberAccountPositionsScreenViewModel(
 
     override fun onRetry() {
         if (state.value.loading) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { load(state = mutableState) }
     }
 
@@ -46,7 +51,10 @@ class MemberAccountPositionsScreenViewModel(
                 }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }

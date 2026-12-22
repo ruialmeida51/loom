@@ -22,7 +22,11 @@ class JoinHouseholdScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
 
     private val mutableState = MutableStateFlow(JoinHouseholdState()).observeWith(viewModelScope) { state ->
-        inputState.updateState(state) { input -> copy(token = input.token) }
+        inputState.updateState(state) { input ->
+            copy(
+                token = input.token,
+            )
+        }
     }
 
     override val state = mutableState.asStateFlow()
@@ -43,7 +47,10 @@ class JoinHouseholdScreenViewModel(
         if (state.value.busy) return
         val token = inputState.value.token
         mutableState.update { oldState ->
-            oldState.copy(busy = true, error = null)
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
         }
 
         launch {
@@ -51,9 +58,15 @@ class JoinHouseholdScreenViewModel(
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
-                        oldState.copy(busy = false, redirectTo = RedirectTo.Households)
+                        oldState.copy(
+                            busy = false,
+                            redirectTo = RedirectTo.Households,
+                        )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toHouseholdTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toHouseholdTextResource(),
+                        )
                 }
             }
         }
@@ -61,13 +74,17 @@ class JoinHouseholdScreenViewModel(
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null)
+            oldState.copy(
+                error = null,
+            )
         }
     }
 
     override fun onRedirectHandled() {
         mutableState.update { oldState ->
-            oldState.copy(redirectTo = null)
+            oldState.copy(
+                redirectTo = null,
+            )
         }
     }
 }

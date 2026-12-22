@@ -63,7 +63,11 @@ class FeedScreenViewModel(
             )
         }
         .observeWith(viewModelScope) { state ->
-            inputState.updateState(state) { input -> copy(url = input.url) }
+            inputState.updateState(state) { input ->
+                copy(
+                    url = input.url,
+                )
+            }
         }
         .observeWith(viewModelScope) { state ->
             sourcesRefreshRequests
@@ -71,9 +75,14 @@ class FeedScreenViewModel(
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
-                            copy(sources = result.value.toImmutableList(), sourcesError = null)
+                            copy(
+                                sources = result.value.toImmutableList(),
+                                sourcesError = null,
+                            )
                         is AppResult.Failure ->
-                            copy(sourcesError = result.error.toFeedTextResource())
+                            copy(
+                                sourcesError = result.error.toFeedTextResource(),
+                            )
                     }
                 }
                 .onEach { result ->
@@ -111,7 +120,11 @@ class FeedScreenViewModel(
 
     override fun onAllSourcesSelected() {
         if (state.value.selectedSourceIds.isEmpty()) return
-        mutableState.update { oldState -> oldState.copy(selectedSourceIds = persistentSetOf()) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedSourceIds = persistentSetOf(),
+            )
+        }
         requestFirstPage(clearItems = true)
     }
 
@@ -190,7 +203,12 @@ class FeedScreenViewModel(
         if (!current.pagination.canLoadMore) return
         val generation = requestGeneration
         val query = current.query
-        mutableState.update { oldState -> oldState.copy(loadingMore = true, loadMoreError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadingMore = true,
+                loadMoreError = null,
+            )
+        }
         loadMoreJob = launch {
             val result = getFeedPageUseCase(query = query, after = cursor)
             if (generation != requestGeneration) return@launch
@@ -213,7 +231,11 @@ class FeedScreenViewModel(
     }
 
     override fun onRetryLoadMore() {
-        mutableState.update { oldState -> oldState.copy(loadMoreError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadMoreError = null,
+            )
+        }
         onLoadMore()
     }
 
@@ -254,17 +276,31 @@ class FeedScreenViewModel(
     override fun onStarterFeedSelected(feed: StarterFeedDomain) {
         if (state.value.busy) return
         inputState.value = InnerInputState(url = feed.url)
-        mutableState.update { oldState -> oldState.copy(showFollow = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showFollow = true,
+                formError = null,
+            )
+        }
     }
 
     override fun onUrlChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(url = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                url = value,
+            )
+        }
     }
 
     override fun onFollowSheetVisibilityChanged(value: Boolean) {
         if (!value && state.value.busy) return
         if (value) inputState.value = InnerInputState()
-        mutableState.update { oldState -> oldState.copy(showFollow = value, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showFollow = value,
+                formError = null,
+            )
+        }
     }
 
     override fun onDismissError() {
@@ -282,13 +318,21 @@ class FeedScreenViewModel(
     override fun onFollowFeed() {
         if (state.value.busy) return
         val url = inputState.value.url
-        mutableState.update { oldState -> oldState.copy(busy = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
+        }
         launch {
             when (val result = followFeedUseCase(url)) {
                 is AppResult.Success -> {
                     inputState.value = InnerInputState()
                     mutableState.update { oldState ->
-                        oldState.copy(showFollow = false, busy = false)
+                        oldState.copy(
+                            showFollow = false,
+                            busy = false,
+                        )
                     }
                     onSourcesChanged()
                 }

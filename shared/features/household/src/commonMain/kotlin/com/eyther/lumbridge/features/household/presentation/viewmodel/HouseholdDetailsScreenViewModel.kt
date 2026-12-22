@@ -59,7 +59,9 @@ class HouseholdDetailsScreenViewModel(
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
-                copy(confirmationName = input.confirmationName)
+                copy(
+                    confirmationName = input.confirmationName,
+                )
             }
         }
         .observeWith(viewModelScope) { state ->
@@ -95,7 +97,9 @@ class HouseholdDetailsScreenViewModel(
             getHouseholdsStreamUseCase().updateState(state) { result ->
                 when (result) {
                     is AppResult.Success ->
-                        copy(picturePath = result.value.firstOrNull { it.id == context.id }?.imagePath)
+                        copy(
+                            picturePath = result.value.firstOrNull { it.id == context.id }?.imagePath,
+                        )
                     // The picture is decoration; the badge falls back to the initial.
                     is AppResult.Failure -> this
                 }
@@ -112,12 +116,21 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onPictureError(error: PictureError) {
-        mutableState.update { oldState -> oldState.copy(error = error.toHouseholdTextResource()) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = error.toHouseholdTextResource(),
+            )
+        }
     }
 
     private fun savePicture(bytes: ByteArray?) {
         if (!state.value.canChangePicture) return
-        mutableState.update { oldState -> oldState.copy(savingPicture = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                savingPicture = true,
+                error = null,
+            )
+        }
         launch {
             val result = setHouseholdPictureUseCase(householdId = context.id, bytes = bytes)
             mutableState.update { oldState ->
@@ -131,7 +144,12 @@ class HouseholdDetailsScreenViewModel(
 
     override fun onRefresh() {
         if (state.value.refreshing || state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 
@@ -193,7 +211,9 @@ class HouseholdDetailsScreenViewModel(
         val member = state.value.members.firstOrNull { it.id == context.userId } ?: return
         if (!state.value.canLeave) {
             mutableState.update { oldState ->
-                oldState.copy(error = HouseholdError.LastOwner().toHouseholdTextResource())
+                oldState.copy(
+                    error = HouseholdError.LastOwner().toHouseholdTextResource(),
+                )
             }
             return
         }
@@ -213,7 +233,11 @@ class HouseholdDetailsScreenViewModel(
 
     override fun onConfirmationNameChanged(value: String) {
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(confirmationName = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                confirmationName = value,
+            )
+        }
     }
 
     override fun onConfirm() {
@@ -224,7 +248,12 @@ class HouseholdDetailsScreenViewModel(
     override fun onConfirmationDismissed() {
         if (state.value.busy) return
         inputState.value = InnerInputState()
-        mutableState.update { oldState -> oldState.copy(confirmation = null, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                confirmation = null,
+                error = null,
+            )
+        }
     }
 
     override fun onCopiedInvitation() {
@@ -233,23 +262,40 @@ class HouseholdDetailsScreenViewModel(
 
     override fun onShareUnavailable() {
         mutableState.update { oldState ->
-            oldState.copy(error = HouseholdError.ShareUnavailable().toHouseholdTextResource())
+            oldState.copy(
+                error = HouseholdError.ShareUnavailable().toHouseholdTextResource(),
+            )
         }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+                loadError = null,
+            )
+        }
     }
 
     private fun showConfirmation(target: HouseholdManagementActionUi) {
         inputState.value = InnerInputState()
-        mutableState.update { oldState -> oldState.copy(confirmation = target, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                confirmation = target,
+                error = null,
+            )
+        }
     }
 
     private fun execute(target: HouseholdManagementActionUi) {
         if (state.value.busy) return
         val name = inputState.value.confirmationName
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result: AppResult<HouseholdInvitationDomain?> = when (target) {
                 is HouseholdManagementActionUi.InvitationChange ->
@@ -305,7 +351,10 @@ class HouseholdDetailsScreenViewModel(
                 }
                 is AppResult.Failure ->
                     mutableState.update { oldState ->
-                        oldState.copy(busy = false, error = result.error.toHouseholdTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toHouseholdTextResource(),
+                        )
                     }
             }
         }
@@ -313,10 +362,18 @@ class HouseholdDetailsScreenViewModel(
 
     private fun showFeedback(message: TextResource) {
         feedbackJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(successMessage = message) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
         feedbackJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(successMessage = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
+            }
         }
     }
 }

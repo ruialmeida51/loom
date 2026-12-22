@@ -43,7 +43,10 @@ class UsageDataConsentScreenViewModel(
         }
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
-                copy(analytics = input.analytics, crashReports = input.crashReports)
+                copy(
+                    analytics = input.analytics,
+                    crashReports = input.crashReports,
+                )
             }
         }
         .observeWith(viewModelScope) { state ->
@@ -60,10 +63,19 @@ class UsageDataConsentScreenViewModel(
                                 crashReports = preferences.crashReportsEnabled,
                             )
                         openRequested = false
-                        state.update { oldState -> oldState.copy(visible = true, error = null) }
+                        state.update { oldState ->
+                            oldState.copy(
+                                visible = true,
+                                error = null,
+                            )
+                        }
                     }
                 }
-                .updateState(state) { preferences -> copy(preferences = preferences) }
+                .updateState(state) { preferences ->
+                    copy(
+                        preferences = preferences,
+                    )
+                }
         }
     override val state = mutableState.asStateFlow()
 
@@ -78,7 +90,11 @@ class UsageDataConsentScreenViewModel(
         if (!preferences.initialized) {
             openRequested = true
             if (state.value.error != null)
-                mutableState.update { oldState -> oldState.copy(visible = true) }
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        visible = true,
+                    )
+                }
             return
         }
         inputState.value =
@@ -86,12 +102,22 @@ class UsageDataConsentScreenViewModel(
                 analytics = preferences.analyticsEnabled,
                 crashReports = preferences.crashReportsEnabled,
             )
-        mutableState.update { oldState -> oldState.copy(visible = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                visible = true,
+                error = null,
+            )
+        }
     }
 
     override fun onRetry() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = initializeConsent()
             mutableState.update { oldState ->
@@ -105,12 +131,20 @@ class UsageDataConsentScreenViewModel(
 
     override fun onAnalyticsChanged(enabled: Boolean) {
         if (state.value.busy || !state.value.preferences.analyticsAvailable) return
-        inputState.update { oldState -> oldState.copy(analytics = enabled) }
+        inputState.update { oldState ->
+            oldState.copy(
+                analytics = enabled,
+            )
+        }
     }
 
     override fun onCrashReportsChanged(enabled: Boolean) {
         if (state.value.busy || !state.value.preferences.crashReportsAvailable) return
-        inputState.update { oldState -> oldState.copy(crashReports = enabled) }
+        inputState.update { oldState ->
+            oldState.copy(
+                crashReports = enabled,
+            )
+        }
     }
 
     override fun onAllowAll() =
@@ -127,7 +161,11 @@ class UsageDataConsentScreenViewModel(
         if (state.value.preferences.answered || !state.value.preferences.initialized) {
             openRequested = false
             startupRequested = false
-            mutableState.update { oldState -> oldState.copy(visible = false) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    visible = false,
+                )
+            }
         } else
             save(
                 analytics = state.value.preferences.analyticsEnabled,
@@ -137,17 +175,30 @@ class UsageDataConsentScreenViewModel(
 
     private fun save(analytics: Boolean, crashReports: Boolean) {
         if (state.value.busy || !state.value.preferences.initialized) return
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             when (val result = saveConsent(analytics = analytics, crashReports = crashReports)) {
                 is AppResult.Success -> {
                     startupRequested = false
                     openRequested = false
-                    mutableState.update { oldState -> oldState.copy(busy = false, visible = false) }
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            busy = false,
+                            visible = false,
+                        )
+                    }
                 }
                 is AppResult.Failure ->
                     mutableState.update { oldState ->
-                        oldState.copy(busy = false, error = result.error.toUsageDataTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toUsageDataTextResource(),
+                        )
                     }
             }
         }

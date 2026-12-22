@@ -96,7 +96,9 @@ class TasksScreenViewModel(
                 .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(members = result.value)
+                        is AppResult.Success -> copy(
+                            members = result.value,
+                        )
                         is AppResult.Failure -> this
                     }
                 }
@@ -140,7 +142,11 @@ class TasksScreenViewModel(
             inputState.value = InnerInputState(date = LocalDate.parse(todayIso(context.timeZone)))
 
         mutableState.update { oldState ->
-            oldState.copy(showAdd = value, formError = null, editingTask = null)
+            oldState.copy(
+                showAdd = value,
+                formError = null,
+                editingTask = null,
+            )
         }
     }
 
@@ -160,31 +166,44 @@ class TasksScreenViewModel(
                 takesTurns = task.takesTurns,
             )
         mutableState.update { oldState ->
-            oldState.copy(showAdd = true, formError = null, editingTask = task)
+            oldState.copy(
+                showAdd = true,
+                formError = null,
+                editingTask = task,
+            )
         }
     }
 
     override fun onTitleChanged(value: String) {
         inputState.update { oldState ->
-            oldState.copy(title = value)
+            oldState.copy(
+                title = value,
+            )
         }
     }
 
     override fun onDateChanged(value: LocalDate) {
         inputState.update { oldState ->
-            oldState.copy(date = value, hasDueDate = true)
+            oldState.copy(
+                date = value,
+                hasDueDate = true,
+            )
         }
     }
 
     override fun onTimeChanged(value: LocalTime) {
         inputState.update { oldState ->
-            oldState.copy(time = value)
+            oldState.copy(
+                time = value,
+            )
         }
     }
 
     override fun onRecurrenceChanged(value: TaskRecurrenceDomain) {
         inputState.update { oldState ->
-            oldState.copy(recurrence = value)
+            oldState.copy(
+                recurrence = value,
+            )
         }
     }
 
@@ -199,31 +218,54 @@ class TasksScreenViewModel(
     }
 
     override fun onNotificationEnabledChanged(value: Boolean) {
-        inputState.update { oldState -> oldState.copy(notificationEnabled = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                notificationEnabled = value,
+            )
+        }
     }
 
     override fun onCompletedVisibilityChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(showCompleted = value) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showCompleted = value,
+            )
+        }
     }
 
     override fun onDismissError() {
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null, formError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+                formError = null,
+            )
         }
     }
 
     override fun onAssigneeChanged(id: String?) {
         inputState.update { oldState ->
-            oldState.copy(assigneeId = id, takesTurns = id != null && oldState.takesTurns)
+            oldState.copy(
+                assigneeId = id,
+                takesTurns = id != null && oldState.takesTurns,
+            )
         }
     }
 
     override fun onTakesTurnsChanged(value: Boolean) {
-        inputState.update { oldState -> oldState.copy(takesTurns = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                takesTurns = value,
+            )
+        }
     }
 
     override fun onFilterChanged(value: TaskFilterUi) {
-        mutableState.update { oldState -> oldState.copy(filter = value) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                filter = value,
+            )
+        }
     }
 
     override fun onAssignRequested(task: TaskDomain) {
@@ -247,19 +289,31 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDraftTurnsChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(assignDraftTurns = value) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                assignDraftTurns = value,
+            )
+        }
     }
 
     override fun onAssignDismissed() {
         if (state.value.assigning) return
-        mutableState.update { oldState -> oldState.copy(assigningTask = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                assigningTask = null,
+            )
+        }
     }
 
     override fun onAssignConfirmed() {
         val current = state.value
         val task = current.assigningTask ?: return
         if (current.assigning) return
-        mutableState.update { oldState -> oldState.copy(assigning = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                assigning = true,
+            )
+        }
         launch {
             val result = assignTaskUseCase(
                 task = task,
@@ -293,7 +347,10 @@ class TasksScreenViewModel(
         val input = inputState.value
 
         mutableState.update { oldState ->
-            oldState.copy(busy = true, formError = null)
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
         }
 
         launch {
@@ -359,14 +416,22 @@ class TasksScreenViewModel(
 
     override fun onRefresh() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onCompleteTask(item: TaskDomain) {
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
         mutableState.update { oldState ->
-            oldState.copy(completingIds = oldState.completingIds.add(item.id), error = null)
+            oldState.copy(
+                completingIds = oldState.completingIds.add(item.id),
+                error = null,
+            )
         }
         launch {
             val result = completeTaskUseCase(task = item)
@@ -380,7 +445,9 @@ class TasksScreenViewModel(
                                     task.id == item.id &&
                                         task.recurrence == TaskRecurrenceDomain.NONE
                                 )
-                                    task.copy(completed = !item.completed)
+                                    task.copy(
+                                        completed = !item.completed,
+                                    )
                                 else task
                             },
                         )
@@ -406,19 +473,32 @@ class TasksScreenViewModel(
     override fun onRemoveTask(id: String) {
         if (id in state.value.completingIds || id in state.value.removingIds) return
         val task = state.value.items.firstOrNull { it.id == id } ?: return
-        mutableState.update { oldState -> oldState.copy(deletingTask = task, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingTask = task,
+                deleteError = null,
+            )
+        }
     }
 
     override fun onRemoveTaskCancelled() {
         if (state.value.deleting) return
-        mutableState.update { oldState -> oldState.copy(deletingTask = null, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingTask = null,
+                deleteError = null,
+            )
+        }
     }
 
     override fun onRemoveTaskConfirmed() {
         val id = state.value.deletingTask?.id ?: return
         if (id in state.value.completingIds || id in state.value.removingIds) return
         mutableState.update { oldState ->
-            oldState.copy(removingIds = oldState.removingIds.add(id), deleteError = null)
+            oldState.copy(
+                removingIds = oldState.removingIds.add(id),
+                deleteError = null,
+            )
         }
         launch {
             val result = removeTaskUseCase(id)
@@ -444,10 +524,18 @@ class TasksScreenViewModel(
 
     private fun showSuccess(message: TextResource) {
         feedbackJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(successMessage = message) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
         feedbackJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(successMessage = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
+            }
         }
     }
 }

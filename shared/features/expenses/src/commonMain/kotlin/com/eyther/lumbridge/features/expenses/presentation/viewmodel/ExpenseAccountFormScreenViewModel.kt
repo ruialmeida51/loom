@@ -63,16 +63,28 @@ class ExpenseAccountFormScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(name = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                name = value,
+            )
+        }
     }
 
     override fun onCurrencyChanged(value: String) {
         if (params.accountId == null)
-            inputState.update { oldState -> oldState.copy(currency = value) }
+            inputState.update { oldState ->
+                oldState.copy(
+                    currency = value,
+                )
+            }
     }
 
     override fun onIconChanged(value: ExpenseAccountIconDomain) {
-        inputState.update { oldState -> oldState.copy(icon = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                icon = value,
+            )
+        }
     }
 
     override fun onParticipantToggled(id: String) {
@@ -91,7 +103,9 @@ class ExpenseAccountFormScreenViewModel(
         if (account == null) {
             if (!guest.hasValidName()) return
             inputState.update { oldState ->
-                oldState.copy(draftGuests = oldState.draftGuests + guest)
+                oldState.copy(
+                    draftGuests = oldState.draftGuests + guest,
+                )
             }
             return
         }
@@ -104,8 +118,12 @@ class ExpenseAccountFormScreenViewModel(
             inputState.update { oldState ->
                 oldState.copy(
                     draftGuests = oldState.draftGuests.map {
-                        if (it.id == id && it.copy(name = name).hasValidName())
-                            it.copy(name = name.trim())
+                        if (it.id == id && it.copy(
+                            name = name,
+                        ).hasValidName())
+                            it.copy(
+                                name = name.trim(),
+                            )
                         else it
                     },
                 )
@@ -123,7 +141,9 @@ class ExpenseAccountFormScreenViewModel(
         val account = state.value.account
         if (account == null) {
             inputState.update { oldState ->
-                oldState.copy(draftGuests = oldState.draftGuests.filterNot { it.id == id })
+                oldState.copy(
+                    draftGuests = oldState.draftGuests.filterNot { it.id == id },
+                )
             }
             return
         }
@@ -133,7 +153,12 @@ class ExpenseAccountFormScreenViewModel(
 
     private fun saveGuest(id: String, call: suspend () -> AppResult<ExpenseAccountDomain>) {
         if (state.value.guestBusyId != null) return
-        mutableState.update { oldState -> oldState.copy(guestBusyId = id, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                guestBusyId = id,
+                error = null,
+            )
+        }
         launch {
             val result = call()
             mutableState.update { oldState ->
@@ -158,7 +183,12 @@ class ExpenseAccountFormScreenViewModel(
         if (!state.value.canSave) return
         val input = inputState.value
         val before = state.value.account
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = safeCall {
                 val account = before?.copy(name = input.name, icon = input.icon)
@@ -186,7 +216,10 @@ class ExpenseAccountFormScreenViewModel(
                             redirectTo = RedirectTo.Saved(accountId = result.value),
                         )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                 }
             }
         }
@@ -197,7 +230,11 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadInitialData(state: MutableStateFlow<ExpenseAccountFormState>) {
@@ -227,12 +264,19 @@ class ExpenseAccountFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

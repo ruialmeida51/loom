@@ -64,7 +64,12 @@ class MemberProfileScreenViewModel(
 
     override fun onRetry() {
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         refreshRequests.update { oldState -> oldState + 1 }
     }
 }

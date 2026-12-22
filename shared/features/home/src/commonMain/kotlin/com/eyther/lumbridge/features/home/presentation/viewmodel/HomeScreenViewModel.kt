@@ -82,7 +82,9 @@ class HomeScreenViewModel(
                 }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(members = result.value)
+                        is AppResult.Success -> copy(
+                            members = result.value,
+                        )
                         // Names are optional decoration; balances still show without them.
                         is AppResult.Failure -> this
                     }
@@ -191,18 +193,34 @@ class HomeScreenViewModel(
     }
 
     override fun onTasksErrorDismissed() {
-        mutableState.update { oldState -> oldState.copy(tasksError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                tasksError = null,
+            )
+        }
     }
 
     override fun onShoppingErrorDismissed() {
-        mutableState.update { oldState -> oldState.copy(shoppingError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                shoppingError = null,
+            )
+        }
     }
 
     override fun onBalanceErrorDismissed() {
-        mutableState.update { oldState -> oldState.copy(balanceError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                balanceError = null,
+            )
+        }
     }
 
     override fun onFeedErrorDismissed() {
-        mutableState.update { oldState -> oldState.copy(feedError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                feedError = null,
+            )
+        }
     }
 }

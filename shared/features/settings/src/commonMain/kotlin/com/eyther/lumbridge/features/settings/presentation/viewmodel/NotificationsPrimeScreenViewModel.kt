@@ -67,7 +67,12 @@ class NotificationsPrimeScreenViewModel(
     override fun onEnable() {
         if (state.value.busy) return
         if (state.value.permission == NotificationPermissionDomain.DENIED) {
-            mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    busy = true,
+                    error = null,
+                )
+            }
             launch {
                 val result = openSettings()
                 mutableState.update { oldState ->
@@ -82,7 +87,12 @@ class NotificationsPrimeScreenViewModel(
     }
 
     private fun register() {
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val registrationResult = setNotifications(enabled = true)
             val result = if (registrationResult is AppResult.Success) markAnswered() else registrationResult
@@ -104,7 +114,11 @@ class NotificationsPrimeScreenViewModel(
 
     override fun onNotNow() {
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+            )
+        }
         launch {
             val result = markAnswered()
             mutableState.update { oldState ->
@@ -126,7 +140,11 @@ class NotificationsPrimeScreenViewModel(
             checking = false
             // Keep the phone's current answer, so My account can show when it blocks reminders.
             if (result is AppResult.Success)
-                mutableState.update { oldState -> oldState.copy(permission = result.value) }
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        permission = result.value,
+                    )
+                }
             if (!state.value.waitingForSettings && !getSettings().value.notifications) return@launch
             when {
                 result is AppResult.Success &&
@@ -134,7 +152,9 @@ class NotificationsPrimeScreenViewModel(
                     state.value.waitingForSettings -> register()
                 result is AppResult.Failure && state.value.visible -> {
                     mutableState.update { oldState ->
-                        oldState.copy(error = result.error.toSettingsTextResource())
+                        oldState.copy(
+                            error = result.error.toSettingsTextResource(),
+                        )
                     }
                 }
             }
