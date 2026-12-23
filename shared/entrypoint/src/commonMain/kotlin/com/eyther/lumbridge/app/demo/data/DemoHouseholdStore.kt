@@ -26,10 +26,16 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomai
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 
 /** Preview data is owned by this package and never selected by production data sources. */
 class DemoHouseholdStore(val context: HouseholdContextDomain) {
@@ -251,7 +257,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             TaskDomain(
                 id = newId(),
                 title = demoText("Water the plants", "Regar as plantas"),
-                dueAt = Clock.System.now() + 2.hours,
+                dueAt = laterToday(after = 2.hours),
                 recurrence = TaskRecurrenceDomain.DAILY,
                 completed = false,
                 notificationEnabled = true,
@@ -259,7 +265,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             TaskDomain(
                 id = newId(),
                 title = demoText("Take the recycling out", "Levar a reciclagem"),
-                dueAt = Clock.System.now() + 7.hours,
+                dueAt = laterToday(after = 7.hours),
                 recurrence = TaskRecurrenceDomain.WEEKLY,
                 completed = false,
                 notificationEnabled = true,
@@ -349,4 +355,12 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             ),
         ),
     )
+
+    /** [after] from now, but never tomorrow, so today's tasks look the same in the evening. */
+    private fun laterToday(after: Duration): Instant {
+        val tomorrow = today
+            .plus(value = 1, unit = DateTimeUnit.DAY)
+            .atStartOfDayIn(TimeZone.of(context.timeZone))
+        return minOf(Clock.System.now() + after, tomorrow - 1.minutes)
+    }
 }
