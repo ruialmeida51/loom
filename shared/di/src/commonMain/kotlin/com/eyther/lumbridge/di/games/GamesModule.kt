@@ -10,6 +10,7 @@ import org.koin.core.annotation.Single
     includes = [
         NestGuardModule::class,
         QuietColoursModule::class,
+        UpTheStairsModule::class,
     ],
 )
 class GamesModule {
