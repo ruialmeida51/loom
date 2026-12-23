@@ -11,11 +11,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import com.eyther.lumbridge.games.common.domain.chance.Dice
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
@@ -59,6 +61,7 @@ private val GoldScraps = listOf(Color(0xFFF2B632), Color(0xFFFFE9A0), Color.Whit
 internal class SockScene(
     private val sprites: SpriteSheet,
     private val letters: BoardLetters,
+    private val sounds: GameSounds,
     private val wash: () -> WashDomain,
     private val shouts: () -> SockShouts,
     private val takeNews: () -> List<SockNewsDomain>,
@@ -118,6 +121,7 @@ internal class SockScene(
         val cat = current.cat
         if (cat != null && abs(cat.x - at.x) < CAT_ACROSS && abs(cat.y - at.y) < CAT_DOWN) {
             poked = POKED_SECONDS
+            sounds.play(GameSoundDomain.MEOW)
             onCat()
             return
         }
@@ -127,12 +131,15 @@ internal class SockScene(
         if (sock.id in current.covered) {
             // It tries.
             places[sock.id]?.let { place -> place.turn += 14 }
+            sounds.play(GameSoundDomain.TAP)
         } else {
+            sounds.play(sound = GameSoundDomain.PICK_UP, step = current.line.size)
             onSock(sock.id)
         }
     }
 
     private fun show(news: SockNewsDomain) {
+        sounds.hear(news)
         when (news) {
             is SockNewsDomain.Folded -> {
                 val from = news.socks.map { sock ->
@@ -151,6 +158,7 @@ internal class SockScene(
     }
 
     private fun celebrate(fold: SockNewsDomain.Folded) {
+        sounds.hear(fold = fold, streak = wash().streak)
         val middle = Offset(x = 195f, y = 640f)
         shake = if (fold.gold || fold.emptied) 7f else 2f
         confetti.burst(

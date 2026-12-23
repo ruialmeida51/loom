@@ -7,6 +7,7 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
 import com.eyther.lumbridge.games.upstairs.domain.fight.FightNews
 import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
@@ -26,6 +27,7 @@ internal class FightEffects(
     private val fight: StairsFight,
     private val words: FightWords,
     letters: BoardLetters,
+    private val sounds: GameSounds,
 ) {
     private val dice = Dice(seed = 1)
     private val floating = FloatingWords(letters = letters, outline = Ink)
@@ -79,6 +81,7 @@ internal class FightEffects(
     }
 
     private fun show(item: FightNews) {
+        sounds.hear(news = item, multiplier = fight.multiplier)
         when (item) {
             is FightNews.Struck -> showStrike(item)
             is FightNews.Fell -> {

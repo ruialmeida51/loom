@@ -43,6 +43,7 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import kotlin.math.max
 import org.jetbrains.compose.resources.stringResource
@@ -154,6 +155,7 @@ private fun rememberBoxScene(
     onShown: (round: BoxRoundDomain, resting: Boolean) -> Unit,
 ): BoxScene {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val currentPlay by rememberUpdatedState(onPlay)
     val currentShown by rememberUpdatedState(onShown)
     val shouts = listOf(
@@ -167,6 +169,7 @@ private fun rememberBoxScene(
             start = round,
             sprites = sprites,
             letters = letters,
+            sounds = sounds,
             shouts = shouts,
             onPlay = { move -> currentPlay(move) },
             onShown = { shown, resting -> currentShown(shown, resting) },

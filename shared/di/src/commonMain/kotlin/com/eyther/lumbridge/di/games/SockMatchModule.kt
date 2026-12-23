@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.sockmatch.data.local.LocalSockSaveDataSource
 import com.eyther.lumbridge.games.sockmatch.domain.datasource.SockSaveDataSource
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.GetSockSaveUseCase
@@ -27,9 +28,13 @@ class SockMatchModule {
         )
 
     @Single
-    fun provideSaveSocksUseCase(sockSaveDataSource: SockSaveDataSource): SaveSocksUseCase =
+    fun provideSaveSocksUseCase(
+        sockSaveDataSource: SockSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveSocksUseCase =
         SaveSocksUseCase(
             sockSaveDataSource = sockSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @KoinViewModel(binds = [SockMatchScreenViewModelContract::class])

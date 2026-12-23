@@ -22,6 +22,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
@@ -32,6 +33,7 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.board
 import com.eyther.lumbridge.games.duststorm.generated.resources.how_to_walk
 import com.eyther.lumbridge.games.duststorm.presentation.board.StormScene
+import com.eyther.lumbridge.games.duststorm.presentation.board.hear
 import com.eyther.lumbridge.games.duststorm.presentation.components.BossBar
 import com.eyther.lumbridge.games.duststorm.presentation.components.ChestPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.DawnPage
@@ -92,6 +94,9 @@ private fun NightInnerScreen(state: StormState, sprites: SpriteSheet?, actions: 
         sprites = sprites,
         onPlayed = actions.onPlayed,
     )
+    val sounds = LocalGameSounds.current
+    LaunchedEffect(state.page) { sounds.hear(state.page) }
+    LaunchedEffect(state.news) { state.news?.let(sounds::hear) }
     val boardLabel = stringResource(Res.string.board)
     Box(Modifier.fillMaxSize()) {
         GameBoard(
@@ -197,6 +202,7 @@ private fun rememberStormScene(
     onPlayed: (seconds: Float, way: StormWay?) -> Unit,
 ): StormScene {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val currentPlayed by rememberUpdatedState(onPlayed)
     val hint = stringResource(Res.string.how_to_walk)
     return remember(night, sprites, letters, save.bright) {
@@ -205,6 +211,7 @@ private fun rememberStormScene(
             bright = save.bright,
             hint = if (save.walksAlone || save.cleared > 0) null else hint,
             letters = letters,
+            sounds = sounds,
             onPlayed = { seconds, way -> currentPlayed(seconds, way) },
             sprites = sprites,
         )

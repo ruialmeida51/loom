@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.duststorm.data.local.LocalStormSaveDataSource
 import com.eyther.lumbridge.games.duststorm.domain.datasource.StormSaveDataSource
 import com.eyther.lumbridge.games.duststorm.domain.usecase.GetStormSaveUseCase
@@ -28,9 +29,13 @@ class DustStormModule {
         )
 
     @Single
-    fun provideSaveStormUseCase(stormSaveDataSource: StormSaveDataSource): SaveStormUseCase =
+    fun provideSaveStormUseCase(
+        stormSaveDataSource: StormSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveStormUseCase =
         SaveStormUseCase(
             stormSaveDataSource = stormSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @Single

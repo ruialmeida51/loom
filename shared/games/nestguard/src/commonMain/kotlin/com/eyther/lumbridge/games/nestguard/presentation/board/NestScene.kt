@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
@@ -36,6 +37,7 @@ internal class NestScene(
     private val sprites: SpriteSheet,
     private val breath: BreathDrawing,
     letters: BoardLetters,
+    private val sounds: GameSounds,
     moveNames: Map<HeroDomain, String>,
     private val onPlayed: (seconds: Float) -> Unit,
     private val onHeroMoved: (hero: HeroDomain, spot: SpotDomain) -> Unit,
@@ -55,7 +57,10 @@ internal class NestScene(
     override fun onFrame(seconds: Float) {
         this.seconds += seconds
         onPlayed(seconds)
-        battle.takeEffects().forEach(effects::add)
+        for (effect in battle.takeEffects()) {
+            effects.add(effect)
+            sounds.hear(effect)
+        }
         effects.onFrame(seconds)
         if (road !== battle.road) {
             road = battle.road

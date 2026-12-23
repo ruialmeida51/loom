@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
 import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
@@ -39,6 +40,7 @@ internal fun rememberFightScene(
     onCard: (index: Int, target: FightFoe?) -> Unit,
 ): FightScene {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val bodyLetters = rememberBoardLetters(style = MaterialTheme.typography.bodyMedium)
     val currentPlayed by rememberUpdatedState(onPlayed)
     val currentCard by rememberUpdatedState(onCard)
@@ -61,7 +63,12 @@ internal fun rememberFightScene(
                 letters = letters,
                 bodyLetters = bodyLetters,
             ),
-            effects = FightEffects(fight = fight, words = words, letters = letters),
+            effects = FightEffects(
+                fight = fight,
+                words = words,
+                letters = letters,
+                sounds = sounds,
+            ),
             onPlayed = { seconds -> currentPlayed(seconds) },
             onCard = { index, target -> currentCard(index, target) },
         )

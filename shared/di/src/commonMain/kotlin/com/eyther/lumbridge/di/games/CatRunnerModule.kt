@@ -8,6 +8,7 @@ import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerScreenViewModel
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -27,9 +28,13 @@ class CatRunnerModule {
         )
 
     @Single
-    fun provideSaveCatUseCase(catSaveDataSource: CatSaveDataSource): SaveCatUseCase =
+    fun provideSaveCatUseCase(
+        catSaveDataSource: CatSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveCatUseCase =
         SaveCatUseCase(
             catSaveDataSource = catSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @KoinViewModel(binds = [CatRunnerScreenViewModelContract::class])

@@ -28,7 +28,9 @@ for build in (ROOT / 'shared/games').glob('*/build.gradle.kts'):
     games = set(re.findall(r'projects\.shared\.games\.([A-Za-z]+)', text)) - {'common'}
     if games and build.parent.name != 'hub':
         issues.append(f'Only the hub may know other games: {build.relative_to(ROOT)}')
-    if re.search(r'projects\.shared\.(?:features|di)\b', text):
+    # High scores name the people at home, which only the hub has to know.
+    rest = set(re.findall(r'projects\.shared\.(?:features\.\w+|di)\b', text))
+    if rest - ({'projects.shared.features.household'} if build.parent.name == 'hub' else set()):
         issues.append(f'Game depends on the rest of the app: {build.relative_to(ROOT)}')
 
 for build in ROOT.rglob('*.gradle.kts'):

@@ -40,6 +40,7 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSour
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
+import com.eyther.lumbridge.games.common.domain.datasource.GameScoresDataSource
 import org.koin.core.module.Module
 
 fun applicationModules(): List<Module> = listOf(ApplicationModule().module())
@@ -86,6 +87,7 @@ fun providedHouseholdModules(
     paymentHandlesDataSource: PaymentHandlesDataSource,
     exchangeRateDataSource: ExchangeRateDataSource,
     houseNotesDataSource: HouseNotesDataSource,
+    gameScoresDataSource: GameScoresDataSource,
     houseActivityDataSource: HouseActivityDataSource,
     savingsDataSource: SavingsDataSource,
     dinnerDataSource: DinnerDataSource,
@@ -115,6 +117,7 @@ fun providedHouseholdModules(
                 paymentHandlesDataSource = paymentHandlesDataSource,
                 exchangeRateDataSource = exchangeRateDataSource,
                 houseNotesDataSource = houseNotesDataSource,
+                gameScoresDataSource = gameScoresDataSource,
                 houseActivityDataSource = houseActivityDataSource,
                 savingsDataSource = savingsDataSource,
                 dinnerDataSource = dinnerDataSource,

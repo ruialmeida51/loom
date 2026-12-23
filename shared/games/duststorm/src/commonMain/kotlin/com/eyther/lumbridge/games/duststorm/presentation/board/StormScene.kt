@@ -11,6 +11,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteStamps
 import com.eyther.lumbridge.games.duststorm.domain.night.StormEffect
@@ -39,6 +40,7 @@ internal class StormScene(
     private val bright: Boolean,
     private val hint: String?,
     private val letters: BoardLetters,
+    private val sounds: GameSounds,
     private val onPlayed: (seconds: Float, way: StormWay?) -> Unit,
     sprites: SpriteSheet,
 ) : GameScene {
@@ -85,6 +87,7 @@ internal class StormScene(
     }
 
     private fun show(effect: StormEffect) {
+        sounds.hear(effect)
         when (effect) {
             is StormEffect.Hit -> showHit(effect)
             is StormEffect.Gone -> scraps.burst(

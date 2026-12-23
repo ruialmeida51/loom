@@ -1,11 +1,13 @@
 package com.eyther.lumbridge.games.upstairs.presentation.screen
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
 import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
@@ -13,6 +15,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
+import com.eyther.lumbridge.games.upstairs.presentation.board.hear
 import com.eyther.lumbridge.games.upstairs.presentation.components.DeckPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.DoorsPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.FightPage
@@ -84,6 +87,8 @@ private fun StairsClimbInnerScreen(
     var paused by rememberSaveable { mutableStateOf(false) }
     var showingCards by rememberSaveable { mutableStateOf(false) }
     if (climb == null || sprites == null) return
+    val sounds = LocalGameSounds.current
+    LaunchedEffect(page) { sounds.hear(page) }
     when (page) {
         is StairsPageDomain.Doors -> DoorsPage(
             climb = climb,

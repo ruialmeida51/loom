@@ -1,25 +1,41 @@
 package com.eyther.lumbridge.games.hub.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ButtonBoxCard
 import com.eyther.lumbridge.games.catrunner.presentation.components.CatRunnerCard
+import com.eyther.lumbridge.games.common.domain.model.GameDomain
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.duststorm.presentation.components.DustStormCard
+import com.eyther.lumbridge.games.hub.domain.model.HighScoreDomain
 import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.games
 import com.eyther.lumbridge.games.hub.generated.resources.games_description
 import com.eyther.lumbridge.games.hub.generated.resources.games_engine
+import com.eyther.lumbridge.games.hub.generated.resources.high_scores
+import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_off
+import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_on
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
@@ -32,11 +48,18 @@ import org.jetbrains.compose.resources.stringResource
 /** Each game brings its own card and keeps it up to date, so the page itself has no state. */
 @Composable
 internal fun GamesPage(
+    viewModel: GamesScreenViewModelContract,
     quietColoursViewModel: GalleryScreenViewModelContract,
     onBack: () -> Unit,
     onGame: (game: GamesDestination) -> Unit,
 ) {
-    GameScaffold(title = stringResource(Res.string.games), onBack = onBack) { padding ->
+    val state by viewModel.state.platformCollectAsStateOnStart()
+    val records = state.highScores.associate { it.game to it.scores.firstOrNull() }
+    GameScaffold(
+        title = stringResource(Res.string.games),
+        onBack = onBack,
+        actions = { SoundSwitch(on = state.soundOn, onTurned = viewModel::onSoundTurned) },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).testTag("games_content"),
             contentPadding = PaddingValues(LoomSpacing.content),
@@ -49,35 +72,63 @@ internal fun GamesPage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            item(key = "high_scores") {
+                GroupedSurface {
+                    NavigationRow(
+                        modifier = Modifier.testTag("open_high_scores"),
+                        title = stringResource(Res.string.high_scores),
+                        glyph = Glyph.TROPHY,
+                        onClick = { onGame(GamesDestination.HighScores) },
+                    )
+                }
+            }
             item(key = "quiet_colours") {
-                QuietColoursCard(
-                    viewModel = quietColoursViewModel,
-                    onClick = { onGame(GamesDestination.QuietColours) },
-                )
+                WithRecord(game = GameDomain.QUIET_COLOURS, records = records) {
+                    QuietColoursCard(
+                        viewModel = quietColoursViewModel,
+                        onClick = { onGame(GamesDestination.QuietColours) },
+                    )
+                }
             }
             item(key = "nest_guard") {
-                NestGuardCard(onClick = { onGame(GamesDestination.NestGuard) })
+                WithRecord(game = GameDomain.NEST_GUARD, records = records) {
+                    NestGuardCard(onClick = { onGame(GamesDestination.NestGuard) })
+                }
             }
             item(key = "button_box") {
-                ButtonBoxCard(onClick = { onGame(GamesDestination.ButtonBox) })
+                WithRecord(game = GameDomain.BUTTON_BOX, records = records) {
+                    ButtonBoxCard(onClick = { onGame(GamesDestination.ButtonBox) })
+                }
             }
             item(key = "dust_storm") {
-                DustStormCard(onClick = { onGame(GamesDestination.DustStorm) })
+                WithRecord(game = GameDomain.DUST_STORM, records = records) {
+                    DustStormCard(onClick = { onGame(GamesDestination.DustStorm) })
+                }
             }
             item(key = "up_the_stairs") {
-                UpTheStairsCard(onClick = { onGame(GamesDestination.UpTheStairs) })
+                WithRecord(game = GameDomain.UP_THE_STAIRS, records = records) {
+                    UpTheStairsCard(onClick = { onGame(GamesDestination.UpTheStairs) })
+                }
             }
             item(key = "war_of_the_sheds") {
-                WarOfTheShedsCard(onClick = { onGame(GamesDestination.WarOfTheSheds) })
+                WithRecord(game = GameDomain.WAR_OF_THE_SHEDS, records = records) {
+                    WarOfTheShedsCard(onClick = { onGame(GamesDestination.WarOfTheSheds) })
+                }
             }
             item(key = "sock_match") {
-                SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
+                WithRecord(game = GameDomain.SOCK_MATCH, records = records) {
+                    SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
+                }
             }
             item(key = "tidy_up") {
-                TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
+                WithRecord(game = GameDomain.TIDY_UP, records = records) {
+                    TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
+                }
             }
             item(key = "cat_runner") {
-                CatRunnerCard(onClick = { onGame(GamesDestination.CatRunner) })
+                WithRecord(game = GameDomain.CAT_RUNNER, records = records) {
+                    CatRunnerCard(onClick = { onGame(GamesDestination.CatRunner) })
+                }
             }
             item(key = "engine") {
                 Text(
@@ -87,5 +138,29 @@ internal fun GamesPage(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WithRecord(
+    game: GameDomain,
+    records: Map<GameDomain, HighScoreDomain?>,
+    card: @Composable () -> Unit,
+) {
+    val record = records[game]
+    Column {
+        card()
+        if (record != null) RecordLine(game = game, record = record)
+    }
+}
+
+@Composable
+private fun SoundSwitch(on: Boolean, onTurned: () -> Unit) {
+    val label = stringResource(if (on) Res.string.turn_sound_off else Res.string.turn_sound_on)
+    IconButton(
+        modifier = Modifier.testTag("games_sound").semantics { contentDescription = label },
+        onClick = onTurned,
+    ) {
+        LoomIcon(glyph = if (on) Glyph.SOUND else Glyph.SOUND_OFF, decorative = true)
     }
 }

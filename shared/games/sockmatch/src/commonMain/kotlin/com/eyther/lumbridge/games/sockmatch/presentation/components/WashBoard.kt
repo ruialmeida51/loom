@@ -13,6 +13,7 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
@@ -42,6 +43,7 @@ internal fun WashBoard(
     onCat: () -> Unit,
 ) {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val currentWash by rememberUpdatedState(wash)
     val shouts by rememberUpdatedState(
         SockShouts(
@@ -57,6 +59,7 @@ internal fun WashBoard(
         SockScene(
             sprites = sprites,
             letters = letters,
+            sounds = sounds,
             wash = { currentWash },
             shouts = { shouts },
             takeNews = takeNews,

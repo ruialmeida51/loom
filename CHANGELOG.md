@@ -8,6 +8,8 @@
 - Dust Storm, in Games: the bulb went at midnight and something is under the sofa. You only walk, everything you carry fires by itself. Last until dawn against dust, then ghosts, then whatever came out of the old console, then the visitors. Lights on makes it friendly for smaller players.
 - Up the Stairs, in Games: there were twelve stairs yesterday. Climb a house that is slightly wrong with a hand of cards, match colours to make them multiply, and be polite to whoever answers the door. Four heroes to find, a new set of stairs every day, and an attic that never ends.
 - War of the Sheds, in Games: the neighbour has had your ladder for forty thousand years. Send newts, ghosts, badgers, a very angry arcade machine and agents who are not there to get it back. Five ages, five ways to cheat, three kinds of feud and then the whole street.
+- The games can be heard: pops, chimes, thumps and an annoyed cat. One tap on the Games page keeps them quiet.
+- High scores, in Games: see who at home is best at what. Your best in every game is shared with your home, and with nobody else.
 - Sock Match, in Games: it is 3 am at the launderette. Tap three socks the same and they fold themselves. Fourteen kinds with ghosts, frogs and flying saucers on them, and a pile that never runs out.
 - Tidy Up, in Games: put Aunt Odile's cupboards in order, from the kitchen to a witch's larder and an old arcade. Look at before and after, then mess it all up again.
 - The Cat Did It, in Games: a black cat, a stolen fish and rooftops that go on for ever. Knock things off, land on pigeons and spend your fish on disguises.

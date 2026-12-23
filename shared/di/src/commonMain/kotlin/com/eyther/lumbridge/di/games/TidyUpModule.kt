@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.tidyup.data.local.LocalTidySaveDataSource
 import com.eyther.lumbridge.games.tidyup.domain.datasource.TidySaveDataSource
 import com.eyther.lumbridge.games.tidyup.domain.usecase.GetTidySaveUseCase
@@ -27,9 +28,13 @@ class TidyUpModule {
         )
 
     @Single
-    fun provideSaveTidyUseCase(tidySaveDataSource: TidySaveDataSource): SaveTidyUseCase =
+    fun provideSaveTidyUseCase(
+        tidySaveDataSource: TidySaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveTidyUseCase =
         SaveTidyUseCase(
             tidySaveDataSource = tidySaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @KoinViewModel(binds = [TidyUpScreenViewModelContract::class])

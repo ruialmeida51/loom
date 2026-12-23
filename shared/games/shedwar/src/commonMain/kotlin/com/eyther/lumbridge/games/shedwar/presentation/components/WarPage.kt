@@ -27,6 +27,7 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.shedwar.domain.battle.ShedBattle
 import com.eyther.lumbridge.games.shedwar.domain.model.AgeDomain
@@ -126,6 +127,7 @@ private fun rememberShedScene(
     onPlayed: (seconds: Float) -> Unit,
 ): ShedScene {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val current by rememberUpdatedState(onPlayed)
     val words = WarWords(
         lines = GnomeLine.entries.associateWith { stringResource(it.text) },
@@ -136,7 +138,12 @@ private fun rememberShedScene(
         ShedScene(
             battle = battle,
             sprites = sprites,
-            effects = WarEffects(battle = battle, words = words, letters = letters),
+            effects = WarEffects(
+                battle = battle,
+                words = words,
+                letters = letters,
+                sounds = sounds,
+            ),
             onPlayed = { seconds -> current(seconds) },
         )
     }

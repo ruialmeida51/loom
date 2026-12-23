@@ -1,8 +1,10 @@
 # Shared kit
 Everything is drawn from paths in small text files (`composeResources/files/sprites`), so there are no image or sound files.
+Sounds are made in code too: `GameSoundDomain` names them, `GameSoundNotes` says what each is made of, and `LocalGameSounds` plays one. Each game says which event makes which noise in one `…Sounds.kt`. A noise that keeps coming climbs a scale.
+Each game keeps one number as its best with `KeepBestUseCase`. It is kept on the phone, sent to the home while Games is open, and never goes down.
 Rules every game follows: solo, offline, no ads, no purchases, no countdown to come back. Stopping saves where you are, except in War of the Sheds, where only finished wars count.
 Dust Storm and Up the Stairs say "For older players" on their card. The rest are for everyone.
-Not built yet: sound, best scores across the household, a filter for small children, and less movement for people who ask their phone for it.
+Not built yet: music, a filter for small children, and less movement for people who ask their phone for it.
 
 ## Modules (user, 23 Dec)
 shared/games/common (cast, props, sound, saving, engine, bots), hub, and one module per game. A game depends on common only.

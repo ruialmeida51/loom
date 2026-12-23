@@ -44,6 +44,7 @@ import com.eyther.lumbridge.games.quietcolours.presentation.components.ColourRow
 import com.eyther.lumbridge.games.quietcolours.presentation.components.FinishedPanel
 import com.eyther.lumbridge.games.quietcolours.presentation.components.OtherNumberNote
 import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingBoard
+import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingSounds
 import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingTools
 import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingTopRow
 import com.eyther.lumbridge.games.quietcolours.presentation.components.ShowControls
@@ -131,6 +132,7 @@ private fun InnerPaintingScreen(
             PaintingTopRow(modifier = Modifier.padding(insets), onBack = onBack)
             return@BoxWithConstraints
         }
+        PaintingSounds(painting = painting, finished = finished)
         val title = painting.picture.title.getString()
         BoardUpdates(
             board = board,

@@ -9,15 +9,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.tidyup.domain.cupboard.after
@@ -71,6 +73,7 @@ private val Party = listOf(
 internal class TidyScene(
     private val sprites: SpriteSheet,
     private val letters: BoardLetters,
+    private val sounds: GameSounds,
     private val cupboard: () -> CupboardDomain,
     private val comparing: () -> Boolean,
     private val shouts: () -> TidyShouts,
@@ -110,7 +113,10 @@ internal class TidyScene(
         val before = finishedFor
         finishedFor += seconds
         val end = DOORS_START + DOORS_TAKE
-        if (before < end && finishedFor >= end) onShut()
+        if (before < end && finishedFor >= end) {
+            sounds.play(GameSoundDomain.WIN)
+            onShut()
+        }
     }
 
     override fun DrawScope.draw(area: Rect) {
@@ -166,6 +172,7 @@ internal class TidyScene(
             shelf = shelf,
             place = nearest,
         )
+        sounds.play(GameSoundDomain.PICK_UP)
     }
 
     override fun onMove(at: Offset) {
@@ -192,6 +199,7 @@ internal class TidyScene(
     override fun onUp(at: Offset) {
         val current = held ?: return
         held = null
+        sounds.play(GameSoundDomain.PUT_DOWN)
         val shelf = cupboard().shelves.indexOfFirst { current.thing in it.things }
         if (cupboard().hidden.behind == current.thing.id && cupboard().hidden.shelf == null) {
             findAt = current.from.x.coerceIn(50f, 340f)
@@ -233,6 +241,7 @@ internal class TidyScene(
     private fun findSpot(shelf: Int) = Offset(x = findAt, y = places.floor(shelf) - 22)
 
     private fun show(news: TidyNewsDomain) {
+        sounds.hear(news)
         when (news) {
             is TidyNewsDomain.PutRight -> {
                 val at = Offset(x = touched.x, y = places.floor(news.shelf))

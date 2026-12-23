@@ -13,6 +13,7 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.tidyup.domain.cupboard.after
 import com.eyther.lumbridge.games.tidyup.domain.model.CupboardDomain
@@ -53,6 +54,7 @@ internal fun CupboardBoard(
     onShut: () -> Unit,
 ) {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val currentCupboard by rememberUpdatedState(cupboard)
     val currentComparing by rememberUpdatedState(comparing)
     val shouts by rememberUpdatedState(shouts(cupboard.chain))
@@ -60,6 +62,7 @@ internal fun CupboardBoard(
         TidyScene(
             sprites = sprites,
             letters = letters,
+            sounds = sounds,
             cupboard = { currentCupboard },
             comparing = { currentComparing },
             shouts = { shouts },

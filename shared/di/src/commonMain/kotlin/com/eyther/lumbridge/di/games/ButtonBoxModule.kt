@@ -8,6 +8,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.usecase.SaveBoxUseCase
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.ButtonBoxScreenViewModel
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -27,9 +28,13 @@ class ButtonBoxModule {
         )
 
     @Single
-    fun provideSaveBoxUseCase(boxSaveDataSource: BoxSaveDataSource): SaveBoxUseCase =
+    fun provideSaveBoxUseCase(
+        boxSaveDataSource: BoxSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveBoxUseCase =
         SaveBoxUseCase(
             boxSaveDataSource = boxSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @KoinViewModel(binds = [ButtonBoxScreenViewModelContract::class])

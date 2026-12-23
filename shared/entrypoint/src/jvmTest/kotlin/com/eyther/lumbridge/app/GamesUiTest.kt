@@ -10,7 +10,10 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -34,6 +37,38 @@ import kotlin.time.Clock
 
 @OptIn(ExperimentalTestApi::class)
 class GamesUiTest {
+
+    @Test
+    fun highScoresShowWhoIsBestAtHome() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            openGames(theme = "LIGHT")
+            onNodeWithTag("open_high_scores").performClick()
+            awaitTag("high_scores")
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("8340 points").fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("games-high-scores")
+            onNodeWithTag("high_scores").performScrollToNode(hasText("1204 m"))
+            capture("games-high-scores-end")
+        }
+
+    @Test
+    fun soundIsTurnedOffAndStaysOff() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            openGames(theme = "DARK")
+            capture("games-sound-dark")
+            onNodeWithContentDescription("Turn sound off").performClick()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithContentDescription("Turn sound on")
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            onNodeWithTag("open_quiet_colours").performClick()
+            awaitTag("open_current_picture")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("open_quiet_colours")
+            onNodeWithContentDescription("Turn sound on").assertIsDisplayed().performClick()
+        }
 
     @Test
     fun aPictureOpensFromHouseAndIsColouredByDragging() =

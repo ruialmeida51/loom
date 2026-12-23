@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.quietcolours.data.drawing.DrawnPieceMapDataSource
 import com.eyther.lumbridge.games.quietcolours.data.local.LocalPaintingProgressDataSource
 import com.eyther.lumbridge.games.quietcolours.data.resources.ResourcePictureDataSource
@@ -132,10 +133,12 @@ class QuietColoursModule {
     fun provideGalleryScreenViewModel(
         getGalleryStreamUseCase: GetGalleryStreamUseCase,
         getPaintingUseCase: GetPaintingUseCase,
+        keepBestUseCase: KeepBestUseCase,
     ): GalleryScreenViewModelContract =
         GalleryScreenViewModel(
             getGalleryStreamUseCase = getGalleryStreamUseCase,
             getPaintingUseCase = getPaintingUseCase,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @KoinViewModel(binds = [PatternsScreenViewModelContract::class])

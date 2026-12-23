@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.upstairs.data.local.LocalStairsSaveDataSource
 import com.eyther.lumbridge.games.upstairs.domain.datasource.StairsSaveDataSource
 import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
@@ -31,9 +32,13 @@ class UpTheStairsModule {
         )
 
     @Single
-    fun provideSaveStairsUseCase(stairsSaveDataSource: StairsSaveDataSource): SaveStairsUseCase =
+    fun provideSaveStairsUseCase(
+        stairsSaveDataSource: StairsSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveStairsUseCase =
         SaveStairsUseCase(
             stairsSaveDataSource = stairsSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @Single

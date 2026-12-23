@@ -35,6 +35,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestRules
@@ -176,6 +177,7 @@ private fun rememberNestScene(
     actions: BattleActions,
 ): NestScene {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val current by rememberUpdatedState(actions)
     val moveNames = HeroDomain.entries.associateWith { stringResource(it.moveText) }
     val breatheIn = stringResource(Res.string.asleep)
@@ -190,6 +192,7 @@ private fun rememberNestScene(
                 breatheOut = breatheOut,
             ),
             letters = letters,
+            sounds = sounds,
             moveNames = moveNames,
             onPlayed = { seconds -> current.onPlayed(seconds) },
             onHeroMoved = { hero, spot -> current.onHeroMoved(hero, spot) },

@@ -60,11 +60,13 @@ import com.eyther.lumbridge.core.generated.resources.icon_settings
 import com.eyther.lumbridge.core.generated.resources.icon_share
 import com.eyther.lumbridge.core.generated.resources.icon_shopping
 import com.eyther.lumbridge.core.generated.resources.icon_shuffle
+import com.eyther.lumbridge.core.generated.resources.icon_sound
 import com.eyther.lumbridge.core.generated.resources.icon_star
 import com.eyther.lumbridge.core.generated.resources.icon_tasks
 import com.eyther.lumbridge.core.generated.resources.icon_time
 import com.eyther.lumbridge.core.generated.resources.icon_tip
 import com.eyther.lumbridge.core.generated.resources.icon_travel
+import com.eyther.lumbridge.core.generated.resources.icon_trophy
 import com.eyther.lumbridge.core.generated.resources.icon_visible
 import com.eyther.lumbridge.core.generated.resources.icon_wifi
 import org.jetbrains.compose.resources.stringResource
@@ -129,6 +131,8 @@ fun LoomIcon(
             Glyph.PHONE -> Res.string.icon_call
             Glyph.GAMEPAD -> Res.string.icon_games
             Glyph.EYE_OFF -> Res.string.icon_hide
+            Glyph.TROPHY -> Res.string.icon_trophy
+            Glyph.SOUND, Glyph.SOUND_OFF -> Res.string.icon_sound
         },
     )
     Canvas(
@@ -729,6 +733,52 @@ fun LoomIcon(
                 line(8f, 10.3f, 8f, 14.7f)
                 drawCircle(tint, 1.1f * s, Offset(15 * s, 13.8f * s))
                 drawCircle(tint, 1.1f * s, Offset(17.6f * s, 11.2f * s))
+            }
+            Glyph.TROPHY -> {
+                val cup = Path().apply {
+                    moveTo(7 * s, 4 * s)
+                    lineTo(17 * s, 4 * s)
+                    lineTo(17 * s, 9 * s)
+                    cubicTo(17 * s, 15.5f * s, 7 * s, 15.5f * s, 7 * s, 9 * s)
+                    close()
+                    moveTo(7 * s, 6 * s)
+                    lineTo(3.5f * s, 6 * s)
+                    cubicTo(3.5f * s, 9.5f * s, 5 * s, 10.8f * s, 7.4f * s, 11 * s)
+                    moveTo(17 * s, 6 * s)
+                    lineTo(20.5f * s, 6 * s)
+                    cubicTo(20.5f * s, 9.5f * s, 19 * s, 10.8f * s, 16.6f * s, 11 * s)
+                }
+                drawPath(cup, tint, style = Stroke(1.7f * s))
+                line(12f, 14f, 12f, 19.5f)
+                line(8f, 20f, 16f, 20f)
+            }
+            Glyph.SOUND, Glyph.SOUND_OFF -> {
+                val speaker = Path().apply {
+                    moveTo(3.5f * s, 9.5f * s)
+                    lineTo(7 * s, 9.5f * s)
+                    lineTo(12 * s, 5 * s)
+                    lineTo(12 * s, 19 * s)
+                    lineTo(7 * s, 14.5f * s)
+                    lineTo(3.5f * s, 14.5f * s)
+                    close()
+                }
+                drawPath(speaker, tint, style = Stroke(1.7f * s))
+                if (glyph == Glyph.SOUND_OFF) {
+                    line(15.5f, 9.5f, 20.5f, 14.5f)
+                    line(20.5f, 9.5f, 15.5f, 14.5f)
+                } else {
+                    for (reach in listOf(3.5f, 7f)) {
+                        drawArc(
+                            color = tint,
+                            startAngle = -45f,
+                            sweepAngle = 90f,
+                            useCenter = false,
+                            topLeft = Offset((12 - reach + 1) * s, (12 - reach) * s),
+                            size = Size(2 * reach * s, 2 * reach * s),
+                            style = Stroke(width = 1.7f * s, cap = StrokeCap.Round),
+                        )
+                    }
+                }
             }
             Glyph.HEART -> {
                 val heart = Path().apply {

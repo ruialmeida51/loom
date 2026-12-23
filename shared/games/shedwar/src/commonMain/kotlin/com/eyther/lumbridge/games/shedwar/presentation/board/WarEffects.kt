@@ -3,9 +3,11 @@ package com.eyther.lumbridge.games.shedwar.presentation.board
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.shedwar.domain.battle.Fighter
 import com.eyther.lumbridge.games.shedwar.domain.battle.ShedBattle
 import com.eyther.lumbridge.games.shedwar.domain.battle.ShedNews
@@ -25,6 +27,7 @@ internal class WarEffects(
     private val battle: ShedBattle,
     private val words: WarWords,
     letters: BoardLetters,
+    private val sounds: GameSounds,
 ) {
     private val floating = FloatingWords(letters = letters, outline = Color.White)
     private val confetti = Confetti()
@@ -84,6 +87,7 @@ internal class WarEffects(
     }
 
     private fun show(item: ShedNews, look: Float) {
+        sounds.hear(item)
         when (item) {
             is ShedNews.CameOut -> confetti.burst(
                 at = Offset(x = item.fighter.at, y = Garden.GROUND - 8),
@@ -188,8 +192,10 @@ internal class WarEffects(
     private fun fall(seconds: Float) {
         val loser = battle.loser ?: return
         if (fallen == 0f) {
+            val won = loser == SideDomain.NEIGHBOUR
+            sounds.play(if (won) GameSoundDomain.WIN else GameSoundDomain.LOSE)
             confetti.burst(at = Garden.shed(loser), count = 90, colours = Smoke, speed = 300f)
-            if (loser == SideDomain.NEIGHBOUR) {
+            if (won) {
                 confetti.burst(at = Garden.shed(loser), count = 90, colours = Party, speed = 340f)
             }
         }

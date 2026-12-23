@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.nestguard.data.local.LocalNestSaveDataSource
 import com.eyther.lumbridge.games.nestguard.domain.datasource.NestSaveDataSource
 import com.eyther.lumbridge.games.nestguard.domain.usecase.GetAwayUseCase
@@ -28,9 +29,13 @@ class NestGuardModule {
         )
 
     @Single
-    fun provideSaveNestUseCase(nestSaveDataSource: NestSaveDataSource): SaveNestUseCase =
+    fun provideSaveNestUseCase(
+        nestSaveDataSource: NestSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
+    ): SaveNestUseCase =
         SaveNestUseCase(
             nestSaveDataSource = nestSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @Single

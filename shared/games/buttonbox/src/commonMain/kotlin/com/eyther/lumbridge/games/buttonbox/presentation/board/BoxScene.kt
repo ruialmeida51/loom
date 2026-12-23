@@ -14,10 +14,12 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxStep
 import com.eyther.lumbridge.games.buttonbox.domain.play.findMatches
 import com.eyther.lumbridge.games.buttonbox.domain.play.findMoves
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import kotlin.math.sin
 import kotlinx.coroutines.flow.map
@@ -41,6 +43,7 @@ internal class BoxScene(
     start: BoxRoundDomain,
     private val sprites: SpriteSheet,
     letters: BoardLetters,
+    private val sounds: GameSounds,
     private val shouts: List<String>,
     private val onPlay: (move: BoxMoveDomain) -> List<BoxStep>,
     private val onShown: (round: BoxRoundDomain, resting: Boolean) -> Unit,
@@ -118,6 +121,7 @@ internal class BoxScene(
         step = current
         motion = current?.let { BoxMotion(before = board, step = it) }
         passed = 0f
+        current?.let(sounds::hear)
         if (current is BoxStep.Cleared) celebrate(current)
     }
 
@@ -127,6 +131,7 @@ internal class BoxScene(
         theme = shown.round.theme
         startStep()
         onShown(shown.round, step == null)
+        if (step == null && shown.round.finished) sounds.play(GameSoundDomain.WIN)
         val move = next
         if (step == null && move != null) {
             next = null

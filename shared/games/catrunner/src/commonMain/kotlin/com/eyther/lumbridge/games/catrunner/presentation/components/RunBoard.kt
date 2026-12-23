@@ -20,6 +20,7 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,6 +40,7 @@ internal fun RunBoard(
     onRelease: () -> Unit,
 ) {
     val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
     val currentPaused by rememberUpdatedState(paused)
     val shouts by rememberUpdatedState(runShouts())
     val scene = remember(run, sprites, letters) {
@@ -46,6 +48,7 @@ internal fun RunBoard(
             run = run,
             sprites = sprites,
             letters = letters,
+            sounds = sounds,
             worn = worn,
             best = best,
             paused = { currentPaused },

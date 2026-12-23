@@ -1,5 +1,7 @@
 package com.eyther.lumbridge.games.nestguard.domain.model
 
+import com.eyther.lumbridge.games.nestguard.domain.NestTuning
+
 /**
  * Everything one person has done in the house so far.
  *
@@ -34,6 +36,14 @@ data class NestProgressDomain(
 
     // The story or a choice about the house waits for you. Nothing moves meanwhile.
     val held: Boolean get() = scene != null || choosingFix || finished && !climbing
+
+    // Over every room, spring clean and stair, so it only ever goes up.
+    val wavesHeld: Int
+        get() {
+            val house = RoomDomain.entries.size * NestTuning.WAVES
+            val now = if (finished) house else room.ordinal * NestTuning.WAVES + wave - 1
+            return springCleans * house + now + (climb?.best ?: 0)
+        }
 
     fun hero(hero: HeroDomain): HeroProgressDomain = heroes.getValue(hero)
 

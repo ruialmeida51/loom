@@ -26,11 +26,13 @@ import com.eyther.lumbridge.games.catrunner.presentation.theme.PraiseColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.SoreColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.lightAt
 import com.eyther.lumbridge.games.catrunner.presentation.theme.trim
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import kotlin.math.sin
@@ -60,6 +62,7 @@ internal class RunScene(
     private val run: RoofRun,
     private val sprites: SpriteSheet,
     private val letters: BoardLetters,
+    private val sounds: GameSounds,
     private val worn: DisguiseDomain?,
     private val best: Int,
     private val paused: () -> Boolean,
@@ -96,6 +99,7 @@ internal class RunScene(
         this.seconds += seconds
         if (this.seconds < GETS_READY) return
         for (news in onAdvance(seconds)) show(news)
+        if (run.over && overFor == 0f) sounds.play(GameSoundDomain.MEOW)
         if (run.over) overFor += seconds else camera.follow(cat = run.cat, seconds = seconds)
         light = lightAt(run.counts.metres.toFloat()).also { now ->
             if (now.hour != light.hour) hourBanner.say(shouts().hours.getValue(now.hour))
@@ -114,7 +118,10 @@ internal class RunScene(
         leaving.removeAll { it.goneFor > PIGEON_LEAVES }
     }
 
-    override fun onDown(at: Offset) = onPress()
+    override fun onDown(at: Offset) {
+        if (!paused() && run.cat.onRoof) sounds.play(GameSoundDomain.JUMP)
+        onPress()
+    }
 
     override fun onUp(at: Offset) = onRelease()
 
@@ -147,6 +154,7 @@ internal class RunScene(
     }
 
     private fun show(news: RunNewsDomain) {
+        sounds.hear(news = news, combo = run.combo)
         val feet = Offset(x = CAT_AT, y = camera.down(run.cat.y))
         when (news) {
             is RunNewsDomain.JumpedAgain ->

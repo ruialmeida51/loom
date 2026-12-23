@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.games
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.shedwar.data.local.LocalShedSaveDataSource
 import com.eyther.lumbridge.games.shedwar.domain.datasource.ShedSaveDataSource
 import com.eyther.lumbridge.games.shedwar.domain.usecase.FinishWarUseCase
@@ -31,9 +32,11 @@ class WarOfTheShedsModule {
     @Single
     fun provideSaveShedRecordUseCase(
         shedSaveDataSource: ShedSaveDataSource,
+        keepBestUseCase: KeepBestUseCase,
     ): SaveShedRecordUseCase =
         SaveShedRecordUseCase(
             shedSaveDataSource = shedSaveDataSource,
+            keepBestUseCase = keepBestUseCase,
         )
 
     @Single
