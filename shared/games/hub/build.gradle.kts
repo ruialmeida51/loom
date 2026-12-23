@@ -16,6 +16,8 @@ kotlin {
             implementation(projects.shared.games.duststorm)
             implementation(projects.shared.games.nestguard)
             implementation(projects.shared.games.quietcolours)
+            implementation(projects.shared.games.shedwar)
+            implementation(projects.shared.games.upstairs)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

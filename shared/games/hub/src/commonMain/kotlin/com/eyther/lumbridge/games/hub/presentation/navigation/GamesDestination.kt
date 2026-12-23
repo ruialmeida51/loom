@@ -16,4 +16,8 @@ internal sealed interface GamesDestination : NavDestination {
     @Stable @Serializable data object DustStorm : GamesDestination
 
     @Stable @Serializable data object ButtonBox : GamesDestination
+
+    @Stable @Serializable data object UpTheStairs : GamesDestination
+
+    @Stable @Serializable data object WarOfTheSheds : GamesDestination
 }

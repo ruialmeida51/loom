@@ -10,6 +10,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 private const val MEASURED_SIZE = 32
@@ -24,9 +27,13 @@ class BoardLetters(
     private val measurer: TextMeasurer,
     private val style: TextStyle,
 ) {
-    private val measured = mutableMapOf<String, TextLayoutResult>()
+    private val measured = mutableMapOf<Pair<String, Int?>, TextLayoutResult>()
 
-    /** [at] is the middle of the text. */
+    /**
+     * Writes [text] with its middle at [at], or its left edge there when [fromLeft].
+     *
+     * @param width breaks the text into lines no longer than this.
+     */
     fun DrawScope.write(
         text: String,
         at: Offset,
@@ -34,11 +41,14 @@ class BoardLetters(
         colour: Color,
         outline: Color? = null,
         alpha: Float = 1f,
+        width: Float? = null,
+        fromLeft: Boolean = false,
     ) {
-        val layout = layout(text)
-        val scale = size / layout.layoutInput.style.fontSize.toPx()
+        val fontSize = MEASURED_SIZE.sp.toPx()
+        val layout = layout(text = text, width = width?.let { (it * fontSize / size).toInt() })
+        val scale = size / fontSize
         val corner = Offset(
-            x = at.x - layout.size.width / 2f,
+            x = if (fromLeft) at.x else at.x - layout.size.width / 2f,
             y = at.y - layout.size.height / 2f,
         )
         scale(scale = scale, pivot = at) {
@@ -55,10 +65,18 @@ class BoardLetters(
         }
     }
 
-    private fun layout(text: String): TextLayoutResult {
+    private fun layout(text: String, width: Int?): TextLayoutResult {
         if (measured.size == MOST_KEPT) measured.clear()
-        return measured.getOrPut(text) {
-            measurer.measure(text = text, style = style.copy(fontSize = MEASURED_SIZE.sp))
+        return measured.getOrPut(text to width) {
+            measurer.measure(
+                text = text,
+                style = style.copy(
+                    fontSize = MEASURED_SIZE.sp,
+                    lineHeight = TextUnit.Unspecified,
+                    textAlign = TextAlign.Center,
+                ),
+                constraints = Constraints(maxWidth = width ?: Constraints.Infinity),
+            )
         }
     }
 }

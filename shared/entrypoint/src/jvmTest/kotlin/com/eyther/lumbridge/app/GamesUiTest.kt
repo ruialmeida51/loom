@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -307,6 +308,141 @@ class GamesUiTest {
             capture("games-nest-stairs")
         }
 
+    @Test
+    fun upTheStairsClimbsFromTheDoorsIntoAFight() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STAIRS_KEY, value = null)
+            openStairs(theme = "LIGHT")
+            capture("games-stairs-menu")
+            onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_door_1")
+            mainClock.advanceTimeBy(500)
+            capture("games-stairs-doors")
+            onNodeWithTag("stairs_door_1").performClick()
+            awaitTag("stairs_fight")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-stairs-fight")
+            tapMiddleCard()
+            mainClock.advanceTimeBy(200)
+            capture("games-stairs-card")
+            tapMiddleCard()
+            mainClock.advanceTimeBy(500)
+            capture("games-stairs-played")
+            onNodeWithTag("stairs_end_turn").performClick()
+            mainClock.advanceTimeBy(700)
+            capture("games-stairs-their-turn")
+            onNodeWithTag("stairs_pause").performClick()
+            onNodeWithTag("stairs_stop").performClick()
+            awaitTag("stairs_new")
+            onNodeWithTag("stairs_new").performClick()
+            capture("games-stairs-start-over")
+            onNodeWithTag("dialog_dismiss").performClick()
+            onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_door_1")
+        }
+
+    @Test
+    fun upTheStairsMeetsItsRoomsAndItsFirstBossInTheDark() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STAIRS_KEY, value = stairsUnderWay())
+            openStairs(theme = "DARK")
+            capture("games-stairs-menu-dark")
+            onNodeWithTag("stairs_unlocks").performScrollTo().performClick()
+            awaitTag("stairs_unlocks_content")
+            capture("games-stairs-unlocks")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("stairs_go")
+            onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_door_1")
+            onNodeWithTag("stairs_door_1").performClick()
+            awaitTag("stairs_drink")
+            capture("games-stairs-tea")
+            onNodeWithTag("stairs_drink").performClick()
+            awaitTag("stairs_door_2")
+            onNodeWithTag("stairs_door_2").performClick()
+            awaitTag("stairs_leave_room")
+            capture("games-stairs-swaps")
+            onNodeWithTag("stairs_leave_room").performClick()
+            awaitTag("stairs_doors")
+            mainClock.advanceTimeBy(500)
+            capture("games-stairs-boss-door")
+            onNodeWithTag("stairs_door_1").performClick()
+            awaitTag("stairs_fight")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-stairs-boss")
+            onNodeWithTag("stairs_cards").performClick()
+            awaitTag("stairs_cards_close")
+            capture("games-stairs-deck")
+        }
+
+    @Test
+    fun warOfTheShedsIsFoughtFromTheMenu() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SHEDS_KEY, value = null)
+            openSheds(theme = "LIGHT")
+            capture("games-sheds-menu")
+            onNodeWithTag("shed_feud_squabble").performClick()
+            awaitTag("shed_board")
+            mainClock.advanceTimeBy(600)
+            capture("games-sheds-start")
+            repeat(2) { onNodeWithTag("shed_send_quick").performClick() }
+            onNodeWithTag("shed_send_far").performClick()
+            mainClock.advanceTimeBy(9_000)
+            capture("games-sheds-battle")
+            onNodeWithTag("shed_leave").performClick()
+            awaitTag("shed_carry_on")
+            onNodeWithTag("shed_feud_war").performScrollTo().performClick()
+            capture("games-sheds-start-over")
+            onNodeWithTag("dialog_dismiss").performClick()
+            onNodeWithTag("shed_carry_on").performScrollTo().performClick()
+            awaitTag("shed_board")
+        }
+
+    @Test
+    fun theWholeStreetWantsTheLadderInTheDark() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SHEDS_KEY, value = SHEDS_DOWN_THE_STREET)
+            openSheds(theme = "DARK")
+            onNodeWithTag("shed_street").performScrollTo()
+            capture("games-sheds-menu-dark")
+            onNodeWithTag("shed_street").performClick()
+            awaitTag("shed_board")
+            repeat(2) { onNodeWithTag("shed_send_big").performClick() }
+            onNodeWithTag("shed_send_far").performClick()
+            onNodeWithTag("shed_send_quick").performClick()
+            mainClock.advanceTimeBy(14_000)
+            capture("games-sheds-street")
+            onNodeWithTag("shed_age").performClick()
+            mainClock.advanceTimeBy(600)
+            capture("games-sheds-new-age")
+        }
+
+    private fun SkikoComposeUiTest.openSheds(theme: String) {
+        openGames(theme = theme)
+        onNodeWithTag("games_content")
+            .performScrollToNode(hasTestTag("open_war_of_the_sheds"))
+        waitForPictures()
+        capture("games-list-sheds")
+        onNodeWithTag("open_war_of_the_sheds").performClick()
+        awaitTag("shed_menu_content")
+        waitForPictures()
+    }
+
+    private fun SkikoComposeUiTest.openStairs(theme: String) {
+        openGames(theme = theme)
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_up_the_stairs"))
+        waitForPictures()
+        capture("games-list-stairs")
+        onNodeWithTag("open_up_the_stairs").performClick()
+        awaitTag("stairs_menu")
+        waitForPictures()
+    }
+
+    private fun SkikoComposeUiTest.tapMiddleCard() =
+        onNodeWithTag("stairs_fight").performTouchInput {
+            click(Offset(x = centerX, y = height * CARDS_AT))
+        }
+
     private fun SkikoComposeUiTest.openGames(theme: String) {
         ThemePreferences.set(theme)
         setContent { LoomDemoApp() }
@@ -331,6 +467,20 @@ class GamesUiTest {
             Thread.sleep(DRAWING_PAUSE)
             waitForIdle()
         }
+    }
+
+    private fun stairsUnderWay(): String {
+        val deck = listOf("POKE", "POKE", "NEEDLES", "CACTUS_HUG", "KETTLE_SONG", "SWISH", "POUR")
+            .joinToString(",") { """{"card":"$it","sharp":${it == "POKE"}}""" }
+        return """
+            {"hero":"MOSS","unlocked":["PIP","PAPER_CLIP"],"best":21,"beaten":18,"bosses":3,
+            "highestMultiplier":7,"hardestHit":212,"keepsakesFound":9,"wins":2,"creaks":2,
+            "climb":{"hero":"MOSS","seed":5,"life":41,"mostLife":70,"deck":[$deck],
+            "rooms":[["PLAIN","PLAIN","PLAIN"],["BREATHING","COFFIN","PLAIN"],
+            ["WORKBENCH","TEA","AJAR"],["PLAIN","BREATHING","SWAP_TABLE"]],
+            "path":[1,1],"keepsakes":["SKELETON_KEY","ARCADE_TOKEN","GHOST_PEPPER"],
+            "buttons":140,"stairs":2}}
+        """.trimIndent()
     }
 
     private fun nestUnderWay(climbing: Boolean): String {
@@ -367,6 +517,14 @@ class GamesUiTest {
         const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
+        const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"
+        const val SHEDS_KEY = "game.${DemoHouseholdStore.USER}.war-of-the-sheds"
+        const val SHEDS_DOWN_THE_STREET = """
+            {"wins":{"SQUABBLE":2,"FEUD":1},"quickest":{"SQUABBLE":247,"FEUD":391},"bestStreet":3,
+            "street":{"number":3,"age":"PAWS","coins":2600,"experience":1600,
+            "turrets":["PAWS","HAUNT"],"places":2,"lifePart":0.8}}
+        """
+        const val CARDS_AT = 0.9f
         const val DRAWING_PAUSE = 150L
     }
 }

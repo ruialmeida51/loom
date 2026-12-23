@@ -23,4 +23,4 @@ Also in common:
 
 ## Two more (user, 23 Dec). Own names, cast and art; mechanics only.
 - Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode. After Nest Guard.
-- War of the Sheds: Age of War style lane battle, your shed against the neighbour's. Units, turrets, coins + experience, five ages (sticks and buckets, medieval pans, steam kettles, robot hoovers, space gnomes), one special per age. Difficulties, then endless. After Up the Stairs, reuses Nest Guard's combat.
+- War of the Sheds: built, see `war-of-the-sheds.md`.
