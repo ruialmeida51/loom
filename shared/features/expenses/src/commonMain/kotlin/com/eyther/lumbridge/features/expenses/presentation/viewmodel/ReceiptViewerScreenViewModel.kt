@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
@@ -17,10 +18,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "ReceiptViewerScreenViewModel"
+
 class ReceiptViewerScreenViewModel(
     private val params: ReceiptViewerScreenViewModelContract.Params,
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
     private val downloadReceiptPhotoUseCase: DownloadReceiptPhotoUseCase,
+    private val logManager: LogManager,
 ) : ReceiptViewerScreenViewModelContract() {
     private val mutableState = MutableStateFlow(ReceiptViewerState())
         .launchWith(viewModelScope) { state ->
@@ -29,6 +33,8 @@ class ReceiptViewerScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.loading) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -40,6 +46,8 @@ class ReceiptViewerScreenViewModel(
     }
 
     override fun onInvalidPhoto() {
+        logManager.debug(TAG, "📝 onInvalidPhoto()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 photo = null,

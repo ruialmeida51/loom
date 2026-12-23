@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
+private const val TAG = "HomeScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeScreenViewModel(
     private val getHomeTasksStreamUseCase: GetHomeTasksStreamUseCase,
@@ -38,6 +41,7 @@ class HomeScreenViewModel(
     private val getNextBillStreamUseCase: GetNextBillStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : HomeScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
 
@@ -200,6 +204,8 @@ class HomeScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -222,6 +228,8 @@ class HomeScreenViewModel(
     }
 
     override fun onTasksErrorDismissed() {
+        logManager.debug(TAG, "📝 onTasksErrorDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 tasksError = null,
@@ -230,6 +238,8 @@ class HomeScreenViewModel(
     }
 
     override fun onShoppingErrorDismissed() {
+        logManager.debug(TAG, "📝 onShoppingErrorDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 shoppingError = null,
@@ -238,6 +248,8 @@ class HomeScreenViewModel(
     }
 
     override fun onBalanceErrorDismissed() {
+        logManager.debug(TAG, "📝 onBalanceErrorDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 balanceError = null,
@@ -246,6 +258,8 @@ class HomeScreenViewModel(
     }
 
     override fun onFeedErrorDismissed() {
+        logManager.debug(TAG, "📝 onFeedErrorDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 feedError = null,

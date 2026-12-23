@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
@@ -20,11 +21,13 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.R
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import kotlinx.datetime.LocalDate
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+
+private const val TAG = "RecurringExpenseFormScreenViewModel"
 
 /** A schedule draft is independent of generated expenses and transient split/date pickers. */
 class RecurringExpenseFormScreenViewModel(
@@ -32,6 +35,7 @@ class RecurringExpenseFormScreenViewModel(
     private val getRecurringExpenseFormUseCase: GetRecurringExpenseFormUseCase,
     private val saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : RecurringExpenseFormScreenViewModelContract() {
     private data class InnerInputState(
         val title: String = "",
@@ -60,6 +64,8 @@ class RecurringExpenseFormScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -69,6 +75,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onAmountChanged(value: String) {
+        logManager.debug(TAG, "📝 onAmountChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -78,6 +86,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onPayerChanged(value: String) {
+        logManager.debug(TAG, "📝 onPayerChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -87,6 +97,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -96,6 +108,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onSplitConfirmed(value: ExpenseSplitSelectionDomain) {
+        logManager.debug(TAG, "📝 onSplitConfirmed()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -105,6 +119,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val rule = state.value.rule ?: return
         val currency = state.value.currency
@@ -151,6 +167,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.loading || state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -162,6 +180,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -214,6 +234,8 @@ class RecurringExpenseFormScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

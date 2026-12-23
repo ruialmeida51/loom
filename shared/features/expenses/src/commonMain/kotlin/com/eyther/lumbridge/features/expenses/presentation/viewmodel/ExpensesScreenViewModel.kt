@@ -11,6 +11,7 @@ import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -54,6 +55,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "ExpensesScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExpensesScreenViewModel(
     private val getAccountLedgerStreamUseCase: GetAccountLedgerStreamUseCase,
@@ -71,6 +74,7 @@ class ExpensesScreenViewModel(
     private val getSettlementUseCase: GetSettlementUseCase,
     private val recordSettlementUseCase: RecordSettlementUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : ExpensesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
     private val loadMoreRequests = MutableSharedFlow<Unit>(
@@ -194,6 +198,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onShareBalances() {
+        logManager.debug(TAG, "📝 onShareBalances()")
+
         val account = state.value.account ?: return
         if (state.value.preparingShare || state.value.shareRequest != null) return
         // Everyday has no end, so only other accounts (trips and the like) get a summary.
@@ -223,6 +229,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onShareHandled() {
+        logManager.debug(TAG, "📝 onShareHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 shareRequest = null,
@@ -242,6 +250,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onAccountsVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onAccountsVisibilityChanged(value($value))")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -251,6 +261,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onAccountSelected(id: String) {
+        logManager.debug(TAG, "📝 onAccountSelected(id($id))")
+
         if (state.value.busy) return
         if (state.value.account?.id == id) {
             onAccountsVisibilityChanged(false)
@@ -290,6 +302,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onDeleteAccountRequested(account: ExpenseAccountDomain) {
+        logManager.debug(TAG, "📝 onDeleteAccountRequested(account(${account.id}))")
+
         if (
             state.value.busy ||
                 !account.canManage(userId = context.userId, isOwner = state.value.isOwner)
@@ -304,6 +318,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onCancelDeleteAccount() {
+        logManager.debug(TAG, "📝 onCancelDeleteAccount()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -313,6 +329,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onConfirmDeleteAccount() {
+        logManager.debug(TAG, "📝 onConfirmDeleteAccount()")
+
         val account = state.value.deletingAccount ?: return
         if (state.value.busy) return
         mutableState.update { oldState ->
@@ -345,6 +363,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onArchiveAccount(account: ExpenseAccountDomain) {
+        logManager.debug(TAG, "📝 onArchiveAccount(account(${account.id}))")
+
         if (
             state.value.busy ||
                 !account.canManage(userId = context.userId, isOwner = state.value.isOwner)
@@ -370,6 +390,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onDeleteExpenseRequested(expense: ExpenseDomain) {
+        logManager.debug(TAG, "📝 onDeleteExpenseRequested(expense(${expense.id}))")
+
         if (
             state.value.busy ||
                 !expense.canManage(userId = context.userId, isOwner = state.value.isOwner)
@@ -385,6 +407,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onDeleteSettlementRequested(settlement: SettlementDomain) {
+        logManager.debug(TAG, "📝 onDeleteSettlementRequested(settlement(${settlement.id}))")
+
         if (
             state.value.busy ||
                 !settlement.canManage(userId = context.userId, isOwner = state.value.isOwner)
@@ -400,6 +424,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onEntryDeleteCancelled() {
+        logManager.debug(TAG, "📝 onEntryDeleteCancelled()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -411,6 +437,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onEntryDeleteConfirmed() {
+        logManager.debug(TAG, "📝 onEntryDeleteConfirmed()")
+
         if (state.value.busy) return
         val expense = state.value.deletingExpense
         val payment = state.value.deletingSettlement
@@ -457,6 +485,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onSettle(suggestion: SuggestedSettlementDomain) {
+        logManager.debug(TAG, "📝 onSettle()")
+
         val account = state.value.account ?: return
         if (state.value.busy || state.value.loading) return
         val payment = paymentFor(suggestion = suggestion, accountId = account.id)
@@ -503,6 +533,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onUndoSettle() {
+        logManager.debug(TAG, "📝 onUndoSettle()")
+
         val payment = state.value.undoPayment ?: return
         if (state.value.busy) return
         successJob?.cancel()
@@ -536,6 +568,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onDismissFeedback() {
+        logManager.debug(TAG, "📝 onDismissFeedback()")
+
         if (state.value.busy) return
         successJob?.cancel()
         mutableState.update { oldState ->
@@ -599,6 +633,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onLoadMoreHistory() {
+        logManager.debug(TAG, "📝 onLoadMoreHistory()")
+
         // After a failure the reader retries explicitly, rather than every scroll asking again.
         // The flag is set before the request on the main thread, so a second call returns here.
         if (!state.value.historyPagination.canLoadMore) return
@@ -611,6 +647,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onRetryLoadMoreHistory() {
+        logManager.debug(TAG, "📝 onRetryLoadMoreHistory()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 loadMoreHistoryError = null,
@@ -620,10 +658,14 @@ class ExpensesScreenViewModel(
     }
 
     override fun onContentChanged() {
+        logManager.debug(TAG, "📝 onContentChanged()")
+
         refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -634,6 +676,8 @@ class ExpensesScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,

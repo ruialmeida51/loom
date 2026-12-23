@@ -4,12 +4,10 @@ import com.eyther.lumbridge.core.data.network.PictureStorage
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.data.network.WebPictures
 import com.eyther.lumbridge.core.data.network.createLoomHttpClient
-import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExchangeRateDataSource
-import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
-import io.ktor.client.HttpClient
-import com.eyther.lumbridge.core.data.network.isWebPicture
 import com.eyther.lumbridge.core.data.network.createLoomSupabaseClient
+import com.eyther.lumbridge.core.data.network.isWebPicture
 import com.eyther.lumbridge.core.domain.media.PictureLoader
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.data.network.datasource.CommonProfileDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
 import com.eyther.lumbridge.features.analytics.data.local.datasource.CommonAnalyticsDataSource
@@ -22,12 +20,15 @@ import com.eyther.lumbridge.features.authentication.data.platform.NativeAuthenti
 import com.eyther.lumbridge.features.authentication.domain.datasource.AuthenticationDataSource
 import com.eyther.lumbridge.features.diagnostics.data.local.datasource.CommonDiagnosticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
+import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExchangeRateDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.household.data.local.CommonHouseholdSelectionDataSource
 import com.eyther.lumbridge.features.household.data.network.datasource.CommonHouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdSelectionDataSource
 import com.eyther.lumbridge.features.settings.data.notifications.CommonPushDeviceDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.PushDeviceDataSource
+import io.ktor.client.HttpClient
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -62,8 +63,9 @@ class ApplicationDataSourceModule {
     ): ProfileDataSource = CommonProfileDataSource(access = access, pictures = pictures)
 
     @Single
-    fun provideSupabaseAccess(): SupabaseAccess =
+    fun provideSupabaseAccess(logManager: LogManager): SupabaseAccess =
         SupabaseAccess(
+            logManager = logManager,
             client = createLoomSupabaseClient(
                 configureAuthentication = {
                     configureLoomAuthentication(

@@ -113,6 +113,26 @@ Write the version a reader follows in one pass, even when it does a little more 
 - Say what the code does and any constraint it cannot show. Don't narrate the next line, argue the
   case, or record how the code got here ("previously", "no longer"): that is the commit message.
 
+## Logging
+
+Each ViewModel event opens with its log line, then a blank line, so a console reads as the story of
+what someone did. `HandlerOpensWithLog`, `LogEmoji` and `NoTypedTextInLog` check this.
+
+```kotlin
+override fun onListSelected(id: String) {
+    logManager.debug(TAG, "📝 onListSelected(id($id))")
+
+    if (state.value.busy) return
+```
+
+- `📝` for debug, `💥` for errors. No other emoji.
+- Name the function, and only the ids, switches and modes it received. Never log what someone typed,
+  a name, an email, an amount, a password, a token or a code.
+- An error line is a plain sentence and passes the throwable. `SupabaseAccess` logs every failed
+  server call once, so a ViewModel does not log the same failure again.
+- Installed builds drop debug lines and print only the types of an error, never its message.
+- Tests pass `LogManager()`, which has no loggers and stays silent.
+
 ## Layers a tool can see
 
 - A Screen takes its ViewModel from its Host's store, never `koinViewModel(viewModelStoreOwner =)`.

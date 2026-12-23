@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -113,6 +114,7 @@ class MoneyOverviewFixture {
                 context = references.context,
             ),
             context = references.context,
+            logManager = LogManager(),
         )
     }
 

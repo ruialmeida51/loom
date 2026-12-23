@@ -10,6 +10,7 @@ import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
+private const val TAG = "PaymentFormScreenViewModel"
+
 /** Owns one payment draft; opening a date picker or resuming the app cannot replace its inputs. */
 class PaymentFormScreenViewModel(
     private val params: PaymentFormScreenViewModelContract.Params,
@@ -33,6 +36,7 @@ class PaymentFormScreenViewModel(
     private val recordSettlementUseCase: RecordSettlementUseCase,
     private val saveSettlementUseCase: SaveSettlementUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : PaymentFormScreenViewModelContract() {
     private data class InnerInputState(
         val from: String,
@@ -63,6 +67,8 @@ class PaymentFormScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onFromChanged(value: String) {
+        logManager.debug(TAG, "📝 onFromChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -72,6 +78,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onToChanged(value: String) {
+        logManager.debug(TAG, "📝 onToChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -81,6 +89,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onAmountChanged(value: String) {
+        logManager.debug(TAG, "📝 onAmountChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -90,6 +100,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -99,6 +111,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val account = state.value.account ?: return
         val input = inputState.value
@@ -144,6 +158,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.loading || state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -155,6 +171,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -224,6 +242,8 @@ class PaymentFormScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

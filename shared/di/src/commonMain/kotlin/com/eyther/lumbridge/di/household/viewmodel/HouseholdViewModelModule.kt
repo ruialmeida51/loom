@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.household.viewmodel
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
@@ -124,12 +125,14 @@ class HouseholdViewModelModule {
         getRecurringExpenseFormUseCase: GetRecurringExpenseFormUseCase,
         saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): RecurringExpenseFormScreenViewModelContract =
         RecurringExpenseFormScreenViewModel(
             params = params,
             getRecurringExpenseFormUseCase = getRecurringExpenseFormUseCase,
             saveRecurringExpenseUseCase = saveRecurringExpenseUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ExpensesScreenViewModelContract::class])
@@ -149,6 +152,7 @@ class HouseholdViewModelModule {
         getSettlementUseCase: GetSettlementUseCase,
         recordSettlementUseCase: RecordSettlementUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): ExpensesScreenViewModelContract =
         ExpensesScreenViewModel(
             getMonthSpendingStreamUseCase = getMonthSpendingStreamUseCase,
@@ -168,6 +172,7 @@ class HouseholdViewModelModule {
             deleteExpenseUseCase = deleteExpenseUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [RecurringExpensesScreenViewModelContract::class])
@@ -178,6 +183,7 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         context: HouseholdContextDomain,
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
+        logManager: LogManager,
     ): RecurringExpensesScreenViewModelContract =
         RecurringExpensesScreenViewModel(
             getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
@@ -186,6 +192,7 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
             trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [FeedScreenViewModelContract::class])
@@ -196,6 +203,7 @@ class HouseholdViewModelModule {
         getStarterFeedsUseCase: GetStarterFeedsUseCase,
         refreshFeedsUseCase: RefreshFeedsUseCase,
         followFeedUseCase: FollowFeedUseCase,
+        logManager: LogManager,
     ): FeedScreenViewModelContract =
         FeedScreenViewModel(
             timeZone = context.timeZone,
@@ -204,6 +212,7 @@ class HouseholdViewModelModule {
             getStarterFeedsUseCase = getStarterFeedsUseCase,
             refreshFeedsUseCase = refreshFeedsUseCase,
             followFeedUseCase = followFeedUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [HomeScreenViewModelContract::class])
@@ -215,6 +224,7 @@ class HouseholdViewModelModule {
         getNextBillStreamUseCase: GetNextBillStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): HomeScreenViewModelContract =
         HomeScreenViewModel(
             getHomeTasksStreamUseCase = getHomeTasksStreamUseCase,
@@ -224,6 +234,7 @@ class HouseholdViewModelModule {
             getNextBillStreamUseCase = getNextBillStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [TasksScreenViewModelContract::class])
@@ -237,6 +248,7 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): TasksScreenViewModelContract =
         TasksScreenViewModel(
             context = context,
@@ -248,6 +260,7 @@ class HouseholdViewModelModule {
             assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [HouseholdDetailsScreenViewModelContract::class])
@@ -260,6 +273,7 @@ class HouseholdViewModelModule {
         deleteHouseholdUseCase: DeleteHouseholdUseCase,
         getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
         setHouseholdPictureUseCase: SetHouseholdPictureUseCase,
+        logManager: LogManager,
     ): HouseholdDetailsScreenViewModelContract =
         HouseholdDetailsScreenViewModel(
             context = context,
@@ -270,16 +284,19 @@ class HouseholdViewModelModule {
             deleteHouseholdUseCase = deleteHouseholdUseCase,
             getHouseholdsStreamUseCase = getHouseholdsStreamUseCase,
             setHouseholdPictureUseCase = setHouseholdPictureUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [MemberAccountPositionsScreenViewModelContract::class])
     fun provideMemberAccountPositionsScreenViewModel(
         @InjectedParam params: MemberAccountPositionsScreenViewModelContract.Params,
         getMemberAccountPositionsUseCase: GetMemberAccountPositionsUseCase,
+        logManager: LogManager,
     ): MemberAccountPositionsScreenViewModelContract =
         MemberAccountPositionsScreenViewModel(
             params = params,
             getMemberAccountPositionsUseCase = getMemberAccountPositionsUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [HouseScreenViewModelContract::class])
@@ -287,11 +304,13 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): HouseScreenViewModelContract =
         HouseScreenViewModel(
             getMembersStreamUseCase = getMembersStreamUseCase,
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [MemberProfileScreenViewModelContract::class])
@@ -299,11 +318,13 @@ class HouseholdViewModelModule {
         @InjectedParam params: MemberProfileScreenViewModelContract.Params,
         getMemberProfileStreamUseCase: GetMemberProfileStreamUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): MemberProfileScreenViewModelContract =
         MemberProfileScreenViewModel(
             params = params,
             getMemberProfileStreamUseCase = getMemberProfileStreamUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ShoppingScreenViewModelContract::class])
@@ -318,6 +339,7 @@ class HouseholdViewModelModule {
         deleteShoppingListUseCase: DeleteShoppingListUseCase,
         removeCompletedShoppingItemsUseCase: RemoveCompletedShoppingItemsUseCase,
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
+        logManager: LogManager,
     ): ShoppingScreenViewModelContract =
         ShoppingScreenViewModel(
             getShoppingStreamUseCase = getShoppingStreamUseCase,
@@ -330,6 +352,7 @@ class HouseholdViewModelModule {
             deleteShoppingListUseCase = deleteShoppingListUseCase,
             removeCompletedShoppingItemsUseCase = removeCompletedShoppingItemsUseCase,
             trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ExpenseFormScreenViewModelContract::class])
@@ -343,6 +366,7 @@ class HouseholdViewModelModule {
         context: HouseholdContextDomain,
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         getExchangeRateUseCase: GetExchangeRateUseCase,
+        logManager: LogManager,
     ): ExpenseFormScreenViewModelContract =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase = getExpenseReceiptUseCase,
@@ -354,6 +378,7 @@ class HouseholdViewModelModule {
             context = context,
             trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             getExchangeRateUseCase = getExchangeRateUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ExpenseDetailsScreenViewModelContract::class])
@@ -367,6 +392,7 @@ class HouseholdViewModelModule {
         getExpenseFormUseCase: GetExpenseFormUseCase,
         deleteExpenseUseCase: DeleteExpenseUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): ExpenseDetailsScreenViewModelContract =
         ExpenseDetailsScreenViewModel(
             getExpenseReceiptUseCase = getExpenseReceiptUseCase,
@@ -378,6 +404,7 @@ class HouseholdViewModelModule {
             getExpenseFormUseCase = getExpenseFormUseCase,
             deleteExpenseUseCase = deleteExpenseUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ExpenseAccountFormScreenViewModelContract::class])
@@ -389,6 +416,7 @@ class HouseholdViewModelModule {
         saveAccountGuestUseCase: SaveAccountGuestUseCase,
         removeAccountGuestUseCase: RemoveAccountGuestUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): ExpenseAccountFormScreenViewModelContract =
         ExpenseAccountFormScreenViewModel(
             params = params,
@@ -398,16 +426,19 @@ class HouseholdViewModelModule {
             saveAccountGuestUseCase = saveAccountGuestUseCase,
             removeAccountGuestUseCase = removeAccountGuestUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ExpenseSplitViewModelContract::class])
     fun provideExpenseSplitViewModel(
         @InjectedParam params: ExpenseSplitViewModelContract.Params,
         resolveExpenseSplitUseCase: ResolveExpenseSplitUseCase,
+        logManager: LogManager,
     ): ExpenseSplitViewModelContract =
         ExpenseSplitViewModel(
             params = params,
             resolveExpenseSplitUseCase = resolveExpenseSplitUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [FeedSubscriptionsScreenViewModelContract::class])
@@ -417,6 +448,7 @@ class HouseholdViewModelModule {
         refreshFeedSubscriptionUseCase: RefreshFeedSubscriptionUseCase,
         updateFeedSubscriptionUseCase: UpdateFeedSubscriptionUseCase,
         removeFeedSubscriptionUseCase: RemoveFeedSubscriptionUseCase,
+        logManager: LogManager,
     ): FeedSubscriptionsScreenViewModelContract =
         FeedSubscriptionsScreenViewModel(
             getFeedSubscriptionsStreamUseCase = getFeedSubscriptionsStreamUseCase,
@@ -424,6 +456,7 @@ class HouseholdViewModelModule {
             refreshFeedSubscriptionUseCase = refreshFeedSubscriptionUseCase,
             updateFeedSubscriptionUseCase = updateFeedSubscriptionUseCase,
             removeFeedSubscriptionUseCase = removeFeedSubscriptionUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [ReceiptViewerScreenViewModelContract::class])
@@ -431,11 +464,13 @@ class HouseholdViewModelModule {
         @InjectedParam params: ReceiptViewerScreenViewModelContract.Params,
         getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
         downloadReceiptPhotoUseCase: DownloadReceiptPhotoUseCase,
+        logManager: LogManager,
     ): ReceiptViewerScreenViewModelContract =
         ReceiptViewerScreenViewModel(
             params = params,
             getExpenseReceiptUseCase = getExpenseReceiptUseCase,
             downloadReceiptPhotoUseCase = downloadReceiptPhotoUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [PaymentFormScreenViewModelContract::class])
@@ -445,6 +480,7 @@ class HouseholdViewModelModule {
         recordSettlementUseCase: RecordSettlementUseCase,
         saveSettlementUseCase: SaveSettlementUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): PaymentFormScreenViewModelContract =
         PaymentFormScreenViewModel(
             params = params,
@@ -452,6 +488,7 @@ class HouseholdViewModelModule {
             recordSettlementUseCase = recordSettlementUseCase,
             saveSettlementUseCase = saveSettlementUseCase,
             context = context,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [PaymentDetailsScreenViewModelContract::class])
@@ -460,11 +497,13 @@ class HouseholdViewModelModule {
         getSettlementFormUseCase: GetSettlementFormUseCase,
         removeSettlementUseCase: RemoveSettlementUseCase,
         context: HouseholdContextDomain,
+        logManager: LogManager,
     ): PaymentDetailsScreenViewModelContract =
         PaymentDetailsScreenViewModel(
             params = params,
             getSettlementFormUseCase = getSettlementFormUseCase,
             removeSettlementUseCase = removeSettlementUseCase,
             context = context,
+            logManager = logManager,
         )
 }

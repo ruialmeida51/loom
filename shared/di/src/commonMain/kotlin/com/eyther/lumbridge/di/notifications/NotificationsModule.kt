@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.notifications
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.settings.domain.usecase.GetNotificationPermissionUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
@@ -39,6 +40,7 @@ class NotificationsModule {
         markAnswered: MarkNotificationPrimeAnsweredUseCase,
         openSettings: OpenNotificationSettingsUseCase,
         setNotifications: SetNotificationsUseCase,
+        logManager: LogManager,
     ): NotificationsPrimeScreenViewModelContract =
         NotificationsPrimeScreenViewModel(
             getSettings = getSettings,
@@ -46,5 +48,6 @@ class NotificationsModule {
             markAnswered = markAnswered,
             openSettings = openSettings,
             setNotifications = setNotifications,
+            logManager = logManager,
         )
 }

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.application.viewmodel
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.domain.usecase.GetGoogleSignInResultsStreamUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.GetSessionStreamUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.RecoverSessionUseCase
@@ -32,11 +33,13 @@ class ApplicationViewModelModule {
         requestEmailCodeUseCase: RequestEmailCodeUseCase,
         signInWithGoogleUseCase: SignInWithGoogleUseCase,
         getGoogleSignInResultsStreamUseCase: GetGoogleSignInResultsStreamUseCase,
+        logManager: LogManager,
     ): LoginScreenViewModelContract =
         LoginScreenViewModel(
             requestEmailCodeUseCase = requestEmailCodeUseCase,
             signInWithGoogleUseCase = signInWithGoogleUseCase,
             getGoogleSignInResultsStreamUseCase = getGoogleSignInResultsStreamUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [PasswordScreenViewModelContract::class])
@@ -44,11 +47,13 @@ class ApplicationViewModelModule {
         @InjectedParam params: PasswordScreenViewModelContract.Params,
         signInUseCase: SignInUseCase,
         registerUseCase: RegisterUseCase,
+        logManager: LogManager,
     ): PasswordScreenViewModelContract =
         PasswordScreenViewModel(
             params = params,
             signInUseCase = signInUseCase,
             registerUseCase = registerUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [EmailVerificationScreenViewModelContract::class])
@@ -56,11 +61,13 @@ class ApplicationViewModelModule {
         @InjectedParam params: EmailVerificationScreenViewModelContract.Params,
         verifyEmailUseCase: VerifyEmailUseCase,
         requestEmailCodeUseCase: RequestEmailCodeUseCase,
+        logManager: LogManager,
     ): EmailVerificationScreenViewModelContract =
         EmailVerificationScreenViewModel(
             params = params,
             verifyEmailUseCase = verifyEmailUseCase,
             requestEmailCodeUseCase = requestEmailCodeUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [SessionScreenViewModelContract::class])
@@ -71,6 +78,7 @@ class ApplicationViewModelModule {
         getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
         rememberHouseholdUseCase: RememberHouseholdUseCase,
         signOutUseCase: SignOutUseCase,
+        logManager: LogManager,
     ): SessionScreenViewModelContract =
         SessionScreenViewModel(
             recoverSessionUseCase = recoverSessionUseCase,
@@ -79,5 +87,6 @@ class ApplicationViewModelModule {
             getHouseholdsStreamUseCase = getHouseholdsStreamUseCase,
             rememberHouseholdUseCase = rememberHouseholdUseCase,
             signOutUseCase = signOutUseCase,
+            logManager = logManager,
         )
 }

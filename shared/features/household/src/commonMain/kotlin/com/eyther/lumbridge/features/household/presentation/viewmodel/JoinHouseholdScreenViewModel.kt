@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.InvitationCodeDomain
 import com.eyther.lumbridge.features.household.domain.usecase.JoinHouseholdUseCase
 import com.eyther.lumbridge.features.household.presentation.mapper.toHouseholdTextResource
@@ -13,8 +14,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "JoinHouseholdScreenViewModel"
+
 class JoinHouseholdScreenViewModel(
     private val joinHouseholdUseCase: JoinHouseholdUseCase,
+    private val logManager: LogManager,
 ) : JoinHouseholdScreenViewModelContract() {
 
     private data class InnerInputState(val token: String = "")
@@ -33,6 +37,8 @@ class JoinHouseholdScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onInvitationCodeChanged(value: String) {
+        logManager.debug(TAG, "📝 onInvitationCodeChanged()")
+
         // The code is shown as "ABC 234", so a typed or pasted space is not part of it.
         val code = value.filterNot { it.isWhitespace() }
         val isLong = code.length > InvitationCodeDomain.LENGTH
@@ -49,6 +55,8 @@ class JoinHouseholdScreenViewModel(
     }
 
     override fun onSubmit() {
+        logManager.debug(TAG, "📝 onSubmit()")
+
         if (state.value.busy) return
         val token = inputState.value.token
         mutableState.update { oldState ->
@@ -78,6 +86,8 @@ class JoinHouseholdScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -86,6 +96,8 @@ class JoinHouseholdScreenViewModel(
     }
 
     override fun onRedirectHandled() {
+        logManager.debug(TAG, "📝 onRedirectHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

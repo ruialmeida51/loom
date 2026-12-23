@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.authentication.presentation
 
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.data.FakeAuthenticationDataSource
 import com.eyther.lumbridge.features.authentication.domain.errors.AuthenticationError
 import com.eyther.lumbridge.features.authentication.domain.model.AuthenticationStateDomain
@@ -45,6 +46,7 @@ class AuthenticationViewModelTest {
             params = PasswordScreenViewModelContract.Params(email = " member@example.com "),
             signInUseCase = SignInUseCase(authenticationDataSource = source),
             registerUseCase = RegisterUseCase(authenticationDataSource = source),
+            logManager = LogManager(),
         )
 
     @Test
@@ -59,6 +61,7 @@ class AuthenticationViewModelTest {
                     SignInWithGoogleUseCase(authenticationDataSource = source),
                 getGoogleSignInResultsStreamUseCase =
                     GetGoogleSignInResultsStreamUseCase(authenticationDataSource = source),
+                logManager = LogManager(),
             )
         try {
             backgroundScope.launch { viewModel.state.collect() }
@@ -182,6 +185,7 @@ class AuthenticationViewModelTest {
                 verifyEmailUseCase = VerifyEmailUseCase(authenticationDataSource = source),
                 requestEmailCodeUseCase =
                     RequestEmailCodeUseCase(authenticationDataSource = source),
+                logManager = LogManager(),
             )
         try {
             backgroundScope.launch { viewModel.state.collect() }
@@ -229,6 +233,7 @@ class AuthenticationViewModelTest {
                 verifyEmailUseCase = VerifyEmailUseCase(authenticationDataSource = source),
                 requestEmailCodeUseCase =
                     RequestEmailCodeUseCase(authenticationDataSource = source),
+                logManager = LogManager(),
             )
         try {
             viewModel.onResendCode()
@@ -258,6 +263,7 @@ class AuthenticationViewModelTest {
                 verifyEmailUseCase = VerifyEmailUseCase(authenticationDataSource = source),
                 requestEmailCodeUseCase =
                     RequestEmailCodeUseCase(authenticationDataSource = source),
+                logManager = LogManager(),
             )
         try {
             viewModel.onResendCode()

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.domain.model.EmailCodePurposeDomain
 import com.eyther.lumbridge.features.authentication.domain.usecase.GetGoogleSignInResultsStreamUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.RequestEmailCodeUseCase
@@ -15,10 +16,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "LoginScreenViewModel"
+
 class LoginScreenViewModel(
     private val requestEmailCodeUseCase: RequestEmailCodeUseCase,
     private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
     private val getGoogleSignInResultsStreamUseCase: GetGoogleSignInResultsStreamUseCase,
+    private val logManager: LogManager,
 ) : LoginScreenViewModelContract() {
 
     private data class InnerInputState(val email: String = "")
@@ -49,6 +53,8 @@ class LoginScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onEmailChanged(value: String) {
+        logManager.debug(TAG, "📝 onEmailChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 email = value,
@@ -57,6 +63,8 @@ class LoginScreenViewModel(
     }
 
     override fun onUsePassword() {
+        logManager.debug(TAG, "📝 onUsePassword()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -68,6 +76,8 @@ class LoginScreenViewModel(
     }
 
     override fun onRequestEmailCode() {
+        logManager.debug(TAG, "📝 onRequestEmailCode()")
+
         if (state.value.busy) return
         val email = inputState.value.email.trim()
         mutableState.update { oldState ->
@@ -103,6 +113,8 @@ class LoginScreenViewModel(
     }
 
     override fun onGoogleSignIn() {
+        logManager.debug(TAG, "📝 onGoogleSignIn()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -129,6 +141,8 @@ class LoginScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -138,6 +152,8 @@ class LoginScreenViewModel(
     }
 
     override fun onRedirectHandled() {
+        logManager.debug(TAG, "📝 onRedirectHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

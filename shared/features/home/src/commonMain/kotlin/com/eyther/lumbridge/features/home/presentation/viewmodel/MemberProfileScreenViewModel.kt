@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.mapper.toTextResource
 import com.eyther.lumbridge.features.home.domain.usecase.GetMemberProfileStreamUseCase
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
@@ -17,11 +18,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "MemberProfileScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemberProfileScreenViewModel(
     private val params: MemberProfileScreenViewModelContract.Params,
     private val getMemberProfileStreamUseCase: GetMemberProfileStreamUseCase,
     context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : MemberProfileScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
     private val mutableState = MutableStateFlow(
@@ -63,6 +67,8 @@ class MemberProfileScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(

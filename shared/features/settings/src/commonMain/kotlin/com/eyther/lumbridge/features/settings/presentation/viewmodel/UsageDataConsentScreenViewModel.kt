@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.settings.domain.usecase.GetUsageDataPreferencesStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.InitializeUsageDataConsentUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SaveUsageDataConsentUseCase
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "UsageDataConsentScreenViewModel"
+
 /**
  * Choices are drafts until saved. Closing the first prompt preserves any prior analytics choice.
  */
@@ -24,6 +27,7 @@ class UsageDataConsentScreenViewModel(
     private val getPreferences: GetUsageDataPreferencesStreamUseCase,
     private val initializeConsent: InitializeUsageDataConsentUseCase,
     private val saveConsent: SaveUsageDataConsentUseCase,
+    private val logManager: LogManager,
 ) : UsageDataConsentScreenViewModelContract() {
     private data class InnerInputState(
         val analytics: Boolean = false,
@@ -81,11 +85,15 @@ class UsageDataConsentScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onStartup() {
+        logManager.debug(TAG, "📝 onStartup()")
+
         startupRequested = true
         if (state.value.preferences.shouldAsk) onOpen()
     }
 
     override fun onOpen() {
+        logManager.debug(TAG, "📝 onOpen()")
+
         if (state.value.busy) return
         val preferences = state.value.preferences
         if (!preferences.initialized) {
@@ -112,6 +120,8 @@ class UsageDataConsentScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -131,6 +141,8 @@ class UsageDataConsentScreenViewModel(
     }
 
     override fun onAnalyticsChanged(enabled: Boolean) {
+        logManager.debug(TAG, "📝 onAnalyticsChanged(enabled($enabled))")
+
         if (state.value.busy || !state.value.preferences.analyticsAvailable) return
         inputState.update { oldState ->
             oldState.copy(
@@ -140,6 +152,8 @@ class UsageDataConsentScreenViewModel(
     }
 
     override fun onCrashReportsChanged(enabled: Boolean) {
+        logManager.debug(TAG, "📝 onCrashReportsChanged(enabled($enabled))")
+
         if (state.value.busy || !state.value.preferences.crashReportsAvailable) return
         inputState.update { oldState ->
             oldState.copy(
@@ -148,16 +162,24 @@ class UsageDataConsentScreenViewModel(
         }
     }
 
-    override fun onAllowAll() =
+    override fun onAllowAll() {
+        logManager.debug(TAG, "📝 onAllowAll()")
+
         save(
             analytics = state.value.preferences.analyticsAvailable,
             crashReports = state.value.preferences.crashReportsAvailable,
         )
+    }
 
-    override fun onSave() =
+    override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         save(analytics = inputState.value.analytics, crashReports = inputState.value.crashReports)
+    }
 
     override fun onDismiss() {
+        logManager.debug(TAG, "📝 onDismiss()")
+
         if (state.value.busy) return
         if (state.value.preferences.answered || !state.value.preferences.initialized) {
             openRequested = false

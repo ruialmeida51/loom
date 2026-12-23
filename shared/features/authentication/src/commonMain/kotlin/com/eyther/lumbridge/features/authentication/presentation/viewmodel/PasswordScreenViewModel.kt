@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.domain.errors.AuthenticationError
 import com.eyther.lumbridge.features.authentication.domain.usecase.RegisterUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.SignInUseCase
@@ -16,10 +17,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "PasswordScreenViewModel"
+
 class PasswordScreenViewModel(
     params: Params,
     private val signInUseCase: SignInUseCase,
     private val registerUseCase: RegisterUseCase,
+    private val logManager: LogManager,
 ) : PasswordScreenViewModelContract() {
 
     private data class InnerInputState(
@@ -46,6 +50,8 @@ class PasswordScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onModeChanged(mode: PasswordModeUi) {
+        logManager.debug(TAG, "📝 onModeChanged(mode($mode))")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -56,6 +62,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onEmailChanged(value: String) {
+        logManager.debug(TAG, "📝 onEmailChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 email = value,
@@ -64,6 +72,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onPasswordChanged(value: String) {
+        logManager.debug(TAG, "📝 onPasswordChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 password = value,
@@ -72,6 +82,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onTermsAcceptedChanged(accepted: Boolean) {
+        logManager.debug(TAG, "📝 onTermsAcceptedChanged(accepted($accepted))")
+
         inputState.update { oldState ->
             oldState.copy(
                 acceptedTerms = accepted,
@@ -80,6 +92,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onSubmit() {
+        logManager.debug(TAG, "📝 onSubmit()")
+
         if (state.value.busy) return
         val input = inputState.value
         mutableState.update { oldState ->
@@ -98,6 +112,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -106,6 +122,8 @@ class PasswordScreenViewModel(
     }
 
     override fun onRedirectHandled() {
+        logManager.debug(TAG, "📝 onRedirectHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

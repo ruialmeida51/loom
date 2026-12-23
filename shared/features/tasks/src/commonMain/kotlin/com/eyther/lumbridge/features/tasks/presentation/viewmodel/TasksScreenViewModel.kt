@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
@@ -44,6 +45,8 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
+private const val TAG = "TasksScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksScreenViewModel(
     private val context: HouseholdContextDomain,
@@ -55,6 +58,7 @@ class TasksScreenViewModel(
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
+    private val logManager: LogManager,
 ) : TasksScreenViewModelContract() {
 
     private data class InnerInputState(
@@ -153,6 +157,8 @@ class TasksScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onAddSheetVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
 
         if (value) {
@@ -175,6 +181,8 @@ class TasksScreenViewModel(
     }
 
     override fun onEditRequested(task: TaskDomain) {
+        logManager.debug(TAG, "📝 onEditRequested(task(${task.id}))")
+
         if (state.value.busy) return
         val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
         inputState.value =
@@ -200,6 +208,8 @@ class TasksScreenViewModel(
     }
 
     override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 title = value,
@@ -208,6 +218,8 @@ class TasksScreenViewModel(
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 date = value,
@@ -217,6 +229,8 @@ class TasksScreenViewModel(
     }
 
     override fun onTimeChanged(value: LocalTime) {
+        logManager.debug(TAG, "📝 onTimeChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 time = value,
@@ -225,6 +239,8 @@ class TasksScreenViewModel(
     }
 
     override fun onRecurrenceChanged(value: TaskRecurrenceDomain) {
+        logManager.debug(TAG, "📝 onRecurrenceChanged(value($value))")
+
         inputState.update { oldState ->
             // Repeating needs a day to start from; the form already holds one to offer.
             oldState.copy(
@@ -235,6 +251,8 @@ class TasksScreenViewModel(
     }
 
     override fun onDueDateEnabledChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onDueDateEnabledChanged(value($value))")
+
         inputState.update { oldState ->
             oldState.copy(
                 hasDueDate = value,
@@ -245,6 +263,8 @@ class TasksScreenViewModel(
     }
 
     override fun onNotificationEnabledChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onNotificationEnabledChanged(value($value))")
+
         inputState.update { oldState ->
             oldState.copy(
                 notificationEnabled = value,
@@ -253,6 +273,8 @@ class TasksScreenViewModel(
     }
 
     override fun onCompletedVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onCompletedVisibilityChanged(value($value))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 showCompleted = value,
@@ -261,6 +283,8 @@ class TasksScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -271,6 +295,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssigneeChanged(id: String?) {
+        logManager.debug(TAG, "📝 onAssigneeChanged(id($id))")
+
         inputState.update { oldState ->
             oldState.copy(
                 assigneeId = id,
@@ -280,6 +306,8 @@ class TasksScreenViewModel(
     }
 
     override fun onTakesTurnsChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onTakesTurnsChanged(value($value))")
+
         inputState.update { oldState ->
             oldState.copy(
                 takesTurns = value,
@@ -288,6 +316,8 @@ class TasksScreenViewModel(
     }
 
     override fun onKindChanged(value: PlanKindUi) {
+        logManager.debug(TAG, "📝 onKindChanged(value($value))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 kind = value,
@@ -296,6 +326,8 @@ class TasksScreenViewModel(
     }
 
     override fun onOnlyMineChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onOnlyMineChanged(value($value))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 onlyMine = value,
@@ -304,6 +336,8 @@ class TasksScreenViewModel(
     }
 
     override fun onDaySelected(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDaySelected()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 selectedDay = value,
@@ -313,6 +347,8 @@ class TasksScreenViewModel(
     }
 
     override fun onCalendarMoved(forward: Boolean) {
+        logManager.debug(TAG, "📝 onCalendarMoved(forward($forward))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 anchorDay = calendarStep(
@@ -325,6 +361,8 @@ class TasksScreenViewModel(
     }
 
     override fun onMonthToggled() {
+        logManager.debug(TAG, "📝 onMonthToggled()")
+
         mutableState.update { oldState ->
             // Folding keeps the chosen day in sight when it belongs to the month on show.
             val showsSelected = oldState.selectedDay in calendarDates(
@@ -339,6 +377,8 @@ class TasksScreenViewModel(
     }
 
     override fun onReturnToToday() {
+        logManager.debug(TAG, "📝 onReturnToToday()")
+
         mutableState.update { oldState ->
             val today = LocalDate.parse(oldState.today)
             oldState.copy(
@@ -349,6 +389,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignRequested(task: TaskDomain) {
+        logManager.debug(TAG, "📝 onAssignRequested(task(${task.id}))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 assigningTask = task,
@@ -360,6 +402,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDraftChanged(id: String?) {
+        logManager.debug(TAG, "📝 onAssignDraftChanged(id($id))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 assignDraftId = id,
@@ -369,6 +413,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDraftTurnsChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onAssignDraftTurnsChanged(value($value))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 assignDraftTurns = value,
@@ -377,6 +423,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDismissed() {
+        logManager.debug(TAG, "📝 onAssignDismissed()")
+
         if (state.value.assigning) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -386,6 +434,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignConfirmed() {
+        logManager.debug(TAG, "📝 onAssignConfirmed()")
+
         val current = state.value
         val task = current.assigningTask ?: return
         if (current.assigning) return
@@ -423,6 +473,8 @@ class TasksScreenViewModel(
     }
 
     override fun onSaveTask() {
+        logManager.debug(TAG, "📝 onSaveTask()")
+
         if (state.value.busy) return
         val input = inputState.value
 
@@ -495,6 +547,8 @@ class TasksScreenViewModel(
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -506,6 +560,8 @@ class TasksScreenViewModel(
     }
 
     override fun onCompleteTask(item: TaskDomain) {
+        logManager.debug(TAG, "📝 onCompleteTask(item(${item.id}))")
+
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -551,6 +607,8 @@ class TasksScreenViewModel(
     }
 
     override fun onRemoveTask(id: String) {
+        logManager.debug(TAG, "📝 onRemoveTask(id($id))")
+
         if (id in state.value.completingIds || id in state.value.removingIds) return
         val task = state.value.items.firstOrNull { it.id == id } ?: return
         mutableState.update { oldState ->
@@ -562,6 +620,8 @@ class TasksScreenViewModel(
     }
 
     override fun onRemoveTaskCancelled() {
+        logManager.debug(TAG, "📝 onRemoveTaskCancelled()")
+
         if (state.value.deleting) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -572,6 +632,8 @@ class TasksScreenViewModel(
     }
 
     override fun onRemoveTaskConfirmed() {
+        logManager.debug(TAG, "📝 onRemoveTaskConfirmed()")
+
         val id = state.value.deletingTask?.id ?: return
         if (id in state.value.completingIds || id in state.value.removingIds) return
         mutableState.update { oldState ->

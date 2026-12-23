@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.consent
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
 import com.eyther.lumbridge.features.settings.data.local.datasource.CommonUsageDataConsentDataSource
@@ -45,10 +46,12 @@ class ConsentModule {
         getPreferences: GetUsageDataPreferencesStreamUseCase,
         initializeConsent: InitializeUsageDataConsentUseCase,
         saveConsent: SaveUsageDataConsentUseCase,
+        logManager: LogManager,
     ): UsageDataConsentScreenViewModelContract =
         UsageDataConsentScreenViewModel(
             getPreferences = getPreferences,
             initializeConsent = initializeConsent,
             saveConsent = saveConsent,
+            logManager = logManager,
         )
 }

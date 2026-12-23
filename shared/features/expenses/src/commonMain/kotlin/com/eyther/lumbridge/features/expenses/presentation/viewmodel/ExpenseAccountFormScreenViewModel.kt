@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
@@ -25,6 +26,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "ExpenseAccountFormScreenViewModel"
+
 class ExpenseAccountFormScreenViewModel(
     private val params: ExpenseAccountFormScreenViewModelContract.Params,
     private val getExpenseAccountFormUseCase: GetExpenseAccountFormUseCase,
@@ -33,6 +36,7 @@ class ExpenseAccountFormScreenViewModel(
     private val saveAccountGuestUseCase: SaveAccountGuestUseCase,
     private val removeAccountGuestUseCase: RemoveAccountGuestUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : ExpenseAccountFormScreenViewModelContract() {
     private data class InnerInputState(
         val name: String = "",
@@ -63,6 +67,8 @@ class ExpenseAccountFormScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onNameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 name = value,
@@ -71,6 +77,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onCurrencyChanged(value: String) {
+        logManager.debug(TAG, "📝 onCurrencyChanged()")
+
         if (params.accountId == null)
             inputState.update { oldState ->
                 oldState.copy(
@@ -80,6 +88,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onIconChanged(value: ExpenseAccountIconDomain) {
+        logManager.debug(TAG, "📝 onIconChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 icon = value,
@@ -88,6 +98,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onParticipantToggled(id: String) {
+        logManager.debug(TAG, "📝 onParticipantToggled(id($id))")
+
         if (params.accountId != null || id == context.userId) return
         inputState.update { oldState ->
             oldState.copy(
@@ -101,6 +113,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onGuestAdded(name: String) {
+        logManager.debug(TAG, "📝 onGuestAdded()")
+
         if (!state.value.canAddGuest) return
         val guest = ExpenseGuestDomain(id = newId(), name = name.trim())
         val account = state.value.account
@@ -117,6 +131,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onGuestRenamed(id: String, name: String) {
+        logManager.debug(TAG, "📝 onGuestRenamed(id($id))")
+
         val account = state.value.account
         if (account == null) {
             inputState.update { oldState ->
@@ -142,6 +158,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onGuestRemoved(id: String) {
+        logManager.debug(TAG, "📝 onGuestRemoved(id($id))")
+
         val account = state.value.account
         if (account == null) {
             inputState.update { oldState ->
@@ -184,6 +202,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val input = inputState.value
         val before = state.value.account
@@ -230,10 +250,14 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         launch { loadInitialData(state = mutableState) }
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -278,6 +302,8 @@ class ExpenseAccountFormScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

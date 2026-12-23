@@ -35,6 +35,9 @@ class LoomRuleSetProvider : RuleSetProvider {
             ::NoSharedViewModelInScreen,
             ::NoInstantParse,
             ::NoRepository,
+            ::HandlerOpensWithLog,
+            ::LogEmoji,
+            ::NoTypedTextInLog,
         ),
     )
 }

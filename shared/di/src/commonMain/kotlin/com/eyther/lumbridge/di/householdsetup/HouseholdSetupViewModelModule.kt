@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.householdsetup
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.usecase.CreateHouseholdUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsUseCase
@@ -19,25 +20,31 @@ class HouseholdSetupViewModelModule {
     fun provideHouseholdScreenViewModel(
         getHouseholdsUseCase: GetHouseholdsUseCase,
         getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
+        logManager: LogManager,
     ): HouseholdScreenViewModelContract =
         HouseholdScreenViewModel(
             getHouseholdsUseCase = getHouseholdsUseCase,
             getHouseholdsStreamUseCase = getHouseholdsStreamUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [CreateHouseholdScreenViewModelContract::class])
     fun provideCreateHouseholdScreenViewModel(
         createHouseholdUseCase: CreateHouseholdUseCase,
+        logManager: LogManager,
     ): CreateHouseholdScreenViewModelContract =
         CreateHouseholdScreenViewModel(
             createHouseholdUseCase = createHouseholdUseCase,
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [JoinHouseholdScreenViewModelContract::class])
     fun provideJoinHouseholdScreenViewModel(
         joinHouseholdUseCase: JoinHouseholdUseCase,
+        logManager: LogManager,
     ): JoinHouseholdScreenViewModelContract =
         JoinHouseholdScreenViewModel(
             joinHouseholdUseCase = joinHouseholdUseCase,
+            logManager = logManager,
         )
 }

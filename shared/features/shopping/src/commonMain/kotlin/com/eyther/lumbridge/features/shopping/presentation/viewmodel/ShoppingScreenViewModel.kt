@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -51,6 +52,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val TAG = "ShoppingScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShoppingScreenViewModel(
     private val getShoppingStreamUseCase: GetShoppingStreamUseCase,
@@ -63,6 +66,7 @@ class ShoppingScreenViewModel(
     private val removeCompletedShoppingItemsUseCase: RemoveCompletedShoppingItemsUseCase,
     private val deleteShoppingListUseCase: DeleteShoppingListUseCase,
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
+    private val logManager: LogManager,
 ) : ShoppingScreenViewModelContract() {
 
     private data class InnerInputState(
@@ -183,6 +187,8 @@ class ShoppingScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onClearBasketRequested() {
+        logManager.debug(TAG, "📝 onClearBasketRequested()")
+
         if (state.value.busy || state.value.savingItemIds.isNotEmpty()) return
         onDismissUndo()
         mutableState.update { oldState ->
@@ -193,6 +199,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onClearBasketCancelled() {
+        logManager.debug(TAG, "📝 onClearBasketCancelled()")
+
         if (state.value.clearingBasket) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -202,6 +210,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onClearBasketConfirmed() {
+        logManager.debug(TAG, "📝 onClearBasketConfirmed()")
+
         val items = state.value.basketToClear
         if (items.isEmpty() || state.value.clearingBasket) return
         mutableState.update { oldState ->
@@ -242,6 +252,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onReorderItems(itemIds: List<String>) {
+        logManager.debug(TAG, "📝 onReorderItems()")
+
         val listId = state.value.selectedList?.id ?: return
         if (state.value.busy) return
         val moved = state.value.snapshot
@@ -293,6 +305,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onInlineNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onInlineNameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 inlineName = value,
@@ -313,6 +327,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onAddInlineItem() {
+        logManager.debug(TAG, "📝 onAddInlineItem()")
+
         val name = inputState.value.inlineName
         val listId = state.value.selectedList?.id ?: return
         if (name.isBlank() || state.value.busy) return
@@ -342,6 +358,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRetryEntry(id: String) {
+        logManager.debug(TAG, "📝 onRetryEntry(id($id))")
+
         val entry = state.value.pendingEntries.firstOrNull { it.item.id == id && !it.saving }
             ?: return
         mutableState.update { oldState ->
@@ -357,6 +375,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDiscardEntry(id: String) {
+        logManager.debug(TAG, "📝 onDiscardEntry(id($id))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 pendingEntries = oldState.pendingEntries.filterNot {
@@ -419,6 +439,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDismissUndo() {
+        logManager.debug(TAG, "📝 onDismissUndo()")
+
         undoExpiryJob?.cancel()
         undoExpiryJob = null
         undoRevision += 1L
@@ -431,6 +453,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onListSelected(id: String) {
+        logManager.debug(TAG, "📝 onListSelected(id($id))")
+
         onDismissUndo()
         mutableState.update { oldState ->
             oldState.copy(
@@ -451,6 +475,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onAddSheetVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
 
         if (value) {
@@ -473,6 +499,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onStartEditing(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onStartEditing(item(${item.id}))")
+
         if (state.value.busy || item.id in state.value.savingItemIds) return
         if (state.value.editingItemId == item.id) return
         commitEditing()
@@ -491,6 +519,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEditingNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onEditingNameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 editingName = value,
@@ -499,12 +529,16 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEditingNext() {
+        logManager.debug(TAG, "📝 onEditingNext()")
+
         val item = state.value.snapshot.items.firstOrNull { it.id == state.value.editingItemId }
             ?: return
         if (item.checked) commitEditing() else onAddBelow(item)
     }
 
     override fun onAddBelow(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onAddBelow(item(${item.id}))")
+
         if (state.value.busy || state.value.selectedList == null) return
         commitEditing()
         inputState.update { oldState ->
@@ -520,6 +554,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEditingFinished(itemId: String) {
+        logManager.debug(TAG, "📝 onEditingFinished(itemId($itemId))")
+
         if (state.value.editingItemId == itemId) commitEditing()
     }
 
@@ -528,6 +564,8 @@ class ShoppingScreenViewModel(
      * continues editing the line above, or the one below when it was the first.
      */
     override fun onEditingDeleteEmpty() {
+        logManager.debug(TAG, "📝 onEditingDeleteEmpty()")
+
         val id = state.value.editingItemId ?: return
         if (inputState.value.editingName.isNotEmpty()) return
         val item = state.value.snapshot.items.firstOrNull { it.id == id } ?: return
@@ -545,6 +583,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDraftDeleteEmpty() {
+        logManager.debug(TAG, "📝 onDraftDeleteEmpty()")
+
         val afterId = state.value.draftAfterId ?: return
         if (inputState.value.draftName.isNotEmpty()) return
         mutableState.update { oldState ->
@@ -558,6 +598,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onEntryDeleteEmpty() {
+        logManager.debug(TAG, "📝 onEntryDeleteEmpty()")
+
         if (inputState.value.inlineName.isNotEmpty()) return
         state.value.uncheckedRows
             .filterIsInstance<ShoppingRowUi.Item>()
@@ -610,6 +652,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDraftNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onDraftNameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 draftName = value,
@@ -618,10 +662,14 @@ class ShoppingScreenViewModel(
     }
 
     override fun onSubmitDraft() {
+        logManager.debug(TAG, "📝 onSubmitDraft()")
+
         submitDraft(continueBelow = true)
     }
 
     override fun onDraftFinished() {
+        logManager.debug(TAG, "📝 onDraftFinished()")
+
         submitDraft(continueBelow = false)
     }
 
@@ -664,6 +712,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onItemNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onItemNameChanged()")
+
         if (value != inputState.value.name) requestIds = emptyList()
 
         inputState.update { oldState ->
@@ -674,6 +724,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onQuantityChanged(value: String) {
+        logManager.debug(TAG, "📝 onQuantityChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 quantity = value,
@@ -682,6 +734,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onCategoryChanged(value: String) {
+        logManager.debug(TAG, "📝 onCategoryChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 category = value,
@@ -690,6 +744,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -700,6 +756,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -711,6 +769,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onSaveItem() {
+        logManager.debug(TAG, "📝 onSaveItem()")
+
         if (state.value.busy) return
         val input = inputState.value
         val names = input.name.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
@@ -771,6 +831,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onToggleItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onToggleItem(item(${item.id}))")
+
         saveItem(
             item = item.copy(checked = !item.checked),
             message = TextResource.Resource(Res.string.item_updated),
@@ -778,6 +840,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRemoveItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onRemoveItem(item(${item.id}))")
+
         if (state.value.busy || item.id in state.value.savingItemIds) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -788,6 +852,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRemoveItemCancelled() {
+        logManager.debug(TAG, "📝 onRemoveItemCancelled()")
+
         if (state.value.deletingSingleItem) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -798,6 +864,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onRemoveItemConfirmed() {
+        logManager.debug(TAG, "📝 onRemoveItemConfirmed()")
+
         val item = state.value.deletingItem ?: return
         saveItem(
             item = item.copy(removed = true),
@@ -806,6 +874,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onNestItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onNestItem(item(${item.id}))")
+
         val parent = state.value.snapshot.nestingParent(item) ?: return
         saveItem(
             item = item.copy(parentId = parent.id),
@@ -814,6 +884,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onUnnestItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onUnnestItem(item(${item.id}))")
+
         if (item.parentId == null) return
         saveItem(
             item = item.copy(parentId = null),
@@ -822,6 +894,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onToggleFavorite(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onToggleFavorite(item(${item.id}))")
+
         saveItem(
             item = item.copy(favorite = !item.favorite),
             message = TextResource.Resource(Res.string.favorite_updated),
@@ -829,6 +903,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onMoveRequested(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onMoveRequested(item(${item.id}))")
+
         if (state.value.busy || item.id in state.value.savingItemIds) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -838,6 +914,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onMoveDismissed() {
+        logManager.debug(TAG, "📝 onMoveDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 movingItem = null,
@@ -846,6 +924,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onMoveItem(item: ShoppingItemDomain, listId: String) {
+        logManager.debug(TAG, "📝 onMoveItem(item(${item.id}), listId($listId))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 movingItem = null,
@@ -858,6 +938,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onUndo() {
+        logManager.debug(TAG, "📝 onUndo()")
+
         val undo = undoChange ?: return
         if (state.value.busy || state.value.savingItemIds.isNotEmpty()) return
         undoExpiryJob?.cancel()
@@ -899,6 +981,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onReuseItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onReuseItem(item(${item.id}))")
+
         if (
             state.value.snapshot.containsUncheckedItem(
                 listId = state.value.selectedListId,
@@ -928,6 +1012,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onListsVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onListsVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
 
         mutableState.update { oldState ->
@@ -939,6 +1025,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onFavoritesVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onFavoritesVisibilityChanged(value($value))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 showFavorites = value,
@@ -948,6 +1036,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onOpenListForm(list: ShoppingListDomain?) {
+        logManager.debug(TAG, "📝 onOpenListForm(list(${list?.id}))")
+
         editingList = list
         newListId = list?.id ?: newId()
 
@@ -968,6 +1058,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onCloseListForm() {
+        logManager.debug(TAG, "📝 onCloseListForm()")
+
         if (state.value.busy) return
 
         mutableState.update { oldState ->
@@ -979,6 +1071,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onListIconChanged(icon: ShoppingListIconDomain) {
+        logManager.debug(TAG, "📝 onListIconChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 listIcon = icon,
@@ -987,6 +1081,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onListNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onListNameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 listName = value,
@@ -995,16 +1091,22 @@ class ShoppingScreenViewModel(
     }
 
     override fun onSaveList() {
+        logManager.debug(TAG, "📝 onSaveList()")
+
         val list = editingList ?: ShoppingListDomain(id = newListId, name = "")
 
         saveList(list.copy(name = inputState.value.listName, icon = inputState.value.listIcon))
     }
 
     override fun onArchiveList(list: ShoppingListDomain) {
+        logManager.debug(TAG, "📝 onArchiveList(list(${list.id}))")
+
         saveList(list.copy(archived = !list.archived))
     }
 
     override fun onDeleteListRequested(list: ShoppingListDomain) {
+        logManager.debug(TAG, "📝 onDeleteListRequested(list(${list.id}))")
+
         if (state.value.busy || state.value.addingInline || state.value.savingItemIds.isNotEmpty())
             return
         mutableState.update { oldState ->
@@ -1016,6 +1118,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onCancelDeleteList() {
+        logManager.debug(TAG, "📝 onCancelDeleteList()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -1025,6 +1129,8 @@ class ShoppingScreenViewModel(
     }
 
     override fun onConfirmDeleteList() {
+        logManager.debug(TAG, "📝 onConfirmDeleteList()")
+
         val list = state.value.deletingList ?: return
         if (state.value.busy) return
         mutableState.update { oldState ->

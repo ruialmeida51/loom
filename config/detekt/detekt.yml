@@ -6,6 +6,12 @@ loom:
     active: true
   OldStateParameter:
     active: true
+  HandlerOpensWithLog:
+    active: true
+  LogEmoji:
+    active: true
+  NoTypedTextInLog:
+    active: true
   NoSideEffectInUpdate:
     active: true
   ExpandedCopyInUpdate:

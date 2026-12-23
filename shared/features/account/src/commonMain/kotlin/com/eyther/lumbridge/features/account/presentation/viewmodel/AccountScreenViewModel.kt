@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.domain.errors.PictureError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "AccountScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountScreenViewModel(
     private val params: AccountScreenViewModelContract.Params,
@@ -42,6 +45,7 @@ class AccountScreenViewModel(
     private val setProfilePictureUseCase: SetProfilePictureUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
     private val savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
+    private val logManager: LogManager,
 ) : AccountScreenViewModelContract() {
     private data class InnerInputState(
         val nickname: String = "",
@@ -107,6 +111,8 @@ class AccountScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onSignOutRequested() {
+        logManager.debug(TAG, "📝 onSignOutRequested()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -116,6 +122,8 @@ class AccountScreenViewModel(
     }
 
     override fun onSignOutCancelled() {
+        logManager.debug(TAG, "📝 onSignOutCancelled()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -125,6 +133,8 @@ class AccountScreenViewModel(
     }
 
     override fun onEditNickname() {
+        logManager.debug(TAG, "📝 onEditNickname()")
+
         if (!state.value.canEditNickname) return
         inputState.value = InnerInputState(nickname = state.value.profile?.nickname.orEmpty())
         mutableState.update { oldState ->
@@ -136,6 +146,8 @@ class AccountScreenViewModel(
     }
 
     override fun onNicknameChanged(value: String) {
+        logManager.debug(TAG, "📝 onNicknameChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -150,6 +162,8 @@ class AccountScreenViewModel(
     }
 
     override fun onCloseNickname() {
+        logManager.debug(TAG, "📝 onCloseNickname()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -176,6 +190,8 @@ class AccountScreenViewModel(
     }
 
     override fun onEditPaymentDetails() {
+        logManager.debug(TAG, "📝 onEditPaymentDetails()")
+
         val handles = state.value.paymentHandles
         inputState.update { oldState ->
             oldState.copy(
@@ -193,6 +209,8 @@ class AccountScreenViewModel(
     }
 
     override fun onMbwayPhoneChanged(value: String) {
+        logManager.debug(TAG, "📝 onMbwayPhoneChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 mbwayPhone = value,
@@ -201,6 +219,8 @@ class AccountScreenViewModel(
     }
 
     override fun onRevolutUsernameChanged(value: String) {
+        logManager.debug(TAG, "📝 onRevolutUsernameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 revolutUsername = value,
@@ -209,6 +229,8 @@ class AccountScreenViewModel(
     }
 
     override fun onPaypalUsernameChanged(value: String) {
+        logManager.debug(TAG, "📝 onPaypalUsernameChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 paypalUsername = value,
@@ -217,6 +239,8 @@ class AccountScreenViewModel(
     }
 
     override fun onClosePaymentDetails() {
+        logManager.debug(TAG, "📝 onClosePaymentDetails()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -226,6 +250,8 @@ class AccountScreenViewModel(
     }
 
     override fun onSavePaymentDetails() {
+        logManager.debug(TAG, "📝 onSavePaymentDetails()")
+
         if (state.value.busy) return
         val input = inputState.value
         mutableState.update { oldState ->
@@ -262,6 +288,8 @@ class AccountScreenViewModel(
     }
 
     override fun onSaveNickname() {
+        logManager.debug(TAG, "📝 onSaveNickname()")
+
         if (!state.value.canSaveNickname) return
         val nickname = inputState.value.nickname
         mutableState.update { oldState ->
@@ -291,14 +319,20 @@ class AccountScreenViewModel(
     }
 
     override fun onPicturePicked(bytes: ByteArray) {
+        logManager.debug(TAG, "📝 onPicturePicked()")
+
         savePicture(bytes = bytes)
     }
 
     override fun onRemovePicture() {
+        logManager.debug(TAG, "📝 onRemovePicture()")
+
         savePicture(bytes = null)
     }
 
     override fun onPictureError(error: PictureError) {
+        logManager.debug(TAG, "📝 onPictureError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = error.toAccountTextResource(),
@@ -326,6 +360,8 @@ class AccountScreenViewModel(
     }
 
     override fun onThemeSelected(value: String) {
+        logManager.debug(TAG, "📝 onThemeSelected()")
+
         launch {
             val result = setThemeUseCase(value)
             mutableState.update { oldState ->
@@ -337,6 +373,8 @@ class AccountScreenViewModel(
     }
 
     override fun onLanguageSelected(language: AppLanguage) {
+        logManager.debug(TAG, "📝 onLanguageSelected(language($language))")
+
         launch {
             val result = setLanguageUseCase(language = language)
             mutableState.update { oldState ->
@@ -348,6 +386,8 @@ class AccountScreenViewModel(
     }
 
     override fun onNotificationsChanged(enabled: Boolean) {
+        logManager.debug(TAG, "📝 onNotificationsChanged(enabled($enabled))")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -367,6 +407,8 @@ class AccountScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -378,6 +420,8 @@ class AccountScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,

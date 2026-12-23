@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.feed.presentation
 
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.data.fixtures.FeedPagingFixtureDataSource
 import com.eyther.lumbridge.features.feed.data.fixtures.FeedSubscriptionFixture
 import com.eyther.lumbridge.features.feed.data.local.CommonFeedCatalogDataSource
@@ -239,6 +240,7 @@ class FeedPaginationTest {
                 GetStarterFeedsUseCase(feedCatalogDataSource = CommonFeedCatalogDataSource()),
             followFeedUseCase = FollowFeedUseCase(feedDataSource = source),
             refreshFeedsUseCase = RefreshFeedsUseCase(feedSubscriptionDataSource = subscriptions),
+            logManager = LogManager(),
         )
     }
 }

@@ -9,6 +9,7 @@ import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.mapToResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.errors.HouseholdError
@@ -38,6 +39,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "HouseholdDetailsScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class HouseholdDetailsScreenViewModel(
     private val context: HouseholdContextDomain,
@@ -48,6 +51,7 @@ class HouseholdDetailsScreenViewModel(
     private val deleteHouseholdUseCase: DeleteHouseholdUseCase,
     private val getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
     private val setHouseholdPictureUseCase: SetHouseholdPictureUseCase,
+    private val logManager: LogManager,
 ) : HouseholdDetailsScreenViewModelContract() {
     private data class InnerInputState(val confirmationName: String = "")
 
@@ -111,14 +115,20 @@ class HouseholdDetailsScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onPicturePicked(bytes: ByteArray) {
+        logManager.debug(TAG, "📝 onPicturePicked()")
+
         savePicture(bytes = bytes)
     }
 
     override fun onRemovePicture() {
+        logManager.debug(TAG, "📝 onRemovePicture()")
+
         savePicture(bytes = null)
     }
 
     override fun onPictureError(error: PictureError) {
+        logManager.debug(TAG, "📝 onPictureError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = error.toHouseholdTextResource(),
@@ -146,6 +156,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing || state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -157,6 +169,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onInviteOpened() {
+        logManager.debug(TAG, "📝 onInviteOpened()")
+
         if (state.value.busy || !state.value.isOwner) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -169,6 +183,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onInviteClosed() {
+        logManager.debug(TAG, "📝 onInviteClosed()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -179,6 +195,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onCreateInvitation() {
+        logManager.debug(TAG, "📝 onCreateInvitation()")
+
         if (!state.value.canInvite) return
         val current = state.value.invitation
         if (current != null)
@@ -202,6 +220,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onRevokeInvitation() {
+        logManager.debug(TAG, "📝 onRevokeInvitation()")
+
         if (!state.value.canInvite) return
         val invitation = state.value.invitation ?: return
         showConfirmation(
@@ -214,6 +234,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onMemberAction(memberId: String, action: HouseholdMemberActionDomain) {
+        logManager.debug(TAG, "📝 onMemberAction(memberId($memberId), action($action))")
+
         if (
             state.value.busy ||
                 !state.value.isOwner ||
@@ -232,6 +254,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onLeaveRequested() {
+        logManager.debug(TAG, "📝 onLeaveRequested()")
+
         if (state.value.busy) return
         val member = state.value.members.firstOrNull { it.id == context.userId } ?: return
         if (!state.value.canLeave) {
@@ -252,11 +276,15 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onDeleteRequested() {
+        logManager.debug(TAG, "📝 onDeleteRequested()")
+
         if (state.value.busy || !state.value.isOwner) return
         showConfirmation(HouseholdManagementActionUi.Delete(requestId = newId()))
     }
 
     override fun onConfirmationNameChanged(value: String) {
+        logManager.debug(TAG, "📝 onConfirmationNameChanged()")
+
         if (state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -266,11 +294,15 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onConfirm() {
+        logManager.debug(TAG, "📝 onConfirm()")
+
         if (!state.value.canConfirm) return
         execute(target = state.value.confirmation ?: return)
     }
 
     override fun onConfirmationDismissed() {
+        logManager.debug(TAG, "📝 onConfirmationDismissed()")
+
         if (state.value.busy) return
         inputState.value = InnerInputState()
         mutableState.update { oldState ->
@@ -282,6 +314,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onCopiedInvitation() {
+        logManager.debug(TAG, "📝 onCopiedInvitation()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 invitationCopied = true,
@@ -290,6 +324,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onShareUnavailable() {
+        logManager.debug(TAG, "📝 onShareUnavailable()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = HouseholdError.ShareUnavailable().toHouseholdTextResource(),
@@ -298,6 +334,8 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,

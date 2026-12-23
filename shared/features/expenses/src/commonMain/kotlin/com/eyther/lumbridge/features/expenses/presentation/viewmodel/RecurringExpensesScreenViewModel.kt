@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsActionDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "RecurringExpensesScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecurringExpensesScreenViewModel(
     private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
@@ -34,6 +37,7 @@ class RecurringExpensesScreenViewModel(
     private val deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
     private val context: HouseholdContextDomain,
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
+    private val logManager: LogManager,
 ) : RecurringExpensesScreenViewModelContract() {
 
     private val refreshRequests = MutableStateFlow(0)
@@ -94,6 +98,8 @@ class RecurringExpensesScreenViewModel(
         rule: RecurringExpenseDomain,
         action: RecurringExpenseActionDomain,
     ) {
+        logManager.debug(TAG, "📝 onControlSchedule(rule(${rule.id}), action($action))")
+
         if (state.value.busy) return
 
         mutableState.update { oldState ->
@@ -137,6 +143,8 @@ class RecurringExpensesScreenViewModel(
     }
 
     override fun onDeleteRequested(rule: RecurringExpenseDomain) {
+        logManager.debug(TAG, "📝 onDeleteRequested(rule(${rule.id}))")
+
         if (
             state.value.busy ||
                 !rule.canDelete(userId = context.userId, isOwner = state.value.isOwner)
@@ -150,6 +158,8 @@ class RecurringExpensesScreenViewModel(
     }
 
     override fun onDeleteDismissed() {
+        logManager.debug(TAG, "📝 onDeleteDismissed()")
+
         if (!state.value.busy) mutableState.update { oldState ->
             oldState.copy(
                 deletion = null,
@@ -158,6 +168,8 @@ class RecurringExpensesScreenViewModel(
     }
 
     override fun onDeleteConfirmed() {
+        logManager.debug(TAG, "📝 onDeleteConfirmed()")
+
         val rule = state.value.deletion ?: return
         if (state.value.busy) return
         mutableState.update { oldState ->
@@ -190,6 +202,8 @@ class RecurringExpensesScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -199,11 +213,15 @@ class RecurringExpensesScreenViewModel(
     }
 
     override fun onContentChanged() {
+        logManager.debug(TAG, "📝 onContentChanged()")
+
         if (state.value.loading || state.value.refreshing || state.value.busy) return
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(

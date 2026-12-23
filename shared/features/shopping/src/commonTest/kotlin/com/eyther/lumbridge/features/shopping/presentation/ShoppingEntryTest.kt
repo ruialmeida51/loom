@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.shopping.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingAnalyticsFixtureDataSource
@@ -1017,5 +1018,6 @@ class ShoppingEntryTest {
                 TrackAnalyticsEventUseCase(
                     analyticsDataSource = ShoppingAnalyticsFixtureDataSource(),
                 ),
+            logManager = LogManager(),
         )
 }

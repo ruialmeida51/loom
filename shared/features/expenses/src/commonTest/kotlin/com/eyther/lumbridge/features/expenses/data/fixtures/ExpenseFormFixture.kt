@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsPreferencesDomain
@@ -265,6 +266,7 @@ class ExpenseFormFixture {
             getExchangeRateUseCase = GetExchangeRateUseCase(exchangeRateDataSource = rates),
             trackAnalyticsEventUseCase =
                 TrackAnalyticsEventUseCase(analyticsDataSource = analytics),
+            logManager = LogManager(),
         )
 
     fun detailsViewModel(): ExpenseDetailsScreenViewModel =
@@ -295,5 +297,6 @@ class ExpenseFormFixture {
                 ),
             deleteExpenseUseCase = DeleteExpenseUseCase(expenseDataSource = expenses),
             context = context,
+            logManager = LogManager(),
         )
 }

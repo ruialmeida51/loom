@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsUseCase
 import com.eyther.lumbridge.features.household.presentation.mapper.toHouseholdTextResource
@@ -15,9 +16,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "HouseholdScreenViewModel"
+
 class HouseholdScreenViewModel(
     private val getHouseholdsUseCase: GetHouseholdsUseCase,
     private val getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
+    private val logManager: LogManager,
 ) : HouseholdScreenViewModelContract() {
 
     private val mutableState = MutableStateFlow(HouseholdState())
@@ -37,6 +41,8 @@ class HouseholdScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -45,6 +51,8 @@ class HouseholdScreenViewModel(
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.loading || state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(

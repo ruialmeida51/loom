@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.feed.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.data.fixtures.FeedSubscriptionFixture
 import com.eyther.lumbridge.features.feed.data.fixtures.FollowFeedFixture
 import com.eyther.lumbridge.features.feed.domain.model.FeedSubscriptionStatusDomain
@@ -110,6 +111,7 @@ class FeedSubscriptionsScreenViewModelTest {
                 refreshFeedSubscriptionUseCase = RefreshFeedSubscriptionUseCase(source),
                 updateFeedSubscriptionUseCase = UpdateFeedSubscriptionUseCase(source),
                 removeFeedSubscriptionUseCase = RemoveFeedSubscriptionUseCase(source),
+                logManager = LogManager(),
             )
         store.put("subscriptions", viewModel)
         try {

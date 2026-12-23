@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.feed.domain.errors.FeedError
@@ -31,6 +32,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "FeedSubscriptionsScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedSubscriptionsScreenViewModel(
     private val getFeedSubscriptionsStreamUseCase: GetFeedSubscriptionsStreamUseCase,
@@ -38,6 +41,7 @@ class FeedSubscriptionsScreenViewModel(
     private val refreshFeedSubscriptionUseCase: RefreshFeedSubscriptionUseCase,
     private val updateFeedSubscriptionUseCase: UpdateFeedSubscriptionUseCase,
     private val removeFeedSubscriptionUseCase: RemoveFeedSubscriptionUseCase,
+    private val logManager: LogManager,
 ) : FeedSubscriptionsScreenViewModelContract() {
     private data class InnerInputState(val url: String = "")
 
@@ -83,6 +87,8 @@ class FeedSubscriptionsScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -94,6 +100,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onAddFeed() {
+        logManager.debug(TAG, "📝 onAddFeed()")
+
         if (state.value.busy) return
         editingSubscription = null
         inputState.value = InnerInputState()
@@ -107,6 +115,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onEditFeed(subscription: FeedSubscriptionDomain) {
+        logManager.debug(TAG, "📝 onEditFeed(subscription(${subscription.id}))")
+
         if (state.value.busy) return
         editingSubscription = subscription
         inputState.value = InnerInputState(url = subscription.url)
@@ -120,6 +130,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onUrlChanged(value: String) {
+        logManager.debug(TAG, "📝 onUrlChanged()")
+
         if (state.value.busy) return
         inputState.value = InnerInputState(url = value)
         mutableState.update { oldState ->
@@ -130,6 +142,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onSaveFeed() {
+        logManager.debug(TAG, "📝 onSaveFeed()")
+
         if (!state.value.showForm || !state.value.canSave) return
         val target = editingSubscription
         val url = inputState.value.url
@@ -169,6 +183,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onRefreshFeed(subscription: FeedSubscriptionDomain) {
+        logManager.debug(TAG, "📝 onRefreshFeed(subscription(${subscription.id}))")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -209,6 +225,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onRemoveFeed(subscription: FeedSubscriptionDomain) {
+        logManager.debug(TAG, "📝 onRemoveFeed(subscription(${subscription.id}))")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -218,6 +236,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onConfirmRemoval() {
+        logManager.debug(TAG, "📝 onConfirmRemoval()")
+
         if (state.value.busy) return
         val target = state.value.removing ?: return
         mutableState.update { oldState ->
@@ -253,6 +273,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onDismissRemoval() {
+        logManager.debug(TAG, "📝 onDismissRemoval()")
+
         if (!state.value.busy) mutableState.update { oldState ->
             oldState.copy(
                 removing = null,
@@ -261,6 +283,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onCloseForm() {
+        logManager.debug(TAG, "📝 onCloseForm()")
+
         if (!state.value.busy)
             mutableState.update { oldState ->
                 oldState.copy(
@@ -271,6 +295,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -281,6 +307,8 @@ class FeedSubscriptionsScreenViewModel(
     }
 
     override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 feedback = null,

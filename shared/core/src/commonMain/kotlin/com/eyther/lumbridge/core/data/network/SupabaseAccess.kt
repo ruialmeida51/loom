@@ -1,8 +1,10 @@
 package com.eyther.lumbridge.core.data.network
 
 import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.core.logger.LogManager
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -11,8 +13,12 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
+private const val TAG = "SupabaseAccess"
+
+/** Every server call goes through here, so this is also the one place that logs their failures. */
 class SupabaseAccess(
     val client: SupabaseClient?,
+    private val logManager: LogManager = LogManager(),
 ) {
 
     val configured: Boolean = client != null
@@ -29,7 +35,7 @@ class SupabaseAccess(
      */
     suspend fun <T> read(action: suspend (client: SupabaseClient) -> T): T {
         val client = requireClient()
-        return client.readAuthenticated { action(client) }
+        return logFailure(name = "read") { client.readAuthenticated { action(client) } }
     }
 
     // Writes made through this app. Each one reloads the streams that are currently open once, so a
@@ -41,7 +47,9 @@ class SupabaseAccess(
 
     /** Runs a server write; on success every open [watch] reloads once. */
     suspend fun <T> write(action: suspend (client: SupabaseClient) -> T): T =
-        action(requireClient()).also { localWrites.tryEmit(Unit) }
+        logFailure(name = "write") {
+            action(requireClient()).also { localWrites.tryEmit(Unit) }
+        }
 
     /**
      * RLS authorizes rows. Loads when collection starts (a screen opening or a pull-to-refresh
@@ -53,12 +61,24 @@ class SupabaseAccess(
         val reloads = Channel<Unit>(capacity = Channel.CONFLATED)
         val listener = launch { localWrites.collect { reloads.trySend(Unit) } }
         try {
-            send(client.readAuthenticated(action = load))
+            send(logFailure(name = "first read") { client.readAuthenticated(action = load) })
             // One reader serializes reloads; a slower older response cannot replace a newer one.
-            for (reload in reloads) send(client.readAuthenticated(action = load))
+            for (reload in reloads) {
+                send(logFailure(name = "reload") { client.readAuthenticated(action = load) })
+            }
         } finally {
             listener.cancel()
         }
     }
         .distinctUntilChanged()
+
+    private suspend fun <T> logFailure(name: String, action: suspend () -> T): T =
+        try {
+            action()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            logManager.error(TAG, "💥 A server $name failed.", error)
+            throw error
+        }
 }

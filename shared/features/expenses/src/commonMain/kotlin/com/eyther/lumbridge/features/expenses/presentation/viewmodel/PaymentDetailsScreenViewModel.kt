@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
@@ -16,12 +17,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "PaymentDetailsScreenViewModel"
+
 /** Reads one payment independently of the overview and freezes a confirmed deletion's version. */
 class PaymentDetailsScreenViewModel(
     private val params: PaymentDetailsScreenViewModelContract.Params,
     private val getSettlementFormUseCase: GetSettlementFormUseCase,
     private val removeSettlementUseCase: RemoveSettlementUseCase,
     context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : PaymentDetailsScreenViewModelContract() {
     private val mutableState = MutableStateFlow(PaymentDetailsState(userId = context.userId))
         .launchWith(viewModelScope) {
@@ -32,6 +36,8 @@ class PaymentDetailsScreenViewModel(
     private var reading: Boolean = false
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (
             reading ||
                 state.value.loading ||
@@ -49,6 +55,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onContentChanged() {
+        logManager.debug(TAG, "📝 onContentChanged()")
+
         if (
             reading ||
                 state.value.loading ||
@@ -60,6 +68,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onDeleteRequested() {
+        logManager.debug(TAG, "📝 onDeleteRequested()")
+
         if (!state.value.canEdit || state.value.deletingPayment != null) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -70,6 +80,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onDeleteCancelled() {
+        logManager.debug(TAG, "📝 onDeleteCancelled()")
+
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -80,6 +92,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onDeleteConfirmed() {
+        logManager.debug(TAG, "📝 onDeleteConfirmed()")
+
         if (state.value.busy) return
         val target = state.value.deletingPayment ?: return
         mutableState.update { oldState ->
@@ -109,6 +123,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -154,6 +170,8 @@ class PaymentDetailsScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.account
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.SavePaymentHandlesUseCase
@@ -31,6 +32,7 @@ class AccountViewModelModule {
         setProfilePictureUseCase: SetProfilePictureUseCase,
         getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
         savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
+        logManager: LogManager,
     ): AccountScreenViewModelContract =
         AccountScreenViewModel(
             params = params,
@@ -44,5 +46,6 @@ class AccountViewModelModule {
             setProfilePictureUseCase = setProfilePictureUseCase,
             getPaymentHandlesUseCase = getPaymentHandlesUseCase,
             savePaymentHandlesUseCase = savePaymentHandlesUseCase,
+            logManager = logManager,
         )
 }

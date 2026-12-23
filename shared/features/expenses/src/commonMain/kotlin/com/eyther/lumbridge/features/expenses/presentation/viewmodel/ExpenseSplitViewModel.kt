@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
@@ -17,9 +18,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "ExpenseSplitViewModel"
+
 class ExpenseSplitViewModel(
     private val params: ExpenseSplitViewModelContract.Params,
     private val resolveExpenseSplitUseCase: ResolveExpenseSplitUseCase,
+    private val logManager: LogManager,
 ) : ExpenseSplitViewModelContract() {
     private data class InnerInputState(
         val method: ExpenseSplitMethodDomain,
@@ -82,6 +86,8 @@ class ExpenseSplitViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onMethodChanged(method: ExpenseSplitMethodDomain) {
+        logManager.debug(TAG, "📝 onMethodChanged(method($method))")
+
         val members = inputState.value.selected.toList()
         val defaults = when (method) {
             ExpenseSplitMethodDomain.EQUAL -> emptyMap()
@@ -110,6 +116,8 @@ class ExpenseSplitViewModel(
     }
 
     override fun onParticipantToggled(id: String) {
+        logManager.debug(TAG, "📝 onParticipantToggled(id($id))")
+
         inputState.update { oldState ->
             oldState.copy(
                 selected = if (id in oldState.selected) {
@@ -130,6 +138,8 @@ class ExpenseSplitViewModel(
     }
 
     override fun onCustomChanged(id: String, value: String) {
+        logManager.debug(TAG, "📝 onCustomChanged(id($id))")
+
         inputState.update { oldState ->
             oldState.copy(
                 custom = oldState.custom + (id to value),
@@ -138,6 +148,8 @@ class ExpenseSplitViewModel(
     }
 
     override fun onCustomStepped(id: String, increase: Boolean) {
+        logManager.debug(TAG, "📝 onCustomStepped(id($id), increase($increase))")
+
         inputState.update { oldState ->
             oldState.copy(
                 custom = oldState.custom +
@@ -152,6 +164,8 @@ class ExpenseSplitViewModel(
     }
 
     override fun onConfirm() {
+        logManager.debug(TAG, "📝 onConfirm()")
+
         val selection = state.value.selection ?: return
         mutableState.update { oldState ->
             oldState.copy(
@@ -161,6 +175,8 @@ class ExpenseSplitViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 confirmed = null,

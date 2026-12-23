@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.errors.AuthenticationError
 import com.eyther.lumbridge.features.authentication.domain.model.VerificationCodeDomain
@@ -20,10 +21,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "EmailVerificationScreenViewModel"
+
 class EmailVerificationScreenViewModel(
     params: Params,
     private val verifyEmailUseCase: VerifyEmailUseCase,
     private val requestEmailCodeUseCase: RequestEmailCodeUseCase,
+    private val logManager: LogManager,
 ) : EmailVerificationScreenViewModelContract() {
 
     private data class InnerInputState(val code: String = "")
@@ -50,6 +54,8 @@ class EmailVerificationScreenViewModel(
     }
 
     override fun onCodeChanged(value: String) {
+        logManager.debug(TAG, "📝 onCodeChanged()")
+
         val code = value.filter { it in '0'..'9' }.take(VerificationCodeDomain.LENGTH)
         if (code == inputState.value.code) return
         inputState.update { oldState ->
@@ -61,6 +67,8 @@ class EmailVerificationScreenViewModel(
     }
 
     override fun onVerify() {
+        logManager.debug(TAG, "📝 onVerify()")
+
         if (state.value.busy) return
         val code = inputState.value.code
         val email = state.value.email
@@ -97,6 +105,8 @@ class EmailVerificationScreenViewModel(
     }
 
     override fun onResendCode() {
+        logManager.debug(TAG, "📝 onResendCode()")
+
         if (!state.value.canResend) return
         val email = state.value.email
         mutableState.update { oldState ->
@@ -130,6 +140,8 @@ class EmailVerificationScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,

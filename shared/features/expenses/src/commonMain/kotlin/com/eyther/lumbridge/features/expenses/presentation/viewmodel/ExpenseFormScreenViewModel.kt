@@ -10,6 +10,7 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsActionDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
@@ -39,6 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
+private const val TAG = "ExpenseFormScreenViewModel"
+
 class ExpenseFormScreenViewModel(
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
     private val prepareReceiptPhotoUseCase: PrepareReceiptPhotoUseCase,
@@ -49,6 +52,7 @@ class ExpenseFormScreenViewModel(
     private val context: HouseholdContextDomain,
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
     private val getExchangeRateUseCase: GetExchangeRateUseCase,
+    private val logManager: LogManager,
 ) : ExpenseFormScreenViewModelContract() {
     /**
      * @param entryCurrency The currency the amount is typed in; null means the account's own.
@@ -108,6 +112,8 @@ class ExpenseFormScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onReceiptPicked(bytes: ByteArray) {
+        logManager.debug(TAG, "📝 onReceiptPicked()")
+
         if (
             state.value.busy ||
                 state.value.receiptPending ||
@@ -142,6 +148,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onReceiptPickFailed(error: ReceiptError) {
+        logManager.debug(TAG, "📝 onReceiptPickFailed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 receiptError = error.toExpensesTextResource(),
@@ -150,6 +158,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onReceiptDiscarded() {
+        logManager.debug(TAG, "📝 onReceiptDiscarded()")
+
         if (state.value.busy || state.value.receiptPending) return
         receiptAtDraft = null
         mutableState.update { oldState ->
@@ -161,6 +171,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onReceiptRetry() {
+        logManager.debug(TAG, "📝 onReceiptRetry()")
+
         if (state.value.receiptPending) {
             onSave()
             return
@@ -176,6 +188,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onKeepExpense() {
+        logManager.debug(TAG, "📝 onKeepExpense()")
+
         if (!state.value.receiptPending || state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -208,6 +222,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -217,6 +233,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onAmountChanged(value: String) {
+        logManager.debug(TAG, "📝 onAmountChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -226,6 +244,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onPayerChanged(value: String) {
+        logManager.debug(TAG, "📝 onPayerChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -235,6 +255,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -244,6 +266,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onCategoryChanged(value: ExpenseCategoryDomain) {
+        logManager.debug(TAG, "📝 onCategoryChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -253,6 +277,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onRecurringChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onRecurringChanged(value($value))")
+
         if (state.value.receiptPending || state.value.busy) return
         if (state.value.expense != null) return
         // Recurring bills repeat in the account's currency, where a rate cannot go stale.
@@ -266,6 +292,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onEntryCurrencyChanged(code: String) {
+        logManager.debug(TAG, "📝 onEntryCurrencyChanged()")
+
         if (state.value.receiptPending || state.value.busy) return
         val accountCurrency = state.value.currency
         if (code == accountCurrency) {
@@ -290,6 +318,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onRateChanged(value: String) {
+        logManager.debug(TAG, "📝 onRateChanged()")
+
         val rate = OriginalAmountDomain.normalizeRate(value) ?: return
         inputState.update { oldState ->
             oldState.copy(
@@ -331,6 +361,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onAccountChanged(id: String) {
+        logManager.debug(TAG, "📝 onAccountChanged(id($id))")
+
         if (!state.value.canChooseAccount || id == accountId) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -400,6 +432,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onSplitParticipantToggled(id: String) {
+        logManager.debug(TAG, "📝 onSplitParticipantToggled(id($id))")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             val split = oldState.split
@@ -420,6 +454,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onEditSplit() {
+        logManager.debug(TAG, "📝 onEditSplit()")
+
         if (state.value.busy || state.value.loading) return
         val result = safeCall { state.value.enteredAmount.accountMinor() }
         mutableState.update { oldState ->
@@ -436,6 +472,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onSplitConfirmed(selection: ExpenseSplitSelectionDomain) {
+        logManager.debug(TAG, "📝 onSplitConfirmed()")
+
         if (state.value.receiptPending || state.value.busy) return
         inputState.update { oldState ->
             oldState.copy(
@@ -445,6 +483,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val account = state.value.account ?: return
         val input = inputState.value
@@ -545,6 +585,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 loading = oldState.account == null,
@@ -555,6 +597,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -563,6 +607,8 @@ class ExpenseFormScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

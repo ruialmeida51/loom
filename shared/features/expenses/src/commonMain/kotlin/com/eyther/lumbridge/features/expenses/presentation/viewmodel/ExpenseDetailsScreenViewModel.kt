@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
@@ -30,6 +31,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "ExpenseDetailsScreenViewModel"
+
 class ExpenseDetailsScreenViewModel(
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
     private val downloadReceiptPhotoUseCase: DownloadReceiptPhotoUseCase,
@@ -40,6 +43,7 @@ class ExpenseDetailsScreenViewModel(
     private val getExpenseFormUseCase: GetExpenseFormUseCase,
     private val deleteExpenseUseCase: DeleteExpenseUseCase,
     context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : ExpenseDetailsScreenViewModelContract() {
     private var expenseToDelete: ExpenseDomain? = null
     private var reading: Boolean = false
@@ -58,6 +62,8 @@ class ExpenseDetailsScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onReceiptPicked(bytes: ByteArray) {
+        logManager.debug(TAG, "📝 onReceiptPicked()")
+
         if (!state.value.canEdit || !state.value.receiptReady || state.value.receiptPreparing)
             return
         receiptAtDraft = state.value.receipt
@@ -87,6 +93,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptPickFailed(error: ReceiptError) {
+        logManager.debug(TAG, "📝 onReceiptPickFailed()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 receiptError = error.toExpensesTextResource(),
@@ -95,6 +103,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptDiscarded() {
+        logManager.debug(TAG, "📝 onReceiptDiscarded()")
+
         if (state.value.busy) return
         receiptAtDraft = null
         mutableState.update { oldState ->
@@ -106,6 +116,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptRetry() {
+        logManager.debug(TAG, "📝 onReceiptRetry()")
+
         if (state.value.busy || state.value.receiptLoading) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -118,6 +130,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptSave() {
+        logManager.debug(TAG, "📝 onReceiptSave()")
+
         val photo = state.value.receiptPhoto ?: return
         val receipt = receiptAtDraft ?: return
         if (!state.value.canEdit || state.value.receiptPreparing) return
@@ -160,6 +174,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptDeleteRequested() {
+        logManager.debug(TAG, "📝 onReceiptDeleteRequested()")
+
         if (!state.value.canEdit || state.value.receipt?.objectPath == null) return
         receiptToDelete = state.value.receipt
         mutableState.update { oldState ->
@@ -171,6 +187,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptDeleteCancelled() {
+        logManager.debug(TAG, "📝 onReceiptDeleteCancelled()")
+
         if (state.value.busy) return
         receiptToDelete = null
         mutableState.update { oldState ->
@@ -182,6 +200,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onReceiptDeleteConfirmed() {
+        logManager.debug(TAG, "📝 onReceiptDeleteConfirmed()")
+
         val receipt = receiptToDelete ?: return
         if (!state.value.showReceiptDeletion || !state.value.canEdit) return
         mutableState.update { oldState ->
@@ -315,6 +335,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (
             reading ||
                 state.value.loading ||
@@ -336,6 +358,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onContentChanged() {
+        logManager.debug(TAG, "📝 onContentChanged()")
+
         if (
             state.value.loading ||
                 state.value.busy ||
@@ -353,6 +377,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onDeleteRequested() {
+        logManager.debug(TAG, "📝 onDeleteRequested()")
+
         if (!state.value.canEdit || state.value.showDeleteConfirmation) return
         expenseToDelete = state.value.expense ?: return
         mutableState.update { oldState ->
@@ -364,6 +390,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onDeleteCancelled() {
+        logManager.debug(TAG, "📝 onDeleteCancelled()")
+
         if (state.value.busy) return
         expenseToDelete = null
         mutableState.update { oldState ->
@@ -375,6 +403,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onDeleteConfirmed() {
+        logManager.debug(TAG, "📝 onDeleteConfirmed()")
+
         if (!state.value.showDeleteConfirmation || state.value.busy) return
         val expense = expenseToDelete ?: return
         mutableState.update { oldState ->
@@ -404,6 +434,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -461,6 +493,8 @@ class ExpenseDetailsScreenViewModel(
     }
 
     override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

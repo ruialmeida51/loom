@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.FlowLaunchStrategy
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.model.AuthenticationStateDomain
@@ -40,6 +41,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val TAG = "SessionScreenViewModel"
+
 // Session identity, rather than lifecycle events or refreshed tokens, owns household restoration.
 // Lets the SDK's process-lifecycle callback settle before checking its refresh job.
 private const val RESUME_RECOVERY_DELAY_MILLIS = 250L
@@ -55,6 +58,7 @@ class SessionScreenViewModel(
     private val rememberHouseholdUseCase: RememberHouseholdUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
+    private val logManager: LogManager,
 ) : SessionScreenViewModelContract() {
     private var feedbackJob: Job? = null
     private var restoreJob: Job? = null
@@ -143,6 +147,8 @@ class SessionScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onResume() {
+        logManager.debug(TAG, "📝 onResume()")
+
         if (state.value.stage != SessionStageUi.READY) return
         resumeRecoveryJob?.cancel()
         val revision = identityRevision
@@ -157,6 +163,8 @@ class SessionScreenViewModel(
     }
 
     override fun onPause() {
+        logManager.debug(TAG, "📝 onPause()")
+
         resumeRecoveryJob?.cancel()
     }
 
@@ -175,6 +183,8 @@ class SessionScreenViewModel(
     }
 
     override fun onRetrySessionRecovery() {
+        logManager.debug(TAG, "📝 onRetrySessionRecovery()")
+
         if (state.value.stage != SessionStageUi.RESTORING || sessionRecoveryJob?.isActive == true)
             return
         mutableState.update { oldState ->
@@ -200,6 +210,8 @@ class SessionScreenViewModel(
     }
 
     override fun onHouseholdSelected(household: HouseholdDomain) {
+        logManager.debug(TAG, "📝 onHouseholdSelected(household(${household.id}))")
+
         val userId = state.value.userId ?: return
         if (state.value.stage != SessionStageUi.READY || state.value.signingOut) return
         restoreJob?.cancel()
@@ -231,6 +243,8 @@ class SessionScreenViewModel(
     }
 
     override fun onHouseholdExited(householdId: String, explicit: Boolean) {
+        logManager.debug(TAG, "📝 onHouseholdExited(explicit($explicit))")
+
         val userId = state.value.userId ?: return
         if (state.value.context?.id != householdId || state.value.signingOut) return
         restoreJob?.cancel()
@@ -278,6 +292,8 @@ class SessionScreenViewModel(
     }
 
     override fun onRetryHouseholdRestore() {
+        logManager.debug(TAG, "📝 onRetryHouseholdRestore()")
+
         val userId = state.value.userId ?: return
         if (state.value.stage != SessionStageUi.HOUSEHOLD_RESTORE_FAILED) return
         mutableState.update { oldState ->
@@ -290,6 +306,8 @@ class SessionScreenViewModel(
     }
 
     override fun onChooseHousehold() {
+        logManager.debug(TAG, "📝 onChooseHousehold()")
+
         if (state.value.stage != SessionStageUi.HOUSEHOLD_RESTORE_FAILED) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -300,6 +318,8 @@ class SessionScreenViewModel(
     }
 
     override fun onDismissSelectionError() {
+        logManager.debug(TAG, "📝 onDismissSelectionError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 selectionError = null,
@@ -308,6 +328,8 @@ class SessionScreenViewModel(
     }
 
     override fun onSignOutDismissed() {
+        logManager.debug(TAG, "📝 onSignOutDismissed()")
+
         if (state.value.signingOut) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -317,6 +339,8 @@ class SessionScreenViewModel(
     }
 
     override fun onSignOut() {
+        logManager.debug(TAG, "📝 onSignOut()")
+
         if (state.value.stage != SessionStageUi.READY || state.value.signingOut) return
         val revision = identityRevision
         mutableState.update { oldState ->

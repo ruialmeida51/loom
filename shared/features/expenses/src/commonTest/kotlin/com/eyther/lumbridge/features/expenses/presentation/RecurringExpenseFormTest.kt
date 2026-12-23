@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
@@ -57,6 +58,7 @@ class RecurringExpenseFormTest {
                         ),
                     saveRecurringExpenseUseCase = SaveRecurringExpenseUseCase(source),
                     context = references.context,
+                    logManager = LogManager(),
                 )
                 .also { store.put("form", it) }
         try {

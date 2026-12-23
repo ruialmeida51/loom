@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.domain.errors.FeedError
 import com.eyther.lumbridge.features.feed.domain.model.FeedQueryDomain
 import com.eyther.lumbridge.features.feed.domain.model.StarterFeedDomain
@@ -28,6 +29,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "FeedScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedScreenViewModel(
     private val getFeedPageUseCase: GetFeedPageUseCase,
@@ -36,6 +39,7 @@ class FeedScreenViewModel(
     private val followFeedUseCase: FollowFeedUseCase,
     private val refreshFeedsUseCase: RefreshFeedsUseCase,
     timeZone: String = "UTC",
+    private val logManager: LogManager,
 ) : FeedScreenViewModelContract() {
 
     private data class InnerInputState(val url: String = "")
@@ -106,6 +110,8 @@ class FeedScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onSourceSelected(id: String) {
+        logManager.debug(TAG, "📝 onSourceSelected(id($id))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 selectedSourceIds = if (id in oldState.selectedSourceIds) {
@@ -119,6 +125,8 @@ class FeedScreenViewModel(
     }
 
     override fun onAllSourcesSelected() {
+        logManager.debug(TAG, "📝 onAllSourcesSelected()")
+
         if (state.value.selectedSourceIds.isEmpty()) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -129,6 +137,8 @@ class FeedScreenViewModel(
     }
 
     override fun onSourcesChanged() {
+        logManager.debug(TAG, "📝 onSourcesChanged()")
+
         sourcesRefreshRequests.update { oldState -> oldState + 1 }
         requestFirstPage(clearItems = false)
     }
@@ -196,6 +206,8 @@ class FeedScreenViewModel(
     }
 
     override fun onLoadMore() {
+        logManager.debug(TAG, "📝 onLoadMore()")
+
         // The job, not a state flag, stops a second read of the same page.
         if (loadMoreJob?.isActive == true) return
         val current = state.value
@@ -231,6 +243,8 @@ class FeedScreenViewModel(
     }
 
     override fun onRetryLoadMore() {
+        logManager.debug(TAG, "📝 onRetryLoadMore()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 loadMoreError = null,
@@ -240,6 +254,8 @@ class FeedScreenViewModel(
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         loadMoreJob?.cancel()
         val generation = ++requestGeneration
@@ -274,6 +290,8 @@ class FeedScreenViewModel(
     }
 
     override fun onStarterFeedSelected(feed: StarterFeedDomain) {
+        logManager.debug(TAG, "📝 onStarterFeedSelected()")
+
         if (state.value.busy) return
         inputState.value = InnerInputState(url = feed.url)
         mutableState.update { oldState ->
@@ -285,6 +303,8 @@ class FeedScreenViewModel(
     }
 
     override fun onUrlChanged(value: String) {
+        logManager.debug(TAG, "📝 onUrlChanged()")
+
         inputState.update { oldState ->
             oldState.copy(
                 url = value,
@@ -293,6 +313,8 @@ class FeedScreenViewModel(
     }
 
     override fun onFollowSheetVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onFollowSheetVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
         if (value) inputState.value = InnerInputState()
         mutableState.update { oldState ->
@@ -304,6 +326,8 @@ class FeedScreenViewModel(
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -316,6 +340,8 @@ class FeedScreenViewModel(
     }
 
     override fun onFollowFeed() {
+        logManager.debug(TAG, "📝 onFollowFeed()")
+
         if (state.value.busy) return
         val url = inputState.value.url
         mutableState.update { oldState ->
