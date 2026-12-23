@@ -2,6 +2,7 @@ package com.eyther.lumbridge.core.presentation.components.bottomsheet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.model.BottomSheetType
@@ -16,7 +17,9 @@ import kotlin.reflect.KClass
 @Stable
 class BottomSheetController {
     internal val currentSheet = mutableStateOf<BottomSheetType?>(null)
-    val registry = mutableMapOf<
+
+    // Observed, so an open sheet follows what its registration captured.
+    val registry = mutableStateMapOf<
         KClass<out BottomSheetType>,
         @Composable (sheet: BottomSheetType) -> Unit,
     >()

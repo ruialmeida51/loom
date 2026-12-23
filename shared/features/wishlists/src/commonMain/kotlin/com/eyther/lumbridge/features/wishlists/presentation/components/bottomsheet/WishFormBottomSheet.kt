@@ -23,18 +23,18 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_de
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_link
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_price
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_title
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
+import com.eyther.lumbridge.features.wishlists.presentation.model.MyWishlistSheetUi
 import org.jetbrains.compose.resources.stringResource
 
 private const val DETAIL_LINES = 3
 
 @Composable
 fun WishFormBottomSheet(
-    form: WishlistSheetUi.Wish,
+    form: MyWishlistSheetUi.Wish,
     currency: String,
     busy: Boolean,
     error: TextResource?,
-    onChange: (form: WishlistSheetUi.Wish) -> Unit,
+    onChange: (form: MyWishlistSheetUi.Wish) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onClose: () -> Unit,

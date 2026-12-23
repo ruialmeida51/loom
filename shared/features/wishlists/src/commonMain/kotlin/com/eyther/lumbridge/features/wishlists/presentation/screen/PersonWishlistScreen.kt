@@ -46,9 +46,8 @@ import com.eyther.lumbridge.features.wishlists.presentation.components.RowChevro
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishRow
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.PersonWishlistScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 private val GiverAvatarSize = 26.dp
@@ -56,26 +55,31 @@ private val GiverAvatarSize = 26.dp
 /** Somebody else's list, where presents are taken without them ever knowing. */
 @Composable
 fun PersonWishlistScreen(
-    viewModel: WishlistsScreenViewModelContract,
-    personId: String,
+    viewModel: PersonWishlistScreenViewModelContract,
     onWish: (wishId: String) -> Unit,
+    onIdea: (person: MemberDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val person = state.member(id = personId)
-    WishlistsPage(state = state, viewModel = viewModel, tag = "person_wishlist_content") {
+    WishlistsPage(
+        page = state.page,
+        tag = "person_wishlist_content",
+        onRefresh = viewModel::onRefresh,
+        onDismissError = viewModel::onDismissError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
+    ) {
         personWishlistItems(
-            name = person?.name.orEmpty(),
-            wishes = state.lists.openWishes(ownerId = personId).toImmutableList(),
-            received = state.lists.givenWishes(ownerId = personId).toImmutableList(),
-            members = state.members,
-            coGivers = state.othersThan(id = personId).toImmutableList(),
-            userId = state.userId,
-            currency = state.currency,
-            busy = state.busy,
+            name = state.person?.name.orEmpty(),
+            wishes = state.wishes,
+            received = state.received,
+            members = state.page.members,
+            coGivers = state.coGivers,
+            userId = state.page.userId,
+            currency = state.page.currency,
+            busy = state.page.busy,
             onWish = onWish,
             onTake = viewModel::onTakeWish,
             onRelease = viewModel::onReleaseWish,
-            onIdea = { viewModel.onAddIdea(forUserId = personId) },
+            onIdea = { state.person?.let(onIdea) },
         )
     }
 }

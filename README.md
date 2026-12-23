@@ -69,6 +69,7 @@ shared/
   core/                      Generic utilities, encrypted storage, transport, theme, navigation
   entrypoint/                App entry points, navigation Hosts, iOS framework
     .../app/demo/            Dedicated preview entry point, fixtures, and demo port implementations
+  navigation/                Notification destinations and Host ViewModels no feature owns
   di/                        Central annotated application/household providers and graph assembly
   features/
     authentication/          domain/ · data/ · presentation/

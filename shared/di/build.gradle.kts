@@ -7,6 +7,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.core)
+            implementation(projects.shared.navigation)
             implementation(projects.shared.features.analytics)
             implementation(projects.shared.features.diagnostics)
             implementation(projects.shared.features.authentication)

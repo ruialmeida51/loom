@@ -5,6 +5,5 @@ enum class DinnerActionUi {
     COOK,
     ADD_TO_LIST,
     FILL_WEEK,
-    SAVE_PLAN,
     DELETE,
 }

@@ -1,7 +1,7 @@
 begin;
 
--- Meals a home added itself. The starter meals live in the app, in both languages; editing one
--- saves the home's own version of it, and [starter_key] says which it stands in for.
+-- Meals a home added itself. Editing a starter meal saves the home's own version of it, and
+-- [starter_key] says which it stands in for.
 create table public.dinner_meals (
     id uuid primary key,
     household_id uuid not null references public.households(id) on delete cascade,

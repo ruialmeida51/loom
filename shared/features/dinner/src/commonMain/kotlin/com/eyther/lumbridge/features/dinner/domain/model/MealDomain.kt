@@ -6,8 +6,8 @@ import com.eyther.lumbridge.features.dinner.domain.errors.DinnerError
 /**
  * Something the home cooks: one of the meals Loom starts with, or the home's own.
  *
- * @param starterKey Which starting meal this is, or is the home's own version of.
- * @param tags Known only for the starting meals as they came.
+ * @param starterKey Which starter meal this is, or is the home's own version of.
+ * @param tags Known only for the starter meals as they came.
  * @param version 0 until the home saves its own version.
  */
 data class MealDomain(
@@ -22,10 +22,10 @@ data class MealDomain(
     val tags: List<MealTagDomain> = emptyList(),
     val version: Long = 0,
 ) {
-    // Stays the same when the home changes a starting meal, so past dinners still count.
+    // Stays the same when the home changes a starter meal, so past dinners still count.
     val key: String = starterKey ?: id
 
-    // Not in the home's own book yet: a starting meal as it came, or one being written.
+    // Not in the home's own book yet: a starter meal as it came, or one being written.
     val isNew: Boolean = version == 0L
 
     fun validated(): MealDomain {

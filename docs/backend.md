@@ -183,8 +183,10 @@ means on. The server reads it with `loom_private.feature_enabled`, the client th
 
 House notes (`house_notes`), savings (`savings_goals`, `savings_entries`, `savings_schedules`) and
 dinners (`dinner_meals`, `dinner_days`) are readable by the household and written only through their
-functions. The starting meals ship with the app; a row in `dinner_meals` exists once somebody adds or
-changes one.
+functions. `starter_meals` holds the meals every home starts with, once per language and readable by
+anyone signed in; new ones come in a migration. Apply it before distributing a build with Dinner,
+which cannot open without that table. A row in `dinner_meals` exists once somebody adds or changes a
+meal.
 
 Nobody can read the wishlist tables directly. `household_wishlists` is the only way in: it leaves out
 who took an owner's wish, and that anyone did, until the givers choose to show it after the birthday.

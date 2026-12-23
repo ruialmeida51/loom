@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -48,20 +49,22 @@ import com.eyther.lumbridge.features.wishlists.presentation.components.RowChevro
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishRow
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.model.MyWishlistSheetUi
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.MyWishlistScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 /** The signed-in person's own list, which never lets on that anything was taken. */
 @Composable
-fun MyWishlistScreen(viewModel: WishlistsScreenViewModelContract) {
+fun MyWishlistScreen(viewModel: MyWishlistScreenViewModelContract) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     WishlistsPage(
-        state = state,
-        viewModel = viewModel,
+        page = state.page,
         tag = "my_wishlist_content",
+        onRefresh = viewModel::onRefresh,
+        onDismissError = viewModel::onDismissError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
+        showsActionError = state.sheet == null && state.deleting == null,
         bottom = {
             LoomButton(
                 modifier = Modifier
@@ -75,14 +78,24 @@ fun MyWishlistScreen(viewModel: WishlistsScreenViewModelContract) {
         },
     ) {
         myWishlistItems(
-            wishes = state.lists.openWishes(ownerId = state.userId).toImmutableList(),
-            received = state.lists.receivedWishes(ownerId = state.userId).toImmutableList(),
-            members = state.members,
+            wishes = state.wishes,
+            received = state.received,
+            members = state.page.members,
             viewers = state.viewers,
-            othersCount = state.others.size,
-            currency = state.currency,
+            othersCount = state.page.others.size,
+            currency = state.page.currency,
             onWish = viewModel::onEditWish,
             onSheet = viewModel::onSheet,
+        )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.page.busy,
+            confirmationTag = "confirm_delete_wish",
+            onConfirm = viewModel::onConfirmDelete,
+            onDismiss = viewModel::onDismissDelete,
+            error = state.page.actionError,
         )
     }
 }
@@ -95,7 +108,7 @@ private fun LazyListScope.myWishlistItems(
     othersCount: Int,
     currency: String,
     onWish: (wish: WishDomain) -> Unit,
-    onSheet: (sheet: WishlistSheetUi) -> Unit,
+    onSheet: (sheet: MyWishlistSheetUi) -> Unit,
 ) {
     if (wishes.isEmpty())
         item(key = "empty") {
@@ -132,7 +145,7 @@ private fun LazyListScope.myWishlistItems(
                     description = stringResource(Res.string.wish_have_it_text),
                     glyph = Glyph.CHECK,
                     glyphTone = LoomTone.MINT,
-                    onClick = { onSheet(WishlistSheetUi.Received) },
+                    onClick = { onSheet(MyWishlistSheetUi.Received) },
                 )
                 LoomDivider()
             }
@@ -149,7 +162,7 @@ private fun LazyListScope.myWishlistItems(
                 glyph = Glyph.HOUSEHOLD,
                 glyphTone = LoomTone.MINT,
                 trailingGlyph = Glyph.CHEVRON_DOWN,
-                onClick = { onSheet(WishlistSheetUi.Visibility) },
+                onClick = { onSheet(MyWishlistSheetUi.Visibility) },
             )
         }
     }

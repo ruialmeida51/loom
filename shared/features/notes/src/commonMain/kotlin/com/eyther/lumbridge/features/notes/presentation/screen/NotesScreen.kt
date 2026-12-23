@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
@@ -85,6 +86,16 @@ fun NotesScreen(viewModel: NotesScreenViewModelContract, startOnNews: Boolean) {
             // A tablet without a dialler has nothing to open the number with.
             onCall = { note -> runCatching { links.openUri(phoneLink(phone = note.value)) } },
             onEdit = viewModel::onEditNote,
+        )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_note",
+            onConfirm = viewModel::onConfirmDelete,
+            onDismiss = viewModel::onDismissDelete,
+            error = state.deleteError,
         )
     }
 }

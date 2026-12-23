@@ -61,13 +61,11 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_overview
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_remind_me
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.text
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.number
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,32 +82,31 @@ fun WishlistsScreen(
     onIdeas: (memberId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    WishlistsPage(state = state, viewModel = viewModel, tag = "wishlists_content") {
+    val page = state.page
+    WishlistsPage(
+        page = page,
+        tag = "wishlists_content",
+        onRefresh = viewModel::onRefresh,
+        onDismissError = viewModel::onDismissError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
+        showsActionError = state.birthdayInput == null,
+    ) {
         wishlistsItems(
-            lists = state.lists,
-            others = state.others,
-            me = state.member(id = state.userId),
-            userId = state.userId,
-            today = state.today,
+            lists = page.lists,
+            others = page.others,
+            me = page.member(id = page.userId),
+            userId = page.userId,
+            today = page.today,
             nextBirthday = state.nextBirthday,
-            reminder = state.myProfile.reminder,
-            myBirthday = state.myProfile.birthday,
-            busy = state.busy,
+            reminder = page.myProfile.reminder,
+            myBirthday = page.myProfile.birthday,
+            busy = page.busy,
             onPerson = onPerson,
             onMine = onMine,
             onIdeas = onIdeas,
             onReminder = viewModel::onReminder,
             onBirthday = { on ->
-                if (on)
-                    viewModel.onSheet(
-                        sheet = WishlistSheetUi.Birthday(
-                            birthday = BirthdayDomain(
-                                month = state.today.month.number,
-                                day = state.today.day,
-                            ),
-                        ),
-                    )
-                else viewModel.onBirthdayRemoved()
+                if (on) viewModel.onAddBirthday() else viewModel.onBirthdayRemoved()
             },
         )
     }

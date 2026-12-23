@@ -18,8 +18,8 @@ import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

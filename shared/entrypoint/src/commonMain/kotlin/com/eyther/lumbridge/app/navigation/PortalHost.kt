@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
@@ -35,6 +34,7 @@ import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseho
 import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.viewmodel.koinViewModel

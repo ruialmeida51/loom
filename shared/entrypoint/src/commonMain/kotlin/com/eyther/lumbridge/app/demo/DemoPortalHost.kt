@@ -34,6 +34,7 @@ import com.eyther.lumbridge.app.demo.data.DemoSavingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
+import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStatementDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.app.demo.data.DemoWishlistsDataSource
@@ -43,7 +44,6 @@ import com.eyther.lumbridge.app.navigation.HouseholdHost
 import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -54,12 +54,12 @@ import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
 import com.eyther.lumbridge.di.providedAccountModules
 import com.eyther.lumbridge.di.providedHouseholdModules
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
-import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdChoiceUi
 import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.insights.data.export.CommonStatementExportDataSource
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.KoinIsolatedContext
@@ -136,7 +136,7 @@ internal fun DemoPortalHost(
                     savingsDataSource = DemoSavingsDataSource(store = store),
                     dinnerDataSource = DemoDinnerDataSource(store = store),
                     wishlistsDataSource = DemoWishlistsDataSource(store = store),
-                    starterMealsDataSource = CommonStarterMealsDataSource(),
+                    starterMealsDataSource = DemoStarterMealsDataSource(),
                 ),
             )
         }

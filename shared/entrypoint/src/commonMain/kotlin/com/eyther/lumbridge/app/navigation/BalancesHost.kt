@@ -7,7 +7,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -18,7 +17,6 @@ import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.BalancesDestination
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.navigation.sheet.ExpensesSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -40,7 +38,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
-import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_new_account
@@ -55,7 +53,8 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 internal fun BalancesHost(
-    context: HouseholdContextDomain,
+    redirectTo: RedirectTo?,
+    onRedirectHandled: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = BalancesDestination.Overview) {
@@ -87,20 +86,12 @@ internal fun BalancesHost(
     )
     LaunchedEffect(destination) { onRootChanged(destination == BalancesDestination.Overview) }
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
-    val pendingPush by PendingPush.destination.collectAsState()
-    LaunchedEffect(pendingPush) {
-        val push = pendingPush
-        if (
-            push != null &&
-                push.householdId == context.id &&
-                (push.route == "money" || push.route == "insights")
-        ) {
-            overviewViewModel.onAccountSelected(push.accountId ?: context.id)
-            PendingPush.clear()
-            navigator.resetTo(BalancesDestination.Overview)
-            if (push.route == "insights") navigator.navigateTo(BalancesDestination.Insights)
-        }
-    }
+    HandleRedirects(
+        redirectTo = redirectTo,
+        navigator = navigator,
+        onAccountSelected = overviewViewModel::onAccountSelected,
+        onRedirectHandled = onRedirectHandled,
+    )
     // A suggested repayment opened as a payment, for part of it or for another day.
     val onOpenSuggestion: (suggestion: SuggestedSettlementDomain) -> Unit = { suggestion ->
         overviewViewModel.state.value.account?.let { account ->
@@ -399,7 +390,7 @@ internal fun BalancesHost(
             ) {
                 BalancesScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
             }
-            // Old saved routes and push links open the balances they used to lead to.
+            // Old saved routes open the balances they used to lead to.
             BalancesDestination.Insights ->
                 LaunchedEffect(Unit) {
                     navigator.resetTo(BalancesDestination.Overview)
@@ -436,4 +427,34 @@ private fun MoneyFlow(
         content = content,
     )
     BusyNavigationGuard(busy = state.busy)
+}
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    navigator: Navigator,
+    onAccountSelected: (accountId: String) -> Unit,
+    onRedirectHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Money -> {
+                onAccountSelected(redirectTo.accountId)
+                navigator.resetTo(BalancesDestination.Overview)
+                onRedirectHandled()
+            }
+            is RedirectTo.Balances -> {
+                onAccountSelected(redirectTo.accountId)
+                navigator.resetTo(BalancesDestination.Overview)
+                navigator.navigateTo(BalancesDestination.Balances)
+                onRedirectHandled()
+            }
+            is RedirectTo.Tasks,
+            is RedirectTo.Dinner,
+            is RedirectTo.Savings,
+            is RedirectTo.Wishlists,
+            null,
+            -> Unit
+        }
+    }
 }

@@ -40,10 +40,8 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_show_ide
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_some_shared
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_will_remind
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.GiftIdeasScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -54,32 +52,42 @@ private const val SHORT_NOTICE_DAYS = 3
 
 /** Ideas for somebody's present, kept to yourself or planned with the others. */
 @Composable
-fun GiftIdeasScreen(viewModel: WishlistsScreenViewModelContract, personId: String) {
+fun GiftIdeasScreen(
+    viewModel: GiftIdeasScreenViewModelContract,
+    onIdea: (idea: GiftIdeaDomain, person: MemberDomain) -> Unit,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val birthday = state.lists.profile(userId = personId).birthday?.next(today = state.today)
-    WishlistsPage(state = state, viewModel = viewModel, tag = "gift_ideas_content") {
+    val page = state.page
+    val birthday = page.lists.profile(userId = state.personId).birthday?.next(today = page.today)
+    WishlistsPage(
+        page = page,
+        tag = "gift_ideas_content",
+        onRefresh = viewModel::onRefresh,
+        onDismissError = viewModel::onDismissError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
+        showsActionError = !state.showsSharing,
+    ) {
         giftIdeasItems(
-            name = state.member(id = personId)?.name.orEmpty(),
-            ideas = state.lists.openIdeas(forUserId = personId).toImmutableList(),
-            given = state.lists.givenIdeas(forUserId = personId).toImmutableList(),
-            members = state.members,
-            coGivers = state.othersThan(id = personId).toImmutableList(),
-            userId = state.userId,
+            name = state.person?.name.orEmpty(),
+            ideas = state.ideas,
+            given = state.given,
+            members = page.members,
+            coGivers = state.coGivers,
+            userId = page.userId,
             reminderOn = birthday?.let {
                 reminderDay(
                     birthday = it,
-                    reminder = state.myProfile.reminder,
-                    today = state.today,
+                    reminder = page.myProfile.reminder,
+                    today = page.today,
                 )
             },
-            busy = state.busy,
-            onIdea = { viewModel.onSheet(WishlistSheetUi.Idea(idea = it)) },
-            quickIdea = state.quickIdeaTitle(forUserId = personId),
-            onQuickIdea = { title ->
-                viewModel.onQuickIdeaChanged(forUserId = personId, title = title)
-            },
+            busy = page.busy,
+            canOpen = !page.busy && state.person != null,
+            onIdea = { idea -> state.person?.let { person -> onIdea(idea, person) } },
+            quickIdea = state.quickIdea?.title.orEmpty(),
+            onQuickIdea = viewModel::onQuickIdeaChanged,
             onSaveQuickIdea = viewModel::onSaveQuickIdea,
-            onShare = { viewModel.onSheet(WishlistSheetUi.SharedIdeas(forUserId = personId)) },
+            onShare = viewModel::onOpenSharing,
         )
     }
 }
@@ -110,6 +118,7 @@ private fun LazyListScope.giftIdeasItems(
     userId: String,
     reminderOn: LocalDate?,
     busy: Boolean,
+    canOpen: Boolean,
     onIdea: (idea: GiftIdeaDomain) -> Unit,
     quickIdea: String,
     onQuickIdea: (title: String) -> Unit,
@@ -140,7 +149,7 @@ private fun LazyListScope.giftIdeasItems(
                         glyph = Glyph.GIFT,
                         glyphTone = LoomTone.LILAC,
                         // Only its author can change an idea someone shared.
-                        enabled = !busy && idea.authorId == userId,
+                        enabled = canOpen && idea.authorId == userId,
                         onClick = { onIdea(idea) },
                     )
                 }
@@ -184,7 +193,7 @@ private fun LazyListScope.giftIdeasItems(
     }
     if (given.isNotEmpty())
         item(key = "given") {
-            GivenCard(given = given, userId = userId, enabled = !busy, onIdea = onIdea)
+            GivenCard(given = given, userId = userId, enabled = canOpen, onIdea = onIdea)
         }
 }
 

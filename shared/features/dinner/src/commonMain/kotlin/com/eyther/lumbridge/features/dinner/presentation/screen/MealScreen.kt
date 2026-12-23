@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomButton
@@ -65,7 +67,8 @@ import com.eyther.lumbridge.features.dinner.presentation.components.IngredientRo
 import com.eyther.lumbridge.features.dinner.presentation.components.MealPicture
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
-import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -78,9 +81,17 @@ private val MealPictureHeight = 150.dp
 
 /** One meal: what it takes for how many, the notes, and when it was last on the table. */
 @Composable
-fun MealScreen(viewModel: DinnerScreenViewModelContract, mealKey: String) {
+fun MealScreen(
+    viewModel: MealScreenViewModelContract,
+    onPlan: (meal: MealDomain) -> Unit,
+    onDeleted: () -> Unit,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val meal = state.book.meal(key = mealKey)
+    HandleRedirects(
+        redirectTo = state.redirectTo,
+        onDeleted = onDeleted,
+        onHandled = viewModel::onNavigationHandled,
+    )
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -89,14 +100,11 @@ fun MealScreen(viewModel: DinnerScreenViewModelContract, mealKey: String) {
         },
     ) {
         InnerMealScreen(
-            meal = meal,
-            ingredients = meal?.let { state.ingredients(meal = it) } ?: persistentListOf(),
-            needed = meal?.let { state.needs(meal = it) } ?: persistentListOf(),
-            servings = meal?.let { state.servingsFor(meal = it) } ?: 1,
-            cooked = meal
-                ?.let { state.book.cookedOn(meal = it, today = state.today) }
-                .orEmpty()
-                .toImmutableList(),
+            meal = state.meal,
+            ingredients = state.ingredients,
+            needed = state.needed,
+            servings = state.servings,
+            cooked = state.cooked,
             members = state.members,
             userId = state.userId,
             today = state.today,
@@ -106,14 +114,39 @@ fun MealScreen(viewModel: DinnerScreenViewModelContract, mealKey: String) {
             loadError = state.loadError,
             error = state.actionError,
             onRetry = viewModel::onRefresh,
-            onServings = { servings ->
-                meal?.let { viewModel.onServingsChanged(meal = it, servings = servings) }
-            },
+            onServings = viewModel::onServingsChanged,
             onToggle = viewModel::onIngredientToggled,
             onAddToList = viewModel::onAddToList,
-            onPlan = { meal?.let(viewModel::onPlanMeal) },
+            onPlan = { state.meal?.let(onPlan) },
             onDismissError = viewModel::onDismissError,
         )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_meal",
+            onConfirm = viewModel::onConfirmDelete,
+            onDismiss = viewModel::onDismissDelete,
+            error = state.deleteError,
+        )
+    }
+}
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    onDeleted: () -> Unit,
+    onHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Deleted -> {
+                onDeleted()
+                onHandled()
+            }
+            null -> Unit
+        }
     }
 }
 

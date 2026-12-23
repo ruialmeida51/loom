@@ -10,10 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.eyther.lumbridge.app.LoomApp
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.openAuthenticationCallback
 import com.eyther.lumbridge.core.data.local.PlatformStorage
 import com.eyther.lumbridge.features.settings.data.notifications.PushPlatform
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 
 // AppCompatActivity applies the per-app language picked in the app before Android 13.
 class MainActivity : AppCompatActivity() {
