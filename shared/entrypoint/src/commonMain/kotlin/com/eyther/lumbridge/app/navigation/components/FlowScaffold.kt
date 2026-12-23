@@ -12,7 +12,7 @@ import com.eyther.lumbridge.core.presentation.components.toolbar.Toolbar
 
 @Composable
 internal fun FlowScaffold(
-    title: String,
+    title: String?,
     onBack: () -> Unit,
     backEnabled: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},

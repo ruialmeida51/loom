@@ -60,12 +60,15 @@ These capabilities extend the current monthly recurring expense schedules with p
 
 Member departures must preserve historical expenses and outstanding balances. Switching or leaving a household must not mix its information with another household.
 
+## Delivered: what the home keeps together
+
+House holds four tiles: Dinner (tonight, the week and the home's own meals), Savings (shared goals),
+Wishlists (secret claims, chipping in, gift ideas and birthdays) and Notes, with What's new below.
+
 ## Further improvements
 
 - Widgets and shortcuts for groceries and reminders.
-- Household notes for important contacts, instructions, and announcements.
 - RSS subscription management, folders, search, and saved articles.
-- Meal planning that can add ingredients to a shopping list.
 - Deeper spending forecasts and category budgets, guided by regular household use.
 
 Receipt scanning/OCR, pantry inventory, banking integrations, and full chat remain later candidates. Receipt attachments precede automated scanning.

@@ -86,8 +86,20 @@
     <string name="icon_document">Document</string>
     <string name="icon_moon">Look</string>
     <string name="icon_key">Code</string>
+    <string name="icon_server">System</string>
+    <string name="icon_camera">Camera</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_repairs">Repairs</string>
+    <string name="icon_private">Private</string>
+    <string name="icon_visible">Visible</string>
+    <string name="icon_shuffle">Shuffle</string>
+    <string name="icon_time">Time</string>
+    <string name="icon_tip">Tip</string>
+    <string name="icon_remove_one">One less</string>
+    <string name="icon_call">Call</string>
+    <string name="calendar_yesterday">Yesterday</string>
+    <string name="icon_previous">Previous</string>
+    <string name="joined_and">%1$s and %2$s</string>
     <string name="icon_games">Games</string>
-    <string name="icon_hint">Hint</string>
-    <string name="icon_show">Show</string>
     <string name="icon_hide">Hide</string>
 </resources>

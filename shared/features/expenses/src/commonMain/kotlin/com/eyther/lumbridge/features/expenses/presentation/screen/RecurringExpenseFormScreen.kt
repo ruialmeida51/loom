@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -31,13 +32,14 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
-import com.eyther.lumbridge.features.expenses.generated.resources.bill_day
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_future_only
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_next_on
 import com.eyther.lumbridge.features.expenses.generated.resources.form_save
+import com.eyther.lumbridge.features.expenses.generated.resources.split_each
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
+import com.eyther.lumbridge.features.expenses.presentation.mapper.billDayText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.paysText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
@@ -75,6 +77,7 @@ fun RecurringExpenseFormScreen(
         split = state.split,
         nextOn = state.nextOn,
         billDay = state.billDay,
+        equalShare = state.equalShare,
         loading = state.loading,
         ready = state.rule != null,
         busy = state.busy,
@@ -103,6 +106,7 @@ private fun InnerRecurringExpenseFormScreen(
     split: ExpenseSplitSelectionDomain,
     nextOn: LocalDate?,
     billDay: Int?,
+    equalShare: String?,
     loading: Boolean,
     ready: Boolean,
     busy: Boolean,
@@ -124,7 +128,7 @@ private fun InnerRecurringExpenseFormScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(LoomSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
             when {
                 loading -> LoadingForm()
@@ -156,22 +160,26 @@ private fun InnerRecurringExpenseFormScreen(
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_split"),
                             title = splitMethodTitle(split.method),
-                            description = pluralStringResource(
-                                Res.plurals.split_participant_count,
-                                split.participants.size,
-                                split.participants.size,
-                            ),
-                            glyph = Glyph.PERSON,
+                            description = equalShare
+                                ?.let { stringResource(Res.string.split_each, it) }
+                                ?: pluralStringResource(
+                                    Res.plurals.split_participant_count,
+                                    split.participants.size,
+                                    split.participants.size,
+                                ),
+                            glyph = Glyph.HOUSEHOLD,
                             onClick = onSplit,
                             enabled = !busy && splitEnabled,
                         )
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_date"),
-                            title = billDay?.let { stringResource(Res.string.bill_day, it) }
-                                .orEmpty(),
+                            title = billDay?.let { billDayText(it) }.orEmpty(),
                             description = nextOn?.let {
-                                stringResource(Res.string.bill_next_on, calendarDateText(it))
+                                stringResource(
+                                    Res.string.bill_next_on,
+                                    calendarDateText(day = it.day, month = it.month),
+                                )
                             },
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
@@ -179,9 +187,13 @@ private fun InnerRecurringExpenseFormScreen(
                         )
                     }
                     Text(
-                        stringResource(Res.string.bill_future_only),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = LoomSpacing.content),
+                        text = stringResource(Res.string.bill_future_only),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -195,7 +207,7 @@ private fun InnerRecurringExpenseFormScreen(
         LoomButton(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(LoomSpacing.content)
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
                 .testTag("save_recurring"),
             text = stringResource(Res.string.form_save),
             onClick = onSave,

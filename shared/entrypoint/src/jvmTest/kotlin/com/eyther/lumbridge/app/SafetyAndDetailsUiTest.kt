@@ -95,7 +95,8 @@ class SafetyAndDetailsUiTest {
             startApp()
             onNodeWithTag("navigation_house").performClick()
             awaitLoadedDestination("house_content")
-            onNodeWithTag("open_household_details").performClick()
+            onNodeWithTag("house_menu").performClick()
+            onNodeWithText("Household details").performClick()
             awaitLoadedDestination("household_details_content")
             onNodeWithText("EUR, Lisbon time").assertIsDisplayed()
             onNodeWithText("Owner").assertExists()
@@ -152,7 +153,10 @@ class SafetyAndDetailsUiTest {
     fun splitUsesStackedFullWidthActionsAndAMenuBesideTheMethod() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, 1.3f)) {
             startApp()
+            // Clear of the floating button, which covers the tiles on a screen this small.
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
             onNodeWithTag("home_add_expense").performClick()
+            awaitLoadedDestination("expense_title")
             onNodeWithTag("expense_title").performTextInput("Dinner together")
             onNodeWithTag("expense_amount").performTextInput("30.00")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()

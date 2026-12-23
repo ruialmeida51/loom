@@ -35,7 +35,7 @@ class SessionRecoveryUiTest {
                         SessionScreen(
                             viewModel = viewModel,
                             signedOutContent = { Text("Login surface") },
-                            authenticatedContent = { _, _, _, _ -> Text("Household surface") },
+                            authenticatedContent = { _, _, _, _, _ -> Text("Household surface") },
                         )
                     }
                 }

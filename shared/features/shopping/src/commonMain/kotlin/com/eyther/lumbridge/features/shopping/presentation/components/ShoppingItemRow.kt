@@ -50,7 +50,7 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 // Tall enough to grab the handle comfortably.
-internal val ShoppingRowHeight = 56.dp
+internal val ShoppingRowHeight = 48.dp
 internal val ShoppingCheckboxWidth = 48.dp // CheckCircle, with its touch padding.
 private val QuantityMaximumWidth = 120.dp
 private const val LARGE_TEXT_SCALE = 1.2f

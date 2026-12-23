@@ -13,11 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +29,17 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.DialogActions
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
@@ -57,6 +59,8 @@ import com.eyther.lumbridge.features.expenses.generated.resources.form_descripti
 import com.eyther.lumbridge.features.expenses.generated.resources.form_save
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import org.jetbrains.compose.resources.stringResource
+
+private val TitleSize = 18.sp
 
 /** Draft capture is independent of reference-data loading; IME Next moves into the description. */
 @Composable
@@ -92,7 +96,10 @@ internal fun ExpenseCaptureFields(
             value = title,
             label = stringResource(Res.string.form_description),
             placeholder = stringResource(Res.string.form_description_hint),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontSize = TitleSize,
+                fontWeight = FontWeight.Medium,
+            ),
             enabled = enabled,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
@@ -127,19 +134,16 @@ private fun CurrencyMenu(
                 decorative = true,
             )
         }
-        DropdownMenu(
+        LoomMenu(
             modifier = Modifier.heightIn(max = 360.dp),
             expanded = expanded,
-            onDismissRequest = { expanded = false },
+            onDismiss = { expanded = false },
         ) {
             TravelCurrencyDomain.codes.forEach { code ->
-                DropdownMenuItem(
+                LoomMenuItem(
                     modifier = Modifier.testTag("currency_$code"),
-                    text = { Text(code) },
-                    trailingIcon = {
-                        if (code == currency)
-                            LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                    },
+                    text = code,
+                    selected = code == currency,
                     onClick = {
                         expanded = false
                         onCurrency(code)
@@ -248,23 +252,19 @@ private fun RateDialog(
 ) {
     var text by remember { mutableStateOf(conversion.rate.orEmpty()) }
     AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.currency_rate_title)) },
         text = {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth().testTag("rate_field"),
+            LabelledTextField(
+                modifier = Modifier.testTag("rate_field"),
                 value = text,
                 onValueChange = { text = it },
-                label = {
-                    Text(
-                        stringResource(
-                            Res.string.currency_rate_label,
-                            conversion.from,
-                            conversion.to,
-                        ),
-                    )
-                },
-                singleLine = true,
+                label = stringResource(
+                    Res.string.currency_rate_label,
+                    conversion.from,
+                    conversion.to,
+                ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
         },

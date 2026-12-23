@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 internal sealed interface PortalDestination : NavDestination {
     @Stable @Serializable data object Household : PortalDestination
 
-    @Stable @Serializable data object Households : PortalDestination
+    @Stable @Serializable data object CreateHousehold : PortalDestination
+
+    @Stable @Serializable data object JoinHousehold : PortalDestination
 
     @Stable @Serializable data object Account : PortalDestination
 

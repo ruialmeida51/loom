@@ -198,7 +198,7 @@ private fun InnerSettleUpScreen(
 private fun SettleUpHero(balance: BalanceSummaryUi) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(LoomTone.MINT).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {

@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.app.demo.data
 
 import com.eyther.lumbridge.core.domain.newId
-import com.eyther.lumbridge.core.domain.nowIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.feed.data.network.validation.parseFeedUrl
@@ -78,7 +77,7 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
                     id = subscriptionId,
                     url = address,
                     publisher = Url(address).host,
-                    lastFetchedAt = nowIso(),
+                    lastLoadedAt = Clock.System.now(),
                     status = FeedSubscriptionStatusDomain.READY,
                 )
         }

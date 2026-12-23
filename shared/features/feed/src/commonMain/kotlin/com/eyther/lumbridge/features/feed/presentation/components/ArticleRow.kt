@@ -26,7 +26,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 
 private val RowPictureWidth = 104.dp
-private val RowMinimumHeight = 84.dp
+private val RowMinimumHeight = 80.dp
 
 /** One story as a short row, for a glance at the news outside the reader. */
 @Composable
@@ -49,7 +49,7 @@ fun ArticleRow(article: ArticlePreviewUi, onOpen: () -> Unit, modifier: Modifier
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = RowMinimumHeight)
-                    .padding(end = LoomSpacing.content, top = 12.dp, bottom = 12.dp),
+                    .padding(end = LoomSpacing.content, top = 10.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(
                     space = 2.dp,
                     alignment = Alignment.CenterVertically,
@@ -57,12 +57,12 @@ fun ArticleRow(article: ArticlePreviewUi, onOpen: () -> Unit, modifier: Modifier
             ) {
                 Text(
                     text = article.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 3,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = article.source,
+                    text = articleSourceText(article),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -77,7 +77,7 @@ fun ArticleRow(article: ArticlePreviewUi, onOpen: () -> Unit, modifier: Modifier
 @Composable
 fun ArticleRowLoading(modifier: Modifier = Modifier) {
     LoomCard(modifier = modifier.testTag("loading_rows")) {
-        LoadingLine(widthFraction = .8f, style = MaterialTheme.typography.titleSmall)
+        LoadingLine(widthFraction = .8f, style = MaterialTheme.typography.titleMedium)
         LoadingLine(widthFraction = .4f, style = MaterialTheme.typography.bodySmall)
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -51,7 +50,7 @@ private val CursorRoom = 4.dp
  * it and whatever else belongs to the sum below. [currencyAction] sits right after the amount.
  */
 @Composable
-internal fun MoneyEntryCard(
+fun MoneyEntryCard(
     tone: LoomTone,
     amount: String,
     currency: String?,
@@ -66,7 +65,7 @@ internal fun MoneyEntryCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(tone).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -100,7 +99,7 @@ internal fun MoneyEntryCard(
 private fun CurrencySymbol(currency: String) {
     Text(
         text = MoneyDomain.symbol(currency),
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -116,7 +115,7 @@ private fun AmountField(
     val focusManager = LocalFocusManager.current
     val typography = MaterialTheme.typography
     val style = if (amount.length <= LARGE_AMOUNT_LENGTH) {
-        typography.displayMedium
+        typography.displayLarge
     } else {
         typography.headlineMedium
     }

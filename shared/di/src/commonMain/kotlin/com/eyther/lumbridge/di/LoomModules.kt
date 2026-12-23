@@ -17,6 +17,8 @@ import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
 import com.eyther.lumbridge.features.admin.domain.datasource.AdminDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -30,10 +32,14 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdManage
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
+import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
 import org.koin.core.module.Module
 
 fun applicationModules(): List<Module> = listOf(ApplicationModule().module())
@@ -79,6 +85,12 @@ fun providedHouseholdModules(
     settingsDataSource: SettingsDataSource,
     paymentHandlesDataSource: PaymentHandlesDataSource,
     exchangeRateDataSource: ExchangeRateDataSource,
+    houseNotesDataSource: HouseNotesDataSource,
+    houseActivityDataSource: HouseActivityDataSource,
+    savingsDataSource: SavingsDataSource,
+    dinnerDataSource: DinnerDataSource,
+    wishlistsDataSource: WishlistsDataSource,
+    starterMealsDataSource: StarterMealsDataSource,
 ): List<Module> =
     listOf(
         HouseholdModule().module(),
@@ -102,6 +114,12 @@ fun providedHouseholdModules(
                 settingsDataSource = settingsDataSource,
                 paymentHandlesDataSource = paymentHandlesDataSource,
                 exchangeRateDataSource = exchangeRateDataSource,
+                houseNotesDataSource = houseNotesDataSource,
+                houseActivityDataSource = houseActivityDataSource,
+                savingsDataSource = savingsDataSource,
+                dinnerDataSource = dinnerDataSource,
+                wishlistsDataSource = wishlistsDataSource,
+                starterMealsDataSource = starterMealsDataSource,
             )
             .module(),
     )

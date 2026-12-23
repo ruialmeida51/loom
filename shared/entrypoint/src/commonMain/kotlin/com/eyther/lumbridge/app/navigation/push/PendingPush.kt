@@ -8,7 +8,14 @@ import kotlinx.coroutines.flow.asStateFlow
  * chores arrive as "reminders" and expenses as "money".
  */
 object PendingPush {
-    private val routes = setOf("money", "tasks", "reminders", "insights")
+    private val routes = setOf(
+        "money",
+        "tasks",
+        "reminders",
+        "insights",
+        "savings",
+        "wishlists",
+    )
     private val mutable = MutableStateFlow<PushDestination?>(null)
     val destination = mutable.asStateFlow()
 

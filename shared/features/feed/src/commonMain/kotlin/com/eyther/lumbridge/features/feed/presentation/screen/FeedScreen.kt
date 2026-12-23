@@ -20,15 +20,14 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginatedLazyColumn
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginationUi
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.feed.domain.model.StarterFeedDomain
 import com.eyther.lumbridge.features.feed.generated.resources.Res
 import com.eyther.lumbridge.features.feed.generated.resources.feed_empty_description
-import com.eyther.lumbridge.features.feed.generated.resources.feed_manage
 import com.eyther.lumbridge.features.feed.generated.resources.feed_no_articles
 import com.eyther.lumbridge.features.feed.generated.resources.feed_retry
 import com.eyther.lumbridge.features.feed.generated.resources.feed_starter_sources
@@ -45,7 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 fun FeedScreen(
     viewModel: FeedScreenViewModelContract,
     onOpen: (url: String) -> Unit,
-    onManageFeeds: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val listState = rememberLazyListState()
@@ -68,7 +66,6 @@ fun FeedScreen(
             onOpen = onOpen,
             onDismiss = viewModel::onDismissError,
             onRetry = viewModel::onRetry,
-            onManageFeeds = onManageFeeds,
         )
     }
 }
@@ -92,7 +89,6 @@ private fun InnerFeedScreen(
     onOpen: (url: String) -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
-    onManageFeeds: () -> Unit,
 ) {
     PaginatedLazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("feed_content"),
@@ -100,20 +96,9 @@ private fun InnerFeedScreen(
         pagination = pagination,
         onLoadMore = onLoadMore,
         onRetryLoadMore = onRetryLoadMore,
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = LoomSpacing.small, bottom = LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "manage_feeds") {
-            GroupedSurface {
-                NavigationRow(
-                    modifier = Modifier.testTag("manage_feeds"),
-                    title = stringResource(Res.string.feed_manage),
-                    glyph = Glyph.FEED,
-                    onClick = onManageFeeds,
-                )
-            }
-        }
-
         error?.let { message ->
             item(key = "error") {
                 RetryNotice(

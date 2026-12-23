@@ -142,7 +142,7 @@ private fun RequiredRow() {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = stringResource(Res.string.consent_required),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = stringResource(Res.string.consent_required_description),

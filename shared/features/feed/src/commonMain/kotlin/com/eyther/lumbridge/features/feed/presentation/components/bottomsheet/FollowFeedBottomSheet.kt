@@ -1,12 +1,11 @@
 package com.eyther.lumbridge.features.feed.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.feed.generated.resources.Res
@@ -35,12 +34,10 @@ fun FollowFeedBottomSheet(
         actionModifier = Modifier.testTag("follow_feed_submit"),
     ) {
         Text(stringResource(Res.string.ui_paste_an_rss_or_atom_feed_url_articles_will))
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+        LabelledTextField(
             value = url,
             onValueChange = onUrl,
-            label = { Text(stringResource(Res.string.ui_feed_url_hint)) },
-            singleLine = true,
+            label = stringResource(Res.string.ui_feed_url_hint),
             enabled = !busy,
         )
         formError?.let { message ->

@@ -1,0 +1,215 @@
+<resources>
+    <!-- One array per meal: its name, its notes, then every ingredient as "name|amount". -->
+    <string-array name="meal_bacalhau_bras">
+        <item>Bacalhau à Brás</item>
+        <item>Desliga o lume antes de juntar os ovos, para ficarem cremosos.</item>
+        <item>Bacalhau desfiado|400 g</item>
+        <item>Batata palha|200 g</item>
+        <item>Ovos|6</item>
+        <item>Cebolas|2</item>
+        <item>Alho|2</item>
+        <item>Azeitonas pretas|1 mão-cheia</item>
+        <item>Salsa|1 molho</item>
+    </string-array>
+    <string-array name="meal_bacalhau_natas">
+        <item>Bacalhau com natas</item>
+        <item>Vai ao forno até ficar dourado por cima.</item>
+        <item>Bacalhau|600 g</item>
+        <item>Batatas|800 g</item>
+        <item>Natas|400 ml</item>
+        <item>Leite|300 ml</item>
+        <item>Cebolas|2</item>
+        <item>Farinha|2 c. sopa</item>
+        <item>Queijo ralado|50 g</item>
+    </string-array>
+    <string-array name="meal_caldo_verde">
+        <item>Caldo verde</item>
+        <item>A couve entra só nos últimos cinco minutos.</item>
+        <item>Batatas|700 g</item>
+        <item>Couve-galega cortada|300 g</item>
+        <item>Chouriço|1</item>
+        <item>Cebolas|1</item>
+        <item>Alho|2</item>
+    </string-array>
+    <string-array name="meal_arroz_pato">
+        <item>Arroz de pato</item>
+        <item>Coze o arroz no caldo do pato.</item>
+        <item>Pato|1</item>
+        <item>Arroz|400 g</item>
+        <item>Chouriço|1</item>
+        <item>Bacon|100 g</item>
+        <item>Cebolas|1</item>
+        <item>Laranja|1</item>
+    </string-array>
+    <string-array name="meal_frango_piripiri">
+        <item>Frango piri-piri</item>
+        <item>Se puderes, deixa o frango no molho de um dia para o outro.</item>
+        <item>Frango inteiro|1</item>
+        <item>Piri-piri|2 c. chá</item>
+        <item>Limões|1</item>
+        <item>Alho|4</item>
+        <item>Batatas|800 g</item>
+    </string-array>
+    <string-array name="meal_massada_peixe">
+        <item>Massada de peixe</item>
+        <item>Qualquer peixe firme serve.</item>
+        <item>Peixe branco|600 g</item>
+        <item>Massa cotovelos|300 g</item>
+        <item>Camarão|200 g</item>
+        <item>Tomates|4</item>
+        <item>Pimentos|1</item>
+        <item>Coentros|1 molho</item>
+    </string-array>
+    <string-array name="meal_carne_alentejana">
+        <item>Carne de porco à alentejana</item>
+        <item>Deixa primeiro as amêijoas em água com sal, para largarem a areia.</item>
+        <item>Carne de porco em cubos|700 g</item>
+        <item>Amêijoas|600 g</item>
+        <item>Batatas|700 g</item>
+        <item>Vinho branco|200 ml</item>
+        <item>Alho|4</item>
+        <item>Coentros|1 molho</item>
+    </string-array>
+    <string-array name="meal_feijoada">
+        <item>Feijoada</item>
+        <item>No dia seguinte ainda está melhor.</item>
+        <item>Feijão encarnado|800 g</item>
+        <item>Enchidos|2</item>
+        <item>Entrecosto|500 g</item>
+        <item>Couve lombarda|1</item>
+        <item>Cenouras|3</item>
+        <item>Arroz|300 g</item>
+    </string-array>
+    <string-array name="meal_bitoque">
+        <item>Bitoque</item>
+        <item>Sempre com ovo a cavalo.</item>
+        <item>Bifes|4</item>
+        <item>Ovos|4</item>
+        <item>Batatas|800 g</item>
+        <item>Alho|4</item>
+        <item>Arroz|200 g</item>
+        <item>Alface|1</item>
+    </string-array>
+    <string-array name="meal_polvo_lagareiro">
+        <item>Polvo à lagareiro</item>
+        <item>Muito azeite, e batatas a murro.</item>
+        <item>Polvo|1.5 kg</item>
+        <item>Batatas pequenas|1 kg</item>
+        <item>Alho|6</item>
+        <item>Azeite|200 ml</item>
+        <item>Cebolas|1</item>
+    </string-array>
+    <string-array name="meal_empadao">
+        <item>Empadão</item>
+        <item>Bom para aproveitar restos de carne.</item>
+        <item>Carne picada|500 g</item>
+        <item>Batatas|1 kg</item>
+        <item>Leite|150 ml</item>
+        <item>Cebolas|1</item>
+        <item>Polpa de tomate|200 g</item>
+        <item>Ovos|1</item>
+    </string-array>
+    <string-array name="meal_ervilhas_ovos">
+        <item>Ervilhas com ovos escalfados</item>
+        <item>Parte os ovos diretamente para o tacho e tapa.</item>
+        <item>Ervilhas|600 g</item>
+        <item>Ovos|4</item>
+        <item>Chouriço|1</item>
+        <item>Cebolas|1</item>
+        <item>Tomates|2</item>
+    </string-array>
+    <string-array name="meal_caril_grao">
+        <item>Caril de grão</item>
+        <item>Frita primeiro as especiarias.</item>
+        <item>Grão|800 g</item>
+        <item>Leite de coco|400 ml</item>
+        <item>Arroz|300 g</item>
+        <item>Cebolas|2</item>
+        <item>Caril em pó|2 c. sopa</item>
+        <item>Coentros|1 molho</item>
+    </string-array>
+    <string-array name="meal_sopa_grao">
+        <item>Sopa de grão com espinafres</item>
+        <item>Tritura metade do grão para engrossar.</item>
+        <item>Grão|800 g</item>
+        <item>Espinafres|300 g</item>
+        <item>Batatas|300 g</item>
+        <item>Cebolas|1</item>
+        <item>Alho|2</item>
+    </string-array>
+    <string-array name="meal_salada_atum">
+        <item>Salada de atum com feijão-frade</item>
+        <item>Nada para cozinhar quando está calor.</item>
+        <item>Feijão-frade|800 g</item>
+        <item>Atum|400 g</item>
+        <item>Ovos|4</item>
+        <item>Cebolas|1</item>
+        <item>Salsa|1 molho</item>
+    </string-array>
+    <string-array name="meal_massa_atum">
+        <item>Massa com atum</item>
+        <item>Guarda um pouco da água da massa para o molho.</item>
+        <item>Massa|400 g</item>
+        <item>Atum|300 g</item>
+        <item>Natas|200 ml</item>
+        <item>Cebolas|1</item>
+        <item>Milho|150 g</item>
+    </string-array>
+    <string-array name="meal_bolonhesa">
+        <item>Esparguete à bolonhesa</item>
+        <item>Faz a dobrar e congela metade.</item>
+        <item>Esparguete|400 g</item>
+        <item>Carne picada|500 g</item>
+        <item>Polpa de tomate|500 g</item>
+        <item>Cebolas|1</item>
+        <item>Cenouras|2</item>
+        <item>Queijo ralado|80 g</item>
+    </string-array>
+    <string-array name="meal_acorda">
+        <item>Açorda alentejana</item>
+        <item>O pão da véspera é o melhor para isto.</item>
+        <item>Pão da véspera|500 g</item>
+        <item>Ovos|4</item>
+        <item>Alho|4</item>
+        <item>Coentros|1 molho</item>
+        <item>Azeite|100 ml</item>
+    </string-array>
+    <string-array name="meal_jardineira">
+        <item>Jardineira</item>
+        <item>Um só tacho, que se faz sozinho.</item>
+        <item>Carne de vaca em cubos|700 g</item>
+        <item>Batatas|600 g</item>
+        <item>Cenouras|3</item>
+        <item>Ervilhas|300 g</item>
+        <item>Feijão-verde|200 g</item>
+        <item>Tomates|3</item>
+    </string-array>
+    <string-array name="meal_legumes_forno">
+        <item>Legumes no forno com queijo feta</item>
+        <item>Tudo num só tabuleiro.</item>
+        <item>Beringelas|2</item>
+        <item>Curgetes|2</item>
+        <item>Pimentos|2</item>
+        <item>Queijo feta|200 g</item>
+        <item>Cebolas|2</item>
+        <item>Cuscuz|300 g</item>
+    </string-array>
+    <string-array name="meal_sardinhas">
+        <item>Sardinhas assadas</item>
+        <item>Sal grosso uma hora antes.</item>
+        <item>Sardinhas|1.2 kg</item>
+        <item>Batatas|800 g</item>
+        <item>Pimentos|3</item>
+        <item>Tomates|4</item>
+        <item>Broa|1</item>
+    </string-array>
+    <string-array name="meal_omelete">
+        <item>Omelete de cogumelos</item>
+        <item>Para os dias em que ninguém tem vontade.</item>
+        <item>Ovos|8</item>
+        <item>Cogumelos|300 g</item>
+        <item>Queijo ralado|80 g</item>
+        <item>Alface|1</item>
+        <item>Pão|1</item>
+    </string-array>
+</resources>

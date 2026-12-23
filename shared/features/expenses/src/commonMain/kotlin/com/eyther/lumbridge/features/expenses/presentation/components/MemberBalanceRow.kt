@@ -9,14 +9,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.balance_even
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_gets_back
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_owes
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
+import com.eyther.lumbridge.features.expenses.generated.resources.guest_outside
+import com.eyther.lumbridge.features.expenses.generated.resources.guest_owed
+import com.eyther.lumbridge.features.expenses.generated.resources.guest_owes
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
 import org.jetbrains.compose.resources.stringResource
 
@@ -25,7 +31,7 @@ internal fun MemberBalanceRow(member: MemberBalanceUi, modifier: Modifier = Modi
     val statusColor = when {
         member.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
         member.balance.isOwed -> LoomColors.positive
-        else -> MaterialTheme.colorScheme.error
+        else -> LoomColors.tone(LoomTone.PEACH).content
     }
     Row(
         modifier = modifier.padding(
@@ -41,25 +47,36 @@ internal fun MemberBalanceRow(member: MemberBalanceUi, modifier: Modifier = Modi
             picturePath = member.member.avatarPath,
         )
         Column(modifier = Modifier.weight(1f)) {
-            NameWithGuestTag(
-                name = member.member.name.ifBlank { stringResource(Res.string.former_member) },
-                isGuest = member.member.isGuest,
-                style = MaterialTheme.typography.bodyLarge,
+            Text(
+                text = member.member.name.ifBlank { stringResource(Res.string.former_member) },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
             )
-            if (!member.balance.isSettled)
-                Text(
-                    stringResource(
-                        if (member.balance.isOwed) Res.string.balance_gets_back
-                        else Res.string.balance_owes,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = statusColor,
-                )
+            Text(
+                text = standingText(member),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(
-            member.balance.amount,
-            style = MaterialTheme.typography.titleSmall,
+            text = member.balance.signedAmount,
+            style = MaterialTheme.typography.titleMedium,
             color = statusColor,
         )
     }
+}
+
+@Composable
+private fun standingText(member: MemberBalanceUi): String {
+    val isGuest = member.member.isGuest
+    return stringResource(
+        when {
+            member.balance.isSettled && isGuest -> Res.string.guest_outside
+            member.balance.isSettled -> Res.string.balance_even
+            member.balance.isOwed && isGuest -> Res.string.guest_owed
+            member.balance.isOwed -> Res.string.balance_gets_back
+            isGuest -> Res.string.guest_owes
+            else -> Res.string.balance_owes
+        },
+    )
 }

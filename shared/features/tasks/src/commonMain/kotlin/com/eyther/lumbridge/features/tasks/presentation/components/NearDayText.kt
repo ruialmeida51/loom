@@ -8,8 +8,8 @@ import kotlinx.datetime.daysUntil
 
 private const val WEEKDAY_REACH = 6
 
-/** [date] by its weekday within a week of [today], where that is unmistakable, or by its date. */
+/** [date] by its weekday within a week of [today] either way, or by its date. */
 @Composable
 internal fun nearDayText(date: LocalDate, today: LocalDate): String =
-    if (today.daysUntil(date) in 0..WEEKDAY_REACH) weekdayName(date.dayOfWeek)
+    if (today.daysUntil(date) in -WEEKDAY_REACH..WEEKDAY_REACH) weekdayName(date.dayOfWeek)
     else calendarShortDateText(date = date, currentYear = today.year)

@@ -11,7 +11,7 @@
     <string name="date_today">Hoje</string>
     <string name="date_tomorrow">Amanhã</string>
     <string name="date_yesterday">Ontem</string>
-    <string name="date_label">%1$s · %2$s · %3$s</string>
+    <string name="date_label">%1$s, %2$s, %3$s</string>
     <plurals name="date_in_days">
         <item quantity="one">Daqui a %1$d dia</item>
         <item quantity="other">Daqui a %1$d dias</item>
@@ -27,7 +27,7 @@
     <string name="task_notification_time">Hora</string>
     <string name="task_picker_done">Guardar</string>
     <string name="task_date_required">Escolhe uma data antes de adicionares uma repetição ou notificação.</string>
-    <string name="date_label_without_time">%1$s · %2$s</string>
+    <string name="date_label_without_time">%1$s, %2$s</string>
     <string name="task_options">Opções da tarefa: %1$s</string>
     <string name="task_delete_action">Eliminar</string>
     <string name="task_error_assignee">Escolhe pessoas que façam parte desta casa.</string>
@@ -51,7 +51,7 @@
     <string name="task_updated">Tarefa atualizada</string>
     <string name="plan_title">Plano</string>
     <string name="plan_only_mine">Só o meu</string>
-    <string name="plan_add_chore">Tarefa</string>
+    <string name="plan_add_chore">Adicionar tarefa</string>
     <string name="plan_kind_all">Tudo</string>
     <string name="plan_kind_chores">Tarefas</string>
     <string name="plan_kind_bills">Contas</string>
@@ -85,4 +85,6 @@
     <string name="task_remind_me">Lembrar-me</string>
     <string name="task_remind_person">Lembrar %1$s</string>
     <string name="task_remind_turn">Lembrar quem tiver a vez</string>
+    <string name="task_takes_turns">à vez</string>
+    <string name="task_remind_time">%1$s no dia</string>
 </resources>

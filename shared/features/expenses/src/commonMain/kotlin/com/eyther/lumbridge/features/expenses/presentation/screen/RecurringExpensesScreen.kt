@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
@@ -57,11 +58,12 @@ import com.eyther.lumbridge.features.expenses.generated.resources.ui_resume
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_resuming_schedules_the_next_future_entry_paused_months_are
 import com.eyther.lumbridge.features.expenses.presentation.mapper.paysText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
-import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringExpenseUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
+
+private val BillTileSize = 44.dp
 
 @Composable
 fun RecurringExpensesScreen(
@@ -185,7 +187,7 @@ private fun InnerRecurringExpensesScreen(
 private fun BillsSummaryCard(monthlyTotal: String?) {
     Surface(
         modifier = Modifier.fillMaxWidth().padding(bottom = LoomSpacing.medium),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(LoomTone.SKY).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -197,7 +199,7 @@ private fun BillsSummaryCard(monthlyTotal: String?) {
                 Text(
                     modifier = Modifier.testTag("bills_monthly_total"),
                     text = stringResource(Res.string.bills_monthly_total, it),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
             }
             Text(
@@ -239,11 +241,11 @@ private fun RecurringBillRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        IconTile(glyph = rule.category.toGlyph(), tone = rule.category.toTone())
+        IconTile(glyph = rule.category.toGlyph(), size = BillTileSize, tone = LoomTone.SKY)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = rule.title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -260,7 +262,7 @@ private fun RecurringBillRow(
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(text = row.amount, style = MaterialTheme.typography.titleSmall)
+            Text(text = row.amount, style = MaterialTheme.typography.titleMedium)
             if (rule.active)
                 Text(
                     modifier = Modifier.testTag("recurring_next_${rule.title}"),

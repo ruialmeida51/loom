@@ -24,15 +24,35 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
     /**
      * Uses the decimal representation instead of negation, which would overflow for Long.MIN_VALUE.
      */
-    fun formattedMagnitude(): String {
-        val digits = minorUnits.toString().removePrefix("-").padStart(3, '0')
+    fun formattedMagnitude(): String =
+        withSymbol(number = digits.dropLast(2) + decimalSeparator() + digits.takeLast(2))
+
+    /** For large round sums, such as a savings goal: €4,000 rather than €4000.00. */
+    fun formattedShort(): String {
+        val sign = if (minorUnits < 0) "−" else ""
+        val cents = digits.takeLast(2)
+        val decimals = if (cents == "00") "" else decimalSeparator() + cents
+        return sign + withSymbol(number = groupedThousands() + decimals)
+    }
+
+    private val digits: String
+        get() = minorUnits.toString().removePrefix("-").padStart(3, '0')
+
+    private fun groupedThousands(): String {
+        val separator = if (symbolFollowsAmount()) NO_BREAK_SPACE else ","
+        // Grouped from the end, where the thousands start.
+        return digits.dropLast(2).reversed().chunked(3).joinToString(separator).reversed()
+    }
+
+    private fun decimalSeparator(): String = if (symbolFollowsAmount()) "," else "."
+
+    // Portuguese writes the amount first, with a decimal comma: 26,33 €.
+    private fun withSymbol(number: String): String {
         val symbol = symbol(currency)
         return when {
-            // Portuguese writes the amount first, with a decimal comma: 26,33 €.
-            symbolFollowsAmount() ->
-                digits.dropLast(2) + "," + digits.takeLast(2) + NO_BREAK_SPACE + symbol
-            symbol == currency -> "$symbol " + digits.dropLast(2) + "." + digits.takeLast(2)
-            else -> symbol + digits.dropLast(2) + "." + digits.takeLast(2)
+            symbolFollowsAmount() -> number + NO_BREAK_SPACE + symbol
+            symbol == currency -> "$symbol $number"
+            else -> symbol + number
         }
     }
 

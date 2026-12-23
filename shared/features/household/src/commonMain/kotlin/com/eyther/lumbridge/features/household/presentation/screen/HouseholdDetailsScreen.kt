@@ -116,7 +116,7 @@ private fun InnerHouseholdDetailsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("household_details_content"),
         contentPadding = rootContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
         item(key = "summary") {
             HouseholdPictureHeader(
@@ -220,7 +220,7 @@ private fun InnerHouseholdDetailsScreen(
                             stringResource(Res.string.management_last_owner_hint)
                         },
                         glyph = Glyph.LOG_OUT,
-                        emphasisColor = MaterialTheme.colorScheme.error,
+                        glyphTint = MaterialTheme.colorScheme.error,
                         onClick = onLeave,
                         enabled = !busy,
                     )
@@ -230,7 +230,7 @@ private fun InnerHouseholdDetailsScreen(
                             modifier = Modifier.testTag("delete_household"),
                             title = stringResource(Res.string.management_delete_row),
                             glyph = Glyph.DELETE,
-                            emphasisColor = MaterialTheme.colorScheme.error,
+                            glyphTint = MaterialTheme.colorScheme.error,
                             onClick = onDelete,
                             enabled = !busy,
                         )

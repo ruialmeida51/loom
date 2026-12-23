@@ -24,6 +24,7 @@ private val AvatarSize = 32.dp
 
 // From this size an avatar is the screen's picture of someone, with initials to match.
 private val LargeAvatarSize = 64.dp
+private val MediumAvatarSize = 44.dp
 
 /**
  * The initial an avatar shows for [name]: its first letter or digit, so quotes and emoji are
@@ -52,10 +53,11 @@ fun PersonAvatar(
             else
                 Text(
                     text = initials,
-                    style = if (size >= LargeAvatarSize) {
-                        MaterialTheme.typography.displaySmall
-                    } else {
-                        MaterialTheme.typography.labelMedium
+                    style = when {
+                        size >= LargeAvatarSize -> MaterialTheme.typography.displaySmall
+                        size >= MediumAvatarSize -> MaterialTheme.typography.titleLarge
+                        size >= AvatarSize -> MaterialTheme.typography.labelLarge
+                        else -> MaterialTheme.typography.labelSmall
                     },
                     color = contentColor,
                 )

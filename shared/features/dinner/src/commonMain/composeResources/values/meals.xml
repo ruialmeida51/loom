@@ -1,0 +1,215 @@
+<resources>
+    <!-- One array per meal: its name, its notes, then every ingredient as "name|amount". -->
+    <string-array name="meal_bacalhau_bras">
+        <item>Bacalhau à Brás</item>
+        <item>Turn the heat off before the eggs go in, so they stay soft.</item>
+        <item>Shredded salt cod|400 g</item>
+        <item>Potato sticks|200 g</item>
+        <item>Eggs|6</item>
+        <item>Onions|2</item>
+        <item>Garlic|2</item>
+        <item>Black olives|1 handful</item>
+        <item>Parsley|1 bunch</item>
+    </string-array>
+    <string-array name="meal_bacalhau_natas">
+        <item>Bacalhau com natas</item>
+        <item>It goes in the oven until golden on top.</item>
+        <item>Salt cod|600 g</item>
+        <item>Potatoes|800 g</item>
+        <item>Cream|400 ml</item>
+        <item>Milk|300 ml</item>
+        <item>Onions|2</item>
+        <item>Flour|2 tbsp</item>
+        <item>Grated cheese|50 g</item>
+    </string-array>
+    <string-array name="meal_caldo_verde">
+        <item>Caldo verde</item>
+        <item>Add the kale for the last five minutes only.</item>
+        <item>Potatoes|700 g</item>
+        <item>Kale, finely cut|300 g</item>
+        <item>Chouriço|1</item>
+        <item>Onions|1</item>
+        <item>Garlic|2</item>
+    </string-array>
+    <string-array name="meal_arroz_pato">
+        <item>Arroz de pato</item>
+        <item>Cook the rice in the duck’s own broth.</item>
+        <item>Duck|1</item>
+        <item>Rice|400 g</item>
+        <item>Chouriço|1</item>
+        <item>Bacon|100 g</item>
+        <item>Onions|1</item>
+        <item>Orange|1</item>
+    </string-array>
+    <string-array name="meal_frango_piripiri">
+        <item>Piri-piri chicken</item>
+        <item>Leave the chicken in the sauce overnight if you can.</item>
+        <item>Chicken, whole|1</item>
+        <item>Piri-piri|2 tsp</item>
+        <item>Lemons|1</item>
+        <item>Garlic|4</item>
+        <item>Potatoes|800 g</item>
+    </string-array>
+    <string-array name="meal_massada_peixe">
+        <item>Massada de peixe</item>
+        <item>Any firm fish works.</item>
+        <item>White fish|600 g</item>
+        <item>Elbow pasta|300 g</item>
+        <item>Prawns|200 g</item>
+        <item>Tomatoes|4</item>
+        <item>Peppers|1</item>
+        <item>Fresh coriander|1 bunch</item>
+    </string-array>
+    <string-array name="meal_carne_alentejana">
+        <item>Carne de porco à alentejana</item>
+        <item>Leave the clams in salted water first, to lose the sand.</item>
+        <item>Pork, diced|700 g</item>
+        <item>Clams|600 g</item>
+        <item>Potatoes|700 g</item>
+        <item>White wine|200 ml</item>
+        <item>Garlic|4</item>
+        <item>Fresh coriander|1 bunch</item>
+    </string-array>
+    <string-array name="meal_feijoada">
+        <item>Feijoada</item>
+        <item>Even better the next day.</item>
+        <item>Red beans|800 g</item>
+        <item>Smoked sausage|2</item>
+        <item>Pork ribs|500 g</item>
+        <item>Cabbage|1</item>
+        <item>Carrots|3</item>
+        <item>Rice|300 g</item>
+    </string-array>
+    <string-array name="meal_bitoque">
+        <item>Bitoque</item>
+        <item>Egg on top, always.</item>
+        <item>Steaks|4</item>
+        <item>Eggs|4</item>
+        <item>Potatoes|800 g</item>
+        <item>Garlic|4</item>
+        <item>Rice|200 g</item>
+        <item>Lettuce|1</item>
+    </string-array>
+    <string-array name="meal_polvo_lagareiro">
+        <item>Polvo à lagareiro</item>
+        <item>Plenty of olive oil, and smash the potatoes.</item>
+        <item>Octopus|1.5 kg</item>
+        <item>Small potatoes|1 kg</item>
+        <item>Garlic|6</item>
+        <item>Olive oil|200 ml</item>
+        <item>Onions|1</item>
+    </string-array>
+    <string-array name="meal_empadao">
+        <item>Empadão</item>
+        <item>Good for using up leftover meat.</item>
+        <item>Minced beef|500 g</item>
+        <item>Potatoes|1 kg</item>
+        <item>Milk|150 ml</item>
+        <item>Onions|1</item>
+        <item>Tomato sauce|200 g</item>
+        <item>Eggs|1</item>
+    </string-array>
+    <string-array name="meal_ervilhas_ovos">
+        <item>Peas with poached eggs</item>
+        <item>Break the eggs straight into the pan and cover it.</item>
+        <item>Peas|600 g</item>
+        <item>Eggs|4</item>
+        <item>Chouriço|1</item>
+        <item>Onions|1</item>
+        <item>Tomatoes|2</item>
+    </string-array>
+    <string-array name="meal_caril_grao">
+        <item>Chickpea curry</item>
+        <item>Fry the spices first.</item>
+        <item>Chickpeas|800 g</item>
+        <item>Coconut milk|400 ml</item>
+        <item>Rice|300 g</item>
+        <item>Onions|2</item>
+        <item>Curry powder|2 tbsp</item>
+        <item>Fresh coriander|1 bunch</item>
+    </string-array>
+    <string-array name="meal_sopa_grao">
+        <item>Chickpea and spinach soup</item>
+        <item>Blend half the chickpeas to thicken it.</item>
+        <item>Chickpeas|800 g</item>
+        <item>Spinach|300 g</item>
+        <item>Potatoes|300 g</item>
+        <item>Onions|1</item>
+        <item>Garlic|2</item>
+    </string-array>
+    <string-array name="meal_salada_atum">
+        <item>Tuna and black-eyed bean salad</item>
+        <item>No cooking at all when it’s hot.</item>
+        <item>Black-eyed beans|800 g</item>
+        <item>Tuna|400 g</item>
+        <item>Eggs|4</item>
+        <item>Onions|1</item>
+        <item>Parsley|1 bunch</item>
+    </string-array>
+    <string-array name="meal_massa_atum">
+        <item>Tuna pasta</item>
+        <item>Keep a little of the pasta water for the sauce.</item>
+        <item>Pasta|400 g</item>
+        <item>Tuna|300 g</item>
+        <item>Cream|200 ml</item>
+        <item>Onions|1</item>
+        <item>Sweetcorn|150 g</item>
+    </string-array>
+    <string-array name="meal_bolonhesa">
+        <item>Spaghetti bolognese</item>
+        <item>Make double and freeze half.</item>
+        <item>Spaghetti|400 g</item>
+        <item>Minced beef|500 g</item>
+        <item>Tomato sauce|500 g</item>
+        <item>Onions|1</item>
+        <item>Carrots|2</item>
+        <item>Grated cheese|80 g</item>
+    </string-array>
+    <string-array name="meal_acorda">
+        <item>Açorda alentejana</item>
+        <item>Yesterday’s bread is the best bread for this.</item>
+        <item>Bread, a day old|500 g</item>
+        <item>Eggs|4</item>
+        <item>Garlic|4</item>
+        <item>Fresh coriander|1 bunch</item>
+        <item>Olive oil|100 ml</item>
+    </string-array>
+    <string-array name="meal_jardineira">
+        <item>Jardineira</item>
+        <item>One pot, and it looks after itself.</item>
+        <item>Beef, diced|700 g</item>
+        <item>Potatoes|600 g</item>
+        <item>Carrots|3</item>
+        <item>Peas|300 g</item>
+        <item>Green beans|200 g</item>
+        <item>Tomatoes|3</item>
+    </string-array>
+    <string-array name="meal_legumes_forno">
+        <item>Roast vegetables with feta</item>
+        <item>Everything on one tray.</item>
+        <item>Aubergines|2</item>
+        <item>Courgettes|2</item>
+        <item>Peppers|2</item>
+        <item>Feta|200 g</item>
+        <item>Onions|2</item>
+        <item>Couscous|300 g</item>
+    </string-array>
+    <string-array name="meal_sardinhas">
+        <item>Grilled sardines</item>
+        <item>Coarse salt an hour before.</item>
+        <item>Sardines|1.2 kg</item>
+        <item>Potatoes|800 g</item>
+        <item>Peppers|3</item>
+        <item>Tomatoes|4</item>
+        <item>Bread|1</item>
+    </string-array>
+    <string-array name="meal_omelete">
+        <item>Mushroom omelette</item>
+        <item>For the days nobody feels like it.</item>
+        <item>Eggs|8</item>
+        <item>Mushrooms|300 g</item>
+        <item>Grated cheese|80 g</item>
+        <item>Lettuce|1</item>
+        <item>Bread|1</item>
+    </string-array>
+</resources>

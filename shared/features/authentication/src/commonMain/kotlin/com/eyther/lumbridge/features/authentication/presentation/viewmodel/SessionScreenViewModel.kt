@@ -100,7 +100,10 @@ class SessionScreenViewModel(
                             }
                         } else {
                             cancelIdentityWork()
-                            state.value = SessionState(userId = userId)
+                            state.value = SessionState(
+                                userId = userId,
+                                email = authentication.session.email,
+                            )
                             restoreHousehold(userId = userId, state = state)
                         }
                     }

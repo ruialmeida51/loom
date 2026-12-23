@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.recentDayText
 import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
-import com.eyther.lumbridge.features.expenses.presentation.mapper.recentDayText
 import kotlinx.datetime.LocalDate
 
 /** The day a run of records was added. */

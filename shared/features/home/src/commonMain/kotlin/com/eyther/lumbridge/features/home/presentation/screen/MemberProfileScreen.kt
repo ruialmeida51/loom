@@ -35,12 +35,14 @@ import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSec
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.home_former_member
+import com.eyther.lumbridge.features.home.generated.resources.house_member
+import com.eyther.lumbridge.features.home.generated.resources.house_owner
+import com.eyther.lumbridge.features.home.generated.resources.member_profile_from_account
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_gone
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_payment
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_tasks
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes_you
-import com.eyther.lumbridge.features.home.generated.resources.member_profile_pay
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_payment
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_tasks
@@ -52,11 +54,10 @@ import com.eyther.lumbridge.features.home.presentation.components.HomeTaskRow
 import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
 import com.eyther.lumbridge.features.home.presentation.model.MemberSettlementUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
-import com.eyther.lumbridge.features.household.presentation.components.MemberRoleChip
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
-private val ProfileAvatarSize = 112.dp
+private val ProfileAvatarSize = 104.dp
 
 /**
  * A housemate's profile from household details: their picture, how to pay them, where they stand
@@ -103,8 +104,8 @@ private fun InnerMemberProfileScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("member_profile"),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(bottom = LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
             item(key = "error") {
@@ -171,7 +172,7 @@ private fun ProfileHeader(
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         MemberAvatar(
             modifier = Modifier.testTag("member_profile_picture"),
@@ -183,9 +184,15 @@ private fun ProfileHeader(
         Text(
             modifier = Modifier.semantics { heading() },
             text = if (isCurrentUser) stringResource(Res.string.member_profile_you) else name,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineLarge,
         )
-        MemberRoleChip(isOwner = isOwner)
+        Text(
+            text = stringResource(
+                if (isOwner) Res.string.house_owner else Res.string.house_member,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -216,7 +223,7 @@ private fun BalanceSection(
                 if (settlements.isEmpty())
                     Text(
                         text = stringResource(Res.string.member_profile_settled),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                     )
                 settlements.forEach { settlement -> SettlementRow(settlement = settlement) }
             }
@@ -243,11 +250,14 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = text,
-            style = MaterialTheme.typography.titleSmall,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = text, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(Res.string.member_profile_from_account),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             text = settlement.amount,
             style = MaterialTheme.typography.titleLarge,
@@ -260,10 +270,7 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
     }
 }
 
-/**
- * How to pay them. When you owe them PayPal opens with that amount filled in ("Pay Alex");
- * otherwise the section lists their details.
- */
+/** How to pay them. When you owe them, PayPal opens with that amount filled in. */
 @Composable
 private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
@@ -272,11 +279,7 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
             PayWithSection(
                 modifier = Modifier.testTag("member_payment"),
                 options = payOptions,
-                title = if (payOptions.amount != null) {
-                    stringResource(Res.string.member_profile_pay, name, payOptions.amountLabel)
-                } else {
-                    null
-                },
+                title = null,
                 hint = null,
             )
         else

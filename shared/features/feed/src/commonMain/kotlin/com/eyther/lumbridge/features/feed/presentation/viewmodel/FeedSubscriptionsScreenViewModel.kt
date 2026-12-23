@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
@@ -90,8 +91,10 @@ class FeedSubscriptionsScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        val today = today()
         mutableState.update { oldState ->
             oldState.copy(
+                today = today,
                 refreshing = true,
                 loadError = null,
             )

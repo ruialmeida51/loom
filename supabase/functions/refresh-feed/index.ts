@@ -96,8 +96,10 @@ Deno.serve(async (request) => {
           });
         }
       }
+      const loadedAt = new Date().toISOString();
       const { error } = await database.from("feed_subscriptions").update({
-        last_fetched_at: new Date().toISOString(),
+        last_fetched_at: loadedAt,
+        last_loaded_at: loadedAt,
         last_error: null,
       }).eq("id", subscription.id);
       if (error) throw new Error("Could not save feed status");

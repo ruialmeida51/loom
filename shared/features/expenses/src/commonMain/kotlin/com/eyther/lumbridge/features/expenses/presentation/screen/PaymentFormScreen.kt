@@ -27,6 +27,7 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -40,7 +41,6 @@ import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSec
 import com.eyther.lumbridge.features.expenses.presentation.components.PaymentPeople
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.paymentTitle
-import com.eyther.lumbridge.features.expenses.presentation.mapper.dayText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.saveText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toPaymentPerson
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi

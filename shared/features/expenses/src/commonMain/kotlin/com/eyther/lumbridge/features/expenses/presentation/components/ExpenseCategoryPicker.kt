@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -26,13 +28,14 @@ import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.presentation.mapper.label
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 
-private val CategoryTileSize = 44.dp
+private val CategoryTileSize = 48.dp
+private val RingGap = 3.dp
+private val RingShape = RoundedCornerShape(18.dp)
 private val CategoryItemWidth = 76.dp
 
 /**
@@ -91,15 +94,13 @@ private fun CategoryItem(
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
         IconTile(
-            modifier = if (selected) {
-                Modifier.border(
+            modifier = Modifier
+                .border(
                     width = 2.dp,
-                    color = LoomColors.tone(tone).content,
-                    shape = LoomSquircle,
+                    color = if (selected) LoomColors.tone(tone).content else Color.Transparent,
+                    shape = RingShape,
                 )
-            } else {
-                Modifier
-            },
+                .padding(RingGap + 2.dp),
             glyph = category.toGlyph(),
             size = CategoryTileSize,
             tone = tone,

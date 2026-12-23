@@ -10,18 +10,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -35,11 +35,14 @@ import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSha
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
 import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.recordDayText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import org.jetbrains.compose.resources.stringResource
+
+private val AccountTileSize = 40.dp
 
 @Composable
 fun ExpenseDetailsScreen(
@@ -143,7 +146,7 @@ private fun InnerExpenseDetailsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("expense_details_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
         error?.let { message ->
             item(key = "error") {
@@ -159,34 +162,6 @@ private fun InnerExpenseDetailsScreen(
         else
             details?.let { expense ->
                 item(key = "summary") { ExpenseDetailsSummaryCard(details = expense) }
-                item(key = "context") {
-                    GroupedSurface {
-                        DetailRow(
-                            title = paidText(
-                                name = expense.payerName,
-                                isYou = expense.isPayerCurrentUser,
-                            ),
-                            description = calendarDateText(expense.occurredOn),
-                            leading = {
-                                MemberAvatar(
-                                    memberId = expense.payerId,
-                                    name = expense.payerName.orEmpty(),
-                                    picturePath = expense.payerAvatarPath,
-                                )
-                            },
-                        )
-                        LoomDivider()
-                        DetailRow(
-                            title = if (expense.isEveryday) {
-                                stringResource(Res.string.account_everyday)
-                            } else {
-                                expense.accountName
-                            },
-                            description = stringResource(Res.string.detail_account),
-                            leading = { IconTile(glyph = expense.accountGlyph) },
-                        )
-                    }
-                }
                 item(key = "receipt") {
                     ExpenseReceiptSection(
                         photo = receiptPhoto,
@@ -209,10 +184,11 @@ private fun InnerExpenseDetailsScreen(
                         onDelete = onReceiptDelete,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
+                        header = { PayerAndAccountRows(expense = expense) },
                     )
                 }
                 item(key = "split_header") {
-                    SectionTitle(title = splitMethodTitle(expense.splitMethod))
+                    GroupLabel(text = splitMethodTitle(expense.splitMethod))
                 }
                 item(key = "shares") {
                     GroupedSurface {
@@ -227,4 +203,38 @@ private fun InnerExpenseDetailsScreen(
                 }
             }
     }
+}
+
+/** Who paid and from which account, above the receipt in the same card. */
+@Composable
+private fun PayerAndAccountRows(expense: ExpenseDetailsUi) {
+    DetailRow(
+        title = paidText(
+            name = expense.payerName,
+            isYou = expense.isPayerCurrentUser,
+        ),
+        description = recordDayText(expense.occurredOn),
+        leading = {
+            MemberAvatar(
+                memberId = expense.payerId,
+                name = expense.payerName.orEmpty(),
+                picturePath = expense.payerAvatarPath,
+            )
+        },
+    )
+    LoomDivider()
+    DetailRow(
+        title = if (expense.isEveryday) {
+            stringResource(Res.string.account_everyday)
+        } else {
+            expense.accountName
+        },
+        description = stringResource(Res.string.detail_account),
+        leading = {
+            IconTile(
+                glyph = expense.accountGlyph,
+                size = AccountTileSize,
+            )
+        },
+    )
 }

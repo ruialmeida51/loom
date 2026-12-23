@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -40,6 +41,7 @@ class HomeScreenViewModel(
     private val getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
     private val getNextBillStreamUseCase: GetNextBillStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
+    private val getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
     context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : HomeScreenViewModelContract() {
@@ -198,6 +200,20 @@ class HomeScreenViewModel(
                                 feedRefreshing = false,
                                 feedError = result.error.toFeedTextResource(),
                             )
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { getDinnerBookStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                dinner = result.value,
+                            )
+                        // Dinner is one line here; its own page says what went wrong.
+                        is AppResult.Failure -> this
                     }
                 }
         }

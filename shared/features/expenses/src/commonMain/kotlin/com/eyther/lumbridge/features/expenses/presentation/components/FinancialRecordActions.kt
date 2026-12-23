@@ -35,6 +35,7 @@ fun FinancialRecordActions(
     if (canEdit)
         ActionMenu(
             modifier = Modifier.testTag(testTag),
+            heading = true,
             items = listOf(
                 ActionMenuItem(
                     text = TextResource.Resource(Res.string.history_edit),

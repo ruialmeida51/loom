@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -43,9 +44,9 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        glyph?.let { IconTile(glyph = it) }
+        glyph?.let { IconTile(glyph = it, size = 40.dp) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
             description?.let {
                 Text(
                     text = it,
@@ -54,14 +55,31 @@ fun SwitchRow(
                 )
             }
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = LoomColors.action,
-                checkedThumbColor = LoomColors.onAction,
-            ),
-        )
+        LoomSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
+}
+
+/** The switch itself, for a row whose words do something else. */
+@Composable
+fun LoomSwitch(
+    checked: Boolean,
+    onCheckedChange: ((checked: Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Switch(
+        modifier = modifier,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        // An empty thumb slot keeps the thumb one size, on or off.
+        thumbContent = {},
+        colors = SwitchDefaults.colors(
+            checkedTrackColor = LoomColors.action,
+            checkedThumbColor = LoomColors.onAction,
+            uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+            uncheckedThumbColor = LoomColors.onAction,
+            uncheckedBorderColor = Color.Transparent,
+        ),
+    )
 }

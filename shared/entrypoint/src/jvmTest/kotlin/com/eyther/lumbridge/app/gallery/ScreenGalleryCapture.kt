@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.authentication.data.AuthenticationFixtureDataSource
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -31,6 +32,7 @@ import com.eyther.lumbridge.app.household.data.HouseholdSetupFixtureDataSource
 import com.eyther.lumbridge.app.navigation.AuthenticationHost
 import com.eyther.lumbridge.app.navigation.HouseholdSetupHost
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.di.applicationModules
@@ -40,6 +42,8 @@ import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import java.io.File
 import java.util.Locale
 import kotlin.test.Test
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.koin.compose.KoinIsolatedContext
@@ -52,12 +56,15 @@ import org.koin.dsl.module
  * theme is its own class, so the two run side by side.
  *
  * Runs only on request: `./gradlew :shared:entrypoint:jvmTest --tests '*ScreenGallery*'
- * -PloomGalleryCapture=true`. The images land in `build/screen-gallery/<theme>`.
+ * -PloomGalleryCapture=true`, with `-PloomGalleryTours=dinner,savings` for only some. The images land in `build/screen-gallery/<theme>`.
  */
 @OptIn(ExperimentalTestApi::class)
 abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
 
     private val enabled = System.getProperty("loom.gallery.capture") == "true"
+    private val wanted = System.getProperty("loom.gallery.tours", "")
+        .split(',')
+        .filter { it.isNotBlank() }
     private val directory = File(System.getProperty("loom.gallery.dir", "build/screen-gallery"))
 
     @Test
@@ -78,7 +85,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
 
     /** Runs each tour on its own, so one broken route still leaves the other screens captured. */
     private fun captureTheme(mode: ThemeMode): List<String> {
-        val tours = householdTours + accessTours(mode)
+        val tours = (householdTours + accessTours(mode)).filter { tour ->
+            wanted.isEmpty() || wanted.any { it in tour.name }
+        }
 
         return tours.mapNotNull { tour ->
             val result = runCatching { tour.run(mode) }
@@ -254,9 +263,94 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitTag("active_invitation_code")
             save("house-invitation")
         },
+        householdTour("dinner") { save ->
+            openTile("dinner", "dinner_content")
+            save("dinner")
+            onNodeWithTag("tab_week").tap()
+            save("dinner-week")
+            onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(2, DateTimeUnit.DAY)}")
+                .performScrollTo()
+                .tap()
+            awaitTag("save_plan")
+            save("dinner-plan")
+        },
+        householdTour("dinner-meals") { save ->
+            openTile("dinner", "dinner_content")
+            onNodeWithTag("tab_week").tap()
+            onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
+            onNodeWithTag("all_meals").tap()
+            awaitTag("meals_content")
+            save("dinner-meals")
+            onNodeWithTag("meal_Bacalhau à Brás").performScrollTo().tap()
+            awaitTag("meal_content")
+            save("dinner-meal")
+            onNodeWithTag("edit_record").tap()
+            awaitTag("meal_form_content")
+            save("dinner-meal-form")
+        },
+        householdTour("savings") { save ->
+            openTile("savings", "savings_content")
+            save("savings")
+            onNodeWithTag("goal_Japan trip").tap()
+            awaitTag("savings_goal_content")
+            save("savings-goal")
+            onNodeWithTag("goal_add_money").tap()
+            awaitTag("savings_entry_form_content")
+            save("savings-add")
+        },
+        householdTour("savings-form") { save ->
+            openTile("savings", "savings_content")
+            onNodeWithTag("add_goal").tap()
+            awaitTag("savings_goal_form_content")
+            save("savings-form")
+        },
+        householdTour("wishlists") { save ->
+            openTile("wishlists", "wishlists_content")
+            save("wishlists")
+            onNodeWithTag("wishlist_Alex").tap()
+            awaitTag("person_wishlist_content")
+            save("wishlist-person")
+            onNodeWithTag("wish_Hiking boots").tap()
+            awaitTag("wish_content")
+            save("wishlist-wish")
+            onNodeWithTag("chip_in").tap()
+            awaitTag("save_part")
+            save("wishlist-chip-in")
+        },
+        householdTour("wishlists-mine") { save ->
+            openTile("wishlists", "wishlists_content")
+            onNodeWithTag("wishlist_Mine").tap()
+            awaitTag("my_wishlist_content")
+            save("wishlist-mine")
+            onNodeWithTag("add_wish").tap()
+            awaitTag("save_wish")
+            save("wishlist-form")
+        },
+        householdTour("wishlists-ideas") { save ->
+            openTile("wishlists", "wishlists_content")
+            onNodeWithTag("ideas_Alex").tap()
+            awaitTag("gift_ideas_content")
+            save("wishlist-ideas")
+        },
+        householdTour("notes") { save ->
+            openTile("notes", "notes_content")
+            save("notes")
+            onNodeWithTag("add_note").tap()
+            awaitTag("save_note")
+            save("notes-form")
+        },
+        householdTour("notes-news") { save ->
+            open("house", "house_content")
+            onNodeWithTag("house_content").performTouchInput { swipeUp() }
+            save("house-news")
+            onNodeWithText("See all").tap()
+            save("notes-news")
+        },
         householdTour("house-details") { save ->
             open("house", "house_content")
-            onNodeWithTag("open_household_details").tap()
+            onNodeWithTag("house_menu").tap()
+            save("house-menu")
+            onNodeWithText("Household details").tap()
             awaitLoadedDestination("household_details_content")
             save("house-details")
             onNodeWithTag("member_actions_Alex").performScrollTo().tap()
@@ -373,6 +467,13 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
 
     private fun SkikoComposeUiTest.open(tab: String, content: String) {
         onNodeWithTag("navigation_$tab").tap()
+        awaitLoadedDestination(content)
+    }
+
+    private fun SkikoComposeUiTest.openTile(tile: String, content: String) {
+        open("house", "house_content")
+        onNodeWithTag("house_content").performScrollToNode(hasTestTag("house_$tile"))
+        onNodeWithTag("house_$tile").tap()
         awaitLoadedDestination(content)
     }
 

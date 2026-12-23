@@ -26,21 +26,19 @@
     <string name="notifications_blocked_description">Turned off in your phone’s settings. Switch on to fix it.</string>
     <string name="payment_details_title">How people pay you</string>
     <string name="payment_details_empty">MB Way, Revolut or PayPal</string>
-    <plurals name="payment_details_count">
-        <item quantity="one">%1$d way to pay you, shared with your households</item>
-        <item quantity="other">%1$d ways to pay you, shared with your households</item>
-    </plurals>
     <string name="payment_details_help">Only people you share a home with see these. Fill in the ones you use.</string>
-    <string name="payment_details_mbway">MB Way phone number</string>
+    <string name="payment_details_mbway">MB Way number</string>
     <string name="payment_details_mbway_hint">For example 912 345 678</string>
     <string name="payment_details_revolut">Revolut username</string>
     <string name="payment_details_revolut_hint">Your @username or revolut.me link</string>
-    <string name="payment_details_paypal">PayPal.me username</string>
+    <string name="payment_details_paypal">PayPal.me name</string>
     <string name="payment_details_paypal_hint">From your paypal.me link</string>
     <string name="invalid_payment_handle">Check these details: a phone number with its country code, and usernames without spaces.</string>
     <string name="nickname_change">Change your name</string>
     <string name="privacy_title">Privacy</string>
     <string name="sign_out_stay">Stay</string>
     <string name="admin_title">Loom admin</string>
-    <string name="admin_description">Totals and system health</string>
+    <string name="admin_description">Numbers and health</string>
+    <string name="app_version">Loom %1$s</string>
+    <string name="admin_only_you">Only you two see this</string>
 </resources>

@@ -9,5 +9,6 @@ internal data class FeedSubscriptionResponse(
     @SerialName("url") val url: String,
     @SerialName("publisher") val publisher: String? = null,
     @SerialName("last_fetched_at") val lastFetchedAt: String? = null,
+    @SerialName("last_loaded_at") val lastLoadedAt: String? = null,
     @SerialName("last_error") val lastError: String? = null,
 )

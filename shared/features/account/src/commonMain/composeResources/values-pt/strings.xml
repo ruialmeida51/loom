@@ -26,21 +26,19 @@
     <string name="notifications_blocked_description">Desligadas nas definições do telemóvel. Liga-as para resolver.</string>
     <string name="payment_details_title">Como te pagam</string>
     <string name="payment_details_empty">MB Way, Revolut ou PayPal</string>
-    <plurals name="payment_details_count">
-        <item quantity="one">%1$d forma de te pagarem, partilhada com as tuas casas</item>
-        <item quantity="other">%1$d formas de te pagarem, partilhadas com as tuas casas</item>
-    </plurals>
     <string name="payment_details_help">Só quem partilha casa contigo vê isto. Preenche os que usas.</string>
-    <string name="payment_details_mbway">Número de telemóvel do MB Way</string>
+    <string name="payment_details_mbway">Número MB Way</string>
     <string name="payment_details_mbway_hint">Por exemplo 912 345 678</string>
     <string name="payment_details_revolut">Nome de utilizador do Revolut</string>
     <string name="payment_details_revolut_hint">O teu @utilizador ou link revolut.me</string>
-    <string name="payment_details_paypal">Nome de utilizador do PayPal.me</string>
+    <string name="payment_details_paypal">Nome PayPal.me</string>
     <string name="payment_details_paypal_hint">Do teu link paypal.me</string>
     <string name="invalid_payment_handle">Verifica estes dados: um número de telemóvel com o indicativo do país e nomes de utilizador sem espaços.</string>
     <string name="nickname_change">Mudar o teu nome</string>
     <string name="privacy_title">Privacidade</string>
     <string name="sign_out_stay">Ficar</string>
     <string name="admin_title">Administração do Loom</string>
-    <string name="admin_description">Totais e estado do sistema</string>
+    <string name="admin_description">Números e estado</string>
+    <string name="app_version">Loom %1$s</string>
+    <string name="admin_only_you">Só vocês os dois veem isto</string>
 </resources>

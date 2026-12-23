@@ -18,12 +18,19 @@ data class CalendarUi(
     val weeks: ImmutableList<ImmutableList<CalendarDayUi>>,
 )
 
-/** @param marks One dot for each kind of thing that day holds. */
+/** What colours a dot under a day: a kind of thing, or the person it is for. */
+@Immutable
+sealed interface CalendarMarkUi {
+    data class Kind(val tone: LoomTone) : CalendarMarkUi
+    data class Person(val memberId: String) : CalendarMarkUi
+}
+
+/** @param marks One dot for each different kind of thing, or person, that day holds. */
 @Immutable
 data class CalendarDayUi(
     val date: LocalDate,
     val today: Boolean,
     val selected: Boolean,
     val inMonth: Boolean,
-    val marks: ImmutableList<LoomTone>,
+    val marks: ImmutableList<CalendarMarkUi>,
 )

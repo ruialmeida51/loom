@@ -68,7 +68,8 @@ class HouseholdManagementUiTest {
         awaitLoadedDestination("home_content")
         onNodeWithTag("navigation_house").performClick()
         awaitLoadedDestination("house_content")
-        onNodeWithTag("open_household_details").performClick()
+        onNodeWithTag("house_menu").performClick()
+        onNodeWithText("Household details").performClick()
         awaitLoadedDestination("household_details_content")
     }
 }

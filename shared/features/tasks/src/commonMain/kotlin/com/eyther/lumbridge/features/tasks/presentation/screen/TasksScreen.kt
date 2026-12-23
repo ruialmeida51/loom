@@ -14,14 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.ActionFab
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.SelectorButton
@@ -49,6 +48,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.plan_only_mine
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanBillRow
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanKindChips
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
@@ -70,9 +70,9 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
         floatingActionButton = {
-            ActionFab(
+            AddFab(
                 modifier = Modifier.testTag("add_task"),
-                text = stringResource(Res.string.plan_add_chore),
+                label = stringResource(Res.string.plan_add_chore),
                 onClick = { viewModel.onAddSheetVisibilityChanged(true) },
             )
         },
@@ -153,10 +153,10 @@ private fun InnerTasksScreen(
 ) {
     val choreRow: @Composable (
         row: TaskRowUi,
-        showsDay: Boolean,
+        dayPlacement: PlanDayPlacement,
         first: Boolean,
         last: Boolean,
-    ) -> Unit = { row, showsDay, first, last ->
+    ) -> Unit = { row, dayPlacement, first, last ->
         TaskListRow(
             row = row,
             completing = row.task.id in completingIds,
@@ -167,7 +167,7 @@ private fun InnerTasksScreen(
             onEdit = onEdit,
             showsPeople = showsPeople,
             userId = userId,
-            showsDay = showsDay,
+            dayPlacement = dayPlacement,
             first = first,
             last = last,
             gap = PlanRowSpacing,
@@ -175,12 +175,12 @@ private fun InnerTasksScreen(
     }
     val planRow: @Composable (
         item: PlanItemUi,
-        showsDay: Boolean,
+        dayPlacement: PlanDayPlacement,
         first: Boolean,
         last: Boolean,
-    ) -> Unit = { item, showsDay, first, last ->
+    ) -> Unit = { item, dayPlacement, first, last ->
         when (item) {
-            is PlanItemUi.Chore -> choreRow(item.row, showsDay, first, last)
+            is PlanItemUi.Chore -> choreRow(item.row, dayPlacement, first, last)
             is PlanItemUi.Repeat ->
                 PlanRepeatRow(
                     repeat = item,
@@ -195,7 +195,7 @@ private fun InnerTasksScreen(
                     first = first,
                     last = last,
                     gap = PlanRowSpacing,
-                    showsDay = showsDay,
+                    showsDay = dayPlacement != PlanDayPlacement.NONE,
                     onClick = onMoney,
                 )
         }
@@ -212,6 +212,7 @@ private fun InnerTasksScreen(
                         modifier = Modifier.testTag("tasks_filter_mine"),
                         text = stringResource(Res.string.plan_only_mine),
                         selected = onlyMine,
+                        outlined = true,
                         role = Role.Checkbox,
                         onClick = { onOnlyMine(!onlyMine) },
                     )
@@ -258,7 +259,12 @@ private fun InnerTasksScreen(
                 )
             }
         if (!loading) {
-            planSection(key = "overdue", items = plan.overdue, showsDay = true, row = planRow) {
+            planSection(
+                key = "overdue",
+                items = plan.overdue,
+                dayPlacement = PlanDayPlacement.DETAIL,
+                row = planRow,
+            ) {
                 PlanSectionTitle(
                     text = stringResource(Res.string.plan_overdue),
                     color = MaterialTheme.colorScheme.error,
@@ -277,11 +283,26 @@ private fun InnerTasksScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            planSection(key = "day", items = plan.onDay, showsDay = false, row = planRow)
-            planSection(key = "coming", items = plan.comingUp, showsDay = true, row = planRow) {
+            planSection(
+                key = "day",
+                items = plan.onDay,
+                dayPlacement = PlanDayPlacement.NONE,
+                row = planRow,
+            )
+            planSection(
+                key = "coming",
+                items = plan.comingUp,
+                dayPlacement = PlanDayPlacement.END,
+                row = planRow,
+            ) {
                 PlanSectionTitle(text = stringResource(Res.string.plan_coming_up))
             }
-            planSection(key = "anytime", items = plan.anytime, showsDay = false, row = planRow) {
+            planSection(
+                key = "anytime",
+                items = plan.anytime,
+                dayPlacement = PlanDayPlacement.NONE,
+                row = planRow,
+            ) {
                 PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
             }
             if (completedRows.isNotEmpty()) {
@@ -306,7 +327,12 @@ private fun InnerTasksScreen(
                         key = { _, row -> "completed-${row.task.id}" },
                         contentType = { _, _ -> "plan_row" },
                     ) { index, row ->
-                        choreRow(row, false, index == 0, index == completedRows.lastIndex)
+                        choreRow(
+                            row,
+                            PlanDayPlacement.NONE,
+                            index == 0,
+                            index == completedRows.lastIndex,
+                        )
                     }
             }
         }
@@ -319,8 +345,13 @@ private val PlanRowSpacing = LoomSpacing.extraSmall
 private fun LazyListScope.planSection(
     key: String,
     items: ImmutableList<PlanItemUi>,
-    showsDay: Boolean,
-    row: @Composable (item: PlanItemUi, showsDay: Boolean, first: Boolean, last: Boolean) -> Unit,
+    dayPlacement: PlanDayPlacement,
+    row: @Composable (
+        item: PlanItemUi,
+        dayPlacement: PlanDayPlacement,
+        first: Boolean,
+        last: Boolean,
+    ) -> Unit,
     title: (@Composable () -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
@@ -330,7 +361,7 @@ private fun LazyListScope.planSection(
         key = { _, item -> item.key },
         contentType = { _, _ -> "plan_row" },
     ) { index, item ->
-        row(item, showsDay, index == 0, index == items.lastIndex)
+        row(item, dayPlacement, index == 0, index == items.lastIndex)
     }
 }
 
@@ -339,12 +370,9 @@ private fun PlanSectionTitle(
     text: String,
     color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Text(
-        modifier = Modifier
-            .padding(top = LoomSpacing.medium, start = LoomSpacing.extraSmall, bottom = 2.dp)
-            .semantics { heading() },
+    GroupHeading(
+        modifier = Modifier.padding(top = LoomSpacing.medium, bottom = 2.dp),
         text = text,
-        style = MaterialTheme.typography.titleSmall,
         color = color,
     )
 }

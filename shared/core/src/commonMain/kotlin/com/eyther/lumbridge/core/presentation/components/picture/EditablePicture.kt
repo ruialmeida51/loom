@@ -1,17 +1,11 @@
 package com.eyther.lumbridge.core.presentation.components.picture
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +27,10 @@ import com.eyther.lumbridge.core.generated.resources.picture_choose
 import com.eyther.lumbridge.core.generated.resources.picture_remove
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import org.jetbrains.compose.resources.stringResource
 
 private val PencilBadgeSize = 30.dp
@@ -81,10 +78,9 @@ fun EditablePicture(
                 .clearAndSetSemantics {},
             onClick = open,
             enabled = enabled && !saving,
-            shape = CircleShape,
+            shape = LoomSquircle,
             color = LoomColors.action,
             contentColor = LoomColors.onAction,
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface),
         ) {
             LoomIcon(
                 modifier = Modifier.padding(7.dp),
@@ -93,24 +89,20 @@ fun EditablePicture(
                 decorative = true,
             )
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
+        LoomMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
+            LoomMenuItem(
                 modifier = Modifier.testTag("picture_choose"),
-                text = { Text(stringResource(Res.string.picture_choose)) },
+                text = stringResource(Res.string.picture_choose),
                 onClick = {
                     menuOpen = false
                     onChoose()
                 },
             )
             onRemove?.let { remove ->
-                DropdownMenuItem(
+                LoomMenuItem(
                     modifier = Modifier.testTag("picture_remove"),
-                    text = {
-                        Text(
-                            stringResource(Res.string.picture_remove),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    },
+                    text = stringResource(Res.string.picture_remove),
+                    destructive = true,
                     onClick = {
                         menuOpen = false
                         remove()

@@ -92,7 +92,6 @@ class FeedReaderUiTest {
                             FeedScreen(
                                 viewModel = fixture.viewModel,
                                 onOpen = {},
-                                onManageFeeds = {},
                             )
                         }
                     }

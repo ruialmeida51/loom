@@ -19,6 +19,7 @@ import com.eyther.lumbridge.features.household.generated.resources.management_de
 import com.eyther.lumbridge.features.household.generated.resources.management_demote_message
 import com.eyther.lumbridge.features.household.generated.resources.management_demote_title
 import com.eyther.lumbridge.features.household.generated.resources.management_departure_message
+import com.eyther.lumbridge.features.household.generated.resources.management_keep
 import com.eyther.lumbridge.features.household.generated.resources.management_leave
 import com.eyther.lumbridge.features.household.generated.resources.management_leave_message
 import com.eyther.lumbridge.features.household.generated.resources.management_leave_title
@@ -27,6 +28,7 @@ import com.eyther.lumbridge.features.household.generated.resources.management_pr
 import com.eyther.lumbridge.features.household.generated.resources.management_promote_title
 import com.eyther.lumbridge.features.household.generated.resources.management_remove
 import com.eyther.lumbridge.features.household.generated.resources.management_remove_title
+import com.eyther.lumbridge.features.household.generated.resources.management_stay
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdConfirmationContentUi
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdManagementActionUi
 
@@ -72,6 +74,7 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                         ),
                         action = TextResource.Resource(Res.string.management_remove),
                         destructive = true,
+                        dismiss = TextResource.Resource(Res.string.management_keep),
                         balanceMemberId = member.id,
                     )
                 HouseholdMemberActionDomain.LEAVE ->
@@ -80,6 +83,7 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                         message = TextResource.Resource(Res.string.management_leave_message),
                         action = TextResource.Resource(Res.string.management_leave),
                         destructive = true,
+                        dismiss = TextResource.Resource(Res.string.management_stay),
                         balanceMemberId = member.id,
                     )
             }

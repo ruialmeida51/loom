@@ -33,6 +33,10 @@ kotlin {
             implementation(projects.shared.features.tasks)
             implementation(projects.shared.features.expenses)
             implementation(projects.shared.features.feed)
+            implementation(projects.shared.features.wishlists)
+            implementation(projects.shared.features.dinner)
+            implementation(projects.shared.features.savings)
+            implementation(projects.shared.features.notes)
             implementation(projects.shared.features.insights)
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.home)
@@ -87,6 +91,10 @@ tasks.withType<Test>().configureEach {
     systemProperty(
         "loom.gallery.capture",
         providers.gradleProperty("loomGalleryCapture").getOrElse("false"),
+    )
+    systemProperty(
+        "loom.gallery.tours",
+        providers.gradleProperty("loomGalleryTours").getOrElse(""),
     )
     systemProperty(
         "loom.gallery.dir",

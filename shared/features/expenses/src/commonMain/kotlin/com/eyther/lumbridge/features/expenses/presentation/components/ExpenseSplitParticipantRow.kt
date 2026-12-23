@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
@@ -80,9 +81,11 @@ internal fun ExpenseSplitParticipantRow(
                 modifier = Modifier.weight(1f),
                 name = member.name,
                 isGuest = member.isGuest,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                ),
             )
-            amount?.let { Text(text = it, style = MaterialTheme.typography.titleSmall) }
+            amount?.let { Text(text = it, style = MaterialTheme.typography.titleMedium) }
         }
         // The value gets its own line, so a long name or large text never fights the buttons.
         if (selected && !isEqual)

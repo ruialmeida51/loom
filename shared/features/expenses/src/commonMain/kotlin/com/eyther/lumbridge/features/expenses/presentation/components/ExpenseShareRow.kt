@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -34,8 +35,8 @@ internal fun ExpenseShareRow(share: ExpenseShareUi) {
             modifier = Modifier.weight(1f),
             name = share.name ?: stringResource(Res.string.former_member),
             isGuest = share.isGuest,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
         )
-        Text(text = share.amount, style = MaterialTheme.typography.titleSmall)
+        Text(text = share.amount, style = MaterialTheme.typography.titleMedium)
     }
 }

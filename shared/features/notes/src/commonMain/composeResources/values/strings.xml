@@ -1,0 +1,55 @@
+<resources>
+    <string name="ui_try_again">Try again</string>
+    <string name="error_name_missing">Give it a name first.</string>
+    <string name="error_changed">Someone changed this note. Refresh and try again.</string>
+    <string name="error_too_many">There is no room for more notes. Delete one first.</string>
+    <string name="notes_tab">Notes</string>
+    <string name="notes_whats_new">What’s new</string>
+    <string name="notes_new">New note</string>
+    <string name="notes_edit_title">Edit note</string>
+    <string name="notes_kind_wifi">Wi-Fi</string>
+    <string name="notes_kind_contact">Contact</string>
+    <string name="notes_kind_key">Key</string>
+    <string name="notes_kind_bins">Bins</string>
+    <string name="notes_kind_other">Other</string>
+    <string name="notes_field_network">Network</string>
+    <string name="notes_field_password">Password</string>
+    <string name="notes_field_who">Who for</string>
+    <string name="notes_field_phone">Phone</string>
+    <string name="notes_field_name">Name</string>
+    <string name="notes_field_details">Details</string>
+    <string name="notes_copy">Copy</string>
+    <string name="notes_call">Call %1$s</string>
+    <string name="notes_delete">Delete</string>
+    <string name="notes_delete_title">Delete this note?</string>
+    <string name="notes_delete_message">%1$s will be gone for everyone at home.</string>
+    <string name="notes_cancel">Cancel</string>
+    <string name="notes_saved">Note saved</string>
+    <string name="notes_deleted">Note deleted</string>
+    <string name="notes_copied">Password copied</string>
+    <string name="notes_empty_title">Nothing to look up yet</string>
+    <string name="notes_empty_text">Keep the Wi-Fi password, who to call and bin days in one place.</string>
+    <string name="notes_shared">Everyone at home can see and change these.</string>
+    <string name="activity_empty">Nothing new at home yet.</string>
+    <string name="activity_you_expense">You added %1$s</string>
+    <string name="activity_expense">%1$s added %2$s</string>
+    <string name="activity_you_payment">You paid %1$s</string>
+    <string name="activity_payment_you">%1$s paid you</string>
+    <string name="activity_payment">%1$s paid %2$s</string>
+    <string name="activity_you_chore">You finished %1$s</string>
+    <string name="activity_chore">%1$s finished %2$s</string>
+    <string name="activity_you_saved">You saved for %1$s</string>
+    <string name="activity_saved">%1$s saved for %2$s</string>
+    <string name="activity_you_took">You took money out of %1$s</string>
+    <string name="activity_took">%1$s took money out of %2$s</string>
+    <string name="activity_you_joined">You moved in</string>
+    <string name="activity_joined">%1$s moved in</string>
+    <plurals name="activity_you_shopping">
+        <item quantity="one">You added %2$s to the shopping</item>
+        <item quantity="other">You added %1$d things to buy</item>
+    </plurals>
+    <plurals name="activity_shopping">
+        <item quantity="one">%3$s added %2$s to the shopping</item>
+        <item quantity="other">%3$s added %1$d things to buy</item>
+    </plurals>
+</resources>

@@ -1,8 +1,8 @@
 package com.eyther.lumbridge.core.presentation.components.calendar
 
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarDayUi
+import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarUi
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -34,13 +34,13 @@ fun calendarStep(anchor: LocalDate, expanded: Boolean, forward: Boolean): LocalD
     return if (forward) from.plus(step) else from.minus(step)
 }
 
-/** [marks] holds the kinds of things on each day that has any. */
+/** [marks] holds the dots of each day that has any, the ones that matter most first. */
 fun calendarUi(
     anchor: LocalDate,
     expanded: Boolean,
     selected: LocalDate,
     today: LocalDate,
-    marks: Map<LocalDate, Set<LoomTone>>,
+    marks: Map<LocalDate, Set<CalendarMarkUi>>,
 ): CalendarUi {
     val days = calendarDates(anchor = anchor, expanded = expanded).map { date ->
         CalendarDayUi(
@@ -48,7 +48,7 @@ fun calendarUi(
             today = date == today,
             selected = date == selected,
             inMonth = date.month == anchor.month,
-            marks = marks[date].orEmpty().sorted().take(MAXIMUM_MARKS).toImmutableList(),
+            marks = marks[date].orEmpty().take(MAXIMUM_MARKS).toImmutableList(),
         )
     }
     return CalendarUi(

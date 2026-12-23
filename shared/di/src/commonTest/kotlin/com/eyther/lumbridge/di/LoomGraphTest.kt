@@ -139,7 +139,9 @@ class LoomGraphTest {
                         ),
                     )
                 }
-            val household = graph.koin.get<HouseholdScreenViewModelContract>()
+            val household = graph.koin.get<HouseholdScreenViewModelContract> {
+                parametersOf(HouseholdScreenViewModelContract.Params(userId = "member"))
+            }
             val createHousehold = graph.koin.get<CreateHouseholdScreenViewModelContract>()
             val joinHousehold = graph.koin.get<JoinHouseholdScreenViewModelContract>()
             try {

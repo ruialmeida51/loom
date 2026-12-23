@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,15 +17,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
+import com.eyther.lumbridge.core.presentation.components.AddRow
 import com.eyther.lumbridge.core.presentation.components.DialogActions
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -43,7 +44,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_rename
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_rename_title
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guests
-import com.eyther.lumbridge.features.expenses.generated.resources.account_guests_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,7 +67,7 @@ fun AccountGuestsSection(
 ) {
     var naming by remember { mutableStateOf<GuestNaming?>(null) }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.account_guests), style = MaterialTheme.typography.titleSmall)
+        GroupLabel(text = stringResource(Res.string.account_guests))
         GroupedSurface {
             guests.forEach { guest ->
                 GuestRow(
@@ -79,14 +79,11 @@ fun AccountGuestsSection(
                 )
                 LoomDivider()
             }
-            NavigationRow(
+            AddRow(
                 modifier = Modifier.testTag("add_account_guest"),
                 title = stringResource(Res.string.account_guest_add),
-                description = stringResource(Res.string.account_guests_hint),
-                glyph = Glyph.PLUS,
                 onClick = { naming = GuestNaming(guest = null) },
                 enabled = canAdd,
-                trailingContent = {},
             )
         }
         if (guests.size >= ExpenseGuestDomain.MAXIMUM_PER_ACCOUNT)
@@ -132,11 +129,11 @@ private fun GuestRow(
         Text(
             modifier = Modifier.weight(1f),
             text = guest.name,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        GuestTag()
         if (busy) ActionProgress()
         else
             ActionMenu(
@@ -169,6 +166,7 @@ private fun GuestNameDialog(
     var name by remember { mutableStateOf(initial) }
     val valid = ExpenseGuestDomain(id = "", name = name).hasValidName()
     AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -179,12 +177,11 @@ private fun GuestNameDialog(
             )
         },
         text = {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth().testTag("guest_name_field"),
+            LabelledTextField(
+                modifier = Modifier.testTag("guest_name_field"),
                 value = name,
                 onValueChange = { name = it.take(ExpenseGuestDomain.MAXIMUM_NAME_LENGTH) },
-                singleLine = true,
-                label = { Text(stringResource(Res.string.account_guest_name)) },
+                label = stringResource(Res.string.account_guest_name),
             )
         },
         confirmButton = {

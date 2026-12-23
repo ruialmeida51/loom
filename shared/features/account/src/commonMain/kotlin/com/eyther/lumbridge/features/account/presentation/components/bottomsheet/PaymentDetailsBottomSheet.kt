@@ -1,15 +1,14 @@
 package com.eyther.lumbridge.features.account.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.generated.resources.Res
@@ -89,13 +88,12 @@ private fun PaymentField(
     onValue: (value: String) -> Unit,
     tag: String,
 ) {
-    OutlinedTextField(
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+    LabelledTextField(
+        modifier = Modifier.testTag(tag),
         value = value,
         onValueChange = onValue,
-        label = { Text(label) },
-        supportingText = { Text(hint) },
-        singleLine = true,
+        label = label,
+        supportingText = hint,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
     )

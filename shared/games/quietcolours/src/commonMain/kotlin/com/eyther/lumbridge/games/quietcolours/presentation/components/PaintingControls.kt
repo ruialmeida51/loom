@@ -86,7 +86,7 @@ internal fun RowScope.PaintingTools(
     }
     if (onFind != null) {
         FloatingControl(label = stringResource(Res.string.find_piece), onClick = onFind) {
-            ControlGlyph(Glyph.HINT)
+            ControlGlyph(Glyph.BULB)
         }
     }
     FloatingControl(label = stringResource(Res.string.controls_hide), onClick = onHide) {

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.calendar_has_plans
 import com.eyther.lumbridge.core.generated.resources.calendar_next_month
@@ -53,6 +55,7 @@ import com.eyther.lumbridge.core.generated.resources.calendar_today
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.PillRowAction
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarDayUi
+import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarUi
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -65,8 +68,10 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-private val DayDisc = 34.dp
+private val DayDisc = 36.dp
 private val DotSize = 5.dp
+private val LabelTextSize = 17.sp
+private val DayTextSize = 15.sp
 private val TodayRingWidth = 1.dp
 private val SwipeDistance = 48.dp
 private const val OUT_OF_MONTH_ALPHA = 0.7f
@@ -98,7 +103,7 @@ fun CalendarCard(
                     Text(
                         modifier = Modifier.weight(1f).padding(bottom = LoomSpacing.extraSmall),
                         text = shortWeekdayText(day.date.dayOfWeek),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -142,7 +147,6 @@ fun CalendarActions(
             PillRowAction(
                 modifier = Modifier.testTag("calendar_today"),
                 label = stringResource(Res.string.calendar_return_to_today),
-                glyph = Glyph.CALENDAR,
                 onClick = onReturnToToday,
             )
         Spacer(Modifier.weight(1f))
@@ -180,7 +184,8 @@ private fun CalendarHeader(calendar: CalendarUi, onPrevious: () -> Unit, onNext:
                     last = calendar.weeks.first().last().date,
                 )
             },
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleLarge,
+            fontSize = LabelTextSize,
             textAlign = TextAlign.Center,
         )
         CalendarArrow(
@@ -261,8 +266,10 @@ private fun CalendarDay(
         ) {
             Text(
                 text = day.date.day.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (day.selected || day.today) FontWeight.SemiBold else null,
+                style = MaterialTheme.typography.labelLarge,
+                fontSize = DayTextSize,
+                fontWeight = if (day.selected || day.today) FontWeight.SemiBold
+                else FontWeight.Medium,
                 color = when {
                     day.selected -> LoomColors.onAction
                     faded -> colors.onSurfaceVariant
@@ -274,16 +281,23 @@ private fun CalendarDay(
             modifier = Modifier.height(DotSize),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            day.marks.forEach { tone ->
+            day.marks.forEach { mark ->
                 Box(
                     Modifier
                         .size(DotSize)
-                        .background(color = LoomColors.tone(tone).content, shape = CircleShape),
+                        .background(color = markColor(mark), shape = CircleShape),
                 )
             }
         }
     }
 }
+
+@Composable
+private fun markColor(mark: CalendarMarkUi): Color =
+    when (mark) {
+        is CalendarMarkUi.Kind -> LoomColors.tone(mark.tone).content
+        is CalendarMarkUi.Person -> LoomColors.member(mark.memberId)
+    }
 
 private fun Modifier.horizontalSwipe(onPrevious: () -> Unit, onNext: () -> Unit): Modifier =
     composed {

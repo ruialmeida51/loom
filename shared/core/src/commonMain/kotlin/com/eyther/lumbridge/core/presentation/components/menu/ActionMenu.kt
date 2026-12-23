@@ -1,15 +1,14 @@
 package com.eyther.lumbridge.core.presentation.components.menu
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.action_menu_more_actions
 import com.eyther.lumbridge.core.generated.resources.ic_more_vertical
@@ -17,41 +16,41 @@ import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuIt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** An overflow-anchored menu whose optional state also lets a related row open the same popup. */
+private val MenuGlyphSize = 22.dp
+private val RowGlyphSize = 18.dp
+
+/**
+ * An overflow-anchored menu whose optional state also lets a related row open the same popup.
+ * [heading] is for the one in a page's own bar, which stands out more than one in a row.
+ */
 @Composable
 fun ActionMenu(
     items: List<ActionMenuItem>,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     state: ActionMenuState = rememberActionMenuState(),
+    heading: Boolean = false,
 ) {
     Box {
         IconButton(modifier = modifier, onClick = state::show) {
             Icon(
+                modifier = Modifier.size(if (heading) MenuGlyphSize else RowGlyphSize),
                 painter = painterResource(Res.drawable.ic_more_vertical),
                 contentDescription = contentDescription
                     ?: stringResource(Res.string.action_menu_more_actions),
+                tint = if (heading) {
+                    LocalContentColor.current
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
-        DropdownMenu(
-            expanded = state.expanded,
-            onDismissRequest = state::dismiss,
-        ) {
+        LoomMenu(expanded = state.expanded, onDismiss = state::dismiss) {
             items.forEach { item ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = item.text.getString(),
-                            color = if (item.destructive) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+                LoomMenuItem(
+                    text = item.text.getString(),
                     enabled = item.enabled,
+                    destructive = item.destructive,
                     onClick = {
                         state.dismiss()
                         item.onClick()

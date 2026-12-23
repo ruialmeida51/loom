@@ -143,6 +143,7 @@ class DesignFlowsUiTest {
                             onInvite = {},
                             onAddChore = {},
                             onMoney = {},
+                            onDinner = {},
                             onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
@@ -175,6 +176,7 @@ class DesignFlowsUiTest {
                             onInvite = {},
                             onAddChore = {},
                             onMoney = {},
+                            onDinner = {},
                             onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
@@ -225,7 +227,6 @@ class DesignFlowsUiTest {
                 onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
     }
-
 
     private fun hasTestTagPrefix(prefix: String): SemanticsMatcher =
         SemanticsMatcher("TestTag starts with $prefix") { node ->

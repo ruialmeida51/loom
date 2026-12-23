@@ -11,11 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -23,18 +24,20 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.balance_line_owe
+import com.eyther.lumbridge.features.expenses.generated.resources.balance_line_owed
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_person_owes
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_person_owes_you
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_who_pays
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_owe_person
+import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_settled
 import com.eyther.lumbridge.features.expenses.generated.resources.everyone_title
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_for_shared
 import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.MemberBalanceRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
-import com.eyther.lumbridge.features.expenses.presentation.components.OwnBalance
 import com.eyther.lumbridge.features.expenses.presentation.components.SettlementSuggestionCard
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
@@ -111,17 +114,27 @@ private fun InnerBalancesScreen(
         if (loading) item { LoadingCard() }
         else {
             item {
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
                     Text(
                         text = accountName,
                         style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OwnBalance(balance = balance)
+                    Text(
+                        modifier = Modifier.testTag("own_balance"),
+                        text = when {
+                            balance.isSettled -> stringResource(Res.string.balance_you_settled)
+                            balance.isOwed ->
+                                stringResource(Res.string.balance_line_owed, balance.amount)
+                            else -> stringResource(Res.string.balance_line_owe, balance.amount)
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
                 }
             }
             if (repayments.isNotEmpty())
-                item { SectionTitle(title = stringResource(Res.string.balance_who_pays)) }
+                item { GroupHeading(text = stringResource(Res.string.balance_who_pays)) }
             items(repayments, key = { "${it.settlement.from}-${it.settlement.to}" }) { repayment ->
                 SettlementSuggestionCard(
                     repayment = repayment,
@@ -132,7 +145,7 @@ private fun InnerBalancesScreen(
                     onOpen = { onOpen(repayment.settlement) },
                 )
             }
-            item { SectionTitle(title = stringResource(Res.string.everyone_title)) }
+            item { GroupHeading(text = stringResource(Res.string.everyone_title)) }
             item {
                 GroupedSurface {
                     members.forEachIndexed { index, member ->

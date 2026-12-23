@@ -6,11 +6,11 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
+import com.eyther.lumbridge.features.expenses.presentation.mapper.equalShareText
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.datetime.LocalDate
@@ -86,21 +86,13 @@ data class ExpenseFormState(
     val canChooseCurrency: Boolean = !recurring && !busy && !receiptPending
 
     // Each person's share while splitting equally, once an amount is typed.
-    val equalShare: String? = if (
-        split.method != ExpenseSplitMethodDomain.EQUAL ||
-        split.participants.isEmpty()
-    ) {
-        null
-    } else {
-        runCatching {
-                val total = MoneyDomain.parse(text = amount, currency = amountCurrency)
-                ExpenseSplitDomain.equal(total.minorUnits, split.participants.toList())
-                    .values
-                    .minOrNull()
-                    ?.let { MoneyDomain(minorUnits = it, currency = amountCurrency).formatted() }
-            }
-            .getOrNull()
-    }
+    val equalShare: String? = split.equalShareText(
+        amountMinor = runCatching {
+            MoneyDomain.parse(text = amount, currency = amountCurrency).minorUnits
+        }
+            .getOrNull(),
+        currency = amountCurrency,
+    )
 
     // A new expense can move between accounts until it is saved.
     val canChooseAccount: Boolean = !editing &&

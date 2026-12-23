@@ -24,6 +24,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -44,7 +45,6 @@ import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSpl
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
-import com.eyther.lumbridge.features.expenses.presentation.mapper.dayText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.saveText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone

@@ -13,13 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
-import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
+import com.eyther.lumbridge.core.presentation.components.LoomSoftButton
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
+
+private val PersonSize = 44.dp
 
 /**
  * One proposed transfer and the button that records all of it. Tapping the person opens the payment
@@ -60,6 +63,7 @@ internal fun SettlementSuggestionCard(
                     memberId = repayment.counterpartyId,
                     name = repayment.counterpartyName.orEmpty(),
                     picturePath = repayment.counterpartyAvatarPath,
+                    size = PersonSize,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = title, style = MaterialTheme.typography.titleMedium)
@@ -73,7 +77,7 @@ internal fun SettlementSuggestionCard(
                     repayment.amount,
                     style = MaterialTheme.typography.titleLarge,
                     color = when {
-                        repayment.isCurrentUserSender -> MaterialTheme.colorScheme.error
+                        repayment.isCurrentUserSender -> LoomColors.tone(LoomTone.PEACH).content
                         repayment.isCurrentUserRecipient -> LoomColors.positive
                         else -> MaterialTheme.colorScheme.onSurface
                     },
@@ -95,12 +99,11 @@ internal fun SettlementSuggestionCard(
                         onClick = onSettle,
                     )
                     secondaryAction?.let {
-                        LoomSecondaryButton(
-                            // Only as wide as its word; left alone it fills the row.
-                            modifier = Modifier,
+                        LoomSoftButton(
                             text = it.label,
                             onClick = it.onClick,
                             enabled = repayment.recordEnabled,
+                            compact = true,
                         )
                     }
                 }
@@ -118,7 +121,7 @@ private fun SettleButton(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val label = paymentTitle(
+    val label = recordPaymentText(
         fromName = repayment.fromName,
         toName = repayment.toName,
         isUserSender = repayment.isCurrentUserSender,
@@ -133,13 +136,15 @@ private fun SettleButton(
             onClick = onClick,
             enabled = enabled,
             loading = repayment.busy,
+            compact = true,
         )
     else
-        LoomTonalButton(
+        LoomSoftButton(
             modifier = tagged,
             text = label,
             onClick = onClick,
             enabled = enabled,
             loading = repayment.busy,
+            compact = true,
         )
 }

@@ -8,28 +8,31 @@ import com.eyther.lumbridge.core.generated.resources.calendar_date
 import com.eyther.lumbridge.core.generated.resources.calendar_date_without_year
 import com.eyther.lumbridge.core.generated.resources.calendar_december
 import com.eyther.lumbridge.core.generated.resources.calendar_february
+import com.eyther.lumbridge.core.generated.resources.calendar_friday
 import com.eyther.lumbridge.core.generated.resources.calendar_january
 import com.eyther.lumbridge.core.generated.resources.calendar_july
 import com.eyther.lumbridge.core.generated.resources.calendar_june
 import com.eyther.lumbridge.core.generated.resources.calendar_march
 import com.eyther.lumbridge.core.generated.resources.calendar_may
-import com.eyther.lumbridge.core.generated.resources.calendar_november
-import com.eyther.lumbridge.core.generated.resources.calendar_october
-import com.eyther.lumbridge.core.generated.resources.calendar_september
-import com.eyther.lumbridge.core.generated.resources.calendar_friday
 import com.eyther.lumbridge.core.generated.resources.calendar_monday
 import com.eyther.lumbridge.core.generated.resources.calendar_month_year
+import com.eyther.lumbridge.core.generated.resources.calendar_november
+import com.eyther.lumbridge.core.generated.resources.calendar_october
 import com.eyther.lumbridge.core.generated.resources.calendar_range
 import com.eyther.lumbridge.core.generated.resources.calendar_range_in_month
 import com.eyther.lumbridge.core.generated.resources.calendar_saturday
+import com.eyther.lumbridge.core.generated.resources.calendar_september
 import com.eyther.lumbridge.core.generated.resources.calendar_sunday
 import com.eyther.lumbridge.core.generated.resources.calendar_thursday
+import com.eyther.lumbridge.core.generated.resources.calendar_today
 import com.eyther.lumbridge.core.generated.resources.calendar_tuesday
 import com.eyther.lumbridge.core.generated.resources.calendar_wednesday
 import com.eyther.lumbridge.core.generated.resources.calendar_weekday_date
+import com.eyther.lumbridge.core.generated.resources.calendar_yesterday
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
 
 /** A calendar label whose ordering and month names follow the selected resource language. */
@@ -88,6 +91,22 @@ fun weekdayName(day: DayOfWeek): String =
             DayOfWeek.SUNDAY -> Res.string.calendar_sunday
         },
     )
+
+/** A day as people say it: Today, Yesterday, or its date, with the year only when it differs. */
+@Composable
+fun dayText(day: LocalDate, today: LocalDate?): String =
+    recentDayText(day = day, today = today)
+        ?: if (day.year == today?.year) calendarDateText(day = day.day, month = day.month)
+        else calendarDateText(day)
+
+/** Today or Yesterday, or null when the day is neither. */
+@Composable
+fun recentDayText(day: LocalDate, today: LocalDate?): String? =
+    when (today?.let { day.daysUntil(it) }) {
+        0 -> stringResource(Res.string.calendar_today)
+        1 -> stringResource(Res.string.calendar_yesterday)
+        else -> null
+    }
 
 /**
  * A short date for scanning lists, such as "1 Dec", with the year only when it is not

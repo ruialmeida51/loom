@@ -379,7 +379,7 @@ class UsabilityDeviceTest {
         awaitDestination(tag = "feed_subscriptions")
         pressSystemBack()
         awaitDestination(tag = "manage_feeds")
-        compose.onNodeWithText("The reading corner").assertIsDisplayed()
+        compose.onNodeWithTag("manage_feeds").assertIsDisplayed()
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }
@@ -544,6 +544,8 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("confirm_delete_task").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithContentDescription("Water the plants").assertIsDisplayed()
+        compose.onNodeWithTag("navigation_home").performClick()
+        awaitDestination(tag = "home_content")
         compose.onNodeWithTag("open_my_account").performClick()
         compose.onNodeWithTag("account_content").performScrollToNode(hasTestTag("sign_out"))
         compose.onNodeWithTag("sign_out").performClick()
@@ -650,7 +652,7 @@ class UsabilityDeviceTest {
             compose.onNodeWithText(title).performScrollTo().performClick()
             awaitDestination(tag = "expense_details_content")
             compose.waitUntil(timeoutMillis = 5_000) {
-                compose.onAllNodesWithText("View photo").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithText("Tap to see the photo").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("expense_receipt").performScrollTo().performClick()
             compose.waitUntil(timeoutMillis = 10_000) {

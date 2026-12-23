@@ -46,6 +46,7 @@ do $$ begin
     assert not exists(select 1 from public.feed_articles),'Old articles are removed atomically';
     assert (select url from public.feed_subscriptions)='https://rss.impresa.pt/feed/latest/expresso.rss';
     assert (select last_fetched_at is null and last_error is null from public.feed_subscriptions);
+    assert (select last_loaded_at is null from public.feed_subscriptions_with_publisher), 'A new address has never loaded';
 end $$;
 
 -- Simulate the old worker returning after the address was edited.

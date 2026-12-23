@@ -219,6 +219,7 @@ private fun InnerExpensesScreen(
                     // The menu acts on the chosen account; "All accounts" reaches archived ones.
                     ActionMenu(
                         modifier = Modifier.testTag("balances_actions"),
+                        heading = true,
                         items = listOfNotNull(
                             ActionMenuItem(
                                 text = TextResource.Resource(Res.string.ui_recurring_expenses),

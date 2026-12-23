@@ -43,7 +43,6 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.R
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_account
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_expense_details
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_new_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_balances
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_recurring_expenses
@@ -280,7 +279,7 @@ internal fun BalancesHost(
                     if (destination == key) viewModel.onContentChanged()
                 }
                 FlowScaffold(
-                    title = stringResource(Res.string.flow_expense_details),
+                    title = null,
                     onBack = navigator::goBack,
                     backEnabled = !detailsState.busy,
                     actions = {

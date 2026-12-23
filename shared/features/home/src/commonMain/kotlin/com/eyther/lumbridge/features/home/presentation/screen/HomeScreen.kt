@@ -9,19 +9,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.ActionFab
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
-import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
+import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleRow
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleRowLoading
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
@@ -55,6 +55,7 @@ fun HomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddChore: () -> Unit,
     onAddItem: () -> Unit,
@@ -68,9 +69,9 @@ fun HomeScreen(
         onRefresh = viewModel::onRetry,
         coverContentOnRefresh = false,
         floatingActionButton = {
-            ActionFab(
+            AddFab(
                 modifier = Modifier.testTag("home_add_task"),
-                text = stringResource(Res.string.home_add_chore),
+                label = stringResource(Res.string.home_add_chore),
                 onClick = onAddChore,
             )
         },
@@ -96,7 +97,7 @@ fun HomeScreen(
             feedLoading = state.feedLoading,
             feedRefreshing = state.feedRefreshing,
             feedError = state.feedError,
-            hasFeed = state.feedItems != null,
+            feedLoaded = state.feedItems != null,
             onRetry = viewModel::onRetry,
             onDismissTasksError = viewModel::onTasksErrorDismissed,
             onDismissShoppingError = viewModel::onShoppingErrorDismissed,
@@ -105,6 +106,7 @@ fun HomeScreen(
             onPlan = onPlan,
             onShopping = onShopping,
             onMoney = onMoney,
+            onDinner = onDinner,
             onInvite = onInvite,
             onAddItem = onAddItem,
             onAddExpense = onAddExpense,
@@ -136,7 +138,7 @@ private fun InnerHomeScreen(
     feedLoading: Boolean,
     feedRefreshing: Boolean,
     feedError: TextResource?,
-    hasFeed: Boolean,
+    feedLoaded: Boolean,
     onRetry: () -> Unit,
     onDismissTasksError: () -> Unit,
     onDismissShoppingError: () -> Unit,
@@ -145,6 +147,7 @@ private fun InnerHomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddItem: () -> Unit,
     onAddExpense: () -> Unit,
@@ -162,7 +165,7 @@ private fun InnerHomeScreen(
                 greeting = greeting,
                 date = date,
                 choresLeft = choresLeft,
-                firstDay = firstDay,
+                firstStepCount = firstSteps.size,
             )
         }
         if (firstDay)
@@ -183,7 +186,12 @@ private fun InnerHomeScreen(
                         isRefreshing = tasksRefreshing,
                         skeleton = { HomeNextLoading(Modifier.fillMaxSize()) },
                     ) {
-                        HomeNextCard(next = next, onPlan = onPlan, onMoney = onMoney)
+                        HomeNextCard(
+                            next = next,
+                            onPlan = onPlan,
+                            onMoney = onMoney,
+                            onDinner = onDinner,
+                        )
                     }
                 }
         }
@@ -234,7 +242,7 @@ private fun InnerHomeScreen(
                 loading = feedLoading,
                 refreshing = feedRefreshing,
                 error = feedError,
-                hasFeed = hasFeed,
+                feedLoaded = feedLoaded,
                 onRetry = onRetry,
                 onDismissError = onDismissFeedError,
                 onFeed = onFeed,
@@ -251,12 +259,25 @@ private fun HomeNews(
     loading: Boolean,
     refreshing: Boolean,
     error: TextResource?,
-    hasFeed: Boolean,
+    feedLoaded: Boolean,
     onRetry: () -> Unit,
     onDismissError: () -> Unit,
     onFeed: () -> Unit,
     onOpenStory: (url: String) -> Unit,
 ) {
+    val busy = loading || refreshing
+    val hasNoStories = feedLoaded && article == null
+    if (hasNoStories && error == null && !busy) {
+        ToneNavigationCard(
+            modifier = Modifier.testTag("home_pick_news"),
+            tone = LoomTone.SKY,
+            glyph = Glyph.FEED,
+            title = stringResource(Res.string.home_choose_sources),
+            description = stringResource(Res.string.home_news_empty),
+            onClick = onFeed,
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
         SectionTitle(
             title = stringResource(Res.string.home_news),
@@ -275,20 +296,12 @@ private fun HomeNews(
                         onOpen = { onOpenStory(article.url) },
                     )
                 }
-            loading || refreshing -> ArticleRowLoading()
-            hasFeed && error == null -> GroupedSurface {
-                NavigationRow(
-                    glyph = Glyph.FEED,
-                    title = stringResource(Res.string.home_choose_sources),
-                    description = stringResource(Res.string.home_news_empty),
-                    onClick = onFeed,
-                )
-            }
+            busy -> ArticleRowLoading()
         }
         error?.let {
             HomeSectionError(
                 message = it,
-                onDismiss = if (hasFeed) onDismissError else null,
+                onDismiss = if (feedLoaded) onDismissError else null,
                 onRetry = onRetry,
             )
         }

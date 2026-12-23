@@ -36,12 +36,18 @@ internal fun MoreHost(
     onSwitchHousehold: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
+    request: MoreDestination?,
+    onRequestOpened: () -> Unit,
     onHouseholdExited: (explicit: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = MoreDestination.Overview) {
         subclass(MoreDestination.Overview::class)
         subclass(MoreDestination.LegacyReminders::class)
         subclass(MoreDestination.Feed::class)
+        subclass(MoreDestination.Dinner::class)
+        subclass(MoreDestination.Savings::class)
+        subclass(MoreDestination.Wishlists::class)
+        subclass(MoreDestination.Notes::class)
         subclass(MoreDestination.Games::class)
         subclass(MoreDestination.HouseholdDetails::class)
         subclass(MoreDestination.MemberProfile::class)
@@ -52,12 +58,23 @@ internal fun MoreHost(
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
+    LaunchedEffect(request) {
+        if (request != null) {
+            navigator.resetTo(MoreDestination.Overview)
+            navigator.navigateTo(request)
+            onRequestOpened()
+        }
+    }
     ScreenAnalyticsEffect(
         screen = when (destination) {
             MoreDestination.Overview -> AnalyticsScreenDomain.MORE
             MoreDestination.HouseholdDetails -> AnalyticsScreenDomain.HOUSEHOLD_DETAILS
             MoreDestination.LegacyReminders -> AnalyticsScreenDomain.TASKS
             MoreDestination.Feed -> AnalyticsScreenDomain.FEED
+            MoreDestination.Dinner -> AnalyticsScreenDomain.DINNER
+            MoreDestination.Savings -> AnalyticsScreenDomain.SAVINGS
+            MoreDestination.Wishlists -> AnalyticsScreenDomain.WISHLISTS
+            is MoreDestination.Notes -> AnalyticsScreenDomain.HOUSE_NOTES
             is MoreDestination.MemberProfile -> AnalyticsScreenDomain.MEMBER_PROFILE
             else -> null
         },
@@ -85,6 +102,11 @@ internal fun MoreHost(
                         onInvite = detailsViewModel::onInviteOpened,
                         onGames = { navigator.navigateTo(MoreDestination.Games) },
                         onDetails = { navigator.navigateTo(MoreDestination.HouseholdDetails) },
+                        onDinner = { navigator.navigateTo(MoreDestination.Dinner) },
+                        onSavings = { navigator.navigateTo(MoreDestination.Savings) },
+                        onWishlists = { navigator.navigateTo(MoreDestination.Wishlists) },
+                        onNotes = { navigator.navigateTo(MoreDestination.Notes()) },
+                        onNews = { navigator.navigateTo(MoreDestination.Notes(news = true)) },
                     )
                 }
             }
@@ -113,6 +135,11 @@ internal fun MoreHost(
                 }
                 BusyNavigationGuard(busy = detailsState.busy)
             }
+            MoreDestination.Dinner -> DinnerHost(onBack = navigator::goBack)
+            MoreDestination.Savings -> SavingsHost(onBack = navigator::goBack)
+            MoreDestination.Wishlists -> WishlistsHost(onBack = navigator::goBack)
+            is MoreDestination.Notes ->
+                NotesHost(startOnNews = key.news, onBack = navigator::goBack)
             MoreDestination.Feed -> FeedHost(onBack = navigator::goBack)
             MoreDestination.Games -> GamesHost(onBack = navigator::goBack)
             MoreDestination.LegacyReminders ->

@@ -42,6 +42,7 @@ internal fun HomeHost(
     onShopping: () -> Unit,
     onPlan: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
     onInvite: () -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = HomeDestination.Home) {
@@ -75,6 +76,7 @@ internal fun HomeHost(
                                 onPlan = onPlan,
                                 onInvite = onInvite,
                                 onMoney = onMoney,
+                                onDinner = onDinner,
                                 onAddExpense = {
                                     navigator.navigateTo(
                                         HomeDestination.ExpenseForm(accountId = context.id),

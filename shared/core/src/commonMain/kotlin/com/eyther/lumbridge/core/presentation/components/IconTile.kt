@@ -18,8 +18,9 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 /**
  * The one icon background in the app: a tinted squircle. Pass [tint] for a semantic colour (the
- * tile then uses it at 12%) or [tone] for one of the soft card colours; otherwise it uses the
- * primary container.
+ * tile then uses it at 12%, or the error container when it is the error colour) or [tone] for one
+ * of the soft card colours; otherwise it uses the primary container. [raised] tiles are plain, to
+ * stand on a card that already has the colour.
  */
 @Composable
 fun IconTile(
@@ -28,6 +29,7 @@ fun IconTile(
     size: Dp = 36.dp,
     tint: Color? = null,
     tone: LoomTone? = null,
+    raised: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val toneColors = tone?.let { LoomColors.tone(it) }
@@ -35,9 +37,13 @@ fun IconTile(
         modifier = modifier
             .size(size)
             .background(
-                color = toneColors?.container
-                    ?: tint?.copy(alpha = 0.12f)
-                    ?: colors.primaryContainer,
+                color = when {
+                    raised -> colors.surfaceContainerLow
+                    toneColors != null -> toneColors.container
+                    tint == colors.error -> colors.errorContainer
+                    tint != null -> tint.copy(alpha = 0.12f)
+                    else -> colors.primaryContainer
+                },
                 shape = LoomSquircle,
             ),
         contentAlignment = Alignment.Center,

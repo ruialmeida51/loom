@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.home.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.feed.presentation.mapper.toPreviewUi
@@ -35,6 +36,7 @@ data class HomeState(
     val balanceRefreshing: Boolean = false,
     val balanceError: TextResource? = null,
     val nextBill: RecurringExpenseDomain? = null,
+    val dinner: DinnerBookDomain? = null,
     val billLoading: Boolean = true,
     val billRefreshing: Boolean = false,
     val taskItems: List<TaskDomain>? = null,
@@ -75,6 +77,7 @@ data class HomeState(
     val next: ImmutableList<HomeNextUi> = homeNextUi(
         tasks = taskItems.orEmpty(),
         bill = nextBill,
+        dinner = dinner,
         today = today,
         timeZone = timeZone,
         members = members,
@@ -91,7 +94,7 @@ data class HomeState(
     val article: ArticlePreviewUi? = feedItems
         .orEmpty()
         .firstOrNull()
-        ?.toPreviewUi(timeZone = timeZone)
+        ?.toPreviewUi(timeZone = timeZone, today = date)
 
     private val loaded: Boolean = taskItems != null &&
         shoppingPreview != null &&

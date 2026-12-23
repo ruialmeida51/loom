@@ -154,6 +154,18 @@ leaving and deleting. The invitation is one sheet over either page, with the cod
 of three. Making a code shows no snackbar because the code itself is the answer, and Copy confirms on
 its own button. Removing someone stays a sheet, not a dialog, because it lists what is still owed.
 
+Under the faces, `HouseTiles` opens what the home keeps together, two by two: each `ToneCard` says how
+its feature stands before it is opened, and says what it is for when there is nothing to tell. Add a
+tile only for a feature that works. What's new follows, with the last three things people did.
+Dinner proposes a meal for tonight until one is planned; planned days that have passed count as
+cooked, so nothing needs ticking. Ingredients already on the shopping list say so and are never added
+twice. Savings only counts: every page that takes an amount says that no money moves.
+Wishlists keep a secret from the person who wrote the wish. Never show, notify, log or count anything
+about claims where the owner could see it, and never let an owner's action answer differently because
+of one. Chipping in is settled inside the wish, not in Money, which everyone at home can read.
+A note opens by tapping its card; Delete sits in its form. Home shows tonight's dinner among what is
+next, and opens it in House.
+
 The feed opens only from Home. You groups how people pay you, how Loom looks on this phone, and
 privacy, with sign out and account deletion last. Avoid importing unrelated personal-finance calculators while daily usability is the priority.
 

@@ -178,3 +178,19 @@ rules that include them. See [docs/plans/account-guests.md](plans/account-guests
 `household_features(household_id, feature, enabled)` switches features off per household; no row
 means on. The server reads it with `loom_private.feature_enabled`, the client through
 `FeatureGate`. `account_guests` is the first feature: off blocks new guests only.
+
+## Dinner, savings, wishlists and notes
+
+House notes (`house_notes`), savings (`savings_goals`, `savings_entries`, `savings_schedules`) and
+dinners (`dinner_meals`, `dinner_days`) are readable by the household and written only through their
+functions. The starting meals ship with the app; a row in `dinner_meals` exists once somebody adds or
+changes one.
+
+Nobody can read the wishlist tables directly. `household_wishlists` is the only way in: it leaves out
+who took an owner's wish, and that anyone did, until the givers choose to show it after the birthday.
+Anything new that touches `wish_claims` must keep that true for errors, notifications and activity as
+well.
+
+`household_activity` gathers What's new from records the household can already read, and never from
+wishlists. The household worker also books monthly savings and sends savings and birthday reminders,
+which open the app with the routes `savings` and `wishlists`.

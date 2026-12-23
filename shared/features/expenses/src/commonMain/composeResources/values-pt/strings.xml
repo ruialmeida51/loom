@@ -19,7 +19,6 @@
     <string name="ui_recurring_expenses">Despesas fixas</string>
     <string name="ui_you_re_owed">Devem-te</string>
     <string name="ui_you_owe">Deves</string>
-    <string name="ui_category">Categoria</string>
     <string name="ui_cancel">Cancelar</string>
     <string name="ui_refresh_and_retry">Atualizar e tentar novamente</string>
     <string name="ui_no_recurring_expenses_yet">Ainda não há despesas fixas.</string>
@@ -37,7 +36,7 @@
     <string name="recurring_error_inactive_participants">Todos os participantes têm de ser membros atuais da casa.</string>
     <string name="token_groceries">Supermercado</string>
     <string name="token_bills">Contas</string>
-    <string name="token_food_drink">Comida e bebida</string>
+    <string name="token_food_drink">Comida</string>
     <string name="token_home">Casa</string>
     <string name="token_other">Outros</string>
     <string name="error_future_payment_date">Escolhe a data de um pagamento que já fizeste.</string>
@@ -52,10 +51,9 @@
     <string name="account_restore">Reabrir</string>
     <string name="account_rename">Editar conta</string>
     <string name="history_empty">Adiciona a tua primeira despesa partilhada.</string>
-    <string name="history_paid_by">Pago por %1$s</string>
     <string name="former_member">Antigo membro</string>
-    <string name="balance_who_pays">Quem deve a quem</string>
-    <string name="balance_person_owes">%1$s deve a %2$s</string>
+    <string name="balance_who_pays">Quem paga a quem</string>
+    <string name="balance_person_owes">%1$s paga a %2$s</string>
     <string name="balance_all_settled">Contas acertadas.</string>
     <string name="balance_retry">Tentar novamente</string>
     <string name="account_error_name">Usa entre 1 e 80 caracteres no nome da conta.</string>
@@ -85,7 +83,6 @@
     <string name="currency_rate_title">Taxa de câmbio</string>
     <string name="currency_rate_label">1 %1$s em %2$s</string>
     <string name="currency_choose_description">Moeda em que a despesa foi paga, %1$s</string>
-    <string name="history_original">%1$s · %2$s</string>
     <string name="detail_original">Pago %1$s · %2$s</string>
     <string name="split_each">%1$s cada</string>
     <string name="account_new_short">Nova</string>
@@ -95,10 +92,8 @@
     <string name="pay_revolut">Revolut</string>
     <string name="pay_revolut_hint">Abre o perfil; o valor fica copiado</string>
     <string name="pay_mbway">MB Way</string>
-    <string name="pay_open">Abrir</string>
     <string name="pay_mbway_copied">Número copiado. No MB Way, escolhe Enviar dinheiro, cola o número e envia %1$s</string>
     <string name="pay_mbway_number_copied">Número copiado</string>
-    <string name="pay_copied">Copiado</string>
     <string name="pay_hint">Depois de enviares o dinheiro, volta e guarda para registar o pagamento.</string>
     <string name="recurring_summary_empty">Renda e subscrições, adicionadas automaticamente todos os meses</string>
     <plurals name="recurring_summary_paused">
@@ -111,13 +106,11 @@
     <string name="detail_delete_title">Eliminar esta despesa?</string>
     <string name="detail_delete_message">Vai ser retirada dos saldos. As próximas despesas fixas continuam programadas.</string>
     <string name="detail_deleted">Despesa removida.</string>
-    <string name="account_name">Nome da conta</string>
+    <string name="account_name">Nome</string>
     <string name="account_currency">Moeda</string>
-    <string name="account_icon">Ícone</string>
     <string name="account_participants">Quem participa</string>
     <string name="account_save">Guardar</string>
     <string name="account_guests">Convidados, que não precisam da app</string>
-    <string name="account_guests_hint">Tu registas as despesas e os pagamentos deles.</string>
     <string name="account_guest_add">Adicionar convidado</string>
     <string name="account_guest_add_title">Adicionar convidado</string>
     <string name="account_guest_rename_title">Mudar o nome do convidado</string>
@@ -133,7 +126,7 @@
     <string name="account_error_guests_everyday">Dia a dia é para os membros da casa. Adiciona convidados a uma conta de viagem ou evento.</string>
     <string name="account_error_guest_balance">Este convidado ainda tem saldo. Regista primeiro o pagamento e depois remove-o.</string>
     <string name="account_error_guests_unavailable">Os convidados não estão disponíveis para esta casa.</string>
-    <string name="balance_gets_back">Recebe</string>
+    <string name="balance_gets_back">Tem a receber</string>
     <string name="balance_owes">Deve</string>
     <string name="account_manage">Todas as contas</string>
     <string name="account_delete">Eliminar</string>
@@ -146,15 +139,15 @@
         <item quantity="other">%1$d pessoas</item>
     </plurals>
     <string name="balance_you_settled">Tens as contas acertadas</string>
-    <string name="balance_you_owe_person">Deves a %1$s</string>
-    <string name="balance_person_owes_you">%1$s deve-te</string>
+    <string name="balance_you_owe_person">Pagas a %1$s</string>
+    <string name="balance_person_owes_you">%1$s paga-te</string>
     <string name="payment_i_paid_person">Paguei a %1$s</string>
     <string name="payment_person_paid_me">%1$s pagou-me</string>
     <string name="detail_recurring">Despesa fixa</string>
     <string name="detail_account">Conta</string>
-    <string name="receipt_title">Fotografia do recibo</string>
+    <string name="receipt_title">Recibo</string>
     <string name="receipt_add">Adicionar recibo</string>
-    <string name="receipt_view">Ver fotografia</string>
+    <string name="receipt_view">Toca para ver a foto</string>
     <string name="receipt_ready">Pronto a guardar</string>
     <string name="receipt_camera">Tirar fotografia</string>
     <string name="receipt_gallery">Escolher fotografia</string>
@@ -221,13 +214,11 @@
     <string name="people_two">%1$s e %2$s</string>
     <string name="people_more">%1$s, %2$s e mais %3$d</string>
     <string name="bills_next">Próxima: %1$s, %2$s</string>
-    <string name="history_today">Hoje</string>
-    <string name="history_yesterday">Ontem</string>
     <string name="settle_for_account">De %1$s</string>
     <string name="settle_for_shared">Por despesas partilhadas</string>
     <string name="settle_remind">Lembrar</string>
     <string name="settle_pay">Como pagar</string>
-    <string name="settle_hint">Só uma parte, ou um pagamento mais antigo? Toca na pessoa para o mudares.</string>
+    <string name="settle_hint">Só uma parte, ou um pagamento antigo? Abre o valor para o alterar.</string>
     <string name="settle_done_title">Contas acertadas</string>
     <string name="settle_done_own_message">Não deves nada a ninguém e ninguém te deve.</string>
     <string name="everyone_title">Todos</string>
@@ -261,4 +252,18 @@
     <string name="bills_explained">O Loom adiciona cada uma no seu dia. Não a paga.</string>
     <string name="bill_day">Dia %1$d de cada mês</string>
     <string name="bill_next_on">Próxima a %1$s</string>
+    <string name="balance_line_owed">Tens a receber %1$s</string>
+    <string name="balance_line_owe">Deves %1$s</string>
+    <string name="balance_even">Contas em dia</string>
+    <string name="guest_outside">Convidado, sem a app</string>
+    <string name="guest_owed">Convidado, tem a receber</string>
+    <string name="guest_owes">Convidado, deve</string>
+    <string name="payment_you_paid_person">Pagaste a %1$s</string>
+    <string name="payment_person_paid_you">%1$s pagou-te</string>
+    <string name="history_settled_up">Contas acertadas</string>
+    <string name="history_with_detail">%1$s, %2$s</string>
+    <string name="history_receipt">recibo</string>
+    <string name="bill_day_first">Dia %1$d de cada mês</string>
+    <string name="bill_day_second">Dia %1$d de cada mês</string>
+    <string name="bill_day_third">Dia %1$d de cada mês</string>
 </resources>

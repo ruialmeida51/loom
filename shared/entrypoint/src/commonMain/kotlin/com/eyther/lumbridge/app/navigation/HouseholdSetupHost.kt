@@ -21,19 +21,20 @@ import com.eyther.lumbridge.features.household.presentation.screen.JoinHousehold
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 internal fun HouseholdSetupHost(
     userId: String,
     onSelect: (household: HouseholdDomain) -> Unit,
-    onBack: (() -> Unit)? = null,
     accountAction: (@Composable () -> Unit)? = null,
-    currentHouseholdId: String? = null,
 ) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.HOUSEHOLDS)
     val selectionViewModel: HouseholdScreenViewModelContract = koinViewModel(
         key = "households-$userId",
-    )
+    ) {
+        parametersOf(HouseholdScreenViewModelContract.Params(userId = userId))
+    }
     val state = rememberNavigationState(
         startRoot = HouseholdSetupDestination.Select,
         roots = setOf(HouseholdSetupDestination.Select),
@@ -51,8 +52,8 @@ internal fun HouseholdSetupHost(
                     topBar = {
                         Toolbar(
                             text = "",
-                            showBackButton = onBack != null,
-                            onBack = { onBack?.invoke() },
+                            showBackButton = false,
+                            onBack = {},
                             actions = { accountAction?.invoke() },
                         )
                     },
@@ -65,7 +66,6 @@ internal fun HouseholdSetupHost(
                             onSelect = onSelect,
                             onCreate = { navigator.navigateTo(HouseholdSetupDestination.Create) },
                             onJoin = { navigator.navigateTo(HouseholdSetupDestination.Join) },
-                            currentHouseholdId = currentHouseholdId,
                         )
                     }
                 }

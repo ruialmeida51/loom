@@ -99,7 +99,7 @@ class GroupManagementUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Finished holiday")
+            onNodeWithTag("account_name").performTextInput("Finished holiday")
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Finished holiday").fetchSemanticsNodes().isNotEmpty()

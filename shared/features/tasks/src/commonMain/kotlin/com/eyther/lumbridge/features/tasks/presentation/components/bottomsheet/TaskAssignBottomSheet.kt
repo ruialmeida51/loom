@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -34,7 +35,7 @@ import com.eyther.lumbridge.features.tasks.presentation.components.TaskTurnsRow
 import org.jetbrains.compose.resources.stringResource
 
 private val PersonRowMinimumHeight = 56.dp
-private val PersonAvatarSize = 32.dp
+private val PersonAvatarSize = 36.dp
 
 /** Changes who does an existing task, and whether everyone takes turns at it. */
 @Composable
@@ -60,7 +61,7 @@ fun TaskAssignBottomSheet(
     ) {
         Text(
             text = task.title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         GroupedSurface {
@@ -136,6 +137,7 @@ private fun PersonRow(
             modifier = Modifier.weight(1f),
             text = name,
             style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
         )
         if (selected)
             LoomIcon(

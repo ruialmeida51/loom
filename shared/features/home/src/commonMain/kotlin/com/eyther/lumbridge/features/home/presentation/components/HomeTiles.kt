@@ -167,7 +167,7 @@ private fun Tile(
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = if (value == null) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

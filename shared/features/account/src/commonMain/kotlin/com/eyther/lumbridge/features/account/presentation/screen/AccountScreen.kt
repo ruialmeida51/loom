@@ -4,15 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.domain.AppLanguage
+import com.eyther.lumbridge.core.presentation.APP_VERSION_NAME
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -21,23 +25,27 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
+import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.picture.rememberPicturePicker
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.account.generated.resources.Res
 import com.eyther.lumbridge.features.account.generated.resources.account_deletion_description
 import com.eyther.lumbridge.features.account.generated.resources.admin_description
+import com.eyther.lumbridge.features.account.generated.resources.admin_only_you
 import com.eyther.lumbridge.features.account.generated.resources.admin_title
+import com.eyther.lumbridge.features.account.generated.resources.app_version
 import com.eyther.lumbridge.features.account.generated.resources.appearance_title
 import com.eyther.lumbridge.features.account.generated.resources.delete_account
 import com.eyther.lumbridge.features.account.generated.resources.language_title
 import com.eyther.lumbridge.features.account.generated.resources.notifications_blocked_description
 import com.eyther.lumbridge.features.account.generated.resources.notifications_description
 import com.eyther.lumbridge.features.account.generated.resources.notifications_title
-import com.eyther.lumbridge.features.account.generated.resources.payment_details_count
 import com.eyther.lumbridge.features.account.generated.resources.payment_details_empty
 import com.eyther.lumbridge.features.account.generated.resources.payment_details_title
 import com.eyther.lumbridge.features.account.generated.resources.preferences_title
@@ -54,12 +62,12 @@ import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.Ac
 import com.eyther.lumbridge.features.legal.domain.model.LegalDocumentDomain
 import com.eyther.lumbridge.features.legal.presentation.components.LegalRows
 import com.eyther.lumbridge.features.settings.domain.model.SettingsDomain
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AccountScreen(
     viewModel: AccountScreenViewModelContract,
+    email: String,
     onSignOut: () -> Unit,
     onUsageData: () -> Unit,
     onAllowNotifications: () -> Unit,
@@ -85,6 +93,7 @@ fun AccountScreen(
             onChangePicture = pickPicture,
             onRemovePicture = viewModel::onRemovePicture,
             nickname = state.profile?.nickname.orEmpty(),
+            email = email,
             canEditNickname = state.canEditNickname,
             loading = state.loading,
             isAdmin = state.isAdmin,
@@ -95,7 +104,6 @@ fun AccountScreen(
             busy = state.busy || signingOut,
             error = state.displayError,
             onEditNickname = viewModel::onEditNickname,
-            paymentMethodCount = state.paymentMethodCount,
             onEditPaymentDetails = viewModel::onEditPaymentDetails,
             onTheme = viewModel::onThemeSelected,
             onLanguage = viewModel::onLanguageSelected,
@@ -137,6 +145,7 @@ private fun InnerAccountScreen(
     onChangePicture: () -> Unit,
     onRemovePicture: () -> Unit,
     nickname: String,
+    email: String,
     canEditNickname: Boolean,
     loading: Boolean,
     isAdmin: Boolean,
@@ -147,7 +156,6 @@ private fun InnerAccountScreen(
     busy: Boolean,
     error: TextResource?,
     onEditNickname: () -> Unit,
-    paymentMethodCount: Int,
     onEditPaymentDetails: () -> Unit,
     onTheme: (theme: String) -> Unit,
     onLanguage: (language: AppLanguage) -> Unit,
@@ -161,8 +169,8 @@ private fun InnerAccountScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("account_content"),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
         error?.let { message ->
             item {
@@ -179,6 +187,7 @@ private fun InnerAccountScreen(
                 ProfilePictureHeader(
                     userId = userId,
                     nickname = nickname,
+                    email = email,
                     avatarPath = avatarPath,
                     hasPicture = hasPicture,
                     enabled = canChangePicture,
@@ -196,15 +205,7 @@ private fun InnerAccountScreen(
                     NavigationRow(
                         modifier = Modifier.testTag("edit_payment_details"),
                         title = stringResource(Res.string.payment_details_title),
-                        description = if (paymentMethodCount == 0) {
-                            stringResource(Res.string.payment_details_empty)
-                        } else {
-                            pluralStringResource(
-                                Res.plurals.payment_details_count,
-                                paymentMethodCount,
-                                paymentMethodCount,
-                            )
-                        },
+                        description = stringResource(Res.string.payment_details_empty),
                         onClick = onEditPaymentDetails,
                         glyph = Glyph.MONEY,
                         enabled = canEditNickname,
@@ -212,7 +213,7 @@ private fun InnerAccountScreen(
                 }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
                 GroupLabel(text = stringResource(Res.string.preferences_title))
                 GroupedSurface {
                     MenuPreferenceRow(
@@ -255,7 +256,7 @@ private fun InnerAccountScreen(
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
                 GroupLabel(text = stringResource(Res.string.privacy_title))
                 GroupedSurface {
                     NavigationRow(
@@ -273,12 +274,14 @@ private fun InnerAccountScreen(
         }
         if (isAdmin)
             item {
-                GroupedSurface {
-                    NavigationRow(
+                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+                    GroupLabel(text = stringResource(Res.string.admin_only_you))
+                    ToneNavigationCard(
                         modifier = Modifier.testTag("open_admin"),
+                        tone = LoomTone.LILAC,
+                        glyph = Glyph.SERVER,
                         title = stringResource(Res.string.admin_title),
                         description = stringResource(Res.string.admin_description),
-                        glyph = Glyph.SETTINGS,
                         onClick = onAdmin,
                         enabled = !busy,
                     )
@@ -290,7 +293,6 @@ private fun InnerAccountScreen(
                     modifier = Modifier.testTag("sign_out"),
                     title = stringResource(Res.string.sign_out),
                     glyph = Glyph.LOG_OUT,
-                    emphasisColor = MaterialTheme.colorScheme.error,
                     onClick = onSignOut,
                     enabled = !busy,
                 )
@@ -303,11 +305,20 @@ private fun InnerAccountScreen(
                     title = stringResource(Res.string.delete_account),
                     description = stringResource(Res.string.account_deletion_description),
                     glyph = Glyph.DELETE,
-                    emphasisColor = MaterialTheme.colorScheme.error,
+                    glyphTint = MaterialTheme.colorScheme.error,
                     onClick = { onOpenLegalDocument(LegalDocumentDomain.ACCOUNT_DELETION) },
                     enabled = !busy,
                 )
             }
+        }
+        item {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.app_version, APP_VERSION_NAME),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

@@ -35,6 +35,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun AccountHost(
     viewModel: AccountScreenViewModelContract,
+    email: String,
     onBack: () -> Unit,
     onSignOut: () -> Unit,
     onAdmin: () -> Unit,
@@ -128,6 +129,7 @@ internal fun AccountHost(
         ) {
             AccountScreen(
                 viewModel = viewModel,
+                email = email,
                 onSignOut = onSignOut,
                 signingOut = signingOut,
                 signOutError = signOutError,

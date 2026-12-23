@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 /**
- * A one-line field on a page of its own, with its name above the box instead of inside it. The name
+ * The one form field, with its name above the box instead of inside it. The name
  * is part of the field, so tapping it focuses the field and screen readers say the two together.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +39,10 @@ fun LabelledTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     trailingIcon: (@Composable () -> Unit)? = null,
+    maxLines: Int = 1,
+    isError: Boolean = false,
 ) {
+    val singleLine = maxLines == 1
     val interactionSource = remember { MutableInteractionSource() }
     val colors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -52,7 +55,8 @@ fun LabelledTextField(
         value = value,
         onValueChange = onValueChange,
         enabled = enabled,
-        singleLine = true,
+        singleLine = singleLine,
+        maxLines = maxLines,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             color = MaterialTheme.colorScheme.onSurface,
         ),
@@ -64,7 +68,7 @@ fun LabelledTextField(
         decorationBox = { innerTextField ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
@@ -80,7 +84,8 @@ fun LabelledTextField(
                         value = value,
                         innerTextField = innerTextField,
                         enabled = enabled,
-                        singleLine = true,
+                        singleLine = singleLine,
+                        isError = isError,
                         visualTransformation = visualTransformation,
                         interactionSource = interactionSource,
                         trailingIcon = trailingIcon,
@@ -88,7 +93,7 @@ fun LabelledTextField(
                         container = {
                             OutlinedTextFieldDefaults.Container(
                                 enabled = enabled,
-                                isError = false,
+                                isError = isError,
                                 interactionSource = interactionSource,
                                 colors = colors,
                                 shape = MaterialTheme.shapes.medium,
@@ -101,7 +106,11 @@ fun LabelledTextField(
                         modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
             }
