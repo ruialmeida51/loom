@@ -24,8 +24,11 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
+import com.eyther.lumbridge.games.common.domain.model.GameDomain
+import com.eyther.lumbridge.games.common.domain.model.GameScoreDomain
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -40,6 +43,7 @@ import kotlinx.datetime.plus
 class DemoHouseholdStore(val context: HouseholdContextDomain) {
 
     companion object {
+        private const val SECONDS_APART = 1_440
         const val USER = "00000000-0000-4000-8000-000000000001"
         const val ALEX = "00000000-0000-4000-8000-000000000002"
         const val SAM = "00000000-0000-4000-8000-000000000003"
@@ -252,6 +256,18 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
         ),
     )
     val houseNotes = MutableStateFlow(demoHouseNotes())
+    val gameScores = MutableStateFlow(
+        listOf(
+            GameScoreDomain(game = GameDomain.QUIET_COLOURS, userId = ALEX, best = 4),
+            GameScoreDomain(game = GameDomain.BUTTON_BOX, userId = ALEX, best = 8_340),
+            GameScoreDomain(game = GameDomain.BUTTON_BOX, userId = USER, best = 6_120),
+            GameScoreDomain(game = GameDomain.DUST_STORM, userId = SAM, best = 412),
+            GameScoreDomain(game = GameDomain.DUST_STORM, userId = USER, best = 298),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = USER, best = 1_204),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = ALEX, best = 722),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = SAM, best = 294),
+        ),
+    )
     val savingsGoals = MutableStateFlow(demoSavingsGoals(today = today))
     val dinner = MutableStateFlow(demoDinnerBook(today = today))
     val wishlists = MutableStateFlow(demoWishlists(today = today))
@@ -364,6 +380,8 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
         val tomorrow = today
             .plus(value = 1, unit = DateTimeUnit.DAY)
             .atStartOfDayIn(TimeZone.of(context.timeZone))
-        return minOf(Clock.System.now() + after, tomorrow - 1.minutes)
+        // Seconds apart at the very end of the day, so they keep their order there too.
+        val latest = tomorrow - 1.minutes - (1.days - after) / SECONDS_APART
+        return minOf(Clock.System.now() + after, latest)
     }
 }

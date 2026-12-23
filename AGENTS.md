@@ -42,6 +42,7 @@ Follow the Plannot-derived architecture described in `docs/architecture.md` and 
 - Run `./gradlew detekt` and `python3 tools/audit_project.py` before committing changes.
 - Audit a finished change with [ai/SKILLS_AUDIT.md](ai/SKILLS_AUDIT.md): patterns, correctness and readability finders, then a pragmatic ruling. Fix what survives and audit the final diff again.
 - Shared modules apply the `loom.kmp.targets` convention plugin (`buildsystem/convention`), which declares the Android, JVM and iOS targets and derives the namespace from the Gradle path. Add only what a module needs beyond that.
+- Games live in `shared/games`: `common` holds what they share, `hub` the Games page, and each game has a module of its own that depends only on `common` and core. Only the hub knows every game, and a game keeps its own Host and destinations. Nothing in a game pressures anyone: no countdowns, refilling lives or near-miss tricks.
 - Do not add Repository classes or inner layer/composables Gradle modules.
 - Keep form inputs private and mirror them through `observeWith`; state reducers must be pure.
 - Screens collect state; InnerScreens receive individual values and callbacks. Each screen has its own ViewModel. What several pages of one Host use goes in an `…HostViewModel` that holds only that, and deciding where to go is ViewModel logic with a typed `RedirectTo`, never a string or a rule in the Host.

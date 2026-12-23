@@ -1,0 +1,115 @@
+package com.eyther.lumbridge.games.sockmatch.presentation.screen
+
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.games.common.presentation.components.FloatingAction
+import com.eyther.lumbridge.games.common.presentation.components.GameHud
+import com.eyther.lumbridge.games.common.presentation.components.GameNote
+import com.eyther.lumbridge.games.common.presentation.components.GameTable
+import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.text.gameNumber
+import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
+import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
+import com.eyther.lumbridge.games.sockmatch.generated.resources.endless
+import com.eyther.lumbridge.games.sockmatch.generated.resources.leave
+import com.eyther.lumbridge.games.sockmatch.generated.resources.points
+import com.eyther.lumbridge.games.sockmatch.generated.resources.undo
+import com.eyther.lumbridge.games.sockmatch.generated.resources.wash
+import com.eyther.lumbridge.games.sockmatch.presentation.components.WashBoard
+import com.eyther.lumbridge.games.sockmatch.presentation.components.WashResults
+import com.eyther.lumbridge.games.sockmatch.presentation.text.buttonText
+import com.eyther.lumbridge.games.sockmatch.presentation.text.text
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchState
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun WashScreen(
+    viewModel: SockMatchScreenViewModelContract,
+    sprites: SpriteSheet?,
+    onLeave: () -> Unit,
+) {
+    val state by viewModel.state.platformCollectAsStateOnStart()
+    WashInnerScreen(
+        state = state,
+        sprites = sprites,
+        takeNews = viewModel::takeNews,
+        onSock = viewModel::onTaken,
+        onCat = viewModel::onCatPoked,
+        onUndo = viewModel::onUndo,
+        onHelper = viewModel::onHelper,
+        onNext = { viewModel.onOpened(endless = false, fresh = true) },
+        onLeave = onLeave,
+    )
+}
+
+@Composable
+private fun WashInnerScreen(
+    state: SockMatchState,
+    sprites: SpriteSheet?,
+    takeNews: () -> List<SockNewsDomain>,
+    onSock: (id: Int) -> Unit,
+    onCat: () -> Unit,
+    onUndo: () -> Unit,
+    onHelper: (helper: SockHelperDomain) -> Unit,
+    onNext: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    val wash = state.wash
+    if (wash == null || sprites == null) return
+    GameTable(
+        board = { margins ->
+            WashBoard(
+                wash = wash,
+                things = state.progress.things,
+                sprites = sprites,
+                margins = margins,
+                takeNews = takeNews,
+                onSock = onSock,
+                onCat = onCat,
+            )
+        },
+        hud = { WashHud(wash = wash, onUndo = onUndo, onLeave = onLeave) },
+        note = { state.notice?.let { notice -> GameNote(notice.text()) } },
+    ) {
+        for (helper in SockHelperDomain.entries) {
+            val left = wash.helpers[helper] ?: 0
+            FloatingAction(
+                modifier = Modifier.testTag("sock_helper_${helper.name.lowercase()}"),
+                text = stringResource(helper.buttonText, left),
+                enabled = left > 0,
+                onClick = { onHelper(helper) },
+            )
+        }
+    }
+    if (wash.finished) WashResults(wash = wash, onNext = onNext, onLeave = onLeave)
+}
+
+@Composable
+private fun WashHud(wash: WashDomain, onUndo: () -> Unit, onLeave: () -> Unit) {
+    // The points count up instead of jumping.
+    val points by animateIntAsState(wash.points)
+    GameHud(
+        title = if (wash.endless) {
+            stringResource(Res.string.endless)
+        } else {
+            stringResource(Res.string.wash, wash.number)
+        },
+        detail = stringResource(Res.string.points, gameNumber(points.toDouble())),
+        part = wash.part,
+        leaveLabel = stringResource(Res.string.leave),
+        onLeave = onLeave,
+    ) {
+        FloatingAction(
+            modifier = Modifier.testTag("sock_undo"),
+            text = stringResource(Res.string.undo),
+            onClick = onUndo,
+        )
+    }
+}

@@ -61,3 +61,21 @@ include(":shared:features:legal")
 include(":shared:features:account")
 
 include(":shared:features:admin")
+
+include(":shared:games:common")
+
+include(":shared:games:hub")
+
+include(":shared:games:buttonbox")
+include(":shared:games:duststorm")
+include(":shared:games:nestguard")
+include(":shared:games:shedwar")
+include(":shared:games:upstairs")
+
+include(":shared:games:quietcolours")
+
+include(":shared:games:sockmatch")
+
+include(":shared:games:tidyup")
+
+include(":shared:games:catrunner")

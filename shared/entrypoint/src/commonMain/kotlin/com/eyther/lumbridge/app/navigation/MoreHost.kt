@@ -33,6 +33,7 @@ import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDeta
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.notes.presentation.screen.NotesScreen
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.navigation.GamesHost
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
@@ -61,6 +62,7 @@ internal fun MoreHost(
         subclass(MoreDestination.Savings::class)
         subclass(MoreDestination.Wishlists::class)
         subclass(MoreDestination.Notes::class)
+        subclass(MoreDestination.Games::class)
         subclass(MoreDestination.HouseholdDetails::class)
         subclass(MoreDestination.MemberProfile::class)
     }
@@ -110,6 +112,7 @@ internal fun MoreHost(
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                         },
                         onInvite = detailsViewModel::onInviteOpened,
+                        onGames = { navigator.navigateTo(MoreDestination.Games) },
                         onDetails = { navigator.navigateTo(MoreDestination.HouseholdDetails) },
                         onDinner = { navigator.navigateTo(MoreDestination.Dinner) },
                         onSavings = { navigator.navigateTo(MoreDestination.Savings) },
@@ -178,6 +181,7 @@ internal fun MoreHost(
                 }
             }
             MoreDestination.Feed -> FeedHost(onBack = navigator::goBack)
+            MoreDestination.Games -> GamesHost(onBack = navigator::goBack)
             MoreDestination.LegacyReminders ->
                 LaunchedEffect(Unit) {
                     navigator.resetTo(MoreDestination.Overview)

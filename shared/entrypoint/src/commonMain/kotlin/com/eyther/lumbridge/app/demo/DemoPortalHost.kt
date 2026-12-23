@@ -21,6 +21,7 @@ import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseReceiptDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedSubscriptionDataSource
+import com.eyther.lumbridge.app.demo.data.DemoGameScoresDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseActivityDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseNotesDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdDataSource
@@ -129,6 +130,7 @@ internal fun DemoPortalHost(
                     settingsDataSource = settings,
                     paymentHandlesDataSource = paymentHandles,
                     exchangeRateDataSource = DemoExchangeRateDataSource(),
+                    gameScoresDataSource = DemoGameScoresDataSource(store = store),
                     houseNotesDataSource = DemoHouseNotesDataSource(store = store),
                     houseActivityDataSource = DemoHouseActivityDataSource(
                         context = store.context,

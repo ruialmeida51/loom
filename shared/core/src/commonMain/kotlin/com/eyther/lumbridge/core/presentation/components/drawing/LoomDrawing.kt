@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.drawing_basket
 import com.eyther.lumbridge.core.generated.resources.drawing_gift
+import com.eyther.lumbridge.core.generated.resources.drawing_guard
 import com.eyther.lumbridge.core.generated.resources.drawing_house
 import com.eyther.lumbridge.core.generated.resources.drawing_jar
 import com.eyther.lumbridge.core.generated.resources.drawing_notepad
@@ -25,6 +26,7 @@ enum class LoomDrawing(internal val resource: DrawableResource) {
     JAR(Res.drawable.drawing_jar),
     GIFT(Res.drawable.drawing_gift),
     NOTEPAD(Res.drawable.drawing_notepad),
+    GUARD(Res.drawable.drawing_guard),
 }
 
 /** A picture that decorates the words beside it, so screen readers skip it. */

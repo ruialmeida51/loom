@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { archiveChangelog, prepareChangelog, recordChangelog, renderReleaseNotes } from '../changelog.mjs';
 import { nextReleaseVersion } from '../plan_release.mjs';
 
@@ -89,4 +90,9 @@ test('a denied repository write fails once and leaves successful-upload history 
     return response(403);
   } }), /update failed \(HTTP 403\)/);
   assert.equal(writes, 1);
+});
+
+test('the notes waiting for the next release fit what the stores allow', () => {
+  const markdown = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+  prepareChangelog(markdown, { versionName: '0.0.1', versionCode: 1 }, '2026-01-01');
 });

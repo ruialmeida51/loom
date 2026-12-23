@@ -51,4 +51,9 @@ enum class Glyph {
     BULB,
     MINUS,
     PHONE,
+    GAMEPAD,
+    EYE_OFF,
+    TROPHY,
+    SOUND,
+    SOUND_OFF,
 }

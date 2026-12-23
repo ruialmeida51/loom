@@ -18,6 +18,8 @@ internal sealed interface MoreDestination : NavDestination {
 
     @Stable @Serializable data object Feed : MoreDestination
 
+    @Stable @Serializable data object Games : MoreDestination
+
     @Stable @Serializable data object Dinner : MoreDestination
 
     @Stable @Serializable data object Savings : MoreDestination

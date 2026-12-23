@@ -125,14 +125,7 @@ For the desktop development preview, `desktopApp` starts the dedicated `LoomDemo
 ## Validate
 
 ```sh
-./gradlew :shared:di:jvmTest :shared:core:jvmTest \
-  :shared:features:authentication:jvmTest :shared:features:analytics:jvmTest \
-  :shared:features:account:jvmTest :shared:features:home:jvmTest \
-  :shared:features:settings:jvmTest :shared:features:admin:jvmTest \
-  :shared:features:household:jvmTest :shared:features:shopping:jvmTest \
-  :shared:features:expenses:jvmTest :shared:features:feed:jvmTest \
-  :shared:features:insights:jvmTest :shared:features:tasks:jvmTest \
-  :shared:entrypoint:jvmTest :androidApp:assembleDebug
+./gradlew jvmTest :androidApp:assembleDebug
 ./gradlew detekt :tools:detekt-rules:test
 python3 tools/audit_project.py
 python3 -m unittest discover -s tools/tests -p 'test_*.py'

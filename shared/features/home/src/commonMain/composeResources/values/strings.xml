@@ -54,6 +54,9 @@
   <string name="house_you_owe">You owe %1$s</string>
   <string name="house_owner">Owner</string>
   <string name="house_member">Member</string>
+    <string name="house_games">Games</string>
+    <string name="house_games_description">Something to unwind with</string>
+    <string name="house_games_play">Play</string>
   <string name="house_details">Household details</string>
   <string name="member_profile_your_tasks">Your chores</string>
   <string name="home_tile_unavailable">Couldn’t load this</string>

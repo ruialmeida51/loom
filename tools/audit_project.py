@@ -23,6 +23,16 @@ for build in (ROOT / 'shared/features').glob('*/build.gradle.kts'):
         if nested != build and 'build' not in nested.relative_to(build.parent).parts:
             issues.append(f'Layer Gradle module: {nested.relative_to(ROOT)}')
 
+for build in (ROOT / 'shared/games').glob('*/build.gradle.kts'):
+    text = build.read_text()
+    games = set(re.findall(r'projects\.shared\.games\.([A-Za-z]+)', text)) - {'common'}
+    if games and build.parent.name != 'hub':
+        issues.append(f'Only the hub may know other games: {build.relative_to(ROOT)}')
+    # High scores name the people at home, which only the hub has to know.
+    rest = set(re.findall(r'projects\.shared\.(?:features\.\w+|di)\b', text))
+    if rest - ({'projects.shared.features.household'} if build.parent.name == 'hub' else set()):
+        issues.append(f'Game depends on the rest of the app: {build.relative_to(ROOT)}')
+
 for build in ROOT.rglob('*.gradle.kts'):
     if any(p in ('build', '.gradle') for p in build.relative_to(ROOT).parts):
         continue
@@ -73,7 +83,7 @@ for source in (ROOT / 'shared').rglob('*.kt'):
                 issues.append(f'Use updateState inside observeWith: {path}')
         if re.search(r'\bTextButton\s*\(', text):
             issues.append(f'Use filled, tonal or outlined actions, or grouped navigation rows, instead of TextButton: {path}')
-        if re.search(r'\b(?:Button|OutlinedButton|FilledTonalButton)\s*\(', text) and source.name != 'DefaultLoomButton.kt':
+        if re.search(r'(?<![.\w])(?<!class )(?:Button|OutlinedButton|FilledTonalButton)\s*\(', text) and source.name != 'DefaultLoomButton.kt':
             issues.append(f'Use the shared Loom action-button renderer: {path}')
         if any(imp.startswith('androidx.compose.material3.SnackbarHost') for imp in imports):
             issues.append(f'Use custom feedback with feature-owned expiry instead of a stock snackbar host: {path}')
@@ -96,12 +106,14 @@ for source in (ROOT / 'shared').rglob('*.kt'):
                 issues.append(f'Export generation and domain permissions do not belong in screens: {path}')
         if '@Serializable' in text and not any(imp.endswith('.NavDestination') for imp in imports):
             transport_count += 1
-            if not re.search(r'/data/network/model/(?:request|response)/', str(source)):
+            # What a phone keeps for itself has no server on the other side to agree names with.
+            local = '/data/local/model/' in str(source)
+            if not local and not re.search(r'/data/network/model/(?:request|response)/', str(source)):
                 issues.append(f'Transport model outside request/response package: {path}')
             declarations = re.findall(r'\b(?:internal\s+)?data\s+class\s+(\w+)', text, re.M)
             if declarations != [source.stem]:
                 issues.append(f'Transport model must have its own matching file: {path}')
-            if len(re.findall(r'\bval\s+\w+\s*:', text)) != len(re.findall(r'@SerialName\(', text)):
+            if not local and len(re.findall(r'\bval\s+\w+\s*:', text)) != len(re.findall(r'@SerialName\(', text)):
                 issues.append(f'Every transport field needs SerialName: {path}')
         if '/data/network/datasource/' in str(source) and re.search(r'@Serializable|\bdata class\b', text):
             issues.append(f'DataSource co-declares a transport model: {path}')
@@ -187,6 +199,7 @@ print(f'PASS: {source_count} Kotlin files; feature ownership and package paths m
 print('PASS: domain imports, core boundaries, direct dependencies and acyclic feature graph.')
 print('PASS: production sources contain no demo graph imports or demo feature branches.')
 print('PASS: Gradle uses named project references; features contain no layer modules.')
+print('PASS: Games know only the shared games module, and only the hub knows every game.')
 print('PASS: DI providers stay in shared/di; feature modules do not depend on composition.')
 print('PASS: typed domain failures, resource-backed UI messages, stream naming and explicit imports.')
 print('PASS: screens receive prepared collections; exports and permission decisions stay outside composables.')

@@ -1,0 +1,27 @@
+# Shared kit
+Everything is drawn from paths in small text files (`composeResources/files/sprites`), so there are no image or sound files.
+Sounds are made in code too: `GameSoundDomain` names them, `GameSoundNotes` says what each is made of, and `LocalGameSounds` plays one. Each game says which event makes which noise in one `…Sounds.kt`. A noise that keeps coming climbs a scale.
+Each game keeps one number as its best with `KeepBestUseCase`. It is kept on the phone, sent to the home while Games is open, and never goes down.
+Rules every game follows: solo, offline, no ads, no purchases, no countdown to come back. Stopping saves where you are, except in War of the Sheds, where only finished wars count.
+Dust Storm and Up the Stairs say "For older players" on their card. The rest are for everyone.
+Not built yet: music, a filter for small children, and less movement for people who ask their phone for it.
+
+## Modules (user, 23 Dec)
+shared/games/common (cast, props, sound, saving, engine, bots), hub, and one module per game. A game depends on common only.
+
+Also in common:
+- `guests.txt` holds the themed cast every game may borrow: ghosts, animals, arcade and unexplained visitors. All our own characters, never copies of protected ones.
+- `SpriteStamps` draws crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
+- `DarkPage` in core gives a game its own dark theme, with the phone's bars to match.
+
+## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
+- No fail, only slower: Quiet Colours, Sock Match, Tidy Up, Nest Guard (costs grow faster than income until the next restart).
+- Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
+- Losable, never wasted: Up the Stairs (about half of climbs won at the first setting, harder settings optional), Dust Storm (something permanent after every night).
+- Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
+- Never: refilling lives, near-miss tricks, countdowns, spikes.
+- Difficulty numbers live in one file per game; bots assert the ranges in tests.
+
+## Two more (user, 23 Dec). Own names, cast and art; mechanics only.
+- Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode. After Nest Guard.
+- War of the Sheds: built, see `war-of-the-sheds.md`.

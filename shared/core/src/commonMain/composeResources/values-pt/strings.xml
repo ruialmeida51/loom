@@ -100,4 +100,8 @@
     <string name="calendar_yesterday">Ontem</string>
     <string name="icon_previous">Anterior</string>
     <string name="joined_and">%1$s e %2$s</string>
+    <string name="icon_games">Jogos</string>
+    <string name="icon_hide">Esconder</string>
+    <string name="icon_trophy">Recorde</string>
+    <string name="icon_sound">Som</string>
 </resources>

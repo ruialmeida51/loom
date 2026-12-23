@@ -1,0 +1,54 @@
+<resources>
+    <string name="games">Jogos</string>
+    <string name="games_description">Só por diversão. Cada jogo guarda o teu lugar neste telemóvel.</string>
+    <string name="games_engine">Alguns jogos usam o Kubriko, de código aberto sob a Mozilla Public License 2.0. O código está em github.com/pandulapeter/kubriko</string>
+    <string name="game_quiet_colours">Cores Calmas</string>
+    <string name="game_nest_guard">Guarda do Ninho</string>
+    <string name="game_button_box">Caixa de Botões</string>
+    <string name="game_dust_storm">Tempestade de Pó</string>
+    <string name="game_up_the_stairs">Escada Acima</string>
+    <string name="game_war_of_the_sheds">A Guerra dos Barracões</string>
+    <string name="game_sock_match">Meias aos Trios</string>
+    <string name="game_tidy_up">Arrumar</string>
+    <string name="game_cat_runner">Foi o Gato</string>
+    <string name="high_scores">Recordes</string>
+    <string name="high_scores_text">O melhor que alguém cá em casa já fez em cada jogo.</string>
+    <string name="nobody_yet">Ainda ninguém pontuou.</string>
+    <string name="record_of">O recorde é de %1$s: %2$s</string>
+    <string name="record_yours">O recorde é teu: %1$s</string>
+    <string name="turn_sound_on">Ligar o som</string>
+    <string name="turn_sound_off">Desligar o som</string>
+    <string name="best_time">%1$d:%2$s</string>
+    <plurals name="best_pictures">
+        <item quantity="one">%1$s desenho</item>
+        <item quantity="other">%1$s desenhos</item>
+    </plurals>
+    <plurals name="best_waves">
+        <item quantity="one">%1$s vaga</item>
+        <item quantity="other">%1$s vagas</item>
+    </plurals>
+    <plurals name="best_points">
+        <item quantity="one">%1$s ponto</item>
+        <item quantity="other">%1$s pontos</item>
+    </plurals>
+    <plurals name="best_stairs">
+        <item quantity="one">%1$s degrau</item>
+        <item quantity="other">%1$s degraus</item>
+    </plurals>
+    <plurals name="best_neighbours">
+        <item quantity="one">%1$s vizinho</item>
+        <item quantity="other">%1$s vizinhos</item>
+    </plurals>
+    <plurals name="best_sets">
+        <item quantity="one">%1$s trio</item>
+        <item quantity="other">%1$s trios</item>
+    </plurals>
+    <plurals name="best_things">
+        <item quantity="one">%1$s coisa arrumada</item>
+        <item quantity="other">%1$s coisas arrumadas</item>
+    </plurals>
+    <plurals name="best_metres">
+        <item quantity="one">%1$s m</item>
+        <item quantity="other">%1$s m</item>
+    </plurals>
+</resources>

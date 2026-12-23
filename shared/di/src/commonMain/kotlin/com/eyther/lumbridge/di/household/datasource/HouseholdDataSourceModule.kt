@@ -6,10 +6,10 @@ import com.eyther.lumbridge.features.account.data.network.datasource.CommonPayme
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
-import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonDinnerDataSource
-import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
+import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseDataSource
@@ -50,6 +50,8 @@ import com.eyther.lumbridge.features.tasks.data.network.datasource.CommonTaskDat
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.wishlists.data.network.datasource.CommonWishlistsDataSource
 import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
+import com.eyther.lumbridge.games.common.data.network.datasource.CommonGameScoresDataSource
+import com.eyther.lumbridge.games.common.domain.datasource.GameScoresDataSource
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -190,6 +192,12 @@ class HouseholdDataSourceModule(
         access: SupabaseAccess,
         context: HouseholdContextDomain,
     ): HouseNotesDataSource = CommonHouseNotesDataSource(access = access, context = context)
+
+    @Single
+    fun provideGameScoresDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): GameScoresDataSource = CommonGameScoresDataSource(access = access, householdId = context.id)
 
     @Single
     fun provideHouseActivityDataSource(

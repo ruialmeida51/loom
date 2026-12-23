@@ -44,6 +44,7 @@ fun HouseScreen(
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
+    onGames: () -> Unit,
     onDetails: () -> Unit,
     onDinner: () -> Unit,
     onSavings: () -> Unit,
@@ -69,6 +70,7 @@ fun HouseScreen(
             onSwitch = onSwitch,
             onPerson = onPerson,
             onInvite = onInvite,
+            onGames = onGames,
             onDetails = onDetails,
             onDinner = onDinner,
             onSavings = onSavings,
@@ -92,6 +94,7 @@ private fun InnerHouseScreen(
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
+    onGames: () -> Unit,
     onDetails: () -> Unit,
     onDinner: () -> Unit,
     onSavings: () -> Unit,
@@ -150,6 +153,7 @@ private fun InnerHouseScreen(
                     onSavings = onSavings,
                     onWishlists = onWishlists,
                     onNotes = onNotes,
+                    onGames = onGames,
                 )
             }
             if (news.isNotEmpty())

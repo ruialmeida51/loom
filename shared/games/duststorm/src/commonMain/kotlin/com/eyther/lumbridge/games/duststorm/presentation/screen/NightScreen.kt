@@ -1,0 +1,219 @@
+package com.eyther.lumbridge.games.duststorm.presentation.screen
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.board.GameBoard
+import com.eyther.lumbridge.games.common.presentation.board.PlayArea
+import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
+import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
+import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
+import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
+import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
+import com.eyther.lumbridge.games.duststorm.generated.resources.Res
+import com.eyther.lumbridge.games.duststorm.generated.resources.board
+import com.eyther.lumbridge.games.duststorm.generated.resources.how_to_walk
+import com.eyther.lumbridge.games.duststorm.presentation.board.StormScene
+import com.eyther.lumbridge.games.duststorm.presentation.board.hear
+import com.eyther.lumbridge.games.duststorm.presentation.components.BossBar
+import com.eyther.lumbridge.games.duststorm.presentation.components.ChestPage
+import com.eyther.lumbridge.games.duststorm.presentation.components.DawnPage
+import com.eyther.lumbridge.games.duststorm.presentation.components.LevelPage
+import com.eyther.lumbridge.games.duststorm.presentation.components.NightActions
+import com.eyther.lumbridge.games.duststorm.presentation.components.OverPage
+import com.eyther.lumbridge.games.duststorm.presentation.components.PausePage
+import com.eyther.lumbridge.games.duststorm.presentation.components.StormStatus
+import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormState
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun NightScreen(
+    viewModel: StormScreenViewModelContract,
+    onLeave: () -> Unit,
+    onShop: () -> Unit,
+) {
+    val state by viewModel.state.platformCollectAsStateOnStart()
+    val opened = state.night != null
+    LaunchedEffect(viewModel, opened) { if (!opened) viewModel.onNightOpened() }
+    // However somebody leaves, the night is kept.
+    DisposableEffect(viewModel) { onDispose(viewModel::onNightLeft) }
+    NightInnerScreen(
+        state = state,
+        sprites = rememberStormSprites(),
+        actions = NightActions(
+            onPlayed = viewModel::advance,
+            onPaused = viewModel::onPaused,
+            onWalksAlone = viewModel::onWalksAlone,
+            onPick = viewModel::onPick,
+            onSwap = viewModel::onSwapPicks,
+            onSkip = viewModel::onSkipPicks,
+            onChestClosed = viewModel::onChestClosed,
+            onNoDawn = viewModel::onNoDawn,
+            onBed = viewModel::onBed,
+            onAgain = viewModel::onNewNight,
+            onShop = onShop,
+            onLeave = onLeave,
+        ),
+    )
+}
+
+// The hero is in the middle, with this much of the room above and below for certain.
+private val NightArea = PlayArea(top = -330f, bottom = 330f)
+
+@Composable
+private fun NightInnerScreen(state: StormState, sprites: SpriteSheet?, actions: NightActions) {
+    val night = state.night
+    val tonight = state.tonight
+    val save = state.save
+    if (night == null || tonight == null || save == null || sprites == null) return
+    val walking = state.page == StormPage.Walking && !state.paused
+    val scene = rememberStormScene(
+        night = night,
+        save = save,
+        sprites = sprites,
+        onPlayed = actions.onPlayed,
+    )
+    val sounds = LocalGameSounds.current
+    LaunchedEffect(state.page) { sounds.hear(state.page) }
+    LaunchedEffect(state.news) { state.news?.let(sounds::hear) }
+    val boardLabel = stringResource(Res.string.board)
+    Box(Modifier.fillMaxSize()) {
+        GameBoard(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("storm_board")
+                .semantics { contentDescription = boardLabel },
+            scene = scene,
+            playArea = NightArea,
+            running = walking,
+            touch = scene.finger,
+        )
+        if (walking) {
+            StormStatus(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                state = state,
+                tonight = tonight,
+                sprites = sprites,
+                onPause = { actions.onPaused(true) },
+            )
+            state.boss?.let { boss ->
+                BossBar(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .padding(LoomSpacing.content),
+                    boss = boss,
+                )
+            }
+        } else {
+            NightPages(
+                state = state,
+                tonight = tonight,
+                save = save,
+                sprites = sprites,
+                actions = actions,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NightPages(
+    state: StormState,
+    tonight: StormNightDomain,
+    save: StormSaveDomain,
+    sprites: SpriteSheet,
+    actions: NightActions,
+) {
+    if (state.paused) {
+        PausePage(
+            tonight = tonight,
+            walksAlone = save.walksAlone,
+            sprites = sprites,
+            onWalksAlone = actions.onWalksAlone,
+            onResume = { actions.onPaused(false) },
+            onLeave = actions.onLeave,
+        )
+        return
+    }
+    when (val page = state.page) {
+        is StormPage.Walking -> Unit
+        is StormPage.Level -> LevelPage(
+            picks = page.picks,
+            tonight = tonight,
+            sprites = sprites,
+            onPick = actions.onPick,
+            onSwap = actions.onSwap,
+            onSkip = actions.onSkip,
+        )
+        is StormPage.Chest -> ChestPage(
+            things = page.things,
+            tonight = tonight,
+            sprites = sprites,
+            onClosed = actions.onChestClosed,
+        )
+        is StormPage.Dawn -> DawnPage(
+            tonight = tonight,
+            sprites = sprites,
+            onNoDawn = actions.onNoDawn,
+            onBed = actions.onBed,
+        )
+        is StormPage.Over -> state.end?.let { end ->
+            OverPage(
+                tonight = tonight,
+                end = end,
+                sprites = sprites,
+                onAgain = actions.onAgain,
+                onShop = actions.onShop,
+                onLeave = actions.onLeave,
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberStormScene(
+    night: StormNight,
+    save: StormSaveDomain,
+    sprites: SpriteSheet,
+    onPlayed: (seconds: Float, way: StormWay?) -> Unit,
+): StormScene {
+    val letters = rememberBoardLetters()
+    val sounds = LocalGameSounds.current
+    val currentPlayed by rememberUpdatedState(onPlayed)
+    val hint = stringResource(Res.string.how_to_walk)
+    return remember(night, sprites, letters, save.bright) {
+        StormScene(
+            night = night,
+            bright = save.bright,
+            hint = if (save.walksAlone || save.cleared > 0) null else hint,
+            letters = letters,
+            sounds = sounds,
+            onPlayed = { seconds, way -> currentPlayed(seconds, way) },
+            sprites = sprites,
+        )
+    }
+}

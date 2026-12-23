@@ -1,0 +1,19 @@
+package com.eyther.lumbridge.games.duststorm.data.local.model
+
+import kotlinx.serialization.Serializable
+
+/** How a person's nights are kept on the phone. Names stay as they are, for older saves. */
+@Serializable
+data class SavedStorm(
+    val buttons: Int = 60,
+    val upgrades: Map<String, Int> = emptyMap(),
+    val longest: Float = 0f,
+    val cleared: Int = 0,
+    val chests: Int = 0,
+    val beaten: List<String> = emptyList(),
+    val evolved: List<String> = emptyList(),
+    val hero: String? = null,
+    val bright: Boolean = false,
+    val walksAlone: Boolean = false,
+    val night: SavedNight? = null,
+)

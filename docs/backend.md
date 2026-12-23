@@ -193,6 +193,10 @@ who took an owner's wish, and that anyone did, until the givers choose to show i
 Anything new that touches `wish_claims` must keep that true for errors, notifications and activity as
 well.
 
+`game_scores` holds one number for each person and game, their best, readable by the household. It is
+written through `save_game_score`, which never lowers it. Nothing else about playing is stored. Apply
+it before distributing a build with high scores.
+
 `household_activity` gathers What's new from records the household can already read, and never from
 wishlists. The household worker also books monthly savings and sends savings and birthday reminders,
 which open the app with the routes `savings` and `wishlists`.

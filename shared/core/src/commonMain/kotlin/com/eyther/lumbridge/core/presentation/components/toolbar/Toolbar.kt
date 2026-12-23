@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,9 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.generated.resources.Res
-import com.eyther.lumbridge.core.generated.resources.ic_arrow_back
 import com.eyther.lumbridge.core.generated.resources.toolbar_back
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -51,10 +48,7 @@ fun Toolbar(
     ) {
         if (showBackButton) {
             IconButton(onClick = onBack, enabled = backEnabled) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_arrow_back),
-                    contentDescription = stringResource(Res.string.toolbar_back),
-                )
+                BackIcon(label = stringResource(Res.string.toolbar_back))
             }
         }
         Column(

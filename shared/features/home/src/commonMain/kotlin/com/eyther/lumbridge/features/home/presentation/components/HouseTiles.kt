@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.LoomToneButton
 import com.eyther.lumbridge.core.presentation.components.ToneCard
 import com.eyther.lumbridge.core.presentation.components.drawing.Drawing
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
@@ -33,6 +34,9 @@ import com.eyther.lumbridge.features.home.generated.resources.house_dinner_away
 import com.eyther.lumbridge.features.home.generated.resources.house_dinner_empty
 import com.eyther.lumbridge.features.home.generated.resources.house_dinner_leftovers
 import com.eyther.lumbridge.features.home.generated.resources.house_dinner_tonight
+import com.eyther.lumbridge.features.home.generated.resources.house_games
+import com.eyther.lumbridge.features.home.generated.resources.house_games_description
+import com.eyther.lumbridge.features.home.generated.resources.house_games_play
 import com.eyther.lumbridge.features.home.generated.resources.house_notes
 import com.eyther.lumbridge.features.home.generated.resources.house_notes_about
 import com.eyther.lumbridge.features.home.generated.resources.house_savings
@@ -50,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 private val TileMinHeight = 126.dp
 private val TileDrawingSize = 72.dp
 
-/** The things a home keeps together, two by two: each says how it stands before it is opened. */
+/** The things a home keeps together, two by two, and the games under them. */
 @Composable
 internal fun HouseTiles(
     tiles: HouseTilesUi,
@@ -58,6 +62,7 @@ internal fun HouseTiles(
     onSavings: () -> Unit,
     onWishlists: () -> Unit,
     onNotes: () -> Unit,
+    onGames: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
@@ -95,6 +100,45 @@ internal fun HouseTiles(
                 title = stringResource(Res.string.house_notes),
                 detail = stringResource(Res.string.house_notes_about),
                 onClick = onNotes,
+            )
+        }
+        GamesCard(onClick = onGames)
+    }
+}
+
+@Composable
+private fun GamesCard(onClick: () -> Unit) {
+    ToneCard(
+        modifier = Modifier.testTag("open_games"),
+        tone = LoomTone.LILAC,
+        onClick = onClick,
+        contentPadding = PaddingValues(LoomSpacing.medium),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Drawing(
+                modifier = Modifier.size(width = 76.dp, height = 60.dp),
+                drawing = LoomDrawing.GUARD,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(Res.string.house_games),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(Res.string.house_games_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            LoomToneButton(
+                modifier = Modifier,
+                tone = LoomTone.LILAC,
+                text = stringResource(Res.string.house_games_play),
+                onClick = onClick,
+                compact = true,
             )
         }
     }

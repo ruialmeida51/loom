@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.components.button.DefaultLoomButton
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 @Composable
 fun LoomButton(
@@ -55,5 +56,25 @@ fun LoomTonalButton(
         compact = compact,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+}
+
+/** The main action on a [ToneCard], in that card's own colour. */
+@Composable
+fun LoomToneButton(
+    tone: LoomTone,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    compact: Boolean = false,
+) {
+    val colors = LoomColors.tone(tone)
+    DefaultLoomButton(
+        modifier = modifier,
+        text = text,
+        onClick = onClick,
+        compact = compact,
+        containerColor = colors.content,
+        contentColor = colors.container,
     )
 }

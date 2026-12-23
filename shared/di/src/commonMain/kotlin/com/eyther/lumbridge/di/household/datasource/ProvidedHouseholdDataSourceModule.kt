@@ -4,8 +4,8 @@ import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
-import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
@@ -28,6 +28,7 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSour
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
+import com.eyther.lumbridge.games.common.domain.datasource.GameScoresDataSource
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -53,6 +54,7 @@ class ProvidedHouseholdDataSourceModule(
     private val paymentHandlesDataSource: PaymentHandlesDataSource,
     private val exchangeRateDataSource: ExchangeRateDataSource,
     private val houseNotesDataSource: HouseNotesDataSource,
+    private val gameScoresDataSource: GameScoresDataSource,
     private val houseActivityDataSource: HouseActivityDataSource,
     private val savingsDataSource: SavingsDataSource,
     private val dinnerDataSource: DinnerDataSource,
@@ -111,6 +113,8 @@ class ProvidedHouseholdDataSourceModule(
     fun provideStatementExportDataSource(): StatementExportDataSource = statementExportDataSource
 
     @Single fun provideSettingsDataSource(): SettingsDataSource = settingsDataSource
+
+    @Single fun provideGameScoresDataSource(): GameScoresDataSource = gameScoresDataSource
 
     @Single fun provideHouseNotesDataSource(): HouseNotesDataSource = houseNotesDataSource
 
