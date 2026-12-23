@@ -1018,6 +1018,17 @@ class ShoppingEntryTest {
             viewModel.onReorderItems(itemIds = listOf("b", "a", "c"))
             source.reorderResponses.send(AppResult.Success(emptyList()))
             runCurrent()
+            // The write reads the list again, with its new order.
+            val seeded = source.snapshot.value.getOrThrow()
+            source.snapshot.value = AppResult.Success(
+                seeded.copy(
+                    items = seeded.items.map { item ->
+                        item.copy(position = listOf("b", "a", "c").indexOf(item.id) + 1L)
+                    },
+                ),
+            )
+            runCurrent()
+            assertEquals(listOf("b", "a", "c"), viewModel.state.value.uncheckedItems.map { it.id })
             source.itemWrites.getValue("a").complete(
                 AppResult.Failure(CommonError.NoConnection()),
             )

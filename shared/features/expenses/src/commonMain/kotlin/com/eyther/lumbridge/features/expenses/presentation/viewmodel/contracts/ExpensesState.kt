@@ -269,4 +269,14 @@ data class ExpensesState(
         .groupBy { it.enteredOn }
         .map { (day, items) -> HistoryDayUi(day = day, items = items.toImmutableList()) }
         .toImmutableList()
+
+    /** The state on [newToday]. What was spent in an earlier month is not this month's spending. */
+    fun onDay(newToday: LocalDate): ExpensesState {
+        val sameMonth = today?.year == newToday.year && today.month == newToday.month
+
+        return copy(
+            today = newToday,
+            monthSpending = if (sameMonth) monthSpending else null,
+        )
+    }
 }

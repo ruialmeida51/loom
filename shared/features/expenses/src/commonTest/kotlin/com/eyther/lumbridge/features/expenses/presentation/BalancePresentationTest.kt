@@ -3,11 +3,14 @@ package com.eyther.lumbridge.features.expenses.presentation
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 
@@ -113,5 +116,17 @@ class BalancePresentationTest {
         assertTrue(state.ownRepayments.isEmpty())
         assertTrue(state.ownBalance.isSettled)
         assertFalse(state.suggestedRepayments.single().canRecord)
+    }
+
+    @Test
+    fun aNewMonthNeverShowsWhatTheLastOneSpent() {
+        val december = ExpensesState(
+            today = LocalDate(2026, 12, 30),
+            monthSpending = MonthSpendingDomain(shares = mapOf("me" to 800L)),
+        )
+        val lastDay = december.onDay(LocalDate(2026, 12, 31))
+
+        assertNotNull(lastDay.monthSummary)
+        assertNull(lastDay.onDay(LocalDate(2027, 1, 1)).monthSummary)
     }
 }

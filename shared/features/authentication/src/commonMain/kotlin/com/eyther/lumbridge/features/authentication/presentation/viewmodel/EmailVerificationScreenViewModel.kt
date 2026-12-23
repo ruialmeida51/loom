@@ -93,7 +93,8 @@ class EmailVerificationScreenViewModel(
             val error = result.errorOrNull()
             // A refused code would leave no room for the next. One nobody checked can go again.
             val unchecked = error is CommonError.NoConnection ||
-                error is CommonError.ServiceUnavailable
+                error is CommonError.ServiceUnavailable ||
+                error is AuthenticationError.TooManyAttempts
             if (!unchecked) clearCode()
             mutableState.update { oldState ->
                 when (result) {

@@ -199,9 +199,7 @@ class ExpensesScreenViewModel(
                             monthSpending = result.value,
                         )
                         // The history still needs to know which day is today.
-                        is AppResult.Failure -> copy(
-                            today = today,
-                        )
+                        is AppResult.Failure -> onDay(today)
                     }
                 }
         }
@@ -551,7 +549,8 @@ class ExpensesScreenViewModel(
                     refreshRequests.update { oldVersion -> oldVersion + 1 }
                 }
                 is AppResult.Failure -> {
-                    if (payment !in unconfirmedPayments) unconfirmedPayments += payment
+                    val listed = state.value.settlements.any { it.id == payment.id }
+                    if (!listed && payment !in unconfirmedPayments) unconfirmedPayments += payment
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,

@@ -160,8 +160,11 @@ class ShoppingScreenViewModel(
                                     AppResult.Success(
                                         merged
                                             .copy(
+                                                // Only a drag moves a row, never a waiting edit.
                                                 items = merged.items.map { remote ->
-                                                    remote.orNewer(pendingItemUpdates[remote.id])
+                                                    remote
+                                                        .orNewer(pendingItemUpdates[remote.id])
+                                                        .copy(position = remote.position)
                                                 },
                                             )
                                             .withPositions(positions = pendingPositions),
