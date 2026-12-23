@@ -81,30 +81,34 @@ internal fun ExpenseReceiptSection(
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        val hasRow = loading || canManage || attached || photo != null
-        if (header != null || hasRow)
+        val showsReceipt = loading || canManage || attached || photo != null
+        if (header != null || showsReceipt)
             GroupedSurface {
-                header?.invoke(this)
-                if (header != null && hasRow) LoomDivider()
-                if (loading) LoadingRow()
-                if (hasRow && !loading)
-                    ReceiptRow(
-                        photo = photo,
-                        preview = preview,
-                        previewLoading = previewLoading,
-                        attached = attached,
-                        preparing = preparing,
-                        busy = busy,
-                        canManage = canManage,
-                        canDelete = canDelete,
-                        cameraSupported = cameraSupported,
-                        onGallery = onGallery,
-                        onCamera = onCamera,
-                        onView = onView,
-                        onDiscard = onDiscard,
-                        onDelete = onDelete,
-                        onInvalidPhoto = onInvalidPhoto,
-                    )
+                if (header != null) {
+                    header()
+                    if (showsReceipt) LoomDivider()
+                }
+                when {
+                    loading -> LoadingRow()
+                    showsReceipt ->
+                        ReceiptRow(
+                            photo = photo,
+                            preview = preview,
+                            previewLoading = previewLoading,
+                            attached = attached,
+                            preparing = preparing,
+                            busy = busy,
+                            canManage = canManage,
+                            canDelete = canDelete,
+                            cameraSupported = cameraSupported,
+                            onGallery = onGallery,
+                            onCamera = onCamera,
+                            onView = onView,
+                            onDiscard = onDiscard,
+                            onDelete = onDelete,
+                            onInvalidPhoto = onInvalidPhoto,
+                        )
+                }
             }
         error?.let { message ->
             ErrorNotice(message = message)

@@ -176,6 +176,8 @@ internal fun DemoPortalHost(
             visible = showHomes,
             choices = stores.values.filter { it.isMine() }.map { it.toChoice() }.toImmutableList(),
             currentHouseholdId = store.context.id,
+            loading = false,
+            error = null,
             onSelect = { household ->
                 showHomes = false
                 onSelect(household.id)
@@ -188,6 +190,8 @@ internal fun DemoPortalHost(
                 showHomes = false
                 navigator.navigateTo(PortalDestination.JoinHousehold)
             },
+            onRetry = {},
+            onDismissError = {},
             onDismiss = { showHomes = false },
         ) {
             DefaultNavDisplay(
@@ -220,7 +224,7 @@ internal fun DemoPortalHost(
                     PortalDestination.Account ->
                         AccountHost(
                             viewModel = accountViewModel,
-                        email = DEMO_EMAIL,
+                            email = DEMO_EMAIL,
                             onBack = navigator::goBack,
                             onSignOut = onSignOut,
                             onAdmin = { navigator.navigateTo(PortalDestination.Admin) },

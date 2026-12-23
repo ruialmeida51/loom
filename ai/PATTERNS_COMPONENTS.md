@@ -5,7 +5,7 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Need | Component / ownership |
 | --- | --- |
 | Primary action | core LoomButton, automatic loading disable |
-| Secondary action | core LoomSecondaryButton, matching shape and touch height |
+| Secondary action | core LoomSecondaryButton, matching shape and touch height; LoomSoftButton for the quieter partner inside a card |
 | Destructive action | core DestructiveButton / DestructiveIconButton, or DestructiveConfirmation |
 | Data refresh container | core container/PullToRefreshContentContainer |
 | Transient success | core snackbar/SuccessSnackbar; lifetime in VM |
@@ -19,16 +19,19 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Card surface | core LoomCard (shape, contentPadding, spacing); pass PaddingValues() for edge-to-edge pictures |
 | Content skeleton | core LoadingCard for a whole card, LoadingLine/LoadingRow/LoadingRows/LoadingForm for its parts; feed owns its preview skeleton |
 | Refresh preserving focus/geometry | core RefreshSkeletonContent; Home scopes it per section |
-| Illustrated empty state | core DrawnEmptyState with a LoomDrawing; IllustratedEmptyState where only a glyph fits. Feature-owned copy |
+| Illustrated empty state | core DrawnEmptyState with a LoomDrawing. Feature-owned copy |
 | Drawings and the little house | core Drawing, HouseScene and SceneBanner; restingSky when the scene says nothing about the time |
 | Calendar | core CalendarCard with its week and month; date picker dialogs take loomDatePickerColors |
-| On/off setting | core SwitchRow |
+| On/off setting | core SwitchRow; LoomSwitch alone when the words of the row do something else |
 | Labelled input | core LabelledTextField |
-| Heading over a group of rows | core GroupLabel; SectionTitle when it carries a link |
+| Heading over a group of rows | core GroupLabel, or GroupHeading for a group within a page such as a day; SectionTitle when it carries a link (HeaderLink) |
+| One important way in | core ToneNavigationCard |
+| Pills in one scrolling line | core PillRow |
+| Pick an icon | core IconChoiceGrid |
 | Root content layout | core layout/RootHeading (with HeadingAction icons) and rootContentPadding align static titles/selectors and shared gutters |
 | Shared section layout | core GroupedSurface, NavigationRow, SectionTitle; Privacy & Legal is the preferred row reference |
 | Identity | core MemberAvatar / PersonAvatar; feature owns labels, roles and display models |
-| Primary list creation | core ActionFab in the refresh container's Scaffold slot; matching FloatingActionContentPadding |
+| Primary list creation | core AddFab (icon only), or ActionFab when the page needs words, in the refresh container's Scaffold slot; matching FloatingActionContentPadding |
 | Contextual list actions | core ActionMenu + rememberActionMenuState when a related row opens it; feature owns permissions, confirmation and feedback |
 | Selector | core SelectorButton, label-adjacent caret |
 | Forms / sheets | core FormBottomSheet; omit actions for immediate-selection content, feature owns pure content, Host owns controller |

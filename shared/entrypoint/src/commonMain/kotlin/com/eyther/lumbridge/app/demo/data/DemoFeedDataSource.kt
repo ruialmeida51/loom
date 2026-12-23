@@ -77,7 +77,7 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
                     id = subscriptionId,
                     url = address,
                     publisher = Url(address).host,
-                    lastFetchedAt = Clock.System.now(),
+                    lastLoadedAt = Clock.System.now(),
                     status = FeedSubscriptionStatusDomain.READY,
                 )
         }

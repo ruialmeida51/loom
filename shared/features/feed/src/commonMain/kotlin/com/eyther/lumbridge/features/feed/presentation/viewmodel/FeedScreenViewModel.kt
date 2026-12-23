@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.domain.errors.FeedError
@@ -268,8 +269,10 @@ class FeedScreenViewModel(
         loadMoreJob?.cancel()
         val generation = ++requestGeneration
         val query = state.value.query
+        val today = today(timeZone = state.value.timeZone)
         mutableState.update { oldState ->
             oldState.copy(
+                today = today,
                 refreshing = true,
                 loadingMore = false,
                 loadMoreError = null,

@@ -33,11 +33,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DialogActions
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.LoomSwitch
 import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.PillRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.loomDatePickerColors
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
@@ -58,13 +60,11 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.hourAndMinute
 import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRecurrenceLabel
 import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -87,7 +87,7 @@ internal fun TaskScheduleFields(
     var showDatePicker by remember { mutableStateOf(false) }
     val tomorrow = today.plus(DatePeriod(days = 1))
     val picked = hasDueDate && date != today && date != tomorrow
-    val quickDay = if (picked) date else quickDayAfter(tomorrow)
+    val quickDay = if (picked) date else quickDayAfter(today)
     ChipGroup(label = stringResource(Res.string.task_when)) {
         PillChip(
             modifier = Modifier.testTag("task_anytime"),
@@ -115,7 +115,12 @@ internal fun TaskScheduleFields(
         )
         PillChip(
             modifier = Modifier.testTag("task_quick_day"),
-            text = nearDayText(date = quickDay, today = today),
+            // A day gone by keeps its date: "Friday" would read as the one still to come.
+            text = if (quickDay < today) {
+                calendarShortDateText(date = quickDay, currentYear = today.year)
+            } else {
+                nearDayText(date = quickDay, today = today)
+            },
             selected = picked,
             enabled = enabled,
             role = Role.RadioButton,
@@ -160,12 +165,13 @@ private fun PickDayButton(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The weekday offered next to today and tomorrow: Friday, or Monday once Friday is that close. */
-internal fun quickDayAfter(tomorrow: LocalDate): LocalDate {
-    val later = (1..DateTimeUnit.WEEK.days).map { tomorrow.plus(DatePeriod(days = it)) }
-    val friday = later.first { it.dayOfWeek == DayOfWeek.FRIDAY }
-    return if (tomorrow.daysUntil(friday) < DateTimeUnit.WEEK.days - 1) friday
-    else later.first { it.dayOfWeek == DayOfWeek.MONDAY }
+/** The weekday offered next to today and tomorrow: Friday, or Monday when Friday is one of them. */
+internal fun quickDayAfter(today: LocalDate): LocalDate {
+    val fridayIsNear = today.dayOfWeek == DayOfWeek.THURSDAY || today.dayOfWeek == DayOfWeek.FRIDAY
+    val offered = if (fridayIsNear) DayOfWeek.MONDAY else DayOfWeek.FRIDAY
+    return (2..8)
+        .map { today.plus(DatePeriod(days = it)) }
+        .first { it.dayOfWeek == offered }
 }
 
 /** Whether a notification goes out on the day, to whom and at what time. For a grouped card. */
@@ -244,7 +250,7 @@ private fun SettingText(
 @Composable
 private fun ChipGroup(label: String, chips: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        TaskFieldLabel(label)
+        GroupLabel(text = label)
         PillRow {
             chips()
         }

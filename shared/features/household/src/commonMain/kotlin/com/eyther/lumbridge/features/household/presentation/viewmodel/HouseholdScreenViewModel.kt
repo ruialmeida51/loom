@@ -95,6 +95,8 @@ class HouseholdScreenViewModel(
                 showChooser = true,
             )
         }
+        if (!state.value.loading && !state.value.refreshing)
+            launch { loadHouseholds(state = mutableState) }
     }
 
     override fun onChooserClosed() {

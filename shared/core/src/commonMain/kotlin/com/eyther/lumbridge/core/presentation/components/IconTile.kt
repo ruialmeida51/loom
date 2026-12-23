@@ -18,8 +18,9 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 /**
  * The one icon background in the app: a tinted squircle. Pass [tint] for a semantic colour (the
- * tile then uses it at 12%) or [tone] for one of the soft card colours; otherwise it uses the
- * primary container. [raised] tiles are plain, to stand on a card that already has the colour.
+ * tile then uses it at 12%, or the error container when it is the error colour) or [tone] for one
+ * of the soft card colours; otherwise it uses the primary container. [raised] tiles are plain, to
+ * stand on a card that already has the colour.
  */
 @Composable
 fun IconTile(

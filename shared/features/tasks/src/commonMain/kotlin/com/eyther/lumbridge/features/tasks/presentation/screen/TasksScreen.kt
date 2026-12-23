@@ -153,10 +153,10 @@ private fun InnerTasksScreen(
 ) {
     val choreRow: @Composable (
         row: TaskRowUi,
-        day: PlanDayPlacement,
+        dayPlacement: PlanDayPlacement,
         first: Boolean,
         last: Boolean,
-    ) -> Unit = { row, day, first, last ->
+    ) -> Unit = { row, dayPlacement, first, last ->
         TaskListRow(
             row = row,
             completing = row.task.id in completingIds,
@@ -167,7 +167,7 @@ private fun InnerTasksScreen(
             onEdit = onEdit,
             showsPeople = showsPeople,
             userId = userId,
-            dayPlacement = day,
+            dayPlacement = dayPlacement,
             first = first,
             last = last,
             gap = PlanRowSpacing,
@@ -175,12 +175,12 @@ private fun InnerTasksScreen(
     }
     val planRow: @Composable (
         item: PlanItemUi,
-        day: PlanDayPlacement,
+        dayPlacement: PlanDayPlacement,
         first: Boolean,
         last: Boolean,
-    ) -> Unit = { item, day, first, last ->
+    ) -> Unit = { item, dayPlacement, first, last ->
         when (item) {
-            is PlanItemUi.Chore -> choreRow(item.row, day, first, last)
+            is PlanItemUi.Chore -> choreRow(item.row, dayPlacement, first, last)
             is PlanItemUi.Repeat ->
                 PlanRepeatRow(
                     repeat = item,
@@ -195,7 +195,7 @@ private fun InnerTasksScreen(
                     first = first,
                     last = last,
                     gap = PlanRowSpacing,
-                    showsDay = day != PlanDayPlacement.NONE,
+                    showsDay = dayPlacement != PlanDayPlacement.NONE,
                     onClick = onMoney,
                 )
         }
@@ -262,7 +262,7 @@ private fun InnerTasksScreen(
             planSection(
                 key = "overdue",
                 items = plan.overdue,
-                day = PlanDayPlacement.DETAIL,
+                dayPlacement = PlanDayPlacement.DETAIL,
                 row = planRow,
             ) {
                 PlanSectionTitle(
@@ -286,13 +286,13 @@ private fun InnerTasksScreen(
             planSection(
                 key = "day",
                 items = plan.onDay,
-                day = PlanDayPlacement.NONE,
+                dayPlacement = PlanDayPlacement.NONE,
                 row = planRow,
             )
             planSection(
                 key = "coming",
                 items = plan.comingUp,
-                day = PlanDayPlacement.END,
+                dayPlacement = PlanDayPlacement.END,
                 row = planRow,
             ) {
                 PlanSectionTitle(text = stringResource(Res.string.plan_coming_up))
@@ -300,7 +300,7 @@ private fun InnerTasksScreen(
             planSection(
                 key = "anytime",
                 items = plan.anytime,
-                day = PlanDayPlacement.NONE,
+                dayPlacement = PlanDayPlacement.NONE,
                 row = planRow,
             ) {
                 PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
@@ -345,10 +345,10 @@ private val PlanRowSpacing = LoomSpacing.extraSmall
 private fun LazyListScope.planSection(
     key: String,
     items: ImmutableList<PlanItemUi>,
-    day: PlanDayPlacement,
+    dayPlacement: PlanDayPlacement,
     row: @Composable (
         item: PlanItemUi,
-        day: PlanDayPlacement,
+        dayPlacement: PlanDayPlacement,
         first: Boolean,
         last: Boolean,
     ) -> Unit,
@@ -361,7 +361,7 @@ private fun LazyListScope.planSection(
         key = { _, item -> item.key },
         contentType = { _, _ -> "plan_row" },
     ) { index, item ->
-        row(item, day, index == 0, index == items.lastIndex)
+        row(item, dayPlacement, index == 0, index == items.lastIndex)
     }
 }
 

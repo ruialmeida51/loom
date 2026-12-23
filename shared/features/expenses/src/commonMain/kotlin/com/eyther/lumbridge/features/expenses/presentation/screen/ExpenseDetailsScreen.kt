@@ -184,37 +184,7 @@ private fun InnerExpenseDetailsScreen(
                         onDelete = onReceiptDelete,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
-                        header = {
-                            DetailRow(
-                                title = paidText(
-                                    name = expense.payerName,
-                                    isYou = expense.isPayerCurrentUser,
-                                ),
-                                description = recordDayText(expense.occurredOn),
-                                leading = {
-                                    MemberAvatar(
-                                        memberId = expense.payerId,
-                                        name = expense.payerName.orEmpty(),
-                                        picturePath = expense.payerAvatarPath,
-                                    )
-                                },
-                            )
-                            LoomDivider()
-                            DetailRow(
-                                title = if (expense.isEveryday) {
-                                    stringResource(Res.string.account_everyday)
-                                } else {
-                                    expense.accountName
-                                },
-                                description = stringResource(Res.string.detail_account),
-                                leading = {
-                                    IconTile(
-                                        glyph = expense.accountGlyph,
-                                        size = AccountTileSize,
-                                    )
-                                },
-                            )
-                        },
+                        header = { PayerAndAccountRows(expense = expense) },
                     )
                 }
                 item(key = "split_header") {
@@ -233,4 +203,38 @@ private fun InnerExpenseDetailsScreen(
                 }
             }
     }
+}
+
+/** Who paid and from which account, above the receipt in the same card. */
+@Composable
+private fun PayerAndAccountRows(expense: ExpenseDetailsUi) {
+    DetailRow(
+        title = paidText(
+            name = expense.payerName,
+            isYou = expense.isPayerCurrentUser,
+        ),
+        description = recordDayText(expense.occurredOn),
+        leading = {
+            MemberAvatar(
+                memberId = expense.payerId,
+                name = expense.payerName.orEmpty(),
+                picturePath = expense.payerAvatarPath,
+            )
+        },
+    )
+    LoomDivider()
+    DetailRow(
+        title = if (expense.isEveryday) {
+            stringResource(Res.string.account_everyday)
+        } else {
+            expense.accountName
+        },
+        description = stringResource(Res.string.detail_account),
+        leading = {
+            IconTile(
+                glyph = expense.accountGlyph,
+                size = AccountTileSize,
+            )
+        },
+    )
 }

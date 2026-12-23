@@ -9,6 +9,6 @@ import kotlinx.datetime.toLocalDateTime
 internal fun FeedSubscriptionDomain.toUi(today: LocalDate): FeedSubscriptionUi =
     FeedSubscriptionUi(
         subscription = this,
-        lastLoadedOn = lastFetchedAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date,
+        lastLoadedOn = lastLoadedAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date,
         today = today,
     )

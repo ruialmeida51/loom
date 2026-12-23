@@ -39,10 +39,10 @@ fun LabelledTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     trailingIcon: (@Composable () -> Unit)? = null,
-    singleLine: Boolean = true,
     maxLines: Int = 1,
     isError: Boolean = false,
 ) {
+    val singleLine = maxLines == 1
     val interactionSource = remember { MutableInteractionSource() }
     val colors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,

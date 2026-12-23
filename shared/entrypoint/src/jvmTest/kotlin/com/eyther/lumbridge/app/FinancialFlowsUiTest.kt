@@ -164,7 +164,7 @@ class FinancialFlowsUiTest {
             startApp()
             // Reading on to the news lifts the tiles clear of the floating button.
             onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
-            onNodeWithTag("home_add_expense").performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_amount").performTextInput("30.00")
             onNodeWithTag("expense_title").performTextInput("Weekend food")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()

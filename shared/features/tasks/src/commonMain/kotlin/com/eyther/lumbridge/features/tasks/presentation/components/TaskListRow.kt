@@ -200,8 +200,8 @@ private fun taskDetailText(
 }
 
 /**
- * Whose job it is. Next to their avatar the name would only repeat it, so [namesAssignee] is for
- * rows without one.
+ * Whose job it is. [namesAssignee] is for rows without an avatar; beside one the name would only
+ * repeat it, so those just say when people take turns.
  */
 @Composable
 private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolean): String? {
@@ -211,8 +211,8 @@ private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolea
     return when {
         row.assigneeMissing -> stringResource(Res.string.task_former_member)
         assignee == null -> stringResource(Res.string.task_nobody_yet)
-        next == null && !namesAssignee -> null
-        !namesAssignee -> stringResource(Res.string.task_takes_turns)
+        !namesAssignee ->
+            if (next == null) null else stringResource(Res.string.task_takes_turns)
         next == null -> if (row.isMine) you else assignee.name
         row.isMine -> stringResource(Res.string.task_your_turn_then, next)
         else -> stringResource(Res.string.task_turn_then, assignee.name, next)
