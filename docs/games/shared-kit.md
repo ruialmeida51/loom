@@ -3,10 +3,15 @@ Everything is drawn with paths in code: no image or sound files. The drafts shar
 Size as draft code: 35.6 KB, 10.9 KB zipped. Each game adds 10 to 20 KB zipped.
 Rules every game follows: solo, offline, no ads, no purchases, no countdown to come back. Stopping saves where you are. Household sees best scores only. Sound starts off. Reduced motion removes shake, spinning rays, bobbing and most confetti.
 Labels: Dust Storm and Up the Stairs are "Older". The rest are "Everyone". Kids mode is per phone and either softens the older two (sunny rooms) or hides them.
-Code: `prototypes/`. `*_rules.js` and `colour2gen.js` hold no drawing. `storm.js` still mixes rules and drawing.
+Code: `prototypes/`. `*_rules.js` and `colour2gen.js` hold no drawing.
 
 ## Modules (user, 23 Dec)
 shared/games/common (cast, props, sound, saving, engine, bots), hub, and one module per game. A game depends on common only.
+
+Also in common:
+- `guests.txt` holds the themed cast every game may borrow: ghosts, animals, arcade and unexplained visitors. All our own characters, never copies of protected ones.
+- `SpriteStamps` draws crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
+- `DarkPage` in core gives a game its own dark theme, with the phone's bars to match.
 
 ## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
 - No fail, only slower: Quiet Colours, Sock Match, Tidy Up, Nest Guard (costs grow faster than income until the next restart).

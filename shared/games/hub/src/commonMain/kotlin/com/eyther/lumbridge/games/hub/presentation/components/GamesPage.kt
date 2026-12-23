@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ButtonBoxCard
+import com.eyther.lumbridge.games.duststorm.presentation.components.DustStormCard
 import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.games
 import com.eyther.lumbridge.games.hub.generated.resources.games_description
@@ -54,6 +55,9 @@ internal fun GamesPage(
             }
             item(key = "button_box") {
                 ButtonBoxCard(onClick = { onGame(GamesDestination.ButtonBox) })
+            }
+            item(key = "dust_storm") {
+                DustStormCard(onClick = { onGame(GamesDestination.DustStorm) })
             }
             item(key = "engine") {
                 Text(

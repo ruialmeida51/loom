@@ -2,9 +2,10 @@
 
 ## [Unreleased]
 
-- New in House: Games. The first is Quiet Colours, colouring by number with seventeen pictures to choose from, like a cat at Christmas, a frog band, a whale with a village on its back and a noodle shop in the rain. Patterns for when you run out. Drag to colour, pinch to zoom, and pick up where you left off.
+- New in House: Games. The first is Quiet Colours, colouring by number with twenty-one pictures to choose from, like ghosts at film night, capybaras in a hot spring, a frog band, a whale with a village on its back and a noodle shop in the rain. Patterns for when you run out. Drag to colour, pinch to zoom, and pick up where you left off.
 - Little Nest Guard, in Games: dust is after your biscuits, and a kettle, a cactus, a lamp and a broom stand in its way. They keep collecting buttons while you are out. Three rooms, a silly story, hats to try on, and stairs that never end.
 - Button Box, in Games: swap buttons to line them up in Aunt Odile's sewing box. Snip rows with scissors, send a needle after the last knot, catch moths, and find the odd buttons she kept apart. Drawers come full of buttons, ghosts, animals, arcade bits or little green men. There is a bottomless box too.
+- Dust Storm, in Games: the bulb went at midnight and something is under the sofa. You only walk, everything you carry fires by itself. Last until dawn against dust, then ghosts, then whatever came out of the old console, then the visitors. Lights on makes it friendly for smaller players.
 - A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
 - Tap + on Home to add an item or an expense, or the big + for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.

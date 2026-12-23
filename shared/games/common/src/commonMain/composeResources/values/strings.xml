@@ -1,3 +1,4 @@
 <resources>
     <string name="decimal_mark">.</string>
+    <string name="for_older">For older players</string>
 </resources>

@@ -13,6 +13,7 @@ kotlin {
             api(projects.shared.core)
             api(projects.shared.games.common)
             implementation(projects.shared.games.buttonbox)
+            implementation(projects.shared.games.duststorm)
             implementation(projects.shared.games.nestguard)
             implementation(projects.shared.games.quietcolours)
             api(libs.compose.runtime)

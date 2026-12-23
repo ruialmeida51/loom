@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -205,6 +206,77 @@ class GamesUiTest {
         }
 
     @Test
+    fun aNightOfDustStormWalksItself() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STORM_KEY, value = STORM_SAVE)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_dust_storm"))
+            capture("games-list-storm")
+            onNodeWithTag("open_dust_storm").performClick()
+            awaitTag("storm_start")
+            capture("games-storm")
+            onNodeWithTag("storm_open_shop").performScrollTo().performClick()
+            awaitTag("storm_shop")
+            capture("games-storm-shop")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("storm_open_finds")
+            onNodeWithTag("storm_open_finds").performScrollTo().performClick()
+            awaitTag("storm_finds")
+            capture("games-storm-finds")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("storm_start")
+            onNodeWithTag("storm_start").performClick()
+            awaitTag("storm_board")
+            playNight(seconds = 6)
+            capture("games-storm-night")
+            onNodeWithTag("storm_pause_button").performClick()
+            awaitTag("storm_pause")
+            capture("games-storm-pause")
+            onNodeWithTag("storm_leave").performClick()
+            awaitTag("storm_start")
+            assertTrue(PlatformStorage.get(STORM_KEY).orEmpty().contains("night"))
+        }
+
+    @Test
+    fun aNightOfDustStormEndsUnderTheSofa() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STORM_KEY, value = STORM_LAST_BREATH)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_dust_storm"))
+            onNodeWithTag("open_dust_storm").performClick()
+            awaitTag("storm_start")
+            capture("games-storm-bright")
+            onNodeWithTag("storm_start").performClick()
+            awaitTag("storm_board")
+            var steps = 0
+            while (onAllNodesWithTag("storm_over").fetchSemanticsNodes().isEmpty()) {
+                assertTrue(steps++ < 60, "Nothing ever reaches the hero")
+                mainClock.advanceTimeBy(500)
+                if (steps == 1) capture("games-storm-bright-night")
+            }
+            capture("games-storm-over")
+            onNodeWithTag("storm_again").performClick()
+            waitForIdle()
+            onNodeWithTag("storm_pause_button").assertExists()
+        }
+
+    // Takes whatever is offered, so the night goes on.
+    private fun SkikoComposeUiTest.playNight(seconds: Int) {
+        repeat(seconds * 5) {
+            mainClock.advanceTimeBy(200)
+            if (onAllNodesWithTag("storm_pick").fetchSemanticsNodes().isNotEmpty()) {
+                capture("games-storm-level")
+                onAllNodesWithTag("storm_pick").onFirst().performClick()
+            }
+            if (onAllNodesWithTag("storm_chest_close").fetchSemanticsNodes().isNotEmpty()) {
+                mainClock.advanceTimeBy(3_000)
+                capture("games-storm-chest")
+                onNodeWithTag("storm_chest_close").performClick()
+            }
+        }
+    }
+
+    @Test
     fun littleNestGuardShowsAHouseWellUnderWay() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = false))
@@ -278,6 +350,20 @@ class GamesUiTest {
 
     private companion object {
         const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
+        const val STORM_KEY = "game.${DemoHouseholdStore.USER}.dust-storm"
+        const val STORM_NIGHT = """{"hero":"MOSS","life":150,"seconds":505,"level":31,"crumbs":900,
+            "weapons":[{"weapon":"SPINES","level":5,"evolved":true},
+            {"weapon":"LIGHT","level":5,"evolved":true},
+            {"weapon":"DUCKS","level":5,"evolved":true},
+            {"weapon":"STEAM","level":4},{"weapon":"TOAST","level":5}],
+            "items":{"MITTENS":2,"SPRING":3,"HONEY":2,"FAIRY_LIGHTS":2,"SPOON":2},
+            "bosses":2,"cleared":2600,"swaps":2}"""
+        const val STORM_SAVE = """{"buttons":384,"upgrades":{"ARMS":3,"VEST":2,"FEET":1,"NOT_YET":1},
+            "longest":742,"cleared":5120,"chests":14,"beaten":["BIG_BUN","LEFT_SOCK"],
+            "evolved":["SPINES","DUCKS","LIGHT"],"walksAlone":true,"night":$STORM_NIGHT}"""
+        const val STORM_LAST_BREATH = """{"bright":true,"cleared":399,"night":{"hero":"MOSS","life":1,
+            "seconds":230,"level":9,"crumbs":0,"weapons":[{"weapon":"SPINES","level":1}],"bosses":1,
+            "cleared":310,"buttons":12}}"""
         const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6

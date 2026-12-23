@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSl
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
+import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
@@ -20,6 +21,7 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.Overview::class)
         subclass(GamesDestination.QuietColours::class)
         subclass(GamesDestination.NestGuard::class)
+        subclass(GamesDestination.DustStorm::class)
         subclass(GamesDestination.ButtonBox::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
@@ -35,6 +37,7 @@ fun GamesHost(onBack: () -> Unit) {
             }
             GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
             GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
+            GamesDestination.DustStorm -> DustStormHost(onBack = navigator::goBack)
             GamesDestination.ButtonBox -> ButtonBoxHost(onBack = navigator::goBack)
         }
     }

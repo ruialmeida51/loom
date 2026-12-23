@@ -12,12 +12,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.generated.resources.Res
+import com.eyther.lumbridge.games.common.generated.resources.for_older
+import org.jetbrains.compose.resources.stringResource
 
 private val PictureHeight = 160.dp
 
 /**
  * The way into a game from the Games page.
  *
+ * @param forOlder says so on the card, for a game that is hard or a little scary.
  * @param picture fills the top of the card.
  */
 @Composable
@@ -26,6 +30,7 @@ fun GameCard(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    forOlder: Boolean = false,
     picture: @Composable (modifier: Modifier) -> Unit,
 ) {
     LoomCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues()) {
@@ -37,6 +42,14 @@ fun GameCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (forOlder) {
+                Text(
+                    modifier = Modifier.padding(top = LoomSpacing.extraSmall),
+                    text = stringResource(Res.string.for_older),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

@@ -67,6 +67,7 @@ include(":shared:games:common")
 include(":shared:games:hub")
 
 include(":shared:games:buttonbox")
+include(":shared:games:duststorm")
 include(":shared:games:nestguard")
 
 include(":shared:games:quietcolours")
