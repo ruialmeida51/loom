@@ -28,8 +28,7 @@ fun GamesHost(onBack: () -> Unit) {
                 GamesPage(
                     quietColoursViewModel = quietColours,
                     onBack = onBack,
-                    onQuietColours = { navigator.navigateTo(GamesDestination.QuietColours) },
-                    onNestGuard = { navigator.navigateTo(GamesDestination.NestGuard) },
+                    onGame = navigator::navigateTo,
                 )
             }
             GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)

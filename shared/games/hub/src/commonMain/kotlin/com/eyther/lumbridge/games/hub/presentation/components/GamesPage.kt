@@ -16,6 +16,7 @@ import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.games
 import com.eyther.lumbridge.games.hub.generated.resources.games_description
 import com.eyther.lumbridge.games.hub.generated.resources.games_engine
+import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
 import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
@@ -26,8 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun GamesPage(
     quietColoursViewModel: GalleryScreenViewModelContract,
     onBack: () -> Unit,
-    onQuietColours: () -> Unit,
-    onNestGuard: () -> Unit,
+    onGame: (game: GamesDestination) -> Unit,
 ) {
     GameScaffold(title = stringResource(Res.string.games), onBack = onBack) { padding ->
         LazyColumn(
@@ -43,10 +43,13 @@ internal fun GamesPage(
                 )
             }
             item(key = "quiet_colours") {
-                QuietColoursCard(viewModel = quietColoursViewModel, onClick = onQuietColours)
+                QuietColoursCard(
+                    viewModel = quietColoursViewModel,
+                    onClick = { onGame(GamesDestination.QuietColours) },
+                )
             }
             item(key = "nest_guard") {
-                NestGuardCard(onClick = onNestGuard)
+                NestGuardCard(onClick = { onGame(GamesDestination.NestGuard) })
             }
             item(key = "engine") {
                 Text(
