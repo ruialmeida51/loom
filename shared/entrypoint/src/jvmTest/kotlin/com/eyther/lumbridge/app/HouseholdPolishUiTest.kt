@@ -115,8 +115,10 @@ class HouseholdPolishUiTest {
                 }
                 awaitLoadedDestination("home_content")
                 onNodeWithTag("navigation_house").performClick()
-                onNodeWithTag("household_details_content").assertIsDisplayed()
+                onNodeWithTag("house_content").assertIsDisplayed()
                 capture("more-icons-dark")
+                onNodeWithTag("navigation_home").performClick()
+                awaitLoadedDestination("home_content")
                 onNodeWithTag("open_my_account").performClick()
                 awaitLoadedDestination("account_content")
                 onNodeWithTag("account_content")

@@ -10,6 +10,11 @@ abstract class HouseholdDetailsScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRefresh()
 
+    /** Shows the invitation, making one first when there is none. */
+    abstract fun onInviteOpened()
+
+    abstract fun onInviteClosed()
+
     abstract fun onCreateInvitation()
 
     abstract fun onRevokeInvitation()

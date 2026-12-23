@@ -35,7 +35,10 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
             when (action) {
                 HouseholdMemberActionDomain.PROMOTE ->
                     HouseholdConfirmationContentUi(
-                        title = TextResource.Resource(Res.string.management_promote_title),
+                        title = TextResource.Resource(
+                            Res.string.management_promote_title,
+                            args = listOf(member.name),
+                        ),
                         message = TextResource.Resource(
                             Res.string.management_promote_message,
                             args = listOf(member.name),
@@ -45,7 +48,10 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                     )
                 HouseholdMemberActionDomain.DEMOTE ->
                     HouseholdConfirmationContentUi(
-                        title = TextResource.Resource(Res.string.management_demote_title),
+                        title = TextResource.Resource(
+                            Res.string.management_demote_title,
+                            args = listOf(member.name),
+                        ),
                         message = TextResource.Resource(
                             Res.string.management_demote_message,
                             args = listOf(member.name),
@@ -55,7 +61,10 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                     )
                 HouseholdMemberActionDomain.REMOVE ->
                     HouseholdConfirmationContentUi(
-                        title = TextResource.Resource(Res.string.management_remove_title),
+                        title = TextResource.Resource(
+                            Res.string.management_remove_title,
+                            args = listOf(member.name),
+                        ),
                         message = TextResource.Resource(
                             Res.string.management_departure_message,
                             args = listOf(member.name),

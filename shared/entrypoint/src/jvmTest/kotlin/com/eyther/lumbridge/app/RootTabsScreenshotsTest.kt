@@ -57,7 +57,7 @@ class RootTabsScreenshotsTest {
                     "shopping" to "shopping_content",
                     "money" to "expenses_content",
                     "plan" to "tasks_content",
-                    "house" to "household_details_content",
+                    "house" to "house_content",
                 )
             val directory =
                 File(

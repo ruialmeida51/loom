@@ -58,7 +58,7 @@ class HomeMoreUiTest {
             onNodeWithTag("home_add_expense").assertIsDisplayed()
             onNodeWithTag("navigation_house").performClick()
             capture("more-light")
-            onNodeWithTag("household_details_content").assertIsDisplayed()
+            onNodeWithTag("house_content").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination(tag = "tasks_content")
@@ -78,7 +78,7 @@ class HomeMoreUiTest {
                 onAllNodesWithTag("home_greeting").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("navigation_house").performClick()
-            onNodeWithTag("household_details_content").assertIsDisplayed()
+            onNodeWithTag("house_content").assertIsDisplayed()
             capture("more-short-large-text")
         }
 

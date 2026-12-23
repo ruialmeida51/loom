@@ -248,22 +248,26 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("task-form")
         },
         householdTour("house") { save ->
-            open("house", "household_details_content")
+            open("house", "house_content")
             save("house")
-            onNodeWithTag("create_invitation").performScrollTo().tap()
+            onNodeWithTag("house_invite").tap()
+            awaitTag("active_invitation_code")
             save("house-invitation")
         },
-        householdTour("member-profile") { save ->
-            open("house", "household_details_content")
-            onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().tap()
-            awaitTag("member_profile")
-            save("member-profile")
-        },
-        householdTour("member-remove") { save ->
-            open("house", "household_details_content")
+        householdTour("house-details") { save ->
+            open("house", "house_content")
+            onNodeWithTag("open_household_details").tap()
+            awaitLoadedDestination("household_details_content")
+            save("house-details")
             onNodeWithTag("member_actions_Alex").performScrollTo().tap()
             onNodeWithText("Remove").tap()
             save("member-remove")
+        },
+        householdTour("member-profile") { save ->
+            open("house", "house_content")
+            onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").tap()
+            awaitTag("member_profile")
+            save("member-profile")
         },
         householdTour("account") { save ->
             onNodeWithTag("open_my_account").tap()

@@ -151,6 +151,9 @@ internal fun PortalHost(
                                     HouseholdHost(
                                         context = context,
                                         portalToolbar = portalToolbar,
+                                        onSwitchHousehold = {
+                                            navigator.navigateTo(PortalDestination.Households)
+                                        },
                                         onHouseholdExited = onHouseholdExited,
                                     )
                                 }

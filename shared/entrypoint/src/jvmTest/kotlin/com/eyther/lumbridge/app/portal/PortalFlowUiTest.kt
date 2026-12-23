@@ -81,7 +81,9 @@ class PortalFlowUiTest {
                 }
             }
             onNodeWithText("My account").performClick()
-            onNodeWithText("Profile").assertExists()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("edit_nickname").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithContentDescription("Back").performClick()
             awaitLoadedDestination(tag = "households_content")
             onNodeWithTag("open_create_household").performClick()

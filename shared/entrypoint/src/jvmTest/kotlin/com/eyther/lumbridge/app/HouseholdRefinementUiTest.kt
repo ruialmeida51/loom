@@ -131,7 +131,7 @@ class HouseholdRefinementUiTest {
             awaitLoadedDestination("account_content")
             val profileBottom =
                 onNodeWithTag("edit_nickname").fetchSemanticsNode().boundsInRoot.bottom
-            val preferencesTop = onNodeWithText("Preferences").fetchSemanticsNode().boundsInRoot.top
+            val preferencesTop = onNodeWithText("Loom on this phone").fetchSemanticsNode().boundsInRoot.top
             kotlin.test.assertTrue(preferencesTop > profileBottom)
             capture("account-group-spacing")
         }

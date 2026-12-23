@@ -36,4 +36,6 @@ enum class Glyph {
     CUP,
     GRIP,
     MORE,
+    DOCUMENT,
+    MOON,
 }

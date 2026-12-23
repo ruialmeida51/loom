@@ -9,8 +9,8 @@ import com.eyther.lumbridge.features.account.domain.model.ProfileDomain
 import com.eyther.lumbridge.features.account.generated.resources.Res
 import com.eyther.lumbridge.features.account.generated.resources.sign_out
 import com.eyther.lumbridge.features.account.generated.resources.sign_out_message
+import com.eyther.lumbridge.features.account.generated.resources.sign_out_stay
 import com.eyther.lumbridge.features.account.generated.resources.sign_out_title
-import com.eyther.lumbridge.features.account.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.settings.domain.model.SettingsDomain
 
 /**
@@ -42,7 +42,7 @@ data class AccountState(
             title = TextResource.Resource(Res.string.sign_out_title),
             message = TextResource.Resource(Res.string.sign_out_message),
             confirmText = TextResource.Resource(Res.string.sign_out),
-            cancelText = TextResource.Resource(Res.string.ui_cancel),
+            cancelText = TextResource.Resource(Res.string.sign_out_stay),
         )
     } else {
         null

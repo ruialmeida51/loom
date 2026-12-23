@@ -58,7 +58,7 @@ class SignOutRetryUiTest {
             onNodeWithTag("sign_out").performClick()
             onNodeWithTag("confirm_sign_out").performClick()
             onNodeWithTag("confirm_sign_out").assertIsNotEnabled()
-            onNodeWithText("Cancel").assertIsNotEnabled()
+            onNodeWithText("Stay").assertIsNotEnabled()
             assertEquals(1, calls)
             runOnIdle {
                 signingOut = false
@@ -66,7 +66,7 @@ class SignOutRetryUiTest {
             }
             onNodeWithTag("confirm_sign_out").assertExists().assertIsEnabled()
             onNodeWithTag("account_content").assertExists()
-            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Stay").performClick()
             onNodeWithTag("confirm_sign_out").assertDoesNotExist()
             assertNull(signOutError)
             assertEquals(1, calls)

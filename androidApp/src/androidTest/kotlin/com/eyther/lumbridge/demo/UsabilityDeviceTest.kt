@@ -466,18 +466,18 @@ class UsabilityDeviceTest {
             awaitDestination(tag = "account_content")
             pickLanguage(label = "Português")
             // AppCompat recreates the activity in the new language; the screen comes back.
-            awaitText(text = "Preferências")
+            awaitText(text = "O Loom neste telemóvel")
             compose.onNodeWithTag("account_content").assertIsDisplayed()
             capture(name = "language-portuguese")
-            pickLanguage(label = "Sistema")
-            awaitText(text = "Preferences")
+            pickLanguage(label = "Como o telemóvel")
+            awaitText(text = "Loom on this phone")
             compose.onNodeWithTag("account_content").assertIsDisplayed()
         } finally {
             runBlocking { LanguagePreferences.set(AppLanguage.SYSTEM) }
         }
     }
 
-    // The Appearance row can show the same word ("Sistema"), so pick inside the language menu.
+    // The Appearance row can show the same word ("Como o telemóvel"), so pick inside the language menu.
     private fun pickLanguage(label: String) {
         val choice = hasText(label) and hasAnyAncestor(hasTestTag("language_menu"))
         // Right after a language change the activity is still being recreated and can drop a

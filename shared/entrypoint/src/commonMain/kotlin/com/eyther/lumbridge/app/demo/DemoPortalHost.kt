@@ -175,6 +175,9 @@ internal fun DemoPortalHost(
                                 HouseholdHost(
                                     context = store.context,
                                     portalToolbar = portalToolbar,
+                                    onSwitchHousehold = {
+                                        navigator.navigateTo(PortalDestination.Households)
+                                    },
                                     onHouseholdExited = { _, _ ->
                                         navigator.resetTo(PortalDestination.Households)
                                     },

@@ -83,4 +83,6 @@
     <string name="calendar_today">Hoje</string>
     <string name="calendar_has_plans">Com planos</string>
     <string name="icon_more">Mais</string>
+    <string name="icon_document">Documento</string>
+    <string name="icon_moon">Aspeto</string>
 </resources>

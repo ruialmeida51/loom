@@ -24,6 +24,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_bills
 import com.eyther.lumbridge.core.generated.resources.icon_calendar
 import com.eyther.lumbridge.core.generated.resources.icon_cart
 import com.eyther.lumbridge.core.generated.resources.icon_delete
+import com.eyther.lumbridge.core.generated.resources.icon_document
 import com.eyther.lumbridge.core.generated.resources.icon_done
 import com.eyther.lumbridge.core.generated.resources.icon_edit
 import com.eyther.lumbridge.core.generated.resources.icon_expand
@@ -37,6 +38,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_household
 import com.eyther.lumbridge.core.generated.resources.icon_language
 import com.eyther.lumbridge.core.generated.resources.icon_log_out
 import com.eyther.lumbridge.core.generated.resources.icon_money
+import com.eyther.lumbridge.core.generated.resources.icon_moon
 import com.eyther.lumbridge.core.generated.resources.icon_more
 import com.eyther.lumbridge.core.generated.resources.icon_next
 import com.eyther.lumbridge.core.generated.resources.icon_person
@@ -96,6 +98,8 @@ fun LoomIcon(
             Glyph.CUP -> Res.string.icon_food_drink
             Glyph.GRIP -> Res.string.icon_grip
             Glyph.MORE -> Res.string.icon_more
+            Glyph.DOCUMENT -> Res.string.icon_document
+            Glyph.MOON -> Res.string.icon_moon
         },
     )
     Canvas(
@@ -119,6 +123,29 @@ fun LoomIcon(
                 StrokeCap.Round,
             )
         when (glyph) {
+            Glyph.DOCUMENT -> {
+                val page = Path().apply {
+                    moveTo(14f * s, 3f * s)
+                    lineTo(5f * s, 3f * s)
+                    lineTo(5f * s, 21f * s)
+                    lineTo(19f * s, 21f * s)
+                    lineTo(19f * s, 8f * s)
+                    close()
+                }
+                drawPath(page, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
+                line(9f, 12f, 15f, 12f)
+                line(9f, 16f, 15f, 16f)
+            }
+            Glyph.MOON -> {
+                val moon = Path().apply {
+                    moveTo(20f * s, 14f * s)
+                    cubicTo(13f * s, 17f * s, 7f * s, 11f * s, 10f * s, 4f * s)
+                    cubicTo(1f * s, 7f * s, 2f * s, 20f * s, 12f * s, 21f * s)
+                    cubicTo(16f * s, 21f * s, 19f * s, 18f * s, 20f * s, 14f * s)
+                    close()
+                }
+                drawPath(moon, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
+            }
             Glyph.MORE ->
                 listOf(5f, 12f, 19f).forEach { y ->
                     drawCircle(tint, 1.7f * s, Offset(12f * s, y * s))

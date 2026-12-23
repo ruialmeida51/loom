@@ -67,6 +67,8 @@ class HouseholdManagementUiTest {
         setContent { LoomDemoApp() }
         awaitLoadedDestination("home_content")
         onNodeWithTag("navigation_house").performClick()
+        awaitLoadedDestination("house_content")
+        onNodeWithTag("open_household_details").performClick()
         awaitLoadedDestination("household_details_content")
     }
 }

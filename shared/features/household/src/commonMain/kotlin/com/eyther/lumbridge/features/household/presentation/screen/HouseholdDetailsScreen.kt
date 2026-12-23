@@ -1,29 +1,19 @@
 package com.eyther.lumbridge.features.household.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.InfoRow
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
-import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
@@ -33,26 +23,15 @@ import com.eyther.lumbridge.core.presentation.components.picture.rememberPicture
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
-import com.eyther.lumbridge.core.presentation.share.rememberTextSharer
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
-import com.eyther.lumbridge.features.household.generated.resources.details_currency
 import com.eyther.lumbridge.features.household.generated.resources.details_invite
-import com.eyther.lumbridge.features.household.generated.resources.details_invite_hint
+import com.eyther.lumbridge.features.household.generated.resources.details_invite_active
 import com.eyther.lumbridge.features.household.generated.resources.details_members
-import com.eyther.lumbridge.features.household.generated.resources.details_time_zone
-import com.eyther.lumbridge.features.household.generated.resources.invitation_active
-import com.eyther.lumbridge.features.household.generated.resources.invitation_copy
-import com.eyther.lumbridge.features.household.generated.resources.invitation_expires_at
-import com.eyther.lumbridge.features.household.generated.resources.invitation_expiry_details
-import com.eyther.lumbridge.features.household.generated.resources.invitation_legacy
-import com.eyther.lumbridge.features.household.generated.resources.invitation_replace
-import com.eyther.lumbridge.features.household.generated.resources.invitation_revoke
-import com.eyther.lumbridge.features.household.generated.resources.invitation_share
-import com.eyther.lumbridge.features.household.generated.resources.invitation_share_text
+import com.eyther.lumbridge.features.household.generated.resources.details_summary
 import com.eyther.lumbridge.features.household.generated.resources.management_delete_row
 import com.eyther.lumbridge.features.household.generated.resources.management_demote
 import com.eyther.lumbridge.features.household.generated.resources.management_last_owner_hint
@@ -61,7 +40,6 @@ import com.eyther.lumbridge.features.household.generated.resources.management_pr
 import com.eyther.lumbridge.features.household.generated.resources.management_remove
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdMemberRow
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdPictureHeader
-import com.eyther.lumbridge.features.household.presentation.model.HouseholdInvitationUi
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdMemberUi
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
@@ -94,16 +72,13 @@ fun HouseholdDetailsScreen(
             currency = context.currency,
             timeZone = context.timeZone,
             members = state.memberRows,
-            invitation = state.invitationUi,
+            hasInvitation = state.invitation != null,
             loading = state.loading,
             busy = state.busy,
             isOwner = state.isOwner,
             canLeave = state.canLeave,
             error = state.displayError,
-            onInvite = viewModel::onCreateInvitation,
-            onRevoke = viewModel::onRevokeInvitation,
-            onCopied = viewModel::onCopiedInvitation,
-            onShareUnavailable = viewModel::onShareUnavailable,
+            onInvite = viewModel::onInviteOpened,
             onMemberAction = viewModel::onMemberAction,
             onMember = onMember,
             onLeave = viewModel::onLeaveRequested,
@@ -125,16 +100,13 @@ private fun InnerHouseholdDetailsScreen(
     currency: String,
     timeZone: String,
     members: ImmutableList<HouseholdMemberUi>,
-    invitation: HouseholdInvitationUi?,
+    hasInvitation: Boolean,
     loading: Boolean,
     busy: Boolean,
     isOwner: Boolean,
     canLeave: Boolean,
     error: TextResource?,
     onInvite: () -> Unit,
-    onRevoke: () -> Unit,
-    onCopied: () -> Unit,
-    onShareUnavailable: () -> Unit,
     onMemberAction: (memberId: String, action: HouseholdMemberActionDomain) -> Unit,
     onMember: (memberId: String) -> Unit,
     onLeave: () -> Unit,
@@ -150,6 +122,12 @@ private fun InnerHouseholdDetailsScreen(
             HouseholdPictureHeader(
                 householdId = householdId,
                 name = name,
+                summary = stringResource(
+                    Res.string.details_summary,
+                    currency,
+                    // "Europe/Lisbon" reads as a place: Lisbon.
+                    timeZone.substringAfterLast('/').replace('_', ' '),
+                ),
                 picturePath = picturePath,
                 enabled = canChangePicture,
                 saving = savingPicture,
@@ -158,15 +136,8 @@ private fun InnerHouseholdDetailsScreen(
             )
         }
         error?.let { item(key = "error") { ErrorNotice(message = it, onDismiss = onDismiss) } }
-        item(key = "context") {
-            GroupedSurface {
-                InfoRow(label = stringResource(Res.string.details_currency), value = currency)
-                LoomDivider()
-                InfoRow(label = stringResource(Res.string.details_time_zone), value = timeZone)
-            }
-        }
         item(key = "members_header") {
-            SectionTitle(title = stringResource(Res.string.details_members))
+            GroupLabel(text = stringResource(Res.string.details_members))
         }
         if (loading) item(key = "loading") { LoadingRows() }
         else
@@ -222,26 +193,20 @@ private fun InnerHouseholdDetailsScreen(
             }
         if (!loading && isOwner)
             item(key = "invite") {
-                if (invitation == null)
-                    GroupedSurface {
-                        NavigationRow(
-                            modifier = Modifier.testTag("create_invitation"),
-                            title = stringResource(Res.string.details_invite),
-                            description = stringResource(Res.string.details_invite_hint),
-                            glyph = Glyph.PLUS,
-                            onClick = onInvite,
-                            enabled = !busy,
-                        )
-                    }
-                else
-                    ActiveInvitationCard(
-                        invitation = invitation,
-                        busy = busy,
-                        onReplace = onInvite,
-                        onRevoke = onRevoke,
-                        onCopied = onCopied,
-                        onShareUnavailable = onShareUnavailable,
+                GroupedSurface {
+                    NavigationRow(
+                        modifier = Modifier.testTag("create_invitation"),
+                        title = stringResource(Res.string.details_invite),
+                        description = if (hasInvitation) {
+                            stringResource(Res.string.details_invite_active)
+                        } else {
+                            null
+                        },
+                        glyph = Glyph.PLUS,
+                        onClick = onInvite,
+                        enabled = !busy,
                     )
+                }
             }
         if (!loading)
             item(key = "household_actions") {
@@ -255,7 +220,7 @@ private fun InnerHouseholdDetailsScreen(
                             stringResource(Res.string.management_last_owner_hint)
                         },
                         glyph = Glyph.LOG_OUT,
-                        emphasisColor = MaterialTheme.colorScheme.error,
+                        glyphTone = LoomTone.PEACH,
                         onClick = onLeave,
                         enabled = !busy,
                     )
@@ -265,92 +230,12 @@ private fun InnerHouseholdDetailsScreen(
                             modifier = Modifier.testTag("delete_household"),
                             title = stringResource(Res.string.management_delete_row),
                             glyph = Glyph.DELETE,
-                            emphasisColor = MaterialTheme.colorScheme.error,
+                            glyphTone = LoomTone.PEACH,
                             onClick = onDelete,
                             enabled = !busy,
                         )
                     }
                 }
             }
-    }
-}
-
-@Suppress("DEPRECATION")
-@Composable
-private fun ActiveInvitationCard(
-    invitation: HouseholdInvitationUi,
-    busy: Boolean,
-    onReplace: () -> Unit,
-    onRevoke: () -> Unit,
-    onCopied: () -> Unit,
-    onShareUnavailable: () -> Unit,
-) {
-    val clipboard = LocalClipboardManager.current
-    val share = rememberTextSharer()
-    val expiry = stringResource(
-        Res.string.invitation_expiry_details,
-        calendarDateText(invitation.expiry.date),
-        invitation.hour,
-        invitation.minute,
-    )
-    val code = invitation.invitation.code
-    val shareText = code?.let { stringResource(Res.string.invitation_share_text, it, expiry) }
-    LoomCard {
-        Row {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(Res.string.invitation_active),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            ActionMenu(
-                modifier = Modifier.testTag("invitation_actions"),
-                items = listOf(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.invitation_replace),
-                        onClick = onReplace,
-                        enabled = !busy,
-                    ),
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.invitation_revoke),
-                        onClick = onRevoke,
-                        enabled = !busy,
-                        destructive = true,
-                    ),
-                ),
-            )
-        }
-        if (code != null) {
-            SelectionContainer {
-                Text(
-                    modifier = Modifier.testTag("active_invitation_code"),
-                    text = code,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Text(
-                stringResource(Res.string.invitation_expires_at, expiry),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            LoomSecondaryButton(
-                modifier = Modifier.fillMaxWidth().testTag("copy_invitation"),
-                text = stringResource(Res.string.invitation_copy),
-                onClick = {
-                    clipboard.setText(AnnotatedString(code))
-                    onCopied()
-                },
-                enabled = !busy,
-            )
-            LoomSecondaryButton(
-                modifier = Modifier.fillMaxWidth().testTag("share_invitation"),
-                text = stringResource(Res.string.invitation_share),
-                onClick = { if (shareText != null && !share(shareText)) onShareUnavailable() },
-                enabled = !busy,
-            )
-        } else
-            Text(
-                stringResource(Res.string.invitation_legacy),
-                style = MaterialTheme.typography.bodySmall,
-            )
     }
 }

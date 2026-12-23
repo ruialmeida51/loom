@@ -59,7 +59,7 @@ class MemberProfileStateTest {
         assertEquals("€12.00", yours.amount)
         val sams = settlements.first { !it.fromIsYou && !it.toIsYou }
         assertEquals("Sam", sams.fromName)
-        assertEquals("sam", sams.otherId)
+        assertEquals("Alex", sams.toName)
     }
 
     @Test

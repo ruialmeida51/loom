@@ -22,6 +22,8 @@ data class HouseholdDetailsState(
     val refreshing: Boolean = false,
     val busy: Boolean = false,
     val invitation: HouseholdInvitationDomain? = null,
+    val showInvitation: Boolean = false,
+    val invitationCopied: Boolean = false,
     val confirmation: HouseholdManagementActionUi? = null,
     val confirmationName: String = "",
     val error: TextResource? = null,
@@ -60,7 +62,12 @@ data class HouseholdDetailsState(
         confirmation != null &&
         (confirmation !is HouseholdManagementActionUi.Delete ||
             confirmationName == householdName)
-    val displayError: TextResource? = if (confirmation == null) error ?: loadError else loadError
+    val invitationError: TextResource? = if (confirmation == null) error else null
+    val displayError: TextResource? = if (confirmation == null && !showInvitation) {
+        error ?: loadError
+    } else {
+        loadError
+    }
     val memberRows: ImmutableList<HouseholdMemberUi> = members
         .filter { it.active }
         .map { member ->

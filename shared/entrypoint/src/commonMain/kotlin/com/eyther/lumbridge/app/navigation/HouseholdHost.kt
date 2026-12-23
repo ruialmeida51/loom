@@ -1,6 +1,10 @@
 package com.eyther.lumbridge.app.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 fun HouseholdHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
+    onSwitchHousehold: () -> Unit,
     onHouseholdExited: (householdId: String, explicit: Boolean) -> Unit,
 ) {
     val roots = HouseholdTab.entries.map { it.destination }.toSet()
@@ -136,43 +142,61 @@ fun HouseholdHost(
                 }
         },
     ) { padding ->
+        // House draws its own sky up to the top edge; every other tab starts below the status bar.
+        val direction = LocalLayoutDirection.current
+        val top = PaddingValues(top = padding.calculateTopPadding())
+        val sides = PaddingValues(
+            start = padding.calculateStartPadding(direction),
+            end = padding.calculateEndPadding(direction),
+            bottom = padding.calculateBottomPadding(),
+        )
         DefaultNavDisplay(
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(),
+            modifier = Modifier.padding(sides).consumeWindowInsets(sides).fillMaxSize(),
             navigator = navigator,
             navigationState = state,
         ) { destination ->
-            when (destination) {
-                HouseholdDestination.Home ->
-                    HomeHost(
-                        context = context,
-                        portalToolbar = portalToolbar,
-                        onRootChanged = { showTabs = it },
-                        onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
-                        onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
-                        onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
-                        onInvite = { navigator.navigateTo(HouseholdDestination.More) },
-                    )
-                HouseholdDestination.Shopping ->
-                    ShoppingHost(onRootChanged = { showTabs = it })
-                HouseholdDestination.Balances ->
-                    BalancesHost(
-                        context = context,
-                        onRootChanged = { showTabs = it },
-                    )
-                HouseholdDestination.Tasks ->
-                    TasksHost(
-                        context = context,
-                        onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
-                        onRootChanged = { showTabs = it },
-                    )
-                HouseholdDestination.More ->
-                    MoreHost(
-                        onHouseholdExited = { explicit -> onHouseholdExited(context.id, explicit) },
-                        context = context,
-                        portalToolbar = portalToolbar,
-                        onRootChanged = { showTabs = it },
-                        onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
-                    )
+            Box(
+                if (destination == HouseholdDestination.More) {
+                    Modifier
+                } else {
+                    Modifier.padding(top).consumeWindowInsets(top)
+                },
+            ) {
+                when (destination) {
+                    HouseholdDestination.Home ->
+                        HomeHost(
+                            context = context,
+                            portalToolbar = portalToolbar,
+                            onRootChanged = { showTabs = it },
+                            onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
+                            onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
+                            onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
+                            onInvite = { navigator.navigateTo(HouseholdDestination.More) },
+                        )
+                    HouseholdDestination.Shopping ->
+                        ShoppingHost(onRootChanged = { showTabs = it })
+                    HouseholdDestination.Balances ->
+                        BalancesHost(
+                            context = context,
+                            onRootChanged = { showTabs = it },
+                        )
+                    HouseholdDestination.Tasks ->
+                        TasksHost(
+                            context = context,
+                            onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
+                            onRootChanged = { showTabs = it },
+                        )
+                    HouseholdDestination.More ->
+                        MoreHost(
+                            onHouseholdExited = { explicit ->
+                                onHouseholdExited(context.id, explicit)
+                            },
+                            context = context,
+                            onSwitchHousehold = onSwitchHousehold,
+                            onRootChanged = { showTabs = it },
+                            onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
+                        )
+                }
             }
         }
     }

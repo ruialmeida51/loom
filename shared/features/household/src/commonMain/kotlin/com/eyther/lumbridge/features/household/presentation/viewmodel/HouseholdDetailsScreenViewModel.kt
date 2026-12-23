@@ -23,7 +23,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdIn
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
 import com.eyther.lumbridge.features.household.generated.resources.Res
-import com.eyther.lumbridge.features.household.generated.resources.invitation_copied
+import com.eyther.lumbridge.features.household.generated.resources.invitation_revoked
 import com.eyther.lumbridge.features.household.generated.resources.management_updated
 import com.eyther.lumbridge.features.household.presentation.mapper.toHouseholdTextResource
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdManagementActionUi
@@ -156,6 +156,28 @@ class HouseholdDetailsScreenViewModel(
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 
+    override fun onInviteOpened() {
+        if (state.value.busy || !state.value.isOwner) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                showInvitation = true,
+                invitationCopied = false,
+                error = null,
+            )
+        }
+        if (state.value.invitation == null) onCreateInvitation()
+    }
+
+    override fun onInviteClosed() {
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                showInvitation = false,
+                error = null,
+            )
+        }
+    }
+
     override fun onCreateInvitation() {
         if (!state.value.canInvite) return
         val current = state.value.invitation
@@ -260,7 +282,11 @@ class HouseholdDetailsScreenViewModel(
     }
 
     override fun onCopiedInvitation() {
-        showFeedback(message = TextResource.Resource(Res.string.invitation_copied))
+        mutableState.update { oldState ->
+            oldState.copy(
+                invitationCopied = true,
+            )
+        }
     }
 
     override fun onShareUnavailable() {
@@ -342,6 +368,8 @@ class HouseholdDetailsScreenViewModel(
                             error = null,
                             exited = exited,
                             exitExplicit = exited,
+                            showInvitation = oldState.showInvitation && result.value != null,
+                            invitationCopied = false,
                             invitation = if (invitationChanged) {
                                 result.value
                             } else {
@@ -349,8 +377,20 @@ class HouseholdDetailsScreenViewModel(
                             },
                         )
                     }
-                    if (!exited) {
-                        showFeedback(message = TextResource.Resource(Res.string.management_updated))
+                    val revoked = target is HouseholdManagementActionUi.InvitationChange &&
+                        target.revoke
+                    when {
+                        exited -> Unit
+                        revoked ->
+                            showFeedback(
+                                message = TextResource.Resource(Res.string.invitation_revoked),
+                            )
+                        // The new code in the open sheet is its own confirmation.
+                        invitationChanged -> Unit
+                        else ->
+                            showFeedback(
+                                message = TextResource.Resource(Res.string.management_updated),
+                            )
                     }
                 }
                 is AppResult.Failure ->

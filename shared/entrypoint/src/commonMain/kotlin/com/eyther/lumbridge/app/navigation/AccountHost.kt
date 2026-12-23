@@ -27,7 +27,7 @@ import com.eyther.lumbridge.features.settings.presentation.screen.UsageDataConse
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.NotificationsPrimeScreenViewModelContract
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.UsageDataConsentScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_you
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -121,7 +121,7 @@ internal fun AccountHost(
         },
     ) {
         FlowScaffold(
-            title = stringResource(Res.string.portal_my_account),
+            title = stringResource(Res.string.flow_you),
             onBack = onBack,
             backEnabled = !signingOut,
         ) {

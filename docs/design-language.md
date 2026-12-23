@@ -139,15 +139,15 @@ share, then grouped payer/date/account metadata and named participant shares. Gr
 include labels; an expense allocation is not an outstanding debt. Confirmations pair outlined Cancel
 with a filled destructive action. Repayments use personal wording and named Paid by/Received by rows.
 
-Household details use read-only currency/time-zone rows, named members with owner/current-user cues and
-an owner-only active invitation card with expiry, Copy/Share and Replace/Revoke. Six-character codes
-can invite several people during 24 hours. Require confirmation for replacement/revocation and owner/member
-changes. Departure confirmations show Expenses-owned positions per account/currency and explain that
-existing bills keep their payer/split and future charges. Last owners promote someone first. Household
-deletion requires an impact warning and exact household-name confirmation, including when debt remains.
+House opens on `HouseScene`, drawn up to the top edge, with everyone's face over it and what stands
+between each of them and you on the everyday account. The household's name opens the chooser; a face
+opens that person. Owners also see Invite. Household details is its own page: photo, people, invite,
+leaving and deleting. The invitation is one sheet over either page, with the code large in two groups
+of three. Making a code shows no snackbar because the code itself is the answer, and Copy confirms on
+its own button. Removing someone stays a sheet, not a dialog, because it lists what is still owed.
 
-More retains Feed and household details. Profile/preferences have explicit section
-spacing. Avoid importing unrelated personal-finance calculators while daily usability is the priority.
+The feed opens only from Home. You groups how people pay you, how Loom looks on this phone, and
+privacy, with sign out and account deletion last. Avoid importing unrelated personal-finance calculators while daily usability is the priority.
 
 ## Components, ownership and review
 

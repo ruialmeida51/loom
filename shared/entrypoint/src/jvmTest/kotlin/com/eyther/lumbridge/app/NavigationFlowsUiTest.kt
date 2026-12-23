@@ -71,7 +71,7 @@ class NavigationFlowsUiTest {
             onNodeWithTag("home_content").assertIsDisplayed()
             assertEquals(0, exits)
             onNodeWithTag("navigation_house").performClick()
-            awaitLoadedDestination(tag = "household_details_content")
+            awaitLoadedDestination(tag = "house_content")
             runOnIdle { input.back() }
             onNodeWithTag("home_content").assertIsDisplayed()
             assertEquals(0, exits)
@@ -91,7 +91,7 @@ class NavigationFlowsUiTest {
                         onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
                 }
                 onNodeWithTag("open_my_account").performClick()
-                onNodeWithText("Profile").assertIsDisplayed()
+                onNodeWithTag("account_content").assertIsDisplayed()
                 runOnIdle {
                     PendingPush.open(
                         householdId = DemoHouseholdStore.households.first().id,

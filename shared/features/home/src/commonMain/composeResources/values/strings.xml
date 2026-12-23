@@ -12,15 +12,14 @@
     <string name="home_balance_settled">All settled</string>
     <string name="home_former_member">A former member</string>
     <string name="member_profile_you">You</string>
-    <string name="member_profile_balance">Balance</string>
     <string name="member_profile_settled">All settled up</string>
     <string name="member_profile_owes_you">%1$s owes you</string>
     <string name="member_profile_you_owe">You owe %1$s</string>
     <string name="member_profile_owes">%1$s owes %2$s</string>
-    <string name="member_profile_payment">Payment details</string>
+    <string name="member_profile_payment">Pay %1$s with</string>
     <string name="member_profile_pay">You owe %1$s %2$s</string>
     <string name="member_profile_no_payment">%1$s hasn’t shared payment details yet.</string>
-    <string name="member_profile_tasks">Chores</string>
+    <string name="member_profile_tasks">%1$s’s chores</string>
     <string name="member_profile_no_tasks">Nothing assigned right now.</string>
     <string name="member_profile_gone">This person is no longer in this household.</string>
     <string name="home_add_expense">Add an expense</string>
@@ -50,4 +49,13 @@
         <item quantity="one">%1$d to buy</item>
         <item quantity="other">%1$d to buy</item>
     </plurals>
+  <string name="house_switch">Switch household, now in %1$s</string>
+  <string name="house_invite">Invite</string>
+  <string name="house_owes_you">Owes %1$s</string>
+  <string name="house_you_owe">You owe %1$s</string>
+  <string name="house_owner">Owner</string>
+  <string name="house_member">Member</string>
+  <string name="house_details">Household details</string>
+  <string name="house_details_description">Photo, people and leaving</string>
+  <string name="member_profile_your_tasks">Your chores</string>
 </resources>

@@ -76,8 +76,10 @@ import com.eyther.lumbridge.features.home.domain.usecase.GetHomeShoppingStreamUs
 import com.eyther.lumbridge.features.home.domain.usecase.GetHomeTasksStreamUseCase
 import com.eyther.lumbridge.features.home.domain.usecase.GetMemberProfileStreamUseCase
 import com.eyther.lumbridge.features.home.presentation.viewmodel.HomeScreenViewModel
+import com.eyther.lumbridge.features.home.presentation.viewmodel.HouseScreenViewModel
 import com.eyther.lumbridge.features.home.presentation.viewmodel.MemberProfileScreenViewModel
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
+import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HouseScreenViewModelContract
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.ChangeHouseholdMemberUseCase
@@ -278,6 +280,18 @@ class HouseholdViewModelModule {
         MemberAccountPositionsScreenViewModel(
             params = params,
             getMemberAccountPositionsUseCase = getMemberAccountPositionsUseCase,
+        )
+
+    @KoinViewModel(binds = [HouseScreenViewModelContract::class])
+    fun provideHouseScreenViewModel(
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
+        context: HouseholdContextDomain,
+    ): HouseScreenViewModelContract =
+        HouseScreenViewModel(
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
+            context = context,
         )
 
     @KoinViewModel(binds = [MemberProfileScreenViewModelContract::class])

@@ -17,12 +17,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 
 private val HouseWidth = 98.dp
 private val HouseHeight = 82.dp
 private val HouseBottom = 20.dp
 private val HouseEnd = 26.dp
+private val CenteredRise = 18.dp
+private val CenteredTreeReach = 98.dp
 private val LightRadius = 22.dp
 private val TrunkColor = Color(0xFF6B5140)
 private const val CLOUD_ALPHA = 0.85f
@@ -42,13 +45,20 @@ private val Stars = listOf(
 /**
  * The little house on its hills, filling the space it is given. The hills stretch with the width
  * while the house, trees and light keep their size, so it holds up from a small phone to a tablet.
- * [showLights] leaves the sun, or moon and stars, out where words need that corner.
+ * [showLights] leaves the sun, or moon and stars, out where words need that corner. [centered]
+ * puts the house in the middle with a tree on each side, standing higher to leave the bottom free.
  */
 @Composable
-fun HouseScene(sky: HouseSky, modifier: Modifier = Modifier, showLights: Boolean = true) {
+fun HouseScene(
+    sky: HouseSky,
+    modifier: Modifier = Modifier,
+    showLights: Boolean = true,
+    centered: Boolean = false,
+) {
     val palette = sky.palette
     Box(modifier = modifier) {
         Canvas(Modifier.fillMaxSize()) {
+            val rise = if (centered) CenteredRise.value.toInt() else 0
             drawRect(brush = Brush.verticalGradient(colors = palette.sky))
             if (showLights) {
                 when (sky) {
@@ -56,20 +66,38 @@ fun HouseScene(sky: HouseSky, modifier: Modifier = Modifier, showLights: Boolean
                         drawSun(color = palette.light)
                         drawCloud()
                     }
+                    HouseSky.DUSK -> drawSun(color = palette.light)
                     HouseSky.NIGHT -> {
                         drawStars(color = palette.light)
                         drawMoon(color = palette.light)
                     }
                 }
             }
-            drawHill(color = palette.farHill, heights = listOf(44, 80, 72, 50, 28, 76, 56))
-            drawTree(color = palette.tree)
-            drawHill(color = palette.nearHill, heights = listOf(22, 46, 34, 26, 18, 40, 30))
+            drawHill(
+                color = palette.farHill,
+                heights = listOf(44, 80, 72, 50, 28, 76, 56).raised(by = rise),
+            )
+            if (centered) {
+                val reach = CenteredTreeReach.toPx()
+                translate(top = -CenteredRise.toPx()) {
+                    drawTree(color = palette.tree, center = size.width / 2 - reach)
+                    drawTree(color = palette.tree, center = size.width / 2 + reach)
+                }
+            } else {
+                drawTree(color = palette.tree, center = size.width - 146.dp.toPx())
+            }
+            drawHill(
+                color = palette.nearHill,
+                heights = listOf(22, 46, 34, 26, 18, 40, 30).raised(by = rise),
+            )
         }
         Drawing(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = HouseEnd, bottom = HouseBottom)
+                .align(if (centered) Alignment.BottomCenter else Alignment.BottomEnd)
+                .padding(
+                    end = if (centered) 0.dp else HouseEnd,
+                    bottom = if (centered) HouseBottom + CenteredRise else HouseBottom,
+                )
                 .size(width = HouseWidth, height = HouseHeight),
             drawing = LoomDrawing.HOUSE,
         )
@@ -122,8 +150,7 @@ private fun DrawScope.drawStars(color: Color) {
     }
 }
 
-private fun DrawScope.drawTree(color: Color) {
-    val center = size.width - 146.dp.toPx()
+private fun DrawScope.drawTree(color: Color, center: Float) {
     drawRoundRect(
         color = TrunkColor,
         topLeft = Offset(x = center - 2.dp.toPx(), y = size.height - 48.dp.toPx()),
@@ -156,3 +183,5 @@ private fun DrawScope.drawHill(color: Color, heights: List<Int>) {
     }
     drawPath(path = hill, color = color)
 }
+
+private fun List<Int>.raised(by: Int): List<Int> = map { height -> height + by }

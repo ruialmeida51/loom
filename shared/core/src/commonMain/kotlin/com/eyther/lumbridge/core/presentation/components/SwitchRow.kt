@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 /** A setting that is on or off, for a grouped card. The whole row is the switch. */
@@ -24,6 +25,7 @@ fun SwitchRow(
     onCheckedChange: (checked: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    glyph: Glyph? = null,
     enabled: Boolean = true,
 ) {
     Row(
@@ -39,6 +41,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
+        glyph?.let { IconTile(glyph = it) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
             description?.let {

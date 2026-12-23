@@ -18,6 +18,9 @@
 - Adding an expense is quicker: one big amount on a card in the category's colour, with the day, repeat and receipt one tap away.
 - Recurring bills are now called Regular bills, and show what they come to each month.
 - Splits, payments, expense details and new accounts share the same brighter look.
+- House has a new look: your home, everyone in it and who owes what. Tap a face to see that person, or + to bring someone in.
+- Your invitation code is bigger, easy to read out, and no longer covered by a message.
+- Your own page is tidier, with one place for how people pay you, how Loom looks and your privacy.
 
 ## [4.0.32] - 2026-12-02
 

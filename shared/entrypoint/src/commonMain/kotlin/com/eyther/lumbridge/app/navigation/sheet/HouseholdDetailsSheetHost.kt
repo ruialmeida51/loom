@@ -12,6 +12,7 @@ import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.features.expenses.presentation.screen.MemberAccountPositionsScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.MemberAccountPositionsScreenViewModelContract
 import com.eyther.lumbridge.features.household.presentation.components.bottomsheet.HouseholdConfirmationBottomSheet
+import com.eyther.lumbridge.features.household.presentation.components.bottomsheet.InvitationBottomSheet
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -25,10 +26,25 @@ internal fun HouseholdDetailsSheetHost(
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
     LaunchedEffect(state.exited) { if (state.exited) onExited(state.exitExplicit) }
-    LaunchedEffect(state.confirmation?.requestId) {
-        if (state.confirmation != null)
-            controller.showBottomSheet(HouseholdDetailsSheets.Confirmation)
-        else controller.hideBottomSheet()
+    LaunchedEffect(state.confirmation?.requestId, state.showInvitation) {
+        when {
+            state.confirmation != null ->
+                controller.showBottomSheet(HouseholdDetailsSheets.Confirmation)
+            state.showInvitation -> controller.showBottomSheet(HouseholdDetailsSheets.Invitation)
+            else -> controller.hideBottomSheet()
+        }
+    }
+    controller.registerBottomSheet<HouseholdDetailsSheets.Invitation> {
+        InvitationBottomSheet(
+            invitation = state.invitationUi,
+            copied = state.invitationCopied,
+            busy = state.busy,
+            error = state.invitationError,
+            onCopied = viewModel::onCopiedInvitation,
+            onReplace = viewModel::onCreateInvitation,
+            onRevoke = viewModel::onRevokeInvitation,
+            onShareUnavailable = viewModel::onShareUnavailable,
+        )
     }
     controller.registerBottomSheet<HouseholdDetailsSheets.Confirmation> {
         val confirmation = state.confirmationContent
@@ -67,7 +83,10 @@ internal fun HouseholdDetailsSheetHost(
     BottomSheetLayout(
         controller = controller,
         dismissEnabled = !state.busy,
-        onDismissed = viewModel::onConfirmationDismissed,
+        onDismissed = {
+            if (state.confirmation != null) viewModel.onConfirmationDismissed()
+            else viewModel.onInviteClosed()
+        },
         content = content,
     )
 }
