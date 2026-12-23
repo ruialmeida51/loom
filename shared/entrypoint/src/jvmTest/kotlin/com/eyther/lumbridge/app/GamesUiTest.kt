@@ -27,6 +27,7 @@ import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.core.data.local.PlatformStorage
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.test.Test
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 
 @OptIn(ExperimentalTestApi::class)
@@ -167,6 +168,43 @@ class GamesUiTest {
         }
 
     @Test
+    fun aDrawerOfTheButtonBoxIsPlayedToTheEnd() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = BOX_KEY, value = """{"drawer":3}""")
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_button_box"))
+            capture("games-list-box")
+            onNodeWithTag("open_button_box").performClick()
+            awaitTag("box_open_drawer")
+            capture("games-box")
+            onNodeWithTag("box_open_drawer").performClick()
+            awaitTag("box_board")
+            mainClock.advanceTimeBy(1_000)
+            capture("games-box-drawer")
+            var moves = 0
+            while (onAllNodesWithTag("box_done").fetchSemanticsNodes().isEmpty()) {
+                assertTrue(moves++ < 120, "The drawer never ends")
+                onNodeWithTag("box_board").fetchSemanticsNode()
+                    .config[SemanticsActions.CustomActions]
+                    .single()
+                    .action()
+                mainClock.advanceTimeBy(400)
+                if (moves == 4) capture("games-box-move")
+                mainClock.advanceTimeBy(2_000)
+            }
+            capture("games-box-done")
+            onNodeWithTag("box_next").performClick()
+            mainClock.advanceTimeBy(1_000)
+            capture("games-box-spooky")
+            onNodeWithTag("box_leave").performClick()
+            awaitTag("box_open_bottomless")
+            onNodeWithTag("box_open_bottomless").performClick()
+            awaitTag("box_board")
+            mainClock.advanceTimeBy(1_000)
+            capture("games-box-bottomless")
+        }
+
+    @Test
     fun littleNestGuardShowsAHouseWellUnderWay() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = false))
@@ -240,6 +278,7 @@ class GamesUiTest {
 
     private companion object {
         const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
+        const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val DRAWING_PAUSE = 150L

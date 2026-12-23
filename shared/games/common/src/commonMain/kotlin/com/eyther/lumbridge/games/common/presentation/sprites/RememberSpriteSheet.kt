@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val CAST_FILE = "files/sprites/cast.txt"
+private const val GUESTS_FILE = "files/sprites/guests.txt"
 private val sheets = mutableMapOf<String, SpriteSheet>()
 private val sheetsMutex = Mutex()
 
@@ -25,7 +26,7 @@ fun rememberSpriteSheet(
 ): SpriteSheet? {
     val sheet by produceState<SpriteSheet?>(initialValue = null, file) {
         value = withContext(Dispatchers.Default) {
-            sheet(file = CAST_FILE, read = Res::readBytes) + sheet(file = file, read = read)
+            cast() + sheet(file = file, read = read)
         }
     }
     return sheet
@@ -35,11 +36,16 @@ fun rememberSpriteSheet(
 @Composable
 fun rememberCast(): SpriteSheet? {
     val sheet by produceState<SpriteSheet?>(initialValue = null) {
-        value = withContext(Dispatchers.Default) {
-            sheet(file = CAST_FILE, read = Res::readBytes)
-        }
+        value = withContext(Dispatchers.Default) { cast() }
     }
     return sheet
+}
+
+// The heroes and their dust, with the ghosts, animals, arcade bits and visitors of every game.
+private suspend fun cast(): SpriteSheet {
+    val heroes = sheet(file = CAST_FILE, read = Res::readBytes)
+    val guests = sheet(file = GUESTS_FILE, read = Res::readBytes)
+    return heroes + guests
 }
 
 // Read once and kept, so coming back to a game draws straight away.

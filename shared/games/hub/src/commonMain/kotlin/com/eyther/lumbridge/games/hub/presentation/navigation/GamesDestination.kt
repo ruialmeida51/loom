@@ -12,4 +12,6 @@ internal sealed interface GamesDestination : NavDestination {
     @Stable @Serializable data object QuietColours : GamesDestination
 
     @Stable @Serializable data object NestGuard : GamesDestination
+
+    @Stable @Serializable data object ButtonBox : GamesDestination
 }

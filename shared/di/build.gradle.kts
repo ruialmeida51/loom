@@ -27,6 +27,7 @@ kotlin {
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.shopping)
             implementation(projects.shared.games.common)
+            implementation(projects.shared.games.buttonbox)
             implementation(projects.shared.games.nestguard)
             implementation(projects.shared.games.quietcolours)
             api(libs.koin.core)

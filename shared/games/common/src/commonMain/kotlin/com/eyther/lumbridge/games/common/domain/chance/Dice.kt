@@ -1,5 +1,7 @@
 package com.eyther.lumbridge.games.common.domain.chance
 
+import kotlin.math.nextDown
+
 private const val STEP = 0x6d2b79f5
 private const val FIRST_SHIFT = 15
 private const val SECOND_SHIFT = 7
@@ -22,7 +24,7 @@ class Dice(seed: Int) {
         mixed = (mixed xor (mixed ushr FIRST_SHIFT)) * (mixed or 1)
         mixed = mixed xor (mixed + (mixed xor (mixed ushr SECOND_SHIFT)) * (mixed or FIRST_MIX))
         val bits = (mixed xor (mixed ushr LAST_SHIFT)).toUInt().toDouble()
-        return (bits / WHOLE).toFloat().coerceAtMost(1f - Float.MIN_VALUE)
+        return (bits / WHOLE).toFloat().coerceAtMost(1f.nextDown())
     }
 
     fun between(from: Float, to: Float): Float = from + roll() * (to - from)
