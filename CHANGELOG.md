@@ -2,50 +2,12 @@
 
 ## [Unreleased]
 
-- New in House: Games. The first is Quiet Colours, colouring by number with twenty-one pictures to choose from, like ghosts at film night, capybaras in a hot spring, a frog band, a whale with a village on its back and a noodle shop in the rain. Patterns for when you run out. Drag to colour, pinch to zoom, and pick up where you left off.
-- Little Nest Guard, in Games: dust is after your biscuits, and a kettle, a cactus, a lamp and a broom stand in its way. They keep collecting buttons while you are out. Three rooms, a silly story, hats to try on, and stairs that never end.
-- Button Box, in Games: swap buttons to line them up in Aunt Odile's sewing box. Snip rows with scissors, send a needle after the last knot, catch moths, and find the odd buttons she kept apart. Drawers come full of buttons, ghosts, animals, arcade bits or little green men. There is a bottomless box too.
-- Dust Storm, in Games: the bulb went at midnight and something is under the sofa. You only walk, everything you carry fires by itself. Last until dawn against dust, then ghosts, then whatever came out of the old console, then the visitors. Lights on makes it friendly for smaller players.
-- Up the Stairs, in Games: there were twelve stairs yesterday. Climb a house that is slightly wrong with a hand of cards, match colours to make them multiply, and be polite to whoever answers the door. Four heroes to find, a new set of stairs every day, and an attic that never ends.
-- War of the Sheds, in Games: the neighbour has had your ladder for forty thousand years. Send newts, ghosts, badgers, a very angry arcade machine and agents who are not there to get it back. Five ages, five ways to cheat, three kinds of feud and then the whole street.
-- The games can be heard: pops, chimes, thumps and an annoyed cat. One tap on the Games page keeps them quiet.
-- High scores, in Games: see who at home is best at what. Your best in every game is shared with your home, and with nobody else.
-- Sock Match, in Games: it is 3 am at the launderette. Tap three socks the same and they fold themselves. Fourteen kinds with ghosts, frogs and flying saucers on them, and a pile that never runs out.
-- Tidy Up, in Games: put Aunt Odile's cupboards in order, from the kitchen to a witch's larder and an old arcade. Look at before and after, then mess it all up again.
-- The Cat Did It, in Games: a black cat, a stolen fish and rooftops that go on for ever. Knock things off, land on pigeons and spend your fish on disguises.
-- A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
-- Tap + on Home to add an item or an expense, or the big + for a chore, without leaving the page.
-- New here? Home now shows three things to get your household started.
-- The tabs have a new order: Home, Shopping, Plan, Money and House. Plan is where Tasks was.
-- Plan shows your week at a glance, with chores and bills on their days. Tap Show month for the whole month.
-- Chores can now repeat every month or every year, and new ones start with quick picks for when, how often and who.
-- Shopping: drag the dots beside an item to put your list in any order. Everyone sees the same order.
-- Shopping: tap an item, then + to add another right below it.
-- Shopping has a brighter look: what's left to buy at the top, how much is in the basket, and Clear to empty it.
-- Your lists and favourites are now at the top of Shopping. Tap a favourite to put it back on the list.
-- Money has a brighter look: what you're owed or owe, what was spent this month and your share, and your regular bills, all at the top.
-- Settle up in one tap: "Alex paid me" saves the whole amount, with Undo if you tapped by mistake. You can also send a friendly reminder.
-- Balances has its own page, showing who owes whom and where everyone stands.
-- Adding an expense is quicker: one big amount on a card in the category's colour, with the day, repeat and receipt one tap away.
-- Recurring bills are now called Regular bills, and show what they come to each month.
-- Splits, payments, expense details and new accounts share the same brighter look.
-- House has a new look: your home, everyone in it and who owes what. Tap a face to see that person, or + to bring someone in.
-- Dinner, in House: pick something for tonight or let Loom shuffle, plan the week and share out the cooking. It starts with Portuguese classics, and you can add your own meals.
-- Dinner puts what's missing on your shopping list, scaled to how many of you are eating.
-- Savings, in House: goals you save for together, with who put in what and how much a month gets you there. Loom keeps count, and the money stays in your bank.
-- Wishlists, in House: write down what you'd like, and quietly say "I'll get it" on somebody else's list. They never see it.
-- Chip in for a present together, keep private gift ideas, and get a reminder before birthdays.
-- Notes, in House: the Wi-Fi password, the plumber, the spare key and bin days, where everyone can find them.
-- What's new, in House, shows what everyone has been up to at home.
-- Tonight's dinner shows on Home, with who is cooking.
-- Your invitation code is bigger, easy to read out, and no longer covered by a message.
-- Your own page is tidier, with one place for how people pay you, how Loom looks and your privacy.
-- Signing in is simpler: Google, a code by email or a password. The code goes in by itself once you type the last digit.
-- Setting up your first home has a warmer start, and joining accepts the code with or without its space.
-- Tapping a chore reminder now opens Plan.
-- Dark mode: calmer green buttons, and people keep the same colour in light and dark.
-- The privacy question is shorter, with Save as the main button, and both choices still start off.
-- Chores that take turns show whose turn is next in Plan.
+- A brighter Loom: new Home, Shopping, Plan, Money and House.
+- Plan: your week or month, with chores and bills on their days.
+- Shopping: drag items into any order.
+- Money: settle up in one tap.
+- House: Dinner, Savings, Wishlists and Notes.
+- Games, in House: nine to play alone, with sound, high scores at home and a cat who did it.
 
 ## [4.0.32] - 2026-12-02
 
