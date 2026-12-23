@@ -66,6 +66,7 @@ data class ShoppingState(
     val error: TextResource? = null,
     val loadError: TextResource? = null,
     val formError: TextResource? = null,
+    val clearBasketError: TextResource? = null,
     val undoMessage: TextResource? = null,
 ) {
 
@@ -90,6 +91,8 @@ data class ShoppingState(
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     }
+    // The items to clear are matched by version, so none may be on its way to the server.
+    val canClearBasket: Boolean = !busy && savingItemIds.isEmpty()
     val deletingSingleItem: Boolean = deletingItem?.id in savingItemIds
 
     val deleteConfirmation: DestructiveConfirmationUi? = deletingList?.let { target ->
@@ -177,7 +180,9 @@ data class ShoppingState(
         if (draftAfterId != null && none { it is ShoppingRowUi.Draft })
             add(ShoppingRowUi.Draft(indented = false))
     }.toImmutableList()
+    // Counts lines that are still being saved.
     val toBuyCount: Int = items.count { !it.checked } + visiblePendingEntries.size
+    // Counts ticked items whose group is still open, although they stay among the rows above.
     val basketCount: Int = items.count { it.checked }
     private val toBuyByList: Map<String, Int> = snapshot.activeItems
         .filterNot { it.checked }
@@ -193,6 +198,7 @@ data class ShoppingState(
             )
         }
         .toImmutableList()
+    val canArchive: Boolean = activeLists.size > 1 // The household always keeps one to write on.
     val canAddInline: Boolean = inlineName.isNotBlank() &&
         selectedList != null &&
         !busy &&

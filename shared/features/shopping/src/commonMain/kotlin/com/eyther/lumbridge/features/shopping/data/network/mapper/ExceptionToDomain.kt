@@ -31,7 +31,8 @@ internal fun Exception.toShoppingError(): AppError {
             ShoppingError.LastActiveList(cause = this)
         "shopping.message_this_shopping_list_no_longer_exists" ->
             ShoppingError.ListNotFound(cause = this)
-        "shopping.message_check_the_item_name_quantity_and_category" ->
+        "shopping.message_check_the_item_name_quantity_and_category",
+        "shopping.invalid_reposition" ->
             ShoppingError.InvalidItem(cause = this)
         "shopping.message_this_item_changed_refresh_before_undoing_or_editing_it" ->
             ShoppingError.ItemChanged(cause = this)

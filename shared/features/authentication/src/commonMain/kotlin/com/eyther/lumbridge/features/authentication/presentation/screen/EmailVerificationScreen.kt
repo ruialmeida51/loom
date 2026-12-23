@@ -16,8 +16,10 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.generated.resources.Res
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_description
+import com.eyther.lumbridge.features.authentication.generated.resources.verification_not_sent
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_resend
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_resend_countdown
+import com.eyther.lumbridge.features.authentication.generated.resources.verification_send
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_submit
 import com.eyther.lumbridge.features.authentication.generated.resources.verify_email_title
 import com.eyther.lumbridge.features.authentication.presentation.components.AuthenticationLayout
@@ -34,6 +36,7 @@ fun EmailVerificationScreen(
     val state by viewModel.state.platformCollectAsStateOnStart()
     InnerEmailVerificationScreen(
         email = state.email,
+        codeSent = state.codeSent,
         code = state.code,
         verifying = state.verifying,
         resending = state.resending,
@@ -53,6 +56,7 @@ fun EmailVerificationScreen(
 @Composable
 private fun InnerEmailVerificationScreen(
     email: String,
+    codeSent: Boolean,
     code: String,
     verifying: Boolean,
     resending: Boolean,
@@ -70,7 +74,11 @@ private fun InnerEmailVerificationScreen(
     AuthenticationLayout(onBack = onBack) {
         PageHeading(
             title = stringResource(Res.string.verify_email_title),
-            subtitle = stringResource(Res.string.verification_description, email),
+            subtitle = stringResource(
+                if (codeSent) Res.string.verification_description
+                else Res.string.verification_not_sent,
+                email,
+            ),
         )
         VerificationCodeInput(
             code = code,
@@ -104,7 +112,10 @@ private fun InnerEmailVerificationScreen(
         } else {
             LoomSecondaryButton(
                 modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
-                text = stringResource(Res.string.verification_resend),
+                text = stringResource(
+                    if (codeSent) Res.string.verification_resend
+                    else Res.string.verification_send,
+                ),
                 onClick = onResend,
                 loading = resending,
                 enabled = canResend,

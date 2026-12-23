@@ -85,10 +85,12 @@ fun HomeScreen(
             tasksRefreshing = state.tasksRefreshing,
             tasksError = state.tasksError,
             hasTasks = state.taskItems != null,
-            toBuyCount = if (state.shoppingRefreshing) null else state.toBuyCount,
+            toBuyCount = state.toBuyCount,
             toBuyNames = state.toBuyNames,
+            shoppingLoading = state.shoppingLoading || state.shoppingRefreshing,
             shoppingError = state.shoppingError,
-            balance = if (state.balanceRefreshing) null else state.balance,
+            balance = state.balance,
+            balanceLoading = state.balanceLoading || state.balanceRefreshing,
             balanceError = state.balanceError,
             article = state.article,
             feedLoading = state.feedLoading,
@@ -125,8 +127,10 @@ private fun InnerHomeScreen(
     hasTasks: Boolean,
     toBuyCount: Int?,
     toBuyNames: String,
+    shoppingLoading: Boolean,
     shoppingError: TextResource?,
     balance: HomeBalanceUi?,
+    balanceLoading: Boolean,
     balanceError: TextResource?,
     article: ArticlePreviewUi?,
     feedLoading: Boolean,
@@ -170,9 +174,10 @@ private fun InnerHomeScreen(
                     onAddExpense = onAddExpense,
                 )
             }
-        else {
-            if (tasksLoading) item(key = "next_loading") { HomeNextLoading() }
-            if (next.isNotEmpty())
+        when {
+            firstDay -> Unit
+            tasksLoading -> item(key = "next_loading") { HomeNextLoading() }
+            next.isNotEmpty() ->
                 item(key = "next") {
                     RefreshSkeletonContent(
                         isRefreshing = tasksRefreshing,
@@ -181,49 +186,53 @@ private fun InnerHomeScreen(
                         HomeNextCard(next = next, onPlan = onPlan, onMoney = onMoney)
                     }
                 }
-            tasksError?.let {
-                item(key = "next_error") {
-                    HomeSectionError(
-                        message = it,
-                        onDismiss = if (hasTasks) onDismissTasksError else null,
-                        onRetry = onRetry,
-                    )
-                }
+        }
+        tasksError?.let {
+            item(key = "next_error") {
+                HomeSectionError(
+                    message = it,
+                    onDismiss = if (hasTasks) onDismissTasksError else null,
+                    onRetry = onRetry,
+                )
             }
+        }
+        if (!firstDay)
             item(key = "tiles") {
                 HomeTiles(
                     toBuyCount = toBuyCount,
                     toBuyNames = toBuyNames,
+                    shoppingLoading = shoppingLoading,
                     balance = balance,
+                    balanceLoading = balanceLoading,
                     onShopping = onShopping,
                     onAddItem = onAddItem,
                     onMoney = onMoney,
                     onAddExpense = onAddExpense,
                 )
             }
-            shoppingError?.let {
-                item(key = "shopping_error") {
-                    HomeSectionError(
-                        message = it,
-                        onDismiss = onDismissShoppingError,
-                        onRetry = onRetry,
-                    )
-                }
+        shoppingError?.let {
+            item(key = "shopping_error") {
+                HomeSectionError(
+                    message = it,
+                    onDismiss = onDismissShoppingError,
+                    onRetry = onRetry,
+                )
             }
-            balanceError?.let {
-                item(key = "balance_error") {
-                    HomeSectionError(
-                        message = it,
-                        onDismiss = onDismissBalanceError,
-                        onRetry = onRetry,
-                    )
-                }
+        }
+        balanceError?.let {
+            item(key = "balance_error") {
+                HomeSectionError(
+                    message = it,
+                    onDismiss = onDismissBalanceError,
+                    onRetry = onRetry,
+                )
             }
         }
         item(key = "news") {
             HomeNews(
                 article = article,
-                loading = feedLoading || feedRefreshing,
+                loading = feedLoading,
+                refreshing = feedRefreshing,
                 error = feedError,
                 hasFeed = hasFeed,
                 onRetry = onRetry,
@@ -240,6 +249,7 @@ private fun InnerHomeScreen(
 private fun HomeNews(
     article: ArticlePreviewUi?,
     loading: Boolean,
+    refreshing: Boolean,
     error: TextResource?,
     hasFeed: Boolean,
     onRetry: () -> Unit,
@@ -254,12 +264,18 @@ private fun HomeNews(
             onAction = onFeed,
         )
         when {
-            loading -> ArticleRowLoading()
-            article != null -> ArticleRow(
-                modifier = Modifier.testTag("home_feed_preview"),
-                article = article,
-                onOpen = { onOpenStory(article.url) },
-            )
+            article != null ->
+                RefreshSkeletonContent(
+                    isRefreshing = refreshing,
+                    skeleton = { ArticleRowLoading(Modifier.fillMaxSize()) },
+                ) {
+                    ArticleRow(
+                        modifier = Modifier.testTag("home_feed_preview"),
+                        article = article,
+                        onOpen = { onOpenStory(article.url) },
+                    )
+                }
+            loading || refreshing -> ArticleRowLoading()
             hasFeed && error == null -> GroupedSurface {
                 NavigationRow(
                     glyph = Glyph.FEED,

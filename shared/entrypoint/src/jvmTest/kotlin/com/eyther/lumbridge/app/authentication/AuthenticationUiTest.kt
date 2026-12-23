@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -105,7 +104,7 @@ class AuthenticationUiTest {
                         .fetchSemanticsNodes()
                         .isNotEmpty()
                 }
-                onNodeWithTag("verification_code").performTextReplacement("123456")
+                onNodeWithTag("verification_code").performTextInput("123456")
                 waitUntil(timeoutMillis = 5_000) {
                     source.stream().value is AuthenticationStateDomain.Authenticated
                 }

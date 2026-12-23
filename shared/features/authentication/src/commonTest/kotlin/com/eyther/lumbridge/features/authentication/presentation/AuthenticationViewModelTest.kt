@@ -190,10 +190,12 @@ class AuthenticationViewModelTest {
         try {
             backgroundScope.launch { viewModel.state.collect() }
             runCurrent()
+            assertFalse(viewModel.state.value.codeSent)
             viewModel.onResendCode()
             viewModel.onResendCode()
             runCurrent()
             assertEquals(1, source.resendCount)
+            assertTrue(viewModel.state.value.codeSent)
             assertFalse(viewModel.state.value.canResend)
             viewModel.onResendCode()
             runCurrent()

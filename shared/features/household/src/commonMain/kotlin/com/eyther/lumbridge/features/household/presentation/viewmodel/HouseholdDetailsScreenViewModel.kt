@@ -36,6 +36,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
@@ -158,6 +159,10 @@ class HouseholdDetailsScreenViewModel(
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
 
+        refresh()
+    }
+
+    private fun refresh() {
         if (state.value.refreshing || state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -171,7 +176,7 @@ class HouseholdDetailsScreenViewModel(
     override fun onInviteOpened() {
         logManager.debug(TAG, "📝 onInviteOpened()")
 
-        if (state.value.busy || !state.value.isOwner) return
+        if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
                 showInvitation = true,
@@ -179,7 +184,7 @@ class HouseholdDetailsScreenViewModel(
                 error = null,
             )
         }
-        if (state.value.invitation == null) onCreateInvitation()
+        prepareInvitation()
     }
 
     override fun onInviteClosed() {
@@ -197,9 +202,8 @@ class HouseholdDetailsScreenViewModel(
     override fun onCreateInvitation() {
         logManager.debug(TAG, "📝 onCreateInvitation()")
 
-        if (!state.value.canInvite) return
         val current = state.value.invitation
-        if (current != null)
+        if (current != null && state.value.canInvite)
             showConfirmation(
                 HouseholdManagementActionUi.InvitationChange(
                     current,
@@ -207,16 +211,40 @@ class HouseholdDetailsScreenViewModel(
                     requestId = newId(),
                 ),
             )
-        else {
-            val target = pendingCreation
-                ?: HouseholdManagementActionUi.InvitationChange(
-                    null,
-                    revoke = false,
-                    requestId = newId(),
-                )
-            pendingCreation = target
-            execute(target = target)
+        else prepareInvitation()
+    }
+
+    /**
+     * Makes the first code once it is known that there is none. House offers Invite from its own
+     * list of people, so the details may still be loading, may have failed, or may be older.
+     */
+    private fun prepareInvitation() {
+        launch {
+            if (!state.value.loading && !state.value.isOwner) refresh()
+            val loaded = state.first { !it.loading && !it.refreshing }
+            if (!loaded.showInvitation || loaded.invitation != null || loaded.loadError != null)
+                return@launch
+            if (loaded.isOwner) {
+                createInvitation()
+            } else {
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        error = HouseholdError.OwnerRequired().toHouseholdTextResource(),
+                    )
+                }
+            }
         }
+    }
+
+    private fun createInvitation() {
+        val target = pendingCreation
+            ?: HouseholdManagementActionUi.InvitationChange(
+                invitation = null,
+                revoke = false,
+                requestId = newId(),
+            )
+        pendingCreation = target
+        execute(target = target)
     }
 
     override fun onRevokeInvitation() {
@@ -398,6 +426,8 @@ class HouseholdDetailsScreenViewModel(
                         (target is HouseholdManagementActionUi.MemberChange &&
                             target.action == HouseholdMemberActionDomain.LEAVE)
                     val invitationChanged = target is HouseholdManagementActionUi.InvitationChange
+                    val revoked = target is HouseholdManagementActionUi.InvitationChange &&
+                        target.revoke
                     inputState.value = InnerInputState()
                     mutableState.update { oldState ->
                         oldState.copy(
@@ -406,7 +436,7 @@ class HouseholdDetailsScreenViewModel(
                             error = null,
                             exited = exited,
                             exitExplicit = exited,
-                            showInvitation = oldState.showInvitation && result.value != null,
+                            showInvitation = oldState.showInvitation && !revoked,
                             invitationCopied = false,
                             invitation = if (invitationChanged) {
                                 result.value
@@ -415,8 +445,6 @@ class HouseholdDetailsScreenViewModel(
                             },
                         )
                     }
-                    val revoked = target is HouseholdManagementActionUi.InvitationChange &&
-                        target.revoke
                     when {
                         exited -> Unit
                         revoked ->

@@ -16,6 +16,10 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_title
 import com.eyther.lumbridge.features.tasks.generated.resources.task_new_title
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_me
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_person
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_turn
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_what_needs_doing
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleChips
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskReminderFields
@@ -108,6 +112,11 @@ fun TaskBottomSheet(
                 if (showsPeople && hasDueDate) LoomDivider()
                 if (hasDueDate)
                     TaskReminderFields(
+                        label = reminderLabel(
+                            assignee = members.firstOrNull { it.id == assigneeId },
+                            userId = userId,
+                            takesTurns = takesTurns && canTakeTurns,
+                        ),
                         time = time,
                         notificationEnabled = notificationEnabled,
                         timeZone = timeZone,
@@ -119,3 +128,13 @@ fun TaskBottomSheet(
         formError?.let { message -> ErrorNotice(message = message, onDismiss = onDismiss) }
     }
 }
+
+/** The server reminds whoever the chore is for, or the whole household when it is anyone's. */
+@Composable
+private fun reminderLabel(assignee: MemberDomain?, userId: String, takesTurns: Boolean): String =
+    when {
+        assignee == null -> stringResource(Res.string.task_remind)
+        takesTurns -> stringResource(Res.string.task_remind_turn)
+        assignee.id == userId -> stringResource(Res.string.task_remind_me)
+        else -> stringResource(Res.string.task_remind_person, assignee.name)
+    }

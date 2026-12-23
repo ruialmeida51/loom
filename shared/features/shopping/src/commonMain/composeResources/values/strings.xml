@@ -58,14 +58,14 @@
     <string name="list_delete_title">Delete this list?</string>
     <string name="list_delete_message">“%1$s” and all its items will be permanently deleted for everyone in this household.</string>
     <string name="entry_discard_description">Discard unsaved grocery: %1$s</string>
-    <string name="completed_invalid_selection">Select up to 1,000 completed groceries from one list.</string>
+    <string name="completed_invalid_selection">The basket has more than 1,000 items. Untick some and try again.</string>
     <string name="item_delete_title">Delete item?</string>
     <string name="item_delete_message">Delete “%1$s” from this shared shopping list?</string>
     <string name="item_delete_confirm">Delete</string>
     <string name="group_nest">Group under previous item</string>
     <string name="group_unnest">Move out of group</string>
     <string name="group_invalid">Keep groups one level deep, in the same list. Refresh and try again.</string>
-    <string name="share_list">Share</string>
+    <string name="share_list">Share list</string>
     <string name="share_empty">Nothing left to buy ✨</string>
     <string name="share_footer">Shared from Loom</string>
     <string name="basket_title">In the basket</string>
@@ -93,4 +93,5 @@
       <item quantity="one">%1$d in the basket</item>
       <item quantity="other">%1$d in the basket</item>
   </plurals>
+  <string name="item_add">Add</string>
 </resources>

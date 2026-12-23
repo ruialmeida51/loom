@@ -396,8 +396,13 @@ class ShoppingEntryTest {
             assertNull(viewModel.state.value.clearBasketConfirmation)
             assertEquals(2, viewModel.state.value.completedItems.size)
             assertNotNull(viewModel.state.value.error)
-            source.removalError = null
+            source.removalError = CommonError.NoConnection()
             viewModel.onClearBasketRequested()
+            viewModel.onClearBasketConfirmed()
+            runCurrent()
+            assertNotNull(viewModel.state.value.clearBasketConfirmation, "Try again from here")
+            assertNotNull(viewModel.state.value.clearBasketError)
+            source.removalError = null
             viewModel.onClearBasketConfirmed()
             runCurrent()
             assertEquals(setOf("milk", "bread"), source.removals.last().map { it.id }.toSet())
@@ -950,6 +955,40 @@ class ShoppingEntryTest {
             source.reorderResponses.send(AppResult.Failure(CommonError.NoConnection()))
             runCurrent()
             assertEquals(listOf("a", "b", "c"), viewModel.state.value.uncheckedItems.map { it.id })
+            assertNotNull(viewModel.state.value.error)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun whenEveryQueuedDragFailsTheRowsReturnToTheSavedOrder() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = ShoppingEntryFixtureDataSource()
+        source.seedOrderedItems("a", "b", "c")
+        val store = ViewModelStore()
+        try {
+            val viewModel = createViewModel(source).also { store.put("shopping", it) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(300)
+            runCurrent()
+            viewModel.onReorderItems(itemIds = listOf("c", "a", "b"))
+            viewModel.onReorderItems(itemIds = listOf("a", "c", "b"))
+            source.reorderResponses.send(AppResult.Failure(CommonError.NoConnection()))
+            runCurrent()
+            assertEquals(listOf("a", "c", "b"), viewModel.state.value.uncheckedItems.map { it.id })
+            assertNull(viewModel.state.value.error, "The next drag still decides the order")
+            source.reorderResponses.send(AppResult.Failure(CommonError.NoConnection()))
+            runCurrent()
+            assertEquals(listOf("a", "b", "c"), viewModel.state.value.uncheckedItems.map { it.id })
+            assertEquals(
+                listOf(1L, 2L, 3L),
+                viewModel.state.value.uncheckedItems.map { it.position },
+            )
             assertNotNull(viewModel.state.value.error)
         } finally {
             store.clear()

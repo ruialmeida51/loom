@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomai
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceStatusUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -30,8 +31,13 @@ class HomeOverviewTest {
         )
 
         assertEquals(
-            listOf("chore-late", "chore-tomorrow", "bill-internet", "chore-next week"),
-            home.next.map { it.key },
+            listOf("late", "tomorrow", "Internet", "next week"),
+            home.next.map { next ->
+                when (next) {
+                    is HomeNextUi.Chore -> next.task.title
+                    is HomeNextUi.Bill -> next.title
+                }
+            },
         )
     }
 

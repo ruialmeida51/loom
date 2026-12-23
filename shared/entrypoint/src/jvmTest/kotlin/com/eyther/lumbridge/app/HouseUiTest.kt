@@ -62,6 +62,7 @@ class HouseUiTest {
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
             }
+            onNodeWithTag("success_snackbar").assertIsDisplayed()
         }
 
     @Test

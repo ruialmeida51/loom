@@ -43,6 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ShoppingListsBottomSheet(
     lists: ImmutableList<ShoppingManagedListUi>,
+    canArchive: Boolean,
     onSelect: (listId: String) -> Unit,
     busy: Boolean,
     formError: TextResource?,
@@ -51,8 +52,6 @@ fun ShoppingListsBottomSheet(
     onDelete: (list: ShoppingListDomain) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // The household always keeps one list to write on.
-    val canArchive = lists.count { !it.list.archived } > 1
     FormBottomSheet(
         title = stringResource(Res.string.ui_shopping_lists),
         onAction = { onListForm(null) },

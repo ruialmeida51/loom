@@ -221,7 +221,7 @@ class TaskDraftTest {
             assertEquals(31, assertNotNull(source.created).repeatDay)
 
             viewModel.onReturnToToday()
-            assertFalse(viewModel.state.value.showsReturn)
+            assertFalse(viewModel.state.value.showsReturnToToday)
         } finally {
             store.clear()
             Dispatchers.resetMain()

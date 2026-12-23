@@ -52,7 +52,7 @@ private fun turnOrderText(members: List<MemberDomain>, userId: String, firstId: 
         memberIds = members.map { it.id },
     )
     // The household keeps one order; whoever is chosen starts it.
-    val start = order.indexOf(firstId).coerceAtLeast(0)
+    val start = order.indexOf(firstId)
     return (order.drop(start) + order.take(start))
         .mapNotNull { id -> members.firstOrNull { it.id == id } }
         .joinToString(separator = stringResource(Res.string.task_turn_separator)) {

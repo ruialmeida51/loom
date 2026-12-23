@@ -37,6 +37,7 @@ import com.eyther.lumbridge.features.home.generated.resources.home_balance_settl
 import com.eyther.lumbridge.features.home.generated.resources.home_former_member
 import com.eyther.lumbridge.features.home.generated.resources.home_owe_you_two
 import com.eyther.lumbridge.features.home.generated.resources.home_owes_you_one
+import com.eyther.lumbridge.features.home.generated.resources.home_tile_unavailable
 import com.eyther.lumbridge.features.home.generated.resources.home_to_buy
 import com.eyther.lumbridge.features.home.generated.resources.home_to_buy_none
 import com.eyther.lumbridge.features.home.generated.resources.home_you_owe_one
@@ -54,7 +55,9 @@ private val TileDrawingHeight = 51.dp
 internal fun HomeTiles(
     toBuyCount: Int?,
     toBuyNames: String,
+    shoppingLoading: Boolean,
     balance: HomeBalanceUi?,
+    balanceLoading: Boolean,
     onShopping: () -> Unit,
     onAddItem: () -> Unit,
     onMoney: () -> Unit,
@@ -71,6 +74,7 @@ internal fun HomeTiles(
             drawing = LoomDrawing.BASKET,
             value = toBuyCount?.let { toBuyText(it) },
             detail = toBuyNames,
+            loading = shoppingLoading,
             valueColor = MaterialTheme.colorScheme.onSurface,
             valueTag = "home_to_buy",
             addLabel = stringResource(Res.string.home_add_item),
@@ -84,6 +88,7 @@ internal fun HomeTiles(
             drawing = LoomDrawing.PIGGY,
             value = balance?.let { balanceText(it) },
             detail = balance?.let { balanceDetailText(it) }.orEmpty(),
+            loading = balanceLoading,
             valueColor = when (balance?.status) {
                 HomeBalanceStatusUi.OWED -> LoomColors.positive
                 HomeBalanceStatusUi.OWES -> MaterialTheme.colorScheme.error
@@ -98,13 +103,14 @@ internal fun HomeTiles(
     }
 }
 
-/** A null [value] is still loading; the drawing and the plus are there from the start. */
+/** A null [value] was never read; the drawing and the plus are there from the start. */
 @Composable
 private fun Tile(
     tone: LoomTone,
     drawing: LoomDrawing,
     value: String?,
     detail: String,
+    loading: Boolean,
     valueColor: Color,
     valueTag: String,
     addLabel: String,
@@ -137,7 +143,7 @@ private fun Tile(
                 onClick = onAdd,
             )
         }
-        if (value == null) {
+        if (loading) {
             LoadingLine(
                 modifier = Modifier.testTag("loading_rows"),
                 widthFraction = 0.7f,
@@ -146,14 +152,19 @@ private fun Tile(
             LoadingLine(widthFraction = 0.9f, style = MaterialTheme.typography.bodySmall)
         } else {
             Column {
+                if (value != null)
+                    Text(
+                        modifier = Modifier.testTag(valueTag),
+                        text = value,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = valueColor,
+                    )
                 Text(
-                    modifier = Modifier.testTag(valueTag),
-                    text = value,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = valueColor,
-                )
-                Text(
-                    text = detail,
+                    text = if (value != null) {
+                        detail
+                    } else {
+                        stringResource(Res.string.home_tile_unavailable)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

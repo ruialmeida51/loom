@@ -49,7 +49,6 @@ internal fun homeNextUi(
 
 private fun RecurringExpenseDomain.toNextUi(today: String, currency: String): HomeNextUi.Bill =
     HomeNextUi.Bill(
-        id = id,
         title = title,
         amount = MoneyDomain(minorUnits = amountMinor, currency = currency).formattedMagnitude(),
         daysFromToday = LocalDate.parse(today).daysUntil(nextOn),

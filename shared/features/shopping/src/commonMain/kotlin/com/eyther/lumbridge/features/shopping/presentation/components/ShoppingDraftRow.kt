@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.checklist_add_item
+import com.eyther.lumbridge.features.shopping.generated.resources.item_add
 import org.jetbrains.compose.resources.stringResource
 
 /** The new line typed directly below another row, as in Google Keep. */
@@ -37,7 +38,7 @@ fun ShoppingDraftRow(
     ) {
         Spacer(Modifier.width(ShoppingHandleWidth))
         CheckCircle(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(ShoppingCheckboxWidth),
             checked = false,
             onCheckedChange = null,
         )
@@ -53,6 +54,7 @@ fun ShoppingDraftRow(
         if (value.isNotBlank())
             ShoppingAddButton(
                 modifier = Modifier.testTag("add_below_draft"),
+                label = stringResource(Res.string.item_add),
                 onClick = onNext,
             )
     }

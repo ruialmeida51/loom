@@ -120,8 +120,12 @@ class TasksScreenViewModel(
                     when (result) {
                         is AppResult.Success -> copy(
                             bills = result.value,
+                            billsLoaded = true,
+                            billsError = null,
                         )
-                        is AppResult.Failure -> this
+                        is AppResult.Failure -> copy(
+                            billsError = result.error.toTasksTextResource(),
+                        )
                     }
                 }
         }
@@ -162,6 +166,7 @@ class TasksScreenViewModel(
         if (!value && state.value.busy) return
 
         if (value) {
+            showCurrentDay()
             val today = LocalDate.parse(todayIso(context.timeZone))
             // Adding while a later day is open means adding to that day.
             val planned = state.value.selectedDay > today
@@ -184,6 +189,7 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onEditRequested(task(${task.id}))")
 
         if (state.value.busy) return
+        showCurrentDay()
         val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
         inputState.value =
             InnerInputState(
@@ -289,6 +295,7 @@ class TasksScreenViewModel(
             oldState.copy(
                 error = null,
                 loadError = null,
+                billsError = null,
                 formError = null,
             )
         }
@@ -451,6 +458,8 @@ class TasksScreenViewModel(
                 takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
                 memberIds = current.members.map { it.id },
             )
+            if (result is AppResult.Success)
+                showSuccess(TextResource.Resource(Res.string.task_updated))
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -661,6 +670,13 @@ class TasksScreenViewModel(
             }
             if (result is AppResult.Success)
                 showSuccess(TextResource.Resource(Res.string.task_removed))
+        }
+    }
+
+    // The app can stay open past midnight, and the form offers Today and Tomorrow.
+    private fun showCurrentDay() {
+        mutableState.update { oldState ->
+            oldState.withToday(todayIso(context.timeZone))
         }
     }
 

@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SegmentedTab
 import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
@@ -95,7 +95,7 @@ private fun InnerAdminScreen(
                 }
             }
         }
-        if (loading) item(key = "loading") { LoadingRows() }
+        if (loading) item(key = "loading") { LoadingCard() }
         item(key = tab) {
             when (tab) {
                 AdminTabUi.NUMBERS -> statistics?.let { NumbersContent(statistics = it) }

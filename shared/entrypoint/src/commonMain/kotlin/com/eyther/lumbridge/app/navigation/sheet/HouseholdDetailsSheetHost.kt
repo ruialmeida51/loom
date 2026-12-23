@@ -39,6 +39,7 @@ internal fun HouseholdDetailsSheetHost(
             invitation = state.invitationUi,
             copied = state.invitationCopied,
             busy = state.busy,
+            waiting = state.invitationWaiting,
             error = state.invitationError,
             onCopied = viewModel::onCopiedInvitation,
             onReplace = viewModel::onCreateInvitation,

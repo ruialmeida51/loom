@@ -1,16 +1,20 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.billFixture
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
+import com.eyther.lumbridge.features.tasks.generated.resources.Res
+import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -45,7 +49,7 @@ class PlanTest {
             plan.comingUp.map { it.key },
         )
         assertEquals(listOf("chore-shelf"), plan.anytime.map { it.key })
-        assertFalse(state.showsReturn)
+        assertFalse(state.showsReturnToToday)
     }
 
     @Test
@@ -81,6 +85,29 @@ class PlanTest {
         val mine = state.copy(onlyMine = true).plan
         assertTrue(mine.comingUp.all { it is PlanItemUi.Bill })
         assertTrue(mine.anytime.isEmpty())
+    }
+
+    @Test
+    fun onlyMineFollowsTheTurnsOfAChoreThatGoesRound() {
+        val shared = chore(id = "bins", "2026-12-23T09:00:00Z", TaskRecurrenceDomain.WEEKLY)
+            .copy(assigneeId = "alex", rotation = listOf("you", "alex"))
+        val mine = state.copy(items = listOf(shared), bills = emptyList(), onlyMine = true)
+        assertTrue(mine.plan.comingUp.isEmpty(), "The current turn is Alex's")
+        val nextWeek = mine.copy(selectedDay = LocalDate(2026, 12, 30)).plan
+        assertEquals(listOf("repeat-bins-2026-12-30"), nextWeek.onDay.map { it.key })
+        assertTrue(mine.copy(selectedDay = LocalDate(2027, 1, 6)).plan.onDay.isEmpty())
+    }
+
+    @Test
+    fun anEmptyPlanWaitsForTheBillsBeforeItSaysSo() {
+        val offline = TextResource.Resource(Res.string.task_updated)
+        val empty = TasksState(loading = false)
+        assertFalse(empty.showEmpty)
+        assertTrue(empty.copy(billsLoaded = true).showEmpty)
+        val failed = empty.copy(billsError = offline)
+        assertFalse(failed.showEmpty)
+        assertEquals(offline, failed.displayError)
+        assertNull(state.copy(billsError = offline).displayError)
     }
 
     @Test

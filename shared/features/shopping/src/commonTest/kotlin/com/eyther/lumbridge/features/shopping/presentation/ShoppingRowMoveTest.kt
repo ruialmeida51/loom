@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.shopping.presentation
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingEntryUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
+import com.eyther.lumbridge.features.shopping.presentation.model.inOrderOf
 import com.eyther.lumbridge.features.shopping.presentation.model.moveBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +52,20 @@ class ShoppingRowMoveTest {
         )
         assertNull(rows.moveBlock(itemId = "apples", down = false))
         assertNull(rows.moveBlock(itemId = "pears", down = true))
+    }
+
+    @Test
+    fun aHeldOrderKeepsItsShapeWhileRowsComeAndGo() {
+        val held = rows.moveBlock(itemId = "milk", down = true)?.rows.orEmpty()
+        val eggs = ShoppingRowUi.Pending(
+            entry = ShoppingEntryUi(item = item(id = "eggs")),
+            indented = false,
+        )
+        val changed = rows.take(1) + eggs + rows.drop(1).dropLast(1)
+        assertEquals(
+            listOf("fruit", "apples", "pears", "milk", "eggs", "bread"),
+            changed.inOrderOf(order = held).map { it.key },
+        )
     }
 
     @Test

@@ -4,8 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
@@ -13,6 +15,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsActionDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
+import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
@@ -45,6 +48,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -90,6 +94,8 @@ class ShoppingScreenViewModel(
     private val entryRequests = Channel<ShoppingEntryUi>(capacity = Channel.UNLIMITED)
     private var pendingItemUpdates: Map<String, ShoppingItemDomain> = emptyMap()
     private var pendingPositions: Map<String, Long> = emptyMap()
+    private var savedPositions: Map<String, Long> = emptyMap()
+    private var waitingReorders: Int = 0
     private val reorderMutex = Mutex()
     private var acknowledgedItems: Map<String, ShoppingItemDomain> = emptyMap()
     private var editingList: ShoppingListDomain? = null
@@ -189,11 +195,12 @@ class ShoppingScreenViewModel(
     override fun onClearBasketRequested() {
         logManager.debug(TAG, "📝 onClearBasketRequested()")
 
-        if (state.value.busy || state.value.savingItemIds.isNotEmpty()) return
+        if (!state.value.canClearBasket) return
         onDismissUndo()
         mutableState.update { oldState ->
             oldState.copy(
                 basketToClear = oldState.completedItems,
+                clearBasketError = null,
             )
         }
     }
@@ -217,7 +224,7 @@ class ShoppingScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 clearingBasket = true,
-                error = null,
+                clearBasketError = null,
             )
         }
         launch {
@@ -239,14 +246,23 @@ class ShoppingScreenViewModel(
                     }
                     showSuccess(TextResource.Resource(Res.string.basket_cleared))
                 }
-                is AppResult.Failure ->
+                is AppResult.Failure -> {
+                    val message = result.error.toShoppingTextResource()
+                    // The dialog holds the items as they were, so once one changed it cannot retry.
+                    val outdated = result.error is ShoppingError.ItemChanged
                     mutableState.update { oldState ->
                         oldState.copy(
                             clearingBasket = false,
-                            basketToClear = persistentListOf(),
-                            error = result.error.toShoppingTextResource(),
+                            basketToClear = if (outdated) {
+                                persistentListOf()
+                            } else {
+                                oldState.basketToClear
+                            },
+                            clearBasketError = if (outdated) null else message,
+                            error = if (outdated) message else oldState.error,
                         )
                     }
+                }
             }
         }
     }
@@ -258,12 +274,12 @@ class ShoppingScreenViewModel(
         if (state.value.busy) return
         val moved = state.value.snapshot
             .reorder(listId = listId, itemIds = itemIds)
-            .associate { it.id to it.position }
+            .positionsById()
         if (moved.isEmpty()) return
-        val before = state.value.snapshot.items
-            .filter { it.id in moved }
-            .associate { it.id to it.position }
+        val shown = state.value.snapshot.items.filter { it.id in moved }.positionsById()
+        savedPositions = shown + savedPositions // What an earlier drag still waits on stays.
         pendingPositions = pendingPositions + moved
+        waitingReorders += 1
         applyPositions(positions = moved)
         onDismissError()
         launch {
@@ -271,27 +287,33 @@ class ShoppingScreenViewModel(
             val result = reorderMutex.withLock {
                 reorderShoppingItemsUseCase(listId = listId, itemIds = itemIds)
             }
-            // A row dragged again meanwhile keeps its newer place.
-            val settledIds = moved.keys.filter { pendingPositions[it] == moved[it] }.toSet()
-            pendingPositions = pendingPositions - settledIds
-            when (result) {
-                is AppResult.Success ->
-                    applyPositions(
-                        positions = result.value
-                            .associate { it.id to it.position }
-                            .filterKeys { it !in pendingPositions },
-                    )
-                is AppResult.Failure -> {
-                    applyPositions(positions = before.filterKeys { it in settledIds })
-                    mutableState.update { oldState ->
-                        oldState.copy(
-                            error = result.error.toShoppingTextResource(),
-                        )
-                    }
-                }
+            if (result is AppResult.Success)
+                savedPositions = savedPositions + moved + result.value.positionsById()
+            waitingReorders -= 1
+            if (waitingReorders == 0) settlePositions(failure = result.errorOrNull())
+        }
+    }
+
+    /**
+     * Every drag sends the whole order, so only the last one decides what the list ends up as: the
+     * order the server holds, whether that is the last drag or, after a failure, an earlier one.
+     */
+    private fun settlePositions(failure: AppError?) {
+        val settled = savedPositions
+        pendingPositions = emptyMap()
+        savedPositions = emptyMap()
+        applyPositions(positions = settled)
+        failure?.let { error ->
+            mutableState.update { oldState ->
+                oldState.copy(
+                    error = error.toShoppingTextResource(),
+                )
             }
         }
     }
+
+    private fun List<ShoppingItemDomain>.positionsById(): Map<String, Long> =
+        associate { it.id to it.position }
 
     private fun applyPositions(positions: Map<String, Long>) {
         acknowledgedItems = acknowledgedItems.mapValues { (id, item) ->
@@ -775,16 +797,7 @@ class ShoppingScreenViewModel(
         val input = inputState.value
         val names = input.name.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if (requestIds.size != names.size) requestIds = names.map { newId() }
-        val items = names.mapIndexed { index, name ->
-            ShoppingItemDomain(
-                id = requestIds[index],
-                name = name,
-                quantity = input.quantity,
-                category = input.category,
-                checked = false,
-                listId = state.value.selectedListId,
-            )
-        }
+        val ids = requestIds
 
         mutableState.update { oldState ->
             oldState.copy(
@@ -794,6 +807,18 @@ class ShoppingScreenViewModel(
         }
 
         launch {
+            // Home can open this form before the lists load; until then there is none to add to.
+            val listId = state.first { !it.loading }.selectedListId
+            val items = names.mapIndexed { index, name ->
+                ShoppingItemDomain(
+                    id = ids[index],
+                    name = name,
+                    quantity = input.quantity,
+                    category = input.category,
+                    checked = false,
+                    listId = listId,
+                )
+            }
             val result = addShoppingItemsUseCase(items)
             if (result is AppResult.Success) {
                 trackAnalyticsEventUseCase(
@@ -1246,11 +1271,13 @@ class ShoppingScreenViewModel(
                             } else {
                                 oldState.deletingItem
                             },
-                            snapshot = oldState.snapshot.copy(
-                                items = oldState.snapshot.items.map { existing ->
-                                    existing.orNewer(saved[existing.id])
-                                },
-                            ),
+                            snapshot = oldState.snapshot
+                                .copy(
+                                    items = oldState.snapshot.items.map { existing ->
+                                        existing.orNewer(saved[existing.id])
+                                    },
+                                )
+                                .withPositions(positions = pendingPositions),
                         )
                     }
                     if (offerUndo) {
@@ -1275,11 +1302,13 @@ class ShoppingScreenViewModel(
                             } else {
                                 oldState.itemDeleteError
                             },
-                            snapshot = oldState.snapshot.copy(
-                                items = oldState.snapshot.items.map { existing ->
-                                    existing.orNewer(original[existing.id])
-                                },
-                            ),
+                            snapshot = oldState.snapshot
+                                .copy(
+                                    items = oldState.snapshot.items.map { existing ->
+                                        existing.orNewer(original[existing.id])
+                                    },
+                                )
+                                .withPositions(positions = pendingPositions),
                         )
                     }
                 }

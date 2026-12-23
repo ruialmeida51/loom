@@ -31,6 +31,7 @@ internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource
     val revocations = mutableListOf<Pair<HouseholdInvitationDomain, String>>()
     val memberChanges = mutableListOf<Triple<MemberDomain, HouseholdMemberActionDomain, String>>()
     val deletions = mutableListOf<Pair<String, String>>()
+    val creations = mutableListOf<String>()
     var result: AppResult<Unit> = AppResult.Success(Unit)
     var gate: CompletableDeferred<AppResult<Unit>>? = null
 
@@ -39,7 +40,14 @@ internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource
     override suspend fun replaceInvitation(
         previous: HouseholdInvitationDomain?,
         requestId: String,
-    ): AppResult<HouseholdInvitationDomain> = AppResult.Success(invitation)
+    ): AppResult<HouseholdInvitationDomain> {
+        creations += requestId
+        snapshot.value =
+            AppResult.Success(
+                HouseholdManagementDomain(members = listOf(owner, member), invitation = invitation),
+            )
+        return AppResult.Success(invitation)
+    }
 
     override suspend fun revokeInvitation(
         invitation: HouseholdInvitationDomain,

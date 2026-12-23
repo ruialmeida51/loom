@@ -1,16 +1,12 @@
 package com.eyther.lumbridge.app.navigation.sheet
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.app.navigation.model.sheet.ShoppingSheets
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingFavoritesBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingItemBottomSheet
@@ -19,11 +15,9 @@ import com.eyther.lumbridge.features.shopping.presentation.components.bottomshee
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingMoveBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 
-/** @param showsFeedback Confirms saves here, for content other than Shopping's own screen. */
 @Composable
 internal fun ShoppingSheetHost(
     viewModel: ShoppingScreenViewModelContract,
-    showsFeedback: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -59,6 +53,7 @@ internal fun ShoppingSheetHost(
         ShoppingListsBottomSheet(
             lists = state.managedLists,
             onSelect = viewModel::onListSelected,
+            canArchive = state.canArchive,
             busy = state.busy || state.addingInline || state.savingItemIds.isNotEmpty(),
             formError = state.formError,
             onListForm = viewModel::onOpenListForm,
@@ -113,16 +108,7 @@ internal fun ShoppingSheetHost(
                 else -> viewModel.onAddSheetVisibilityChanged(false)
             }
         },
-        content = {
-            Box {
-                content()
-                if (showsFeedback)
-                    SuccessSnackbar(
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        message = state.successMessage,
-                    )
-            }
-        },
+        content = content,
     )
     state.deleteConfirmation?.let { confirmation ->
         DestructiveConfirmation(

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
+import com.eyther.lumbridge.core.presentation.theme.loomDatePickerColors
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.form_date
 import kotlin.time.Instant
@@ -39,6 +40,10 @@ fun ExpenseDateBottomSheet(
         actionEnabled = picker.selectedDateMillis != null,
         actionModifier = Modifier.testTag("confirm_expense_date"),
     ) {
-        DatePicker(state = picker, showModeToggle = false)
+        DatePicker(
+            state = picker,
+            showModeToggle = false,
+            colors = loomDatePickerColors(),
+        )
     }
 }

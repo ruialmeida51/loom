@@ -30,7 +30,8 @@ internal fun List<ShoppingRowUi>.neighbourOf(itemId: String, down: Boolean): Int
     val index = if (down) {
         block.last + 1
     } else {
-        (block.first - 1 downTo 0).firstOrNull { startsBlock(index = it, grouped = grouped) } ?: -1
+        (block.first - 1 downTo 0).firstOrNull { startsBlock(index = it, grouped = grouped) }
+            ?: return null
     }
     val neighbour = getOrNull(index) ?: return null
     return if (neighbour.indented == grouped) blockOf(itemId = neighbour.key) else null
@@ -51,6 +52,22 @@ internal fun List<ShoppingRowUi>.moveBlock(itemId: String, down: Boolean): Shopp
             .toImmutableList(),
         passedKeys = slice(neighbour).map { it.key }.toSet(),
     )
+}
+
+/** These rows arranged like [order]; a row it does not hold stays below the one it follows here. */
+internal fun List<ShoppingRowUi>.inOrderOf(
+    order: List<ShoppingRowUi>,
+): ImmutableList<ShoppingRowUi> {
+    val current = associateBy { it.key }
+    val arranged = order.mapNotNull { current[it.key] }.toMutableList()
+    val placed = arranged.map { it.key }.toSet()
+    forEachIndexed { index, row ->
+        if (row.key !in placed) {
+            val above = getOrNull(index - 1)?.key
+            arranged.add(index = arranged.indexOfFirst { it.key == above } + 1, element = row)
+        }
+    }
+    return arranged.toImmutableList()
 }
 
 internal fun List<ShoppingRowUi>.itemIds(): List<String> =

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ActionFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -279,7 +279,7 @@ private fun InnerExpensesScreen(
                 }
             }
             when {
-                loading -> item { LoadingRows() }
+                loading -> item { LoadingCard() }
                 account != null -> {
                     item(key = "money_summary") {
                         MoneySummaryCard(

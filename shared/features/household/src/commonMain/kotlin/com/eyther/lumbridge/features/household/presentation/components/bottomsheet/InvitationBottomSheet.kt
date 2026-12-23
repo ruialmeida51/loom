@@ -1,19 +1,12 @@
 package com.eyther.lumbridge.features.household.presentation.components.bottomsheet
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,10 +17,10 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.LoadingLine
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
@@ -52,6 +45,7 @@ import com.eyther.lumbridge.features.household.presentation.model.HouseholdInvit
 import org.jetbrains.compose.resources.stringResource
 
 private const val CODE_GROUP = 3
+private const val WAITING_CODE_WIDTH = 0.6f
 
 /**
  * The household's code, large enough to read out. It opens while the code is still being made, and
@@ -63,6 +57,7 @@ fun InvitationBottomSheet(
     invitation: HouseholdInvitationUi?,
     copied: Boolean,
     busy: Boolean,
+    waiting: Boolean,
     error: TextResource?,
     onCopied: () -> Unit,
     onReplace: () -> Unit,
@@ -89,7 +84,7 @@ fun InvitationBottomSheet(
         InvitationCodeCard(
             code = code,
             expiry = expiry,
-            waiting = busy && invitation == null,
+            waiting = waiting,
         )
         error?.let { ErrorNotice(message = it) }
         LoomButton(
@@ -114,7 +109,7 @@ fun InvitationBottomSheet(
                 modifier = Modifier.weight(1f).testTag("replace_invitation"),
                 text = stringResource(Res.string.invitation_replace),
                 onClick = onReplace,
-                enabled = !busy,
+                enabled = !busy && !waiting,
             )
         }
         if (invitation != null)
@@ -146,7 +141,11 @@ private fun InvitationCodeCard(code: String?, expiry: String?, waiting: Boolean)
             ),
         ) {
             when {
-                waiting -> CircularProgressIndicator()
+                waiting ->
+                    LoadingLine(
+                        widthFraction = WAITING_CODE_WIDTH,
+                        style = MaterialTheme.typography.displayMedium,
+                    )
                 code != null ->
                     SelectionContainer {
                         Text(

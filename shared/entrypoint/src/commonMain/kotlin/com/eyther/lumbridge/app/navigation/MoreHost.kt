@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
@@ -13,7 +14,6 @@ import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSl
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.home.presentation.screen.HouseScreen
 import com.eyther.lumbridge.features.home.presentation.screen.MemberProfileScreen
@@ -44,8 +44,9 @@ internal fun MoreHost(
         subclass(MoreDestination.HouseholdDetails::class)
         subclass(MoreDestination.MemberProfile::class)
     }
-    // The invitation opens from House and from the details, over one shared state.
-    val detailsOwner = rememberHostViewModelStoreOwner()
+    // The invitation opens from House and from the details, over one shared state. It belongs to
+    // the tab, so rotating the phone or changing tab does not cut off a change being saved.
+    val detailsOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
@@ -66,6 +67,7 @@ internal fun MoreHost(
                 val detailsViewModel: HouseholdDetailsScreenViewModelContract = koinViewModel(
                     viewModelStoreOwner = detailsOwner,
                 )
+                val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
                 HouseholdDetailsSheetHost(
                     viewModel = detailsViewModel,
                     onExited = onHouseholdExited,
@@ -73,6 +75,7 @@ internal fun MoreHost(
                     HouseScreen(
                         viewModel = viewModel,
                         householdName = context.name,
+                        successMessage = detailsState.successMessage,
                         onSwitch = onSwitchHousehold,
                         onPerson = { memberId ->
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))

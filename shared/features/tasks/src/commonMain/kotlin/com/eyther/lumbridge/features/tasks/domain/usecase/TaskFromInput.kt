@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 private const val MAX_TITLE_LENGTH = 160
 
@@ -42,7 +43,8 @@ internal fun taskFromInput(
         return AppResult.Failure(TaskError.InvalidDateTime())
     }
     // Saving other changes in a short month must not forget that this one belongs to the 31st.
-    val keepsDay = previous?.dueAt == instant && previous?.recurrence == recurrence
+    val previousDate = previous?.dueAt?.toLocalDateTime(TimeZone.of(timeZone))?.date
+    val keepsDay = previousDate == date && previous?.recurrence == recurrence
     val task = TaskDomain(
         id = id,
         title = title.trim(),

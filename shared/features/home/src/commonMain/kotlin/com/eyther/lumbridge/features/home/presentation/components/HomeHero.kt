@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +32,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val HeroMinimumHeight = 176.dp
-private val HeroShape = RoundedCornerShape(28.dp)
 
 // Keeps the words clear of the house beside them and the hills below them.
 private val HouseClearance = 120.dp
@@ -52,7 +50,12 @@ internal fun HomeHero(
     modifier: Modifier = Modifier,
 ) {
     val sky = if (greeting == HomeGreetingUi.EVENING) HouseSky.NIGHT else HouseSky.DAY
-    Box(modifier = modifier.fillMaxWidth().heightIn(min = HeroMinimumHeight).clip(HeroShape)) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = HeroMinimumHeight)
+            .clip(MaterialTheme.shapes.extraLarge),
+    ) {
         HouseScene(
             modifier = Modifier.matchParentSize(),
             sky = sky,

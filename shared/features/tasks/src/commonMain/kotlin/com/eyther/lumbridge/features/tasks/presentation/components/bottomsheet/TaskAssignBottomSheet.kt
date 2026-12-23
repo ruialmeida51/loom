@@ -1,15 +1,12 @@
 package com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
@@ -73,11 +71,7 @@ fun TaskAssignBottomSheet(
                 enabled = !busy,
                 onClick = { onAssignee(null) },
             ) {
-                Box(
-                    Modifier
-                        .size(PersonAvatarSize)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                )
+                IconTile(glyph = Glyph.PERSON, size = PersonAvatarSize)
             }
             members.forEach { member ->
                 LoomDivider()

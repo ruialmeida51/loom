@@ -18,6 +18,7 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -40,6 +41,7 @@ private val FaceOverlap = 36.dp
 fun HouseScreen(
     viewModel: HouseScreenViewModelContract,
     householdName: String,
+    successMessage: TextResource?,
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
@@ -49,6 +51,7 @@ fun HouseScreen(
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
+        snackbarHost = { SuccessSnackbar(message = successMessage) },
     ) {
         InnerHouseScreen(
             householdName = householdName,

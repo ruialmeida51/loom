@@ -1,21 +1,19 @@
 package com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
@@ -90,26 +88,18 @@ fun ShoppingFavoritesBottomSheet(
     }
 }
 
-private val FavoriteStatusSize = 40.dp
+private val FavoriteCheckPadding = 8.dp // Lines up with the tiles around it.
 
 /** The whole row adds the item; this only shows that it will, or that it is there already. */
 @Composable
 private fun FavoriteStatus(alreadyOnList: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .size(FavoriteStatusSize)
-            .background(
-                color = if (alreadyOnList) Color.Transparent else colors.primaryContainer,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    if (alreadyOnList)
         LoomIcon(
-            modifier = Modifier.size(20.dp),
-            glyph = if (alreadyOnList) Glyph.CHECK else Glyph.PLUS,
-            tint = if (alreadyOnList) colors.primary else colors.onPrimaryContainer,
+            modifier = Modifier.padding(FavoriteCheckPadding).size(20.dp),
+            glyph = Glyph.CHECK,
+            tint = MaterialTheme.colorScheme.primary,
             decorative = true,
         )
-    }
+    else
+        IconTile(glyph = Glyph.PLUS)
 }

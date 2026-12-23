@@ -24,6 +24,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_bill_pays
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_bill_you_pay
+import com.eyther.lumbridge.features.tasks.generated.resources.task_you_inline
 import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
@@ -51,7 +52,7 @@ internal fun PlanBillRow(
             .cardSegment(first = first, last = last, gap = gap)
             .clickable(role = Role.Button, onClick = onClick),
         glyph = Glyph.MONEY,
-        tone = LoomTone.SKY,
+        tone = bill.tone,
         title = bill.title,
         detail = listOfNotNull(bill.amount, payer).joinToString(),
     ) {
@@ -59,15 +60,26 @@ internal fun PlanBillRow(
     }
 }
 
-/** A later turn of a repeating chore, there to be seen rather than done. */
+/** A repeating chore on a later day, there to be seen rather than done. */
 @Composable
-internal fun PlanRepeatRow(repeat: PlanItemUi.Repeat, first: Boolean, last: Boolean, gap: Dp) {
+internal fun PlanRepeatRow(
+    repeat: PlanItemUi.Repeat,
+    userId: String,
+    first: Boolean,
+    last: Boolean,
+    gap: Dp,
+) {
+    val every = taskRepeatText(repeat.recurrence).orEmpty().replaceFirstChar { it.uppercase() }
+    val whose = when (repeat.assignee?.id) {
+        userId -> stringResource(Res.string.task_you_inline)
+        else -> repeat.assignee?.name
+    }
     InfoRow(
         modifier = Modifier.cardSegment(first = first, last = last, gap = gap),
         glyph = Glyph.REPEAT,
-        tone = LoomTone.MINT,
+        tone = repeat.tone,
         title = repeat.title,
-        detail = taskRepeatText(repeat.recurrence).orEmpty().replaceFirstChar { it.uppercase() },
+        detail = listOfNotNull(every, whose).joinToString(),
     ) {}
 }
 

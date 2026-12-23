@@ -29,11 +29,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.checklist_add_item
+import com.eyther.lumbridge.features.shopping.generated.resources.item_add
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -59,7 +59,7 @@ fun ShoppingEntryRow(
         Spacer(Modifier.width(ShoppingHandleWidth))
         // Sits where the checkboxes do, so the text lines up with the items above.
         Box(
-            modifier = Modifier.size(48.dp).testTag("shopping_entry_checkbox"),
+            modifier = Modifier.size(ShoppingCheckboxWidth).testTag("shopping_entry_checkbox"),
             contentAlignment = Alignment.Center,
         ) {
             LoomIcon(
@@ -115,7 +115,11 @@ fun ShoppingEntryRow(
                             )
                         input()
                     }
-                    if (canSubmit) ShoppingAddButton(onClick = onSubmit)
+                    if (canSubmit)
+                        ShoppingAddButton(
+                            label = stringResource(Res.string.item_add),
+                            onClick = onSubmit,
+                        )
                 }
             },
         )

@@ -40,6 +40,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.item_add_below
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_confirm
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_add
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_remove
@@ -50,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 
 // Tall enough to grab the handle comfortably.
 internal val ShoppingRowHeight = 56.dp
+internal val ShoppingCheckboxWidth = 48.dp // CheckCircle, with its touch padding.
 private val QuantityMaximumWidth = 120.dp
 private const val LARGE_TEXT_SCALE = 1.2f
 
@@ -130,6 +132,7 @@ fun ShoppingItemRow(
             if (editing && !item.checked)
                 ShoppingAddButton(
                     modifier = Modifier.testTag("add_below_${item.name}"),
+                    label = stringResource(Res.string.item_add_below),
                     onClick = { onAddBelow(item) },
                 )
             // Bought rows stay quiet until tapped. An open menu outlives the edit it started from.

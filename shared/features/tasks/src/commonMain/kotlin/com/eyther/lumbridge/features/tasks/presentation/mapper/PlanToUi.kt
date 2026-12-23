@@ -15,10 +15,14 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
-/** Lays open [chores] and [bills] out around the [selected] day. Both arrive soonest first. */
+/**
+ * Lays open [chores] and [bills] out around the [selected] day. Both arrive soonest first. With
+ * [onlyMine], a chore that goes round shows on the days it is this person's turn.
+ */
 internal fun planUi(
     chores: List<TaskRowUi>,
     bills: List<RecurringExpenseDomain>,
+    onlyMine: Boolean,
     members: List<MemberDomain>,
     userId: String,
     currency: String,
@@ -29,8 +33,14 @@ internal fun planUi(
     monthOpen: Boolean,
 ): PlanUi {
     val horizon = maxOf(calendarDates(anchor = anchor, expanded = monthOpen).last(), selected)
-    val open = chores.map { PlanItemUi.Chore(row = it) }
-    val repeats = chores.flatMap { it.toRepeats(until = horizon, zone = timeZone, today = today) }
+    val open = chores
+        .filter { !onlyMine || it.isMine }
+        .map { PlanItemUi.Chore(row = it) }
+    val repeats = chores
+        .flatMap {
+            it.toRepeats(until = horizon, zone = timeZone, today = today, members = members)
+        }
+        .filter { !onlyMine || it.assignee?.id == userId }
     val billDays = bills.flatMap { bill ->
         // The next one is always known, however far away it is.
         bill.datesUntil(maxOf(horizon, bill.nextOn)).map { date ->
@@ -45,7 +55,8 @@ internal fun planUi(
         }
     }
     val dated = (open + repeats + billDays).filter { it.day != null }
-    val elsewhere = (open + billDays.distinctBy { it.id })
+    // Each thing once: a repeat only shows on its own day.
+    val otherDays = (open + billDays.distinctBy { it.id })
         .filter { it.day?.date != selected }
         .sortedBy { it.day?.date }
 
@@ -57,29 +68,37 @@ internal fun planUi(
             today = today,
             marks = dated.marks(),
         ),
-        overdue = elsewhere.filter { it.isBeforeToday() }.toImmutableList(),
+        overdue = otherDays.filter { it.isBeforeToday() }.toImmutableList(),
         onDay = dated.filter { it.day?.date == selected }.toImmutableList(),
-        comingUp = elsewhere
+        comingUp = otherDays
             .filter { it.day != null && !it.isBeforeToday() }
             .toImmutableList(),
         anytime = open.filter { it.day == null }.toImmutableList(),
     )
 }
 
-/** Later turns of a chore. Days already gone hold none: a late chore waits as one row. */
+/** The days a chore comes back on. Days already gone hold none: a late chore waits as one row. */
 private fun TaskRowUi.toRepeats(
     until: LocalDate,
     zone: String,
     today: LocalDate,
+    members: List<MemberDomain>,
 ): List<PlanItemUi.Repeat> =
-    task.repeatDates(until = until, zone = zone).filter { it > today }.map { date ->
-        PlanItemUi.Repeat(
-            taskId = task.id,
-            title = task.title,
-            recurrence = task.recurrence,
-            day = PlanDayUi(date = date, daysFromToday = today.daysUntil(date)),
-        )
-    }
+    task
+        .repeats(until = until, zone = zone, activeIds = members.map { it.id }.toSet())
+        .filter { it.date > today }
+        .map { repeat ->
+            PlanItemUi.Repeat(
+                taskId = task.id,
+                title = task.title,
+                recurrence = task.recurrence,
+                assignee = members.firstOrNull { it.id == repeat.assigneeId },
+                day = PlanDayUi(
+                    date = repeat.date,
+                    daysFromToday = today.daysUntil(repeat.date),
+                ),
+            )
+        }
 
 // A daily chore would only put a dot on every day.
 private fun PlanItemUi.isDailyRepeat(): Boolean =
@@ -89,13 +108,6 @@ private fun PlanItemUi.isBeforeToday(): Boolean = day?.let { it.daysFromToday < 
 
 private fun List<PlanItemUi>.marks(): Map<LocalDate, Set<LoomTone>> =
     filterNot { it.isDailyRepeat() }
-        .mapNotNull { item -> item.day?.let { it.date to item.tone() } }
+        .mapNotNull { item -> item.day?.let { it.date to item.tone } }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })
         .mapValues { (_, tones) -> tones.toSet() }
-
-private fun PlanItemUi.tone(): LoomTone =
-    when (this) {
-        is PlanItemUi.Chore,
-        is PlanItemUi.Repeat -> LoomTone.MINT
-        is PlanItemUi.Bill -> LoomTone.SKY
-    }

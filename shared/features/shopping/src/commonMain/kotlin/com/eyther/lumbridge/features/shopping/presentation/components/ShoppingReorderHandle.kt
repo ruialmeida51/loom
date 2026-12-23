@@ -82,18 +82,31 @@ internal fun ShoppingReorderHandle(
             }
             .pointerInput(itemId, enabled) {
                 if (!enabled) return@pointerInput
-                detectVerticalDragGestures(
-                    onDragStart = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        start()
-                    },
-                    onDragEnd = { finish() },
-                    onDragCancel = { cancel() },
-                    onVerticalDrag = { change, amount ->
-                        change.consume()
-                        drag(amount)
-                    },
-                )
+                var dragging = false
+                try {
+                    detectVerticalDragGestures(
+                        onDragStart = {
+                            dragging = true
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            start()
+                        },
+                        onDragEnd = {
+                            dragging = false
+                            finish()
+                        },
+                        onDragCancel = {
+                            dragging = false
+                            cancel()
+                        },
+                        onVerticalDrag = { change, amount ->
+                            change.consume()
+                            drag(amount)
+                        },
+                    )
+                } finally {
+                    // A row that leaves the screen or is disabled mid-drag ends without a callback.
+                    if (dragging) cancel()
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

@@ -56,7 +56,8 @@ internal fun VerificationCodeInput(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // Checking a code disables the field, which drops its focus; a refused one asks for another.
+    LaunchedEffect(enabled) { if (enabled) focusRequester.requestFocus() }
     BasicTextField(
         modifier = Modifier
             .fillMaxWidth()

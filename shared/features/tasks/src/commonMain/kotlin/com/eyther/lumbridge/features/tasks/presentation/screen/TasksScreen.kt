@@ -22,7 +22,7 @@ import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.SelectorButton
 import com.eyther.lumbridge.core.presentation.components.calendar.CalendarActions
@@ -83,7 +83,7 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
             showsKinds = state.showsKinds,
             onlyMine = state.onlyMine,
             showsPeople = state.showsPeople,
-            showsReturn = state.showsReturn,
+            showsReturnToToday = state.showsReturnToToday,
             selectedDay = state.selectedDay,
             completedRows = state.completedRows,
             showCompleted = state.showCompleted,
@@ -127,7 +127,7 @@ private fun InnerTasksScreen(
     showsKinds: Boolean,
     onlyMine: Boolean,
     showsPeople: Boolean,
-    showsReturn: Boolean,
+    showsReturnToToday: Boolean,
     selectedDay: LocalDate,
     completedRows: ImmutableList<TaskRowUi>,
     showCompleted: Boolean,
@@ -182,7 +182,13 @@ private fun InnerTasksScreen(
         when (item) {
             is PlanItemUi.Chore -> choreRow(item.row, showsDay, first, last)
             is PlanItemUi.Repeat ->
-                PlanRepeatRow(repeat = item, first = first, last = last, gap = PlanRowSpacing)
+                PlanRepeatRow(
+                    repeat = item,
+                    userId = userId,
+                    first = first,
+                    last = last,
+                    gap = PlanRowSpacing,
+                )
             is PlanItemUi.Bill ->
                 PlanBillRow(
                     bill = item,
@@ -232,7 +238,7 @@ private fun InnerTasksScreen(
             CalendarActions(
                 modifier = Modifier.padding(top = LoomSpacing.extraSmall),
                 expanded = plan.calendar.expanded,
-                showsReturn = showsReturn,
+                showsReturnToToday = showsReturnToToday,
                 onReturnToToday = onReturnToToday,
                 onToggle = onMonthToggled,
             )
@@ -240,7 +246,7 @@ private fun InnerTasksScreen(
         error?.let { message ->
             item(key = "error") { ErrorNotice(message = message, onDismiss = onDismiss) }
         }
-        if (loading) item(key = "loading") { LoadingRows(rows = 3) }
+        if (loading) item(key = "loading") { LoadingCard() }
         if (showEmpty)
             item(key = "empty") {
                 DrawnEmptyState(
@@ -278,7 +284,7 @@ private fun InnerTasksScreen(
             planSection(key = "anytime", items = plan.anytime, showsDay = false, row = planRow) {
                 PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
             }
-            if (completedRows.isNotEmpty() && kind != PlanKindUi.BILLS) {
+            if (completedRows.isNotEmpty()) {
                 item(key = "completed_header") {
                     SelectorButton(
                         modifier = Modifier

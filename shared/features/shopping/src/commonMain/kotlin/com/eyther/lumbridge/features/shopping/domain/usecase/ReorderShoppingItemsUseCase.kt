@@ -15,7 +15,7 @@ class ReorderShoppingItemsUseCase(private val shoppingDataSource: ShoppingDataSo
         itemIds: List<String>,
     ): AppResult<List<ShoppingItemDomain>> = safeCall {
         requireDomain(itemIds.isNotEmpty() && itemIds.distinct().size == itemIds.size) {
-            ShoppingError.InvalidBatchSize()
+            ShoppingError.InvalidItem()
         }
         shoppingDataSource.reorderItems(listId = listId, itemIds = itemIds).getOrThrow()
     }

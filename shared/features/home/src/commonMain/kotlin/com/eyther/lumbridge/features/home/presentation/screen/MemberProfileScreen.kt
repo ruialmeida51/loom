@@ -135,22 +135,26 @@ private fun InnerMemberProfileScreen(
                         isCurrentUser = isCurrentUser,
                     )
                 }
-                item(key = "balance") { BalanceSection(
+                item(key = "balance") {
+                    BalanceSection(
                         memberId = memberId,
                         name = name,
                         avatarPath = avatarPath,
                         settlements = settlements,
-                    ) }
+                    )
+                }
                 if (!isCurrentUser)
                     item(key = "payment") {
                         PaymentSection(name = name, payOptions = payOptions)
                     }
-                item(key = "tasks") { TasksSection(
+                item(key = "tasks") {
+                    TasksSection(
                         name = name,
                         isCurrentUser = isCurrentUser,
                         tasks = tasks,
                         onTasks = onTasks,
-                    ) }
+                    )
+                }
             }
         }
     }
@@ -181,16 +185,11 @@ private fun ProfileHeader(
             text = if (isCurrentUser) stringResource(Res.string.member_profile_you) else name,
             style = MaterialTheme.typography.headlineSmall,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MemberRoleChip(isOwner = isOwner)
-        }
+        MemberRoleChip(isOwner = isOwner)
     }
 }
 
-/** Where they stand, on one soft card: green when they are owed or owe nothing. */
+/** What they still have to settle, on one soft card. */
 @Composable
 private fun BalanceSection(
     memberId: String,
@@ -252,7 +251,11 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
         Text(
             text = settlement.amount,
             style = MaterialTheme.typography.titleLarge,
-            color = LoomColors.tone(LoomTone.MINT).content,
+            color = when {
+                settlement.fromIsYou -> MaterialTheme.colorScheme.error
+                settlement.toIsYou -> LoomColors.positive
+                else -> MaterialTheme.colorScheme.onSurface
+            },
         )
     }
 }

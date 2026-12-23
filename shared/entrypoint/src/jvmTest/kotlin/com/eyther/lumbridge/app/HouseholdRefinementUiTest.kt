@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -98,6 +100,20 @@ class HouseholdRefinementUiTest {
                 listOf("Cherry tomatoes", "Avocados", "Sourdough bread", "Oat milk"),
                 rowNames().take(4),
             )
+            // A line left in the add field is saved by the drag that takes the focus away from it.
+            onNodeWithTag("shopping_inline_input").performClick().performTextInput("Tea")
+            onNodeWithTag("reorder_Avocados").performTouchInput {
+                down(center)
+                repeat(times = 20) { moveBy(Offset(x = 0f, y = row * 1.2f / 20)) }
+                up()
+            }
+            waitForIdle()
+            assertEquals(
+                listOf("Cherry tomatoes", "Sourdough bread", "Avocados", "Oat milk"),
+                rowNames().take(4),
+            )
+            onNodeWithTag("shopping_content").performScrollToNode(hasTestTag("edit_Tea"))
+            onNodeWithTag("shopping_content").performScrollToNode(hasTestTag("edit_Avocados"))
             onNodeWithTag("edit_Avocados").performClick()
             onNodeWithTag("add_below_Avocados").performClick()
             onNodeWithTag("shopping_draft_input").assertIsFocused().performTextInput("Limes")
@@ -105,7 +121,10 @@ class HouseholdRefinementUiTest {
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("edit_Limes").fetchSemanticsNodes().isNotEmpty()
             }
-            assertEquals(listOf("Cherry tomatoes", "Avocados", "Limes"), rowNames().take(3))
+            assertEquals(
+                listOf("Cherry tomatoes", "Sourdough bread", "Avocados", "Limes"),
+                rowNames().take(4),
+            )
         }
 
     private fun SkikoComposeUiTest.rowNames(): List<String> =

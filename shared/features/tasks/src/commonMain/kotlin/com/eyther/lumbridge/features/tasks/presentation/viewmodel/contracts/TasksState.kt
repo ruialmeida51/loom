@@ -71,6 +71,8 @@ data class TasksState(
     val busy: Boolean = false,
     val error: TextResource? = null,
     val loadError: TextResource? = null,
+    val billsLoaded: Boolean = false,
+    val billsError: TextResource? = null,
     val formError: TextResource? = null,
 ) {
 
@@ -88,8 +90,6 @@ data class TasksState(
     }
     val deleting: Boolean = deletingTask?.id in removingIds
 
-    val displayError: TextResource? = error ?: loadError
-
     val orderedTasks: List<TaskDomain> = items.sortedWith(
         compareBy<TaskDomain> { it.completed }
             .thenBy { it.dueAt == null }
@@ -100,39 +100,39 @@ data class TasksState(
     // People are worth showing once someone else shares the household.
     val showsPeople: Boolean = members.size > 1
 
-    val rows = orderedTasks
-        .filter { !onlyMine || it.assigneeId == userId }
-        .map { task ->
-            val assignee = members.firstOrNull { it.id == task.assigneeId }
-            val activeIds = members.map { it.id }.toSet()
-            TaskRowUi(
-                task = task,
-                date = task.toDateUi(today = LocalDate.parse(today), timeZone = timeZone),
-                assignee = assignee,
-                assigneeMissing = task.assigneeId != null && assignee == null,
-                next = task
-                    .nextAssignee(activeIds)
-                    ?.let { id -> members.firstOrNull { it.id == id } },
-                isMine = task.assigneeId == userId,
-            )
-        }
-        .toImmutableList()
+    private val activeIds = members.map { it.id }.toSet()
+    private val rows: List<TaskRowUi> = orderedTasks.map { task ->
+        val assignee = members.firstOrNull { it.id == task.assigneeId }
+        TaskRowUi(
+            task = task,
+            date = task.toDateUi(today = LocalDate.parse(today), timeZone = timeZone),
+            assignee = assignee,
+            assigneeMissing = task.assigneeId != null && assignee == null,
+            next = task
+                .nextAssignee(activeIds)
+                ?.let { id -> members.firstOrNull { it.id == id } },
+            isMine = task.assigneeId == userId,
+        )
+    }
 
     // The add form says who takes turns: everyone, starting with the chosen person.
     val canTakeTurns: Boolean = assigneeId != null && recurrence != TaskRecurrenceDomain.NONE
     val assignCanTakeTurns: Boolean = assignDraftId != null &&
         assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
-    val completedRows = rows.filter { it.task.completed }.toImmutableList()
-
     // With no bills there is only one kind of thing to show, and nothing to choose.
     val showsKinds: Boolean = bills.isNotEmpty()
     val shownKind: PlanKindUi = if (showsKinds) kind else PlanKindUi.ALL
+    val completedRows: ImmutableList<TaskRowUi> = rows
+        .filter { it.task.completed && (!onlyMine || it.isMine) }
+        .filter { shownKind != PlanKindUi.BILLS }
+        .toImmutableList()
     val plan: PlanUi = planUi(
         chores = rows.filter { !it.task.completed && shownKind != PlanKindUi.BILLS },
         bills = bills.filter {
             shownKind != PlanKindUi.CHORES && (!onlyMine || it.paidBy == userId)
         },
+        onlyMine = onlyMine,
         members = members,
         userId = userId,
         currency = currency,
@@ -142,6 +142,15 @@ data class TasksState(
         anchor = anchorDay,
         monthOpen = monthOpen,
     )
-    val showsReturn: Boolean = selectedDay != LocalDate.parse(today) || !plan.calendar.showsToday
-    val showEmpty: Boolean = !loading && !refreshing && plan.empty && displayError == null
+    val showsReturnToToday: Boolean = selectedDay != LocalDate.parse(today) ||
+        !plan.calendar.showsToday
+    val displayError: TextResource? = error
+        ?: loadError
+        // Chores are still useful without the bills; an empty plan has to say why it is empty.
+        ?: if (plan.empty) billsError else null
+    val showEmpty: Boolean = plan.empty &&
+        !loading &&
+        !refreshing &&
+        billsLoaded &&
+        displayError == null
 }

@@ -58,4 +58,5 @@
     <string name="house_details">Detalhes da casa</string>
     <string name="house_details_description">Fotografia, pessoas e sair</string>
     <string name="member_profile_your_tasks">As tuas tarefas</string>
+    <string name="home_tile_unavailable">Não foi possível carregar</string>
 </resources>

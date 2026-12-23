@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 /**
  * The household's plan around one chosen day.
  *
- * @param onDay What happens on the chosen day, later turns of repeating chores included.
+ * @param onDay What happens on the chosen day, repeating chores that come back then included.
  * @param comingUp Everything else from today on, each thing once.
  */
 @Immutable

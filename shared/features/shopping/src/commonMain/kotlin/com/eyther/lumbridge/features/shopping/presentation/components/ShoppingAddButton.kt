@@ -13,9 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.features.shopping.generated.resources.Res
-import com.eyther.lumbridge.features.shopping.generated.resources.item_add_below
-import org.jetbrains.compose.resources.stringResource
 
 private val AddGlyphSize = 20.dp
 
@@ -24,8 +21,11 @@ private val AddGlyphSize = 20.dp
  * because the row stops being edited, and drops this button, as soon as its field loses it.
  */
 @Composable
-internal fun ShoppingAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(Res.string.item_add_below)
+internal fun ShoppingAddButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     FilledIconButton(
         modifier = modifier
             .focusProperties { canFocus = false }

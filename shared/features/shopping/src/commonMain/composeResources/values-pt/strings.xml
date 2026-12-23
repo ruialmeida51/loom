@@ -58,14 +58,14 @@
     <string name="list_delete_title">Eliminar esta lista?</string>
     <string name="list_delete_message">“%1$s” e todos os seus artigos vão ser eliminados definitivamente para todos nesta casa.</string>
     <string name="entry_discard_description">Descartar artigo não guardado: %1$s</string>
-    <string name="completed_invalid_selection">Seleciona até 1000 artigos concluídos de uma só lista.</string>
+    <string name="completed_invalid_selection">O cesto tem mais de 1000 artigos. Desmarca alguns e tenta outra vez.</string>
     <string name="item_delete_title">Eliminar artigo?</string>
     <string name="item_delete_message">Eliminar “%1$s” desta lista de compras partilhada?</string>
     <string name="item_delete_confirm">Eliminar</string>
     <string name="group_nest">Agrupar com o artigo anterior</string>
     <string name="group_unnest">Tirar do grupo</string>
     <string name="group_invalid">Os grupos só têm um nível e ficam na mesma lista. Atualiza e tenta novamente.</string>
-    <string name="share_list">Partilhar</string>
+    <string name="share_list">Partilhar lista</string>
     <string name="share_empty">Não falta comprar nada ✨</string>
     <string name="share_footer">Partilhado a partir do Loom</string>
     <string name="basket_title">No cesto</string>
@@ -93,4 +93,5 @@
         <item quantity="one">%1$d no cesto</item>
         <item quantity="other">%1$d no cesto</item>
     </plurals>
+    <string name="item_add">Adicionar</string>
 </resources>

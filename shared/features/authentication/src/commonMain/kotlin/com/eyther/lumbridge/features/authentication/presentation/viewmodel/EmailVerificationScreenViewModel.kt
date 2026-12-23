@@ -36,7 +36,9 @@ class EmailVerificationScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
 
-    private val mutableState = MutableStateFlow(EmailVerificationState(email = params.email))
+    private val mutableState = MutableStateFlow(
+        EmailVerificationState(email = params.email, codeSent = params.codeRequested),
+    )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
                 copy(
@@ -63,12 +65,16 @@ class EmailVerificationScreenViewModel(
                 code = code,
             )
         }
-        if (code.length == VerificationCodeDomain.LENGTH) onVerify()
+        if (code.length == VerificationCodeDomain.LENGTH) verify()
     }
 
     override fun onVerify() {
         logManager.debug(TAG, "📝 onVerify()")
 
+        verify()
+    }
+
+    private fun verify() {
         if (state.value.busy) return
         val code = inputState.value.code
         val email = state.value.email
@@ -82,18 +88,12 @@ class EmailVerificationScreenViewModel(
 
         launch {
             val result = verifyEmailUseCase(email = email, code = code)
-            if (result is AppResult.Success) {
-                inputState.update { oldState ->
-                    oldState.copy(
-                        code = "",
-                    )
-                }
-            }
+            // Empty either way: a refused code would fill the boxes and leave no room for the next.
+            clearCode()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
                         verifying = false,
-                        code = "",
                     )
                     is AppResult.Failure -> oldState.copy(
                         verifying = false,
@@ -124,11 +124,18 @@ class EmailVerificationScreenViewModel(
             ) {
                 startResendCooldown()
             }
+            if (result is AppResult.Success) clearCode()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
                         resending = false,
-                        message = TextResource.Resource(Res.string.verification_code_requested),
+                        codeSent = true,
+                        // The first code is announced by the page's own text.
+                        message = if (oldState.codeSent) {
+                            TextResource.Resource(Res.string.verification_code_requested)
+                        } else {
+                            null
+                        },
                     )
                     is AppResult.Failure -> oldState.copy(
                         resending = false,
@@ -145,6 +152,14 @@ class EmailVerificationScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
+            )
+        }
+    }
+
+    private fun clearCode() {
+        inputState.update { oldState ->
+            oldState.copy(
+                code = "",
             )
         }
     }

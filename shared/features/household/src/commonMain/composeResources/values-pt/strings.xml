@@ -51,7 +51,7 @@
     <string name="invitation_replace_title">Criar um novo código?</string>
     <string name="invitation_replace_message">O código atual vai deixar de funcionar. Um código novo fica válido durante 24 horas.</string>
     <string name="invitation_reusable_description">Este código de seis caracteres pode convidar várias pessoas nas próximas 24 horas. Os proprietários podem revogá-lo ou substituí-lo.</string>
-    <string name="invitation_legacy">Não é possível mostrar este código antigo. Substitui-o para teres um novo código de seis caracteres.</string>
+    <string name="invitation_legacy">Não é possível mostrar este código antigo. Toca em Novo código para teres um de seis caracteres.</string>
     <string name="invitation_copy">Copiar</string>
     <string name="invitation_share">Partilhar o código</string>
     <string name="invitation_expires_at">Funciona até %1$s</string>

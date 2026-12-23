@@ -50,4 +50,6 @@
         <item quantity="one">You can ask for another code in %1$d second.</item>
         <item quantity="other">You can ask for another code in %1$d seconds.</item>
     </plurals>
+    <string name="verification_not_sent">%1$s isn’t confirmed yet. Ask for a code and look for it in your email.</string>
+    <string name="verification_send">Send me a code</string>
 </resources>

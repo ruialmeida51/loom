@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -153,5 +153,5 @@ private fun NextRow(
 /** Three rows' worth of placeholders; the real card is rarely shorter or longer by much. */
 @Composable
 internal fun HomeNextLoading(modifier: Modifier = Modifier) {
-    GroupedSurface(modifier = modifier) { LoadingRows() }
+    LoadingCard(modifier = modifier)
 }

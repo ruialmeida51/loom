@@ -24,7 +24,7 @@ import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.IconTile
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -143,7 +143,7 @@ private fun InnerRecurringExpensesScreen(
                 )
             }
         }
-        if (loading) item { LoadingRows() }
+        if (loading) item { LoadingCard() }
         if (showEmpty && !loading)
             item {
                 DrawnEmptyState(

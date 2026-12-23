@@ -12,10 +12,6 @@ fun TaskDomain.toDateUi(today: LocalDate, timeZone: String): TaskDateUi? {
     return TaskDateUi(
         daysFromToday = today.daysUntil(local.date),
         date = local.date,
-        time = if (notificationEnabled) {
-            "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
-        } else {
-            null
-        },
+        time = if (notificationEnabled) local.time.hourAndMinute() else null,
     )
 }

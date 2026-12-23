@@ -9,7 +9,10 @@ import com.eyther.lumbridge.shared.entrypoint.generated.resources.token_home
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.ui_shopping
 import org.jetbrains.compose.resources.StringResource
 
-/** The tab bar, in the order it shows. */
+/**
+ * The tab bar, in the order it shows. Plan, Money and House keep the destinations they had as
+ * Tasks, Balances and More, which saved state and links still name.
+ */
 internal enum class HouseholdTab(
     val destination: HouseholdDestination,
     val label: StringResource,

@@ -1,12 +1,15 @@
 package com.eyther.lumbridge.features.tasks.domain
 
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
+import com.eyther.lumbridge.features.tasks.domain.usecase.taskFromInput
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 class TaskRepeatTest {
     private val zone = "Europe/Lisbon"
@@ -44,8 +47,49 @@ class TaskRepeatTest {
         )
         assertEquals(
             listOf(LocalDate(2026, 12, 29), LocalDate(2027, 1, 5)),
-            weekly.repeatDates(until = LocalDate(2027, 1, 5), zone = zone),
+            weekly
+                .repeats(until = LocalDate(2027, 1, 5), zone = zone, activeIds = emptySet())
+                .map { it.date },
         )
+    }
+
+    @Test
+    fun eachRepeatBelongsToWhoeverHasTheTurnByThen() {
+        val shared = task(
+            dueAt = "2026-12-22T09:00:00Z",
+            repeatDay = null,
+            recurrence = TaskRecurrenceDomain.WEEKLY,
+        )
+            .copy(assigneeId = "you", rotation = listOf("you", "left", "alex"))
+        assertEquals(
+            listOf("alex", "you"),
+            shared
+                .repeats(
+                    until = LocalDate(2027, 1, 5),
+                    zone = zone,
+                    activeIds = setOf("you", "alex"),
+                )
+                .map { it.assigneeId },
+        )
+    }
+
+    @Test
+    fun aNewTimeInAShortMonthKeepsTheDayItIsMeantFor() {
+        val february = task(dueAt = "2026-02-28T18:00:00Z", repeatDay = 31)
+        val edited = taskFromInput(
+            id = february.id,
+            title = february.title,
+            date = LocalDate(2026, 2, 28),
+            time = LocalTime(hour = 9, minute = 0),
+            recurrence = february.recurrence,
+            notificationEnabled = false,
+            assigneeId = null,
+            takesTurns = false,
+            memberIds = emptyList(),
+            timeZone = zone,
+            previous = february,
+        )
+        assertEquals(31, edited.getOrNull()?.repeatDay)
     }
 
     @Test
@@ -56,7 +100,10 @@ class TaskRepeatTest {
             recurrence = TaskRecurrenceDomain.NONE,
         )
         assertNull(once.nextDue(zone))
-        assertEquals(emptyList(), once.repeatDates(until = LocalDate(2027, 1, 5), zone = zone))
+        assertEquals(
+            emptyList(),
+            once.repeats(until = LocalDate(2027, 1, 5), zone = zone, activeIds = emptySet()),
+        )
     }
 
     private fun task(

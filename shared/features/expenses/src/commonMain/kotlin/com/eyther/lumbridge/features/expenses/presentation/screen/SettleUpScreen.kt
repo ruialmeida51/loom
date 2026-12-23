@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.drawing.Drawing
@@ -140,7 +140,7 @@ private fun InnerSettleUpScreen(
             }
         }
         when {
-            loading -> item { LoadingRows() }
+            loading -> item { LoadingCard() }
             repayments.isEmpty() && error == null ->
                 item {
                     DrawnEmptyState(

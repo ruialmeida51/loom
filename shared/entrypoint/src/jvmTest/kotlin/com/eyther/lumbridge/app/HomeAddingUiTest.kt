@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -50,6 +51,13 @@ class HomeAddingUiTest {
             onNodeWithTag("save_shopping_item").performClick()
             awaitText("Added to the list")
             awaitText("6 to buy")
+            onNodeWithTag("home_content").performScrollToNode(hasText("All news"))
+            onNodeWithText("All news").performClick()
+            awaitLoadedDestination("feed_content")
+            onNodeWithContentDescription("Back").performClick()
+            awaitLoadedDestination("home_content")
+            waitForIdle()
+            onNodeWithTag("shopping_item_name").assertDoesNotExist()
         }
 
     @Test

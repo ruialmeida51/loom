@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.shopping.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
@@ -34,8 +36,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
@@ -58,6 +61,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty_description
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_refresh_and_retry
 import com.eyther.lumbridge.features.shopping.presentation.components.PendingShoppingItemRow
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingCheckboxWidth
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingDraftRow
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingEntryRow
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingHandleWidth
@@ -117,6 +121,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             completedItems = state.completedItems,
             toBuyCount = state.toBuyCount,
             basketCount = state.basketCount,
+            canClearBasket = state.canClearBasket,
             canMove = state.activeLists.size > 1,
             editingItemId = state.editingItemId,
             editingName = state.editingName,
@@ -175,6 +180,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
         DestructiveConfirmation(
             confirmation = confirmation,
             busy = state.clearingBasket,
+            error = state.clearBasketError,
             confirmationTag = "confirm_clear_basket",
             onConfirm = viewModel::onClearBasketConfirmed,
             onDismiss = viewModel::onClearBasketCancelled,
@@ -204,6 +210,7 @@ private fun InnerShoppingScreen(
     toBuyCount: Int,
     basketCount: Int,
     canMove: Boolean,
+    canClearBasket: Boolean,
     editingItemId: String?,
     editingName: String,
     draftName: String,
@@ -250,10 +257,14 @@ private fun InnerShoppingScreen(
     val focusManager = LocalFocusManager.current
     val reorder = rememberShoppingReorderState(listState = listState, onReorder = onReorder)
     val shownRows = reorder.arrange(rows = uncheckedRows)
+    val moveOneStep = { itemId: String, down: Boolean ->
+        shownRows.moveBlock(itemId = itemId, down = down)?.let { onReorder(it.rows.itemIds()) }
+    }
     LaunchedEffect(uncheckedRows) { reorder.onRowsChanged(rows = uncheckedRows) }
     val entryVisibility = remember { BringIntoViewRequester() }
     var entryFocused by remember { mutableStateOf(false) }
     val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    // The header and the summary are the one item before the rows.
     val entryIndex = 1 +
         (if (error != null) 1 else 0) +
         (if (loading) 1 else uncheckedRows.size)
@@ -300,7 +311,7 @@ private fun InnerShoppingScreen(
             }
         }
         when {
-            loading -> item(key = "loading") { LoadingRows() }
+            loading -> item(key = "loading") { LoadingCard() }
             !hasList && error == null -> item(key = "empty_lists") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
@@ -331,75 +342,67 @@ private fun InnerShoppingScreen(
                         .cardSegment(first = index == 0, last = false)
                         .padding(horizontal = CardInset),
                 ) {
-                when (row) {
-                    is ShoppingRowUi.Item ->
-                        ShoppingItemRow(
-                            item = row.item,
-                            busy = busy || row.item.id in savingItemIds,
-                            canMove = canMove,
-                            onToggle = onToggle,
-                            onStartEditing = onStartEditing,
-                            onRemove = onRemove,
-                            onFavorite = onFavorite,
-                            onMove = onMove,
-                            editing = row.item.id == editingItemId,
-                            editingName = editingName,
-                            onEditingName = onEditingName,
-                            onEditingNext = onEditingNext,
-                            onEditingFinished = onEditingFinished,
-                            onEditingDeleteEmpty = onEditingDeleteEmpty,
-                            indented = row.indented,
-                            canNest = row.item.id in nestingParentIds,
-                            canUnnest = row.item.parentId != null,
-                            onNest = onNest,
-                            onUnnest = onUnnest,
-                            onAddBelow = onAddBelow,
-                            handle = {
-                                ShoppingReorderHandle(
-                                    modifier = Modifier.testTag("reorder_${row.item.name}"),
-                                    itemId = row.item.id,
-                                    name = row.item.displayName(),
-                                    enabled = !busy,
-                                    canMoveUp = shownRows.canMove(row = row, down = false),
-                                    canMoveDown = shownRows.canMove(row = row, down = true),
-                                    onStart = {
-                                        focusManager.clearFocus()
-                                        reorder.onStart(rows = shownRows, itemId = row.item.id)
-                                    },
-                                    onDrag = reorder::onDrag,
-                                    onFinish = reorder::onFinish,
-                                    onCancel = reorder::onCancel,
-                                    onMoveUp = {
-                                        shownRows
-                                            .moveBlock(itemId = row.item.id, down = false)
-                                            ?.let { onReorder(it.rows.itemIds()) }
-                                    },
-                                    onMoveDown = {
-                                        shownRows
-                                            .moveBlock(itemId = row.item.id, down = true)
-                                            ?.let { onReorder(it.rows.itemIds()) }
-                                    },
-                                )
-                            },
-                        )
-                    is ShoppingRowUi.Pending ->
-                        PendingShoppingItemRow(
-                            name = row.entry.item.name,
-                            error = row.entry.error,
-                            indented = row.indented,
-                            onRetry = { onRetryEntry(row.entry.item.id) },
-                            onDiscard = { onDiscardEntry(row.entry.item.id) },
-                        )
-                    is ShoppingRowUi.Draft ->
-                        ShoppingDraftRow(
-                            value = draftName,
-                            indented = row.indented,
-                            onValue = onDraftName,
-                            onNext = onSubmitDraft,
-                            onFinished = onDraftFinished,
-                            onDeleteEmpty = onDraftDeleteEmpty,
-                        )
-                }
+                    when (row) {
+                        is ShoppingRowUi.Item ->
+                            ShoppingItemRow(
+                                item = row.item,
+                                busy = busy || row.item.id in savingItemIds,
+                                canMove = canMove,
+                                onToggle = onToggle,
+                                onStartEditing = onStartEditing,
+                                onRemove = onRemove,
+                                onFavorite = onFavorite,
+                                onMove = onMove,
+                                editing = row.item.id == editingItemId,
+                                editingName = editingName,
+                                onEditingName = onEditingName,
+                                onEditingNext = onEditingNext,
+                                onEditingFinished = onEditingFinished,
+                                onEditingDeleteEmpty = onEditingDeleteEmpty,
+                                indented = row.indented,
+                                canNest = row.item.id in nestingParentIds,
+                                canUnnest = row.item.parentId != null,
+                                onNest = onNest,
+                                onUnnest = onUnnest,
+                                onAddBelow = onAddBelow,
+                                handle = {
+                                    ShoppingReorderHandle(
+                                        modifier = Modifier.testTag("reorder_${row.item.name}"),
+                                        itemId = row.item.id,
+                                        name = row.item.displayName(),
+                                        enabled = !busy,
+                                        canMoveUp = shownRows.canReorder(row = row, down = false),
+                                        canMoveDown = shownRows.canReorder(row = row, down = true),
+                                        onStart = {
+                                            focusManager.clearFocus()
+                                            reorder.onStart(rows = shownRows, itemId = row.item.id)
+                                        },
+                                        onDrag = reorder::onDrag,
+                                        onFinish = reorder::onFinish,
+                                        onCancel = reorder::onCancel,
+                                        onMoveUp = { moveOneStep(row.item.id, false) },
+                                        onMoveDown = { moveOneStep(row.item.id, true) },
+                                    )
+                                },
+                            )
+                        is ShoppingRowUi.Pending ->
+                            PendingShoppingItemRow(
+                                name = row.entry.item.name,
+                                error = row.entry.error,
+                                indented = row.indented,
+                                onRetry = { onRetryEntry(row.entry.item.id) },
+                                onDiscard = { onDiscardEntry(row.entry.item.id) },
+                            )
+                        is ShoppingRowUi.Draft ->
+                            ShoppingDraftRow(
+                                value = draftName,
+                                indented = row.indented,
+                                onValue = onDraftName,
+                                onNext = onSubmitDraft,
+                                onFinished = onDraftFinished,
+                                onDeleteEmpty = onDraftDeleteEmpty,
+                            )
+                    }
                 }
             }
         if (hasList)
@@ -408,41 +411,50 @@ private fun InnerShoppingScreen(
                     Modifier.cardSegment(first = loading || uncheckedRows.isEmpty(), last = true)
                         .padding(horizontal = CardInset)
                 ) {
-                ShoppingEntryRow(
-                    modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
-                        entryFocused = it.hasFocus
-                    },
-                    value = inlineName,
-                    enabled = !busy,
-                    canSubmit = canAddInline,
-                    onValue = onName,
-                    onSubmit = onAdd,
-                    onDeleteEmpty = onEntryDeleteEmpty,
-                    onFocusLost = onAdd,
-                )
-                inlineError?.let {
-                    Text(
-                        modifier = Modifier.padding(
-                            start = ShoppingHandleWidth + 48.dp,
-                            bottom = 12.dp,
-                        ),
-                        text = it.getString(),
-                        color = MaterialTheme.colorScheme.error,
+                    ShoppingEntryRow(
+                        modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
+                            entryFocused = it.hasFocus
+                        },
+                        value = inlineName,
+                        enabled = !busy,
+                        canSubmit = canAddInline,
+                        onValue = onName,
+                        onSubmit = onAdd,
+                        onDeleteEmpty = onEntryDeleteEmpty,
+                        onFocusLost = onAdd,
                     )
-                }
+                    inlineError?.let {
+                        Text(
+                            modifier = Modifier.padding(
+                                start = ShoppingHandleWidth + ShoppingCheckboxWidth,
+                                bottom = 12.dp,
+                            ),
+                            text = it.getString(),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         if (!loading && completedItems.isNotEmpty()) {
             item(key = "basket_header") {
-                SectionTitle(
+                Row(
                     modifier = Modifier.padding(
                         top = LoomSpacing.section,
                         bottom = LoomSpacing.small,
                     ),
-                    title = stringResource(Res.string.basket_title),
-                    action = stringResource(Res.string.basket_clear),
-                    onAction = onClearBasket,
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SectionTitle(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(Res.string.basket_title),
+                    )
+                    DestructiveButton(
+                        modifier = Modifier.testTag("clear_basket"),
+                        text = stringResource(Res.string.basket_clear),
+                        onClick = onClearBasket,
+                        enabled = canClearBasket,
+                    )
+                }
             }
             itemsIndexed(completedItems, key = { _, item -> item.id }) { index, item ->
                 Box(
@@ -452,27 +464,27 @@ private fun InnerShoppingScreen(
                     )
                         .padding(horizontal = CardInset)
                 ) {
-                ShoppingItemRow(
-                    item = item,
-                    busy = busy || item.id in savingItemIds,
-                    canMove = canMove,
-                    onToggle = onToggle,
-                    onStartEditing = onStartEditing,
-                    onRemove = onRemove,
-                    onFavorite = onFavorite,
-                    onMove = onMove,
-                    editing = item.id == editingItemId,
-                    editingName = editingName,
-                    onEditingName = onEditingName,
-                    onEditingNext = onEditingNext,
-                    onEditingFinished = onEditingFinished,
-                    onEditingDeleteEmpty = onEditingDeleteEmpty,
-                    indented = item.id in indentedItemIds,
-                    canNest = item.id in nestingParentIds,
-                    canUnnest = item.parentId != null,
-                    onNest = onNest,
-                    onUnnest = onUnnest,
-                )
+                    ShoppingItemRow(
+                        item = item,
+                        busy = busy || item.id in savingItemIds,
+                        canMove = canMove,
+                        onToggle = onToggle,
+                        onStartEditing = onStartEditing,
+                        onRemove = onRemove,
+                        onFavorite = onFavorite,
+                        onMove = onMove,
+                        editing = item.id == editingItemId,
+                        editingName = editingName,
+                        onEditingName = onEditingName,
+                        onEditingNext = onEditingNext,
+                        onEditingFinished = onEditingFinished,
+                        onEditingDeleteEmpty = onEditingDeleteEmpty,
+                        indented = item.id in indentedItemIds,
+                        canNest = item.id in nestingParentIds,
+                        canUnnest = item.parentId != null,
+                        onNest = onNest,
+                        onUnnest = onUnnest,
+                    )
                 }
             }
         }
@@ -488,12 +500,12 @@ private fun Modifier.reorderable(
 ): Modifier = when {
     held ->
         zIndex(1f)
-            .graphicsLayer { translationY = reorder.offset }
+            .graphicsLayer { translationY = reorder.dragOffset }
             .shadow(elevation = 8.dp, shape = MaterialTheme.shapes.medium)
     reorder.active ->
         with(itemScope) { animateItem(fadeInSpec = null, fadeOutSpec = null) }
     else -> this
 }
 
-private fun List<ShoppingRowUi>.canMove(row: ShoppingRowUi.Item, down: Boolean): Boolean =
+private fun List<ShoppingRowUi>.canReorder(row: ShoppingRowUi.Item, down: Boolean): Boolean =
     neighbourOf(itemId = row.item.id, down = down) != null

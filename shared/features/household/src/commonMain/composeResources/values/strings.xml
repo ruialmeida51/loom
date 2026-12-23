@@ -51,7 +51,7 @@
   <string name="invitation_replace_title">Make a new code?</string>
   <string name="invitation_replace_message">The current code will stop working. A new code will be valid for 24 hours.</string>
   <string name="invitation_reusable_description">This six-character code can invite several people over the next 24 hours. Owners can revoke or replace it.</string>
-  <string name="invitation_legacy">This older code cannot be displayed. Replace it to get a new six-character code.</string>
+  <string name="invitation_legacy">This older code cannot be displayed. Tap New code to get one with six characters.</string>
   <string name="invitation_copy">Copy</string>
   <string name="invitation_share">Share the code</string>
   <string name="invitation_expires_at">Works until %1$s</string>

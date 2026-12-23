@@ -121,11 +121,14 @@ fun CalendarCard(
     }
 }
 
-/** The way back to today, when it is out of sight, and the switch between week and month. */
+/**
+ * The way back to today, when another day is chosen or today is out of sight, and the switch
+ * between week and month.
+ */
 @Composable
 fun CalendarActions(
     expanded: Boolean,
-    showsReturn: Boolean,
+    showsReturnToToday: Boolean,
     onReturnToToday: () -> Unit,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -135,7 +138,7 @@ fun CalendarActions(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showsReturn)
+        if (showsReturnToToday)
             PillRowAction(
                 modifier = Modifier.testTag("calendar_today"),
                 label = stringResource(Res.string.calendar_return_to_today),

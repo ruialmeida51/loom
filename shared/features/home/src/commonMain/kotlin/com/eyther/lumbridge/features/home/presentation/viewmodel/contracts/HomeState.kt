@@ -93,13 +93,19 @@ data class HomeState(
         .firstOrNull()
         ?.toPreviewUi(timeZone = timeZone)
 
+    private val loaded: Boolean = taskItems != null &&
+        shoppingPreview != null &&
+        balances != null &&
+        !billLoading &&
+        members.isNotEmpty()
+    private val untouched: Boolean = taskItems.orEmpty().isEmpty() &&
+        shoppingPreview?.started != true &&
+        balances.orEmpty().isEmpty() &&
+        nextBill == null
+
     // A household with nothing in it yet gets a way in instead of three empty blocks.
     val firstSteps: ImmutableList<HomeFirstStepUi> = when {
-        taskItems == null || shoppingPreview == null || balances == null -> persistentListOf()
-        billLoading || members.isEmpty() -> persistentListOf()
-        taskItems.isNotEmpty() || shoppingPreview.started || balances.isNotEmpty() ->
-            persistentListOf()
-        nextBill != null -> persistentListOf()
+        !loaded || !untouched -> persistentListOf()
         members.count { it.active } > 1 ->
             persistentListOf(HomeFirstStepUi.SHOPPING, HomeFirstStepUi.EXPENSE)
         else -> HomeFirstStepUi.entries.toImmutableList()

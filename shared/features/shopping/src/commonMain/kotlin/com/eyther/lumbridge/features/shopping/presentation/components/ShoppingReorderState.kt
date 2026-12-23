@@ -18,13 +18,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowMove
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
 import com.eyther.lumbridge.features.shopping.presentation.model.blockOf
+import com.eyther.lumbridge.features.shopping.presentation.model.inOrderOf
 import com.eyther.lumbridge.features.shopping.presentation.model.itemIds
 import com.eyther.lumbridge.features.shopping.presentation.model.moveBlock
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -48,7 +50,7 @@ internal class ShoppingReorderState(
     var heldKeys: Set<String> by mutableStateOf(emptySet())
         private set
 
-    var offset: Float by mutableFloatStateOf(0f)
+    var dragOffset: Float by mutableFloatStateOf(0f)
         private set
 
     val active: Boolean
@@ -56,34 +58,37 @@ internal class ShoppingReorderState(
 
     private var preview: ImmutableList<ShoppingRowUi>? by mutableStateOf(null)
     private var heldId: String? by mutableStateOf(null)
-    private var before: List<String> = emptyList()
+    private var savedOrder: List<String> = emptyList()
     private var settling: Job? = null
 
-    /** [rows] in the previewed order; rows added or removed meanwhile end the preview. */
-    fun arrange(rows: ImmutableList<ShoppingRowUi>): ImmutableList<ShoppingRowUi> {
-        val order = preview ?: return rows
-        val current = rows.associateBy { it.key }
-        val arranged = order.mapNotNull { current[it.key] }
-        return if (arranged.size == rows.size) arranged.toImmutableList() else rows
-    }
+    /** [rows] in the previewed order. */
+    fun arrange(rows: ImmutableList<ShoppingRowUi>): ImmutableList<ShoppingRowUi> =
+        preview?.let { rows.inOrderOf(order = it) } ?: rows
 
+    /** Starting a drag saves the line being typed, so rows come and go while one is held. */
     fun onRowsChanged(rows: ImmutableList<ShoppingRowUi>) {
-        if (preview != null && preview.orEmpty().map { it.key }.toSet() != rows.keys()) reset()
+        if (preview == null) return
+        savedOrder = rows.itemIds()
+        val arranged = arrange(rows = rows)
+        preview = arranged
+        val itemId = heldId ?: return
+        val block = arranged.blockOf(itemId = itemId)
+        if (block == null) reset() else heldKeys = arranged.slice(block).map { it.key }.toSet()
     }
 
     fun onStart(rows: ImmutableList<ShoppingRowUi>, itemId: String) {
         val block = rows.blockOf(itemId = itemId) ?: return
         settling?.cancel()
-        before = rows.itemIds()
+        savedOrder = rows.itemIds()
         preview = rows
         heldId = itemId
         heldKeys = rows.slice(block).map { it.key }.toSet()
-        offset = 0f
+        dragOffset = 0f
     }
 
     fun onDrag(amount: Float) {
         if (heldId == null) return
-        offset += amount
+        dragOffset += amount
         swapPassedBlocks()
     }
 
@@ -91,7 +96,7 @@ internal class ShoppingReorderState(
         if (heldId == null) return
         heldId = null
         val after = preview.orEmpty().itemIds()
-        if (after != before) onReorder(after)
+        if (after != savedOrder) onReorder(after)
         settle()
     }
 
@@ -108,40 +113,62 @@ internal class ShoppingReorderState(
         val layout = listState.layoutInfo
         val held = layout.visibleItemsInfo.filter { it.key in heldKeys }
         if (held.isEmpty()) return 0f
-        val above = held.first().offset + offset - layout.viewportStartOffset - scrollEdge
-        val below = held.last().end() + offset - layout.viewportEndOffset + scrollEdge
+        val above = held.first().offset + dragOffset - layout.viewportStartOffset - scrollEdge
+        val below = held.last().end() + dragOffset - layout.viewportEndOffset + scrollEdge
         return when {
-            above < 0f && offset <= 0f -> above
-            below > 0f && offset >= 0f -> below
+            above < 0f && dragOffset <= 0f -> above
+            below > 0f && dragOffset >= 0f -> below
             else -> 0f
         }
     }
 
     suspend fun scrollTowardsEdge() {
         val step = (overshoot() / AUTO_SCROLL_FRAMES).coerceIn(-scrollStep, scrollStep)
-        offset += listState.scrollBy(step)
+        dragOffset += listState.scrollBy(step)
         swapPassedBlocks()
     }
 
     private fun swapPassedBlocks() {
         val itemId = heldId ?: return
-        while (offset != 0f) {
-            val down = offset > 0f
+        while (dragOffset != 0f) {
+            val down = dragOffset > 0f
             val move = preview?.moveBlock(itemId = itemId, down = down)
             if (move == null) {
-                offset = 0f
+                dragOffset = 0f
                 return
             }
-            val height = heightOf(keys = move.passedKeys) ?: return
-            if (abs(offset) <= height / 2f) return
+            val height = heightOf(keys = move.passedKeys)
+            if (height == null) {
+                jumpPastTallBlock(move = move, down = down)
+                return
+            }
+            if (abs(dragOffset) <= height / 2f) return
             // Otherwise the list keeps its first row in view and jumps when that row moves.
             listState.requestScrollToItem(
                 index = listState.firstVisibleItemIndex,
                 scrollOffset = listState.firstVisibleItemScrollOffset,
             )
             preview = move.rows
-            offset += if (down) -height else height
+            dragOffset += if (down) -height else height
         }
+    }
+
+    /**
+     * A group taller than the screen is never in view as a whole. The list jumps to its far side
+     * instead, with the held rows still under the finger, before their own place scrolls away.
+     */
+    private fun jumpPastTallBlock(move: ShoppingRowMove, down: Boolean) {
+        val layout = listState.layoutInfo
+        val viewportHeight = layout.viewportEndOffset - layout.viewportStartOffset
+        if (abs(dragOffset) <= viewportHeight / 2f) return
+        val held = layout.visibleItemsInfo.firstOrNull { it.key in heldKeys } ?: return
+        val passed = if (down) move.passedKeys.size else -move.passedKeys.size
+        listState.requestScrollToItem(
+            index = held.index + passed,
+            scrollOffset = -(held.offset + dragOffset).roundToInt(),
+        )
+        preview = move.rows
+        dragOffset = 0f
     }
 
     private fun heightOf(keys: Set<String>): Float? {
@@ -151,7 +178,7 @@ internal class ShoppingReorderState(
 
     private fun settle() {
         settling = scope.launch {
-            animate(initialValue = offset, targetValue = 0f) { value, _ -> offset = value }
+            animate(initialValue = dragOffset, targetValue = 0f) { value, _ -> dragOffset = value }
             reset()
         }
     }
@@ -160,12 +187,10 @@ internal class ShoppingReorderState(
         preview = null
         heldId = null
         heldKeys = emptySet()
-        offset = 0f
+        dragOffset = 0f
     }
 
     private fun LazyListItemInfo.end(): Int = offset + size
-
-    private fun List<ShoppingRowUi>.keys(): Set<String> = map { it.key }.toSet()
 }
 
 @Composable

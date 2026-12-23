@@ -76,4 +76,7 @@
         <item quantity="one">%1$d completed</item>
         <item quantity="other">%1$d completed</item>
     </plurals>
+    <string name="task_remind_me">Remind me</string>
+    <string name="task_remind_person">Remind %1$s</string>
+    <string name="task_remind_turn">Remind whoever’s turn it is</string>
 </resources>

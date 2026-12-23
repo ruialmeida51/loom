@@ -82,4 +82,7 @@
         <item quantity="one">%1$d concluída</item>
         <item quantity="other">%1$d concluídas</item>
     </plurals>
+    <string name="task_remind_me">Lembrar-me</string>
+    <string name="task_remind_person">Lembrar %1$s</string>
+    <string name="task_remind_turn">Lembrar quem tiver a vez</string>
 </resources>

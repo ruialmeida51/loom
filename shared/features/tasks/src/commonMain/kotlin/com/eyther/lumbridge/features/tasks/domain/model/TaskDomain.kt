@@ -54,13 +54,23 @@ data class TaskDomain(
         return LocalDateTime(date = date, time = local.time).toInstant(timeZone)
     }
 
-    /** The days this repeats on after the one it is due now, up to and including [until]. */
-    fun repeatDates(until: LocalDate, zone: String): List<LocalDate> {
+    /**
+     * The days this repeats on after the one it is due now, up to and including [until]. Turns go
+     * round the people in [activeIds].
+     */
+    fun repeats(until: LocalDate, zone: String, activeIds: Set<String>): List<TaskRepeatDomain> {
         val due = dueAt?.toLocalDateTime(TimeZone.of(zone))?.date ?: return emptyList()
-        return generateSequence(nextDate(due)) { nextDate(it) }
-            .takeWhile { it <= until }
+        val dates = generateSequence(nextDate(due)) { nextDate(it) }.takeWhile { it <= until }
+        val turns = generateSequence(this) { it.withNextTurn(activeIds) }.drop(1)
+        return dates
+            .zip(turns) { date, turn ->
+                TaskRepeatDomain(date = date, assigneeId = turn.assigneeId)
+            }
             .toList()
     }
+
+    private fun withNextTurn(activeIds: Set<String>): TaskDomain =
+        copy(assigneeId = nextAssignee(activeIds) ?: assigneeId)
 
     private fun nextDate(date: LocalDate): LocalDate? {
         val period = recurrence.period ?: return null

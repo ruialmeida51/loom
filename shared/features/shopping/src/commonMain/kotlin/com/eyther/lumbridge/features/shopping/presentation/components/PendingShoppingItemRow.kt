@@ -40,7 +40,7 @@ fun PendingShoppingItemRow(
         ) {
             Spacer(Modifier.width(ShoppingHandleWidth))
             CheckCircle(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(ShoppingCheckboxWidth),
                 checked = false,
                 onCheckedChange = null,
             )
@@ -54,7 +54,7 @@ fun PendingShoppingItemRow(
         }
         error?.let { message ->
             Column(
-                modifier = Modifier.padding(start = ShoppingHandleWidth + 48.dp),
+                modifier = Modifier.padding(start = ShoppingHandleWidth + ShoppingCheckboxWidth),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(message.getString(), color = MaterialTheme.colorScheme.error)
