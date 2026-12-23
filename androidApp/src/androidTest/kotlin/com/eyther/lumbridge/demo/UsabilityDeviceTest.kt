@@ -544,6 +544,8 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("confirm_delete_task").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithContentDescription("Water the plants").assertIsDisplayed()
+        compose.onNodeWithTag("navigation_home").performClick()
+        awaitDestination(tag = "home_content")
         compose.onNodeWithTag("open_my_account").performClick()
         compose.onNodeWithTag("account_content").performScrollToNode(hasTestTag("sign_out"))
         compose.onNodeWithTag("sign_out").performClick()
