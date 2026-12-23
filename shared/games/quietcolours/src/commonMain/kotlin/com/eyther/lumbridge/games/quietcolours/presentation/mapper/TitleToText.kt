@@ -7,14 +7,18 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bathroo
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_behind_the_shed
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_big_bloom
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_big_plate
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_brick_plants
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_button_tin
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_calm_explosion
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cardigan
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ceiling
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_christmas
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cow_case
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_doily
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_forest_nap
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_frog_band
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_dog
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_kitchen_floor
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_microscope
@@ -48,6 +52,10 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.STREET -> Res.string.title_street
     PictureTitleDomain.PLANT_SHELF -> Res.string.title_plant_shelf
     PictureTitleDomain.BIG_BLOOM -> Res.string.title_big_bloom
+    PictureTitleDomain.GOOD_DOG -> Res.string.title_good_dog
+    PictureTitleDomain.CHRISTMAS -> Res.string.title_christmas
+    PictureTitleDomain.BRICK_PLANTS -> Res.string.title_brick_plants
+    PictureTitleDomain.COW_CASE -> Res.string.title_cow_case
     PictureTitleDomain.FOREST_NAP -> Res.string.title_forest_nap
     PictureTitleDomain.FROG_BAND -> Res.string.title_frog_band
     PictureTitleDomain.OTTERS -> Res.string.title_otters

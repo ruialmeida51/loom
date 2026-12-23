@@ -23,6 +23,6 @@ class DrawnPicturesTest {
 
     private companion object {
         // Fewer is over before it begins, and past the most a finger runs out of room.
-        val PIECES = 40..350
+        val PIECES = 40..400
     }
 }

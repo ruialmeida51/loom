@@ -11,12 +11,22 @@ internal class DrawnPicture(
 
 internal val DrawnPictures = listOf(
     DrawnPicture(
-        id = "cat",
-        title = PictureTitleDomain.WINDOWSILL,
+        id = "christmas",
+        title = PictureTitleDomain.CHRISTMAS,
         palette = listOf(
-            0xFFE9D9C6, 0xFFFFFDF6, 0xFF2F3E6B, 0xFF4C5F96, 0xFFF8DE8D, 0xFF5E8F5A,
-            0xFFC4574E, 0xFFE78A6B, 0xFFB98A62, 0xFFE59A4B, 0xFFFFF1DC, 0xFFF0A7A7,
-            0xFFA8612A,
+            0xFF7E3F49, 0xFF944E56, 0xFFA8754B, 0xFF8C5E3A, 0xFF2F6E4F, 0xFF43895F,
+            0xFFF6C84C, 0xFFD8473F, 0xFFFFF4DF, 0xFF27355F, 0xFFF5FAFF, 0xFFB9604A,
+            0xFFD07D62, 0xFF6B4A44, 0xFFF58B3C, 0xFFF2A7AE, 0xFF5B93B5, 0xFF6C6670,
+            0xFF2C2430,
+        ),
+    ),
+    DrawnPicture(
+        id = "dog",
+        title = PictureTitleDomain.GOOD_DOG,
+        palette = listOf(
+            0xFFCFE3E8, 0xFFB9D3DB, 0xFFD9A877, 0xFFC48F5F, 0xFFE08A73, 0xFFC46D5A,
+            0xFFE9A85C, 0xFFC98440, 0xFFFFF8EC, 0xFF3A2A28, 0xFFF2A3A8, 0xFFD3504A,
+            0xFFF4C654, 0xFF6E9F63, 0xFF9CC47F, 0xFF5C86B8, 0xFFB39AD0,
         ),
     ),
     DrawnPicture(
@@ -27,6 +37,16 @@ internal val DrawnPictures = listOf(
             0xFF7DB887, 0xFF6B4431, 0xFF8F6044, 0xFFC08A58, 0xFFA06C44, 0xFFFFD067,
             0xFFD65A4E, 0xFFFFF4DC, 0xFF1A2138, 0xFFB58A62, 0xFFEE96A4, 0xFF58A6A6,
             0xFF3E7A55,
+        ),
+    ),
+    DrawnPicture(
+        id = "ufo",
+        title = PictureTitleDomain.COW_CASE,
+        palette = listOf(
+            0xFF1B2445, 0xFF2C3A68, 0xFF41538A, 0xFFF7EFA6, 0xFFE3E07C, 0xFFA9B6C6,
+            0xFF7C8CA3, 0xFF9FE0D2, 0xFF7CCB6B, 0xFF1F4A46, 0xFF2F6659, 0xFF3C6B4E,
+            0xFFFFFDF6, 0xFF141A30, 0xFFF2A0A8, 0xFFB98B58, 0xFF98703F, 0xFFE9964B,
+            0xFF8A5B40, 0xFFD94F4A, 0xFFF3BF4B, 0xFF4F7FA8,
         ),
     ),
     DrawnPicture(
@@ -76,12 +96,30 @@ internal val DrawnPictures = listOf(
         ),
     ),
     DrawnPicture(
+        id = "bricks",
+        title = PictureTitleDomain.BRICK_PLANTS,
+        palette = listOf(
+            0xFFF3E3D3, 0xFFE6CFB9, 0xFFB9804F, 0xFF9A6539, 0xFF4E9A57, 0xFF86C06A,
+            0xFF2F6B45, 0xFF7A4E36, 0xFF9C6B4A, 0xFFF39DB7, 0xFFD86A94, 0xFFFFFFFF,
+            0xFFF6C545, 0xFFD9503F, 0xFF4F8FC4, 0xFFA9B2B8, 0xFF3A3A44, 0xFFA78BD0,
+        ),
+    ),
+    DrawnPicture(
         id = "octopus",
         title = PictureTitleDomain.OCTOPUS_TEA,
         palette = listOf(
             0xFF1F4A63, 0xFF2D6A80, 0xFF4C95A3, 0xFFEBCF9C, 0xFFD4B07A, 0xFFE2705E,
             0xFFF7B8A0, 0xFFC24E4A, 0xFFFFF6E2, 0xFF23303F, 0xFFF0BC4E, 0xFF7FC8BE,
             0xFFF29BB0, 0xFF9C86C9, 0xFF6FA867, 0xFF9A6644, 0xFF5D8CC9,
+        ),
+    ),
+    DrawnPicture(
+        id = "cat",
+        title = PictureTitleDomain.WINDOWSILL,
+        palette = listOf(
+            0xFFE9D9C6, 0xFFFFFDF6, 0xFF2F3E6B, 0xFF4C5F96, 0xFFF8DE8D, 0xFF5E8F5A,
+            0xFFC4574E, 0xFFE78A6B, 0xFFB98A62, 0xFFE59A4B, 0xFFFFF1DC, 0xFFF0A7A7,
+            0xFFA8612A,
         ),
     ),
     DrawnPicture(
