@@ -15,7 +15,6 @@ import com.eyther.lumbridge.features.admin.generated.resources.admin_decimal
 import com.eyther.lumbridge.features.admin.generated.resources.admin_households
 import com.eyther.lumbridge.features.admin.generated.resources.admin_money
 import com.eyther.lumbridge.features.admin.generated.resources.admin_new_this_month
-import com.eyther.lumbridge.features.admin.generated.resources.admin_news
 import com.eyther.lumbridge.features.admin.generated.resources.admin_of_people
 import com.eyther.lumbridge.features.admin.generated.resources.admin_on_average
 import com.eyther.lumbridge.features.admin.generated.resources.admin_people
@@ -100,7 +99,6 @@ private fun UsageCard(statistics: AdminStatisticsDomain) {
             stringResource(Res.string.admin_shopping) to using.shopping,
             stringResource(Res.string.admin_money) to using.money,
             stringResource(Res.string.admin_chores) to using.tasks,
-            stringResource(Res.string.admin_news) to using.news,
         )
             .forEach { (title, count) ->
                 val percent = statistics.usagePercent(count)

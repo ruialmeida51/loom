@@ -46,7 +46,6 @@ declare
     home uuid;
 begin
     -- Milestones stay hidden until ten households exist, then round down.
-    delete from public.article_reads;
     update public.household_members set active = false;
     for n in 1..9 loop
         perform pg_temp.act_as(n);
@@ -97,6 +96,28 @@ begin
     after := public.admin_health();
     assert after->'household_job'->'succeeded' = 'false', 'The latest run wins';
     assert (after->'feeds'->>'failing')::bigint = base + 1;
+    assert (after->>'refused_devices')::int = 0;
+    insert into public.notification_preferences(user_id, enabled) values ('00000000-0000-4000-8000-0000000a0010', true)
+        on conflict (user_id) do update set enabled = true;
+    insert into public.push_devices(id, user_id, token, platform, updated_at) values
+        ('00000000-0000-4000-8000-0000000a00d1', '00000000-0000-4000-8000-0000000a0010', repeat('admin-token-', 4), 'apns', now());
+    insert into public.notifications(id, user_id, household_id, title, body, event_key) values
+        ('00000000-0000-4000-8000-0000000a00e1', '00000000-0000-4000-8000-0000000a0010', home, 'Admin', 'Admin', 'admin-test'),
+        ('00000000-0000-4000-8000-0000000a00e2', '00000000-0000-4000-8000-0000000a0010', home, 'Admin', 'Admin', 'admin-test-2');
+    base := (after->'notifications'->>'failed')::bigint;
+    insert into loom_private.notification_deliveries(id, notification_id, device_id, status, last_error) values
+        ('00000000-0000-4000-8000-0000000a00f1', '00000000-0000-4000-8000-0000000a00e1',
+            '00000000-0000-4000-8000-0000000a00d1', 'dead', 'No longer authorized or superseded');
+    assert (public.admin_health()->'notifications'->>'failed')::bigint = base, 'A cancelled reminder did not fail';
+    update loom_private.notification_deliveries set last_error = 'Timed out' where id = '00000000-0000-4000-8000-0000000a00f1';
+    assert (public.admin_health()->'notifications'->>'failed')::bigint = base + 1, 'Eight failed attempts did';
+    insert into loom_private.notification_deliveries(id, notification_id, device_id, status) values
+        ('00000000-0000-4000-8000-0000000a00f2', '00000000-0000-4000-8000-0000000a00e2',
+            '00000000-0000-4000-8000-0000000a00d1', 'sending');
+    perform loom_private.finish_notification_delivery('00000000-0000-4000-8000-0000000a00f2', 'dead', 'BadDeviceToken');
+    assert not exists(select 1 from public.push_devices where id = '00000000-0000-4000-8000-0000000a00d1');
+    after := public.admin_health();
+    assert (after->>'refused_devices')::int = 1, 'A refused device is still counted once it is gone';
     assert (after->>'late_photo_deletions')::int >= 1 and (after->>'database_bytes')::bigint > 0;
     assert (public.admin_statistics()::text || after::text) !~ '(Home 1|Milk|example\.test|0000000a)', 'Only totals leave the database';
 end $$;

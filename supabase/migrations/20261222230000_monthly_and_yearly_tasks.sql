@@ -10,7 +10,7 @@ alter table public.tasks add column repeat_day smallint
 
 -- An older app that changes how often a chore repeats only writes recurrence.
 create function loom_private.clear_task_months() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql set search_path = '' as $$
 begin
     if new.recurrence <> 'weekly' then
         new.repeat_months := null;
@@ -28,7 +28,7 @@ create trigger tasks_months before insert or update of recurrence, repeat_months
 -- When a repeating chore is due after p_due, at the same time on the household's clock.
 create function loom_private.next_task_due(
     p_due timestamptz, p_zone text, p_recurrence text, p_months smallint, p_day smallint
-) returns timestamptz language plpgsql stable security definer set search_path = '' as $$
+) returns timestamptz language plpgsql stable set search_path = '' as $$
 declare v_local timestamp := p_due at time zone p_zone; v_next timestamp; v_day integer;
 begin
     if p_months is null then

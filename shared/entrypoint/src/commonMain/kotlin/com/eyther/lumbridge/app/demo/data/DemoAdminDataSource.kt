@@ -28,7 +28,6 @@ class DemoAdminDataSource : AdminDataSource {
                     shopping = 17,
                     money = 14,
                     tasks = 11,
-                    news = 4,
                 ),
             ),
         )
@@ -42,6 +41,7 @@ class DemoAdminDataSource : AdminDataSource {
                 feedJob = JobRunDomain(finishedAt = now - 12.minutes, succeeded = true),
                 sentNotifications = 212,
                 failedNotifications = 0,
+                refusedDevices = 0,
                 lateNotifications = 0,
                 feeds = 41,
                 failingFeeds = 3,

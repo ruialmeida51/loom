@@ -1,11 +1,10 @@
 package com.eyther.lumbridge.features.admin.domain.model
 
-
-
 /**
  * How many people and households use Loom. Totals only: nothing here can describe one person.
  *
- * @param weeklyHouseholds How many households there were at the end of each of the last twelve
+ * @param people Every account, in a household or not.
+ * @param weeklyHouseholds How many of today's households already existed in each of the last twelve
  * weeks, oldest first.
  */
 data class AdminStatisticsDomain(

@@ -98,12 +98,12 @@ class AccountScreenViewModel(
                 }
         }
         .observeWith(viewModelScope) { state ->
-            // Without an answer the page simply has no way in; the server checks again anyway.
+            // Without an answer the page stays as it was; the server checks again anyway.
             refreshRequests
-                .mapLatest { getAdminAccessUseCase().getOrNull() == true }
-                .updateState(state) { admin ->
+                .mapLatest { getAdminAccessUseCase() }
+                .updateState(state) { result ->
                     copy(
-                        admin = admin,
+                        isAdmin = result.getOrNull() ?: isAdmin,
                     )
                 }
         }

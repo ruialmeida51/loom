@@ -43,7 +43,6 @@ class AdminScreenViewModelTest {
                     shopping = 1,
                     money = 0,
                     tasks = 0,
-                    news = 0,
                 ),
             ),
         )

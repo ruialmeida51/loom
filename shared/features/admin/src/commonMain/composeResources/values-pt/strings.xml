@@ -17,7 +17,6 @@
     <string name="admin_shopping">Compras</string>
     <string name="admin_money">Dinheiro</string>
     <string name="admin_chores">Tarefas</string>
-    <string name="admin_news">Notícias</string>
     <string name="admin_ok">OK</string>
     <string name="admin_look">Ver</string>
     <string name="admin_all_well">Está tudo bem</string>
@@ -56,4 +55,5 @@
         <item quantity="one">Correu há %1$d hora</item>
         <item quantity="other">Correu há %1$d horas</item>
     </plurals>
+    <string name="admin_devices_refused">%1$d telemóveis recusados hoje, %2$d enviadas</string>
 </resources>

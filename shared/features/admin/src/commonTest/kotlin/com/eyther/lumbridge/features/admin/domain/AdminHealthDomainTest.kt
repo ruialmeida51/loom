@@ -18,6 +18,7 @@ class AdminHealthDomainTest {
         feedJob = JobRunDomain(finishedAt = now - 30.minutes, succeeded = true),
         sentNotifications = 10,
         failedNotifications = 0,
+        refusedDevices = 1,
         lateNotifications = 0,
         feeds = 4,
         failingFeeds = 0,
@@ -52,5 +53,13 @@ class AdminHealthDomainTest {
         assertEquals(100, full.storagePercent)
         assertEquals(1, full.attentionCount)
         assertTrue(full.photosHealthy)
+    }
+
+    @Test
+    fun refusingMorePhonesThanItReachesNeedsALook() {
+        assertTrue(healthy.notificationsHealthy, "Someone deleted the app")
+        val refused = healthy.copy(refusedDevices = healthy.sentNotifications + 1)
+        assertFalse(refused.notificationsHealthy)
+        assertEquals(1, refused.attentionCount)
     }
 }

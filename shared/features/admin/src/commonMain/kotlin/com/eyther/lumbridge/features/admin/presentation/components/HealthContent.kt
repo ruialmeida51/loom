@@ -75,7 +75,7 @@ private fun LimitsCard(health: AdminHealthDomain) {
                 limit = AdminHealthDomain.FREE_DATABASE_BYTES,
             ),
             percent = health.databasePercent,
-            warning = health.databasePercent >= AdminHealthDomain.NEARLY_FULL_PERCENT,
+            warning = health.databaseNearlyFull,
         )
         ShareBar(
             title = stringResource(Res.string.admin_storage),
@@ -84,7 +84,7 @@ private fun LimitsCard(health: AdminHealthDomain) {
                 limit = AdminHealthDomain.FREE_STORAGE_BYTES,
             ),
             percent = health.storagePercent,
-            warning = health.storagePercent >= AdminHealthDomain.NEARLY_FULL_PERCENT,
+            warning = health.storageNearlyFull,
         )
     }
 }

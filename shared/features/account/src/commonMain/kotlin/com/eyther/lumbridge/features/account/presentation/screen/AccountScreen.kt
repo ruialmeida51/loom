@@ -87,7 +87,7 @@ fun AccountScreen(
             nickname = state.profile?.nickname.orEmpty(),
             canEditNickname = state.canEditNickname,
             loading = state.loading,
-            admin = state.admin,
+            isAdmin = state.isAdmin,
             preferences = state.preferences,
             notificationsBlocked = notificationsBlocked,
             theme = state.theme,
@@ -139,7 +139,7 @@ private fun InnerAccountScreen(
     nickname: String,
     canEditNickname: Boolean,
     loading: Boolean,
-    admin: Boolean,
+    isAdmin: Boolean,
     preferences: SettingsDomain,
     notificationsBlocked: Boolean,
     theme: ThemeMode,
@@ -271,7 +271,7 @@ private fun InnerAccountScreen(
                 }
             }
         }
-        if (admin)
+        if (isAdmin)
             item {
                 GroupedSurface {
                     NavigationRow(

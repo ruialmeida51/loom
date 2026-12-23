@@ -3,11 +3,13 @@
 The database only stores rounded-down numbers, and stores nothing below ten households, so this has
 no exact count to leak. The site is useful without them: any failure simply leaves them out.
 """
+import http.client
 import json
 from pathlib import Path
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+SMALLEST_MILESTONE = 10
 
 
 def public_configuration():
@@ -15,8 +17,8 @@ def public_configuration():
     return dict(line.split('=', 1) for line in lines if '=' in line and not line.startswith('#'))
 
 
-def is_count(value):
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 10
+def is_milestone(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= SMALLEST_MILESTONE
 
 
 def fetch_milestones(open_url=urllib.request.urlopen):
@@ -29,10 +31,10 @@ def fetch_milestones(open_url=urllib.request.urlopen):
     try:
         with open_url(request, timeout=30) as response:
             rows = json.load(response)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, http.client.HTTPException) as error:
         print(f'Building without milestones: {error}')
         return None
     if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
         return None
     totals = {key: rows[0].get(key) for key in ('households', 'people')}
-    return totals if all(map(is_count, totals.values())) else None
+    return totals if all(map(is_milestone, totals.values())) else None

@@ -6,7 +6,6 @@
     <string name="sign_out">Terminar sessão</string>
     <string name="retry">Tentar novamente</string>
     <string name="invalid_nickname">Usa entre 1 e 80 caracteres no teu nome.</string>
-    <string name="ui_cancel">Cancelar</string>
     <string name="ui_edit_nickname">Editar nome</string>
     <string name="ui_nickname_help">É assim que apareces em todas as tuas casas.</string>
     <string name="ui_nickname_title">Nome</string>

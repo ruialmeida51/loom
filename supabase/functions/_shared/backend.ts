@@ -10,7 +10,10 @@ export function serviceClient() {
   });
 }
 
-/** Lets the admin screen show when a scheduled job last ran. Never fails the job itself. */
+/**
+ * Lets the admin screen show when a scheduled job last ran, and with the feeds also refreshes the
+ * website's rounded totals. Never fails the job itself.
+ */
 export async function recordJobRun(
   database: ReturnType<typeof serviceClient>,
   job: "household" | "feeds",

@@ -10,25 +10,18 @@ import androidx.compose.ui.text.font.FontWeight
 
 /** A name with its figure at the other end. */
 @Composable
-internal fun FigureLine(
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    strongTitle: Boolean = false,
-) {
+internal fun FigureLine(title: String, value: String, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.bodyMedium
     Row(modifier = modifier.fillMaxWidth()) {
         Text(
             modifier = Modifier.weight(1f),
             text = title,
-            style = if (strongTitle) MaterialTheme.typography.titleMedium else style,
+            style = style,
         )
         Text(
             text = value,
             style = style,
-            fontWeight = if (strongTitle) FontWeight.Normal else FontWeight.SemiBold,
-            color = if (strongTitle) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

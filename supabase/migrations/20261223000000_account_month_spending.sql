@@ -10,7 +10,7 @@ select e.household_id, e.account_id, date_trunc('month', e.occurred_on)::date as
        s.user_id, sum(s.amount_minor)::bigint as share_minor
 from public.expenses e
 join public.expense_shares s on s.expense_id = e.id
-where e.voided_at is null and e.account_id is not null
+where e.voided_at is null
 group by e.household_id, e.account_id, date_trunc('month', e.occurred_on)::date, s.user_id;
 revoke all on public.account_month_spending from public, anon;
 grant select on public.account_month_spending to authenticated, service_role;

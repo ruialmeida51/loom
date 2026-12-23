@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.admin.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -89,11 +88,7 @@ private fun InnerAdminScreen(
             )
         }
         error?.let { message ->
-            item(key = "error") {
-                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                    RetryNotice(message = message, onRetry = onRetry)
-                }
-            }
+            item(key = "error") { RetryNotice(message = message, onRetry = onRetry) }
         }
         if (loading) item(key = "loading") { LoadingCard() }
         item(key = tab) {

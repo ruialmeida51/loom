@@ -42,7 +42,11 @@ class AdminScreenViewModel(
     private val mutableState = MutableStateFlow(AdminState())
         .observeWith(viewModelScope) { state ->
             refreshRequests
-                .mapLatest { delayAtLeast { loadReport() } }
+                .mapLatest {
+                    // A quiet reload when the page opens again needs no minimum.
+                    if (state.value.loading || state.value.refreshing) delayAtLeast { loadReport() }
+                    else loadReport()
+                }
                 .updateState(state) { report ->
                     val error = report.statistics.errorOrNull() ?: report.health.errorOrNull()
                     copy(
@@ -58,6 +62,7 @@ class AdminScreenViewModel(
 
     override fun onTabSelected(tab: AdminTabUi) {
         logManager.debug(TAG, "📝 onTabSelected(tab($tab))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 tab = tab,
@@ -67,6 +72,7 @@ class AdminScreenViewModel(
 
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing) return
         mutableState.update { oldState ->
             oldState.copy(

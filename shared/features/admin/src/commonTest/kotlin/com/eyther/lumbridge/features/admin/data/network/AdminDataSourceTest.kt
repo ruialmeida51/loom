@@ -38,6 +38,7 @@ class AdminDataSourceTest {
                   },
                   "feed_job": null,
                   "notifications": {"sent": 7, "failed": 1, "late": 2},
+                  "refused_devices": 3,
                   "feeds": {"total": 5, "failing": 0},
                   "late_photo_deletions": 0,
                   "database_bytes": 1000,
@@ -62,7 +63,7 @@ class AdminDataSourceTest {
                   "people": 4, "new_people": 1, "active_people": 3,
                   "households": 2, "new_households": 0, "household_members": 4,
                   "weekly_households": [1, 1, 2],
-                  "households_using": {"shopping": 2, "money": 1, "tasks": 0, "news": 0}
+                  "households_using": {"shopping": 2, "money": 1, "tasks": 0}
                 }
             """,
         ) { source -> source.getStatistics() }.getOrNull()

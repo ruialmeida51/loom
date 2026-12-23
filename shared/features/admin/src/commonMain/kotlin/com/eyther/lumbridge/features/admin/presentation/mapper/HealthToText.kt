@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.features.admin.domain.model.AdminHealthDomain
 import com.eyther.lumbridge.features.admin.domain.model.JobRunDomain
 import com.eyther.lumbridge.features.admin.generated.resources.Res
+import com.eyther.lumbridge.features.admin.generated.resources.admin_devices_refused
 import com.eyther.lumbridge.features.admin.generated.resources.admin_feeds_failing
 import com.eyther.lumbridge.features.admin.generated.resources.admin_feeds_well
 import com.eyther.lumbridge.features.admin.generated.resources.admin_last_run_failed
@@ -40,10 +41,21 @@ internal fun JobRunDomain?.lastRunText(now: Instant): String {
 
 @Composable
 internal fun AdminHealthDomain.notificationsText(): String =
-    if (lateNotifications > 0) {
-        stringResource(Res.string.admin_notifications_late, lateNotifications, failedNotifications)
-    } else {
-        stringResource(Res.string.admin_notifications_sent, sentNotifications, failedNotifications)
+    when {
+        devicesMostlyRefused ->
+            stringResource(Res.string.admin_devices_refused, refusedDevices, sentNotifications)
+        lateNotifications > 0 ->
+            stringResource(
+                Res.string.admin_notifications_late,
+                lateNotifications,
+                failedNotifications,
+            )
+        else ->
+            stringResource(
+                Res.string.admin_notifications_sent,
+                sentNotifications,
+                failedNotifications,
+            )
     }
 
 @Composable

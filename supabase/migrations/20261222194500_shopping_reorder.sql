@@ -13,6 +13,7 @@ begin
     -- Share the lock insert_shopping_item_after takes, so moves and insertions cannot interleave.
     perform 1 from public.shopping_lists where id = p_list_id and household_id = p_household_id for update;
     if not found then raise exception 'shopping.message_household_access_denied'; end if;
+    -- Tells the table's triggers that only positions change, so versions stay as they are.
     perform set_config('loom.shopping_reposition', 'on', true);
     return query
         with wanted as (

@@ -23,7 +23,7 @@ internal fun AdminStatisticsResponse.toDomain(): AdminStatisticsDomain =
     )
 
 private fun HouseholdUsageResponse.toDomain(): HouseholdUsageDomain =
-    HouseholdUsageDomain(shopping = shopping, money = money, tasks = tasks, news = news)
+    HouseholdUsageDomain(shopping = shopping, money = money, tasks = tasks)
 
 internal fun AdminHealthResponse.toDomain(): AdminHealthDomain =
     AdminHealthDomain(
@@ -33,6 +33,7 @@ internal fun AdminHealthResponse.toDomain(): AdminHealthDomain =
         sentNotifications = notifications.sent,
         failedNotifications = notifications.failed,
         lateNotifications = notifications.late,
+        refusedDevices = refusedDevices,
         feeds = feeds.total,
         failingFeeds = feeds.failing,
         latePhotoDeletions = latePhotoDeletions,

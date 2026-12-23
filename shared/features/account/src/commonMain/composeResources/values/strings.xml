@@ -6,7 +6,6 @@
     <string name="sign_out">Sign out</string>
     <string name="retry">Try again</string>
     <string name="invalid_nickname">Use 1–80 characters for your nickname.</string>
-    <string name="ui_cancel">Cancel</string>
     <string name="ui_edit_nickname">Edit nickname</string>
     <string name="ui_nickname_help">This is how you appear in all your households.</string>
     <string name="ui_nickname_title">Nickname</string>

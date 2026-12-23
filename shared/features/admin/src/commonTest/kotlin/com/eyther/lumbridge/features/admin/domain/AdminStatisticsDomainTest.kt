@@ -34,6 +34,6 @@ class AdminStatisticsDomainTest {
             newHouseholds = 0,
             householdMembers = members,
             weeklyHouseholds = emptyList(),
-            householdsUsing = HouseholdUsageDomain(shopping = 0, money = 0, tasks = 0, news = 0),
+            householdsUsing = HouseholdUsageDomain(shopping = 0, money = 0, tasks = 0),
         )
 }

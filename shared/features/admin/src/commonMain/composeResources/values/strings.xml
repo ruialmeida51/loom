@@ -17,7 +17,6 @@
     <string name="admin_shopping">Shopping</string>
     <string name="admin_money">Money</string>
     <string name="admin_chores">Chores</string>
-    <string name="admin_news">News</string>
     <string name="admin_ok">OK</string>
     <string name="admin_look">Look</string>
     <string name="admin_all_well">All is well</string>
@@ -56,4 +55,5 @@
         <item quantity="one">Ran %1$d hour ago</item>
         <item quantity="other">Ran %1$d hours ago</item>
     </plurals>
+    <string name="admin_devices_refused">%1$d phones refused today, %2$d sent</string>
 </resources>
