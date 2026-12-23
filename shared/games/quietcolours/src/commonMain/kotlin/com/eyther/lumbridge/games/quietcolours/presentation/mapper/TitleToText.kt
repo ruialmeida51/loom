@@ -18,9 +18,13 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_doily
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_forest_nap
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_frog_band
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_frog_wizard
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ghost_night
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_dog
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_hot_spring
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_kitchen_floor
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_last_coin
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_microscope
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_moon_garden
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_mushroom_house
@@ -52,6 +56,10 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.STREET -> Res.string.title_street
     PictureTitleDomain.PLANT_SHELF -> Res.string.title_plant_shelf
     PictureTitleDomain.BIG_BLOOM -> Res.string.title_big_bloom
+    PictureTitleDomain.GHOST_NIGHT -> Res.string.title_ghost_night
+    PictureTitleDomain.HOT_SPRING -> Res.string.title_hot_spring
+    PictureTitleDomain.LAST_COIN -> Res.string.title_last_coin
+    PictureTitleDomain.FROG_WIZARD -> Res.string.title_frog_wizard
     PictureTitleDomain.GOOD_DOG -> Res.string.title_good_dog
     PictureTitleDomain.CHRISTMAS -> Res.string.title_christmas
     PictureTitleDomain.BRICK_PLANTS -> Res.string.title_brick_plants

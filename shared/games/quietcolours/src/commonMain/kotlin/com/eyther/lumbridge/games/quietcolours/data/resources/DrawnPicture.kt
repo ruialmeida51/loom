@@ -11,6 +11,16 @@ internal class DrawnPicture(
 
 internal val DrawnPictures = listOf(
     DrawnPicture(
+        id = "ghosts",
+        title = PictureTitleDomain.GHOST_NIGHT,
+        palette = listOf(
+            0xFF3B2F5C, 0xFF4C3D73, 0xFF6B4A3F, 0xFF573A33, 0xFF8C3F5E, 0xFF6E2F4B,
+            0xFFF4F1FF, 0xFFD8D2F2, 0xFF221A36, 0xFFF2A3B8, 0xFFF6C652, 0xFFEE8B3C,
+            0xFFC96A2A, 0xFF7FBF6A, 0xFF4E8F57, 0xFFA9E0E6, 0xFF6FB9C9, 0xFF9A6B46,
+            0xFF7C5236, 0xFFD9504C, 0xFFFFF1D2, 0xFF6A5AA0,
+        ),
+    ),
+    DrawnPicture(
         id = "christmas",
         title = PictureTitleDomain.CHRISTMAS,
         palette = listOf(
@@ -18,6 +28,17 @@ internal val DrawnPictures = listOf(
             0xFFF6C84C, 0xFFD8473F, 0xFFFFF4DF, 0xFF27355F, 0xFFF5FAFF, 0xFFB9604A,
             0xFFD07D62, 0xFF6B4A44, 0xFFF58B3C, 0xFFF2A7AE, 0xFF5B93B5, 0xFF6C6670,
             0xFF2C2430,
+        ),
+    ),
+    DrawnPicture(
+        id = "spring",
+        title = PictureTitleDomain.HOT_SPRING,
+        palette = listOf(
+            0xFFF8D9C4, 0xFFF3BFAE, 0xFFF59A7E, 0xFF7C93B8, 0xFFA3B7D3, 0xFFFFFDF8,
+            0xFF3F6E5C, 0xFF5F9476, 0xFF7CC8C9, 0xFFA5DEDA, 0xFF54A9B0, 0xFF8B8595,
+            0xFF6E687A, 0xFFA9A3B2, 0xFFB07C50, 0xFF8E603B, 0xFFCB9A6C, 0xFF33262B,
+            0xFFF39CAA, 0xFFF28C3A, 0xFF6FA850, 0xFFD2504B, 0xFFFFF0D8, 0xFFF4C552,
+            0xFF9A6844, 0xFF7A4F33, 0xFFB49BD0,
         ),
     ),
     DrawnPicture(
@@ -30,6 +51,15 @@ internal val DrawnPictures = listOf(
         ),
     ),
     DrawnPicture(
+        id = "arcade",
+        title = PictureTitleDomain.LAST_COIN,
+        palette = listOf(
+            0xFF2A2150, 0xFF3A2F6B, 0xFF1D183A, 0xFF57D3DC, 0xFFF0609E, 0xFFFFD54A,
+            0xFF8FE066, 0xFFFF8E48, 0xFFFFF4DC, 0xFF15112B, 0xFFD94A5C, 0xFFA9354A,
+            0xFF3F78D0, 0xFF2D58A3, 0xFFEFA557, 0xFFCE7F38, 0xFFFFFFFF, 0xFF9AA0C0,
+        ),
+    ),
+    DrawnPicture(
         id = "treehouse",
         title = PictureTitleDomain.TREE_HOUSE,
         palette = listOf(
@@ -37,6 +67,16 @@ internal val DrawnPictures = listOf(
             0xFF7DB887, 0xFF6B4431, 0xFF8F6044, 0xFFC08A58, 0xFFA06C44, 0xFFFFD067,
             0xFFD65A4E, 0xFFFFF4DC, 0xFF1A2138, 0xFFB58A62, 0xFFEE96A4, 0xFF58A6A6,
             0xFF3E7A55,
+        ),
+    ),
+    DrawnPicture(
+        id = "wizard",
+        title = PictureTitleDomain.FROG_WIZARD,
+        palette = listOf(
+            0xFF4B5A73, 0xFF5E6F8A, 0xFF3C485E, 0xFF8A5A38, 0xFF6B4329, 0xFFA87245,
+            0xFF6D4C9C, 0xFF53377D, 0xFFF5C451, 0xFFFFF1D6, 0xFF7DB65B, 0xFF5B9446,
+            0xFFCFE3A0, 0xFF251E30, 0xFFF29AB0, 0xFFCF4B4B, 0xFF4F86C0, 0xFF4FB3A5,
+            0xFFB9E05A, 0xFFCFE8EC, 0xFFEC8D45, 0xFF8D93A6, 0xFFB98A5E, 0xFF1F2A52,
         ),
     ),
     DrawnPicture(
