@@ -11,7 +11,7 @@ class LogManager(private val loggers: Set<Logger> = emptySet()) {
         loggers.forEach { logger -> logger.debug(tag = tag, message = message) }
     }
 
-    fun error(tag: String, message: String, throwable: Throwable? = null) {
+    fun error(tag: String, message: String, throwable: Throwable) {
         loggers.forEach { logger ->
             logger.error(tag = tag, message = message, throwable = throwable)
         }

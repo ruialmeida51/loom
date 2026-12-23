@@ -82,7 +82,6 @@ data class ExpensesState(
     val loadError: TextResource? = null,
 ) {
     val currency: String = account?.currency ?: "EUR"
-    val role: String? = members.firstOrNull { it.id == userId }?.role
     val isOwner: Boolean = members.any { it.id == userId && it.isOwner }
     // Household members plus this account's guests: everyone balances and names cover.
     private val participants: List<MemberDomain> = account?.withGuests(members) ?: members
@@ -163,12 +162,14 @@ data class ExpensesState(
     val memberNames: ImmutableMap<String, String> = participants
         .associate { it.id to it.name }
         .toImmutableMap()
-    val suggestions: ImmutableList<SuggestedSettlementDomain> = HouseholdLedgerDomain.suggestions(
-        balances,
-    )
+    val suggestions: ImmutableList<SuggestedSettlementDomain> = HouseholdLedgerDomain
+        .suggestions(balances = balances)
         .toImmutableList()
     val suggestedRepayments: ImmutableList<SuggestedRepaymentUi> = suggestions
         .map { settlement ->
+            val canRecord = settlementAvailable &&
+                account?.canRecordPayment(userId, settlement.from, settlement.to) == true
+            val counterpartyId = if (userId == settlement.from) settlement.to else settlement.from
             SuggestedRepaymentUi(
                 settlement = settlement,
                 fromName = memberNames[settlement.from],
@@ -177,17 +178,10 @@ data class ExpensesState(
                 isCurrentUserSender = userId == settlement.from,
                 isCurrentUserRecipient = userId == settlement.to,
                 busy = settling == settlement,
-                canRecord = settlementAvailable &&
-                    account?.canRecordPayment(userId, settlement.from, settlement.to) ==
-                        true,
-                recordEnabled = canRecordSettlement &&
-                    account?.canRecordPayment(userId, settlement.from, settlement.to) ==
-                        true,
+                canRecord = canRecord,
+                recordEnabled = canRecord && canRecordSettlement,
                 counterpartyAvatarPath = participants
-                    .firstOrNull {
-                        it.id ==
-                            if (userId == settlement.from) settlement.to else settlement.from
-                    }
+                    .firstOrNull { it.id == counterpartyId }
                     ?.avatarPath,
             )
         }
@@ -215,9 +209,11 @@ data class ExpensesState(
         RecurringSummaryUi.from(rules = recurring, currency = currency)
     }
 
-    val memberBalances: ImmutableList<MemberBalanceUi> = (account?.memberIds.orEmpty() +
+    // Everyone in the account, then anyone who left with something still owed.
+    private val balanceIds: Set<String> = account?.memberIds.orEmpty() +
         account?.guests.orEmpty().filterNot { it.removed }.map { it.id } +
-        balances.keys)
+        balances.keys
+    val memberBalances: ImmutableList<MemberBalanceUi> = balanceIds
         .map { id ->
             MemberBalanceUi(
                 member = participants.firstOrNull { it.id == id }
@@ -228,11 +224,13 @@ data class ExpensesState(
             )
         }
         .toImmutableList()
+    private val records: List<LedgerRecordDomain> = buildList {
+        expenses.mapTo(this) { LedgerRecordDomain.Purchase(expense = it) }
+        settlements.mapTo(this) { LedgerRecordDomain.Repayment(settlement = it) }
+    }
+
     // The loaded records, newest entry first in the order people added them.
-    val history: ImmutableList<ExpenseHistoryItemUi> = (expenses.map {
-        LedgerRecordDomain.Purchase(expense = it)
-    } +
-        settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
+    val history: ImmutableList<ExpenseHistoryItemUi> = records
         // The same order the server pages in, so a new page only ever adds rows below.
         .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
         .map { record ->

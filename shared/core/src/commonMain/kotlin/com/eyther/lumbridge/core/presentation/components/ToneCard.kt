@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
@@ -21,7 +20,6 @@ fun ToneCard(
     tone: LoomTone,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
     contentPadding: PaddingValues = PaddingValues(LoomSpacing.content),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(LoomSpacing.medium),
     content: @Composable ColumnScope.() -> Unit,
@@ -29,7 +27,7 @@ fun ToneCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
-        shape = shape,
+        shape = MaterialTheme.shapes.large,
         color = LoomColors.tone(tone).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {

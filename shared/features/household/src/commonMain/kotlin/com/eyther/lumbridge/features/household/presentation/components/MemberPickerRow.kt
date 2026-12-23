@@ -41,15 +41,15 @@ fun MemberPickerRow(
     var expanded by remember { mutableStateOf(false) }
     val selectedMember = members.firstOrNull { it.id == selectedId }
     val you = stringResource(Res.string.member_selector_you)
+    fun nameOf(member: MemberDomain): String {
+        val name = if (member.id == currentUserId) you else member.name
+        return qualifier(member)?.let { "$name · $it" } ?: name
+    }
     NavigationRow(
         modifier = modifier,
-        title = title ?: if (selectedMember != null && selectedMember.id == currentUserId) {
-            you
-        } else {
-            selectedMember?.let { member ->
-                qualifier(member)?.let { "${member.name} · $it" } ?: member.name
-            } ?: stringResource(Res.string.member_selector_choose)
-        },
+        title = title
+            ?: selectedMember?.let { nameOf(it) }
+            ?: stringResource(Res.string.member_selector_choose),
         description = label,
         glyph = if (selectedMember == null) Glyph.PERSON else null,
         leading = selectedMember?.let { member ->
@@ -74,10 +74,7 @@ fun MemberPickerRow(
                     members.forEach { member ->
                         DropdownMenuItem(
                             modifier = Modifier.semantics { selected = member.id == selectedId },
-                            text = {
-                                val name = if (member.id == currentUserId) you else member.name
-                                Text(qualifier(member)?.let { "$name · $it" } ?: name)
-                            },
+                            text = { Text(nameOf(member)) },
                             trailingIcon = {
                                 if (member.id == selectedId)
                                     LoomIcon(glyph = Glyph.CHECK, decorative = true)

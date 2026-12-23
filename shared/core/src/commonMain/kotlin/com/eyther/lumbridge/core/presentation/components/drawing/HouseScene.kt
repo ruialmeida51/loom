@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val HouseWidth = 98.dp
@@ -56,9 +57,9 @@ fun HouseScene(
     centered: Boolean = false,
 ) {
     val palette = sky.palette
+    val rise = if (centered) CenteredRise else 0.dp
     Box(modifier = modifier) {
         Canvas(Modifier.fillMaxSize()) {
-            val rise = if (centered) CenteredRise.value.toInt() else 0
             drawRect(brush = Brush.verticalGradient(colors = palette.sky))
             if (showLights) {
                 when (sky) {
@@ -75,11 +76,12 @@ fun HouseScene(
             }
             drawHill(
                 color = palette.farHill,
-                heights = listOf(44, 80, 72, 50, 28, 76, 56).raised(by = rise),
+                heights = listOf(44, 80, 72, 50, 28, 76, 56),
+                rise = rise,
             )
             if (centered) {
                 val reach = CenteredTreeReach.toPx()
-                translate(top = -CenteredRise.toPx()) {
+                translate(top = -rise.toPx()) {
                     drawTree(color = palette.tree, center = size.width / 2 - reach)
                     drawTree(color = palette.tree, center = size.width / 2 + reach)
                 }
@@ -88,7 +90,8 @@ fun HouseScene(
             }
             drawHill(
                 color = palette.nearHill,
-                heights = listOf(22, 46, 34, 26, 18, 40, 30).raised(by = rise),
+                heights = listOf(22, 46, 34, 26, 18, 40, 30),
+                rise = rise,
             )
         }
         Drawing(
@@ -96,7 +99,7 @@ fun HouseScene(
                 .align(if (centered) Alignment.BottomCenter else Alignment.BottomEnd)
                 .padding(
                     end = if (centered) 0.dp else HouseEnd,
-                    bottom = if (centered) HouseBottom + CenteredRise else HouseBottom,
+                    bottom = HouseBottom + rise,
                 )
                 .size(width = HouseWidth, height = HouseHeight),
             drawing = LoomDrawing.HOUSE,
@@ -166,11 +169,11 @@ private fun DrawScope.drawTree(color: Color, center: Float) {
 
 /**
  * One hill across the whole width, as two curves. [heights] are dp above the bottom edge for the
- * start, then each curve's two handles and its end.
+ * start, then each curve's two handles and its end, all lifted by [rise].
  */
-private fun DrawScope.drawHill(color: Color, heights: List<Int>) {
+private fun DrawScope.drawHill(color: Color, heights: List<Int>, rise: Dp) {
     val points = HillStops.zip(heights) { across, height ->
-        Offset(x = size.width * across, y = size.height - height.dp.toPx())
+        Offset(x = size.width * across, y = size.height - (height.dp + rise).toPx())
     }
     val hill = Path().apply {
         moveTo(x = points[0].x, y = points[0].y)
@@ -183,5 +186,3 @@ private fun DrawScope.drawHill(color: Color, heights: List<Int>) {
     }
     drawPath(path = hill, color = color)
 }
-
-private fun List<Int>.raised(by: Int): List<Int> = map { height -> height + by }

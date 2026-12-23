@@ -58,7 +58,7 @@ class PasswordScreenViewModel(
                 mode = mode,
             )
         }
-        onDismissError()
+        clearError()
     }
 
     override fun onEmailChanged(value: String) {
@@ -114,6 +114,10 @@ class PasswordScreenViewModel(
     override fun onDismissError() {
         logManager.debug(TAG, "📝 onDismissError()")
 
+        clearError()
+    }
+
+    private fun clearError() {
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,

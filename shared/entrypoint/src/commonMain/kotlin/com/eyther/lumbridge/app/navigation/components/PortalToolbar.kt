@@ -37,19 +37,15 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The tab roots' toolbar, after Plannot's tenant switcher: the household's badge and name open the
- * household chooser; the user's avatar, in their member colour, opens My account.
+ * household chooser; [accountAction] sits at the other end.
  */
 @Composable
 internal fun PortalToolbar(
     householdId: String?,
     householdName: String?,
     householdPicturePath: String?,
-    userId: String,
-    avatarPath: String?,
-    nickname: String,
-    loadingProfile: Boolean,
     onHousehold: () -> Unit,
-    onAccount: () -> Unit,
+    accountAction: @Composable () -> Unit,
 ) {
     val name = householdName ?: stringResource(Res.string.portal_households)
     val householdLabel = householdName?.let {
@@ -103,12 +99,6 @@ internal fun PortalToolbar(
                 decorative = true,
             )
         }
-        AccountAvatarButton(
-            userId = userId,
-            avatarPath = avatarPath,
-            nickname = nickname,
-            loadingProfile = loadingProfile,
-            onAccount = onAccount,
-        )
+        accountAction()
     }
 }

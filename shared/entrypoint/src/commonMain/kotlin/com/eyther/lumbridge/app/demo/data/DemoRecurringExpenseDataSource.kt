@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActio
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.datetime.LocalDate
 
 class DemoRecurringExpenseDataSource(private val store: DemoHouseholdStore) :
     RecurringExpenseDataSource {

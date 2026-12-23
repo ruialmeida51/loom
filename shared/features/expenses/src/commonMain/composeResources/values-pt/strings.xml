@@ -151,7 +151,7 @@
     <string name="balance_person_owes_you">%1$s deve-te</string>
     <string name="payment_i_paid_person">Paguei a %1$s</string>
     <string name="payment_person_paid_me">%1$s pagou-me</string>
-    <string name="detail_recurring">Recorrente</string>
+    <string name="detail_recurring">Despesa fixa</string>
     <string name="detail_account">Conta</string>
     <string name="receipt_title">Fotografia do recibo</string>
     <string name="receipt_add">Adicionar recibo</string>
@@ -213,7 +213,7 @@
     <string name="token_health">Saúde</string>
     <string name="token_pets">Animais</string>
     <string name="token_gifts">Presentes</string>
-    <string name="history_recurring">Recorrente</string>
+    <string name="history_recurring">Despesa fixa</string>
     <string name="money_title">Dinheiro</string>
     <string name="money_add">Despesa</string>
     <string name="money_month_spent">%1$s gastos em %2$s, a tua parte %3$s</string>

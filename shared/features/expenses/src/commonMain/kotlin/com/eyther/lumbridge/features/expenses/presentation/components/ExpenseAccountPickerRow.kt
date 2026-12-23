@@ -18,7 +18,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.form_account_fixed
+import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import org.jetbrains.compose.resources.stringResource
@@ -39,7 +39,7 @@ internal fun ExpenseAccountPickerRow(
     NavigationRow(
         modifier = modifier.testTag("expense_account_picker"),
         title = accountLabel(account),
-        description = stringResource(Res.string.form_account_fixed),
+        description = stringResource(Res.string.detail_account),
         glyph = account.glyph(),
         onClick = { expanded = true },
         enabled = canChoose,

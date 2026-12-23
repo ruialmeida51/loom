@@ -38,6 +38,7 @@ import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.app.navigation.AccountHost
 import com.eyther.lumbridge.app.navigation.AdminHost
 import com.eyther.lumbridge.app.navigation.HouseholdHost
+import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
@@ -157,13 +158,17 @@ internal fun DemoPortalHost(
             PortalToolbar(
                 householdId = store.context.id,
                 householdPicturePath = householdPicture,
-                userId = store.context.userId,
-                avatarPath = accountState.profile?.avatarPath,
                 householdName = store.context.name,
-                nickname = accountState.profile?.nickname.orEmpty(),
-                loadingProfile = accountState.loading,
                 onHousehold = { navigator.navigateTo(PortalDestination.Households) },
-                onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                accountAction = {
+                    AccountAvatarButton(
+                        userId = store.context.userId,
+                        avatarPath = accountState.profile?.avatarPath,
+                        nickname = accountState.profile?.nickname.orEmpty(),
+                        loadingProfile = accountState.loading,
+                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                    )
+                },
             )
         }
         DefaultNavDisplay(navigator = navigator, navigationState = navigationState) { destination ->
@@ -226,7 +231,6 @@ internal fun DemoPortalHost(
                                             imagePath = household.picturePath.value,
                                         ),
                                         current = household.context.id == store.context.id,
-                                        enabled = true,
                                         onClick = {
                                             onSelect(household.context.id)
                                             navigator.resetTo(PortalDestination.Household)

@@ -11,6 +11,7 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomS
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.management_confirm_name
+import com.eyther.lumbridge.features.household.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdConfirmationContentUi
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,6 +35,7 @@ fun HouseholdConfirmationBottomSheet(
         onAction = onConfirm,
         onDismiss = onDismiss,
         busy = busy,
+        dismissLabel = confirmation.dismiss?.getString() ?: stringResource(Res.string.ui_cancel),
         destructiveAction = confirmation.destructive,
         actionEnabled = canConfirm,
         actionModifier = Modifier.testTag("confirm_household_action"),

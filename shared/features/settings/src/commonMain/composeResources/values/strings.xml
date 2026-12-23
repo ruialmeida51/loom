@@ -4,10 +4,6 @@
   <string name="error_provider_unavailable">Notifications aren’t available in this build yet.</string>
   <string name="error_permission_denied">Allow notifications in your phone’s settings to receive chores.</string>
   <string name="error_registration_failed">Couldn’t register notifications. Please try again.</string>
-  <string name="ui_nickname_title">Nickname</string>
-  <string name="ui_edit_nickname">Make yourself known</string>
-  <string name="ui_nickname_help">Use the name your people know you by. It appears on lists, expenses and chores.</string>
-  <string name="ui_cancel">Cancel</string>
     <string name="consent_title">Your privacy, your choice</string>
     <string name="consent_message">Nothing optional is collected until you save. It goes to Google Firebase, and you can change it any time in You.</string>
     <string name="consent_required">Needed to run Loom</string>

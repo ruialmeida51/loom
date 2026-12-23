@@ -8,7 +8,6 @@
     <string name="ui_choose_a_preview_household">Escolhe uma casa de exemplo</string>
     <string name="token_home">Início</string>
     <string name="portal_households">Casas</string>
-    <string name="portal_my_account">A minha conta</string>
     <string name="tab_money">Dinheiro</string>
     <string name="flow_add_expense">Adicionar despesa</string>
     <string name="flow_edit_expense">Editar despesa</string>

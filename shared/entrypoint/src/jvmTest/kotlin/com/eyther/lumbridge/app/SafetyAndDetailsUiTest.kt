@@ -108,7 +108,7 @@ class SafetyAndDetailsUiTest {
             capture("household-invitation-light")
             onNodeWithTag("revoke_invitation").performScrollTo().performClick()
             onNodeWithTag("confirm_household_action").assertIsDisplayed()
-            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Keep code").performClick()
             onNodeWithText("ABC 234").assertExists()
             onNodeWithTag("revoke_invitation").performScrollTo().performClick()
             onNodeWithTag("confirm_household_action").performClick()

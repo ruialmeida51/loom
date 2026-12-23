@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.details_invite
+import com.eyther.lumbridge.features.household.generated.resources.invitation_keep
 import com.eyther.lumbridge.features.household.generated.resources.invitation_replace
 import com.eyther.lumbridge.features.household.generated.resources.invitation_replace_message
 import com.eyther.lumbridge.features.household.generated.resources.invitation_replace_title
@@ -106,6 +107,7 @@ internal fun HouseholdManagementActionUi.toConfirmation(): HouseholdConfirmation
                     },
                 ),
                 destructive = revoke,
+                dismiss = if (revoke) TextResource.Resource(Res.string.invitation_keep) else null,
             )
         is HouseholdManagementActionUi.Delete ->
             HouseholdConfirmationContentUi(

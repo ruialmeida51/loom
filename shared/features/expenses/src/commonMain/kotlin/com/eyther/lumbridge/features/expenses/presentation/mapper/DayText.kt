@@ -12,9 +12,13 @@ import org.jetbrains.compose.resources.stringResource
 /** A day as people say it: Today, Yesterday, or its date. */
 @Composable
 internal fun dayText(day: LocalDate, today: LocalDate?): String =
-    when {
-        today == null -> calendarDateText(day)
-        day == today -> stringResource(Res.string.history_today)
-        day.daysUntil(today) == 1 -> stringResource(Res.string.history_yesterday)
-        else -> calendarDateText(day)
+    recentDayText(day = day, today = today) ?: calendarDateText(day)
+
+/** Today or Yesterday, or null when the day is neither. */
+@Composable
+internal fun recentDayText(day: LocalDate, today: LocalDate?): String? =
+    when (today?.let { day.daysUntil(it) }) {
+        0 -> stringResource(Res.string.history_today)
+        1 -> stringResource(Res.string.history_yesterday)
+        else -> null
     }

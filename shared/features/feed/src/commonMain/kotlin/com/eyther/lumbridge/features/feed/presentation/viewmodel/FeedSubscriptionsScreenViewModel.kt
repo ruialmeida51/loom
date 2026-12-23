@@ -309,6 +309,10 @@ class FeedSubscriptionsScreenViewModel(
     override fun onFeedbackDismissed() {
         logManager.debug(TAG, "📝 onFeedbackDismissed()")
 
+        clearFeedback()
+    }
+
+    private fun clearFeedback() {
         mutableState.update { oldState ->
             oldState.copy(
                 feedback = null,
@@ -348,7 +352,7 @@ class FeedSubscriptionsScreenViewModel(
         feedbackJob?.cancel()
         feedbackJob = launch {
             delay(DEFAULT_ALERT_DURATION)
-            onFeedbackDismissed()
+            clearFeedback()
         }
     }
 }

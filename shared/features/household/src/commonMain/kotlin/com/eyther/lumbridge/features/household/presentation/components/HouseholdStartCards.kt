@@ -1,12 +1,10 @@
 package com.eyther.lumbridge.features.household.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.ToneCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -66,19 +65,7 @@ private fun StartCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            Surface(
-                modifier = Modifier.size(TileSize),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    LoomIcon(
-                        glyph = glyph,
-                        tint = LoomColors.tone(tone).content,
-                        decorative = true,
-                    )
-                }
-            }
+            IconTile(glyph = glyph, size = TileSize, tint = LoomColors.tone(tone).content)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,

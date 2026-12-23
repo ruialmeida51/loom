@@ -96,6 +96,7 @@ internal fun SettlementSuggestionCard(
                     )
                     secondaryAction?.let {
                         LoomSecondaryButton(
+                            // Only as wide as its word; left alone it fills the row.
                             modifier = Modifier,
                             text = it.label,
                             onClick = it.onClick,
@@ -123,13 +124,14 @@ private fun SettleButton(
         isUserSender = repayment.isCurrentUserSender,
         isUserRecipient = repayment.isCurrentUserRecipient,
     )
+    val enabled = repayment.recordEnabled || repayment.busy
     val tagged = modifier.testTag("settle_${repayment.counterpartyName}")
     if (prominent)
         LoomButton(
             modifier = tagged,
             text = label,
             onClick = onClick,
-            enabled = repayment.recordEnabled || repayment.busy,
+            enabled = enabled,
             loading = repayment.busy,
         )
     else
@@ -137,7 +139,7 @@ private fun SettleButton(
             modifier = tagged,
             text = label,
             onClick = onClick,
-            enabled = repayment.recordEnabled || repayment.busy,
+            enabled = enabled,
             loading = repayment.busy,
         )
 }

@@ -34,10 +34,10 @@
   <string name="management_demote_message">%1$s will remain in the household as a member and lose owner permissions.</string>
   <string name="management_remove">Remove</string>
   <string name="management_remove_title">Remove %1$s?</string>
-  <string name="management_departure_message">%1$s loses access to this home, and any invitation code stops working. Past expenses, payments and what’s owed stay. Regular bills keep including them until you change those.</string>
+  <string name="management_departure_message">%1$s loses access to this household, and any invitation code stops working. Past expenses, payments and what’s owed stay. Regular bills keep including them until you change those.</string>
   <string name="management_leave">Leave</string>
-  <string name="management_leave_title">Leave this home?</string>
-  <string name="management_leave_message">You lose access to this home and need a new code to come back. Past expenses, payments and what’s owed stay. Regular bills keep including you until someone changes them.</string>
+  <string name="management_leave_title">Leave this household?</string>
+  <string name="management_leave_message">You lose access to this household and need a new code to come back. Past expenses, payments and what’s owed stay. Regular bills keep including you until someone changes them.</string>
   <string name="management_delete">Delete</string>
   <string name="management_delete_title">Delete household?</string>
   <string name="management_delete_message">This permanently deletes this household and its shopping lists, chores, spending accounts, expenses, payments, history, feeds, invitations and receipt photos. Outstanding balances will be lost too. Your account and other households stay.</string>
@@ -50,7 +50,7 @@
   <string name="invitation_replace">New code</string>
   <string name="invitation_replace_title">Make a new code?</string>
   <string name="invitation_replace_message">The current code will stop working. A new code will be valid for 24 hours.</string>
-  <string name="invitation_reusable_description">This six-character code can invite several people over the next 24 hours. Owners can revoke or replace it.</string>
+  <string name="invitation_reusable_description">This six-character code can invite several people over the next 24 hours. Owners can cancel it or make a new one.</string>
   <string name="invitation_legacy">This older code cannot be displayed. Tap New code to get one with six characters.</string>
   <string name="invitation_copy">Copy</string>
   <string name="invitation_share">Share the code</string>
@@ -60,7 +60,7 @@
   <string name="management_error_changed">This household or member changed. Refresh and try again.</string>
   <string name="management_error_last_owner">Make someone else an owner before leaving or removing the last owner.</string>
   <string name="management_error_name">Type the household name exactly to confirm deletion.</string>
-  <string name="management_error_invitation_changed">The invitation changed. Refresh before replacing or revoking it.</string>
+  <string name="management_error_invitation_changed">The invitation changed. Refresh before you make a new code or cancel this one.</string>
   <string name="management_error_invitation_failed">Could not create an invitation. Please try again.</string>
   <string name="management_error_share">Sharing is unavailable here. You can copy the code instead.</string>
   <string name="invitation_expiry_details">%1$s, %2$s:%3$s</string>
@@ -69,18 +69,19 @@
     <string name="details_invite_active">A code is ready to share</string>
     <string name="invitation_title">Bring someone in</string>
     <string name="invitation_revoked">Code cancelled</string>
-    <string name="create_household_title">Name your home</string>
-    <string name="join_household_title">Join a home</string>
+    <string name="create_household_title">Name your household</string>
+    <string name="join_household_title">Join a household</string>
     <string name="start_create">Start a household</string>
     <string name="start_create_detail">Name it, then invite people</string>
     <string name="start_join">I have a code</string>
-    <string name="start_join_detail">Six characters from someone at home</string>
-    <string name="first_home_title">Let’s set up your home</string>
+    <string name="start_join_detail">Six characters from someone who lives there</string>
+    <string name="first_home_title">Let’s set up your household</string>
     <string name="first_home_description">Loom works best with everyone in it.</string>
     <string name="first_home_promise">You’ll be able to</string>
     <string name="first_home_shopping">Share one shopping list</string>
     <string name="first_home_money">Split bills without a spreadsheet</string>
     <string name="first_home_chores">Take turns on chores</string>
     <string name="households_add">Add another</string>
-    <string name="households_title">Choose a home</string>
+    <string name="households_title">Choose a household</string>
+    <string name="invitation_keep">Keep code</string>
 </resources>

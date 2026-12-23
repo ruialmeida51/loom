@@ -8,7 +8,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 
 /** Sends the account's balances once the ViewModel has everything the message needs. */
 @Composable
-internal fun BalanceShareEffect(state: ExpensesState, onHandled: () -> Unit) {
+internal fun HandleBalanceShare(state: ExpensesState, onHandled: () -> Unit) {
     val share = rememberTextSharer()
     LaunchedEffect(state.shareRequest) {
         val request = state.shareRequest ?: return@LaunchedEffect

@@ -19,7 +19,7 @@ import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.memberInitial
 import com.eyther.lumbridge.core.presentation.extensions.shimmer
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_you
 import org.jetbrains.compose.resources.stringResource
 
 private val AvatarSize = 36.dp
@@ -33,7 +33,7 @@ internal fun AccountAvatarButton(
     loadingProfile: Boolean,
     onAccount: () -> Unit,
 ) {
-    val accountLabel = stringResource(Res.string.portal_my_account)
+    val accountLabel = stringResource(Res.string.flow_you)
     Box(
         modifier = Modifier
             .size(48.dp)

@@ -151,7 +151,7 @@
     <string name="balance_person_owes_you">%1$s owes you</string>
     <string name="payment_i_paid_person">I paid %1$s</string>
     <string name="payment_person_paid_me">%1$s paid me</string>
-    <string name="detail_recurring">Recurring</string>
+    <string name="detail_recurring">Regular bill</string>
     <string name="detail_account">Account</string>
     <string name="receipt_title">Receipt photo</string>
     <string name="receipt_add">Add receipt</string>
@@ -213,7 +213,7 @@
     <string name="token_health">Health</string>
     <string name="token_pets">Pets</string>
     <string name="token_gifts">Gifts</string>
-    <string name="history_recurring">Recurring</string>
+    <string name="history_recurring">Regular bill</string>
   <string name="money_title">Money</string>
   <string name="money_add">Expense</string>
   <string name="money_month_spent">%1$s spent in %2$s, your share %3$s</string>

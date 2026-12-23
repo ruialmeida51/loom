@@ -30,7 +30,6 @@ import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuIt
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
-import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_assign_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_action

@@ -42,7 +42,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.settle_for_acc
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_pay
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_remind
-import com.eyther.lumbridge.features.expenses.presentation.components.BalanceShareEffect
+import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.OwnBalance
 import com.eyther.lumbridge.features.expenses.presentation.components.SettlementAction
@@ -68,7 +68,7 @@ fun SettleUpScreen(
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    BalanceShareEffect(state = state, onHandled = viewModel::onShareHandled)
+    HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
     val share = rememberTextSharer()
     val scope = rememberCoroutineScope()
     val accountName = state.account?.let { accountLabel(it) }.orEmpty()

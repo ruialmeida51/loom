@@ -36,7 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 fun HouseholdChoiceCard(
     household: HouseholdDomain,
     current: Boolean,
-    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -46,7 +45,6 @@ fun HouseholdChoiceCard(
             .semantics { selected = current }
             .testTag("household_choice_${household.name}"),
         onClick = onClick,
-        enabled = enabled,
         shape = MaterialTheme.shapes.large,
         color = if (current) {
             MaterialTheme.colorScheme.primaryContainer

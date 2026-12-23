@@ -1,9 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.mapper
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 
@@ -19,21 +16,6 @@ internal fun ExpenseCategoryDomain.toGlyph(): Glyph =
         ExpenseCategoryDomain.PETS -> Glyph.PAW
         ExpenseCategoryDomain.GIFTS -> Glyph.GIFT
         ExpenseCategoryDomain.OTHER -> Glyph.MONEY
-    }
-
-/** The category's colour; Other keeps the app's own primary so it stays quiet. */
-@Composable
-internal fun ExpenseCategoryDomain.toTint(): Color? =
-    when (this) {
-        ExpenseCategoryDomain.GROCERIES -> LoomColors.accent(0)
-        ExpenseCategoryDomain.FOOD_DRINK -> LoomColors.accent(1)
-        ExpenseCategoryDomain.BILLS -> LoomColors.accent(3)
-        ExpenseCategoryDomain.HOME -> LoomColors.accent(5)
-        ExpenseCategoryDomain.TRAVEL -> LoomColors.accent(2)
-        ExpenseCategoryDomain.HEALTH -> LoomColors.accent(4)
-        ExpenseCategoryDomain.PETS -> LoomColors.accent(1)
-        ExpenseCategoryDomain.GIFTS -> LoomColors.accent(4)
-        ExpenseCategoryDomain.OTHER -> null
     }
 
 /** The soft card colour behind a category, on its icon and on the amount being entered. */

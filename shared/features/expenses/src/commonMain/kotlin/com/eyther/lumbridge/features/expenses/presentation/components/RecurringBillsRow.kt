@@ -31,7 +31,6 @@ internal fun RecurringBillsRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val billCount = summary.activeCount + summary.pausedCount
     val description = when {
         summary.nextTitle != null && summary.nextOn != null ->
             stringResource(
@@ -55,10 +54,14 @@ internal fun RecurringBillsRow(
     ) {
         NavigationRow(
             modifier = Modifier.testTag("recurring_bills_row"),
-            title = if (billCount == 0) {
+            title = if (summary.billCount == 0) {
                 stringResource(Res.string.ui_recurring_expenses)
             } else {
-                pluralStringResource(Res.plurals.bills_regular, billCount, billCount)
+                pluralStringResource(
+                    Res.plurals.bills_regular,
+                    summary.billCount,
+                    summary.billCount,
+                )
             },
             description = description,
             value = summary.nextAmount,

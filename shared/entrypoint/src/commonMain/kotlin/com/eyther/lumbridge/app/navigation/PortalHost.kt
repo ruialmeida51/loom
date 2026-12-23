@@ -122,13 +122,17 @@ internal fun PortalHost(
                 householdPicturePath = householdsState.items.firstOrNull {
                     it.id == context?.id
                 }?.imagePath,
-                userId = userId,
-                avatarPath = accountState.profile?.avatarPath,
                 householdName = context?.name,
-                nickname = accountState.profile?.nickname.orEmpty(),
-                loadingProfile = accountState.loading,
                 onHousehold = { navigator.navigateTo(PortalDestination.Households) },
-                onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                accountAction = {
+                    AccountAvatarButton(
+                        userId = userId,
+                        avatarPath = accountState.profile?.avatarPath,
+                        nickname = accountState.profile?.nickname.orEmpty(),
+                        loadingProfile = accountState.loading,
+                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                    )
+                },
             )
         }
         val accountAction: @Composable () -> Unit = {

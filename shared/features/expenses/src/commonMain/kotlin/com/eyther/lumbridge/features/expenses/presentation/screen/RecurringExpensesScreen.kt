@@ -251,9 +251,9 @@ private fun RecurringBillRow(
                 text = when (rule.status) {
                     RecurringExpenseStatusDomain.ACTIVE ->
                         paysText(name = row.payerName, isYou = row.isPayerCurrentUser)
-                    else -> stringResource(
-                        if (rule.cancelled) Res.string.ui_cancelled else Res.string.ui_paused,
-                    )
+                    RecurringExpenseStatusDomain.PAUSED -> stringResource(Res.string.ui_paused)
+                    RecurringExpenseStatusDomain.CANCELLED ->
+                        stringResource(Res.string.ui_cancelled)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

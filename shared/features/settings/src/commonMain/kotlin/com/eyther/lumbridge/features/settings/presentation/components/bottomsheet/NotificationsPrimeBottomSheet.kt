@@ -56,24 +56,32 @@ fun NotificationsPrimeBottomSheet(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("notifications_prime")
-            .verticalScroll(rememberScrollState())
             .padding(LoomSpacing.content),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        IconTile(glyph = Glyph.BELL, size = 72.dp, tone = LoomTone.SKY)
-        Text(
-            text = stringResource(Res.string.notifications_prime_title),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        error?.let { ErrorNotice(message = it) }
+        // Only the words scroll, so both answers stay in reach with large text.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        ) {
+            IconTile(glyph = Glyph.BELL, size = 72.dp, tone = LoomTone.SKY)
+            Text(
+                text = stringResource(Res.string.notifications_prime_title),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            error?.let { ErrorNotice(message = it) }
+        }
         LoomButton(
             modifier = Modifier.fillMaxWidth().testTag("notifications_enable"),
             text = stringResource(action),

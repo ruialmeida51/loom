@@ -24,7 +24,6 @@ internal data class LoomSemanticColors(
     val destructiveAction: Color,
     val members: List<Color>,
     val onMember: Color,
-    val accents: List<Color>,
     val tones: Map<LoomTone, ToneColors>,
 )
 
@@ -52,7 +51,6 @@ internal val LoomLightSemanticColors = LoomSemanticColors(
     destructiveAction = Color(0xFFA2431C),
     members = MemberColors,
     onMember = Color(0xFFFFFFFF),
-    accents = MemberColors,
     tones = mapOf(
         LoomTone.MINT to ToneColors(
             container = Color(0xFFDDEFE8),
@@ -98,14 +96,6 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
     destructiveAction = Color(0xFFB4481F),
     members = MemberColors,
     onMember = Color(0xFFFFFFFF),
-    accents = listOf(
-        Color(0xFF7FDABD),
-        Color(0xFFF0B07A),
-        Color(0xFFB8ACF0),
-        Color(0xFF94C1EE),
-        Color(0xFFEDA3C8),
-        Color(0xFFC9D684),
-    ),
     tones = mapOf(
         LoomTone.MINT to ToneColors(
             container = Color(0xFF17362D),
@@ -182,16 +172,6 @@ object LoomColors {
     @Composable
     fun tone(tone: LoomTone): ToneColors =
         LocalLoomSemanticColors.current.tones.getValue(tone)
-
-    /**
-     * One of the accent colours, for things people pick a colour for (such as an expense
-     * category). Unlike [member], these are tuned to be read as ink, so they are lighter in dark.
-     */
-    @Composable
-    fun accent(index: Int): Color {
-        val palette = LocalLoomSemanticColors.current.accents
-        return palette[index.mod(palette.size)]
-    }
 
     /** A stable colour per member id, so the same person looks the same on every screen. */
     @Composable

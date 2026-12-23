@@ -15,7 +15,10 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SupabaseAccess"
 
-/** Every server call goes through here, so this is also the one place that logs their failures. */
+/**
+ * The app's way to the server. A failed [read], [write] or [watch] is logged here, so callers do
+ * not log it again. Calls made directly on [requireClient], such as signing in, are not logged.
+ */
 class SupabaseAccess(
     val client: SupabaseClient?,
     private val logManager: LogManager = LogManager(),

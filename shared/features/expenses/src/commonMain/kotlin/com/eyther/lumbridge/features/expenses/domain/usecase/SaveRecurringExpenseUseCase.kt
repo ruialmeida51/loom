@@ -9,7 +9,6 @@ import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
-import kotlinx.datetime.LocalDate
 
 /** Schedule edits affect future occurrences; active/paused state is never changed by Save. */
 class SaveRecurringExpenseUseCase(

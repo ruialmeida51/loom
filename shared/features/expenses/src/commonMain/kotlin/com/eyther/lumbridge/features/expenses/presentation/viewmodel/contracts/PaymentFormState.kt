@@ -29,11 +29,14 @@ data class PaymentFormState(
 ) {
     val currency: String = account?.currency ?: "EUR"
 
-    // What Save is about to record, once the amount reads as money.
-    val saveAmount: String? = runCatching {
-            MoneyDomain.parse(text = amount, currency = currency).formatted()
-        }
+    // Null while what is typed does not read as money yet.
+    private val typedAmount: MoneyDomain? = runCatching {
+        MoneyDomain.parse(text = amount, currency = currency)
+    }
         .getOrNull()
+
+    // What Save is about to record.
+    val saveAmount: String? = typedAmount?.formatted()
 
     // Ways to send this payment, when the person paying is the one recording it and the recipient
     // shares how they like to be paid. The amount is in major units, ready for a payment link.
@@ -58,13 +61,14 @@ data class PaymentFormState(
         val handles = paymentHandles[to] ?: return null
         val isPayingSomeone = payment == null && from == userId && to != userId
         if (!isPayingSomeone || handles.isEmpty) return null
-        val typed = runCatching { MoneyDomain.parse(text = amount, currency = currency) }
-            .getOrNull()
-
         return PayOptionsUi(
             recipientName = members.firstOrNull { it.id == to }?.name.orEmpty(),
             handles = handles,
-            amount = if (typed != null && typed.minorUnits > 0) typed.inputText() else null,
+            amount = if (typedAmount != null && typedAmount.minorUnits > 0) {
+                typedAmount.inputText()
+            } else {
+                null
+            },
             currency = currency,
         )
     }

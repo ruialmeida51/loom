@@ -13,11 +13,11 @@ class PlatformLogger(
         if (detailed) write(tag, message)
     }
 
-    override fun error(tag: String, message: String, throwable: Throwable?) {
-        val details = when {
-            throwable == null -> ""
-            detailed -> "\n${throwable.stackTraceToString()}"
-            else -> " (${throwable.typeNames()})"
+    override fun error(tag: String, message: String, throwable: Throwable) {
+        val details = if (detailed) {
+            "\n${throwable.stackTraceToString()}"
+        } else {
+            " (${throwable.typeNames()})"
         }
         write(tag, message + details)
     }

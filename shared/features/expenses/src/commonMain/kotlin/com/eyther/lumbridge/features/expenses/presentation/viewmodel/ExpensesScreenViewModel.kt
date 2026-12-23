@@ -183,19 +183,20 @@ class ExpensesScreenViewModel(
             // A line under the balance; failing to load it leaves what was there, quietly.
             refreshRequests
                 .flatMapLatest {
-                    val month = today(context.timeZone)
-                    getMonthSpendingStreamUseCase(month = month).map { month to it }
+                    val today = today(context.timeZone)
+                    getMonthSpendingStreamUseCase(month = today).map { result -> today to result }
                 }
-                .updateState(state) { (month, result) ->
+                .updateState(state) { (today, result) ->
                     when (result) {
                         is AppResult.Success -> copy(
-                            today = month,
+                            today = today,
                             monthSpending = result.value,
                         )
                         is AppResult.Failure -> this
                     }
                 }
         }
+
     override val state = mutableState.asStateFlow()
 
     init {
@@ -257,6 +258,10 @@ class ExpensesScreenViewModel(
     override fun onAccountsVisibilityChanged(value: Boolean) {
         logManager.debug(TAG, "📝 onAccountsVisibilityChanged(value($value))")
 
+        showAccounts(value)
+    }
+
+    private fun showAccounts(value: Boolean) {
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
@@ -270,7 +275,7 @@ class ExpensesScreenViewModel(
 
         if (state.value.busy) return
         if (state.value.account?.id == id) {
-            onAccountsVisibilityChanged(false)
+            showAccounts(false)
             return
         }
         mutableState.update { oldState ->
@@ -642,6 +647,10 @@ class ExpensesScreenViewModel(
     override fun onLoadMoreHistory() {
         logManager.debug(TAG, "📝 onLoadMoreHistory()")
 
+        loadMoreHistory()
+    }
+
+    private fun loadMoreHistory() {
         // After a failure the reader retries explicitly, rather than every scroll asking again.
         // The flag is set before the request on the main thread, so a second call returns here.
         if (!state.value.historyPagination.canLoadMore) return
@@ -661,7 +670,7 @@ class ExpensesScreenViewModel(
                 loadMoreHistoryError = null,
             )
         }
-        onLoadMoreHistory()
+        loadMoreHistory()
     }
 
     override fun onContentChanged() {

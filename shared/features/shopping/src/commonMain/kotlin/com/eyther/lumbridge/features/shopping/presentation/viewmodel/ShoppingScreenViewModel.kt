@@ -196,7 +196,7 @@ class ShoppingScreenViewModel(
         logManager.debug(TAG, "📝 onClearBasketRequested()")
 
         if (!state.value.canClearBasket) return
-        onDismissUndo()
+        dismissUndo()
         mutableState.update { oldState ->
             oldState.copy(
                 basketToClear = oldState.completedItems,
@@ -281,7 +281,7 @@ class ShoppingScreenViewModel(
         pendingPositions = pendingPositions + moved
         waitingReorders += 1
         applyPositions(positions = moved)
-        onDismissError()
+        clearError()
         launch {
             // The server keeps the last order it receives, so drags are sent one at a time.
             val result = reorderMutex.withLock {
@@ -463,6 +463,10 @@ class ShoppingScreenViewModel(
     override fun onDismissUndo() {
         logManager.debug(TAG, "📝 onDismissUndo()")
 
+        dismissUndo()
+    }
+
+    private fun dismissUndo() {
         undoExpiryJob?.cancel()
         undoExpiryJob = null
         undoRevision += 1L
@@ -477,7 +481,7 @@ class ShoppingScreenViewModel(
     override fun onListSelected(id: String) {
         logManager.debug(TAG, "📝 onListSelected(id($id))")
 
-        onDismissUndo()
+        dismissUndo()
         mutableState.update { oldState ->
             oldState.copy(
                 selectedListId = id,
@@ -499,6 +503,10 @@ class ShoppingScreenViewModel(
     override fun onAddSheetVisibilityChanged(value: Boolean) {
         logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
 
+        showAddSheet(value)
+    }
+
+    private fun showAddSheet(value: Boolean) {
         if (!value && state.value.busy) return
 
         if (value) {
@@ -768,6 +776,10 @@ class ShoppingScreenViewModel(
     override fun onDismissError() {
         logManager.debug(TAG, "📝 onDismissError()")
 
+        clearError()
+    }
+
+    private fun clearError() {
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -786,7 +798,7 @@ class ShoppingScreenViewModel(
                 refreshing = true,
             )
         }
-        onDismissError()
+        clearError()
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 
@@ -1026,7 +1038,7 @@ class ShoppingScreenViewModel(
                 message = TextResource.Resource(Res.string.item_restored),
             )
         } else {
-            onAddSheetVisibilityChanged(true)
+            showAddSheet(true)
             inputState.value =
                 InnerInputState(
                     name = item.name,
@@ -1283,7 +1295,7 @@ class ShoppingScreenViewModel(
                     if (offerUndo) {
                         undoExpiryJob = launch {
                             delay(DEFAULT_ACTION_ALERT_DURATION)
-                            onDismissUndo()
+                            dismissUndo()
                         }
                     }
                 }

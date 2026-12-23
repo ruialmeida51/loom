@@ -139,6 +139,10 @@ class FeedScreenViewModel(
     override fun onSourcesChanged() {
         logManager.debug(TAG, "📝 onSourcesChanged()")
 
+        reloadSources()
+    }
+
+    private fun reloadSources() {
         sourcesRefreshRequests.update { oldState -> oldState + 1 }
         requestFirstPage(clearItems = false)
     }
@@ -208,6 +212,10 @@ class FeedScreenViewModel(
     override fun onLoadMore() {
         logManager.debug(TAG, "📝 onLoadMore()")
 
+        loadMore()
+    }
+
+    private fun loadMore() {
         // The job, not a state flag, stops a second read of the same page.
         if (loadMoreJob?.isActive == true) return
         val current = state.value
@@ -250,7 +258,7 @@ class FeedScreenViewModel(
                 loadMoreError = null,
             )
         }
-        onLoadMore()
+        loadMore()
     }
 
     override fun onRetry() {
@@ -360,7 +368,7 @@ class FeedScreenViewModel(
                             busy = false,
                         )
                     }
-                    onSourcesChanged()
+                    reloadSources()
                 }
                 is AppResult.Failure ->
                     if (result.error is FeedError.RefreshFailed) {
@@ -372,7 +380,7 @@ class FeedScreenViewModel(
                                 error = result.error.toFeedTextResource(),
                             )
                         }
-                        onSourcesChanged()
+                        reloadSources()
                     } else
                         mutableState.update { oldState ->
                             oldState.copy(

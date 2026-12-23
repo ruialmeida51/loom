@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +37,6 @@ import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryU
 import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 private val PiggyWidth = 96.dp

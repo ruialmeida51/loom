@@ -204,6 +204,10 @@ class RecurringExpensesScreenViewModel(
     override fun onDismissError() {
         logManager.debug(TAG, "📝 onDismissError()")
 
+        clearError()
+    }
+
+    private fun clearError() {
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -228,7 +232,7 @@ class RecurringExpensesScreenViewModel(
                 refreshing = true,
             )
         }
-        onDismissError()
+        clearError()
         refreshRequests.update { oldVersion -> oldVersion + 1 }
     }
 }

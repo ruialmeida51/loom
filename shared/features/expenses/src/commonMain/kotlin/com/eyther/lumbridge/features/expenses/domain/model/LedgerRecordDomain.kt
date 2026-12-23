@@ -49,10 +49,7 @@ sealed interface LedgerRecordDomain {
 
     companion object {
         // Newest entry first, whatever date it carries. The server pages in this same order.
-        val NEWEST_FIRST: Comparator<LedgerRecordDomain> = compareByDescending<LedgerRecordDomain> {
-            it.createdAt
-        }
-            .thenBy { it.id }
+        val NEWEST_FIRST = compareByDescending<LedgerRecordDomain> { it.createdAt }.thenBy { it.id }
 
         private fun enteredAt(value: String): Instant =
             Instant.parseOrNull(value) ?: Instant.DISTANT_PAST

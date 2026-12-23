@@ -50,7 +50,7 @@
     <string name="invitation_replace">Novo código</string>
     <string name="invitation_replace_title">Criar um novo código?</string>
     <string name="invitation_replace_message">O código atual vai deixar de funcionar. Um código novo fica válido durante 24 horas.</string>
-    <string name="invitation_reusable_description">Este código de seis caracteres pode convidar várias pessoas nas próximas 24 horas. Os proprietários podem revogá-lo ou substituí-lo.</string>
+    <string name="invitation_reusable_description">Este código de seis caracteres pode convidar várias pessoas nas próximas 24 horas. Os proprietários podem cancelá-lo ou criar um novo.</string>
     <string name="invitation_legacy">Não é possível mostrar este código antigo. Toca em Novo código para teres um de seis caracteres.</string>
     <string name="invitation_copy">Copiar</string>
     <string name="invitation_share">Partilhar o código</string>
@@ -60,7 +60,7 @@
     <string name="management_error_changed">Esta casa ou este membro mudou. Atualiza e tenta novamente.</string>
     <string name="management_error_last_owner">Torna outra pessoa proprietária antes de saíres ou de removeres o último proprietário.</string>
     <string name="management_error_name">Escreve o nome exato da casa para confirmares a eliminação.</string>
-    <string name="management_error_invitation_changed">O convite mudou. Atualiza antes de o substituíres ou revogares.</string>
+    <string name="management_error_invitation_changed">O convite mudou. Atualiza antes de criares um novo código ou cancelares este.</string>
     <string name="management_error_invitation_failed">Não foi possível criar um convite. Tenta novamente.</string>
     <string name="management_error_share">Não é possível partilhar aqui. Podes copiar o código.</string>
     <string name="invitation_expiry_details">%1$s, %2$s:%3$s</string>
@@ -83,4 +83,5 @@
     <string name="first_home_chores">Alternar as tarefas</string>
     <string name="households_add">Adicionar outra</string>
     <string name="households_title">Escolhe uma casa</string>
+    <string name="invitation_keep">Manter código</string>
 </resources>

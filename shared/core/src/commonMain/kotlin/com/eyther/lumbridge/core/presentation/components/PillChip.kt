@@ -3,8 +3,6 @@ package com.eyther.lumbridge.core.presentation.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -32,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
-import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 private val PillHeight = 40.dp
 private val PillGlyphSize = 18.dp
@@ -51,7 +47,6 @@ fun PillChip(
     modifier: Modifier = Modifier,
     leadingGlyph: Glyph? = null,
     leading: (@Composable () -> Unit)? = null,
-    trailingGlyph: Glyph? = null,
     role: Role = Role.Tab,
     enabled: Boolean = true,
 ) {
@@ -87,7 +82,7 @@ fun PillChip(
                     leadingGlyph != null -> 12.dp
                     else -> 16.dp
                 },
-                end = if (trailingGlyph != null) 10.dp else 16.dp,
+                end = 16.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -109,14 +104,6 @@ fun PillChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            trailingGlyph?.let {
-                LoomIcon(
-                    modifier = Modifier.size(16.dp),
-                    glyph = it,
-                    tint = LocalContentColor.current,
-                    decorative = true,
-                )
-            }
         }
     }
 }
@@ -151,36 +138,7 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The line above a pill row: what the pills are on the left and the row's own actions on the
- * right, so the pills can scroll edge to edge with nothing pinned beside them. Share, when a
- * screen offers it, is the first action here, so it sits in the same place on every screen.
- */
-@Composable
-fun PillRowHeader(
-    title: String,
-    modifier: Modifier = Modifier,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-            verticalAlignment = Alignment.CenterVertically,
-            content = actions,
-        )
-    }
-}
-
-/** A small labelled action for a [PillRowHeader], such as Favourites. */
+/** A small labelled action beside pills or a title, such as Today on the calendar. */
 @Composable
 fun PillRowAction(
     label: String,

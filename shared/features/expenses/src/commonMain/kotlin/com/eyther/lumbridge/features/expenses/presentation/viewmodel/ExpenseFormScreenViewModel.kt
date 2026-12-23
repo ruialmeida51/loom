@@ -174,7 +174,7 @@ class ExpenseFormScreenViewModel(
         logManager.debug(TAG, "📝 onReceiptRetry()")
 
         if (state.value.receiptPending) {
-            onSave()
+            save()
             return
         }
         if (state.value.receiptLoading || state.value.busy) return
@@ -485,6 +485,10 @@ class ExpenseFormScreenViewModel(
     override fun onSave() {
         logManager.debug(TAG, "📝 onSave()")
 
+        save()
+    }
+
+    private fun save() {
         if (!state.value.canSave) return
         val account = state.value.account ?: return
         val input = inputState.value

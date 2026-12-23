@@ -52,7 +52,6 @@ fun PasswordScreen(
     )
     InnerPasswordScreen(
         mode = state.mode,
-        isNewAccount = state.isNewAccount,
         email = state.email,
         password = state.password,
         acceptedTerms = state.acceptedTerms,
@@ -73,7 +72,6 @@ fun PasswordScreen(
 @Composable
 private fun InnerPasswordScreen(
     mode: PasswordModeUi,
-    isNewAccount: Boolean,
     email: String,
     password: String,
     acceptedTerms: Boolean,
@@ -89,6 +87,7 @@ private fun InnerPasswordScreen(
     onBack: () -> Unit,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
+    val isNewAccount = mode == PasswordModeUi.NEW_ACCOUNT
     val submitLabel = if (isNewAccount) Res.string.ui_create_account else Res.string.ui_sign_in
     AuthenticationLayout(onBack = onBack) {
         PageHeading(

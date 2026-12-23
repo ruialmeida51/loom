@@ -47,9 +47,9 @@ import com.eyther.lumbridge.features.expenses.generated.resources.history_empty
 import com.eyther.lumbridge.features.expenses.generated.resources.money_add
 import com.eyther.lumbridge.features.expenses.generated.resources.money_title
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_recurring_expenses
-import com.eyther.lumbridge.features.expenses.presentation.components.BalanceShareEffect
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountChips
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseHistoryRow
+import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.HistoryDayTitle
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySummaryCard
@@ -80,7 +80,7 @@ fun ExpensesScreen(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val listState = rememberLazyListState()
-    BalanceShareEffect(state = state, onHandled = viewModel::onShareHandled)
+    HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -294,7 +294,7 @@ private fun InnerExpensesScreen(
                     // An archived account with no bills has nothing to open.
                     val showsBills = recurringSummary != null &&
                         (!account.archived ||
-                            recurringSummary.activeCount + recurringSummary.pausedCount > 0)
+                            recurringSummary.billCount > 0)
                     if (recurringSummary != null && showsBills)
                         item(key = "recurring_summary") {
                             RecurringBillsRow(

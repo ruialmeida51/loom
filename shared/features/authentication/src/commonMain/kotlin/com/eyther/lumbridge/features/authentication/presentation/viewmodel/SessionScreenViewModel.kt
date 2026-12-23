@@ -123,7 +123,7 @@ class SessionScreenViewModel(
                                 when (result) {
                                     is AppResult.Success -> {
                                         if (result.value.none { it.id == context.id }) {
-                                            onHouseholdExited(
+                                            leaveHousehold(
                                                 householdId = context.id,
                                                 explicit = false,
                                             )
@@ -243,8 +243,12 @@ class SessionScreenViewModel(
     }
 
     override fun onHouseholdExited(householdId: String, explicit: Boolean) {
-        logManager.debug(TAG, "📝 onHouseholdExited(explicit($explicit))")
+        logManager.debug(TAG, "📝 onHouseholdExited(householdId($householdId))")
 
+        leaveHousehold(householdId = householdId, explicit = explicit)
+    }
+
+    private fun leaveHousehold(householdId: String, explicit: Boolean) {
         val userId = state.value.userId ?: return
         if (state.value.context?.id != householdId || state.value.signingOut) return
         restoreJob?.cancel()

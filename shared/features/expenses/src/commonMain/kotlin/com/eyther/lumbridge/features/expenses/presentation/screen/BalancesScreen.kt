@@ -31,7 +31,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_ow
 import com.eyther.lumbridge.features.expenses.generated.resources.everyone_title
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_for_shared
-import com.eyther.lumbridge.features.expenses.presentation.components.BalanceShareEffect
+import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.MemberBalanceRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.OwnBalance
@@ -51,7 +51,7 @@ fun BalancesScreen(
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    BalanceShareEffect(state = state, onHandled = viewModel::onShareHandled)
+    HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,

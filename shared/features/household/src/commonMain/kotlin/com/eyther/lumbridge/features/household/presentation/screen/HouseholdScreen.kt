@@ -90,7 +90,6 @@ private fun InnerHouseholdScreen(
                     HouseholdChoiceCard(
                         household = household,
                         current = household.id == currentHouseholdId,
-                        enabled = true,
                         onClick = { onSelect(household) },
                     )
                 }

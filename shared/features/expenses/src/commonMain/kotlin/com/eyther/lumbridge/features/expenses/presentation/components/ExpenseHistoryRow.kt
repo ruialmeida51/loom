@@ -31,6 +31,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -41,7 +42,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.history_origin
 import com.eyther.lumbridge.features.expenses.generated.resources.history_paid_by
 import com.eyther.lumbridge.features.expenses.generated.resources.history_recurring
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
-import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
@@ -78,18 +79,16 @@ internal fun ExpenseHistoryRow(
         calendarShortDateText(item.calendarDate, currentYear = currentYear)
     }
     when (item) {
-        is ExpenseHistoryItemUi.Purchase ->
+        is ExpenseHistoryItemUi.Purchase -> {
+            val paidBy = stringResource(
+                Res.string.history_paid_by,
+                item.payerName ?: stringResource(Res.string.former_member),
+            )
             HistoryCard(
                 title = item.expense.title,
-                subtitle = stringResource(
-                    Res.string.history_paid_by,
-                    item.payerName ?: stringResource(Res.string.former_member),
-                )
-                    .let { paid ->
-                        item.originalAmount?.let {
-                            stringResource(Res.string.history_original, paid, it)
-                        } ?: paid
-                    },
+                subtitle = item.originalAmount
+                    ?.let { stringResource(Res.string.history_original, paidBy, it) }
+                    ?: paidBy,
                 amount = item.amount,
                 date = date,
                 glyph = item.expense.category.toGlyph(),
@@ -99,8 +98,7 @@ internal fun ExpenseHistoryRow(
                     name = item.payerName.orEmpty(),
                     avatarPath = item.payerAvatarPath,
                 ),
-                emphasis = item.expense.category.toTint()
-                    ?: MaterialTheme.colorScheme.primary,
+                tone = item.expense.category.toTone(),
                 amountColor = MaterialTheme.colorScheme.onSurface,
                 canManage = item.canManage,
                 enabled = enabled,
@@ -112,7 +110,13 @@ internal fun ExpenseHistoryRow(
                 onEdit = { onEditExpense(item.expense) },
                 onDelete = { onDeleteExpense(item.expense) },
             )
-        is ExpenseHistoryItemUi.Repayment ->
+        }
+        is ExpenseHistoryItemUi.Repayment -> {
+            val direction = when {
+                item.isUserSender -> MaterialTheme.colorScheme.error
+                item.isUserRecipient -> LoomColors.positive
+                else -> MaterialTheme.colorScheme.primary
+            }
             HistoryCard(
                 title = paymentTitle(
                     fromName = item.fromName,
@@ -124,11 +128,8 @@ internal fun ExpenseHistoryRow(
                 amount = item.amount,
                 date = date,
                 glyph = Glyph.CHECK,
-                emphasis = when {
-                    item.isUserSender -> MaterialTheme.colorScheme.error
-                    item.isUserRecipient -> LoomColors.positive
-                    else -> MaterialTheme.colorScheme.primary
-                },
+                tint = direction,
+                amountColor = direction,
                 canManage = item.canManage,
                 enabled = enabled,
                 first = first,
@@ -139,6 +140,7 @@ internal fun ExpenseHistoryRow(
                 onEdit = { onEditSettlement(item.settlement) },
                 onDelete = { onDeleteSettlement(item.settlement) },
             )
+        }
     }
 }
 
@@ -156,7 +158,7 @@ private fun HistoryCard(
     amount: String,
     date: String?,
     glyph: Glyph,
-    emphasis: Color,
+    amountColor: Color,
     canManage: Boolean,
     enabled: Boolean,
     first: Boolean,
@@ -166,7 +168,8 @@ private fun HistoryCard(
     onOpen: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    amountColor: Color = emphasis,
+    tone: LoomTone? = null,
+    tint: Color? = null,
     person: HistoryPerson? = null,
     recurring: Boolean = false,
 ) {
@@ -186,7 +189,7 @@ private fun HistoryCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
-            IconTile(glyph = glyph, size = EntryIconSize, tint = emphasis)
+            IconTile(glyph = glyph, size = EntryIconSize, tint = tint, tone = tone)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),

@@ -4,10 +4,6 @@
     <string name="error_provider_unavailable">As notificações ainda não estão disponíveis nesta versão.</string>
     <string name="error_permission_denied">Permite as notificações nas definições do telemóvel para receberes as tarefas.</string>
     <string name="error_registration_failed">Não foi possível ativar as notificações. Tenta novamente.</string>
-    <string name="ui_nickname_title">Nome</string>
-    <string name="ui_edit_nickname">Dá-te a conhecer</string>
-    <string name="ui_nickname_help">Usa o nome pelo qual os teus te conhecem. Aparece nas listas, despesas e tarefas.</string>
-    <string name="ui_cancel">Cancelar</string>
     <string name="consent_title">A tua privacidade, a tua escolha</string>
     <string name="consent_message">Nada opcional é recolhido até guardares. Vai para o Google Firebase e podes mudar quando quiseres em Tu.</string>
     <string name="consent_required">Necessário para o Loom</string>
