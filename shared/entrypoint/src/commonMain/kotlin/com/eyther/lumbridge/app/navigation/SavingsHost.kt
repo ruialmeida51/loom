@@ -94,6 +94,7 @@ internal fun SavingsHost(onBack: () -> Unit) {
                     FlowScaffold(
                         title = goalState.goal?.name.orEmpty(),
                         onBack = navigator::goBack,
+                        backEnabled = !goalState.busy,
                         actions = {
                             if (goalState.goal != null)
                                 EditAndDelete(
@@ -131,6 +132,7 @@ internal fun SavingsHost(onBack: () -> Unit) {
                             },
                         )
                     }
+                    BusyNavigationGuard(busy = goalState.busy)
                 }
                 is SavingsDestination.GoalForm -> {
                     val viewModel: SavingsGoalFormScreenViewModelContract = koinViewModel {

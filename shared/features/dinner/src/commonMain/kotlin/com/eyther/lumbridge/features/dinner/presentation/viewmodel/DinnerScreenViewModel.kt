@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
@@ -13,7 +12,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
@@ -24,6 +23,7 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_week_plan
 import com.eyther.lumbridge.features.dinner.presentation.mapper.movedByWeeks
 import com.eyther.lumbridge.features.dinner.presentation.mapper.toDinnerTextResource
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
+import com.eyther.lumbridge.features.dinner.presentation.model.UnsavedItems
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -51,7 +51,7 @@ class DinnerScreenViewModel(
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getShoppingStreamUseCase: GetShoppingStreamUseCase,
     private val getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
-    private val getAtHomeIngredientsStreamUseCase: GetAtHomeIngredientsStreamUseCase,
+    private val getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
     private val setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
     private val planDinnersUseCase: PlanDinnersUseCase,
     private val addIngredientsToListUseCase: AddIngredientsToListUseCase,
@@ -60,8 +60,7 @@ class DinnerScreenViewModel(
 ) : DinnerScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
 
-    // Kept until the items are saved, so a second try after a lost reply is the same items.
-    private val unsavedItemIds = mutableMapOf<String, String>()
+    private val unsavedItems = UnsavedItems()
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(
         DinnerState(userId = context.userId, today = today(context.timeZone)),
@@ -101,6 +100,9 @@ class DinnerScreenViewModel(
                         is AppResult.Success ->
                             copy(
                                 members = result.value.toImmutableList(),
+                                kitchen = kitchen.copy(
+                                    people = result.value.count { it.active },
+                                ),
                             )
                         // Names are extra here; the people themselves are House's to report.
                         is AppResult.Failure -> this
@@ -134,10 +136,10 @@ class DinnerScreenViewModel(
             }
         }
         .observeWith(viewModelScope) { state ->
-            getAtHomeIngredientsStreamUseCase().updateState(state) { atHome ->
+            getKitchenChoicesStreamUseCase().updateState(state) { choices ->
                 copy(
                     kitchen = kitchen.copy(
-                        atHome = atHome,
+                        choices = choices,
                     ),
                 )
             }
@@ -180,7 +182,6 @@ class DinnerScreenViewModel(
                 DinnerDayDomain.of(day = current.today, meal = meal, cookId = context.userId),
             ),
             action = DinnerActionUi.COOK,
-            onlyIfEmpty = true,
             message = Res.string.dinner_planned,
         )
     }
@@ -196,9 +197,7 @@ class DinnerScreenViewModel(
 
         val list = state.value.list ?: return
         if (state.value.busy || ingredients.isEmpty()) return
-        val items = ingredients.associateBy { ingredient ->
-            unsavedItemIds.getOrPut("${list.id}/${ingredient.key}/${ingredient.amount}") { newId() }
-        }
+        val items = unsavedItems.byId(ingredients = ingredients, listId = list.id)
         startAction(action = DinnerActionUi.ADD_TO_LIST)
         launch {
             val result = addIngredientsToListUseCase(
@@ -206,7 +205,7 @@ class DinnerScreenViewModel(
                 listId = list.id,
             )
             if (result is AppResult.Success) {
-                unsavedItemIds.clear()
+                unsavedItems.onSaved()
                 mutableState.update { oldState ->
                     oldState.copy(
                         kitchen = oldState.kitchen.copy(
@@ -250,7 +249,6 @@ class DinnerScreenViewModel(
         planDays(
             days = days,
             action = DinnerActionUi.FILL_WEEK,
-            onlyIfEmpty = true,
             message = Res.string.dinner_week_planned,
         )
     }
@@ -280,16 +278,16 @@ class DinnerScreenViewModel(
         }
     }
 
+    /** Never over what somebody else planned a moment ago. */
     private fun planDays(
         days: List<DinnerDayDomain>,
         action: DinnerActionUi,
-        onlyIfEmpty: Boolean,
         message: StringResource,
     ) {
         if (state.value.busy) return
         startAction(action = action)
         launch {
-            val result = planDinnersUseCase(days = days, onlyIfEmpty = onlyIfEmpty)
+            val result = planDinnersUseCase(days = days, onlyIfEmpty = true)
             finishAction(result = result)
             if (result is AppResult.Success) {
                 showFeedback(TextResource.Resource(message))

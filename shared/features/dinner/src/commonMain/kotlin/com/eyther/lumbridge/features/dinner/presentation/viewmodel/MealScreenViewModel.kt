@@ -4,24 +4,24 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
-import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_added
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_meal_deleted
 import com.eyther.lumbridge.features.dinner.presentation.mapper.toDinnerTextResource
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
+import com.eyther.lumbridge.features.dinner.presentation.model.UnsavedItems
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -49,8 +49,9 @@ class MealScreenViewModel(
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getShoppingStreamUseCase: GetShoppingStreamUseCase,
     private val getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
-    private val getAtHomeIngredientsStreamUseCase: GetAtHomeIngredientsStreamUseCase,
+    private val getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
     private val setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
+    private val setMealServingsUseCase: SetMealServingsUseCase,
     private val deleteMealUseCase: DeleteMealUseCase,
     private val addIngredientsToListUseCase: AddIngredientsToListUseCase,
     private val context: HouseholdContextDomain,
@@ -58,8 +59,7 @@ class MealScreenViewModel(
 ) : MealScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
 
-    // Kept until the items are saved, so a second try after a lost reply is the same items.
-    private val unsavedItemIds = mutableMapOf<String, String>()
+    private val unsavedItems = UnsavedItems()
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(
         MealState(userId = context.userId, today = today(context.timeZone)),
@@ -100,6 +100,9 @@ class MealScreenViewModel(
                         is AppResult.Success ->
                             copy(
                                 members = result.value.toImmutableList(),
+                                kitchen = kitchen.copy(
+                                    people = result.value.count { it.active },
+                                ),
                             )
                         // Names are extra here; the people themselves are House's to report.
                         is AppResult.Failure -> this
@@ -133,10 +136,10 @@ class MealScreenViewModel(
             }
         }
         .observeWith(viewModelScope) { state ->
-            getAtHomeIngredientsStreamUseCase().updateState(state) { atHome ->
+            getKitchenChoicesStreamUseCase().updateState(state) { choices ->
                 copy(
                     kitchen = kitchen.copy(
-                        atHome = atHome,
+                        choices = choices,
                     ),
                 )
             }
@@ -168,11 +171,7 @@ class MealScreenViewModel(
     override fun onServingsChanged(servings: Int) {
         logManager.debug(TAG, "📝 onServingsChanged(servings($servings))")
 
-        mutableState.update { oldState ->
-            oldState.copy(
-                servingsInput = servings.coerceIn(1, MealDomain.MAX_SERVES),
-            )
-        }
+        setMealServingsUseCase(mealKey = params.mealKey, servings = servings)
     }
 
     override fun onAddToList(ingredients: List<IngredientDomain>) {
@@ -180,9 +179,7 @@ class MealScreenViewModel(
 
         val list = state.value.list ?: return
         if (state.value.busy || ingredients.isEmpty()) return
-        val items = ingredients.associateBy { ingredient ->
-            unsavedItemIds.getOrPut("${list.id}/${ingredient.key}/${ingredient.amount}") { newId() }
-        }
+        val items = unsavedItems.byId(ingredients = ingredients, listId = list.id)
         startAction(action = DinnerActionUi.ADD_TO_LIST)
         launch {
             val result = addIngredientsToListUseCase(
@@ -190,7 +187,7 @@ class MealScreenViewModel(
                 listId = list.id,
             )
             if (result is AppResult.Success) {
-                unsavedItemIds.clear()
+                unsavedItems.onSaved()
                 mutableState.update { oldState ->
                     oldState.copy(
                         kitchen = oldState.kitchen.copy(
@@ -237,8 +234,8 @@ class MealScreenViewModel(
                         oldState.copy(
                             acting = null,
                             deleting = null,
-                            // Deleting the home's version of a starting meal brings that one back.
-                            deleted = meal.starterKey == null,
+                            // Deleting the home's version of a starter meal brings that one back.
+                            redirectTo = if (meal.starterKey == null) RedirectTo.Deleted else null,
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -271,6 +268,16 @@ class MealScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 actionError = null,
+            )
+        }
+    }
+
+    override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
             )
         }
     }

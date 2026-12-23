@@ -5,10 +5,11 @@ import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSo
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealTagDomain
+import kotlinx.coroutines.flow.flowOf
 
 /** A few of the server's starter meals, enough to fill a week. */
 class DemoStarterMealsDataSource : StarterMealsDataSource {
-    override suspend fun getMeals() = AppResult.Success(demoStarterMeals())
+    override fun stream() = flowOf(AppResult.Success(demoStarterMeals()))
 }
 
 private fun demoStarterMeals(): List<MealDomain> =

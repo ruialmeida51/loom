@@ -86,7 +86,7 @@ fun GiftIdeasScreen(
             quickIdea = state.quickIdea?.title.orEmpty(),
             onQuickIdea = viewModel::onQuickIdeaChanged,
             onSaveQuickIdea = viewModel::onSaveQuickIdea,
-            onShare = viewModel::onSharing,
+            onShare = viewModel::onOpenSharing,
         )
     }
 }

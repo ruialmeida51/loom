@@ -40,8 +40,8 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -172,7 +172,7 @@ fun HouseholdHost(
                     HouseholdDestination.Balances ->
                         BalancesHost(
                             redirectTo = hostState.redirectTo,
-                            onRedirected = hostViewModel::onNavigationHandled,
+                            onRedirectHandled = hostViewModel::onNavigationHandled,
                             onRootChanged = { showTabs = it },
                         )
                     HouseholdDestination.Tasks ->
@@ -191,7 +191,7 @@ fun HouseholdHost(
                             onRootChanged = { showTabs = it },
                             onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
                             redirectTo = hostState.redirectTo,
-                            onRedirected = hostViewModel::onNavigationHandled,
+                            onRedirectHandled = hostViewModel::onNavigationHandled,
                         )
                 }
             }

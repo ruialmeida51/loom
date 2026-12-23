@@ -28,7 +28,7 @@ data class SavingsGoalState(
     val refreshing: Boolean = false,
     val busy: Boolean = false,
     val deleting: SavingsDeletionUi? = null,
-    val deleted: Boolean = false,
+    val redirectTo: SavingsGoalScreenViewModelContract.RedirectTo? = null,
     val loadError: TextResource? = null,
     val deleteError: TextResource? = null,
     val scheduleError: TextResource? = null,

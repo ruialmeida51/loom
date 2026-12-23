@@ -163,7 +163,7 @@ class MealFormScreenViewModel(
         launch {
             val result = saveMealUseCase(
                 meal = meal.copy(
-                    // The home's version of a starting meal is a new record under the same key.
+                    // The home's version of a starter meal is a new record under the same key.
                     id = if (meal.isNew) newMealId else meal.id,
                     name = input.name,
                     minutes = input.minutes,

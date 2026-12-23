@@ -71,13 +71,6 @@ data class WishlistsPageState(
             is AppResult.Failure -> this
         }
 
-    /** A change that was saved, shown before the lists have loaded again. */
-    fun withChangedLists(lists: WishlistsDomain): WishlistsPageState = copy(lists = lists)
-
-    fun withFeedback(message: TextResource?): WishlistsPageState = copy(feedback = message)
-
-    fun withoutActionError(): WishlistsPageState = copy(actionError = null)
-
     fun refreshing(): WishlistsPageState =
         copy(
             refreshing = true,

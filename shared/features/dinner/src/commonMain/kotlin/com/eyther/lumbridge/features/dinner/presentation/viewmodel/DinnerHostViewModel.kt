@@ -119,7 +119,6 @@ class DinnerHostViewModel(
         if (current.busy || !plan.complete) return
         val meal = plan.mealKey?.let { current.book.meal(key = it) }
         val day = if (plan.kind == DinnerKindDomain.MEAL) {
-            // The meal was deleted by someone else while the sheet was open.
             DinnerDayDomain.of(day = plan.day, meal = meal ?: return, cookId = plan.cookId)
         } else {
             DinnerDayDomain(day = plan.day, kind = plan.kind, title = plan.title.trim())

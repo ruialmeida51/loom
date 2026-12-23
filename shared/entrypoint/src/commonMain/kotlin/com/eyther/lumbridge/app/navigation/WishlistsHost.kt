@@ -10,6 +10,7 @@ import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterGiftIdeasBottomSh
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterMyWishlistBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterWishBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterWishlistsBottomSheets
+import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.HostFeedback
 import com.eyther.lumbridge.app.navigation.model.WishlistsDestination
@@ -81,7 +82,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                 when (key) {
                     WishlistsDestination.Overview -> {
                         val viewModel: WishlistsScreenViewModelContract = koinViewModel()
-                        val lists by viewModel.state.platformCollectAsStateOnStart()
+                        val listsState by viewModel.state.platformCollectAsStateOnStart()
                         val controller = rememberBottomSheetController()
                         RegisterWishlistsBottomSheets(
                             controller = controller,
@@ -89,12 +90,12 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                         )
                         HandleBottomSheet(
                             controller = controller,
-                            sheet = if (lists.birthdayInput == null) null
+                            sheet = if (listsState.birthdayInput == null) null
                             else WishlistsSheets.Birthday,
                         )
                         BottomSheetLayout(
                             controller = controller,
-                            dismissEnabled = !lists.page.busy,
+                            dismissEnabled = !listsState.page.busy,
                             onDismissed = viewModel::onCloseBirthday,
                         ) {
                             FlowScaffold(
@@ -116,7 +117,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                     }
                     WishlistsDestination.Mine -> {
                         val viewModel: MyWishlistScreenViewModelContract = koinViewModel()
-                        val mine by viewModel.state.platformCollectAsStateOnStart()
+                        val mineState by viewModel.state.platformCollectAsStateOnStart()
                         val controller = rememberBottomSheetController()
                         RegisterMyWishlistBottomSheets(
                             controller = controller,
@@ -124,16 +125,17 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                         )
                         HandleBottomSheet(
                             controller = controller,
-                            sheet = mine.sheet?.toDestination(),
+                            sheet = mineState.sheet?.toDestination(),
                         )
                         BottomSheetLayout(
                             controller = controller,
-                            dismissEnabled = !mine.page.busy,
+                            dismissEnabled = !mineState.page.busy,
                             onDismissed = viewModel::onCloseSheet,
                         ) {
                             FlowScaffold(
                                 title = stringResource(Res.string.toolbar_my_wishlist),
                                 onBack = navigator::goBack,
+                                backEnabled = !mineState.page.busy,
                                 actions = {
                                     HeadingAction(
                                         glyph = Glyph.PLUS,
@@ -145,6 +147,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 MyWishlistScreen(viewModel = viewModel)
                             }
                         }
+                        BusyNavigationGuard(busy = mineState.page.busy)
                     }
                     is WishlistsDestination.Person -> {
                         val viewModel: PersonWishlistScreenViewModelContract = koinViewModel {
@@ -154,12 +157,13 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 ),
                             )
                         }
-                        val theirs by viewModel.state.platformCollectAsStateOnStart()
+                        val theirState by viewModel.state.platformCollectAsStateOnStart()
                         FlowScaffold(
-                            title = theirs.person
+                            title = theirState.person
                                 ?.let { stringResource(Res.string.toolbar_their_wishlist, it.name) }
                                 .orEmpty(),
                             onBack = navigator::goBack,
+                            backEnabled = !theirState.page.busy,
                         ) {
                             PersonWishlistScreen(
                                 viewModel = viewModel,
@@ -167,11 +171,12 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 onIdea = { person ->
                                     hostViewModel.onAddIdea(
                                         person = person,
-                                        coGivers = theirs.coGivers,
+                                        coGivers = theirState.coGivers,
                                     )
                                 },
                             )
                         }
+                        BusyNavigationGuard(busy = theirState.page.busy)
                     }
                     is WishlistsDestination.Wish -> {
                         val viewModel: WishScreenViewModelContract = koinViewModel {
@@ -199,10 +204,12 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                     owner.name,
                                 ),
                                 onBack = navigator::goBack,
+                                backEnabled = !wishState.page.busy,
                             ) {
                                 WishScreen(viewModel = viewModel)
                             }
                         }
+                        BusyNavigationGuard(busy = wishState.page.busy)
                     }
                     is WishlistsDestination.Ideas -> {
                         val viewModel: GiftIdeasScreenViewModelContract = koinViewModel {
@@ -210,7 +217,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 GiftIdeasScreenViewModelContract.Params(personId = key.memberId),
                             )
                         }
-                        val ideas by viewModel.state.platformCollectAsStateOnStart()
+                        val ideasState by viewModel.state.platformCollectAsStateOnStart()
                         val controller = rememberBottomSheetController()
                         RegisterGiftIdeasBottomSheets(
                             controller = controller,
@@ -218,20 +225,22 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                         )
                         HandleBottomSheet(
                             controller = controller,
-                            sheet = if (ideas.showsSharing) WishlistsSheets.SharedIdeas else null,
+                            sheet = if (ideasState.showsSharing) WishlistsSheets.SharedIdeas
+                            else null,
                         )
                         BottomSheetLayout(
                             controller = controller,
-                            dismissEnabled = !ideas.page.busy,
+                            dismissEnabled = !ideasState.page.busy,
                             onDismissed = viewModel::onCloseSharing,
                         ) {
                             FlowScaffold(
-                                title = ideas.person
+                                title = ideasState.person
                                     ?.let { stringResource(Res.string.toolbar_ideas_for, it.name) }
                                     .orEmpty(),
                                 onBack = navigator::goBack,
+                                backEnabled = !ideasState.page.busy,
                                 actions = {
-                                    ideas.person?.let { person ->
+                                    ideasState.person?.let { person ->
                                         HeadingAction(
                                             modifier = Modifier.testTag("add_idea"),
                                             glyph = Glyph.PLUS,
@@ -239,7 +248,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                             onClick = {
                                                 hostViewModel.onAddIdea(
                                                     person = person,
-                                                    coGivers = ideas.coGivers,
+                                                    coGivers = ideasState.coGivers,
                                                 )
                                             },
                                         )
@@ -252,12 +261,13 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                         hostViewModel.onEditIdea(
                                             idea = idea,
                                             person = person,
-                                            coGivers = ideas.coGivers,
+                                            coGivers = ideasState.coGivers,
                                         )
                                     },
                                 )
                             }
                         }
+                        BusyNavigationGuard(busy = ideasState.page.busy)
                     }
                 }
             }

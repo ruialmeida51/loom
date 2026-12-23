@@ -68,6 +68,7 @@ import com.eyther.lumbridge.features.dinner.presentation.components.MealPicture
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -86,7 +87,11 @@ fun MealScreen(
     onDeleted: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
+    HandleRedirects(
+        redirectTo = state.redirectTo,
+        onDeleted = onDeleted,
+        onHandled = viewModel::onNavigationHandled,
+    )
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -125,6 +130,23 @@ fun MealScreen(
             onDismiss = viewModel::onDismissDelete,
             error = state.deleteError,
         )
+    }
+}
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    onDeleted: () -> Unit,
+    onHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Deleted -> {
+                onDeleted()
+                onHandled()
+            }
+            null -> Unit
+        }
     }
 }
 

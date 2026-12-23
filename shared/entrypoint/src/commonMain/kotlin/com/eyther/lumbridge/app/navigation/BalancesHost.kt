@@ -38,7 +38,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_new_account
@@ -54,7 +54,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun BalancesHost(
     redirectTo: RedirectTo?,
-    onRedirected: () -> Unit,
+    onRedirectHandled: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = BalancesDestination.Overview) {
@@ -86,27 +86,12 @@ internal fun BalancesHost(
     )
     LaunchedEffect(destination) { onRootChanged(destination == BalancesDestination.Overview) }
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
-    LaunchedEffect(redirectTo) {
-        when (redirectTo) {
-            is RedirectTo.Money -> {
-                overviewViewModel.onAccountSelected(redirectTo.accountId)
-                navigator.resetTo(BalancesDestination.Overview)
-                onRedirected()
-            }
-            is RedirectTo.Balances -> {
-                overviewViewModel.onAccountSelected(redirectTo.accountId)
-                navigator.resetTo(BalancesDestination.Overview)
-                navigator.navigateTo(BalancesDestination.Balances)
-                onRedirected()
-            }
-            is RedirectTo.Tasks,
-            is RedirectTo.Dinner,
-            is RedirectTo.Savings,
-            is RedirectTo.Wishlists,
-            null,
-            -> Unit
-        }
-    }
+    HandleRedirects(
+        redirectTo = redirectTo,
+        navigator = navigator,
+        onAccountSelected = overviewViewModel::onAccountSelected,
+        onRedirectHandled = onRedirectHandled,
+    )
     // A suggested repayment opened as a payment, for part of it or for another day.
     val onOpenSuggestion: (suggestion: SuggestedSettlementDomain) -> Unit = { suggestion ->
         overviewViewModel.state.value.account?.let { account ->
@@ -442,4 +427,34 @@ private fun MoneyFlow(
         content = content,
     )
     BusyNavigationGuard(busy = state.busy)
+}
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    navigator: Navigator,
+    onAccountSelected: (accountId: String) -> Unit,
+    onRedirectHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Money -> {
+                onAccountSelected(redirectTo.accountId)
+                navigator.resetTo(BalancesDestination.Overview)
+                onRedirectHandled()
+            }
+            is RedirectTo.Balances -> {
+                onAccountSelected(redirectTo.accountId)
+                navigator.resetTo(BalancesDestination.Overview)
+                navigator.navigateTo(BalancesDestination.Balances)
+                onRedirectHandled()
+            }
+            is RedirectTo.Tasks,
+            is RedirectTo.Dinner,
+            is RedirectTo.Savings,
+            is RedirectTo.Wishlists,
+            null,
+            -> Unit
+        }
+    }
 }

@@ -145,7 +145,7 @@ fun WishScreen(viewModel: WishScreenViewModelContract) {
         DestructiveConfirmation(
             confirmation = confirmation,
             busy = state.page.busy,
-            confirmationTag = "confirm_wishlist_action",
+            confirmationTag = "confirm_reveal_wish",
             onConfirm = viewModel::onConfirmReveal,
             onDismiss = viewModel::onDismissReveal,
             error = state.page.actionError,

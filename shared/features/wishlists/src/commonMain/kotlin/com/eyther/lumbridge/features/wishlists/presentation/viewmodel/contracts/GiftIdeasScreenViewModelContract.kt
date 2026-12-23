@@ -14,7 +14,7 @@ abstract class GiftIdeasScreenViewModelContract : LoomViewModel() {
 
     abstract fun onSaveQuickIdea()
 
-    abstract fun onSharing()
+    abstract fun onOpenSharing()
 
     abstract fun onIdeaShared(ideaId: String, shared: Boolean)
 

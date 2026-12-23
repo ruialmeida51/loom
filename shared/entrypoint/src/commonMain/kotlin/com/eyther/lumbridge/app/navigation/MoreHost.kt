@@ -33,7 +33,7 @@ import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDeta
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.notes.presentation.screen.NotesScreen
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_new_note
@@ -50,7 +50,7 @@ internal fun MoreHost(
     onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
     redirectTo: RedirectTo?,
-    onRedirected: () -> Unit,
+    onRedirectHandled: () -> Unit,
     onHouseholdExited: (explicit: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = MoreDestination.Overview) {
@@ -70,14 +70,11 @@ internal fun MoreHost(
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
-    LaunchedEffect(redirectTo) {
-        val page = redirectTo?.toHousePage()
-        if (page != null) {
-            navigator.resetTo(MoreDestination.Overview)
-            navigator.navigateTo(page)
-            onRedirected()
-        }
-    }
+    HandleRedirects(
+        redirectTo = redirectTo,
+        navigator = navigator,
+        onRedirectHandled = onRedirectHandled,
+    )
     ScreenAnalyticsEffect(
         screen = when (destination) {
             MoreDestination.Overview -> AnalyticsScreenDomain.MORE
@@ -214,3 +211,19 @@ private fun RedirectTo.toHousePage(): MoreDestination? =
         is RedirectTo.Balances,
         -> null
     }
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    navigator: Navigator,
+    onRedirectHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        val page = redirectTo?.toHousePage()
+        if (page != null) {
+            navigator.resetTo(MoreDestination.Overview)
+            navigator.navigateTo(page)
+            onRedirectHandled()
+        }
+    }
+}

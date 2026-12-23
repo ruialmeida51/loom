@@ -2,8 +2,8 @@ package com.eyther.lumbridge.di.navigation
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.navigation.host.household.viewmodel.HouseholdHostViewModel
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract
+import com.eyther.lumbridge.navigation.presentation.viewmodel.HouseholdHostViewModel
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract
 import com.eyther.lumbridge.navigation.push.data.CommonPendingPushDataSource
 import com.eyther.lumbridge.navigation.push.domain.datasource.PendingPushDataSource
 import com.eyther.lumbridge.navigation.push.domain.usecase.ClearPendingPushUseCase

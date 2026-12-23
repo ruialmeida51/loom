@@ -1,10 +1,15 @@
 package com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts
 
+import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class SavingsGoalScreenViewModelContract : LoomViewModel() {
+    sealed interface RedirectTo {
+        @Stable data object Deleted : RedirectTo
+    }
+
     data class Params(val goalId: String)
 
     abstract val state: StateFlow<SavingsGoalState>
@@ -22,6 +27,8 @@ abstract class SavingsGoalScreenViewModelContract : LoomViewModel() {
     abstract fun onStopSchedule()
 
     abstract fun onDismissScheduleError()
+
+    abstract fun onNavigationHandled()
 
     abstract fun onFeedbackDismissed()
 }

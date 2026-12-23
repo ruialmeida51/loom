@@ -6,11 +6,11 @@ import com.eyther.lumbridge.features.dinner.data.fixtures.MembersFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingSelectionFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.StarterMealsFixture
-import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonAtHomeIngredientsDataSource
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
@@ -32,10 +32,18 @@ import kotlinx.coroutines.test.runTest
 @OptIn(ExperimentalCoroutinesApi::class)
 class DinnerScreenViewModelTest {
     private val dinner = DinnerFixture(
-        meals = listOf(MealDomain(id = "curry", name = "Curry", version = 1)),
+        meals = listOf(
+            MealDomain(
+                id = "curry",
+                name = "Curry",
+                serves = 2,
+                ingredients = listOf(IngredientDomain(name = "Rice", amount = "200 g")),
+                version = 1,
+            ),
+        ),
     )
     private val shopping = ShoppingFixture()
-    private val atHome = CommonAtHomeIngredientsDataSource(context = TestHousehold)
+    private val choices = CommonKitchenChoicesDataSource(context = TestHousehold)
 
     @Test
     fun fillingTheWeekLeavesDaysOthersPlannedAlone() = runTest {
@@ -46,6 +54,16 @@ class DinnerScreenViewModelTest {
             val (days, onlyIfEmpty) = dinner.plans.single()
             assertTrue(onlyIfEmpty)
             assertEquals(1, days.count { it.day == viewModel.state.value.today })
+        }
+    }
+
+    @Test
+    fun tonightIsForAsManyAsWereChosenOnTheMealsPage() = runTest {
+        withDinner { viewModel ->
+            choices.setServings(mealKey = "curry", servings = 6)
+            runCurrent()
+
+            assertEquals("600 g", viewModel.state.value.tonightNeeds.needed.single().amount)
         }
     }
 
@@ -65,8 +83,8 @@ class DinnerScreenViewModelTest {
                 getShoppingSelectionStreamUseCase = GetShoppingSelectionStreamUseCase(
                     ShoppingSelectionFixture(listId = "market"),
                 ),
-                getAtHomeIngredientsStreamUseCase = GetAtHomeIngredientsStreamUseCase(atHome),
-                setIngredientAtHomeUseCase = SetIngredientAtHomeUseCase(atHome),
+                getKitchenChoicesStreamUseCase = GetKitchenChoicesStreamUseCase(choices),
+                setIngredientAtHomeUseCase = SetIngredientAtHomeUseCase(choices),
                 addIngredientsToListUseCase = AddIngredientsToListUseCase(
                     AddShoppingItemsUseCase(shopping),
                 ),

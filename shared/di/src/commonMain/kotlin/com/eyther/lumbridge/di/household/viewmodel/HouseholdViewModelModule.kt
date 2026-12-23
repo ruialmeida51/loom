@@ -6,11 +6,12 @@ import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUse
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.DinnerHostViewModel
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.DinnerScreenViewModel
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.MealFormScreenViewModel
@@ -699,7 +700,7 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
-        getAtHomeIngredientsStreamUseCase: GetAtHomeIngredientsStreamUseCase,
+        getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
         setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
         planDinnersUseCase: PlanDinnersUseCase,
         addIngredientsToListUseCase: AddIngredientsToListUseCase,
@@ -711,7 +712,7 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             getShoppingStreamUseCase = getShoppingStreamUseCase,
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
-            getAtHomeIngredientsStreamUseCase = getAtHomeIngredientsStreamUseCase,
+            getKitchenChoicesStreamUseCase = getKitchenChoicesStreamUseCase,
             setIngredientAtHomeUseCase = setIngredientAtHomeUseCase,
             planDinnersUseCase = planDinnersUseCase,
             addIngredientsToListUseCase = addIngredientsToListUseCase,
@@ -738,8 +739,9 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
-        getAtHomeIngredientsStreamUseCase: GetAtHomeIngredientsStreamUseCase,
+        getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
         setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
+        setMealServingsUseCase: SetMealServingsUseCase,
         deleteMealUseCase: DeleteMealUseCase,
         addIngredientsToListUseCase: AddIngredientsToListUseCase,
         context: HouseholdContextDomain,
@@ -751,8 +753,9 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             getShoppingStreamUseCase = getShoppingStreamUseCase,
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
-            getAtHomeIngredientsStreamUseCase = getAtHomeIngredientsStreamUseCase,
+            getKitchenChoicesStreamUseCase = getKitchenChoicesStreamUseCase,
             setIngredientAtHomeUseCase = setIngredientAtHomeUseCase,
+            setMealServingsUseCase = setMealServingsUseCase,
             deleteMealUseCase = deleteMealUseCase,
             addIngredientsToListUseCase = addIngredientsToListUseCase,
             context = context,

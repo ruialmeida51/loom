@@ -80,7 +80,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                 when (key) {
                     DinnerDestination.Overview -> {
                         val viewModel: DinnerScreenViewModelContract = koinViewModel()
-                        val dinner by viewModel.state.platformCollectAsStateOnStart()
+                        val dinnerState by viewModel.state.platformCollectAsStateOnStart()
                         FlowScaffold(
                             title = stringResource(Res.string.toolbar_dinner),
                             onBack = onBack,
@@ -93,8 +93,8 @@ internal fun DinnerHost(onBack: () -> Unit) {
                                 onPlanDay = { day ->
                                     hostViewModel.onPlanDay(
                                         day = day,
-                                        book = dinner.book,
-                                        people = dinner.people,
+                                        book = dinnerState.book,
+                                        people = dinnerState.people,
                                     )
                                 },
                             )
@@ -121,6 +121,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                         FlowScaffold(
                             title = mealState.meal?.name.orEmpty(),
                             onBack = navigator::goBack,
+                            backEnabled = !mealState.busy,
                             actions = {
                                 mealState.meal?.let { meal ->
                                     EditAndDelete(
@@ -152,6 +153,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                                 },
                             )
                         }
+                        BusyNavigationGuard(busy = mealState.busy)
                     }
                     is DinnerDestination.MealForm -> {
                         val viewModel: MealFormScreenViewModelContract = koinViewModel {

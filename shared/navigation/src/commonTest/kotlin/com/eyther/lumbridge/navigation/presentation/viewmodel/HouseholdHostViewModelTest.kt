@@ -1,9 +1,9 @@
-package com.eyther.lumbridge.navigation.host.household.viewmodel
+package com.eyther.lumbridge.navigation.presentation.viewmodel
 
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.navigation.push.data.CommonPendingPushDataSource
 import com.eyther.lumbridge.navigation.push.data.PendingPush
 import com.eyther.lumbridge.navigation.push.domain.usecase.ClearPendingPushUseCase
@@ -53,6 +53,14 @@ class HouseholdHostViewModelTest {
             PendingPush.open(householdId = OTHER_HOME, route = "savings")
             runCurrent()
 
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(PendingPush.destination.value)
+
+            viewModel.onOpenDinner()
+            runCurrent()
+            assertEquals(RedirectTo.Dinner, viewModel.state.value.redirectTo)
+            viewModel.onNavigationHandled()
+            runCurrent()
             assertNull(viewModel.state.value.redirectTo)
             assertNotNull(PendingPush.destination.value)
         }

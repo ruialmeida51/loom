@@ -6,16 +6,18 @@ import com.eyther.lumbridge.features.dinner.data.fixtures.MembersFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingSelectionFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.StarterMealsFixture
-import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonAtHomeIngredientsDataSource
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.MealScreenViewModel
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.dinner.testutil.TestHousehold
 import com.eyther.lumbridge.features.dinner.testutil.withViewModel
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -36,7 +38,7 @@ import kotlinx.coroutines.test.runTest
 class MealScreenViewModelTest {
     private val dinner = DinnerFixture(meals = listOf(CURRY, OUR_BRAS))
     private val shopping = ShoppingFixture()
-    private val atHome = CommonAtHomeIngredientsDataSource(context = TestHousehold)
+    private val choices = CommonKitchenChoicesDataSource(context = TestHousehold)
 
     @Test
     fun ingredientsJoinTheOpenListOnceEvenBeforeItLoadsAgain() = runTest {
@@ -79,13 +81,24 @@ class MealScreenViewModelTest {
     }
 
     @Test
+    fun howManyItIsForIsRememberedWhenThePageOpensAgain() = runTest {
+        withMeal(meal = CURRY) { viewModel ->
+            assertEquals(2, viewModel.state.value.servings)
+            viewModel.onServingsChanged(servings = 6)
+        }
+        withMeal(meal = CURRY) { viewModel ->
+            assertEquals(6, viewModel.state.value.servings)
+        }
+    }
+
+    @Test
     fun deletingAnOwnMealClosesItsPage() = runTest {
         withMeal(meal = CURRY) { viewModel ->
             viewModel.onDeleteMeal()
             viewModel.onConfirmDelete()
             runCurrent()
 
-            assertTrue(viewModel.state.value.deleted)
+            assertEquals(RedirectTo.Deleted, viewModel.state.value.redirectTo)
             assertNull(viewModel.state.value.feedback)
         }
     }
@@ -97,7 +110,7 @@ class MealScreenViewModelTest {
             viewModel.onConfirmDelete()
             runCurrent()
 
-            assertFalse(viewModel.state.value.deleted)
+            assertNull(viewModel.state.value.redirectTo)
             assertNull(viewModel.state.value.deleteConfirmation)
         }
     }
@@ -120,8 +133,9 @@ class MealScreenViewModelTest {
                 getShoppingSelectionStreamUseCase = GetShoppingSelectionStreamUseCase(
                     ShoppingSelectionFixture(listId = "market"),
                 ),
-                getAtHomeIngredientsStreamUseCase = GetAtHomeIngredientsStreamUseCase(atHome),
-                setIngredientAtHomeUseCase = SetIngredientAtHomeUseCase(atHome),
+                getKitchenChoicesStreamUseCase = GetKitchenChoicesStreamUseCase(choices),
+                setIngredientAtHomeUseCase = SetIngredientAtHomeUseCase(choices),
+                setMealServingsUseCase = SetMealServingsUseCase(choices),
                 addIngredientsToListUseCase = AddIngredientsToListUseCase(
                     AddShoppingItemsUseCase(shopping),
                 ),

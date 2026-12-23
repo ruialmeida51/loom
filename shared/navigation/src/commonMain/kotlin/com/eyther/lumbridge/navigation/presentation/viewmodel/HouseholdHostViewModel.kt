@@ -1,12 +1,12 @@
-package com.eyther.lumbridge.navigation.host.household.viewmodel
+package com.eyther.lumbridge.navigation.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostState
-import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostState
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract
 import com.eyther.lumbridge.navigation.push.domain.model.PushDestinationDomain
 import com.eyther.lumbridge.navigation.push.domain.usecase.ClearPendingPushUseCase
 import com.eyther.lumbridge.navigation.push.domain.usecase.GetPendingPushStreamUseCase
@@ -53,7 +53,8 @@ class HouseholdHostViewModel(
     override fun onNavigationHandled() {
         logManager.debug(TAG, "📝 onNavigationHandled()")
 
-        clearPendingPushUseCase()
+        // Dinner was asked for on Home, so a notification still waits for its own home.
+        if (state.value.redirectTo !is RedirectTo.Dinner) clearPendingPushUseCase()
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,

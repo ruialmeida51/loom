@@ -12,12 +12,12 @@ import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStrea
 import com.eyther.lumbridge.features.savings.domain.usecase.StopSavingsScheduleUseCase
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsGoalScreenViewModel
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.savings.testutil.TestHousehold
 import com.eyther.lumbridge.features.savings.testutil.withViewModel
 import kotlin.test.Test
-import kotlin.test.assertFalse
+import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -35,12 +35,12 @@ class SavingsGoalScreenViewModelTest {
             viewModel.onConfirmDelete()
             runCurrent()
             assertNull(viewModel.state.value.deleting)
-            assertFalse(viewModel.state.value.deleted)
+            assertNull(viewModel.state.value.redirectTo)
 
             viewModel.onDeleteGoal()
             viewModel.onConfirmDelete()
             runCurrent()
-            assertTrue(viewModel.state.value.deleted)
+            assertEquals(RedirectTo.Deleted, viewModel.state.value.redirectTo)
         }
     }
 

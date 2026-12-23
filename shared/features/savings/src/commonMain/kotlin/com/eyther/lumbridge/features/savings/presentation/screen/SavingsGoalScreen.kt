@@ -69,6 +69,7 @@ import com.eyther.lumbridge.features.savings.presentation.components.SavingsRing
 import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
 import com.eyther.lumbridge.features.savings.presentation.mapper.overdueText
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract.RedirectTo
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
@@ -85,7 +86,11 @@ fun SavingsGoalScreen(
     onDeleted: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
+    HandleRedirects(
+        redirectTo = state.redirectTo,
+        onDeleted = onDeleted,
+        onHandled = viewModel::onNavigationHandled,
+    )
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -120,6 +125,23 @@ fun SavingsGoalScreen(
             onDismiss = viewModel::onDismissDelete,
             error = state.deleteError,
         )
+    }
+}
+
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    onDeleted: () -> Unit,
+    onHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Deleted -> {
+                onDeleted()
+                onHandled()
+            }
+            null -> Unit
+        }
     }
 }
 

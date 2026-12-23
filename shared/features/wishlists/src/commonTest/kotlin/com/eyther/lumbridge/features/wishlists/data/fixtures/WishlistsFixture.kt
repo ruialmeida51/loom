@@ -14,6 +14,7 @@ class WishlistsFixture(first: AppResult<WishlistsDomain>) : WishlistsDataSource 
     val lists = MutableStateFlow(first)
     val savedProfiles = mutableListOf<WishlistProfileDomain>()
     val savedIdeas = mutableListOf<GiftIdeaDomain>()
+    val claims = mutableListOf<Long?>()
     var offline = false
 
     override fun stream() = lists
@@ -34,7 +35,10 @@ class WishlistsFixture(first: AppResult<WishlistsDomain>) : WishlistsDataSource 
 
     override suspend fun deleteWish(wishId: String) = answer()
 
-    override suspend fun claim(wishId: String, amountMinor: Long?) = answer()
+    override suspend fun claim(wishId: String, amountMinor: Long?): AppResult<Unit> {
+        claims += amountMinor
+        return answer()
+    }
 
     override suspend fun release(wishId: String) = answer()
 

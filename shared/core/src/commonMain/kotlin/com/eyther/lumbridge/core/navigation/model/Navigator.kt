@@ -1,10 +1,6 @@
 package com.eyther.lumbridge.core.navigation.model
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.navigation3.runtime.NavKey
 import kotlin.reflect.KClass
 
@@ -147,32 +143,6 @@ class Navigator(
         if (currentStack.size <= 1) return
 
         currentStack.removeLastOrNull()
-    }
-}
-
-/**
- * Observes the current visible route in the navigation state.
- *
- * This composable sets up a [LaunchedEffect] that tracks changes to the active route (the top of
- * the current back stack) and invokes [onRouteChanged] whenever the route changes. This is useful
- * for centralizing side effects like updating toolbar visibility based on the current destination.
- *
- * @param onRouteChanged callback invoked with the current [NavKey] whenever the active route
- *   changes.
- */
-@Suppress("ComposableNaming")
-@Composable
-fun Navigator.observeCurrentRoute(
-    onRouteChanged: (key: NavKey) -> Unit,
-) {
-    LaunchedEffect(state) {
-        snapshotFlow {
-            val currentStack = state.backStacks[state.activeRoot]
-            currentStack?.lastOrNull() ?: state.activeRoot
-        }
-            .collect { currentRoute ->
-                onRouteChanged(currentRoute)
-            }
     }
 }
 

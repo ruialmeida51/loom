@@ -52,7 +52,7 @@ data class DinnerState(
 
     // What this week's dinners still need, each thing once.
     val weekNeeds: ImmutableList<IngredientDomain> = plannedMeals()
-        .flatMap { needs(meal = it) }
+        .flatMap { kitchen.toNeeds(meal = it) }
         .merged()
         .toImmutableList()
 
@@ -67,20 +67,14 @@ data class DinnerState(
         return meals.getOrNull(shuffles % maxOf(meals.size, 1))
     }
 
-    private fun servingsFor(meal: MealDomain): Int =
-        if (people.isEmpty()) meal.serves else people.size
-
-    private fun needs(meal: MealDomain): ImmutableList<IngredientDomain> =
-        kitchen.toNeeds(meal = meal, servings = servingsFor(meal = meal))
-
     private fun needsUi(meal: MealDomain): MealNeedsUi {
         val (onList, notOnList) =
             kitchen
-                .toIngredients(meal = meal, servings = servingsFor(meal = meal))
+                .toIngredients(meal = meal)
                 .partition { it.status == IngredientStatusUi.ON_LIST }
         return MealNeedsUi(
             notOnList = notOnList.toImmutableList(),
-            needed = needs(meal = meal),
+            needed = kitchen.toNeeds(meal = meal),
             onList = onList.map { it.ingredient.name }.toImmutableList(),
         )
     }

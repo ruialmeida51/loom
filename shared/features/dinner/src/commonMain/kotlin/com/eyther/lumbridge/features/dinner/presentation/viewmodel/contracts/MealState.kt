@@ -26,7 +26,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 
-/** @param servingsInput What was chosen here, or null while it follows how many live here. */
 data class MealState(
     val userId: String,
     val today: LocalDate,
@@ -34,12 +33,11 @@ data class MealState(
     val book: DinnerBookDomain = DinnerBookDomain(),
     val members: ImmutableList<MemberDomain> = persistentListOf(),
     val kitchen: KitchenDomain = KitchenDomain(),
-    val servingsInput: Int? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val acting: DinnerActionUi? = null,
     val deleting: MealDomain? = null,
-    val deleted: Boolean = false,
+    val redirectTo: MealScreenViewModelContract.RedirectTo? = null,
     val loadError: TextResource? = null,
     val actionError: TextResource? = null,
     val deleteError: TextResource? = null,
@@ -48,12 +46,12 @@ data class MealState(
     val busy: Boolean = acting != null
     val people: ImmutableList<MemberDomain> = members.filter { it.active }.toImmutableList()
     val list: ShoppingListDomain? = kitchen.list
-    val servings: Int = servingsInput ?: usualServings()
+    val servings: Int = meal?.let { kitchen.servingsOf(meal = it) } ?: 1
     val ingredients: ImmutableList<IngredientUi> = meal
-        ?.let { kitchen.toIngredients(meal = it, servings = servings) }
+        ?.let { kitchen.toIngredients(meal = it) }
         ?: persistentListOf()
     val needed: ImmutableList<IngredientDomain> = meal
-        ?.let { kitchen.toNeeds(meal = it, servings = servings) }
+        ?.let { kitchen.toNeeds(meal = it) }
         ?: persistentListOf()
     val cooked: ImmutableList<DinnerDayDomain> = meal
         ?.let { book.cookedOn(meal = it, today = today) }
@@ -78,11 +76,4 @@ data class MealState(
             cancelText = TextResource.Resource(Res.string.dinner_cancel),
         )
     }
-
-    private fun usualServings(): Int =
-        when {
-            people.isNotEmpty() -> people.size
-            meal != null -> meal.serves
-            else -> 1
-        }
 }

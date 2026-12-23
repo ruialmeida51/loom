@@ -10,10 +10,11 @@ import com.eyther.lumbridge.features.wishlists.presentation.model.WishActionUi
 data class WishState(
     val page: WishlistsPageState,
     val wishId: String,
-    val acting: WishActionUi? = null,
+    val lastAction: WishActionUi? = null,
     val partInput: String? = null,
     val asksToReveal: Boolean = false,
 ) {
+    val acting: WishActionUi? = if (page.busy) lastAction else null
     val wish: WishDomain? = page.lists.wish(id = wishId)
     val owner: MemberDomain? = wish?.let { page.member(id = it.ownerId) }
     val openMinor: Long = wish?.openMinor(userId = page.userId) ?: 0

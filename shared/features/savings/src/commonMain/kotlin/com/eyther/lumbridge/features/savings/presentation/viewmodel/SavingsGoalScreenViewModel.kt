@@ -163,7 +163,10 @@ class SavingsGoalScreenViewModel(
                         oldState.copy(
                             busy = false,
                             deleting = null,
-                            deleted = deleting is SavingsDeletionUi.Goal,
+                            redirectTo = when (deleting) {
+                                is SavingsDeletionUi.Goal -> RedirectTo.Deleted
+                                is SavingsDeletionUi.Entry -> null
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -225,6 +228,16 @@ class SavingsGoalScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 scheduleError = null,
+            )
+        }
+    }
+
+    override fun onNavigationHandled() {
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
             )
         }
     }
