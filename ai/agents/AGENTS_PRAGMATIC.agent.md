@@ -98,7 +98,7 @@ or makes worse.
 
 - Business logic condition (`if (guests.size > 10)`) in a Screen or ViewModel → belongs in UseCase
 - A domain model that has a `@Serializable` annotation → network concern in wrong layer
-- A Screen that calls `koinViewModel(viewModelStoreOwner = …)` → shared VMs are owned by Host
+- A Screen that calls `koinViewModel(viewModelStoreOwner = …)` → each page's VM is owned by its Host
 - A `remember { mutableStateOf() }` holding tab index or selection → belongs in `State`
 - A UseCase that constructs the domain object from primitives → ViewModel assembles, UseCase receives
 
