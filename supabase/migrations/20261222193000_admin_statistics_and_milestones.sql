@@ -28,10 +28,11 @@ create table loom_private.job_runs (
 alter table loom_private.job_runs enable row level security;
 revoke all on loom_private.job_runs from public, anon, authenticated, service_role;
 
--- Apple or Google refusing a device deletes it together with its deliveries. Only the moment is kept
--- here, so that refusing every device cannot pass for a quiet day.
+-- Apple or Google refusing a device deletes it together with its deliveries. Only the service and
+-- the moment are kept here, so that refusing every device cannot pass for a quiet day.
 create table loom_private.push_refusals (
     id bigint generated always as identity primary key,
+    platform text not null check (platform in ('fcm', 'apns')),
     refused_at timestamptz not null default now()
 );
 alter table loom_private.push_refusals enable row level security;
@@ -40,6 +41,7 @@ revoke all on loom_private.push_refusals from public, anon, authenticated, servi
 create or replace function loom_private.finish_notification_delivery(
     p_id uuid, p_result text, p_error text default null
 ) returns void language plpgsql security definer set search_path = '' as $$
+declare refused_platform text;
 begin
     if p_result not in ('sent', 'retry', 'dead') then raise exception 'Invalid result.'; end if;
     update loom_private.notification_deliveries set
@@ -49,8 +51,8 @@ begin
     where id = p_id and status = 'sending';
     if p_result = 'dead' then
         delete from public.push_devices d using loom_private.notification_deliveries delivery
-        where delivery.id = p_id and d.id = delivery.device_id;
-        if found then insert into loom_private.push_refusals default values; end if;
+        where delivery.id = p_id and d.id = delivery.device_id returning d.platform into refused_platform;
+        if found then insert into loom_private.push_refusals(platform) values (refused_platform); end if;
         delete from loom_private.push_refusals where refused_at < now() - interval '7 days';
     end if;
 end;
@@ -132,6 +134,18 @@ begin
             join public.notifications n on n.id = d.notification_id
         ),
         'refused_devices', (select count(*) from loom_private.push_refusals where refused_at >= a_day_ago),
+        -- Deleting the app gets a phone refused too, so it takes a few, and more than were reached.
+        'refusing_services', (
+            select count(*) from (
+                select platform, count(*) as phones from loom_private.push_refusals
+                where refused_at >= a_day_ago group by platform
+            ) refused
+            where refused.phones >= 3 and refused.phones > (
+                select count(distinct device.id) from public.push_devices device
+                join loom_private.notification_deliveries d on d.device_id = device.id
+                join public.notifications n on n.id = d.notification_id
+                where device.platform = refused.platform and d.status = 'sent' and n.created_at >= a_day_ago)
+        ),
         'feeds', (select jsonb_build_object('total', count(*),
             'failing', count(*) filter (where last_error is not null)) from public.feed_subscriptions),
         'late_photo_deletions', (

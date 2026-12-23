@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IllustratedEmptyState
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -95,7 +95,7 @@ private fun InnerFeedSubscriptionsScreen(
                 )
             }
         }
-        if (loading) item(key = "loading") { LoadingRows() }
+        if (loading) item(key = "loading") { LoadingCard() }
         else {
             if (hasLoaded && items.isEmpty() && error == null)
                 item(key = "empty") {

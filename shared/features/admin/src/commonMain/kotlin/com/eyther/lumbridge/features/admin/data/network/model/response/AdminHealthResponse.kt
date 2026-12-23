@@ -10,6 +10,7 @@ internal data class AdminHealthResponse(
     @SerialName("feed_job") val feedJob: JobRunResponse?,
     @SerialName("notifications") val notifications: NotificationHealthResponse,
     @SerialName("refused_devices") val refusedDevices: Long,
+    @SerialName("refusing_services") val refusingServices: Long,
     @SerialName("feeds") val feeds: FeedHealthResponse,
     @SerialName("late_photo_deletions") val latePhotoDeletions: Long,
     @SerialName("database_bytes") val databaseBytes: Long,

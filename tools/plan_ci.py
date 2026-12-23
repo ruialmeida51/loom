@@ -23,8 +23,8 @@ ANDROID_ONLY = ('androidApp/*', 'tools/check_android_usability.sh', 'tools/verif
 IOS_ONLY = ('iosApp/*', 'tools/archive_ios_symbols.sh', 'tools/configure_firebase_ios.mjs')
 # The release archive takes most of an hour, so a pull request builds it only when it touches these.
 IOS_RELEASE = IOS_ONLY + ('*.gradle.kts', 'gradle/*', 'gradle.properties', 'buildsystem/*')
-EVERYTHING = ('.github/workflows/ci.yml', '.github/workflows/ci-retarget.yml', 'tools/plan_ci.py')
 CI_WORKFLOWS = ('ci.yml', 'ci-retarget.yml')
+EVERYTHING = tuple(f'.github/workflows/{name}' for name in CI_WORKFLOWS) + ('tools/plan_ci.py',)
 
 
 def matches(path, patterns):

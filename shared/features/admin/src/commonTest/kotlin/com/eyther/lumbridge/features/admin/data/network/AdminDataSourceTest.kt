@@ -39,6 +39,7 @@ class AdminDataSourceTest {
                   "feed_job": null,
                   "notifications": {"sent": 7, "failed": 1, "late": 2},
                   "refused_devices": 3,
+                  "refusing_services": 0,
                   "feeds": {"total": 5, "failing": 0},
                   "late_photo_deletions": 0,
                   "database_bytes": 1000,

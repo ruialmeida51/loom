@@ -184,7 +184,7 @@ class HouseholdDetailsScreenViewModel(
                 error = null,
             )
         }
-        prepareInvitation()
+        makeFirstInvitationOnceLoaded()
     }
 
     override fun onInviteClosed() {
@@ -203,29 +203,33 @@ class HouseholdDetailsScreenViewModel(
         logManager.debug(TAG, "📝 onCreateInvitation()")
 
         val current = state.value.invitation
-        if (current != null && state.value.canInvite)
-            showConfirmation(
-                HouseholdManagementActionUi.InvitationChange(
-                    current,
-                    revoke = false,
-                    requestId = newId(),
-                ),
-            )
-        else prepareInvitation()
+        if (current == null) {
+            makeFirstInvitationOnceLoaded()
+            return
+        }
+        if (!state.value.canInvite) return
+        showConfirmation(
+            HouseholdManagementActionUi.InvitationChange(
+                current,
+                revoke = false,
+                requestId = newId(),
+            ),
+        )
     }
 
     /**
      * Makes the first code once it is known that there is none. House offers Invite from its own
      * list of people, so the details may still be loading, may have failed, or may be older.
      */
-    private fun prepareInvitation() {
+    private fun makeFirstInvitationOnceLoaded() {
         launch {
-            if (!state.value.loading && !state.value.isOwner) refresh()
+            val outdated = state.value.loadError != null || !state.value.isOwner
+            if (outdated && !state.value.loading) refresh()
             val loaded = state.first { !it.loading && !it.refreshing }
             if (!loaded.showInvitation || loaded.invitation != null || loaded.loadError != null)
                 return@launch
             if (loaded.isOwner) {
-                createInvitation()
+                makeFirstInvitation()
             } else {
                 mutableState.update { oldState ->
                     oldState.copy(
@@ -236,7 +240,7 @@ class HouseholdDetailsScreenViewModel(
         }
     }
 
-    private fun createInvitation() {
+    private fun makeFirstInvitation() {
         val target = pendingCreation
             ?: HouseholdManagementActionUi.InvitationChange(
                 invitation = null,

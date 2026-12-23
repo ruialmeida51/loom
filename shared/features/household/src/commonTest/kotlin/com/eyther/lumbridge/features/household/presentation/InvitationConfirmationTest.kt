@@ -218,6 +218,24 @@ class InvitationConfirmationTest {
         }
 
     @Test
+    fun invitingReadsTheDetailsAgainWhenTheirLastReloadFailed() = withModel { model, source ->
+        val loaded = HouseholdManagementDomain(
+            members = listOf(source.owner, source.member),
+            invitation = null,
+        )
+        source.snapshot.value = AppResult.Success(loaded)
+        runCurrent()
+        source.snapshot.value = AppResult.Failure(CommonError.NoConnection())
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        source.snapshot.value = AppResult.Success(loaded.copy(members = loaded.members.reversed()))
+        model.onInviteOpened()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, source.creations.size)
+    }
+
+    @Test
     fun someoneWhoIsNoLongerAnOwnerIsToldSoInTheSheet() = withModel { model, source ->
         source.snapshot.value =
             AppResult.Success(

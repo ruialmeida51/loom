@@ -89,6 +89,18 @@ class MoneySettlementTest {
     }
 
     @Test
+    fun aDebtBackAfterItsPaymentWasDeletedIsPaidAgain() = settling { fixture, viewModel ->
+        loseTheReply(fixture = fixture, viewModel = viewModel)
+        fixture.ledger.write {
+            settlements = emptyList()
+            balances = mapOf("you" to 1250L, "alex" to -1250L)
+        }
+        runCurrent()
+        settle(viewModel)
+        assertEquals(2, fixture.payments.savedPayments.map { it.id }.distinct().size)
+    }
+
+    @Test
     fun undoRemovesThePaymentAndBringsTheDebtBack() = settling { fixture, viewModel ->
         settle(viewModel)
         viewModel.onUndoSettle()

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoadingLine
@@ -57,7 +58,8 @@ fun InvitationBottomSheet(
     invitation: HouseholdInvitationUi?,
     copied: Boolean,
     busy: Boolean,
-    waiting: Boolean,
+    creating: Boolean,
+    loading: Boolean,
     error: TextResource?,
     onCopied: () -> Unit,
     onReplace: () -> Unit,
@@ -84,7 +86,8 @@ fun InvitationBottomSheet(
         InvitationCodeCard(
             code = code,
             expiry = expiry,
-            waiting = waiting,
+            creating = creating,
+            loading = loading,
         )
         error?.let { ErrorNotice(message = it) }
         LoomButton(
@@ -109,7 +112,7 @@ fun InvitationBottomSheet(
                 modifier = Modifier.weight(1f).testTag("replace_invitation"),
                 text = stringResource(Res.string.invitation_replace),
                 onClick = onReplace,
-                enabled = !busy && !waiting,
+                enabled = !busy && !loading,
             )
         }
         if (invitation != null)
@@ -123,7 +126,12 @@ fun InvitationBottomSheet(
 }
 
 @Composable
-private fun InvitationCodeCard(code: String?, expiry: String?, waiting: Boolean) {
+private fun InvitationCodeCard(
+    code: String?,
+    expiry: String?,
+    creating: Boolean,
+    loading: Boolean,
+) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = LoomColors.tone(LoomTone.MINT).container,
@@ -141,7 +149,8 @@ private fun InvitationCodeCard(code: String?, expiry: String?, waiting: Boolean)
             ),
         ) {
             when {
-                waiting ->
+                creating -> ActionProgress()
+                loading ->
                     LoadingLine(
                         widthFraction = WAITING_CODE_WIDTH,
                         style = MaterialTheme.typography.displayMedium,

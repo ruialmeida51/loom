@@ -114,27 +114,6 @@ internal fun PortalHost(
                 navigator.navigateAndPopTo(PortalDestination.Household)
             }
         }
-        val portalToolbar: @Composable () -> Unit = {
-            val accountState by accountViewModel.state.collectAsState()
-            val householdsState by householdsViewModel.state.collectAsState()
-            PortalToolbar(
-                householdId = context?.id,
-                householdPicturePath = householdsState.items.firstOrNull {
-                    it.id == context?.id
-                }?.imagePath,
-                householdName = context?.name,
-                onHousehold = { navigator.navigateTo(PortalDestination.Households) },
-                accountAction = {
-                    AccountAvatarButton(
-                        userId = userId,
-                        avatarPath = accountState.profile?.avatarPath,
-                        nickname = accountState.profile?.nickname.orEmpty(),
-                        loadingProfile = accountState.loading,
-                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
-                    )
-                },
-            )
-        }
         val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
             AccountAvatarButton(
@@ -143,6 +122,18 @@ internal fun PortalHost(
                 nickname = accountState.profile?.nickname.orEmpty(),
                 loadingProfile = accountState.loading,
                 onAccount = { navigator.navigateTo(PortalDestination.Account) },
+            )
+        }
+        val portalToolbar: @Composable () -> Unit = {
+            val householdsState by householdsViewModel.state.collectAsState()
+            PortalToolbar(
+                householdId = context?.id,
+                householdPicturePath = householdsState.items.firstOrNull {
+                    it.id == context?.id
+                }?.imagePath,
+                householdName = context?.name,
+                onHousehold = { navigator.navigateTo(PortalDestination.Households) },
+                accountAction = accountAction,
             )
         }
         DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->

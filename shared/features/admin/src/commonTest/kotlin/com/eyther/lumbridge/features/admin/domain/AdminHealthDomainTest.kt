@@ -19,6 +19,7 @@ class AdminHealthDomainTest {
         sentNotifications = 10,
         failedNotifications = 0,
         refusedDevices = 1,
+        refusingServices = 0,
         lateNotifications = 0,
         feeds = 4,
         failingFeeds = 0,
@@ -56,9 +57,9 @@ class AdminHealthDomainTest {
     }
 
     @Test
-    fun refusingMorePhonesThanItReachesNeedsALook() {
+    fun aServiceTurningPhonesAwayNeedsALook() {
         assertTrue(healthy.notificationsHealthy, "Someone deleted the app")
-        val refused = healthy.copy(refusedDevices = healthy.sentNotifications + 1)
+        val refused = healthy.copy(refusedDevices = 4, refusingServices = 1)
         assertFalse(refused.notificationsHealthy)
         assertEquals(1, refused.attentionCount)
     }

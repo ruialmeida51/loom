@@ -166,7 +166,7 @@ class NotificationsPrimeScreenViewModel(
         launch {
             val result = getPermission()
             checking = false
-            // Keep the phone's current answer, so My account can show when it blocks reminders.
+            // Keep the phone's current answer, so You can show when it blocks reminders.
             if (result is AppResult.Success)
                 mutableState.update { oldState ->
                     oldState.copy(

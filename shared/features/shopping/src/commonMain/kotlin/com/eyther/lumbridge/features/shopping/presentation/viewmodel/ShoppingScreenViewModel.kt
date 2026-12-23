@@ -37,6 +37,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.item_restored
 import com.eyther.lumbridge.features.shopping.generated.resources.item_updated
 import com.eyther.lumbridge.features.shopping.generated.resources.items_added
 import com.eyther.lumbridge.features.shopping.presentation.mapper.toShoppingTextResource
+import com.eyther.lumbridge.features.shopping.presentation.model.PendingReorderUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingEntryUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
@@ -93,9 +94,9 @@ class ShoppingScreenViewModel(
     private val refreshRequests = MutableStateFlow(0)
     private val entryRequests = Channel<ShoppingEntryUi>(capacity = Channel.UNLIMITED)
     private var pendingItemUpdates: Map<String, ShoppingItemDomain> = emptyMap()
-    private var pendingPositions: Map<String, Long> = emptyMap()
-    private var savedPositions: Map<String, Long> = emptyMap()
-    private var waitingReorders: Int = 0
+    private var reorders: Map<String, PendingReorderUi> = emptyMap() // By list.
+    private val pendingPositions: Map<String, Long>
+        get() = reorders.values.fold(emptyMap()) { all, list -> all + list.positions }
     private val reorderMutex = Mutex()
     private var acknowledgedItems: Map<String, ShoppingItemDomain> = emptyMap()
     private var editingList: ShoppingListDomain? = null
@@ -277,9 +278,8 @@ class ShoppingScreenViewModel(
             .positionsById()
         if (moved.isEmpty()) return
         val shown = state.value.snapshot.items.filter { it.id in moved }.positionsById()
-        savedPositions = shown + savedPositions // What an earlier drag still waits on stays.
-        pendingPositions = pendingPositions + moved
-        waitingReorders += 1
+        val waiting = reorders[listId] ?: PendingReorderUi()
+        reorders = reorders + (listId to waiting.dragged(from = shown, to = moved))
         applyPositions(positions = moved)
         clearError()
         launch {
@@ -287,21 +287,24 @@ class ShoppingScreenViewModel(
             val result = reorderMutex.withLock {
                 reorderShoppingItemsUseCase(listId = listId, itemIds = itemIds)
             }
-            if (result is AppResult.Success)
-                savedPositions = savedPositions + moved + result.value.positionsById()
-            waitingReorders -= 1
-            if (waitingReorders == 0) settlePositions(failure = result.errorOrNull())
+            val confirmed = when (result) {
+                is AppResult.Success -> moved + result.value.positionsById()
+                is AppResult.Failure -> emptyMap()
+            }
+            val answered = reorders.getValue(listId).answered(confirmed = confirmed)
+            reorders = reorders + (listId to answered)
+            if (answered.waiting == 0)
+                settleReorder(listId = listId, failure = result.errorOrNull())
         }
     }
 
     /**
-     * Every drag sends the whole order, so only the last one decides what the list ends up as: the
-     * order the server holds, whether that is the last drag or, after a failure, an earlier one.
+     * Shows a list in the last order the server confirmed. Every drag sends the whole order, so
+     * only the failure of the list's last one is worth telling.
      */
-    private fun settlePositions(failure: AppError?) {
-        val settled = savedPositions
-        pendingPositions = emptyMap()
-        savedPositions = emptyMap()
+    private fun settleReorder(listId: String, failure: AppError?) {
+        val settled = reorders.getValue(listId).confirmed
+        reorders = reorders - listId
         applyPositions(positions = settled)
         failure?.let { error ->
             mutableState.update { oldState ->
@@ -1320,7 +1323,10 @@ class ShoppingScreenViewModel(
                                         existing.orNewer(original[existing.id])
                                     },
                                 )
-                                .withPositions(positions = pendingPositions),
+                                // A drag may have moved the rows since.
+                                .withPositions(
+                                    positions = oldState.snapshot.items.positionsById(),
+                                ),
                         )
                     }
                 }

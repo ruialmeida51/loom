@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 private const val TAG = "ExpensesScreenViewModel"
@@ -108,6 +109,11 @@ class ExpensesScreenViewModel(
                         .delayFirstAtLeast(
                             enabled = state.value.loading || state.value.refreshing,
                         )
+                }
+                .onEach { result ->
+                    // One the ledger lists was saved after all: an equal debt later is new.
+                    val listed = result.getOrNull()?.history?.settlements.orEmpty().map { it.id }
+                    unconfirmedPayments = unconfirmedPayments.filterNot { it.id in listed }
                 }
                 .updateState(state) { result ->
                     when (result) {
@@ -192,7 +198,10 @@ class ExpensesScreenViewModel(
                             today = today,
                             monthSpending = result.value,
                         )
-                        is AppResult.Failure -> this
+                        // The history still needs to know which day is today.
+                        is AppResult.Failure -> copy(
+                            today = today,
+                        )
                     }
                 }
         }
@@ -357,6 +366,11 @@ class ExpensesScreenViewModel(
                             busy = false,
                             deletingAccount = null,
                             accounts = oldState.accounts.filterNot { it.id == account.id },
+                            monthSpending = if (oldState.account?.id == account.id) {
+                                null
+                            } else {
+                                oldState.monthSpending
+                            },
                         )
                     }
                     onContentChanged()
@@ -602,11 +616,8 @@ class ExpensesScreenViewModel(
         suggestion: SuggestedSettlementDomain,
         accountId: String,
     ): SettlementDomain {
-        // One the ledger already lists was saved after all, so an equal debt now is a new one.
-        val savedIds = state.value.settlements.map { it.id }.toSet()
         return unconfirmedPayments.firstOrNull { payment ->
-            payment.id !in savedIds &&
-                payment.accountId == accountId &&
+            payment.accountId == accountId &&
                 payment.from == suggestion.from &&
                 payment.to == suggestion.to &&
                 payment.amountMinor == suggestion.amountMinor

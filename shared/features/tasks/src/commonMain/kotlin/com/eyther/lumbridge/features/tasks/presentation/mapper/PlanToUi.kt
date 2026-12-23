@@ -17,7 +17,8 @@ import kotlinx.datetime.daysUntil
 
 /**
  * Lays open [chores] and [bills] out around the [selected] day. Both arrive soonest first. With
- * [onlyMine], a chore that goes round shows on the days it is this person's turn.
+ * [onlyMine], a chore that goes round shows on the days it is this person's turn, and a bill shows
+ * when they pay it.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
@@ -41,7 +42,8 @@ internal fun planUi(
             it.toRepeats(until = horizon, zone = timeZone, today = today, members = members)
         }
         .filter { !onlyMine || it.assignee?.id == userId }
-    val billDays = bills.flatMap { bill ->
+    val shownBills = bills.filter { !onlyMine || it.paidBy == userId }
+    val billDays = shownBills.flatMap { bill ->
         // The next one is always known, however far away it is.
         bill.datesUntil(maxOf(horizon, bill.nextOn)).map { date ->
             PlanItemUi.Bill(

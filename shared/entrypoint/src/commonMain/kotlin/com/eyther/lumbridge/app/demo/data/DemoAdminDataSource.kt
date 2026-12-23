@@ -42,6 +42,7 @@ class DemoAdminDataSource : AdminDataSource {
                 sentNotifications = 212,
                 failedNotifications = 0,
                 refusedDevices = 0,
+                refusingServices = 0,
                 lateNotifications = 0,
                 feeds = 41,
                 failingFeeds = 3,

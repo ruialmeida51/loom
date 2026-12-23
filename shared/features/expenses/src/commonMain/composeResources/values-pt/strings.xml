@@ -105,7 +105,6 @@
         <item quantity="one">%1$d em pausa</item>
         <item quantity="other">%1$d em pausa</item>
     </plurals>
-    <string name="form_account_fixed">Conta</string>
     <string name="form_recurring_unchanged">As alterações aplicam-se a esta despesa. As próximas despesas mantêm a programação atual.</string>
     <string name="form_save">Guardar</string>
     <string name="detail_delete">Eliminar</string>

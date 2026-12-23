@@ -105,7 +105,6 @@
         <item quantity="one">%1$d paused</item>
         <item quantity="other">%1$d paused</item>
     </plurals>
-    <string name="form_account_fixed">Account</string>
     <string name="form_recurring_unchanged">Edits apply to this expense. Upcoming bills keep their existing schedule.</string>
     <string name="form_save">Save</string>
     <string name="detail_delete">Delete</string>

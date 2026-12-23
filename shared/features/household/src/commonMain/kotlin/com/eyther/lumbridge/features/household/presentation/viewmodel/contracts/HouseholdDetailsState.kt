@@ -62,7 +62,8 @@ data class HouseholdDetailsState(
         confirmation != null &&
         (confirmation !is HouseholdManagementActionUi.Delete ||
             confirmationName == householdName)
-    val invitationWaiting: Boolean = invitation == null && (busy || loading || refreshing)
+    val invitationLoading: Boolean = invitation == null && (loading || refreshing)
+    val invitationCreating: Boolean = invitation == null && busy
     val invitationError: TextResource? = when {
         confirmation != null -> null
         // Without the details there is no code to show, so their failure belongs in the sheet.

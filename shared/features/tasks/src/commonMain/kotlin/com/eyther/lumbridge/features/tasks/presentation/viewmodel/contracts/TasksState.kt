@@ -123,15 +123,14 @@ data class TasksState(
     // With no bills there is only one kind of thing to show, and nothing to choose.
     val showsKinds: Boolean = bills.isNotEmpty()
     val shownKind: PlanKindUi = if (showsKinds) kind else PlanKindUi.ALL
-    val completedRows: ImmutableList<TaskRowUi> = rows
+    private val shownChores = if (shownKind == PlanKindUi.BILLS) emptyList() else rows
+    private val shownBills = if (shownKind == PlanKindUi.CHORES) emptyList() else bills
+    val completedRows: ImmutableList<TaskRowUi> = shownChores
         .filter { it.task.completed && (!onlyMine || it.isMine) }
-        .filter { shownKind != PlanKindUi.BILLS }
         .toImmutableList()
     val plan: PlanUi = planUi(
-        chores = rows.filter { !it.task.completed && shownKind != PlanKindUi.BILLS },
-        bills = bills.filter {
-            shownKind != PlanKindUi.CHORES && (!onlyMine || it.paidBy == userId)
-        },
+        chores = shownChores.filterNot { it.task.completed },
+        bills = shownBills,
         onlyMine = onlyMine,
         members = members,
         userId = userId,

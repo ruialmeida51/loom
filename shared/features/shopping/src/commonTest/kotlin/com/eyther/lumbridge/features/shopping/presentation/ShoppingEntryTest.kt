@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.shopping.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
@@ -11,6 +12,7 @@ import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingEntryFixture
 import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingSelectionFixtureDataSource
 import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
+import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
@@ -989,6 +991,82 @@ class ShoppingEntryTest {
                 listOf(1L, 2L, 3L),
                 viewModel.state.value.uncheckedItems.map { it.position },
             )
+            assertNotNull(viewModel.state.value.error)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aFailedItemSaveKeepsTheRowWhereADragHasSincePutIt() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = ShoppingEntryFixtureDataSource()
+        source.seedOrderedItems("a", "b", "c")
+        val store = ViewModelStore()
+        try {
+            val viewModel = createViewModel(source).also { store.put("shopping", it) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(300)
+            runCurrent()
+            source.deferItemWrites = true
+            viewModel.onToggleFavorite(viewModel.state.value.uncheckedItems.first())
+            runCurrent()
+            viewModel.onReorderItems(itemIds = listOf("b", "a", "c"))
+            source.reorderResponses.send(AppResult.Success(emptyList()))
+            runCurrent()
+            source.itemWrites.getValue("a").complete(
+                AppResult.Failure(CommonError.NoConnection()),
+            )
+            runCurrent()
+            assertEquals(listOf("b", "a", "c"), viewModel.state.value.uncheckedItems.map { it.id })
+            assertNotNull(viewModel.state.value.error)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aFailedReorderIsToldEvenWhenOneOfAnotherListSucceedsAfterIt() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = ShoppingEntryFixtureDataSource()
+        source.seedOrderedItems("a", "b", "c")
+        source.snapshot.value = AppResult.Success(
+            source.snapshot.value.getOrThrow().let { seeded ->
+                seeded.copy(
+                    lists = seeded.lists + ShoppingListDomain(id = "hardware", name = "Hardware"),
+                    items = seeded.items + listOf("glue", "nails").mapIndexed { index, id ->
+                        seeded.items.first().copy(
+                            id = id,
+                            name = id,
+                            listId = "hardware",
+                            position = index + 1L,
+                        )
+                    },
+                )
+            },
+        )
+        val store = ViewModelStore()
+        try {
+            val viewModel = createViewModel(source).also { store.put("shopping", it) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(300)
+            runCurrent()
+            viewModel.onReorderItems(itemIds = listOf("c", "b", "a"))
+            viewModel.onListSelected("hardware")
+            runCurrent()
+            viewModel.onReorderItems(itemIds = listOf("nails", "glue"))
+            source.reorderResponses.send(AppResult.Failure(CommonError.NoConnection()))
+            source.reorderResponses.send(AppResult.Success(emptyList()))
+            runCurrent()
+            assertEquals(listOf("nails", "glue"), viewModel.state.value.uncheckedItems.map { it.id })
             assertNotNull(viewModel.state.value.error)
         } finally {
             store.clear()

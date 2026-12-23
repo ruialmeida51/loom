@@ -3,10 +3,10 @@ package com.eyther.lumbridge.features.authentication.presentation.viewmodel.cont
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.model.VerificationCodeDomain
 
-/** @param codeSent False when someone signs in to an address they never confirmed. */
+/** @param codeRequested False when someone signs in to an address they never confirmed. */
 data class EmailVerificationState(
     val email: String,
-    val codeSent: Boolean = true,
+    val codeRequested: Boolean,
     val code: String = "",
     val verifying: Boolean = false,
     val resending: Boolean = false,

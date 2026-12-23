@@ -257,7 +257,7 @@ private fun InnerShoppingScreen(
     val focusManager = LocalFocusManager.current
     val reorder = rememberShoppingReorderState(listState = listState, onReorder = onReorder)
     val shownRows = reorder.arrange(rows = uncheckedRows)
-    val moveOneStep = { itemId: String, down: Boolean ->
+    fun moveOneStep(itemId: String, down: Boolean) {
         shownRows.moveBlock(itemId = itemId, down = down)?.let { onReorder(it.rows.itemIds()) }
     }
     LaunchedEffect(uncheckedRows) { reorder.onRowsChanged(rows = uncheckedRows) }
@@ -380,8 +380,8 @@ private fun InnerShoppingScreen(
                                         onDrag = reorder::onDrag,
                                         onFinish = reorder::onFinish,
                                         onCancel = reorder::onCancel,
-                                        onMoveUp = { moveOneStep(row.item.id, false) },
-                                        onMoveDown = { moveOneStep(row.item.id, true) },
+                                        onMoveUp = { moveOneStep(row.item.id, down = false) },
+                                        onMoveDown = { moveOneStep(row.item.id, down = true) },
                                     )
                                 },
                             )

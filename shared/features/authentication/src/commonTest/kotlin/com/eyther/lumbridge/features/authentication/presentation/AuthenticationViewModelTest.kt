@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.authentication.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.data.FakeAuthenticationDataSource
@@ -190,12 +191,12 @@ class AuthenticationViewModelTest {
         try {
             backgroundScope.launch { viewModel.state.collect() }
             runCurrent()
-            assertFalse(viewModel.state.value.codeSent)
+            assertFalse(viewModel.state.value.codeRequested)
             viewModel.onResendCode()
             viewModel.onResendCode()
             runCurrent()
             assertEquals(1, source.resendCount)
-            assertTrue(viewModel.state.value.codeSent)
+            assertTrue(viewModel.state.value.codeRequested)
             assertFalse(viewModel.state.value.canResend)
             viewModel.onResendCode()
             runCurrent()
@@ -242,6 +243,39 @@ class AuthenticationViewModelTest {
             runCurrent()
             assertEquals(1, source.signInCodeCount)
             assertEquals(0, source.resendCount)
+        } finally {
+            viewModel.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aCodeNobodyCheckedStaysAndARefusedOneIsCleared() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = FakeAuthenticationDataSource().apply {
+            verifyError = CommonError.NoConnection()
+        }
+        val viewModel = EmailVerificationScreenViewModel(
+            params = EmailVerificationScreenViewModelContract.Params(
+                email = "member@example.com",
+                codeRequested = false,
+            ),
+            verifyEmailUseCase = VerifyEmailUseCase(authenticationDataSource = source),
+            requestEmailCodeUseCase = RequestEmailCodeUseCase(authenticationDataSource = source),
+            logManager = LogManager(),
+        )
+        try {
+            backgroundScope.launch { viewModel.state.collect() }
+            runCurrent()
+            viewModel.onCodeChanged(value = "001234")
+            runCurrent()
+            assertNotNull(viewModel.state.value.error)
+            assertTrue(viewModel.state.value.canVerify)
+
+            source.verifyError = AuthenticationError.InvalidVerificationCode()
+            viewModel.onVerify()
+            runCurrent()
+            assertEquals("", viewModel.state.value.code)
         } finally {
             viewModel.viewModelScope.cancel()
             Dispatchers.resetMain()

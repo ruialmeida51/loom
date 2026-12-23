@@ -3,7 +3,9 @@ package com.eyther.lumbridge.features.authentication.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.errors.AuthenticationError
@@ -37,7 +39,7 @@ class EmailVerificationScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
 
     private val mutableState = MutableStateFlow(
-        EmailVerificationState(email = params.email, codeSent = params.codeRequested),
+        EmailVerificationState(email = params.email, codeRequested = params.codeRequested),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
@@ -88,8 +90,11 @@ class EmailVerificationScreenViewModel(
 
         launch {
             val result = verifyEmailUseCase(email = email, code = code)
-            // Empty either way: a refused code would fill the boxes and leave no room for the next.
-            clearCode()
+            val error = result.errorOrNull()
+            // A refused code would leave no room for the next. One nobody checked can go again.
+            val unchecked = error is CommonError.NoConnection ||
+                error is CommonError.ServiceUnavailable
+            if (!unchecked) clearCode()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
@@ -129,9 +134,9 @@ class EmailVerificationScreenViewModel(
                 when (result) {
                     is AppResult.Success -> oldState.copy(
                         resending = false,
-                        codeSent = true,
+                        codeRequested = true,
                         // The first code is announced by the page's own text.
-                        message = if (oldState.codeSent) {
+                        message = if (oldState.codeRequested) {
                             TextResource.Resource(Res.string.verification_code_requested)
                         } else {
                             null

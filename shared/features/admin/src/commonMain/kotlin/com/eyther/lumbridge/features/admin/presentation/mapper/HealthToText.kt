@@ -42,7 +42,7 @@ internal fun JobRunDomain?.lastRunText(now: Instant): String {
 @Composable
 internal fun AdminHealthDomain.notificationsText(): String =
     when {
-        devicesMostlyRefused ->
+        refusingServices > 0 ->
             stringResource(Res.string.admin_devices_refused, refusedDevices, sentNotifications)
         lateNotifications > 0 ->
             stringResource(

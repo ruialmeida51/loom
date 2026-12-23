@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.authentication.data
 
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.authentication.domain.datasource.AuthenticationDataSource
 import com.eyther.lumbridge.features.authentication.domain.model.AuthSessionDomain
@@ -23,6 +24,7 @@ internal class FakeAuthenticationDataSource : AuthenticationDataSource {
     var signOutGate: CompletableDeferred<AppResult<Unit>>? = null
     var signOutCalls: Int = 0
     var resendResult: AppResult<Unit> = AppResult.Success(Unit)
+    var verifyError: AppError? = null
     var verifiedEmail: String? = null
     var verifiedCode: String? = null
     var signInCodeCount: Int = 0
@@ -53,6 +55,7 @@ internal class FakeAuthenticationDataSource : AuthenticationDataSource {
     override suspend fun verifyEmail(email: String, code: String): AppResult<Unit> {
         verifiedEmail = email
         verifiedCode = code
+        verifyError?.let { return AppResult.Failure(it) }
         session.value =
             AuthenticationStateDomain.Authenticated(
                 AuthSessionDomain(userId = "member", email = email),

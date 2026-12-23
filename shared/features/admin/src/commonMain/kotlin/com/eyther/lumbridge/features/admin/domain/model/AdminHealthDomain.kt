@@ -11,6 +11,7 @@ import kotlin.time.Instant
  * @param feedJob Null when the job has never reported a run.
  * @param lateNotifications Waiting for longer than fifteen minutes.
  * @param refusedDevices Phones Apple or Google turned away today. Each one is then forgotten.
+ * @param refusingServices How many of the two turn away most phones, so nothing arrives there.
  * @param latePhotoDeletions Waiting for longer than an hour.
  */
 data class AdminHealthDomain(
@@ -21,6 +22,7 @@ data class AdminHealthDomain(
     val failedNotifications: Long,
     val lateNotifications: Long,
     val refusedDevices: Long,
+    val refusingServices: Long,
     val feeds: Long,
     val failingFeeds: Long,
     val latePhotoDeletions: Long,
@@ -29,12 +31,9 @@ data class AdminHealthDomain(
 ) {
     val householdJobHealthy: Boolean = householdJob.isHealthy(checkedAt, HOUSEHOLD_JOB_AGE_LIMIT)
     val feedJobHealthy: Boolean = feedJob.isHealthy(checkedAt, FEED_JOB_AGE_LIMIT)
-
-    // Deleting the app gets one phone refused; more refused than reached means nothing arrives.
-    val devicesMostlyRefused: Boolean = refusedDevices > sentNotifications
     val notificationsHealthy: Boolean = failedNotifications == 0L &&
         lateNotifications == 0L &&
-        !devicesMostlyRefused
+        refusingServices == 0L
     val feedsHealthy: Boolean = feedJobHealthy && failingFeeds == 0L
     val photosHealthy: Boolean = latePhotoDeletions == 0L
     val databasePercent: Int = databaseBytes.percentOf(FREE_DATABASE_BYTES)

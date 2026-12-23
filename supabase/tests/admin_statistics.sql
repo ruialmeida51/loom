@@ -118,6 +118,13 @@ begin
     assert not exists(select 1 from public.push_devices where id = '00000000-0000-4000-8000-0000000a00d1');
     after := public.admin_health();
     assert (after->>'refused_devices')::int = 1, 'A refused device is still counted once it is gone';
+    assert (after->>'refusing_services')::int = 0, 'One phone losing the app is not an outage';
+    insert into loom_private.push_refusals(platform) values ('apns'), ('apns');
+    insert into public.push_devices(id, user_id, token, platform, updated_at) values
+        ('00000000-0000-4000-8000-0000000a00d2', '00000000-0000-4000-8000-0000000a0010', repeat('admin-token-', 5), 'fcm', now());
+    insert into loom_private.notification_deliveries(notification_id, device_id, status) values
+        ('00000000-0000-4000-8000-0000000a00e1', '00000000-0000-4000-8000-0000000a00d2', 'sent');
+    assert (public.admin_health()->>'refusing_services')::int = 1, 'Every iPhone refused shows even while Android works';
     assert (after->>'late_photo_deletions')::int >= 1 and (after->>'database_bytes')::bigint > 0;
     assert (public.admin_statistics()::text || after::text) !~ '(Home 1|Milk|example\.test|0000000a)', 'Only totals leave the database';
 end $$;

@@ -36,7 +36,7 @@ fun EmailVerificationScreen(
     val state by viewModel.state.platformCollectAsStateOnStart()
     InnerEmailVerificationScreen(
         email = state.email,
-        codeSent = state.codeSent,
+        codeRequested = state.codeRequested,
         code = state.code,
         verifying = state.verifying,
         resending = state.resending,
@@ -56,7 +56,7 @@ fun EmailVerificationScreen(
 @Composable
 private fun InnerEmailVerificationScreen(
     email: String,
-    codeSent: Boolean,
+    codeRequested: Boolean,
     code: String,
     verifying: Boolean,
     resending: Boolean,
@@ -75,7 +75,7 @@ private fun InnerEmailVerificationScreen(
         PageHeading(
             title = stringResource(Res.string.verify_email_title),
             subtitle = stringResource(
-                if (codeSent) Res.string.verification_description
+                if (codeRequested) Res.string.verification_description
                 else Res.string.verification_not_sent,
                 email,
             ),
@@ -113,7 +113,7 @@ private fun InnerEmailVerificationScreen(
             LoomSecondaryButton(
                 modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
                 text = stringResource(
-                    if (codeSent) Res.string.verification_resend
+                    if (codeRequested) Res.string.verification_resend
                     else Res.string.verification_send,
                 ),
                 onClick = onResend,

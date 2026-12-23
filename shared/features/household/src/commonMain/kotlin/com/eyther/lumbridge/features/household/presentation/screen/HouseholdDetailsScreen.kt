@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -139,7 +139,7 @@ private fun InnerHouseholdDetailsScreen(
         item(key = "members_header") {
             GroupLabel(text = stringResource(Res.string.details_members))
         }
-        if (loading) item(key = "loading") { LoadingRows() }
+        if (loading) item(key = "loading") { LoadingCard() }
         else
             item(key = "members") {
                 GroupedSurface {

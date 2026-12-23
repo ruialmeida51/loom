@@ -34,6 +34,7 @@ internal fun AdminHealthResponse.toDomain(): AdminHealthDomain =
         failedNotifications = notifications.failed,
         lateNotifications = notifications.late,
         refusedDevices = refusedDevices,
+        refusingServices = refusingServices,
         feeds = feeds.total,
         failingFeeds = feeds.failing,
         latePhotoDeletions = latePhotoDeletions,
