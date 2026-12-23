@@ -38,4 +38,5 @@ enum class Glyph {
     MORE,
     DOCUMENT,
     MOON,
+    KEY,
 }

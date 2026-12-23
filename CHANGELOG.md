@@ -21,6 +21,9 @@
 - House has a new look: your home, everyone in it and who owes what. Tap a face to see that person, or + to bring someone in.
 - Your invitation code is bigger, easy to read out, and no longer covered by a message.
 - Your own page is tidier, with one place for how people pay you, how Loom looks and your privacy.
+- Signing in is simpler: Google, a code by email or a password. The code goes in by itself once you type the last digit.
+- Setting up your first home has a warmer start, and joining accepts the code with or without its space.
+- The privacy question is shorter, with Save as the main button, and both choices still start off.
 
 ## [4.0.32] - 2026-12-02
 

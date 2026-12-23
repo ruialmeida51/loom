@@ -9,8 +9,9 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.features.authentication.domain.model.EmailCodePurposeDomain
 import com.eyther.lumbridge.features.authentication.presentation.screen.EmailVerificationScreen
 import com.eyther.lumbridge.features.authentication.presentation.screen.LoginScreen
-import com.eyther.lumbridge.features.authentication.presentation.screen.RegisterScreen
+import com.eyther.lumbridge.features.authentication.presentation.screen.PasswordScreen
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.EmailVerificationScreenViewModelContract
+import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.PasswordScreenViewModelContract
 import com.eyther.lumbridge.features.legal.domain.model.LegalDocumentDomain
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -23,7 +24,7 @@ internal fun AuthenticationHost(onOpenLegalDocument: (document: LegalDocumentDom
         roots = setOf(AuthenticationDestination.Login),
     ) {
         subclass(AuthenticationDestination.Login::class)
-        subclass(AuthenticationDestination.Register::class)
+        subclass(AuthenticationDestination.Password::class)
         subclass(AuthenticationDestination.VerifyEmail::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
@@ -32,7 +33,9 @@ internal fun AuthenticationHost(onOpenLegalDocument: (document: LegalDocumentDom
         when (destination) {
             AuthenticationDestination.Login -> LoginScreen(
                 viewModel = koinViewModel(),
-                onRegister = { navigator.navigateTo(AuthenticationDestination.Register) },
+                onUsePassword = { email ->
+                    navigator.navigateTo(AuthenticationDestination.Password(email = email))
+                },
                 onVerifyEmail = { email, codeRequested, purpose ->
                     navigator.navigateTo(
                         AuthenticationDestination.VerifyEmail(
@@ -44,11 +47,16 @@ internal fun AuthenticationHost(onOpenLegalDocument: (document: LegalDocumentDom
                 },
                 onOpenLegalDocument = onOpenLegalDocument,
             )
-            AuthenticationDestination.Register -> RegisterScreen(
-                viewModel = koinViewModel(),
-                onVerifyEmail = { email ->
+            is AuthenticationDestination.Password -> PasswordScreen(
+                viewModel = koinViewModel(parameters = {
+                    parametersOf(PasswordScreenViewModelContract.Params(email = destination.email))
+                }),
+                onVerifyEmail = { email, codeRequested ->
                     navigator.navigateTo(
-                        AuthenticationDestination.VerifyEmail(email = email, codeRequested = true),
+                        AuthenticationDestination.VerifyEmail(
+                            email = email,
+                            codeRequested = codeRequested,
+                        ),
                     )
                 },
                 onBack = navigator::goBack,

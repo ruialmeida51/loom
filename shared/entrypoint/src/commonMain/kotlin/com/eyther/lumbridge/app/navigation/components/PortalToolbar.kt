@@ -2,7 +2,6 @@ package com.eyther.lumbridge.app.navigation.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,23 +24,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.memberInitial
-import com.eyther.lumbridge.core.presentation.extensions.shimmer
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdBadge
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_households
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_switch_household
 import org.jetbrains.compose.resources.stringResource
-
-private val AvatarSize = 36.dp
 
 /**
  * The tab roots' toolbar, after Plannot's tenant switcher: the household's badge and name open the
@@ -65,7 +56,6 @@ internal fun PortalToolbar(
         stringResource(Res.string.toolbar_switch_household, it)
     }
         ?: stringResource(Res.string.portal_households)
-    val accountLabel = stringResource(Res.string.portal_my_account)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -113,36 +103,12 @@ internal fun PortalToolbar(
                 decorative = true,
             )
         }
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onAccount)
-                .testTag("open_my_account")
-                .semantics { contentDescription = accountLabel },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (loadingProfile)
-                Box(
-                    Modifier.size(AvatarSize)
-                        .shimmer(true, shape = CircleShape)
-                        .testTag("profile_avatar_loading"),
-                )
-            else {
-                val initial = memberInitial(nickname.ifBlank { accountLabel })
-                Box(
-                    Modifier.testTag("profile_avatar_initial").semantics {
-                        text = AnnotatedString(initial)
-                    },
-                ) {
-                    MemberAvatar(
-                        modifier = Modifier.size(AvatarSize),
-                        memberId = userId,
-                        name = nickname.ifBlank { accountLabel },
-                        picturePath = avatarPath,
-                    )
-                }
-            }
-        }
+        AccountAvatarButton(
+            userId = userId,
+            avatarPath = avatarPath,
+            nickname = nickname,
+            loadingProfile = loadingProfile,
+            onAccount = onAccount,
+        )
     }
 }

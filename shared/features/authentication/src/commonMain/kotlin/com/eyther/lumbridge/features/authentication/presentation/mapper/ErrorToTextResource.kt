@@ -17,6 +17,7 @@ import com.eyther.lumbridge.features.authentication.generated.resources.error_in
 import com.eyther.lumbridge.features.authentication.generated.resources.error_invalid_registration
 import com.eyther.lumbridge.features.authentication.generated.resources.error_missing_credentials
 import com.eyther.lumbridge.features.authentication.generated.resources.error_missing_email
+import com.eyther.lumbridge.features.authentication.generated.resources.error_no_account_for_email
 import com.eyther.lumbridge.features.authentication.generated.resources.error_terms_not_accepted
 import com.eyther.lumbridge.features.authentication.generated.resources.error_too_many_attempts
 import com.eyther.lumbridge.features.authentication.generated.resources.error_verification_failed
@@ -40,6 +41,9 @@ fun AppError.toAuthenticationTextResource(): TextResource = when (this) {
     )
     is AuthenticationError.MissingEmail -> TextResource.Resource(Res.string.error_missing_email)
     is AuthenticationError.InvalidEmail -> TextResource.Resource(Res.string.error_invalid_email)
+    is AuthenticationError.NoAccountForEmail -> TextResource.Resource(
+        Res.string.error_no_account_for_email,
+    )
     is AuthenticationError.InvalidVerificationCode -> TextResource.Resource(
         Res.string.error_invalid_code,
     )

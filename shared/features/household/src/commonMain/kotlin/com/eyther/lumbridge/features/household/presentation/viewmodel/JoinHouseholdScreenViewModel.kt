@@ -33,15 +33,16 @@ class JoinHouseholdScreenViewModel(
     override val state = mutableState.asStateFlow()
 
     override fun onInvitationCodeChanged(value: String) {
+        // The code is shown as "ABC 234", so a typed or pasted space is not part of it.
+        val code = value.filterNot { it.isWhitespace() }
+        val isLong = code.length > InvitationCodeDomain.LENGTH
+        val isLegacy = isLong && InvitationCodeDomain.isComplete(code)
         inputState.update { oldState ->
             oldState.copy(
-                token = if (
-                    value.trim().length == 64 &&
-                    InvitationCodeDomain.isComplete(value.trim())
-                ) {
-                    value.trim()
+                token = if (isLegacy) {
+                    code
                 } else {
-                    value.trim().uppercase().take(InvitationCodeDomain.LENGTH)
+                    code.uppercase().take(InvitationCodeDomain.LENGTH)
                 },
             )
         }

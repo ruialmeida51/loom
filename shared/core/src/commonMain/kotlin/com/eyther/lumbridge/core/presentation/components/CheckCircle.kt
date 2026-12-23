@@ -41,6 +41,7 @@ fun CheckCircle(
     Box(
         modifier = modifier
             .size(CheckCircleTouchSize)
+            .clip(CircleShape)
             .then(
                 if (onCheckedChange == null) Modifier
                 else

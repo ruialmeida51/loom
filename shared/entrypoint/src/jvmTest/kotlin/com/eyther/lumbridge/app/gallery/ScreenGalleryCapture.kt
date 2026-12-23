@@ -298,25 +298,30 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         accessTour(name = "sign-in", mode = mode, host = { AuthenticationHost(onOpenLegalDocument = {}) }) { save ->
             awaitText("Welcome home")
             save("sign-in")
-            onNodeWithText("New here? Create an account").performScrollTo().tap()
-            awaitText("Make yourself at home")
-            save("register")
             onNodeWithTag("auth_email").performTextInput("member@example.com")
+            onNodeWithTag("login_use_password").performScrollTo().tap()
+            awaitTag("password_submit")
+            save("password")
+            onNodeWithTag("password_new_account").tap()
             onNodeWithTag("auth_password").performTextInput("private password")
-            onNodeWithTag("accept_terms").performScrollTo().tap()
-            onNodeWithTag("register_submit").performScrollTo().tap()
-            awaitText("Verification code")
+            onNodeWithTag("accept_terms").tap()
+            save("register")
+            onNodeWithTag("password_submit").performScrollTo().tap()
+            awaitTag("verification_code")
+            onNodeWithTag("verification_code").performTextInput("481")
             save("verify-email")
         },
         accessTour(name = "household-create", mode = mode, host = { SetupHost() }) { save ->
             awaitLoadedDestination("households_content")
             save("household-chooser")
-            onNodeWithTag("open_create_household").tap()
+            onNodeWithTag("open_create_household").performScrollTo().tap()
+            onNodeWithTag("household_name").performTextInput("The little nest")
             save("household-create")
         },
         accessTour(name = "household-join", mode = mode, host = { SetupHost() }) { save ->
             awaitLoadedDestination("households_content")
-            onNodeWithTag("open_join_household").tap()
+            onNodeWithTag("open_join_household").performScrollTo().tap()
+            onNodeWithTag("invitation_code").performTextInput("ABC 234")
             save("household-join")
         },
     )

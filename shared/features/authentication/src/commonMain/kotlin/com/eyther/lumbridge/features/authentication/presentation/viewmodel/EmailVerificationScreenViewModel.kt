@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.domain.errors.AuthenticationError
+import com.eyther.lumbridge.features.authentication.domain.model.VerificationCodeDomain
 import com.eyther.lumbridge.features.authentication.domain.usecase.RequestEmailCodeUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.VerifyEmailUseCase
 import com.eyther.lumbridge.features.authentication.generated.resources.Res
@@ -49,11 +50,14 @@ class EmailVerificationScreenViewModel(
     }
 
     override fun onCodeChanged(value: String) {
+        val code = value.filter { it in '0'..'9' }.take(VerificationCodeDomain.LENGTH)
+        if (code == inputState.value.code) return
         inputState.update { oldState ->
             oldState.copy(
-                code = value.filter { it in '0'..'9' }.take(10),
+                code = code,
             )
         }
+        if (code.length == VerificationCodeDomain.LENGTH) onVerify()
     }
 
     override fun onVerify() {

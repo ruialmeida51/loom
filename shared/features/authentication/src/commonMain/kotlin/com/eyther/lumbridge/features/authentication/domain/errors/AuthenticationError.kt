@@ -18,6 +18,9 @@ sealed class AuthenticationError(cause: Throwable? = null) : AppError(cause) {
 
     class GoogleSignInCancelled : AuthenticationError()
 
+    /** Sign-in codes only go to accounts that exist. */
+    class NoAccountForEmail(cause: Throwable? = null) : AuthenticationError(cause)
+
     class InvalidVerificationCode(cause: Throwable? = null) : AuthenticationError(cause)
 
     class VerificationCodeExpired(cause: Throwable? = null) : AuthenticationError(cause)

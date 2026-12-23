@@ -8,23 +8,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.settings.generated.resources.Res
 import com.eyther.lumbridge.features.settings.generated.resources.consent_allow_all
+import com.eyther.lumbridge.features.settings.generated.resources.consent_always_on
 import com.eyther.lumbridge.features.settings.generated.resources.consent_analytics
 import com.eyther.lumbridge.features.settings.generated.resources.consent_analytics_description
 import com.eyther.lumbridge.features.settings.generated.resources.consent_crashes
 import com.eyther.lumbridge.features.settings.generated.resources.consent_crashes_description
-import com.eyther.lumbridge.features.settings.generated.resources.consent_footnote
 import com.eyther.lumbridge.features.settings.generated.resources.consent_message
 import com.eyther.lumbridge.features.settings.generated.resources.consent_required
 import com.eyther.lumbridge.features.settings.generated.resources.consent_required_description
@@ -34,7 +38,10 @@ import com.eyther.lumbridge.features.settings.generated.resources.consent_title
 import com.eyther.lumbridge.features.settings.generated.resources.consent_unavailable
 import org.jetbrains.compose.resources.stringResource
 
-/** Plannot's independent optional choices, with equally prominent accept and save actions. */
+/**
+ * Two optional choices that both start off. Save keeps exactly what the switches show, so it is
+ * the main button and saying yes to everything never looks like the expected answer.
+ */
 @Composable
 fun UsageDataConsentBottomSheet(
     analytics: Boolean,
@@ -65,40 +72,33 @@ fun UsageDataConsentBottomSheet(
                 stringResource(Res.string.consent_message),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            ConsentRow(
-                stringResource(Res.string.consent_required),
-                stringResource(Res.string.consent_required_description),
-                true,
-                false,
-                {},
-                "consent_required",
-            )
-            ConsentRow(
-                stringResource(Res.string.consent_crashes),
-                stringResource(Res.string.consent_crashes_description),
-                crashReports,
-                ready && crashReportsAvailable && !busy,
-                onCrashReports,
-                "consent_crashes",
-            )
-            if (!crashReportsAvailable)
-                Text(
-                    stringResource(Res.string.consent_unavailable),
-                    style = MaterialTheme.typography.bodySmall,
+            GroupedSurface {
+                RequiredRow()
+                LoomDivider()
+                SwitchRow(
+                    modifier = Modifier.testTag("consent_crashes"),
+                    title = stringResource(Res.string.consent_crashes),
+                    description = stringResource(
+                        if (crashReportsAvailable) Res.string.consent_crashes_description
+                        else Res.string.consent_unavailable,
+                    ),
+                    checked = crashReports,
+                    onCheckedChange = onCrashReports,
+                    enabled = ready && crashReportsAvailable && !busy,
                 )
-            ConsentRow(
-                stringResource(Res.string.consent_analytics),
-                stringResource(Res.string.consent_analytics_description),
-                analytics,
-                ready && analyticsAvailable && !busy,
-                onAnalytics,
-                "consent_analytics",
-            )
-            Text(
-                stringResource(Res.string.consent_footnote),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                LoomDivider()
+                SwitchRow(
+                    modifier = Modifier.testTag("consent_analytics"),
+                    title = stringResource(Res.string.consent_analytics),
+                    description = stringResource(
+                        if (analyticsAvailable) Res.string.consent_analytics_description
+                        else Res.string.consent_unavailable,
+                    ),
+                    checked = analytics,
+                    onCheckedChange = onAnalytics,
+                    enabled = ready && analyticsAvailable && !busy,
+                )
+            }
             error?.let { ErrorNotice(message = it) }
             if (!ready && error != null)
                 LoomButton(
@@ -112,52 +112,48 @@ fun UsageDataConsentBottomSheet(
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
             LoomButton(
-                modifier = Modifier.fillMaxWidth().testTag("consent_allow_all"),
-                text = stringResource(Res.string.consent_allow_all),
-                onClick = onAllowAll,
-                enabled = ready,
-                loading = busy,
-            )
-            LoomButton(
                 modifier = Modifier.fillMaxWidth().testTag("consent_save"),
                 text = stringResource(Res.string.consent_save),
                 onClick = onSave,
+                enabled = ready,
+                loading = busy,
+            )
+            LoomSecondaryButton(
+                modifier = Modifier.fillMaxWidth().testTag("consent_allow_all"),
+                text = stringResource(Res.string.consent_allow_all),
+                onClick = onAllowAll,
                 enabled = ready && !busy,
             )
         }
     }
 }
 
+/** What Loom cannot run without, stated rather than offered as a switch nobody can move. */
 @Composable
-private fun ConsentRow(
-    title: String,
-    description: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onChanged: (enabled: Boolean) -> Unit,
-    tag: String,
-) {
+private fun RequiredRow() {
     Row(
-        Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+            .testTag("consent_required"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        Column(
-            Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                description,
+                text = stringResource(Res.string.consent_required),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(Res.string.consent_required_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(
-            modifier = Modifier.testTag(tag),
-            checked = checked,
-            onCheckedChange = onChanged,
-            enabled = enabled,
+        Text(
+            text = stringResource(Res.string.consent_always_on),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

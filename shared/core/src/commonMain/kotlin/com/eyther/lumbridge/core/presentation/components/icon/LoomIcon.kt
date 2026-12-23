@@ -35,6 +35,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_grip
 import com.eyther.lumbridge.core.generated.resources.icon_health
 import com.eyther.lumbridge.core.generated.resources.icon_home
 import com.eyther.lumbridge.core.generated.resources.icon_household
+import com.eyther.lumbridge.core.generated.resources.icon_key
 import com.eyther.lumbridge.core.generated.resources.icon_language
 import com.eyther.lumbridge.core.generated.resources.icon_log_out
 import com.eyther.lumbridge.core.generated.resources.icon_money
@@ -100,6 +101,7 @@ fun LoomIcon(
             Glyph.MORE -> Res.string.icon_more
             Glyph.DOCUMENT -> Res.string.icon_document
             Glyph.MOON -> Res.string.icon_moon
+            Glyph.KEY -> Res.string.icon_key
         },
     )
     Canvas(
@@ -145,6 +147,11 @@ fun LoomIcon(
                     close()
                 }
                 drawPath(moon, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
+            }
+            Glyph.KEY -> {
+                drawCircle(tint, 4f * s, Offset(8f * s, 16f * s), style = Stroke(1.7f * s))
+                line(11f, 13f, 20f, 4f)
+                line(16f, 8f, 19f, 11f)
             }
             Glyph.MORE ->
                 listOf(5f, 12f, 19f).forEach { y ->

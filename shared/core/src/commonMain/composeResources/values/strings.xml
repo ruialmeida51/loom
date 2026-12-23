@@ -85,4 +85,5 @@
     <string name="icon_more">More</string>
     <string name="icon_document">Document</string>
     <string name="icon_moon">Look</string>
+    <string name="icon_key">Code</string>
 </resources>

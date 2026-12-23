@@ -2,17 +2,22 @@ package com.eyther.lumbridge.features.authentication.presentation.viewmodel.cont
 
 import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
+import com.eyther.lumbridge.features.authentication.presentation.model.PasswordModeUi
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class RegisterScreenViewModelContract : LoomViewModel() {
+abstract class PasswordScreenViewModelContract : LoomViewModel() {
 
     @Stable
     sealed interface RedirectTo {
         @Stable
-        data class VerifyEmail(val email: String) : RedirectTo
+        data class VerifyEmail(val email: String, val codeRequested: Boolean) : RedirectTo
     }
 
-    abstract val state: StateFlow<RegisterState>
+    data class Params(val email: String)
+
+    abstract val state: StateFlow<PasswordState>
+
+    abstract fun onModeChanged(mode: PasswordModeUi)
 
     abstract fun onEmailChanged(value: String)
 

@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.push.PendingPush
@@ -129,6 +130,16 @@ internal fun PortalHost(
                 onAccount = { navigator.navigateTo(PortalDestination.Account) },
             )
         }
+        val accountAction: @Composable () -> Unit = {
+            val accountState by accountViewModel.state.collectAsState()
+            AccountAvatarButton(
+                userId = userId,
+                avatarPath = accountState.profile?.avatarPath,
+                nickname = accountState.profile?.nickname.orEmpty(),
+                loadingProfile = accountState.loading,
+                onAccount = { navigator.navigateTo(PortalDestination.Account) },
+            )
+        }
         DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
             when (destination) {
                 PortalDestination.Household -> {
@@ -136,7 +147,7 @@ internal fun PortalHost(
                         HouseholdSetupHost(
                             userId = userId,
                             onSelect = onSelect,
-                            onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                            accountAction = accountAction,
                         )
                     } else {
                         // A new graph (another household, or this one's details changed) starts
@@ -169,7 +180,7 @@ internal fun PortalHost(
                             navigator.goBack()
                         },
                         onBack = navigator::goBack,
-                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                        accountAction = accountAction,
                         currentHouseholdId = context?.id,
                     )
                 PortalDestination.Account ->

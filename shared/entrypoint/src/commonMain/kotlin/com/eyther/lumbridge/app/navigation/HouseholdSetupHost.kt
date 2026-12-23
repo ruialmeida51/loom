@@ -12,7 +12,6 @@ import com.eyther.lumbridge.app.navigation.model.HouseholdSetupDestination
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.toolbar.Toolbar
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
@@ -20,11 +19,7 @@ import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseho
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_households
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
 import kotlinx.serialization.modules.subclass
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -32,7 +27,7 @@ internal fun HouseholdSetupHost(
     userId: String,
     onSelect: (household: HouseholdDomain) -> Unit,
     onBack: (() -> Unit)? = null,
-    onAccount: (() -> Unit)? = null,
+    accountAction: (@Composable () -> Unit)? = null,
     currentHouseholdId: String? = null,
 ) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.HOUSEHOLDS)
@@ -55,21 +50,10 @@ internal fun HouseholdSetupHost(
                 Scaffold(
                     topBar = {
                         Toolbar(
-                            text = stringResource(
-                                Res.string.portal_households,
-                            ),
+                            text = "",
                             showBackButton = onBack != null,
                             onBack = { onBack?.invoke() },
-                            actions = {
-                                if (onAccount != null)
-                                    LoomSecondaryButton(
-                                        modifier = Modifier,
-                                        text = stringResource(
-                                            Res.string.portal_my_account,
-                                        ),
-                                        onClick = onAccount,
-                                    )
-                            },
+                            actions = { accountAction?.invoke() },
                         )
                     },
                 ) { padding ->

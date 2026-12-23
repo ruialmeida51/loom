@@ -3,23 +3,28 @@ package com.eyther.lumbridge.features.household.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.create_household_description
+import com.eyther.lumbridge.features.household.generated.resources.create_household_title
 import com.eyther.lumbridge.features.household.generated.resources.ui_create_household
 import com.eyther.lumbridge.features.household.generated.resources.ui_household_currency
 import com.eyther.lumbridge.features.household.generated.resources.ui_household_name
@@ -62,23 +67,42 @@ private fun InnerCreateHouseholdScreen(
     onDismissError: () -> Unit,
     onBack: () -> Unit,
 ) {
-    HouseholdFormLayout(title = stringResource(Res.string.ui_create_household), onBack = onBack) {
-        Text(stringResource(Res.string.create_household_description))
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+    HouseholdFormLayout(
+        title = stringResource(Res.string.create_household_title),
+        subtitle = stringResource(Res.string.create_household_description),
+        onBack = onBack,
+        action = {
+            LoomButton(
+                modifier = Modifier.fillMaxWidth().testTag("create_household_submit"),
+                text = stringResource(Res.string.ui_create_household),
+                onClick = onSubmit,
+                loading = busy,
+                enabled = canSubmit,
+            )
+        },
+    ) {
+        LabelledTextField(
+            modifier = Modifier.testTag("household_name"),
+            label = stringResource(Res.string.ui_household_name),
             value = name,
             onValueChange = onNameChanged,
-            label = { Text(stringResource(Res.string.ui_household_name)) },
-            singleLine = true,
             enabled = !busy,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done,
+            ),
         )
-        Text(stringResource(Res.string.ui_household_currency))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        GroupLabel(text = stringResource(Res.string.ui_household_currency))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+        ) {
             HouseholdCurrencyDomain.supportedCodes.forEach { code ->
-                FilterChip(
+                PillChip(
+                    text = code,
                     selected = currency == code,
                     onClick = { onCurrencyChanged(code) },
-                    label = { Text(code) },
+                    role = Role.RadioButton,
                     enabled = !busy,
                 )
             }
@@ -86,13 +110,6 @@ private fun InnerCreateHouseholdScreen(
         error?.let { message ->
             ErrorNotice(message = message, onDismiss = onDismissError)
         }
-        LoomButton(
-            modifier = Modifier.fillMaxWidth().testTag("create_household_submit"),
-            text = stringResource(Res.string.ui_create_household),
-            onClick = onSubmit,
-            loading = busy,
-            enabled = canSubmit,
-        )
     }
 }
 

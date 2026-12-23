@@ -10,7 +10,7 @@ abstract class LoginScreenViewModelContract : LoomViewModel() {
     @Stable
     sealed interface RedirectTo {
         @Stable
-        data object Register : RedirectTo
+        data class Password(val email: String) : RedirectTo
 
         @Stable
         data class VerifyEmail(
@@ -24,13 +24,9 @@ abstract class LoginScreenViewModelContract : LoomViewModel() {
 
     abstract fun onEmailChanged(value: String)
 
-    abstract fun onPasswordChanged(value: String)
-
-    abstract fun onSubmit()
-
     abstract fun onGoogleSignIn()
 
-    abstract fun onCreateAccount()
+    abstract fun onUsePassword()
 
     abstract fun onRequestEmailCode()
 

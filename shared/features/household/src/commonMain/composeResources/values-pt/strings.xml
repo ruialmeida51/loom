@@ -1,16 +1,14 @@
 <resources>
-    <string name="create_household_description">Escolhe um nome e uma moeda para a casa que partilhas.</string>
-    <string name="join_household_description">Introduz o código de convite partilhado por alguém da tua casa.</string>
+    <string name="create_household_description">Podes juntar uma fotografia mais tarde.</string>
+    <string name="join_household_description">Pede o código a alguém de lá.</string>
     <string name="error_invalid_invitation">Introduz o código de convite que recebeste.</string>
     <string name="error_invalid_name">Dá à tua casa um nome entre 2 e 60 caracteres.</string>
     <string name="error_unsupported_currency">Escolhe uma moeda suportada.</string>
-    <string name="ui_make_yourself_at_home">Sente-te em casa.</string>
-    <string name="ui_choose_a_household_create_a_new_one_or_join">Escolhe uma casa, cria uma nova ou junta-te aos teus.</string>
-    <string name="ui_household_name">Nome da casa</string>
-    <string name="ui_household_currency">Moeda da casa</string>
+    <string name="ui_household_name">Nome</string>
+    <string name="ui_household_currency">Moeda</string>
     <string name="ui_create_household">Criar casa</string>
-    <string name="ui_invitation_code">Código de convite</string>
-    <string name="ui_join_household">Entrar na casa</string>
+    <string name="ui_invitation_code">Código</string>
+    <string name="ui_join_household">Entrar</string>
     <string name="error_expired_invitation">Este convite é inválido ou expirou.</string>
     <string name="error_already_joined">Já fazes parte desta casa.</string>
     <string name="error_household_full">Esta casa está cheia.</string>
@@ -71,4 +69,18 @@
     <string name="details_invite_active">Há um código pronto a partilhar</string>
     <string name="invitation_title">Traz alguém</string>
     <string name="invitation_revoked">Código cancelado</string>
+    <string name="create_household_title">Dá um nome à tua casa</string>
+    <string name="join_household_title">Entrar numa casa</string>
+    <string name="start_create">Criar uma casa</string>
+    <string name="start_create_detail">Dá-lhe um nome e convida pessoas</string>
+    <string name="start_join">Tenho um código</string>
+    <string name="start_join_detail">Seis caracteres de alguém da casa</string>
+    <string name="first_home_title">Vamos preparar a tua casa</string>
+    <string name="first_home_description">O Loom funciona melhor com toda a gente.</string>
+    <string name="first_home_promise">Vais poder</string>
+    <string name="first_home_shopping">Partilhar uma lista de compras</string>
+    <string name="first_home_money">Dividir contas sem folhas de cálculo</string>
+    <string name="first_home_chores">Alternar as tarefas</string>
+    <string name="households_add">Adicionar outra</string>
+    <string name="households_title">Escolhe uma casa</string>
 </resources>

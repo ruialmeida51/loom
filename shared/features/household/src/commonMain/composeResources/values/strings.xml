@@ -1,16 +1,14 @@
 <resources>
-    <string name="create_household_description">Choose a name and currency for the home you share.</string>
-    <string name="join_household_description">Enter the invitation code shared by someone in your household.</string>
+    <string name="create_household_description">You can add a photo later.</string>
+    <string name="join_household_description">Ask someone there for the code.</string>
     <string name="error_invalid_invitation">Enter the invitation code you received.</string>
     <string name="error_invalid_name">Give your household a name between 2 and 60 characters.</string>
     <string name="error_unsupported_currency">Choose a supported currency.</string>
-    <string name="ui_make_yourself_at_home">Make yourself at home.</string>
-    <string name="ui_choose_a_household_create_a_new_one_or_join">Choose a household, create a new one, or join your people.</string>
-    <string name="ui_household_name">Household name</string>
-    <string name="ui_household_currency">Household currency</string>
+    <string name="ui_household_name">Name</string>
+    <string name="ui_household_currency">Currency</string>
     <string name="ui_create_household">Create household</string>
-    <string name="ui_invitation_code">Invitation code</string>
-    <string name="ui_join_household">Join household</string>
+    <string name="ui_invitation_code">Code</string>
+    <string name="ui_join_household">Join</string>
     <string name="error_expired_invitation">This invitation is invalid or has expired.</string>
     <string name="error_already_joined">You are already in this household.</string>
     <string name="error_household_full">This household is full.</string>
@@ -71,4 +69,18 @@
     <string name="details_invite_active">A code is ready to share</string>
     <string name="invitation_title">Bring someone in</string>
     <string name="invitation_revoked">Code cancelled</string>
+    <string name="create_household_title">Name your home</string>
+    <string name="join_household_title">Join a home</string>
+    <string name="start_create">Start a household</string>
+    <string name="start_create_detail">Name it, then invite people</string>
+    <string name="start_join">I have a code</string>
+    <string name="start_join_detail">Six characters from someone at home</string>
+    <string name="first_home_title">Let’s set up your home</string>
+    <string name="first_home_description">Loom works best with everyone in it.</string>
+    <string name="first_home_promise">You’ll be able to</string>
+    <string name="first_home_shopping">Share one shopping list</string>
+    <string name="first_home_money">Split bills without a spreadsheet</string>
+    <string name="first_home_chores">Take turns on chores</string>
+    <string name="households_add">Add another</string>
+    <string name="households_title">Choose a home</string>
 </resources>

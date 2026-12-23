@@ -55,7 +55,12 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   Routine task/checklist completion and reversible archive/restore stay direct.
 - Cancel, swipe and Back discard only an unapplied sheet draft; they do not discard the parent form.
   Preserve inputs, focus and scroll on resume, identity refresh and retry.
-- Login, registration, verification and household selection/create/join remain separate workflows.
+- Signing in, using a password, the emailed code and household selection/create/join are separate
+  destinations. The welcome offers Google, a code by email and a password, in that order, and one
+  password form serves both signing in and new accounts. The code has a box per digit and is sent when
+  the last one is typed. Its length lives in `VerificationCodeDomain` and must match `otp_length`.
+  These pages have no toolbar title: each names itself in its heading. They use `LabelledTextField`,
+  with the name above the field; sheets keep the floating label.
   Session initialization/refresh must not temporarily present a signed-out or empty-household flow.
 
 ## Data readiness and feedback

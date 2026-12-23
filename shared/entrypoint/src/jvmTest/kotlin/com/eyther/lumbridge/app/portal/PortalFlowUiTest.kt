@@ -80,15 +80,15 @@ class PortalFlowUiTest {
                     )
                 }
             }
-            onNodeWithText("My account").performClick()
+            onNodeWithTag("open_my_account").performClick()
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("edit_nickname").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithContentDescription("Back").performClick()
             awaitLoadedDestination(tag = "households_content")
-            onNodeWithTag("open_create_household").performClick()
-            onNodeWithText("Household name").performTextInput("A new home")
-            onNodeWithTag("create_household_submit").performScrollTo().performClick()
+            onNodeWithTag("open_create_household").performScrollTo().performClick()
+            onNodeWithTag("household_name").performTextInput("A new home")
+            onNodeWithTag("create_household_submit").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()

@@ -131,7 +131,7 @@ class HouseholdPolishUiTest {
                 onNodeWithTag("consent_save").assertIsDisplayed()
                 val allow = onNodeWithTag("consent_allow_all").fetchSemanticsNode().boundsInWindow
                 val save = onNodeWithTag("consent_save").fetchSemanticsNode().boundsInWindow
-                assertTrue(save.top >= allow.bottom, "Consent actions must stack vertically")
+                assertTrue(allow.top >= save.bottom, "Consent actions must stack vertically")
                 capture("privacy-choices-dark-large-text")
                 onNodeWithTag("consent_save").performClick()
                 waitUntil(timeoutMillis = 5_000) {

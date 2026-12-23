@@ -8,4 +8,7 @@ data class HouseholdState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val error: TextResource? = null,
-)
+) {
+
+    val isFirstHome: Boolean = !loading && items.isEmpty() && error == null
+}

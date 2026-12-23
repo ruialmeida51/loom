@@ -12,6 +12,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -70,6 +72,11 @@ class AuthenticationUiTest {
                     onAllNodesWithText("Welcome home").fetchSemanticsNodes().isNotEmpty()
                 }
                 capture(name = "auth-login-light")
+                onNodeWithTag("auth_email").performTextInput("member@example.com")
+                onNodeWithTag("login_use_password").performScrollTo().performClick()
+                onNodeWithTag("auth_email").assertTextContains("member@example.com")
+                onNodeWithTag("accept_terms").assertDoesNotExist()
+                onNodeWithTag("password_new_account").performClick()
                 onNodeWithTag("auth_password").performTextInput("private password")
                 onNodeWithTag("auth_password")
                     .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
@@ -79,21 +86,18 @@ class AuthenticationUiTest {
                 assertPasswordDisplay(expected = "•".repeat("private password".length))
                 onNodeWithTag("auth_password")
                     .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
-                onNodeWithText("New here? Create an account").performScrollTo().performClick()
-                onNodeWithText("Make yourself at home").assertExists()
+                onNodeWithTag("password_submit").assertIsNotEnabled()
+                onNodeWithTag("accept_terms").performClick()
                 capture(name = "auth-register-light")
-                onNodeWithTag("auth_email").performTextInput("member@example.com")
-                onNodeWithTag("auth_password").performTextInput("private password")
-                onNodeWithTag("accept_terms").performScrollTo().performClick()
-                onNodeWithTag("register_submit").performScrollTo().performClick()
+                onNodeWithTag("password_submit").performScrollTo().performClick()
                 waitUntil(timeoutMillis = 5_000) {
-                    onAllNodesWithText("Verification code").fetchSemanticsNodes().isNotEmpty()
+                    onAllNodesWithTag("verification_code").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithTag("verification_submit").assertIsNotEnabled()
-                onNodeWithTag("verification_resend").assertIsNotEnabled()
+                onNodeWithTag("verification_countdown").assertExists()
+                onNodeWithTag("verification_resend").assertDoesNotExist()
                 capture(name = "auth-verification-light")
                 onNodeWithTag("verification_code").performTextInput("000000")
-                onNodeWithTag("verification_submit").performClick()
                 waitUntil(timeoutMillis = 5_000) {
                     onAllNodesWithText(
                             "That code is invalid or has expired. Request a new code and try again.",
@@ -102,7 +106,6 @@ class AuthenticationUiTest {
                         .isNotEmpty()
                 }
                 onNodeWithTag("verification_code").performTextReplacement("123456")
-                onNodeWithTag("verification_submit").performClick()
                 waitUntil(timeoutMillis = 5_000) {
                     source.stream().value is AuthenticationStateDomain.Authenticated
                 }
@@ -120,15 +123,13 @@ class AuthenticationUiTest {
             runComposeUiTest {
                 setContent { AuthenticationTestContent(graph = graph) }
                 onNodeWithTag("auth_email").performTextInput("member@example.com")
-                onNodeWithTag("login_submit").assertIsNotEnabled()
                 onNodeWithTag("login_email_code").performScrollTo().performClick()
                 waitUntil(timeoutMillis = 5_000) {
-                    onAllNodesWithText("Verification code").fetchSemanticsNodes().isNotEmpty()
+                    onAllNodesWithTag("verification_code").fetchSemanticsNodes().isNotEmpty()
                 }
                 assertEquals(1, source.signInCodeCount)
                 assertEquals(0, source.resendCount)
                 onNodeWithTag("verification_code").performTextInput("123456")
-                onNodeWithTag("verification_submit").performClick()
                 waitUntil(timeoutMillis = 5_000) {
                     source.stream().value is AuthenticationStateDomain.Authenticated
                 }
@@ -145,15 +146,16 @@ class AuthenticationUiTest {
         try {
             runComposeUiTest {
                 setContent { AuthenticationTestContent(graph = graph) }
+                onNodeWithTag("login_use_password").performScrollTo().performClick()
                 onNodeWithTag("auth_email").performTextInput("member@example.com")
                 onNodeWithTag("auth_password").performTextInput("private password")
-                onNodeWithTag("login_submit").performScrollTo().performClick()
+                onNodeWithTag("password_submit").performScrollTo().performClick()
                 waitUntil(timeoutMillis = 5_000) {
-                    onAllNodesWithText("Verification code").fetchSemanticsNodes().isNotEmpty()
+                    onAllNodesWithTag("verification_code").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithTag("verification_resend").performClick()
                 waitUntil(timeoutMillis = 5_000) { source.resendCount == 1 }
-                onNodeWithTag("verification_resend").assertIsNotEnabled()
+                onNodeWithTag("verification_countdown").assertExists()
             }
         } finally {
             graph.close()

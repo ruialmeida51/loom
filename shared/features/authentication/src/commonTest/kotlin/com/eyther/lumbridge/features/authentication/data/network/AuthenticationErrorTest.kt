@@ -44,6 +44,7 @@ class AuthenticationErrorTest {
                 "email_address_invalid" to AuthenticationError.InvalidEmail::class,
                 "email_address_not_authorized" to AuthenticationError.EmailDeliveryUnavailable::class,
                 "over_email_send_rate_limit" to AuthenticationError.TooManyAttempts::class,
+                "otp_disabled" to AuthenticationError.NoAccountForEmail::class,
                 "otp_expired" to AuthenticationError.VerificationCodeExpired::class,
             )
             otherFailures.forEach { (code, expected) ->

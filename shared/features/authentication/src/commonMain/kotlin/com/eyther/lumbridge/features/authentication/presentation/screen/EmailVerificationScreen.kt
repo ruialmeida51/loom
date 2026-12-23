@@ -1,35 +1,29 @@
 package com.eyther.lumbridge.features.authentication.presentation.screen
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.PageHeading
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.authentication.generated.resources.Res
-import com.eyther.lumbridge.features.authentication.generated.resources.verification_code_label
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_description
-import com.eyther.lumbridge.features.authentication.generated.resources.verification_help
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_resend
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_resend_countdown
 import com.eyther.lumbridge.features.authentication.generated.resources.verification_submit
 import com.eyther.lumbridge.features.authentication.generated.resources.verify_email_title
 import com.eyther.lumbridge.features.authentication.presentation.components.AuthenticationLayout
+import com.eyther.lumbridge.features.authentication.presentation.components.VerificationCodeInput
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.EmailVerificationScreenViewModelContract
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -73,29 +67,20 @@ private fun InnerEmailVerificationScreen(
     onDismissError: () -> Unit,
     onBack: () -> Unit,
 ) {
-    AuthenticationLayout(title = stringResource(Res.string.verify_email_title), onBack = onBack) {
+    AuthenticationLayout(onBack = onBack) {
         PageHeading(
             title = stringResource(Res.string.verify_email_title),
             subtitle = stringResource(Res.string.verification_description, email),
         )
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth().testTag("verification_code").semantics {
-                contentType = ContentType.SmsOtpCode
-            },
-            value = code,
-            onValueChange = onCodeChanged,
-            label = { Text(stringResource(Res.string.verification_code_label)) },
-            singleLine = true,
+        VerificationCodeInput(
+            code = code,
+            onCodeChanged = onCodeChanged,
             enabled = !verifying && !resending,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { onVerify() }),
+            onSubmit = onVerify,
         )
         error?.let { value -> ErrorNotice(message = value, onDismiss = onDismissError) }
         message?.let { value ->
-            Text(value.getString(), color = MaterialTheme.colorScheme.secondary)
+            Text(text = value.getString(), color = MaterialTheme.colorScheme.secondary)
         }
         LoomButton(
             modifier = Modifier.fillMaxWidth().testTag("verification_submit"),
@@ -104,21 +89,25 @@ private fun InnerEmailVerificationScreen(
             loading = verifying,
             enabled = canVerify,
         )
-        Text(
-            stringResource(Res.string.verification_help),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        LoomButton(
-            modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
-            text = stringResource(Res.string.verification_resend),
-            onClick = onResend,
-            loading = resending,
-            enabled = canResend,
-        )
         if (resendInSeconds > 0) {
             Text(
-                text = stringResource(Res.string.verification_resend_countdown, resendInSeconds),
+                modifier = Modifier.fillMaxWidth().testTag("verification_countdown"),
+                text = pluralStringResource(
+                    Res.plurals.verification_resend_countdown,
+                    resendInSeconds,
+                    resendInSeconds,
+                ),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            LoomSecondaryButton(
+                modifier = Modifier.fillMaxWidth().testTag("verification_resend"),
+                text = stringResource(Res.string.verification_resend),
+                onClick = onResend,
+                loading = resending,
+                enabled = canResend,
             )
         }
     }

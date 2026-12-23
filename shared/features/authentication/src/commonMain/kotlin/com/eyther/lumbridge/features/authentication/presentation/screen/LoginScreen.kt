@@ -1,67 +1,75 @@
 package com.eyther.lumbridge.features.authentication.presentation.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.PageHeading
+import com.eyther.lumbridge.core.presentation.components.drawing.SceneBanner
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.authentication.domain.model.EmailCodePurposeDomain
 import com.eyther.lumbridge.features.authentication.generated.resources.Res
-import com.eyther.lumbridge.features.authentication.generated.resources.google_terms_notice
 import com.eyther.lumbridge.features.authentication.generated.resources.login_description
-import com.eyther.lumbridge.features.authentication.generated.resources.login_email_alternative
 import com.eyther.lumbridge.features.authentication.generated.resources.login_email_code
-import com.eyther.lumbridge.features.authentication.generated.resources.ui_new_here_create_an_account
-import com.eyther.lumbridge.features.authentication.generated.resources.ui_sign_in
+import com.eyther.lumbridge.features.authentication.generated.resources.login_or
+import com.eyther.lumbridge.features.authentication.generated.resources.login_terms
+import com.eyther.lumbridge.features.authentication.generated.resources.login_use_password
 import com.eyther.lumbridge.features.authentication.generated.resources.ui_welcome_home
-import com.eyther.lumbridge.features.authentication.presentation.components.AuthenticationLayout
 import com.eyther.lumbridge.features.authentication.presentation.components.EmailInput
 import com.eyther.lumbridge.features.authentication.presentation.components.GoogleSignInButton
-import com.eyther.lumbridge.features.authentication.presentation.components.PasswordInput
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.LoginScreenViewModelContract
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.LoginScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.legal.domain.model.LegalDocumentDomain
-import com.eyther.lumbridge.features.legal.presentation.components.LegalLinks
+import com.eyther.lumbridge.features.legal.presentation.components.LegalSentence
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LoginScreen(
     viewModel: LoginScreenViewModelContract,
-    onRegister: () -> Unit,
+    onUsePassword: (email: String) -> Unit,
     onVerifyEmail: (email: String, codeRequested: Boolean, purpose: EmailCodePurposeDomain) -> Unit,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleRedirects(
         redirectTo = state.redirectTo,
-        onRegister = onRegister,
+        onUsePassword = onUsePassword,
         onVerifyEmail = onVerifyEmail,
         onHandled = viewModel::onRedirectHandled,
     )
     InnerLoginScreen(
         email = state.email,
-        password = state.password,
         busy = state.busy,
-        signingIn = state.signingIn,
         requestingCode = state.requestingCode,
         startingGoogle = state.startingGoogle,
         canRequestCode = state.canRequestCode,
-        canSubmit = state.canSubmit,
         error = state.displayError,
         onEmailChanged = viewModel::onEmailChanged,
-        onPasswordChanged = viewModel::onPasswordChanged,
-        onSubmit = viewModel::onSubmit,
         onGoogleSignIn = viewModel::onGoogleSignIn,
-        onRegister = viewModel::onCreateAccount,
+        onUsePassword = viewModel::onUsePassword,
         onRequestCode = viewModel::onRequestEmailCode,
         onDismissError = viewModel::onDismissError,
         onOpenLegalDocument = onOpenLegalDocument,
@@ -71,79 +79,92 @@ fun LoginScreen(
 @Composable
 private fun InnerLoginScreen(
     email: String,
-    password: String,
     busy: Boolean,
-    signingIn: Boolean,
     requestingCode: Boolean,
     startingGoogle: Boolean,
     canRequestCode: Boolean,
-    canSubmit: Boolean,
     error: TextResource?,
     onEmailChanged: (email: String) -> Unit,
-    onPasswordChanged: (password: String) -> Unit,
-    onSubmit: () -> Unit,
     onGoogleSignIn: () -> Unit,
-    onRegister: () -> Unit,
+    onUsePassword: () -> Unit,
     onRequestCode: () -> Unit,
     onDismissError: () -> Unit,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
-    AuthenticationLayout(title = stringResource(Res.string.ui_sign_in)) {
-        PageHeading(
-            title = stringResource(Res.string.ui_welcome_home),
-            subtitle = stringResource(Res.string.login_description),
-        )
-        error?.let { message ->
-            ErrorNotice(message = message, onDismiss = onDismissError)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().imePadding()) {
+        Column(
+            modifier = Modifier
+                .testTag("login_content")
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
+                SceneBanner()
+                Column(
+                    modifier = Modifier.padding(horizontal = LoomSpacing.content),
+                    verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+                ) {
+                    PageHeading(
+                        title = stringResource(Res.string.ui_welcome_home),
+                        subtitle = stringResource(Res.string.login_description),
+                    )
+                    error?.let { message ->
+                        ErrorNotice(message = message, onDismiss = onDismissError)
+                    }
+                    GoogleSignInButton(
+                        onClick = onGoogleSignIn,
+                        loading = startingGoogle,
+                        enabled = !requestingCode,
+                    )
+                    OrDivider()
+                    EmailInput(value = email, onValueChanged = onEmailChanged, enabled = !busy)
+                    LoomButton(
+                        modifier = Modifier.fillMaxWidth().testTag("login_email_code"),
+                        text = stringResource(Res.string.login_email_code),
+                        onClick = onRequestCode,
+                        loading = requestingCode,
+                        enabled = canRequestCode && !startingGoogle,
+                    )
+                    LoomSecondaryButton(
+                        modifier = Modifier.fillMaxWidth().testTag("login_use_password"),
+                        text = stringResource(Res.string.login_use_password),
+                        onClick = onUsePassword,
+                        enabled = !busy,
+                    )
+                }
+            }
+            LegalSentence(
+                modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content),
+                sentence = Res.string.login_terms,
+                onOpenDocument = onOpenLegalDocument,
+                textAlign = TextAlign.Center,
+            )
         }
-        GoogleSignInButton(
-            onClick = onGoogleSignIn,
-            loading = startingGoogle,
-            enabled = !signingIn && !requestingCode,
-        )
+    }
+}
+
+@Composable
+private fun OrDivider() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+    ) {
+        LoomDivider(modifier = Modifier.weight(1f))
         Text(
-            stringResource(Res.string.google_terms_notice),
+            text = stringResource(Res.string.login_or),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            stringResource(Res.string.login_email_alternative),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        EmailInput(value = email, onValueChanged = onEmailChanged, enabled = !busy)
-        PasswordInput(
-            value = password,
-            onValueChanged = onPasswordChanged,
-            enabled = !busy,
-            onSubmit = onSubmit,
-        )
-        LoomButton(
-            modifier = Modifier.fillMaxWidth().testTag("login_submit"),
-            text = stringResource(Res.string.ui_sign_in),
-            onClick = onSubmit,
-            loading = signingIn,
-            enabled = canSubmit && !requestingCode && !startingGoogle,
-        )
-        LoomButton(
-            modifier = Modifier.fillMaxWidth().testTag("login_email_code"),
-            text = stringResource(Res.string.login_email_code),
-            onClick = onRequestCode,
-            loading = requestingCode,
-            enabled = canRequestCode && !signingIn && !startingGoogle,
-        )
-        LoomSecondaryButton(
-            modifier = Modifier,
-            text = stringResource(Res.string.ui_new_here_create_an_account),
-            onClick = onRegister,
-            enabled = !busy,
-        )
-        LegalLinks(onOpenDocument = onOpenLegalDocument, showAccountDeletion = true)
+        LoomDivider(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun HandleRedirects(
     redirectTo: RedirectTo?,
-    onRegister: () -> Unit,
+    onUsePassword: (email: String) -> Unit,
     onVerifyEmail: (email: String, codeRequested: Boolean, purpose: EmailCodePurposeDomain) -> Unit,
     onHandled: () -> Unit,
 ) {
@@ -151,7 +172,7 @@ private fun HandleRedirects(
         val destination = redirectTo ?: return@LaunchedEffect
         onHandled()
         when (destination) {
-            RedirectTo.Register -> onRegister()
+            is RedirectTo.Password -> onUsePassword(destination.email)
             is RedirectTo.VerifyEmail ->
                 onVerifyEmail(destination.email, destination.codeRequested, destination.purpose)
         }

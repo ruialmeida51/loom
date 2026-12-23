@@ -12,19 +12,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.toolbar.Toolbar
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
+/** A step after the welcome: Back in the toolbar, and the page names itself in its heading. */
 @Composable
 internal fun AuthenticationLayout(
-    title: String,
-    onBack: (() -> Unit)? = null,
+    onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
-        topBar = {
-            Toolbar(text = title, showBackButton = onBack != null, onBack = { onBack?.invoke() })
-        },
+        topBar = { Toolbar(text = "", showBackButton = true, onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -33,8 +31,8 @@ internal fun AuthenticationLayout(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.small),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             content = content,
         )
     }

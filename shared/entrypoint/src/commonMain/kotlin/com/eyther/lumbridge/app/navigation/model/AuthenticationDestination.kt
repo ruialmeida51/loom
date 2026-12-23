@@ -13,7 +13,7 @@ internal sealed interface AuthenticationDestination : NavDestination {
 
     @Serializable
     @Stable
-    data object Register : AuthenticationDestination
+    data class Password(val email: String) : AuthenticationDestination
 
     @Serializable
     @Stable
