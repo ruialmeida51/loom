@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +39,7 @@ import com.eyther.lumbridge.core.presentation.components.DialogActions
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.TravelCurrencyDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -51,8 +52,8 @@ import com.eyther.lumbridge.features.expenses.generated.resources.currency_rate_
 import com.eyther.lumbridge.features.expenses.generated.resources.currency_rate_title
 import com.eyther.lumbridge.features.expenses.generated.resources.currency_rate_today
 import com.eyther.lumbridge.features.expenses.generated.resources.currency_rate_yours
-import com.eyther.lumbridge.features.expenses.generated.resources.form_amount_label
 import com.eyther.lumbridge.features.expenses.generated.resources.form_description
+import com.eyther.lumbridge.features.expenses.generated.resources.form_description_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.form_save
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import org.jetbrains.compose.resources.stringResource
@@ -60,6 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Draft capture is independent of reference-data loading; IME Next moves into the description. */
 @Composable
 internal fun ExpenseCaptureFields(
+    tone: LoomTone,
     amount: String,
     title: String,
     currency: String?,
@@ -71,91 +73,81 @@ internal fun ExpenseCaptureFields(
     onChangeRate: (rate: String) -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
-    var currencyMenu by remember { mutableStateOf(false) }
-    val currencyDescription = stringResource(
-        Res.string.currency_choose_description,
-        currency.orEmpty(),
-    )
-    OutlinedTextField(
-        modifier = Modifier.fillMaxWidth().testTag("expense_amount"),
-        value = amount,
-        onValueChange = onAmount,
-        label = { Text(stringResource(Res.string.form_amount_label)) },
-        suffix = if (onCurrency == null) ({ currency?.let { Text(it) } }) else null,
-        trailingIcon = if (onCurrency == null || currency == null) {
+    MoneyEntryCard(
+        tone = tone,
+        amount = amount,
+        currency = currency,
+        enabled = enabled,
+        imeAction = ImeAction.Next,
+        onAmount = onAmount,
+        amountModifier = Modifier.testTag("expense_amount"),
+        currencyAction = if (onCurrency == null || currency == null) {
             null
         } else {
-            {
-                Box {
-                    Surface(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .heightIn(min = 40.dp)
-                            .testTag("expense_currency")
-                            .semantics { contentDescription = currencyDescription },
-                        onClick = { currencyMenu = true },
-                        enabled = enabled,
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(currency, style = MaterialTheme.typography.labelLarge)
-                            LoomIcon(
-                                modifier = Modifier.size(16.dp),
-                                glyph = Glyph.CHEVRON_DOWN,
-                                decorative = true,
-                            )
-                        }
-                    }
-                    DropdownMenu(
-                        modifier = Modifier.heightIn(max = 360.dp),
-                        expanded = currencyMenu,
-                        onDismissRequest = { currencyMenu = false },
-                    ) {
-                        TravelCurrencyDomain.codes.forEach { code ->
-                            DropdownMenuItem(
-                                modifier = Modifier.testTag("currency_$code"),
-                                text = { Text(code) },
-                                trailingIcon = {
-                                    if (code == currency)
-                                        LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                                },
-                                onClick = {
-                                    currencyMenu = false
-                                    onCurrency(code)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            { CurrencyMenu(currency = currency, enabled = enabled, onCurrency = onCurrency) }
         },
-        textStyle = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Decimal,
-            imeAction = ImeAction.Next,
-        ),
-        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }),
-        singleLine = true,
-        enabled = enabled,
-    )
+    ) {
+        CardTextField(
+            modifier = Modifier.fillMaxWidth().testTag("expense_title"),
+            value = title,
+            label = stringResource(Res.string.form_description),
+            placeholder = stringResource(Res.string.form_description_hint),
+            style = MaterialTheme.typography.titleMedium,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+            onValue = onTitle,
+        )
+    }
     conversion?.let {
         ConversionCard(conversion = it, enabled = enabled, onChangeRate = onChangeRate)
     }
-    OutlinedTextField(
-        modifier = Modifier.fillMaxWidth().testTag("expense_title"),
-        value = title,
-        onValueChange = onTitle,
-        label = { Text(stringResource(Res.string.form_description)) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        singleLine = true,
-        enabled = enabled,
-    )
+}
+
+/** The caret after the amount: another currency for an expense paid while travelling. */
+@Composable
+private fun CurrencyMenu(
+    currency: String,
+    enabled: Boolean,
+    onCurrency: (currency: String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val description = stringResource(Res.string.currency_choose_description, currency)
+    Box {
+        IconButton(
+            modifier = Modifier
+                .testTag("expense_currency")
+                .semantics { contentDescription = description },
+            onClick = { expanded = true },
+            enabled = enabled,
+        ) {
+            LoomIcon(
+                modifier = Modifier.size(20.dp),
+                glyph = Glyph.CHEVRON_DOWN,
+                decorative = true,
+            )
+        }
+        DropdownMenu(
+            modifier = Modifier.heightIn(max = 360.dp),
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            TravelCurrencyDomain.codes.forEach { code ->
+                DropdownMenuItem(
+                    modifier = Modifier.testTag("currency_$code"),
+                    text = { Text(code) },
+                    trailingIcon = {
+                        if (code == currency)
+                            LoomIcon(glyph = Glyph.CHECK, decorative = true)
+                    },
+                    onClick = {
+                        expanded = false
+                        onCurrency(code)
+                    },
+                )
+            }
+        }
+    }
 }
 
 /** What a foreign amount becomes in the account, at which rate, and a way to change the rate. */

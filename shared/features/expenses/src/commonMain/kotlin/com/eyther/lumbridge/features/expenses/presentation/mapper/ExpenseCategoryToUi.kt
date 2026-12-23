@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 
 /** The icon a category wears in the ledger, the picker and the details. */
@@ -33,4 +34,18 @@ internal fun ExpenseCategoryDomain.toTint(): Color? =
         ExpenseCategoryDomain.PETS -> LoomColors.accent(1)
         ExpenseCategoryDomain.GIFTS -> LoomColors.accent(4)
         ExpenseCategoryDomain.OTHER -> null
+    }
+
+/** The soft card colour behind a category, on its icon and on the amount being entered. */
+internal fun ExpenseCategoryDomain.toTone(): LoomTone =
+    when (this) {
+        ExpenseCategoryDomain.GROCERIES -> LoomTone.MINT
+        ExpenseCategoryDomain.FOOD_DRINK -> LoomTone.PEACH
+        ExpenseCategoryDomain.BILLS -> LoomTone.SKY
+        ExpenseCategoryDomain.HOME -> LoomTone.SAGE
+        ExpenseCategoryDomain.TRAVEL -> LoomTone.LILAC
+        ExpenseCategoryDomain.HEALTH -> LoomTone.ROSE
+        ExpenseCategoryDomain.PETS -> LoomTone.BUTTER
+        ExpenseCategoryDomain.GIFTS -> LoomTone.ROSE
+        ExpenseCategoryDomain.OTHER -> LoomTone.MINT
     }

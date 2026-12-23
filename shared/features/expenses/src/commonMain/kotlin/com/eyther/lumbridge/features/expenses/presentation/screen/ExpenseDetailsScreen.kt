@@ -3,10 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.InfoRow
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -30,16 +28,14 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_everyday
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_date
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_paid_by
-import com.eyther.lumbridge.features.expenses.generated.resources.form_split
-import com.eyther.lumbridge.features.expenses.generated.resources.former_member
+import com.eyther.lumbridge.features.expenses.presentation.components.DetailRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseDetailsLoading
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseDetailsSummaryCard
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseShareRow
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
-import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
@@ -165,23 +161,29 @@ private fun InnerExpenseDetailsScreen(
                 item(key = "summary") { ExpenseDetailsSummaryCard(details = expense) }
                 item(key = "context") {
                     GroupedSurface {
-                        InfoRow(
-                            label = stringResource(Res.string.detail_paid_by),
-                            value = expense.payerName ?: stringResource(Res.string.former_member),
+                        DetailRow(
+                            title = paidText(
+                                name = expense.payerName,
+                                isYou = expense.isPayerCurrentUser,
+                            ),
+                            description = calendarDateText(expense.occurredOn),
+                            leading = {
+                                MemberAvatar(
+                                    memberId = expense.payerId,
+                                    name = expense.payerName.orEmpty(),
+                                    picturePath = expense.payerAvatarPath,
+                                )
+                            },
                         )
                         LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_date),
-                            value = calendarDateText(expense.occurredOn),
-                        )
-                        LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_account),
-                            value = if (expense.isEveryday) {
+                        DetailRow(
+                            title = if (expense.isEveryday) {
                                 stringResource(Res.string.account_everyday)
                             } else {
                                 expense.accountName
                             },
+                            description = stringResource(Res.string.detail_account),
+                            leading = { IconTile(glyph = expense.accountGlyph) },
                         )
                     }
                 }
@@ -210,16 +212,10 @@ private fun InnerExpenseDetailsScreen(
                     )
                 }
                 item(key = "split_header") {
-                    SectionTitle(title = stringResource(Res.string.form_split))
+                    SectionTitle(title = splitMethodTitle(expense.splitMethod))
                 }
                 item(key = "shares") {
                     GroupedSurface {
-                        Text(
-                            modifier = Modifier.padding(LoomSpacing.content),
-                            text = splitMethodLabel(expense.splitMethod),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
                         expense.shares.forEachIndexed { index, share ->
                             key(share.id) {
                                 if (index > 0)

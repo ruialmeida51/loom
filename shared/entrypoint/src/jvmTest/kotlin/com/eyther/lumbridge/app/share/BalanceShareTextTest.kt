@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.app.share
 
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -163,7 +164,11 @@ class BalanceShareTextTest {
                         amount = "€48.00",
                         category = ExpenseCategoryDomain.OTHER,
                         occurredOn = LocalDate(2026, 11, 22),
+                        payerId = "alex",
                         payerName = "Alex",
+                        payerAvatarPath = null,
+                        isPayerCurrentUser = false,
+                        accountGlyph = Glyph.HOME,
                         accountName = "Porto",
                         isEveryday = false,
                         recurring = false,
@@ -171,9 +176,9 @@ class BalanceShareTextTest {
                         ownShare = "€16.00",
                         shares =
                             persistentListOf(
-                                ExpenseShareUi("rui", "Rui", "€16.00", isCurrentUser = true, isPayer = false),
-                                ExpenseShareUi("sam", null, "€16.00", isCurrentUser = false, isPayer = false),
-                                ExpenseShareUi("alex", "Alex", "€16.00", isCurrentUser = false, isPayer = true),
+                                ExpenseShareUi("rui", "Rui", "€16.00", isCurrentUser = true),
+                                ExpenseShareUi("sam", null, "€16.00", isCurrentUser = false),
+                                ExpenseShareUi("alex", "Alex", "€16.00", isCurrentUser = false),
                             ),
                     ),
                 date = "22 November 2026",

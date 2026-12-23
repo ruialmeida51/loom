@@ -27,22 +27,25 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_day
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_future_only
-import com.eyther.lumbridge.features.expenses.generated.resources.bill_next_date
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_next_on
 import com.eyther.lumbridge.features.expenses.generated.resources.form_save
-import com.eyther.lumbridge.features.expenses.generated.resources.form_split
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_who_paid
+import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
-import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paysText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -67,6 +70,7 @@ fun RecurringExpenseFormScreen(
         amount = state.amount,
         currency = state.currency,
         paidBy = state.paidBy,
+        userId = state.userId,
         members = state.payerMembers,
         split = state.split,
         nextOn = state.nextOn,
@@ -93,6 +97,7 @@ private fun InnerRecurringExpenseFormScreen(
     amount: String,
     currency: String,
     paidBy: String,
+    userId: String,
     members: ImmutableList<MemberDomain>,
     split: ExpenseSplitSelectionDomain,
     nextOn: LocalDate?,
@@ -123,6 +128,7 @@ private fun InnerRecurringExpenseFormScreen(
                 loading -> LoadingForm()
                 ready -> {
                     ExpenseCaptureFields(
+                        tone = LoomTone.SKY,
                         amount = amount,
                         title = title,
                         currency = currency,
@@ -132,7 +138,12 @@ private fun InnerRecurringExpenseFormScreen(
                     )
                     GroupedSurface {
                         MemberPickerRow(
-                            label = stringResource(Res.string.ui_who_paid),
+                            label = null,
+                            title = paysText(
+                                name = members.firstOrNull { it.id == paidBy }?.name,
+                                isYou = paidBy == userId,
+                            ),
+                            currentUserId = userId,
                             members = members,
                             qualifier = guestQualifier(),
                             selectedId = paidBy,
@@ -142,8 +153,12 @@ private fun InnerRecurringExpenseFormScreen(
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_split"),
-                            title = stringResource(Res.string.form_split),
-                            value = splitMethodLabel(split.method),
+                            title = splitMethodTitle(split.method),
+                            description = pluralStringResource(
+                                Res.plurals.split_participant_count,
+                                split.participants.size,
+                                split.participants.size,
+                            ),
                             glyph = Glyph.PERSON,
                             onClick = onSplit,
                             enabled = !busy && splitEnabled,
@@ -151,8 +166,11 @@ private fun InnerRecurringExpenseFormScreen(
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_date"),
-                            title = stringResource(Res.string.bill_next_date),
-                            description = nextOn?.let { calendarDateText(it) }.orEmpty(),
+                            title = nextOn?.let { stringResource(Res.string.bill_day, it.day) }
+                                .orEmpty(),
+                            description = nextOn?.let {
+                                stringResource(Res.string.bill_next_on, calendarDateText(it))
+                            },
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
                             enabled = !busy,

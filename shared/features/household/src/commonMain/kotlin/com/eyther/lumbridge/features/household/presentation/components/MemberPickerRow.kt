@@ -10,10 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -26,14 +26,15 @@ import org.jetbrains.compose.resources.stringResource
 /** Compact picker row with ID-based selection, even when two members share a nickname. */
 @Composable
 fun MemberPickerRow(
-    label: String,
+    label: String?,
     members: List<MemberDomain>,
     selectedId: String,
     onSelected: (memberId: String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     currentUserId: String? = null,
-    emphasisColor: Color = Color.Unspecified,
+    /** Says more than the name, such as "Alex paid". */
+    title: String? = null,
     /** A short qualifier shown after a name, such as "Guest" for people outside the household. */
     qualifier: (member: MemberDomain) -> String? = { null },
 ) {
@@ -42,7 +43,7 @@ fun MemberPickerRow(
     val you = stringResource(Res.string.member_selector_you)
     NavigationRow(
         modifier = modifier,
-        title = if (selectedMember != null && selectedMember.id == currentUserId) {
+        title = title ?: if (selectedMember != null && selectedMember.id == currentUserId) {
             you
         } else {
             selectedMember?.let { member ->
@@ -50,10 +51,18 @@ fun MemberPickerRow(
             } ?: stringResource(Res.string.member_selector_choose)
         },
         description = label,
-        glyph = Glyph.PERSON,
+        glyph = if (selectedMember == null) Glyph.PERSON else null,
+        leading = selectedMember?.let { member ->
+            {
+                MemberAvatar(
+                    memberId = member.id,
+                    name = member.name,
+                    picturePath = member.avatarPath,
+                )
+            }
+        },
         onClick = { expanded = true },
         enabled = enabled,
-        emphasisColor = emphasisColor,
         trailingContent = {
             Box(modifier = Modifier.testTag("member_menu_anchor")) {
                 LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)

@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_delete_message
@@ -49,6 +50,18 @@ data class RecurringExpensesState(
     val showEmpty: Boolean = !loading && account != null && rules.isEmpty() && loadError == null
     val currency: String = account?.currency ?: "EUR"
     val displayError: TextResource? = error ?: loadError
+
+    // What the bills still running add up to; paused ones cost nothing until they resume.
+    val monthlyTotal: String? = rules
+        .filter { it.active }
+        .sumOf { it.amountMinor }
+        .let { total ->
+            if (total == 0L) {
+                null
+            } else {
+                MoneyDomain(minorUnits = total, currency = currency).formatted()
+            }
+        }
 
     val isOwner: Boolean = role == "owner"
     val rows: ImmutableList<RecurringExpenseUi> = rules

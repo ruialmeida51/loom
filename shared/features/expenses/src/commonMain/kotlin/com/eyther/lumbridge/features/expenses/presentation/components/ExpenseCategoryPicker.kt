@@ -4,12 +4,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,23 +23,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
+import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
-import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.form_category
 import com.eyther.lumbridge.features.expenses.presentation.mapper.label
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
-import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
-import org.jetbrains.compose.resources.stringResource
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 
 private val CategoryTileSize = 44.dp
 private val CategoryItemWidth = 76.dp
 
 /**
  * Categories as a scrolling row of coloured icons right under the amount, where the eye already
- * is. The chosen one is ringed in its colour, and that icon and colour follow the expense into the
- * ledger.
+ * is. The chosen one is ringed and colours the amount, and that icon and colour follow the
+ * expense into the ledger.
  */
 @Composable
 internal fun ExpenseCategoryPicker(
@@ -47,29 +46,23 @@ internal fun ExpenseCategoryPicker(
     enabled: Boolean,
     onSelect: (category: ExpenseCategoryDomain) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(),
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        Text(
-            modifier = Modifier.padding(contentPadding),
-            text = stringResource(Res.string.form_category),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(contentPadding)
-                .testTag("expense_category_picker"),
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
-        ) {
-            ExpenseCategoryDomain.entries.forEach { category ->
-                CategoryItem(
-                    category = category,
-                    selected = category == selected,
-                    enabled = enabled,
-                    onClick = { onSelect(category) },
-                )
-            }
+    Row(
+        modifier = modifier
+            .bleedHorizontally(LoomSpacing.content)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = LoomSpacing.content)
+            .selectableGroup()
+            .testTag("expense_category_picker"),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+    ) {
+        ExpenseCategoryDomain.entries.forEach { category ->
+            CategoryItem(
+                category = category,
+                selected = category == selected,
+                enabled = enabled,
+                onClick = { onSelect(category) },
+            )
         }
     }
 }
@@ -81,7 +74,7 @@ private fun CategoryItem(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val tint = category.toTint() ?: MaterialTheme.colorScheme.primary
+    val tone = category.toTone()
     Column(
         modifier = Modifier
             .width(CategoryItemWidth)
@@ -99,13 +92,17 @@ private fun CategoryItem(
     ) {
         IconTile(
             modifier = if (selected) {
-                Modifier.border(width = 2.dp, color = tint, shape = LoomSquircle)
+                Modifier.border(
+                    width = 2.dp,
+                    color = LoomColors.tone(tone).content,
+                    shape = LoomSquircle,
+                )
             } else {
                 Modifier
             },
             glyph = category.toGlyph(),
             size = CategoryTileSize,
-            tint = category.toTint(),
+            tone = tone,
         )
         Text(
             text = category.label(),

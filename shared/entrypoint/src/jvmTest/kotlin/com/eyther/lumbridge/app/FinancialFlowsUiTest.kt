@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -139,8 +140,8 @@ class FinancialFlowsUiTest {
             onNodeWithContentDescription("Share for Alex").performTextReplacement("40")
             onNodeWithContentDescription("Share for Sam").performTextReplacement("0")
             onNodeWithTag("confirm_expense_split").performClick()
-            onNodeWithText("Percentages", substring = true).assertExists()
-            onNodeWithText("Split").performClick()
+            onNodeWithText("Split by percentages").assertExists()
+            onNodeWithTag("split_method_pill").performScrollTo().performClick()
             onNodeWithText("€7.20").assertExists()
             onNodeWithContentDescription("Share for You").assertTextContains("60")
             onNodeWithTag("split_method_amounts").performClick()
@@ -149,8 +150,8 @@ class FinancialFlowsUiTest {
             onNodeWithContentDescription("Share for Sam").performTextReplacement("0.00")
             onNodeWithTag("confirm_expense_split").performClick()
             onNodeWithTag("expense_title").assertTextContains("Shared dinner")
-            onNodeWithText("Category").assertExists()
-            onNodeWithText("Date").performScrollTo().performClick()
+            onNodeWithTag("expense_category_picker").assertExists()
+            onNodeWithTag("expense_date").performScrollTo().performClick()
             onNodeWithTag("form_sheet").assertIsDisplayed()
             capture("expense-date-light")
             onNodeWithTag("confirm_expense_date").performClick()
@@ -197,7 +198,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("add_expense").performClick()
             onNodeWithTag("expense_title").performTextInput("Cottage rent")
             onNodeWithTag("expense_amount").performTextInput("90.00")
-            onNodeWithText("Category").assertExists()
+            onNodeWithTag("expense_category_picker").assertExists()
             onNodeWithTag("expense_recurring").performScrollTo().performClick()
             onNodeWithTag("save_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -207,7 +208,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("£90.00", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("£90.00", substring = true).assertExists()
+            onNodeWithTag("bills_monthly_total").assertTextEquals("£90.00 a month")
             onNodeWithTag("recurring_actions_Cottage rent").performScrollTo().performClick()
             onNodeWithText("Pause").performClick()
             onNodeWithText("Paused").assertExists()
@@ -225,7 +226,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Paused").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithText("Next on", substring = true).assertExists()
+            onNodeWithTag("recurring_next_Cottage rent", useUnmergedTree = true).assertExists()
             capture("trip-recurring-light")
             onNodeWithTag("recurring_actions_Cottage rent").performClick()
             onNodeWithText("Delete").performClick()

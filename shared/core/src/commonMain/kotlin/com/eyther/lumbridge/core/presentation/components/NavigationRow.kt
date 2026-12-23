@@ -30,7 +30,8 @@ private val TrailingIconSize = 18.dp
 
 /**
  * Compact navigation/action row; emphasisColor can identify a destructive action without relying on
- * colour alone. [trailingContent] keeps a popup's anchor beside its caret, or shows action
+ * colour alone. [leading] is for a picture, such as a person's avatar, in place of [glyph].
+ * [trailingContent] keeps a popup's anchor beside its caret, or shows action
  * progress.
  */
 @Composable
@@ -43,6 +44,7 @@ fun NavigationRow(
     value: String? = null,
     glyph: Glyph? = null,
     glyphTone: LoomTone? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailingGlyph: Glyph = Glyph.CHEVRON_RIGHT,
     emphasisColor: Color = Color.Unspecified,
     trailingContent: (@Composable () -> Unit)? = null,
@@ -66,6 +68,7 @@ fun NavigationRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
+        leading?.invoke()
         glyph?.let {
             // Icons sit in a squircle tile so a list of rows scans by shape and colour.
             IconTile(

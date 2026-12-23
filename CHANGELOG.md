@@ -15,7 +15,9 @@
 - Money has a brighter look: what you're owed or owe, what was spent this month and your share, and your regular bills, all at the top.
 - Settle up in one tap: "Alex paid me" saves the whole amount, with Undo if you tapped by mistake. You can also send a friendly reminder.
 - Balances has its own page, showing who owes whom and where everyone stands.
-- Recurring bills are now called Regular bills.
+- Adding an expense is quicker: one big amount on a card in the category's colour, with the day, repeat and receipt one tap away.
+- Recurring bills are now called Regular bills, and show what they come to each month.
+- Splits, payments, expense details and new accounts share the same brighter look.
 
 ## [4.0.32] - 2026-12-02
 

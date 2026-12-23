@@ -3,9 +3,10 @@ package com.eyther.lumbridge.features.expenses.presentation.mapper
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
+import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import com.eyther.lumbridge.features.expenses.presentation.model.PaymentDetailsUi
+import com.eyther.lumbridge.features.expenses.presentation.model.PaymentPersonUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import kotlinx.datetime.LocalDate
 
 fun SettlementDomain.toDetailsUi(
     account: ExpenseAccountDomain,
@@ -14,11 +15,17 @@ fun SettlementDomain.toDetailsUi(
 ): PaymentDetailsUi =
     PaymentDetailsUi(
         amount = MoneyDomain(minorUnits = amountMinor, currency = account.currency).formatted(),
-        fromName = members.firstOrNull { it.id == from }?.name,
-        toName = members.firstOrNull { it.id == to }?.name,
+        from = members.toPaymentPerson(id = from),
+        to = members.toPaymentPerson(id = to),
         isUserSender = from == userId,
         isUserRecipient = to == userId,
         occurredOn = occurredOn,
         accountName = account.name,
         isEveryday = account.isDefault,
+        accountGlyph = account.glyph(),
     )
+
+internal fun List<MemberDomain>.toPaymentPerson(id: String): PaymentPersonUi {
+    val member = firstOrNull { it.id == id }
+    return PaymentPersonUi(id = id, name = member?.name, avatarPath = member?.avatarPath)
+}

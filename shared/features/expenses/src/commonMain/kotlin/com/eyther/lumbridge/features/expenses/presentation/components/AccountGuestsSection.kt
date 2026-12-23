@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
@@ -23,12 +22,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.DialogActions
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_actions
@@ -64,29 +66,29 @@ fun AccountGuestsSection(
     modifier: Modifier = Modifier,
 ) {
     var naming by remember { mutableStateOf<GuestNaming?>(null) }
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.account_guests), style = MaterialTheme.typography.titleSmall)
-        Text(
-            stringResource(Res.string.account_guests_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        guests.forEach { guest ->
-            GuestRow(
-                guest = guest,
-                busy = busyId == guest.id,
-                enabled = enabled && busyId == null,
-                onRename = { naming = GuestNaming(guest) },
-                onRemove = { onRemove(guest.id) },
+        GroupedSurface {
+            guests.forEach { guest ->
+                GuestRow(
+                    guest = guest,
+                    busy = busyId == guest.id,
+                    enabled = enabled && busyId == null,
+                    onRename = { naming = GuestNaming(guest) },
+                    onRemove = { onRemove(guest.id) },
+                )
+                LoomDivider()
+            }
+            NavigationRow(
+                modifier = Modifier.testTag("add_account_guest"),
+                title = stringResource(Res.string.account_guest_add),
+                description = stringResource(Res.string.account_guests_hint),
+                glyph = Glyph.PLUS,
+                onClick = { naming = GuestNaming(guest = null) },
+                enabled = canAdd,
+                trailingContent = {},
             )
         }
-        LoomSecondaryButton(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("add_account_guest"),
-            text = stringResource(Res.string.account_guest_add),
-            onClick = { naming = GuestNaming(guest = null) },
-            enabled = canAdd,
-            glyph = Glyph.PLUS,
-        )
         if (guests.size >= ExpenseGuestDomain.MAXIMUM_PER_ACCOUNT)
             Text(
                 stringResource(
@@ -119,7 +121,10 @@ private fun GuestRow(
     onRemove: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("guest_${guest.name}"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("guest_${guest.name}")
+            .padding(start = LoomSpacing.content, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

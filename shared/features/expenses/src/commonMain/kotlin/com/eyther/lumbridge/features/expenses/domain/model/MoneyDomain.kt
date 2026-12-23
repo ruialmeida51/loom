@@ -26,24 +26,31 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
      */
     fun formattedMagnitude(): String {
         val digits = minorUnits.toString().removePrefix("-").padStart(3, '0')
-        val symbol = when (currency) {
-            "EUR" -> "€"
-            "GBP" -> "£"
-            "USD" -> "$"
-            else -> "$currency "
-        }
-        val portuguese = deviceLanguageTag().startsWith("pt")
-        return if (portuguese) {
+        val symbol = symbol(currency)
+        return when {
             // Portuguese writes the amount first, with a decimal comma: 26,33 €.
-            digits.dropLast(2) + "," + digits.takeLast(2) + NO_BREAK_SPACE + symbol.trim()
-        } else {
-            symbol + digits.dropLast(2) + "." + digits.takeLast(2)
+            symbolFollowsAmount() ->
+                digits.dropLast(2) + "," + digits.takeLast(2) + NO_BREAK_SPACE + symbol
+            symbol == currency -> "$symbol " + digits.dropLast(2) + "." + digits.takeLast(2)
+            else -> symbol + digits.dropLast(2) + "." + digits.takeLast(2)
         }
     }
 
     companion object {
         const val MAX_MINOR_UNITS = 100_000_000_000L
         private const val NO_BREAK_SPACE = "\u00A0"
+
+        /** The sign people know a currency by, or its code when it has no sign of its own. */
+        fun symbol(currency: String): String =
+            when (currency) {
+                "EUR" -> "€"
+                "GBP" -> "£"
+                "USD" -> "$"
+                else -> currency
+            }
+
+        /** Whether this device's language writes the amount before the currency. */
+        fun symbolFollowsAmount(): Boolean = deviceLanguageTag().startsWith("pt")
 
         fun parseShare(text: String, currency: String): MoneyDomain {
             if (Regex("0+(?:[.,]0{1,2})?").matches(text.trim())) {

@@ -24,7 +24,7 @@
     <string name="flow_edit_expense">Editar despesa</string>
     <string name="flow_expense_details">Detalhes da despesa</string>
     <string name="flow_split">Dividir despesa</string>
-    <string name="flow_new_account">Nova viagem ou evento</string>
+    <string name="flow_new_account">Nova conta</string>
     <string name="flow_edit_account">Editar conta</string>
     <string name="tab_house">Casa</string>
     <string name="toolbar_feed_subscriptions">Gerir fontes</string>

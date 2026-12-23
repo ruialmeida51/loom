@@ -3,10 +3,10 @@ package com.eyther.lumbridge.features.expenses.presentation.mapper
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseShareUi
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.datetime.LocalDate
 
 internal fun ExpenseDomain.toDetailsUi(
     account: ExpenseAccountDomain,
@@ -19,7 +19,11 @@ internal fun ExpenseDomain.toDetailsUi(
         amount = MoneyDomain(minorUnits = amountMinor, currency = account.currency).formatted(),
         category = category,
         occurredOn = occurredOn,
+        payerId = paidBy,
         payerName = memberNames[paidBy],
+        payerAvatarPath = memberPictures[paidBy],
+        isPayerCurrentUser = paidBy == userId,
+        accountGlyph = account.glyph(),
         accountName = account.name,
         isEveryday = account.isDefault,
         recurring = recurring,
@@ -42,7 +46,6 @@ internal fun ExpenseDomain.toDetailsUi(
                     isCurrentUser = id == userId,
                     avatarPath = memberPictures[id],
                     isGuest = account.guests.any { it.id == id },
-                    isPayer = id == paidBy,
                 )
             }
             .sortedWith(

@@ -1,29 +1,24 @@
 package com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.SegmentedTab
 import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.form_split
-import com.eyther.lumbridge.features.expenses.generated.resources.split_total
+import com.eyther.lumbridge.features.expenses.generated.resources.split_sheet_title
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSplitParticipantRow
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTabLabel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseSplitViewModelContract
@@ -84,22 +79,13 @@ private fun InnerExpenseSplitBottomSheet(
     onClose: () -> Unit,
 ) {
     FormBottomSheet(
-        title = stringResource(Res.string.form_split),
+        title = stringResource(Res.string.split_sheet_title, total),
         onAction = onConfirm,
         onDismiss = onClose,
         actionEnabled = canConfirm,
         actionModifier = Modifier.testTag("confirm_expense_split"),
         contentSpacing = LoomSpacing.small,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(Res.string.split_total),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(total, style = MaterialTheme.typography.titleLarge)
-        }
         // The ways to split sit side by side, so the choice is visible rather than in a menu.
         SegmentedTabs(
             modifier = Modifier.testTag("split_method"),
@@ -112,21 +98,22 @@ private fun InnerExpenseSplitBottomSheet(
             selectedIndex = method.ordinal,
             onSelect = { index -> onMethod(ExpenseSplitMethodDomain.entries[index]) },
         )
-        members.forEach { member ->
-            ExpenseSplitParticipantRow(
-                member = member,
-                method = method,
-                selected = member.id in selected,
-                value = custom[member.id].orEmpty(),
-                amount = amounts[member.id],
-                canDecrease = member.id in canDecrease,
-                canIncrease = member.id in canIncrease,
-                onToggle = { onParticipant(member.id) },
-                onValue = { onCustom(member.id, it) },
-                onStep = { onStep(member.id, it) },
-            )
-            if (member != members.last())
-                LoomDivider()
+        GroupedSurface {
+            members.forEachIndexed { index, member ->
+                if (index > 0) LoomDivider()
+                ExpenseSplitParticipantRow(
+                    member = member,
+                    method = method,
+                    selected = member.id in selected,
+                    value = custom[member.id].orEmpty(),
+                    amount = amounts[member.id],
+                    canDecrease = member.id in canDecrease,
+                    canIncrease = member.id in canIncrease,
+                    onToggle = { onParticipant(member.id) },
+                    onValue = { onCustom(member.id, it) },
+                    onStep = { onStep(member.id, it) },
+                )
+            }
         }
         error?.let { Text(it.getString(), color = MaterialTheme.colorScheme.error) }
     }

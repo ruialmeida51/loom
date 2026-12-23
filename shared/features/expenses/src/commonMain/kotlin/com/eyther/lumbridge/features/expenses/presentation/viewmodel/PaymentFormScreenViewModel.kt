@@ -20,11 +20,11 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.P
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import kotlinx.datetime.LocalDate
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
 
 /** Owns one payment draft; opening a date picker or resuming the app cannot replace its inputs. */
 class PaymentFormScreenViewModel(
@@ -47,7 +47,7 @@ class PaymentFormScreenViewModel(
         InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
     )
     private val mutableState = MutableStateFlow(
-        PaymentFormState(userId = context.userId),
+        PaymentFormState(userId = context.userId, today = today(context.timeZone)),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->

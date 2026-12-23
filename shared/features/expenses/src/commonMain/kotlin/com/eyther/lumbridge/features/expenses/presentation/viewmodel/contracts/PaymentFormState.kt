@@ -13,6 +13,7 @@ import kotlinx.datetime.LocalDate
 
 data class PaymentFormState(
     val userId: String,
+    val today: LocalDate? = null,
     val account: ExpenseAccountDomain? = null,
     val payment: SettlementDomain? = null,
     val members: ImmutableList<MemberDomain> = persistentListOf(),
@@ -27,6 +28,12 @@ data class PaymentFormState(
     val paymentHandles: Map<String, PaymentHandlesDomain> = emptyMap(),
 ) {
     val currency: String = account?.currency ?: "EUR"
+
+    // What Save is about to record, once the amount reads as money.
+    val saveAmount: String? = runCatching {
+            MoneyDomain.parse(text = amount, currency = currency).formatted()
+        }
+        .getOrNull()
 
     // Ways to send this payment, when the person paying is the one recording it and the recipient
     // shares how they like to be paid. The amount is in major units, ready for a payment link.

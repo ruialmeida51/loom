@@ -81,6 +81,7 @@ class ExpenseFormScreenViewModel(
     private val mutableState = MutableStateFlow(
         ExpenseFormState(
             userId = context.userId,
+            today = today(context.timeZone),
             editing = params.expenseId != null,
             receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = params.accountId),
             receiptLoading = params.expenseId != null,

@@ -98,9 +98,13 @@ until refresh or returning from Manage feeds, while Home shows the newest story.
 Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
 pending or failed subscriptions remain visible even without articles.
 
+Money forms start with `MoneyEntryCard`: the amount large in the middle of a soft card, tinted by the
+category for an expense, sky for a bill and mint for a payment. Save names the amount. Who paid, the
+split and the account share one card; the day, Repeat and Receipt are pills below it, and a receipt
+gets its own card only once there is one. People to include are `PersonChips` everywhere.
 Expense capture shows amount and description first, even while a new form's reference data loads.
 Loading/retry never overwrites early typing. Keep payer/date/equal-split defaults and one compact
-split summary. Optional category/date/recurrence live under More details. A single split sheet
+split summary. A single split sheet
 supports equal, weighted shares, exact amounts and percentages with +/- and direct entry. Show
 participant results there instead of repeating them on the default form. Existing expense edits
 must load the actual record before accepting changes. A failed save retains the complete draft.

@@ -3,15 +3,13 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -20,12 +18,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -37,6 +38,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.account_save
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountGuestsSection
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountIconPicker
+import com.eyther.lumbridge.features.expenses.presentation.components.PersonChips
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -146,13 +148,18 @@ private fun InnerExpenseAccountFormScreen(
                     stringResource(Res.string.account_currency),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                    verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                ) {
                     HouseholdCurrencyDomain.entries.forEach { choice ->
-                        FilterChip(
+                        PillChip(
+                            text = choice.name,
                             selected = currency == choice.name,
-                            onClick = { onCurrency(choice.name) },
+                            role = Role.RadioButton,
                             enabled = !editing && !busy,
-                            label = { Text(choice.name) },
+                            onClick = { onCurrency(choice.name) },
                         )
                     }
                 }
@@ -160,16 +167,13 @@ private fun InnerExpenseAccountFormScreen(
                     stringResource(Res.string.account_participants),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                members.forEach { member ->
-                    Row {
-                        Checkbox(
-                            checked = member.id in selected,
-                            onCheckedChange = { onParticipant(member.id) },
-                            enabled = !editing && !busy && member.id != userId,
-                        )
-                        Text(modifier = Modifier.padding(top = 12.dp), text = member.name)
-                    }
-                }
+                PersonChips(
+                    members = members,
+                    selected = selected,
+                    // Whoever makes the account is always in it.
+                    enabled = { member -> !editing && !busy && member.id != userId },
+                    onToggle = onParticipant,
+                )
                 if (showsGuests)
                     AccountGuestsSection(
                         modifier = Modifier.padding(top = 8.dp),

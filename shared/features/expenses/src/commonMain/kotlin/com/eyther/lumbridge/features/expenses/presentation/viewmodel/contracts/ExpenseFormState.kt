@@ -17,6 +17,7 @@ import kotlinx.datetime.LocalDate
 
 data class ExpenseFormState(
     val userId: String,
+    val today: LocalDate? = null,
     val account: ExpenseAccountDomain? = null,
     val accounts: List<ExpenseAccountDomain> = emptyList(),
     val switchingAccount: Boolean = false,
@@ -63,6 +64,12 @@ data class ExpenseFormState(
         accountCurrency = currency,
         rate = rate,
     )
+
+    // What Save is about to record, once the amount reads as money.
+    val saveAmount: String? = runCatching {
+            MoneyDomain.parse(text = amount, currency = amountCurrency).formatted()
+        }
+        .getOrNull()
 
     // "= €55.42 in this account" while the amount is in another currency and can be converted.
     val convertedAmount: String? = if (!enteredAmount.isForeign || rate == null) {

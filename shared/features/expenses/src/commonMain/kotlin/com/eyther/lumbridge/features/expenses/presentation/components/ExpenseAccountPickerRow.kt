@@ -18,22 +18,20 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.form_account
 import com.eyther.lumbridge.features.expenses.generated.resources.form_account_fixed
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Names the account an expense goes to, first in the form, so an expense started from Home never
- * lands somewhere unexpected. When [canChoose], tapping it lists the other accounts.
+ * Names the account an expense goes to, so an expense started from Home never lands somewhere
+ * unexpected. When [canChoose], tapping it lists the other accounts.
  */
 @Composable
 internal fun ExpenseAccountPickerRow(
     account: ExpenseAccountDomain,
     accounts: List<ExpenseAccountDomain>,
     canChoose: Boolean,
-    editing: Boolean,
     onSelected: (accountId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -41,9 +39,7 @@ internal fun ExpenseAccountPickerRow(
     NavigationRow(
         modifier = modifier.testTag("expense_account_picker"),
         title = accountLabel(account),
-        description = stringResource(
-            if (editing) Res.string.form_account_fixed else Res.string.form_account,
-        ),
+        description = stringResource(Res.string.form_account_fixed),
         glyph = account.glyph(),
         onClick = { expanded = true },
         enabled = canChoose,

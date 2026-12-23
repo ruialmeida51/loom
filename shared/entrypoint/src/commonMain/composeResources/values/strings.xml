@@ -24,7 +24,7 @@
     <string name="flow_edit_expense">Edit expense</string>
     <string name="flow_expense_details">Expense details</string>
     <string name="flow_split">Split expense</string>
-    <string name="flow_new_account">New trip or event</string>
+    <string name="flow_new_account">New account</string>
     <string name="flow_edit_account">Edit account</string>
   <string name="tab_house">House</string>
   <string name="toolbar_feed_subscriptions">Manage feeds</string>
@@ -34,7 +34,7 @@
     <string name="flow_payment_details">Payment details</string>
     <string name="flow_record_payment">Record payment</string>
     <string name="flow_edit_payment">Edit payment</string>
-  <string name="bill_edit_title">Edit regular bill</string>
+  <string name="bill_edit_title">Edit bill</string>
     <string name="toolbar_balances">Balances</string>
     <string name="toolbar_settle_up">Settle up</string>
     <string name="toolbar_share">Share</string>

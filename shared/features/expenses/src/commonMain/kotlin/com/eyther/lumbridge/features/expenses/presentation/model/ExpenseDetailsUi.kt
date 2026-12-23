@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.presentation.model
 
 import androidx.compose.runtime.Immutable
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import kotlinx.collections.immutable.ImmutableList
@@ -15,7 +16,11 @@ data class ExpenseDetailsUi(
     val amount: String,
     val category: ExpenseCategoryDomain,
     val occurredOn: LocalDate,
+    val payerId: String,
     val payerName: String?,
+    val payerAvatarPath: String?,
+    val isPayerCurrentUser: Boolean,
+    val accountGlyph: Glyph,
     val accountName: String,
     val isEveryday: Boolean,
     val recurring: Boolean,

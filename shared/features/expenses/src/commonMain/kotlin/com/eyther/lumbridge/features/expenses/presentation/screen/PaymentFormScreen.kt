@@ -7,17 +7,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -28,19 +27,22 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
-import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
-import com.eyther.lumbridge.features.expenses.generated.resources.form_date
-import com.eyther.lumbridge.features.expenses.generated.resources.form_save
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_amount_1_s
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_money_sent_by
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_received_by
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_this_records_a_payment_you_ve_already_made_or
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_record_hint
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_when
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_got
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_paid
+import com.eyther.lumbridge.features.expenses.presentation.components.MoneyEntryCard
 import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSection
+import com.eyther.lumbridge.features.expenses.presentation.components.PaymentPeople
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
+import com.eyther.lumbridge.features.expenses.presentation.components.paymentTitle
+import com.eyther.lumbridge.features.expenses.presentation.mapper.dayText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.saveText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toPaymentPerson
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -77,6 +79,8 @@ fun PaymentFormScreen(
         to = state.to,
         amount = state.amount,
         date = state.date,
+        today = state.today,
+        saveAmount = state.saveAmount,
         loading = state.loading,
         busy = state.busy,
         canSave = state.canSave,
@@ -101,6 +105,8 @@ private fun InnerPaymentFormScreen(
     to: String,
     amount: String,
     date: LocalDate?,
+    today: LocalDate?,
+    saveAmount: String?,
     loading: Boolean,
     busy: Boolean,
     canSave: Boolean,
@@ -124,45 +130,57 @@ private fun InnerPaymentFormScreen(
             when {
                 loading -> LoadingForm()
                 members.isNotEmpty() -> {
-                    OutlinedTextField(
-                        modifier = Modifier.fillMaxWidth().testTag("repayment_amount"),
-                        value = amount,
-                        onValueChange = onAmount,
-                        label = { Text(stringResource(Res.string.ui_amount_1_s, currency)) },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.titleLarge,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    MoneyEntryCard(
+                        tone = LoomTone.MINT,
+                        amount = amount,
+                        currency = currency,
                         enabled = !busy,
+                        imeAction = ImeAction.Done,
+                        onAmount = onAmount,
+                        amountModifier = Modifier.testTag("repayment_amount"),
+                        header = {
+                            val sender = members.toPaymentPerson(id = from)
+                            val recipient = members.toPaymentPerson(id = to)
+                            PaymentPeople(from = sender, to = recipient)
+                            Text(
+                                modifier = Modifier.padding(top = LoomSpacing.small),
+                                text = paymentTitle(
+                                    fromName = sender.name,
+                                    toName = recipient.name,
+                                    isUserSender = from == userId,
+                                    isUserRecipient = to == userId,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        },
                     )
                     GroupedSurface {
                         MemberPickerRow(
                             modifier = Modifier.testTag("payment_sender"),
-                            label = stringResource(Res.string.ui_money_sent_by),
+                            label = stringResource(Res.string.payment_who_paid),
                             members = members,
                             qualifier = guestQualifier(),
                             selectedId = from,
                             currentUserId = userId,
                             onSelected = onFrom,
                             enabled = !busy,
-                            emphasisColor = MaterialTheme.colorScheme.error,
                         )
                         LoomDivider()
                         MemberPickerRow(
                             modifier = Modifier.testTag("payment_recipient"),
-                            label = stringResource(Res.string.ui_received_by),
+                            label = stringResource(Res.string.payment_who_got),
                             members = members,
                             qualifier = guestQualifier(),
                             selectedId = to,
                             currentUserId = userId,
                             onSelected = onTo,
                             enabled = !busy,
-                            emphasisColor = LoomColors.positive,
                         )
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("repayment_date"),
-                            title = stringResource(Res.string.form_date),
-                            description = date?.let { calendarDateText(it) },
+                            title = date?.let { dayText(day = it, today = today) }.orEmpty(),
+                            description = stringResource(Res.string.payment_when),
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
                             enabled = !busy,
@@ -170,8 +188,11 @@ private fun InnerPaymentFormScreen(
                     }
                     payOptions?.let { PayWithSection(options = it) }
                     Text(
-                        stringResource(Res.string.ui_this_records_a_payment_you_ve_already_made_or),
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(Res.string.payment_record_hint),
                         style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -193,7 +214,7 @@ private fun InnerPaymentFormScreen(
                 .fillMaxWidth()
                 .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
                 .testTag("record_repayment_submit"),
-            text = stringResource(Res.string.form_save),
+            text = saveText(amount = saveAmount),
             onClick = onSave,
             enabled = canSave,
             loading = busy,

@@ -14,6 +14,7 @@ data class RecurringExpenseUi(
     val currency: String,
 ) {
 
+    val isPayerCurrentUser: Boolean = rule.paidBy == userId
     val canManage: Boolean = rule.canManage(userId = userId, isOwner = role == "owner")
     val canDelete: Boolean = rule.canDelete(userId = userId, isOwner = role == "owner")
     val amount: String = MoneyDomain(minorUnits = rule.amountMinor, currency = currency).formatted()
