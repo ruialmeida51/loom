@@ -6,12 +6,15 @@ import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSl
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
+import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
 import com.eyther.lumbridge.games.shedwar.presentation.navigation.WarOfTheShedsHost
+import com.eyther.lumbridge.games.sockmatch.presentation.navigation.SockMatchHost
+import com.eyther.lumbridge.games.tidyup.presentation.navigation.TidyUpHost
 import com.eyther.lumbridge.games.upstairs.presentation.navigation.UpTheStairsHost
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -27,6 +30,9 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.ButtonBox::class)
         subclass(GamesDestination.UpTheStairs::class)
         subclass(GamesDestination.WarOfTheSheds::class)
+        subclass(GamesDestination.SockMatch::class)
+        subclass(GamesDestination.TidyUp::class)
+        subclass(GamesDestination.CatRunner::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
@@ -45,6 +51,9 @@ fun GamesHost(onBack: () -> Unit) {
             GamesDestination.ButtonBox -> ButtonBoxHost(onBack = navigator::goBack)
             GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
             GamesDestination.WarOfTheSheds -> WarOfTheShedsHost(onBack = navigator::goBack)
+            GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
+            GamesDestination.TidyUp -> TidyUpHost(onBack = navigator::goBack)
+            GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
         }
     }
 }

@@ -9,9 +9,12 @@ import org.koin.core.annotation.Single
 @Module(
     includes = [
         ButtonBoxModule::class,
+        CatRunnerModule::class,
         DustStormModule::class,
         NestGuardModule::class,
         QuietColoursModule::class,
+        SockMatchModule::class,
+        TidyUpModule::class,
         UpTheStairsModule::class,
         WarOfTheShedsModule::class,
     ],

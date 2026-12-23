@@ -73,3 +73,9 @@ include(":shared:games:shedwar")
 include(":shared:games:upstairs")
 
 include(":shared:games:quietcolours")
+
+include(":shared:games:sockmatch")
+
+include(":shared:games:tidyup")
+
+include(":shared:games:catrunner")

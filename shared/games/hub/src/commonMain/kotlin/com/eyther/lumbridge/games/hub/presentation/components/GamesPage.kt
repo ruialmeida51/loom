@@ -11,8 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ButtonBoxCard
+import com.eyther.lumbridge.games.catrunner.presentation.components.CatRunnerCard
+import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.duststorm.presentation.components.DustStormCard
 import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.games
@@ -23,6 +24,8 @@ import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCar
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
 import com.eyther.lumbridge.games.shedwar.presentation.components.WarOfTheShedsCard
+import com.eyther.lumbridge.games.sockmatch.presentation.components.SockMatchCard
+import com.eyther.lumbridge.games.tidyup.presentation.components.TidyUpCard
 import com.eyther.lumbridge.games.upstairs.presentation.components.UpTheStairsCard
 import org.jetbrains.compose.resources.stringResource
 
@@ -66,6 +69,15 @@ internal fun GamesPage(
             }
             item(key = "war_of_the_sheds") {
                 WarOfTheShedsCard(onClick = { onGame(GamesDestination.WarOfTheSheds) })
+            }
+            item(key = "sock_match") {
+                SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
+            }
+            item(key = "tidy_up") {
+                TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
+            }
+            item(key = "cat_runner") {
+                CatRunnerCard(onClick = { onGame(GamesDestination.CatRunner) })
             }
             item(key = "engine") {
                 Text(

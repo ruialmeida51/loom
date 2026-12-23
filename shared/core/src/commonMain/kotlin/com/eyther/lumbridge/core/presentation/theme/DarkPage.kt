@@ -4,21 +4,11 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.staticCompositionLocalOf
-
-// How many dark pages are on show, so the bars of the phone turn light with them and back again.
-internal val LocalDarkPages = staticCompositionLocalOf<MutableIntState?> { null }
 
 /** For a place that is dark by nature, such as a game that plays at night. */
 @Composable
 fun DarkPage(palette: DarkPalette, content: @Composable () -> Unit) {
-    val darkPages = LocalDarkPages.current
-    DisposableEffect(darkPages) {
-        darkPages?.let { it.intValue++ }
-        onDispose { darkPages?.let { it.intValue-- } }
-    }
+    DarkBars()
     val colours = LoomDarkColorScheme.copy(
         primary = palette.accent,
         onPrimary = palette.onAccent,

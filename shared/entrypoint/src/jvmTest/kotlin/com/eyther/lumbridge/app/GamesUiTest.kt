@@ -443,6 +443,160 @@ class GamesUiTest {
             click(Offset(x = centerX, y = height * CARDS_AT))
         }
 
+    @Test
+    fun sockMatchFoldsAWash() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_sock_match", page = "sock_wash")
+            capture("games-sock-front")
+            onNodeWithTag("sock_wash").performClick()
+            awaitTag("sock_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-sock-wash")
+            onNodeWithTag("sock_helper_drum_ball").performClick()
+            mainClock.advanceTimeBy(300)
+            capture("games-sock-fold")
+            onNodeWithTag("game_leave").performClick()
+            awaitTag("sock_front")
+            onNodeWithText("Carry on").assertIsDisplayed()
+        }
+
+    @Test
+    fun sockMatchNamesSocksAndNeverRunsOut() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = SOCKS_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_sock_match", page = "sock_drawer")
+            capture("games-sock-front-dark")
+            onNodeWithTag("sock_drawer").performScrollTo().performClick()
+            awaitTag("sock_drawer_page")
+            capture("games-sock-drawer")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("sock_things")
+            onNodeWithTag("sock_things").performScrollTo().performClick()
+            awaitTag("sock_things_page")
+            capture("games-sock-things")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("sock_endless")
+            onNodeWithTag("sock_endless").performScrollTo().performClick()
+            awaitTag("sock_board")
+            mainClock.advanceTimeBy(1_500)
+            tapAllOver(tag = "sock_board")
+            mainClock.advanceTimeBy(1_000)
+            capture("games-sock-endless")
+        }
+
+    @Test
+    fun tidyUpShowsBeforeAndAfter() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = TIDY_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_tidy_up", page = "tidy_open")
+            capture("games-tidy-front")
+            onNodeWithTag("tidy_open").performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-tidy-messy")
+            repeat(MOST_HELP_FROM_BRAM) {
+                if (onAllNodesWithTag("tidy_next").fetchSemanticsNodes().isEmpty()) {
+                    onNodeWithTag("tidy_bram").performClick()
+                    mainClock.advanceTimeBy(2_500)
+                }
+            }
+            capture("games-tidy-before-and-after")
+            onNodeWithTag("tidy_next").performClick()
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("tidy_bram").assertIsDisplayed()
+        }
+
+    @Test
+    fun tidyUpKeepsWhatWasFoundAndGoesOnForEver() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = TIDY_KEY, value = CUPBOARDS_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_tidy_up", page = "tidy_finds")
+            capture("games-tidy-front-dark")
+            onNodeWithTag("tidy_finds").performScrollTo().performClick()
+            awaitTag("tidy_finds_page")
+            capture("games-tidy-finds")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("tidy_open")
+            onNodeWithTag("tidy_open").performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("tidy_bram").performClick()
+            mainClock.advanceTimeBy(600)
+            capture("games-tidy-arcade")
+            onNodeWithTag("game_leave").performClick()
+            awaitTag("tidy_wall")
+            onNodeWithTag("tidy_wall").performScrollTo().performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-tidy-wall")
+        }
+
+    @Test
+    fun theCatRunsUntilItIsCaught() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = CAT_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_cat_runner", page = "cat_run")
+            capture("games-cat-front")
+            onNodeWithTag("cat_run").performClick()
+            awaitTag("cat_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-cat-run")
+            repeat(LONGEST_RUN) {
+                if (onAllNodesWithTag("cat_results").fetchSemanticsNodes().isEmpty()) {
+                    mainClock.advanceTimeBy(1_000)
+                }
+            }
+            capture("games-cat-results")
+            onNodeWithTag("cat_again").performScrollTo().performClick()
+            mainClock.advanceTimeBy(1_200)
+            onNodeWithTag("cat_board").performTouchInput { click(center) }
+            mainClock.advanceTimeBy(100)
+            capture("games-cat-jump")
+        }
+
+    @Test
+    fun theCatSpendsItsFishOnDisguises() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = CAT_KEY, value = CAT_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_cat_runner", page = "cat_disguises")
+            onNodeWithTag("cat_disguises").performScrollTo().performClick()
+            awaitTag("cat_disguises_page")
+            onNodeWithTag("disguise_WITCH").performClick()
+            capture("games-cat-disguises")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("cat_charges")
+            capture("games-cat-front-dark")
+            onNodeWithTag("cat_charges").performScrollTo().performClick()
+            awaitTag("cat_charges_page")
+            capture("games-cat-charges")
+        }
+
+    private fun SkikoComposeUiTest.openGame(card: String, page: String) {
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
+        waitForPictures()
+        capture("games-card-$card")
+        onNodeWithTag(card).performClick()
+        awaitTag(page)
+    }
+
+    private fun SkikoComposeUiTest.tapAllOver(tag: String) {
+        for (down in listOf(0.28f, 0.42f, 0.55f, 0.66f)) {
+            for (across in listOf(0.2f, 0.4f, 0.6f, 0.8f)) {
+                onNodeWithTag(tag).performTouchInput {
+                    click(Offset(x = width * across, y = height * down))
+                }
+                mainClock.advanceTimeBy(250)
+            }
+        }
+    }
+
     private fun SkikoComposeUiTest.openGames(theme: String) {
         ThemePreferences.set(theme)
         setContent { LoomDemoApp() }
@@ -515,6 +669,26 @@ class GamesUiTest {
             "seconds":230,"level":9,"crumbs":0,"weapons":[{"weapon":"SPINES","level":1}],"bosses":1,
             "cleared":310,"buttons":12}}"""
         const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
+        const val SOCK_KEY = "game.${DemoHouseholdStore.USER}.sock-match"
+        val SOCKS_UNDER_WAY = """
+            {"nextWash":10,"buttons":164,"mostFolds":212,"things":["FERN","RADIO","NEON_SIGN"],
+            "drawer":{"STRIPES":5,"GHOSTS":8,"BATS":11,"PUMPKINS":14,"CATS":17,"FROGS":20,
+            "DUCKS":3,"HEARTS":1}}
+        """.trimIndent()
+        const val TIDY_KEY = "game.${DemoHouseholdStore.USER}.tidy-up"
+        val CUPBOARDS_UNDER_WAY = """
+            {"nextCupboard":5,"thingsPutRight":81,"wallLength":0,
+            "finds":["DUCK","KEY","TOOTH","MUSIC","EYE"]}
+        """.trimIndent()
+        const val MOST_HELP_FROM_BRAM = 20
+        const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
+        val CAT_UNDER_WAY = """
+            {"fish":386,"best":1204,"runs":41,"pigeons":17,"missions":[
+            {"kind":"FAR","level":3},{"kind":"CLOSE","level":1},{"kind":"COMBO","level":1}],
+            "nextMission":"PIGEONS","missionsDone":9,"disguises":["BOW","COSY"],"worn":"COSY",
+            "loot":{"VASE":22,"GERANIUM":31,"GNOME":19,"URN":7,"PUMPKIN":9,"ROBOT":1}}
+        """.trimIndent()
+        const val LONGEST_RUN = 60
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"
