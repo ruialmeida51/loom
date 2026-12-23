@@ -56,6 +56,10 @@ fun monthYearText(date: LocalDate): String =
     stringResource(Res.string.calendar_month_year, monthName(date.month), date.year)
         .replaceFirstChar { it.uppercase() }
 
+/** A month's own name, such as "December". */
+@Composable
+fun calendarMonthText(date: LocalDate): String = monthName(date.month)
+
 /** A week in words, such as "21–27 December", naming both months when it crosses into another. */
 @Composable
 fun dateRangeText(first: LocalDate, last: LocalDate): String {

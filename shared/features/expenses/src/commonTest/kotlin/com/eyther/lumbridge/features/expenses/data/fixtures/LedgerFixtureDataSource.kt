@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -48,6 +49,11 @@ class LedgerFixtureDataSource : ExpenseDataSource {
 
     override suspend fun getSpending(accountId: String): AppResult<AccountSpendingDomain> =
         AppResult.Success(AccountSpendingDomain())
+
+    override fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>> = writes.map { AppResult.Success(MonthSpendingDomain()) }
 
     override fun streamLedgerPage(
         accountId: String,

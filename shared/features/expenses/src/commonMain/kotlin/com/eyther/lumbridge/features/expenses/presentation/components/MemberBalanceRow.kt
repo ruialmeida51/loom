@@ -21,14 +21,17 @@ import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun MemberBalanceRow(member: MemberBalanceUi) {
+internal fun MemberBalanceRow(member: MemberBalanceUi, modifier: Modifier = Modifier) {
     val statusColor = when {
         member.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
         member.balance.isOwed -> LoomColors.positive
         else -> MaterialTheme.colorScheme.error
     }
     Row(
-        modifier = Modifier.padding(vertical = LoomSpacing.small),
+        modifier = modifier.padding(
+            horizontal = LoomSpacing.content,
+            vertical = LoomSpacing.medium,
+        ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {

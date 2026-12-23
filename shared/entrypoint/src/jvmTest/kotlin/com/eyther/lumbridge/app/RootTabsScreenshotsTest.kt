@@ -4,10 +4,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -28,7 +29,9 @@ class RootTabsScreenshotsTest {
             awaitLoadedDestination("home_content")
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination("expenses_content")
-            onNodeWithText("Balances").performClick()
+            onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("see_balances"))
+            onNodeWithTag("see_balances").performClick()
+            awaitLoadedDestination("balances_content")
             val folder =
                 File(System.getProperty("loom.screenshots.dir", "build/screenshots")).apply {
                     mkdirs()

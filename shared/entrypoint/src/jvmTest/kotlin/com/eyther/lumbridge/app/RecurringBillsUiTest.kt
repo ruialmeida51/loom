@@ -53,7 +53,7 @@ class RecurringBillsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithText("next: Internet", substring = true).assertExists()
+            onNodeWithText("Next: Internet", substring = true).assertExists()
             onNodeWithTag("recurring_bills_row").performClick()
             awaitLoadedDestination(tag = "recurring_content")
             // The bill the summary names is listed on the screen it opens.

@@ -12,6 +12,10 @@
 - Shopping: tap an item, then + to add another right below it.
 - Shopping has a brighter look: what's left to buy at the top, how much is in the basket, and Clear to empty it.
 - Your lists and favourites are now at the top of Shopping. Tap a favourite to put it back on the list.
+- Money has a brighter look: what you're owed or owe, what was spent this month and your share, and your regular bills, all at the top.
+- Settle up in one tap: "Alex paid me" saves the whole amount, with Undo if you tapped by mistake. You can also send a friendly reminder.
+- Balances has its own page, showing who owes whom and where everyone stands.
+- Recurring bills are now called Regular bills.
 
 ## [4.0.32] - 2026-12-02
 

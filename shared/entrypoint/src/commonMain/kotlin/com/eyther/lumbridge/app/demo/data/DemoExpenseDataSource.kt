@@ -12,6 +12,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
@@ -56,6 +57,25 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
                     .groupBy { it.paidBy }
                     .mapValues { (_, paid) -> paid.sumOf { it.amountMinor } },
                 expenseCount = expenses.size.toLong(),
+            )
+        }
+
+    override fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>> =
+        store.expenses.map { expenses ->
+            val shares = accountExpenses(expenses = expenses, accountId = accountId)
+                .filter {
+                    it.occurredOn.year == month.year && it.occurredOn.month == month.month
+                }
+                .flatMap { it.shares.entries }
+            AppResult.Success(
+                MonthSpendingDomain(
+                    shares = shares
+                        .groupBy { it.key }
+                        .mapValues { (_, share) -> share.sumOf { it.value } },
+                ),
             )
         }
 

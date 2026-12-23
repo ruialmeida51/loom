@@ -227,7 +227,7 @@ class UsabilityDeviceTest {
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithTag("balances_view_balances").performClick()
+        compose.onNodeWithTag("see_balances").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("record_payment").fetchSemanticsNodes().isNotEmpty()
         }
@@ -272,8 +272,9 @@ class UsabilityDeviceTest {
         hideKeyboard()
         compose.onNodeWithTag("repayment_amount").assertTextContains("1.00")
         compose.onNodeWithTag("record_repayment_submit").performClick()
+        awaitDestination(tag = "balances_content")
+        compose.onNodeWithContentDescription("Back").performClick()
         awaitDestination(tag = "expenses_content")
-        compose.onNodeWithTag("balances_view_expenses").performClick()
         val paymentCard =
             SemanticsMatcher("Recorded payment card") { node ->
                 node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("payment_card_") ==

@@ -72,6 +72,9 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
+    // Demo state lives in memory, so test classes can share the machine; a third fork would starve
+    // the UI tests' own waiting on a four-core runner.
+    maxParallelForks = 2
     systemProperty("java.awt.headless", "true")
     systemProperty("skiko.data.path", layout.buildDirectory.dir("skiko").get().asFile.absolutePath)
     systemProperty(

@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +44,7 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTint
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import kotlin.time.Clock
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -60,6 +60,7 @@ internal fun ExpenseHistoryRow(
     enabled: Boolean,
     first: Boolean,
     last: Boolean,
+    day: LocalDate,
     onOpen: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
     onEditExpense: (expense: ExpenseDomain) -> Unit,
@@ -70,7 +71,12 @@ internal fun ExpenseHistoryRow(
     val currentYear = remember {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
     }
-    val date = calendarShortDateText(item.calendarDate, currentYear = currentYear)
+    // The day above the rows says when they were added; a record from another day says so itself.
+    val date = if (item.calendarDate == day) {
+        null
+    } else {
+        calendarShortDateText(item.calendarDate, currentYear = currentYear)
+    }
     when (item) {
         is ExpenseHistoryItemUi.Purchase ->
             HistoryCard(
@@ -148,7 +154,7 @@ private fun HistoryCard(
     title: String,
     subtitle: String?,
     amount: String,
-    date: String,
+    date: String?,
     glyph: Glyph,
     emphasis: Color,
     canManage: Boolean,
@@ -235,11 +241,13 @@ private fun HistoryCard(
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
             ) {
                 Text(amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
-                Text(
-                    date,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                date?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (canManage)
                 ActionMenu(

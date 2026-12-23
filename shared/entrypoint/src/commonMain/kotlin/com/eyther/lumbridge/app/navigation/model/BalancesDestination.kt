@@ -9,6 +9,10 @@ import kotlinx.serialization.Serializable
 internal sealed interface BalancesDestination : NavDestination {
     @Stable @Serializable data object Overview : BalancesDestination
 
+    @Stable @Serializable data object Balances : BalancesDestination
+
+    @Stable @Serializable data object SettleUp : BalancesDestination
+
     @Stable @Serializable data object Recurring : BalancesDestination
 
     @Stable

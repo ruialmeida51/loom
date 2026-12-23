@@ -1,11 +1,11 @@
 package com.eyther.lumbridge.features.expenses.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -13,95 +13,131 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.LoomButton
+import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.balance_person_owes
-import com.eyther.lumbridge.features.expenses.generated.resources.balance_person_owes_you
-import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_owe_person
-import com.eyther.lumbridge.features.expenses.generated.resources.former_member
-import com.eyther.lumbridge.features.expenses.generated.resources.payment_record
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
-import org.jetbrains.compose.resources.stringResource
 
-/** One proposed transfer, with a personal recording action and an unambiguous amount. */
+/**
+ * One proposed transfer and the button that records all of it. Tapping the person opens the payment
+ * instead, for part of it or another day. [secondaryAction] sits beside the button.
+ */
 @Composable
-internal fun SettlementSuggestionCard(repayment: SuggestedRepaymentUi, onRecord: () -> Unit) {
+internal fun SettlementSuggestionCard(
+    repayment: SuggestedRepaymentUi,
+    title: String,
+    detail: String,
+    prominent: Boolean,
+    onSettle: () -> Unit,
+    onOpen: () -> Unit,
+    secondaryAction: SettlementAction? = null,
+) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (repayment.canRecord) Modifier.testTag("record_payment") else Modifier,
-            ),
-        onClick = onRecord,
-        enabled = repayment.recordEnabled,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(
-            Modifier.padding(LoomSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
-        ) {
+        Column {
             Row(
+                modifier = Modifier
+                    .then(
+                        if (repayment.canRecord) {
+                            Modifier
+                                .testTag("record_payment")
+                                .clickable(enabled = repayment.recordEnabled, onClick = onOpen)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .padding(LoomSpacing.content),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
             ) {
                 MemberAvatar(
                     memberId = repayment.counterpartyId,
-                    name = repayment.counterpartyName,
+                    name = repayment.counterpartyName.orEmpty(),
                     picturePath = repayment.counterpartyAvatarPath,
                 )
                 Column(modifier = Modifier.weight(1f)) {
+                    Text(text = title, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        when {
-                            repayment.isCurrentUserSender ->
-                                stringResource(
-                                    Res.string.balance_you_owe_person,
-                                    repayment.toName ?: stringResource(Res.string.former_member),
-                                )
-                            repayment.isCurrentUserRecipient ->
-                                stringResource(
-                                    Res.string.balance_person_owes_you,
-                                    repayment.fromName ?: stringResource(Res.string.former_member),
-                                )
-                            else ->
-                                stringResource(
-                                    Res.string.balance_person_owes,
-                                    repayment.fromName ?: stringResource(Res.string.former_member),
-                                    repayment.toName ?: stringResource(Res.string.former_member),
-                                )
-                        },
-                        style = MaterialTheme.typography.titleSmall,
+                        text = detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (repayment.canRecord)
-                        Text(
-                            text = stringResource(Res.string.payment_record),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                 }
                 Text(
                     repayment.amount,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = when {
                         repayment.isCurrentUserSender -> MaterialTheme.colorScheme.error
                         repayment.isCurrentUserRecipient -> LoomColors.positive
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
-                if (repayment.canRecord) {
-                    LoomIcon(
-                        modifier = Modifier.size(18.dp),
-                        glyph = Glyph.CHEVRON_RIGHT,
-                        decorative = true,
-                        tint = MaterialTheme.colorScheme.outline,
-                    )
-                }
             }
+            if (repayment.canRecord)
+                Row(
+                    modifier = Modifier.padding(
+                        start = LoomSpacing.content,
+                        end = LoomSpacing.content,
+                        bottom = LoomSpacing.content,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                ) {
+                    SettleButton(
+                        modifier = Modifier.weight(1f),
+                        repayment = repayment,
+                        prominent = prominent,
+                        onClick = onSettle,
+                    )
+                    secondaryAction?.let {
+                        LoomSecondaryButton(
+                            modifier = Modifier,
+                            text = it.label,
+                            onClick = it.onClick,
+                            enabled = repayment.recordEnabled,
+                        )
+                    }
+                }
         }
     }
+}
+
+/** What else can be done about a repayment, in words short enough to share its row. */
+internal data class SettlementAction(val label: String, val onClick: () -> Unit)
+
+@Composable
+private fun SettleButton(
+    repayment: SuggestedRepaymentUi,
+    prominent: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val label = paymentTitle(
+        fromName = repayment.fromName,
+        toName = repayment.toName,
+        isUserSender = repayment.isCurrentUserSender,
+        isUserRecipient = repayment.isCurrentUserRecipient,
+    )
+    val tagged = modifier.testTag("settle_${repayment.counterpartyName}")
+    if (prominent)
+        LoomButton(
+            modifier = tagged,
+            text = label,
+            onClick = onClick,
+            enabled = repayment.recordEnabled || repayment.busy,
+            loading = repayment.busy,
+        )
+    else
+        LoomTonalButton(
+            modifier = tagged,
+            text = label,
+            onClick = onClick,
+            enabled = repayment.recordEnabled || repayment.busy,
+            loading = repayment.busy,
+        )
 }

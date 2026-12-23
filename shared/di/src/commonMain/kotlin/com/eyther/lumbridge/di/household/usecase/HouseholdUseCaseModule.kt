@@ -17,8 +17,8 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhot
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
@@ -28,6 +28,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUs
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
@@ -740,6 +741,15 @@ class HouseholdUseCaseModule {
             ),
             context = context,
         )
+
+    @Single
+    fun provideGetMonthSpendingStreamUseCase(
+        expenseDataSource: ExpenseDataSource,
+        getSelectedExpenseAccountStreamUseCase: GetSelectedExpenseAccountStreamUseCase,
+    ): GetMonthSpendingStreamUseCase = GetMonthSpendingStreamUseCase(
+        expenseDataSource = expenseDataSource,
+        getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
+    )
 
     @Single
     fun provideGetAccountSpendingUseCase(

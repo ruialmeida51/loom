@@ -65,7 +65,7 @@ class FinancialFlowsUiTest {
             onNodeWithText("Beach groceries").assertDoesNotExist()
             selectAccount("Lisbon weekend")
             onNodeWithText("Beach groceries").assertExists()
-            onNodeWithTag("balances_view_balances").performClick()
+            onNodeWithTag("see_balances").performClick()
             capture("trip-balances-light")
             onAllNodesWithTag("record_payment").onFirst().performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -77,6 +77,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("record_repayment_submit").fetchSemanticsNodes().isEmpty()
             }
+            onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             capture("trip-accounts-light")

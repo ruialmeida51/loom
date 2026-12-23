@@ -157,7 +157,6 @@ fun HouseholdHost(
                 HouseholdDestination.Balances ->
                     BalancesHost(
                         context = context,
-                        portalToolbar = portalToolbar,
                         onRootChanged = { showTabs = it },
                     )
                 HouseholdDestination.Tasks ->

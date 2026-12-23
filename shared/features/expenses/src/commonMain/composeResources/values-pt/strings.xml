@@ -16,13 +16,13 @@
     <string name="error_no_participants">Escolhe com quem dividir.</string>
     <string name="error_invalid_share">Cada parte tem de estar entre zero e o total.</string>
     <string name="error_incorrect_split_total">As partes têm de somar o valor total.</string>
-    <string name="message_couldn_t_load_recurring_expenses">Não foi possível carregar as despesas recorrentes.</string>
+    <string name="message_couldn_t_load_recurring_expenses">Não foi possível carregar as despesas fixas.</string>
     <string name="ui_former_member">Antigo membro</string>
-    <string name="ui_recurring_expenses">Despesas recorrentes</string>
+    <string name="ui_recurring_expenses">Despesas fixas</string>
     <string name="ui_money_untangled">Dinheiro, sem complicações.</string>
     <string name="ui_shared_costs_clear_balances_one_less_awkward_conversation">Despesas partilhadas. Saldos claros. Menos uma conversa constrangedora.</string>
-    <string name="ui_you_re_owed">DEVEM-TE</string>
-    <string name="ui_you_owe">DEVES</string>
+    <string name="ui_you_re_owed">Devem-te</string>
+    <string name="ui_you_owe">Deves</string>
     <string name="ui_all_square_that_s_a_nice_feeling">Contas certas. Sabe bem.</string>
     <string name="ui_across_your_household">Em toda a casa</string>
     <string name="ui_add_expense">Adicionar despesa</string>
@@ -56,7 +56,7 @@
     <string name="ui_add_an_expense_in_money_and_choose_monthly_repeat">Adiciona uma despesa em Dinheiro e escolhe repetir todos os meses para criar uma programação.</string>
     <string name="ui_each_active_schedule_records_an_expense_on_its_due">Cada programação ativa regista uma despesa na data prevista. Não faz nenhum pagamento bancário.</string>
     <string name="ui_refresh_and_retry">Atualizar e tentar novamente</string>
-    <string name="ui_no_recurring_expenses_yet">Ainda não há despesas recorrentes.</string>
+    <string name="ui_no_recurring_expenses_yet">Ainda não há despesas fixas.</string>
     <string name="ui_rent_internet_and_subscriptions_can_live_here">A renda, a internet e as subscrições podem ficar aqui.</string>
     <string name="ui_1_s_monthly">%1$s · Mensal</string>
     <string name="ui_active">Ativa</string>
@@ -72,7 +72,7 @@
     <string name="ui_future_entries_will_stop_expenses_already_recorded_stay_in">Os registos futuros param. As despesas já registadas ficam no histórico da casa.</string>
     <string name="ui_keep_schedule">Manter</string>
     <string name="error_access_denied">Acesso à casa negado.</string>
-    <string name="recurring_error_not_found">Esta despesa recorrente já não existe.</string>
+    <string name="recurring_error_not_found">Esta despesa fixa já não existe.</string>
     <string name="recurring_error_permission_denied">Só quem paga, quem criou ou o proprietário da casa pode gerir esta programação.</string>
     <string name="recurring_error_invalid_action">Escolhe uma ação válida para a programação.</string>
     <string name="recurring_error_changed">Esta programação mudou. Atualiza e tenta novamente.</string>
@@ -94,8 +94,8 @@
     <string name="account_accounts">Contas de despesas</string>
     <string name="account_new">Nova viagem ou evento</string>
     <string name="account_archived">Arquivada</string>
-    <string name="account_archive">Arquivar conta</string>
-    <string name="account_restore">Reabrir conta</string>
+    <string name="account_archive">Arquivar</string>
+    <string name="account_restore">Reabrir</string>
     <string name="account_rename">Editar conta</string>
     <string name="history_expenses">Despesas</string>
     <string name="history_balances">Saldos</string>
@@ -134,7 +134,7 @@
     <string name="form_repeat_off">Para renda, contas e subscrições</string>
     <string name="form_account">Adicionar a</string>
     <string name="error_invalid_conversion">Verifica a taxa: usa um número como 1,15.</string>
-    <string name="error_recurring_single_currency">As despesas recorrentes repetem-se na moeda da conta. Desliga Repetir para usares outra moeda.</string>
+    <string name="error_recurring_single_currency">As despesas fixas repetem-se na moeda da conta. Desliga Repetir para usares outra moeda.</string>
     <string name="error_rate_unavailable">Não foi possível obter a taxa de hoje. Escreve tu a taxa.</string>
     <string name="currency_converted">= %1$s nesta conta</string>
     <string name="currency_rate">1 %1$s = %2$s %3$s · %4$s</string>
@@ -150,7 +150,7 @@
     <string name="detail_original">Pago %1$s · %2$s</string>
     <string name="split_each">%1$s cada</string>
     <string name="split_equally">Por igual</string>
-    <string name="account_new_short">Nova viagem</string>
+    <string name="account_new_short">Nova</string>
     <string name="account_header">Contas</string>
     <string name="pay_title">Pagar a %1$s</string>
     <string name="pay_paypal">PayPal</string>
@@ -163,7 +163,7 @@
     <string name="pay_mbway_number_copied">Número copiado</string>
     <string name="pay_copied">Copiado</string>
     <string name="pay_hint">Depois de enviares o dinheiro, volta e guarda para registar o pagamento.</string>
-    <string name="recurring_new_bill">Nova despesa recorrente</string>
+    <string name="recurring_new_bill">Nova despesa fixa</string>
     <string name="recurring_card_schedule">%1$s todos os meses · dia %2$d</string>
     <string name="recurring_card_next">Próxima a %1$s · paga %2$s</string>
     <string name="recurring_card_paid_by">Paga %1$s</string>
@@ -181,7 +181,7 @@
     <string name="form_save">Guardar</string>
     <string name="detail_delete">Eliminar</string>
     <string name="detail_delete_title">Eliminar esta despesa?</string>
-    <string name="detail_delete_message">Vai ser retirada dos saldos. As próximas despesas recorrentes continuam programadas.</string>
+    <string name="detail_delete_message">Vai ser retirada dos saldos. As próximas despesas fixas continuam programadas.</string>
     <string name="detail_deleted">Despesa removida.</string>
     <string name="account_name">Nome da conta</string>
     <string name="account_currency">Moeda</string>
@@ -211,7 +211,7 @@
     <string name="account_manage_hint">Arquiva as viagens terminadas para guardares o histórico. Reabrir não retoma as despesas em pausa.</string>
     <string name="account_delete">Eliminar</string>
     <string name="account_delete_title">Eliminar esta conta definitivamente?</string>
-    <string name="account_delete_message">“%1$s” e todas as suas despesas, reembolsos, despesas recorrentes e extratos guardados vão ser eliminados para todos. Não é possível anular.</string>
+    <string name="account_delete_message">“%1$s” e todas as suas despesas, reembolsos, despesas fixas e extratos guardados vão ser eliminados para todos. Não é possível anular.</string>
     <string name="split_input_shares">Partes</string>
     <string name="split_input_amount">Valor</string>
     <string name="split_input_percent">Percentagem</string>
@@ -273,12 +273,12 @@
     <string name="payment_deleted">Pagamento eliminado</string>
     <string name="payment_personal_title">%1$s pagou %2$s</string>
     <string name="history_edit">Editar</string>
-    <string name="history_delete_message">“%1$s” vai ser retirada dos saldos para todos. As próximas despesas recorrentes continuam programadas.</string>
+    <string name="history_delete_message">“%1$s” vai ser retirada dos saldos para todos. As próximas despesas fixas continuam programadas.</string>
     <string name="payment_label">Pagamento</string>
     <string name="bill_next_date">Próximo registo</string>
     <string name="bill_future_only">As alterações aplicam-se às despesas futuras. Guardar uma despesa em pausa mantém-na em pausa.</string>
     <string name="bill_error_date">Escolhe uma data futura para o próximo registo.</string>
-    <string name="bill_delete_title">Eliminar despesa recorrente?</string>
+    <string name="bill_delete_title">Eliminar despesa fixa?</string>
     <string name="bill_delete_message">Os registos futuros de %1$s vão parar. As despesas já registadas ficam.</string>
     <string name="departure_balances">Saldos atuais por conta</string>
     <string name="form_category">Categoria</string>
@@ -306,4 +306,29 @@
     <string name="token_pets">Animais</string>
     <string name="token_gifts">Presentes</string>
     <string name="history_recurring">Recorrente</string>
+    <string name="money_title">Dinheiro</string>
+    <string name="money_add">Despesa</string>
+    <string name="money_month_spent">%1$s gastos em %2$s, a tua parte %3$s</string>
+    <string name="settle_up">Acertar contas</string>
+    <string name="see_balances">Ver saldos</string>
+    <string name="people_two">%1$s e %2$s</string>
+    <string name="people_more">%1$s, %2$s e mais %3$d</string>
+    <string name="bills_next">Próxima: %1$s, %2$s</string>
+    <string name="history_today">Hoje</string>
+    <string name="history_yesterday">Ontem</string>
+    <string name="settle_for_account">De %1$s</string>
+    <string name="settle_for_shared">Por despesas partilhadas</string>
+    <string name="settle_remind">Lembrar</string>
+    <string name="settle_pay">Como pagar</string>
+    <string name="settle_hint">Só uma parte, ou um pagamento mais antigo? Toca na pessoa para o mudares.</string>
+    <string name="settle_done_title">Contas acertadas</string>
+    <string name="settle_done_message">Aqui ninguém deve nada a ninguém.</string>
+    <string name="settle_done_own_message">Não deves nada a ninguém e ninguém te deve.</string>
+    <string name="everyone_title">Todos</string>
+    <string name="reminder_share_text">Olá %1$s! Só para lembrar: deves-me %2$s de “%3$s” no Loom.</string>
+    <plurals name="bills_regular">
+        <item quantity="one">%1$d despesa fixa</item>
+        <item quantity="other">%1$d despesas fixas</item>
+    </plurals>
+    <string name="ui_undo">Anular</string>
 </resources>

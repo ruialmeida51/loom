@@ -107,7 +107,7 @@ class GroupManagementUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithTag("account_actions_Finished holiday").performClick()
-            onNodeWithText("Archive account").performClick()
+            onNodeWithText("Archive").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Archived").fetchSemanticsNodes().isNotEmpty()
             }

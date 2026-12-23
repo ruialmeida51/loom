@@ -9,6 +9,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
@@ -25,27 +26,36 @@ import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
-import com.eyther.lumbridge.features.expenses.presentation.model.ExpensesViewUi
+import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * @param ownPaymentHandles How you like to be paid, added to shared balances when someone owes you.
  * @param shareRequest A share the screen should send now, and whether its trip summary is still
  *   loading.
  * @param balances Everyone's balance over the account's whole history, as the server adds it up.
+ * @param settling The repayment being recorded from its card.
+ * @param undoPayment The repayment just recorded from its card, while it can still be undone.
  * @param hasMoreHistory Older ledger records exist beyond the loaded pages.
  */
 data class ExpensesState(
     val userId: String = "",
+    val timeZone: String = "UTC",
+    val today: LocalDate? = null,
     val ownPaymentHandles: PaymentHandlesDomain? = null,
     val shareRequest: BalanceShareRequestUi? = null,
     val preparingShare: Boolean = false,
@@ -59,9 +69,10 @@ data class ExpensesState(
     val loadingMoreHistory: Boolean = false,
     val loadMoreHistoryError: TextResource? = null,
     val recurring: List<RecurringExpenseDomain> = emptyList(),
-    val selectedView: ExpensesViewUi = ExpensesViewUi.EXPENSES,
+    val monthSpending: MonthSpendingDomain? = null,
+    val settling: SuggestedSettlementDomain? = null,
+    val undoPayment: SettlementDomain? = null,
     val showAccounts: Boolean = false,
-    val showMemberBalances: Boolean = false,
     val deletingAccount: ExpenseAccountDomain? = null,
     val deletingExpense: ExpenseDomain? = null,
     val deletingSettlement: SettlementDomain? = null,
@@ -128,12 +139,12 @@ data class ExpensesState(
     }
     val displayError: TextResource? = error ?: loadError
 
-    // Only the Expenses view pages; balances and suggestions come whole from the server.
+    // Only the history pages; balances and suggestions come whole from the server.
     val historyPagination: PaginationUi = PaginationUi(
         hasMore = hasMoreHistory,
         loadingMore = loadingMoreHistory,
         loadMoreError = loadMoreHistoryError,
-        enabled = !loading && loadError == null && selectedView == ExpensesViewUi.EXPENSES,
+        enabled = !loading && loadError == null,
     )
     val activeAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filterNot { it.archived }
@@ -168,6 +179,7 @@ data class ExpensesState(
                 amount = MoneyDomain(settlement.amountMinor, currency).formatted(),
                 isCurrentUserSender = userId == settlement.from,
                 isCurrentUserRecipient = userId == settlement.to,
+                busy = settling == settlement,
                 canRecord = settlementAvailable &&
                     account?.canRecordPayment(userId, settlement.from, settlement.to) ==
                         true,
@@ -186,9 +198,19 @@ data class ExpensesState(
     val ownBalance: BalanceSummaryUi = BalanceSummaryUi(
         money = MoneyDomain(minorUnits = balances[userId] ?: 0L, currency = currency),
     )
-    val showPersonalSummary: Boolean = suggestedRepayments.count {
-        it.isCurrentUserSender || it.isCurrentUserRecipient
-    } != 1
+    // The repayments the reader is part of, which is what settling up means to them.
+    val ownRepayments: ImmutableList<SuggestedRepaymentUi> = suggestedRepayments
+        .filter { it.isCurrentUserSender || it.isCurrentUserRecipient }
+        .toImmutableList()
+    val monthSummary: MonthSpendingUi? = if (monthSpending == null || today == null) {
+        null
+    } else {
+        MonthSpendingUi(
+            month = today,
+            total = MoneyDomain(monthSpending.totalMinor, currency).formatted(),
+            ownShare = MoneyDomain(monthSpending.shares[userId] ?: 0L, currency).formatted(),
+        )
+    }
     // The shortcut above the ledger: how many bills repeat here and which comes next.
     val recurringSummary: RecurringSummaryUi? = account?.let {
         RecurringSummaryUi.from(rules = recurring, currency = currency)
@@ -244,4 +266,11 @@ data class ExpensesState(
             }
         }
         .toImmutableList()
+    val historyDays: ImmutableList<HistoryDayUi> = history
+        .groupBy { it.addedOn(timeZone = timeZone) }
+        .map { (day, items) -> HistoryDayUi(day = day, items = items.toImmutableList()) }
+        .toImmutableList()
+
+    private fun ExpenseHistoryItemUi.addedOn(timeZone: String): LocalDate =
+        Instant.parseOrNull(addedAt)?.toLocalDateTime(TimeZone.of(timeZone))?.date ?: calendarDate
 }

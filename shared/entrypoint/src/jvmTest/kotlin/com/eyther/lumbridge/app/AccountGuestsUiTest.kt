@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,8 +33,7 @@ class AccountGuestsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Guesthouse").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("balances_view_balances").performClick()
-            onNodeWithTag("member_balances_toggle").performScrollTo().performClick()
+            onNodeWithTag("see_balances").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Marta").fetchSemanticsNodes().isNotEmpty()
             }
@@ -46,11 +46,12 @@ class AccountGuestsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            // Share sits first in the header's actions, as on Shopping, whichever view is open.
+            // Share sits first in the header's actions, as on Shopping, and stays there on Balances.
             onNodeWithTag("share_balances").assertIsDisplayed()
-            onNodeWithTag("balances_view_balances").performClick()
+            onNodeWithTag("see_balances").performClick()
             onNodeWithTag("share_balances").assertIsDisplayed()
             capture("share-balances-light")
+            onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
             onNodeWithTag("shopping_share").assertIsDisplayed()
@@ -68,7 +69,7 @@ class AccountGuestsUiTest {
             onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty().let(::check)
             // Everyday can't be edited, archived or deleted, so its menu offers neither.
             onNodeWithTag("balances_actions").performClick()
-            onAllNodesWithText("Archive account").fetchSemanticsNodes().isEmpty().let(::check)
+            onAllNodesWithText("Archive").fetchSemanticsNodes().isEmpty().let(::check)
             onNodeWithText("All accounts").performClick()
             onNode(hasText("Porto weekend") and hasAnyAncestor(hasTestTag("modal_sheet"))).performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -76,7 +77,7 @@ class AccountGuestsUiTest {
             }
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("Edit account").assertExists()
-            onNodeWithText("Archive account").assertExists()
+            onNodeWithText("Archive").assertExists()
             onNodeWithText("Delete").assertExists()
             capture("money-account-menu-light")
         }
@@ -122,11 +123,7 @@ class AccountGuestsUiTest {
                 onAllNodesWithTag("save_expense_account").fetchSemanticsNodes().isEmpty()
             }
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("balances_view_balances").performClick()
-            waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithTag("member_balances_toggle").fetchSemanticsNodes().isNotEmpty()
-            }
-            onNodeWithTag("member_balances_toggle").performScrollTo().performClick()
+            onNodeWithTag("see_balances").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Joana").fetchSemanticsNodes().isNotEmpty()
             }

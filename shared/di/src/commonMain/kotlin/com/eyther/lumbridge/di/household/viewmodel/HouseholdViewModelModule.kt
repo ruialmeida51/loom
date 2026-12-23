@@ -8,19 +8,21 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccoun
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.PrepareReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveAccountGuestUseCase
@@ -141,9 +143,15 @@ class HouseholdViewModelModule {
         getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
         paymentHandlesDataSource: PaymentHandlesDataSource,
         getAccountSpendingUseCase: GetAccountSpendingUseCase,
+        getMonthSpendingStreamUseCase: GetMonthSpendingStreamUseCase,
+        getSettlementUseCase: GetSettlementUseCase,
+        recordSettlementUseCase: RecordSettlementUseCase,
         context: HouseholdContextDomain,
     ): ExpensesScreenViewModelContract =
         ExpensesScreenViewModel(
+            getMonthSpendingStreamUseCase = getMonthSpendingStreamUseCase,
+            getSettlementUseCase = getSettlementUseCase,
+            recordSettlementUseCase = recordSettlementUseCase,
             getAccountSpendingUseCase = getAccountSpendingUseCase,
             getPaymentHandlesUseCase = GetPaymentHandlesUseCase(
                 paymentHandlesDataSource = paymentHandlesDataSource,

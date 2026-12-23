@@ -117,12 +117,19 @@ an All bought picture, with the add row still below it, when nothing is left. Fa
 Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
+The Money tab reads top to bottom: account pills, one mint card with the reader's own balance, the
+month's spending and the ways on (Settle up, See balances), the regular bills row, then history.
+Settle up lists only the reader's own repayments; Balances shows everyone's. Both are full screens
+over the same ViewModel. The button on a repayment records all of it, dated today, with Undo;
+tapping the person opens the payment form for part of it or another day. A reminder is a message the
+reader sends themselves through the share sheet; Loom never sends one.
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
 household owner; Everyday remains the built-in account. Contextual actions expose recurring bills
-and current balances. Expense rows prioritize title and total, then payer, personal share and the actual
-expense date, without redundant Today or daily section headings.
+and current balances. History is grouped under the day each record was
+added. Rows prioritize title and total, then payer; a row shows its own date only when it differs
+from the heading.
 Expense details expose Edit/Delete in their Host toolbar menu. Prioritize total/title and personal
 share, then grouped payer/date/account metadata and named participant shares. Green payer/owner cues
 include labels; an expense allocation is not an outstanding debt. Confirmations pair outlined Cancel

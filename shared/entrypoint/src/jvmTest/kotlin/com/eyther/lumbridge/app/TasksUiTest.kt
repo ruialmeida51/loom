@@ -53,7 +53,8 @@ class TasksUiTest {
             waitUntil(timeoutMillis = 6_000) {
                 onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("tasks_completed").performScrollTo().performClick()
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
+            onNodeWithTag("tasks_completed").performClick()
             // Completed rows are lazy: scroll the list until the reopened task is composed.
             onNodeWithTag("tasks_content")
                 .performScrollToNode(hasContentDescription("Fix hallway lamp"))

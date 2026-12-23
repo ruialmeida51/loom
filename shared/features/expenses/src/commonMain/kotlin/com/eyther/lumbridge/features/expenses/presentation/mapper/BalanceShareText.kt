@@ -20,10 +20,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_summary_title
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_title
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut
-import com.eyther.lumbridge.features.expenses.presentation.components.formatPhone
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
@@ -110,19 +106,7 @@ suspend fun balanceShareText(
         if (ownHandles != null && !ownHandles.isEmpty && isOwed) {
             appendLine()
             appendLine(getString(Res.string.balance_share_pay_me))
-            ownHandles.mbwayPhone?.let {
-                appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}")
-            }
-            ownHandles.revolutLink()?.let {
-                appendLine(
-                    "${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}",
-                )
-            }
-            ownHandles.paypalProfileLink()?.let {
-                appendLine(
-                    "${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}",
-                )
-            }
+            ownHandles.payMeLines().forEach { appendLine(it) }
         }
         appendLine()
         append(getString(Res.string.balance_share_footer))

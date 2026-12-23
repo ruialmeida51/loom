@@ -1,7 +1,7 @@
 <resources>
     <string name="ui_loom">Loom</string>
     <string name="toolbar_tasks">Tarefas</string>
-    <string name="toolbar_recurring_expenses">Despesas recorrentes</string>
+    <string name="toolbar_recurring_expenses">Despesas fixas</string>
     <string name="toolbar_insights">Resumo mensal</string>
     <string name="toolbar_settings">Definições</string>
     <string name="toolbar_switch_household">Mudar de casa: %1$s</string>
@@ -34,5 +34,8 @@
     <string name="flow_payment_details">Detalhes do pagamento</string>
     <string name="flow_record_payment">Registar pagamento</string>
     <string name="flow_edit_payment">Editar pagamento</string>
-    <string name="bill_edit_title">Editar despesa recorrente</string>
+    <string name="bill_edit_title">Editar despesa fixa</string>
+    <string name="toolbar_balances">Saldos</string>
+    <string name="toolbar_settle_up">Acertar contas</string>
+    <string name="toolbar_share">Partilhar</string>
 </resources>

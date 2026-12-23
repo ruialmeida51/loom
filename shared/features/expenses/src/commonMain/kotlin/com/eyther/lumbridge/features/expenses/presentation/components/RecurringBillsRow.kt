@@ -9,9 +9,12 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.bills_next
+import com.eyther.lumbridge.features.expenses.generated.resources.bills_regular
 import com.eyther.lumbridge.features.expenses.generated.resources.recurring_summary_empty
-import com.eyther.lumbridge.features.expenses.generated.resources.recurring_summary_next
 import com.eyther.lumbridge.features.expenses.generated.resources.recurring_summary_paused
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_recurring_expenses
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
@@ -28,12 +31,11 @@ internal fun RecurringBillsRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val billCount = summary.activeCount + summary.pausedCount
     val description = when {
         summary.nextTitle != null && summary.nextOn != null ->
-            pluralStringResource(
-                Res.plurals.recurring_summary_next,
-                summary.activeCount,
-                summary.activeCount,
+            stringResource(
+                Res.string.bills_next,
                 summary.nextTitle,
                 calendarDateText(day = summary.nextOn.dayOfMonth, month = summary.nextOn.month),
             )
@@ -48,15 +50,20 @@ internal fun RecurringBillsRow(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = LoomColors.tone(LoomTone.SKY).container,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         NavigationRow(
             modifier = Modifier.testTag("recurring_bills_row"),
-            title = stringResource(Res.string.ui_recurring_expenses),
+            title = if (billCount == 0) {
+                stringResource(Res.string.ui_recurring_expenses)
+            } else {
+                pluralStringResource(Res.plurals.bills_regular, billCount, billCount)
+            },
             description = description,
             value = summary.nextAmount,
             glyph = Glyph.REPEAT,
+            glyphTone = LoomTone.SKY,
             onClick = onClick,
         )
     }

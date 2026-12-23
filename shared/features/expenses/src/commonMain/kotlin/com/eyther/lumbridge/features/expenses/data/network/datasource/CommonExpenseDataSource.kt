@@ -7,12 +7,14 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toBalances
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toExpenseError
+import com.eyther.lumbridge.features.expenses.data.network.mapper.toMonthSpending
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRemoveRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSaveRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSpending
 import com.eyther.lumbridge.features.expenses.data.network.model.request.DeleteExpenseRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.response.AccountBalanceResponse
+import com.eyther.lumbridge.features.expenses.data.network.model.response.AccountMonthSpendingResponse
 import com.eyther.lumbridge.features.expenses.data.network.model.response.AccountSpendingResponse
 import com.eyther.lumbridge.features.expenses.data.network.model.response.ExpenseResponse
 import com.eyther.lumbridge.features.expenses.data.network.model.response.SettlementResponse
@@ -21,6 +23,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import io.github.jan.supabase.postgrest.from
@@ -31,6 +34,7 @@ import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 class CommonExpenseDataSource(
     private val access: SupabaseAccess,
@@ -113,6 +117,27 @@ class CommonExpenseDataSource(
                     .toSpending()
             }
         }
+
+    override fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>> =
+        access
+            .watch {
+                access
+                    .requireClient()
+                    .from("account_month_spending")
+                    .select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("account_id", accountId.ifBlank { context.id })
+                            eq("month", LocalDate(month.year, month.month, day = 1).toString())
+                        }
+                    }
+                    .decodeList<AccountMonthSpendingResponse>()
+                    .toMonthSpending()
+            }
+            .asApiResult(mapError = Exception::toExpenseError, retryTransientFailures = true)
 
     override fun streamLedgerPage(
         accountId: String,

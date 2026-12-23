@@ -83,8 +83,11 @@ for source in (ROOT / 'shared').rglob('*.kt'):
             if screens != [source.stem]:
                 issues.append(f'Each destination needs its own matching screen file: {path}')
             viewmodels = source.parent.parent / 'viewmodel'
-            if not (viewmodels / f'{source.stem}ViewModel.kt').is_file() or not (viewmodels / 'contracts' / f'{source.stem}ViewModelContract.kt').is_file():
-                issues.append(f'Screen needs a matching ViewModel and contract: {path}')
+            # Screens over one overview may share its ViewModel; the contract they take names it.
+            contract = re.search(r'viewModel:\s*(\w+Screen)ViewModelContract\b', text)
+            owner = contract[1] if contract else source.stem
+            if not (viewmodels / f'{owner}ViewModel.kt').is_file() or not (viewmodels / 'contracts' / f'{owner}ViewModelContract.kt').is_file():
+                issues.append(f'Screen needs a ViewModel and contract in its own feature: {path}')
             if re.search(r'\b(?:registering|historyOnly|attentionOnly|screenMode)\s*:', text):
                 issues.append(f'Distinct workflows need separate screens and ViewModels: {path}')
             if re.search(r'\.(?:filter|filterNot|groupBy|sortedBy|sortedByDescending|sortedWith|sumOf|count)\s*[({]', text):
@@ -187,7 +190,7 @@ print('PASS: Gradle uses named project references; features contain no layer mod
 print('PASS: DI providers stay in shared/di; feature modules do not depend on composition.')
 print('PASS: typed domain failures, resource-backed UI messages, stream naming and explicit imports.')
 print('PASS: screens receive prepared collections; exports and permission decisions stay outside composables.')
-print(f'PASS: {screen_count} destination screens have matching ViewModel implementations and contracts.')
+print(f'PASS: {screen_count} destination screens have ViewModel implementations and contracts.')
 print(f'PASS: {transport_count} transport models have separate files/packages and explicit wire field names.')
 print(f'PASS: UI copy resource checks; {catalogs} catalogs with {resource_count} string/plural resources.')
 print(f'PASS: translations ({", ".join(sorted(locales)) or "none"}) mirror every English key and placeholder.')

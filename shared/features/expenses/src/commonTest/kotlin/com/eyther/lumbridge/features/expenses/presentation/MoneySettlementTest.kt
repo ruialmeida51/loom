@@ -1,0 +1,98 @@
+package com.eyther.lumbridge.features.expenses.presentation
+
+import androidx.lifecycle.viewModelScope
+import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.features.expenses.data.fixtures.MoneyOverviewFixture
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MoneySettlementTest {
+
+    @Test
+    fun aRepaymentCountsOnceWhenTheReloadBeatsTheReply() = settling { fixture, viewModel ->
+        settle(viewModel)
+        assertEquals(mapOf("you" to 0L, "alex" to 0L), viewModel.state.value.balances)
+        assertTrue(viewModel.state.value.ownRepayments.isEmpty())
+        assertEquals(1, fixture.payments.records)
+    }
+
+    @Test
+    fun aRepaymentShowsAsSettledBeforeTheReloadArrives() = settling { fixture, viewModel ->
+        fixture.reloadsBeforeReturning = false
+        settle(viewModel)
+        assertEquals(mapOf("you" to 0L, "alex" to 0L), viewModel.state.value.balances)
+        assertNotNull(viewModel.state.value.undoPayment)
+    }
+
+    @Test
+    fun tryingAgainAfterAFailureSendsTheSamePayment() = settling { fixture, viewModel ->
+        fixture.payments.mutationError = CommonError.NoConnection()
+        settle(viewModel)
+        assertNotNull(viewModel.state.value.error)
+        assertEquals(1, viewModel.state.value.ownRepayments.size)
+        fixture.payments.mutationError = null
+        settle(viewModel)
+        assertEquals(1, fixture.payments.savedPayments.map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun undoRemovesThePaymentAndBringsTheDebtBack() = settling { fixture, viewModel ->
+        settle(viewModel)
+        viewModel.onUndoSettle()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, fixture.payments.removals)
+        assertEquals(1, viewModel.state.value.ownRepayments.size)
+        assertNull(viewModel.state.value.undoPayment)
+    }
+
+    @Test
+    fun undoIsOnlyOfferedForAFewSeconds() = settling { fixture, viewModel ->
+        settle(viewModel)
+        advanceTimeBy(6_000)
+        runCurrent()
+        assertNull(viewModel.state.value.undoPayment)
+        viewModel.onUndoSettle()
+        runCurrent()
+        assertEquals(0, fixture.payments.removals)
+    }
+
+    private fun TestScope.settle(viewModel: ExpensesScreenViewModel) {
+        viewModel.onSettle(viewModel.state.value.ownRepayments.single().settlement)
+        runCurrent()
+    }
+
+    private fun settling(
+        block: suspend TestScope.(MoneyOverviewFixture, ExpensesScreenViewModel) -> Unit,
+    ) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = MoneyOverviewFixture()
+        fixture.ledger.balances = mapOf("you" to 1250L, "alex" to -1250L)
+        val viewModel = fixture.viewModel()
+        try {
+            backgroundScope.launch { viewModel.state.collect {} }
+            advanceTimeBy(350)
+            runCurrent()
+            block(fixture, viewModel)
+        } finally {
+            viewModel.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+}

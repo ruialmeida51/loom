@@ -4,9 +4,14 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.newId
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
+import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -14,21 +19,25 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
+import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_deleted
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_deleted
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_saved
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
-import com.eyther.lumbridge.features.expenses.presentation.model.ExpensesViewUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -42,6 +51,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,6 +67,9 @@ class ExpensesScreenViewModel(
     private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
     private val getAccountSpendingUseCase: GetAccountSpendingUseCase,
+    private val getMonthSpendingStreamUseCase: GetMonthSpendingStreamUseCase,
+    private val getSettlementUseCase: GetSettlementUseCase,
+    private val recordSettlementUseCase: RecordSettlementUseCase,
     private val context: HouseholdContextDomain,
 ) : ExpensesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
@@ -65,7 +78,16 @@ class ExpensesScreenViewModel(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private var successJob: Job? = null
-    private val mutableState = MutableStateFlow(ExpensesState(userId = context.userId))
+
+    // Kept across a failed attempt, so trying again cannot record the same money twice.
+    private var pendingPayment: SettlementDomain? = null
+    private val mutableState = MutableStateFlow(
+        ExpensesState(
+            userId = context.userId,
+            timeZone = context.timeZone,
+            today = today(context.timeZone),
+        ),
+    )
         .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
@@ -151,6 +173,20 @@ class ExpensesScreenViewModel(
                     }
                 }
         }
+        .observeWith(viewModelScope) { state ->
+            // A line under the balance; failing to load it hides it quietly.
+            refreshRequests
+                .flatMapLatest {
+                    val month = today(context.timeZone)
+                    getMonthSpendingStreamUseCase(month = month).map { month to it }
+                }
+                .updateState(state) { (month, result) ->
+                    copy(
+                        today = month,
+                        monthSpending = result.getOrNull(),
+                    )
+                }
+        }
     override val state = mutableState.asStateFlow()
 
     init {
@@ -205,27 +241,11 @@ class ExpensesScreenViewModel(
             }
     }
 
-    override fun onViewChanged(view: ExpensesViewUi) {
-        mutableState.update { oldState ->
-            oldState.copy(
-                selectedView = view,
-            )
-        }
-    }
-
     override fun onAccountsVisibilityChanged(value: Boolean) {
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
                 showAccounts = value,
-            )
-        }
-    }
-
-    override fun onMemberBalancesVisibilityChanged(value: Boolean) {
-        mutableState.update { oldState ->
-            oldState.copy(
-                showMemberBalances = value,
             )
         }
     }
@@ -242,6 +262,7 @@ class ExpensesScreenViewModel(
                 expenses = emptyList(),
                 settlements = emptyList(),
                 balances = emptyMap(),
+                monthSpending = null,
                 hasMoreHistory = false,
                 loadingMoreHistory = false,
                 loadMoreHistoryError = null,
@@ -435,18 +456,143 @@ class ExpensesScreenViewModel(
         }
     }
 
-    private fun showSuccess(message: TextResource) {
+    override fun onSettle(suggestion: SuggestedSettlementDomain) {
+        val account = state.value.account ?: return
+        if (state.value.busy || state.value.loading) return
+        val payment = paymentFor(suggestion = suggestion, accountId = account.id)
+        val balancesBefore = state.value.balances
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                settling = suggestion,
+                error = null,
+            )
+        }
+        launch {
+            when (val result = recordSettlementUseCase(settlement = payment)) {
+                is AppResult.Success -> {
+                    pendingPayment = null
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            busy = false,
+                            settling = null,
+                            // Shown as settled at once, so the same card cannot be used twice. The
+                            // reload after the write may already have counted it.
+                            balances = if (oldState.balances == balancesBefore) {
+                                balancesBefore.settledBy(payment = payment)
+                            } else {
+                                oldState.balances
+                            },
+                        )
+                    }
+                    showSuccess(
+                        message = TextResource.Resource(Res.string.payment_saved),
+                        undoPayment = payment,
+                    )
+                }
+                is AppResult.Failure ->
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            busy = false,
+                            settling = null,
+                            error = result.error.toExpensesTextResource(),
+                        )
+                    }
+            }
+        }
+    }
+
+    override fun onUndoSettle() {
+        val payment = state.value.undoPayment ?: return
+        if (state.value.busy) return
+        successJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
+        launch {
+            val result = safeCall {
+                val saved = getSettlementUseCase(
+                    id = payment.id,
+                    accountId = payment.accountId,
+                )
+                    .getOrThrow()
+                removeSettlementUseCase(settlement = saved).getOrThrow()
+            }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    busy = false,
+                    undoPayment = null,
+                    successMessage = null,
+                    error = result.errorOrNull()?.toExpensesTextResource(),
+                )
+            }
+            if (result is AppResult.Success)
+                showSuccess(message = TextResource.Resource(Res.string.payment_deleted))
+            onContentChanged()
+        }
+    }
+
+    override fun onDismissFeedback() {
+        if (state.value.busy) return
+        successJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+                undoPayment = null,
+            )
+        }
+    }
+
+    private fun paymentFor(
+        suggestion: SuggestedSettlementDomain,
+        accountId: String,
+    ): SettlementDomain {
+        val retried = pendingPayment
+        if (
+            retried != null &&
+                retried.accountId == accountId &&
+                retried.from == suggestion.from &&
+                retried.to == suggestion.to &&
+                retried.amountMinor == suggestion.amountMinor
+        )
+            return retried
+        return SettlementDomain(
+            id = newId(),
+            from = suggestion.from,
+            to = suggestion.to,
+            amountMinor = suggestion.amountMinor,
+            occurredOn = today(context.timeZone),
+            accountId = accountId,
+            createdBy = context.userId,
+        )
+            .also { pendingPayment = it }
+    }
+
+    private fun Map<String, Long>.settledBy(payment: SettlementDomain): Map<String, Long> =
+        this +
+            (payment.from to (this[payment.from] ?: 0L) + payment.amountMinor) +
+            (payment.to to (this[payment.to] ?: 0L) - payment.amountMinor)
+
+    /** @param undoPayment Offers to take this repayment back while the message shows. */
+    private fun showSuccess(message: TextResource, undoPayment: SettlementDomain? = null) {
         successJob?.cancel()
         mutableState.update { oldState ->
             oldState.copy(
                 successMessage = message,
+                undoPayment = undoPayment,
             )
         }
         successJob = launch {
-            delay(DEFAULT_ALERT_DURATION)
+            delay(
+                if (undoPayment == null) DEFAULT_ALERT_DURATION else DEFAULT_ACTION_ALERT_DURATION,
+            )
             mutableState.update { oldState ->
                 oldState.copy(
                     successMessage = null,
+                    undoPayment = null,
                 )
             }
         }

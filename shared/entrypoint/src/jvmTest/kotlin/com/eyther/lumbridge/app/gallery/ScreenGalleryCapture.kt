@@ -48,13 +48,14 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 
 /**
- * Captures every screen and main sheet at one phone size, in both themes, for design review.
+ * Captures every screen and main sheet at one phone size, in one theme, for design review. Each
+ * theme is its own class, so the two run side by side.
  *
- * Runs only on request: `./gradlew :shared:entrypoint:jvmTest --tests '*ScreenGalleryCapture*'
+ * Runs only on request: `./gradlew :shared:entrypoint:jvmTest --tests '*ScreenGallery*'
  * -PloomGalleryCapture=true`. The images land in `build/screen-gallery/<theme>`.
  */
 @OptIn(ExperimentalTestApi::class)
-class ScreenGalleryCapture {
+abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
 
     private val enabled = System.getProperty("loom.gallery.capture") == "true"
     private val directory = File(System.getProperty("loom.gallery.dir", "build/screen-gallery"))
@@ -67,9 +68,7 @@ class ScreenGalleryCapture {
         Locale.setDefault(Locale.UK)
 
         try {
-            val failures = ThemeMode.entries
-                .filter { mode -> mode != ThemeMode.SYSTEM }
-                .flatMap { mode -> captureTheme(mode) }
+            val failures = captureTheme(mode)
 
             check(failures.isEmpty()) { failures.joinToString(separator = "\n") }
         } finally {
@@ -182,9 +181,11 @@ class ScreenGalleryCapture {
         householdTour("money") { save ->
             open("money", "expenses_content")
             save("money")
-            onNodeWithTag("balances_view_balances").tap()
+            onNodeWithTag("see_balances").tap()
             save("balances")
-            onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("record_payment"))
+            onNodeWithContentDescription("Back").tap()
+            onNodeWithTag("settle_up").tap()
+            save("settle-up")
             onAllNodesWithTag("record_payment").onFirst().tap()
             awaitTag("payment_form_content")
             save("payment-form")
@@ -194,12 +195,12 @@ class ScreenGalleryCapture {
             onNodeWithTag("account_chip_Porto weekend").tap()
             awaitText("Guesthouse")
             save("money-trip")
-            onNodeWithTag("balances_view_balances").tap()
+            onNodeWithTag("see_balances").tap()
             save("balances-trip")
         },
         householdTour("trip-form") { save ->
             open("money", "expenses_content")
-            onNodeWithText("New trip", substring = true).performScrollTo().tap()
+            onNodeWithTag("expense_new_account").performScrollTo().tap()
             awaitTag("save_expense_account")
             save("trip-form")
         },

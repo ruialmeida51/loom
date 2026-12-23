@@ -59,7 +59,7 @@ class HouseholdSwitchUiTest {
     /**
      * The household graph is rebuilt whenever the household's details change, even when its id
      * stays the same. Screens must move to the new graph together, so the Money summary and the
-     * Recurring bills it opens never read different copies of the household.
+     * Regular bills it opens never read different copies of the household.
      */
     @Test
     fun aRebuiltHouseholdGraphResetsEveryScreenTogether() =
@@ -83,14 +83,14 @@ class HouseholdSwitchUiTest {
             awaitLoadedDestination("home_content")
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination("expenses_content")
-            onNodeWithText("next: Old internet", substring = true).assertExists()
+            onNodeWithText("Next: Old internet", substring = true).assertExists()
 
             runOnIdle { store = after }
             waitForIdle()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination("expenses_content")
             waitUntil(timeoutMillis = 5_000) {
-                onAllNodesWithText("next: New internet", substring = true)
+                onAllNodesWithText("Next: New internet", substring = true)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }

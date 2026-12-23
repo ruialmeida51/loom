@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
@@ -21,15 +23,19 @@ import com.eyther.lumbridge.app.navigation.sheet.ExpensesSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
 import com.eyther.lumbridge.features.expenses.presentation.components.rememberShareExpense
+import com.eyther.lumbridge.features.expenses.presentation.screen.BalancesScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseAccountFormScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpensesScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.RecurringExpensesScreen
+import com.eyther.lumbridge.features.expenses.presentation.screen.SettleUpScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
@@ -39,7 +45,10 @@ import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_expense_details
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_new_account
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_balances
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_recurring_expenses
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_settle_up
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_share
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -48,11 +57,12 @@ import org.koin.core.parameter.parametersOf
 @Composable
 internal fun BalancesHost(
     context: HouseholdContextDomain,
-    portalToolbar: @Composable () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = BalancesDestination.Overview) {
         subclass(BalancesDestination.Overview::class)
+        subclass(BalancesDestination.Balances::class)
+        subclass(BalancesDestination.SettleUp::class)
         subclass(BalancesDestination.Recurring::class)
         subclass(BalancesDestination.RecurringForm::class)
         subclass(BalancesDestination.Insights::class)
@@ -92,10 +102,23 @@ internal fun BalancesHost(
             if (push.route == "insights") navigator.navigateTo(BalancesDestination.Insights)
         }
     }
+    // A suggested repayment opened as a payment, for part of it or for another day.
+    val onOpenSuggestion: (suggestion: SuggestedSettlementDomain) -> Unit = { suggestion ->
+        overviewViewModel.state.value.account?.let { account ->
+            navigator.navigateTo(
+                BalancesDestination.PaymentForm(
+                    accountId = account.id,
+                    suggestedFrom = suggestion.from,
+                    suggestedTo = suggestion.to,
+                    suggestedAmountMinor = suggestion.amountMinor,
+                ),
+            )
+        }
+    }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             BalancesDestination.Overview -> {
-                Scaffold(topBar = portalToolbar) { padding ->
+                Scaffold { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
                         ExpensesSheetHost(
                             viewModel = overviewViewModel,
@@ -157,17 +180,11 @@ internal fun BalancesHost(
                                         ),
                                     )
                                 },
-                                onRecordPayment = { suggestion ->
-                                    overviewViewModel.state.value.account?.let { account ->
-                                        navigator.navigateTo(
-                                            BalancesDestination.PaymentForm(
-                                                accountId = account.id,
-                                                suggestedFrom = suggestion.from,
-                                                suggestedTo = suggestion.to,
-                                                suggestedAmountMinor = suggestion.amountMinor,
-                                            ),
-                                        )
-                                    }
+                                onSettleUp = {
+                                    navigator.navigateTo(BalancesDestination.SettleUp)
+                                },
+                                onBalances = {
+                                    navigator.navigateTo(BalancesDestination.Balances)
                                 },
                                 onRecurringExpenses = {
                                     navigator.navigateTo(BalancesDestination.Recurring)
@@ -369,15 +386,55 @@ internal fun BalancesHost(
                         navigator.goBack()
                     },
                 )
-            // Keep old saved routes/push links readable, but open the current account position.
+            BalancesDestination.SettleUp -> MoneyFlow(
+                title = stringResource(Res.string.toolbar_settle_up),
+                viewModel = overviewViewModel,
+                onBack = navigator::goBack,
+            ) {
+                SettleUpScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
+            }
+            BalancesDestination.Balances -> MoneyFlow(
+                title = stringResource(Res.string.toolbar_balances),
+                viewModel = overviewViewModel,
+                onBack = navigator::goBack,
+            ) {
+                BalancesScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
+            }
+            // Old saved routes and push links open the balances they used to lead to.
             BalancesDestination.Insights ->
                 LaunchedEffect(Unit) {
-                    overviewViewModel.onViewChanged(
-                        com.eyther.lumbridge.features.expenses.presentation.model.ExpensesViewUi
-                            .BALANCES,
-                    )
                     navigator.resetTo(BalancesDestination.Overview)
+                    navigator.navigateTo(BalancesDestination.Balances)
                 }
         }
     }
+}
+
+/** A screen over the chosen account's balances; it stays open while a repayment is saved. */
+@Composable
+private fun MoneyFlow(
+    title: String,
+    viewModel: ExpensesScreenViewModelContract,
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val state by viewModel.state.platformCollectAsStateOnStart()
+    // Undo belongs to the screen the repayment was recorded on.
+    DisposableEffect(viewModel) { onDispose { viewModel.onDismissFeedback() } }
+    FlowScaffold(
+        title = title,
+        onBack = onBack,
+        backEnabled = !state.busy,
+        actions = {
+            HeadingAction(
+                modifier = Modifier.testTag("share_balances"),
+                glyph = Glyph.SHARE,
+                label = stringResource(Res.string.toolbar_share),
+                onClick = viewModel::onShareBalances,
+                enabled = !state.loading && !state.preparingShare,
+            )
+        },
+        content = content,
+    )
+    BusyNavigationGuard(busy = state.busy)
 }
