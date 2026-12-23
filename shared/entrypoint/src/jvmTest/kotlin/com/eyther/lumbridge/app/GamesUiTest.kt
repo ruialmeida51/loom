@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -26,6 +27,7 @@ import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.core.data.local.PlatformStorage
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.test.Test
+import kotlin.time.Clock
 
 @OptIn(ExperimentalTestApi::class)
 class GamesUiTest {
@@ -89,6 +91,7 @@ class GamesUiTest {
             openGames(theme = "LIGHT")
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("quiet_colours_gallery")
+            waitForPictures()
             onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_tea"))
             onNodeWithTag("picture_tea").performClick()
             awaitTag("next_picture")
@@ -109,11 +112,15 @@ class GamesUiTest {
         runSkikoComposeUiTest(size = Size(1480f, 680f), density = Density(2f)) {
             val saved = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.tea"
             PlatformStorage.put(key = saved, value = (1 until PIECES_OF_TEATIME).joinToString(","))
+            PlatformStorage.put(
+                key = "game.${DemoHouseholdStore.USER}.quiet-colours.last",
+                value = "tea",
+            )
             openGames(theme = "LIGHT")
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("quiet_colours_gallery")
-            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_tea"))
-            onNodeWithTag("picture_tea").performClick()
+            // The one that was started is on top, ready to carry on with.
+            onNodeWithTag("open_current_picture").performScrollTo().performClick()
             waitForPictures()
             capture("games-on-its-side")
             val colourPiece = SemanticsMatcher("can colour a piece") { node ->
@@ -131,6 +138,63 @@ class GamesUiTest {
             awaitTag("next_picture")
             waitForPictures()
             capture("games-finished-on-its-side")
+        }
+
+    @Test
+    fun littleNestGuardPlaysFromTheStoryToABattle() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = NEST_KEY, value = null)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
+            capture("games-list")
+            onNodeWithTag("open_nest_guard").performClick()
+            awaitTag("nest_carry_on")
+            capture("games-nest-new-house")
+            onNodeWithTag("nest_carry_on").performScrollTo().performClick()
+            awaitTag("nest_story")
+            repeat(2) { onNodeWithTag("nest_story").performClick() }
+            mainClock.advanceTimeBy(800)
+            capture("games-nest-story")
+            onNodeWithTag("nest_skip").performClick()
+            awaitTag("nest_board")
+            mainClock.advanceTimeBy(5_000)
+            capture("games-nest-battle")
+            onNodeWithTag("nest_level_moss").performClick()
+            mainClock.advanceTimeBy(22_000)
+            capture("games-nest-later")
+            onNodeWithTag("nest_leave").performClick()
+            awaitTag("nest_carry_on")
+        }
+
+    @Test
+    fun littleNestGuardShowsAHouseWellUnderWay() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = false))
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
+            onNodeWithTag("open_nest_guard").performClick()
+            awaitTag("nest_carry_on")
+            capture("games-nest-house")
+            onNodeWithTag("nest_heroes").performScrollTo().performClick()
+            awaitTag("nest_heroes_content")
+            capture("games-nest-finds")
+            onNodeWithTag("nest_tricks").performClick()
+            capture("games-nest-tricks")
+        }
+
+    @Test
+    fun littleNestGuardClimbsTheStairsInTheDark() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = true))
+            openGames(theme = "DARK")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
+            onNodeWithTag("open_nest_guard").performClick()
+            awaitTag("nest_carry_on")
+            capture("games-nest-house-dark")
+            onNodeWithTag("nest_carry_on").performScrollTo().performClick()
+            awaitTag("nest_board")
+            mainClock.advanceTimeBy(6_000)
+            capture("games-nest-stairs")
         }
 
     private fun SkikoComposeUiTest.openGames(theme: String) {
@@ -159,7 +223,23 @@ class GamesUiTest {
         }
     }
 
+    private fun nestUnderWay(climbing: Boolean): String {
+        val now = Clock.System.now().epochSeconds
+        return """
+            {"buttons":268,"team":["PIP","MOSS","WICK","BRAM"],"room":"LIVING_ROOM","wave":7,
+            "heroes":{
+            "PIP":{"level":7,"tricks":["ROLLING_BOIL","SCALDING"],"gear":["COSY"]},
+            "MOSS":{"level":10,"tricks":["TWO_SPINES","GROWTH_SPURT"],"gear":["THIMBLE"]},
+            "WICK":{"level":6,"tricks":["WARM_GLOW","NIGHT_LIGHT"]},
+            "BRAM":{"level":6,"tricks":["STIFF_BRISTLES","DUSTPAN"]}},
+            "found":["THIMBLE","COSY","BELL"],"fixes":["JAR"],"helpers":["LUNCH","SPINE"],
+            "springCleans":1,"climb":{"floor":21,"best":26,"climbing":$climbing},
+            "earnedUntil":$now}
+        """.trimIndent()
+    }
+
     private companion object {
+        const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val DRAWING_PAUSE = 150L

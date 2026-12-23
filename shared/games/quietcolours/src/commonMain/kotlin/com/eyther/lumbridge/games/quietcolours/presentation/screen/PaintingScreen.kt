@@ -29,6 +29,7 @@ import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.quietcolours.domain.model.PaintingDomain
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.start_over_confirm
@@ -41,7 +42,6 @@ import com.eyther.lumbridge.games.quietcolours.presentation.board.rememberPainti
 import com.eyther.lumbridge.games.quietcolours.presentation.components.ColourRow
 import com.eyther.lumbridge.games.quietcolours.presentation.components.ColourRowHeight
 import com.eyther.lumbridge.games.quietcolours.presentation.components.FinishedPanel
-import com.eyther.lumbridge.games.quietcolours.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.quietcolours.presentation.components.OtherNumberNote
 import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingBoard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.PaintingTools

@@ -66,4 +66,6 @@ include(":shared:games:common")
 
 include(":shared:games:hub")
 
+include(":shared:games:nestguard")
+
 include(":shared:games:quietcolours")

@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.games.quietcolours.presentation.components
+package com.eyther.lumbridge.games.common.presentation.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -12,12 +12,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-internal val FloatingControlSize = 44.dp
+val FloatingControlSize = 44.dp
 private const val FLOATING_ALPHA = 0.94f
 
-/** A pill over the picture. The picture shows through it a little. */
+/** A pill over a board. The board shows through it a little. */
 @Composable
-internal fun FloatingSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun FloatingSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -27,9 +27,9 @@ internal fun FloatingSurface(modifier: Modifier = Modifier, content: @Composable
     )
 }
 
-/** A round button over the picture. [label] is all a screen reader has. */
+/** A round button over a board. [label] is all a screen reader has. */
 @Composable
-internal fun FloatingControl(
+fun FloatingControl(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

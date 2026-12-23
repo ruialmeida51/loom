@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
-@Module(includes = [QuietColoursModule::class])
+@Module(includes = [NestGuardModule::class, QuietColoursModule::class])
 class GamesModule {
     @Single
     fun provideGameSaveDataSource(context: HouseholdContextDomain): GameSaveDataSource =

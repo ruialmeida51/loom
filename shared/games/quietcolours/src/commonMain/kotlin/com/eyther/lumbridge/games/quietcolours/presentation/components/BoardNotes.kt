@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.other_number
 import com.eyther.lumbridge.games.quietcolours.generated.resources.whole_picture

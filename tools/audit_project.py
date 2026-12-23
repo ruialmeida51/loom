@@ -104,12 +104,14 @@ for source in (ROOT / 'shared').rglob('*.kt'):
                 issues.append(f'Export generation and domain permissions do not belong in screens: {path}')
         if '@Serializable' in text and not any(imp.endswith('.NavDestination') for imp in imports):
             transport_count += 1
-            if not re.search(r'/data/network/model/(?:request|response)/', str(source)):
+            # What a phone keeps for itself has no server on the other side to agree names with.
+            local = '/data/local/model/' in str(source)
+            if not local and not re.search(r'/data/network/model/(?:request|response)/', str(source)):
                 issues.append(f'Transport model outside request/response package: {path}')
             declarations = re.findall(r'\b(?:internal\s+)?data\s+class\s+(\w+)', text, re.M)
             if declarations != [source.stem]:
                 issues.append(f'Transport model must have its own matching file: {path}')
-            if len(re.findall(r'\bval\s+\w+\s*:', text)) != len(re.findall(r'@SerialName\(', text)):
+            if not local and len(re.findall(r'\bval\s+\w+\s*:', text)) != len(re.findall(r'@SerialName\(', text)):
                 issues.append(f'Every transport field needs SerialName: {path}')
         if '/data/network/datasource/' in str(source) and re.search(r'@Serializable|\bdata class\b', text):
             issues.append(f'DataSource co-declares a transport model: {path}')

@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSl
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
+import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
 import kotlinx.serialization.modules.subclass
@@ -17,6 +18,7 @@ fun GamesHost(onBack: () -> Unit) {
     val state = rememberNavigationState(startRoot = GamesDestination.Overview) {
         subclass(GamesDestination.Overview::class)
         subclass(GamesDestination.QuietColours::class)
+        subclass(GamesDestination.NestGuard::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
@@ -27,9 +29,11 @@ fun GamesHost(onBack: () -> Unit) {
                     quietColoursViewModel = quietColours,
                     onBack = onBack,
                     onQuietColours = { navigator.navigateTo(GamesDestination.QuietColours) },
+                    onNestGuard = { navigator.navigateTo(GamesDestination.NestGuard) },
                 )
             }
             GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
+            GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
         }
     }
 }

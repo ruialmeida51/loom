@@ -1,4 +1,5 @@
 <resources>
     <string name="games">Jogos</string>
     <string name="games_description">Só por diversão. Cada jogo guarda o teu lugar neste telemóvel.</string>
+    <string name="games_engine">Alguns jogos usam o Kubriko, de código aberto sob a Mozilla Public License 2.0. O código está em github.com/pandulapeter/kubriko</string>
 </resources>

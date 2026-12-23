@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.toolbar.BackIcon
+import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
+import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
+import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.controls_hide
 import com.eyther.lumbridge.games.quietcolours.generated.resources.controls_show

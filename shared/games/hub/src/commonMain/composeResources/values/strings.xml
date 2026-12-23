@@ -1,4 +1,5 @@
 <resources>
     <string name="games">Games</string>
     <string name="games_description">Just for fun. Every game keeps your place on this phone.</string>
+    <string name="games_engine">Some games run on Kubriko, which is open source under the Mozilla Public License 2.0. Its code is at github.com/pandulapeter/kubriko</string>
 </resources>
