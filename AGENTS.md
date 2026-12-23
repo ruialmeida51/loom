@@ -19,7 +19,8 @@ Follow the Plannot-derived architecture described in `docs/architecture.md` and 
 - Successful mutations need visible feedback appropriate to the action. Task completion, including a recurring occurrence, shows action progress and a transient success snackbar. Never use skeletons for writes.
 
 - Expenses and payments share full-screen details and create/edit flows, with Edit/Delete in the details toolbar. Focused date/split pickers stay in sheets. Keep each form draft in its own feature ViewModel, separate from the overview.
-- Keep sheet controllers and registrations in entrypoint Hosts, their typed navigation models in separate navigation/model/sheet files, and pure form content in the owning feature presentation package. Core owns only generic sheet/layout infrastructure. Use grouped rows for related content and dialogs only for brief confirmations.
+- A Host owns a Navigator, its registered destinations and, per destination, the ViewModel and the bottom-sheet controller. Something without a navigator is not a Host. `Register…BottomSheets` functions in `navigation/bottomsheet` only register what a controller can show; a Screen shows its own confirmation dialogs. Older Hosts and `*SheetHost`s that predate this are being moved over, so do not copy them.
+- Keep sheet controllers and registrations in entrypoint, their typed navigation models in separate navigation/model/sheet files, and pure form content in the owning feature presentation package. Core owns only generic sheet/layout infrastructure. Use grouped rows for related content and dialogs only for brief confirmations.
 
 - One Gradle module per feature; domain/data/presentation are Kotlin packages.
 - Keep the Host → Screen → ViewModel contract/implementation → UseCase → DataSource boundary.
@@ -43,7 +44,7 @@ Follow the Plannot-derived architecture described in `docs/architecture.md` and 
 - Shared modules apply the `loom.kmp.targets` convention plugin (`buildsystem/convention`), which declares the Android, JVM and iOS targets and derives the namespace from the Gradle path. Add only what a module needs beyond that.
 - Do not add Repository classes or inner layer/composables Gradle modules.
 - Keep form inputs private and mirror them through `observeWith`; state reducers must be pure.
-- Screens collect state; InnerScreens receive individual values and callbacks. Hosts own navigation and shared ViewModels.
+- Screens collect state; InnerScreens receive individual values and callbacks. Each screen has its own ViewModel. What several pages of one Host use goes in an `…HostViewModel` that holds only that, and deciding where to go is ViewModel logic with a typed `RedirectTo`, never a string or a rule in the Host.
 - Keep money in integer minor units. Validate all money writes transactionally on the server.
 - Scope reads and writes by current household membership. Do not expose server keys or private schemas.
 - Preserve coroutine cancellation and let DataSources own I/O dispatch.

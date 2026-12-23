@@ -23,10 +23,10 @@ import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
 import kotlin.test.assertNull
 
@@ -58,7 +58,7 @@ class HouseTilesUiTest {
         onNodeWithTag("tab_week").performClick()
         onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
         onNodeWithTag("all_meals").performClick()
-        awaitTag("meals_content")
+        awaitLoadedDestination("meals_content")
         onNodeWithTag("meals_content").performScrollToNode(hasText("Grandma’s feijoada"))
         onNodeWithText("Grandma’s feijoada").assertIsDisplayed()
     }
@@ -67,20 +67,20 @@ class HouseTilesUiTest {
     fun moneyPutAsideCountsTowardsTheGoal() =
         tileTest("savings", "savings_content") {
             onNodeWithTag("goal_Japan trip").performClick()
-            awaitTag("savings_goal_content")
+            awaitLoadedDestination("savings_goal_content")
             onNodeWithTag("goal_add_money").performClick()
             awaitTag("savings_amount")
             onNodeWithTag("save_entry").assertIsNotEnabled()
             onNodeWithTag("savings_amount").performTextInput("60")
             onNodeWithTag("save_entry").performClick()
-            awaitTag("savings_goal_content")
+            awaitLoadedDestination("savings_goal_content")
             await { onAllNodesWithText("€1,300").isThere() }
         }
 
     @Test
     fun aGoalIsDeletedOnlyAfterAsking() = tileTest("savings", "savings_content") {
         onNodeWithTag("goal_New sofa").performClick()
-        awaitTag("savings_goal_content")
+        awaitLoadedDestination("savings_goal_content")
         onNodeWithTag("delete_record").performClick()
         onNodeWithTag("confirm_delete_savings").performClick()
         // The page it was on goes with it.
@@ -91,7 +91,7 @@ class HouseTilesUiTest {
     @Test
     fun aWishIsTakenAndGivenBack() = tileTest("wishlists", "wishlists_content") {
         onNodeWithTag("wishlist_Alex").performClick()
-        awaitTag("person_wishlist_content")
+        awaitLoadedDestination("person_wishlist_content")
         onNodeWithTag("take_Pottery class").performClick()
         awaitTag("release_Pottery class")
         onNodeWithTag("release_Pottery class").performClick()
@@ -101,7 +101,7 @@ class HouseTilesUiTest {
     @Test
     fun nobodyPromisesMoreThanThePresentCosts() = tileTest("wishlists", "wishlists_content") {
         onNodeWithTag("wishlist_Alex").performClick()
-        awaitTag("person_wishlist_content")
+        awaitLoadedDestination("person_wishlist_content")
         onNodeWithTag("wish_Hiking boots").performClick()
         awaitTag("chip_in")
         onNodeWithTag("chip_in").performClick()
@@ -117,7 +117,7 @@ class HouseTilesUiTest {
     @Test
     fun myOwnListNeverLetsOnThatAnythingWasTaken() = tileTest("wishlists", "wishlists_content") {
         onNodeWithTag("wishlist_Mine").performClick()
-        awaitTag("my_wishlist_content")
+        awaitLoadedDestination("my_wishlist_content")
         // Alex is already getting this one, which only the others may know.
         onNodeWithTag("wish_Good umbrella").assert(!hasText("Alex", substring = true))
         onNodeWithTag("add_wish").performClick()

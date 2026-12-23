@@ -18,19 +18,18 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_part_left
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_take_back
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_your_part
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
 import org.jetbrains.compose.resources.stringResource
 
 /** Promises a part of a present's price, or takes the promise back. */
 @Composable
 fun ChipInBottomSheet(
-    form: WishlistSheetUi.Part,
+    amount: String,
     openMinor: Long,
     hasPart: Boolean,
     currency: String,
     busy: Boolean,
     error: TextResource?,
-    onChange: (form: WishlistSheetUi.Part) -> Unit,
+    onAmount: (amount: String) -> Unit,
     onSave: () -> Unit,
     onTakeBack: () -> Unit,
     onClose: () -> Unit,
@@ -40,18 +39,18 @@ fun ChipInBottomSheet(
         title = stringResource(Res.string.wish_your_part),
         onAction = onSave,
         onDismiss = onClose,
-        actionEnabled = form.amount.isNotBlank(),
+        actionEnabled = amount.isNotBlank(),
         busy = busy,
         actionModifier = Modifier.testTag("save_part"),
     ) {
         MoneyEntryCard(
             tone = LoomTone.ROSE,
-            amount = form.amount,
+            amount = amount,
             currency = currency,
             enabled = !busy,
             imeAction = ImeAction.Done,
             amountModifier = Modifier.testTag("part_amount"),
-            onAmount = { onChange(form.copy(amount = it)) },
+            onAmount = onAmount,
         ) {
             Text(
                 text = stringResource(

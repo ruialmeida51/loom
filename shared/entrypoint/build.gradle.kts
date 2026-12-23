@@ -25,6 +25,7 @@ kotlin {
             api(projects.shared.features.analytics)
             api(projects.shared.features.diagnostics)
             api(projects.shared.core)
+            api(projects.shared.navigation)
             implementation(projects.shared.features.authentication)
             implementation(projects.shared.features.account)
             implementation(projects.shared.features.admin)

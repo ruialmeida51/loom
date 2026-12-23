@@ -13,7 +13,6 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
-import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -21,20 +20,17 @@ import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.dinner.presentation.mapper.mealSummaryText
-import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealsScreenViewModelContract
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 /** Every meal the home can pick from. */
 @Composable
-fun MealsScreen(viewModel: DinnerScreenViewModelContract, onMeal: (mealKey: String) -> Unit) {
+fun MealsScreen(viewModel: MealsScreenViewModelContract, onMeal: (mealKey: String) -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = {
-            SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
-        },
     ) {
         InnerMealsScreen(
             book = state.book,

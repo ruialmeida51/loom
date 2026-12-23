@@ -4,7 +4,7 @@ Adapted from Plannot `ai/PATTERNS_SCREEN.md`; see [boundaries](PATTERNS_BOUNDARI
 Reference style: authentication/presentation/screen/LoginScreen.kt.
 
 Screen collects platformCollectAsStateOnStart, wires VM events and Handle… effects. Inner…Screen
-renders individual values and callbacks. Hosts inject shared VMs, handle navigation and register sheets.
+renders individual values and callbacks. Hosts inject one VM per screen, handle navigation and register sheets.
 
 Use PullToRefreshContentContainer on fetched destinations with a real onRefresh and isRefreshing.
 The Host consumes safe/toolbar/bottom-navigation insets; the nested container adds zero system insets.

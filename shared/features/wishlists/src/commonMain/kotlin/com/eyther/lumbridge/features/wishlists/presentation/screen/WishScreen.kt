@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AmountBar
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
@@ -80,8 +81,7 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_you_get
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishActionUi
-import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistConfirmationUi
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
@@ -91,26 +91,30 @@ private val GiverAvatarSize = 32.dp
 
 /** One wish of somebody else's: who is getting it, who pays what, and how it stays a secret. */
 @Composable
-fun WishScreen(viewModel: WishlistsScreenViewModelContract, wishId: String) {
+fun WishScreen(viewModel: WishScreenViewModelContract) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val wish = state.lists.wish(id = wishId)
+    val page = state.page
+    val wish = state.wish
     val links = LocalUriHandler.current
     WishlistsPage(
-        state = state,
-        viewModel = viewModel,
+        page = page,
         tag = "wish_content",
+        onRefresh = viewModel::onRefresh,
+        onDismissError = viewModel::onDismissError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
+        showsActionError = state.partInput == null && !state.asksToReveal,
         bottom = {
             if (wish != null)
                 WishActions(
                     wish = wish,
-                    members = state.members,
-                    userId = state.userId,
+                    members = page.members,
+                    userId = page.userId,
                     acting = state.acting,
-                    enabled = !state.busy,
-                    onTake = { viewModel.onTakeWish(wish = wish) },
-                    onRelease = { viewModel.onReleaseWish(wish = wish) },
-                    onChipIn = { viewModel.onChipIn(wish = wish) },
-                    onRemind = { viewModel.onRemindGivers(wish = wish) },
+                    enabled = !page.busy,
+                    onTake = viewModel::onTakeWish,
+                    onRelease = viewModel::onReleaseWish,
+                    onChipIn = viewModel::onChipIn,
+                    onRemind = viewModel::onRemindGivers,
                 )
         },
     ) {
@@ -124,18 +128,28 @@ fun WishScreen(viewModel: WishlistsScreenViewModelContract, wishId: String) {
         else
             wishItems(
                 wish = wish,
-                ownerName = state.member(id = wish.ownerId)?.name.orEmpty(),
-                birthday = state.lists.profile(userId = wish.ownerId).birthday?.next(state.today),
-                members = state.members,
-                userId = state.userId,
-                currency = state.currency,
-                busy = state.busy,
+                ownerName = state.owner?.name.orEmpty(),
+                birthday = page.lists.profile(userId = wish.ownerId).birthday?.next(page.today),
+                members = page.members,
+                userId = page.userId,
+                currency = page.currency,
+                busy = page.busy,
                 // An address that opens nothing, such as one typed by hand, is left alone.
                 onLink = { runCatching { links.openUri(wish.link) } },
-                onBuyer = { userId -> viewModel.onBuyer(wish = wish, userId = userId) },
-                onPaidBack = { paid -> viewModel.onPaidBack(wish = wish, paidBack = paid) },
-                onReveal = { viewModel.onAsk(WishlistConfirmationUi.Reveal(wish = wish)) },
+                onBuyer = viewModel::onBuyer,
+                onPaidBack = viewModel::onPaidBack,
+                onReveal = viewModel::onReveal,
             )
+    }
+    state.revealConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.page.busy,
+            confirmationTag = "confirm_wishlist_action",
+            onConfirm = viewModel::onConfirmReveal,
+            onDismiss = viewModel::onDismissReveal,
+            error = state.page.actionError,
+        )
     }
 }
 

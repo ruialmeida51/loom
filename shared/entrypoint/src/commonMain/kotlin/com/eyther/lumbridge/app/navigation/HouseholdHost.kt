@@ -18,7 +18,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,16 +33,18 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.model.HouseholdDestination
 import com.eyther.lumbridge.app.navigation.model.HouseholdTab
-import com.eyther.lumbridge.app.navigation.model.MoreDestination
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract
+import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HouseholdHost(
@@ -63,40 +64,19 @@ fun HouseholdHost(
     val navigator = remember(state) { Navigator(state = state) }
     val colors = MaterialTheme.colorScheme
     var showTabs by remember { mutableStateOf(true) }
-    // What Home or a notification asked House to open; House clears it once it has.
-    var houseRequest by remember { mutableStateOf<MoreDestination?>(null) }
+    val hostViewModel: HouseholdHostViewModelContract = koinViewModel()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     NavigationBackHandler(
         state = backState,
         isBackEnabled = state.activeRoot != HouseholdDestination.Home && showTabs,
         onBackCompleted = { navigator.navigateTo(HouseholdDestination.Home) },
     )
-    val pendingPush by PendingPush.destination.collectAsState()
-    LaunchedEffect(pendingPush, context.id) {
-        val target = pendingPush
-        if (target != null && target.householdId == context.id) {
-            when {
-                target.route == "money" || target.route == "insights" -> {
-                    navigator.navigateTo(HouseholdDestination.Balances)
-                }
-                target.route == "tasks" || target.route == "reminders" -> {
-                    navigator.navigateTo(HouseholdDestination.Tasks)
-                    PendingPush.clear()
-                }
-                target.route == "savings" -> {
-                    houseRequest = MoreDestination.Savings
-                    navigator.navigateTo(HouseholdDestination.More)
-                    PendingPush.clear()
-                }
-                target.route == "wishlists" -> {
-                    houseRequest = MoreDestination.Wishlists
-                    navigator.navigateTo(HouseholdDestination.More)
-                    PendingPush.clear()
-                }
-                else -> navigator.navigateTo(HouseholdDestination.Home)
-            }
-        }
-    }
+    HandleRedirects(
+        redirectTo = hostState.redirectTo,
+        onOpenTab = navigator::navigateTo,
+        onHandled = hostViewModel::onNavigationHandled,
+    )
     Scaffold(
         bottomBar = {
             if (showTabs)
@@ -184,17 +164,15 @@ fun HouseholdHost(
                             onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
                             onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
                             onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
-                            onDinner = {
-                                houseRequest = MoreDestination.Dinner
-                                navigator.navigateTo(HouseholdDestination.More)
-                            },
+                            onDinner = hostViewModel::onOpenDinner,
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
                         ShoppingHost(onRootChanged = { showTabs = it })
                     HouseholdDestination.Balances ->
                         BalancesHost(
-                            context = context,
+                            redirectTo = hostState.redirectTo,
+                            onRedirected = hostViewModel::onNavigationHandled,
                             onRootChanged = { showTabs = it },
                         )
                     HouseholdDestination.Tasks ->
@@ -212,11 +190,39 @@ fun HouseholdHost(
                             onSwitchHousehold = onSwitchHousehold,
                             onRootChanged = { showTabs = it },
                             onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
-                            request = houseRequest,
-                            onRequestOpened = { houseRequest = null },
+                            redirectTo = hostState.redirectTo,
+                            onRedirected = hostViewModel::onNavigationHandled,
                         )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Shows the tab a redirect belongs to. Money and House open the page inside it themselves and
+ * report it as handled then; Plan has nothing further to open.
+ */
+@Composable
+private fun HandleRedirects(
+    redirectTo: RedirectTo?,
+    onOpenTab: (tab: HouseholdDestination) -> Unit,
+    onHandled: () -> Unit,
+) {
+    LaunchedEffect(redirectTo) {
+        when (redirectTo) {
+            is RedirectTo.Tasks -> {
+                onOpenTab(HouseholdDestination.Tasks)
+                onHandled()
+            }
+            is RedirectTo.Money,
+            is RedirectTo.Balances,
+            -> onOpenTab(HouseholdDestination.Balances)
+            is RedirectTo.Dinner,
+            is RedirectTo.Savings,
+            is RedirectTo.Wishlists,
+            -> onOpenTab(HouseholdDestination.More)
+            null -> Unit
         }
     }
 }

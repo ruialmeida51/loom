@@ -11,12 +11,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
@@ -66,7 +68,7 @@ import com.eyther.lumbridge.features.savings.presentation.components.SavingsPeop
 import com.eyther.lumbridge.features.savings.presentation.components.SavingsRing
 import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
 import com.eyther.lumbridge.features.savings.presentation.mapper.overdueText
-import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
@@ -77,12 +79,13 @@ private val PersonAvatarSize = 32.dp
 /** One goal: how far along it is, who put what aside, and every time money went in or out. */
 @Composable
 fun SavingsGoalScreen(
-    viewModel: SavingsScreenViewModelContract,
-    goalId: String,
+    viewModel: SavingsGoalScreenViewModelContract,
     onAddMoney: () -> Unit,
     onTakeOut: () -> Unit,
+    onDeleted: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    LaunchedEffect(state.deleted) { if (state.deleted) onDeleted() }
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -91,7 +94,7 @@ fun SavingsGoalScreen(
         },
     ) {
         InnerSavingsGoalScreen(
-            goal = state.goal(id = goalId),
+            goal = state.goal,
             members = state.members,
             userId = state.userId,
             currency = state.currency,
@@ -103,9 +106,19 @@ fun SavingsGoalScreen(
             onRetry = viewModel::onRefresh,
             onAddMoney = onAddMoney,
             onTakeOut = onTakeOut,
-            onStopSchedule = { viewModel.onStopSchedule(goalId = goalId) },
+            onStopSchedule = viewModel::onStopSchedule,
             onDeleteEntry = viewModel::onDeleteEntry,
             onDismissError = viewModel::onDismissScheduleError,
+        )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_savings",
+            onConfirm = viewModel::onConfirmDelete,
+            onDismiss = viewModel::onDismissDelete,
+            error = state.deleteError,
         )
     }
 }

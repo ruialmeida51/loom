@@ -3,13 +3,16 @@ package com.eyther.lumbridge.di.household.usecase
 import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
+import com.eyther.lumbridge.features.dinner.domain.datasource.AtHomeIngredientsDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetAtHomeIngredientsStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -860,6 +863,22 @@ class HouseholdUseCaseModule {
     fun provideDeleteMealUseCase(
         dinnerDataSource: DinnerDataSource,
     ): DeleteMealUseCase = DeleteMealUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun provideGetAtHomeIngredientsStreamUseCase(
+        atHomeIngredientsDataSource: AtHomeIngredientsDataSource,
+    ): GetAtHomeIngredientsStreamUseCase =
+        GetAtHomeIngredientsStreamUseCase(
+            atHomeIngredientsDataSource = atHomeIngredientsDataSource,
+        )
+
+    @Single
+    fun provideSetIngredientAtHomeUseCase(
+        atHomeIngredientsDataSource: AtHomeIngredientsDataSource,
+    ): SetIngredientAtHomeUseCase =
+        SetIngredientAtHomeUseCase(
+            atHomeIngredientsDataSource = atHomeIngredientsDataSource,
+        )
 
     @Single
     fun provideGetDinnerBookStreamUseCase(

@@ -5,21 +5,36 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterGiftIdeaFormBottomSheets
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterGiftIdeasBottomSheets
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterMyWishlistBottomSheets
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterWishBottomSheets
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterWishlistsBottomSheets
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.HostFeedback
 import com.eyther.lumbridge.app.navigation.model.WishlistsDestination
-import com.eyther.lumbridge.app.navigation.sheet.WishlistsSheetHost
+import com.eyther.lumbridge.app.navigation.model.sheet.WishlistsSheets
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
-import com.eyther.lumbridge.core.navigation.model.observeCurrentRoute
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.features.wishlists.presentation.model.MyWishlistSheetUi
 import com.eyther.lumbridge.features.wishlists.presentation.screen.GiftIdeasScreen
 import com.eyther.lumbridge.features.wishlists.presentation.screen.MyWishlistScreen
 import com.eyther.lumbridge.features.wishlists.presentation.screen.PersonWishlistScreen
 import com.eyther.lumbridge.features.wishlists.presentation.screen.WishScreen
 import com.eyther.lumbridge.features.wishlists.presentation.screen.WishlistsScreen
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.GiftIdeasScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.MyWishlistScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.PersonWishlistScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsHostViewModelContract
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_add_wish
@@ -32,8 +47,9 @@ import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_wishli
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-/** Everyone's lists and the ideas for them, over one shared state. */
+/** Everyone's lists, one wish, and the ideas kept for somebody. */
 @Composable
 internal fun WishlistsHost(onBack: () -> Unit) {
     val state = rememberNavigationState(startRoot = WishlistsDestination.Overview) {
@@ -44,83 +60,224 @@ internal fun WishlistsHost(onBack: () -> Unit) {
         subclass(WishlistsDestination.Ideas::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: WishlistsScreenViewModelContract = koinViewModel()
-    val lists by viewModel.state.platformCollectAsStateOnStart()
-    // A failure belongs to the page it happened on.
-    navigator.observeCurrentRoute { viewModel.onDismissError() }
-    WishlistsSheetHost(viewModel = viewModel) {
-        HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
-            when (key) {
-                WishlistsDestination.Overview ->
-                    FlowScaffold(
-                        title = stringResource(Res.string.toolbar_wishlists),
-                        onBack = onBack,
-                    ) {
-                        WishlistsScreen(
+    val ideaController = rememberBottomSheetController()
+    val hostViewModel: WishlistsHostViewModelContract = koinViewModel()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+    RegisterGiftIdeaFormBottomSheets(controller = ideaController, viewModel = hostViewModel)
+    HandleBottomSheet(
+        controller = ideaController,
+        sheet = if (hostState.idea == null) null else WishlistsSheets.Idea,
+    )
+    BottomSheetLayout(
+        controller = ideaController,
+        dismissEnabled = !hostState.busy,
+        onDismissed = hostViewModel::onCloseIdea,
+    ) {
+        HostFeedback(
+            message = hostState.feedback,
+            onDismiss = hostViewModel::onFeedbackDismissed,
+        ) {
+            HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
+                when (key) {
+                    WishlistsDestination.Overview -> {
+                        val viewModel: WishlistsScreenViewModelContract = koinViewModel()
+                        val lists by viewModel.state.platformCollectAsStateOnStart()
+                        val controller = rememberBottomSheetController()
+                        RegisterWishlistsBottomSheets(
+                            controller = controller,
                             viewModel = viewModel,
-                            onPerson = { navigator.navigateTo(WishlistsDestination.Person(it)) },
-                            onMine = { navigator.navigateTo(WishlistsDestination.Mine) },
-                            onIdeas = { navigator.navigateTo(WishlistsDestination.Ideas(it)) },
                         )
+                        HandleBottomSheet(
+                            controller = controller,
+                            sheet = if (lists.birthdayInput == null) null
+                            else WishlistsSheets.Birthday,
+                        )
+                        BottomSheetLayout(
+                            controller = controller,
+                            dismissEnabled = !lists.page.busy,
+                            onDismissed = viewModel::onCloseBirthday,
+                        ) {
+                            FlowScaffold(
+                                title = stringResource(Res.string.toolbar_wishlists),
+                                onBack = onBack,
+                            ) {
+                                WishlistsScreen(
+                                    viewModel = viewModel,
+                                    onPerson = {
+                                        navigator.navigateTo(WishlistsDestination.Person(it))
+                                    },
+                                    onMine = { navigator.navigateTo(WishlistsDestination.Mine) },
+                                    onIdeas = {
+                                        navigator.navigateTo(WishlistsDestination.Ideas(it))
+                                    },
+                                )
+                            }
+                        }
                     }
-                WishlistsDestination.Mine ->
-                    FlowScaffold(
-                        title = stringResource(Res.string.toolbar_my_wishlist),
-                        onBack = navigator::goBack,
-                        actions = {
-                            HeadingAction(
-                                glyph = Glyph.PLUS,
-                                label = stringResource(Res.string.toolbar_add_wish),
-                                onClick = viewModel::onAddWish,
+                    WishlistsDestination.Mine -> {
+                        val viewModel: MyWishlistScreenViewModelContract = koinViewModel()
+                        val mine by viewModel.state.platformCollectAsStateOnStart()
+                        val controller = rememberBottomSheetController()
+                        RegisterMyWishlistBottomSheets(
+                            controller = controller,
+                            viewModel = viewModel,
+                        )
+                        HandleBottomSheet(
+                            controller = controller,
+                            sheet = mine.sheet?.toDestination(),
+                        )
+                        BottomSheetLayout(
+                            controller = controller,
+                            dismissEnabled = !mine.page.busy,
+                            onDismissed = viewModel::onCloseSheet,
+                        ) {
+                            FlowScaffold(
+                                title = stringResource(Res.string.toolbar_my_wishlist),
+                                onBack = navigator::goBack,
+                                actions = {
+                                    HeadingAction(
+                                        glyph = Glyph.PLUS,
+                                        label = stringResource(Res.string.toolbar_add_wish),
+                                        onClick = viewModel::onAddWish,
+                                    )
+                                },
+                            ) {
+                                MyWishlistScreen(viewModel = viewModel)
+                            }
+                        }
+                    }
+                    is WishlistsDestination.Person -> {
+                        val viewModel: PersonWishlistScreenViewModelContract = koinViewModel {
+                            parametersOf(
+                                PersonWishlistScreenViewModelContract.Params(
+                                    personId = key.memberId,
+                                ),
                             )
-                        },
-                    ) {
-                        MyWishlistScreen(viewModel = viewModel)
+                        }
+                        val theirs by viewModel.state.platformCollectAsStateOnStart()
+                        FlowScaffold(
+                            title = theirs.person
+                                ?.let { stringResource(Res.string.toolbar_their_wishlist, it.name) }
+                                .orEmpty(),
+                            onBack = navigator::goBack,
+                        ) {
+                            PersonWishlistScreen(
+                                viewModel = viewModel,
+                                onWish = { navigator.navigateTo(WishlistsDestination.Wish(it)) },
+                                onIdea = { person ->
+                                    hostViewModel.onAddIdea(
+                                        person = person,
+                                        coGivers = theirs.coGivers,
+                                    )
+                                },
+                            )
+                        }
                     }
-                is WishlistsDestination.Person ->
-                    FlowScaffold(
-                        title = stringResource(
-                            Res.string.toolbar_their_wishlist,
-                            lists.member(id = key.memberId)?.name.orEmpty(),
-                        ),
-                        onBack = navigator::goBack,
-                    ) {
-                        PersonWishlistScreen(
-                            viewModel = viewModel,
-                            personId = key.memberId,
-                            onWish = { navigator.navigateTo(WishlistsDestination.Wish(it)) },
+                    is WishlistsDestination.Wish -> {
+                        val viewModel: WishScreenViewModelContract = koinViewModel {
+                            parametersOf(WishScreenViewModelContract.Params(wishId = key.wishId))
+                        }
+                        val wishState by viewModel.state.platformCollectAsStateOnStart()
+                        val wish = wishState.wish
+                        val owner = wishState.owner
+                        val controller = rememberBottomSheetController()
+                        RegisterWishBottomSheets(controller = controller, viewModel = viewModel)
+                        HandleBottomSheet(
+                            controller = controller,
+                            sheet = if (wishState.partInput == null) null else WishlistsSheets.Part,
                         )
+                        BottomSheetLayout(
+                            controller = controller,
+                            dismissEnabled = !wishState.page.busy,
+                            onDismissed = viewModel::onClosePart,
+                        ) {
+                            FlowScaffold(
+                                title = if (wish == null || owner == null) ""
+                                else stringResource(
+                                    Res.string.toolbar_wish,
+                                    wish.title,
+                                    owner.name,
+                                ),
+                                onBack = navigator::goBack,
+                            ) {
+                                WishScreen(viewModel = viewModel)
+                            }
+                        }
                     }
-                is WishlistsDestination.Wish -> {
-                    val wish = lists.lists.wish(id = key.wishId)
-                    val owner = wish?.let { lists.member(id = it.ownerId) }
-                    FlowScaffold(
-                        title = if (wish == null || owner == null) ""
-                        else stringResource(Res.string.toolbar_wish, wish.title, owner.name),
-                        onBack = navigator::goBack,
-                    ) {
-                        WishScreen(viewModel = viewModel, wishId = key.wishId)
+                    is WishlistsDestination.Ideas -> {
+                        val viewModel: GiftIdeasScreenViewModelContract = koinViewModel {
+                            parametersOf(
+                                GiftIdeasScreenViewModelContract.Params(personId = key.memberId),
+                            )
+                        }
+                        val ideas by viewModel.state.platformCollectAsStateOnStart()
+                        val controller = rememberBottomSheetController()
+                        RegisterGiftIdeasBottomSheets(
+                            controller = controller,
+                            viewModel = viewModel,
+                        )
+                        HandleBottomSheet(
+                            controller = controller,
+                            sheet = if (ideas.showsSharing) WishlistsSheets.SharedIdeas else null,
+                        )
+                        BottomSheetLayout(
+                            controller = controller,
+                            dismissEnabled = !ideas.page.busy,
+                            onDismissed = viewModel::onCloseSharing,
+                        ) {
+                            FlowScaffold(
+                                title = ideas.person
+                                    ?.let { stringResource(Res.string.toolbar_ideas_for, it.name) }
+                                    .orEmpty(),
+                                onBack = navigator::goBack,
+                                actions = {
+                                    ideas.person?.let { person ->
+                                        HeadingAction(
+                                            modifier = Modifier.testTag("add_idea"),
+                                            glyph = Glyph.PLUS,
+                                            label = stringResource(Res.string.toolbar_new_idea),
+                                            onClick = {
+                                                hostViewModel.onAddIdea(
+                                                    person = person,
+                                                    coGivers = ideas.coGivers,
+                                                )
+                                            },
+                                        )
+                                    }
+                                },
+                            ) {
+                                GiftIdeasScreen(
+                                    viewModel = viewModel,
+                                    onIdea = { idea, person ->
+                                        hostViewModel.onEditIdea(
+                                            idea = idea,
+                                            person = person,
+                                            coGivers = ideas.coGivers,
+                                        )
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
-                is WishlistsDestination.Ideas ->
-                    FlowScaffold(
-                        title = stringResource(
-                            Res.string.toolbar_ideas_for,
-                            lists.member(id = key.memberId)?.name.orEmpty(),
-                        ),
-                        onBack = navigator::goBack,
-                        actions = {
-                            HeadingAction(
-                                modifier = Modifier.testTag("add_idea"),
-                                glyph = Glyph.PLUS,
-                                label = stringResource(Res.string.toolbar_new_idea),
-                                onClick = { viewModel.onAddIdea(forUserId = key.memberId) },
-                            )
-                        },
-                    ) {
-                        GiftIdeasScreen(viewModel = viewModel, personId = key.memberId)
-                    }
             }
         }
     }
+    hostState.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = hostState.busy,
+            confirmationTag = "confirm_delete_idea",
+            onConfirm = hostViewModel::onConfirmDelete,
+            onDismiss = hostViewModel::onDismissDelete,
+            error = hostState.error,
+        )
+    }
 }
+
+private fun MyWishlistSheetUi.toDestination(): WishlistsSheets =
+    when (this) {
+        is MyWishlistSheetUi.Wish -> WishlistsSheets.Wish
+        MyWishlistSheetUi.Received -> WishlistsSheets.Received
+        MyWishlistSheetUi.Visibility -> WishlistsSheets.Visibility
+    }

@@ -8,11 +8,11 @@ import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
+import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
@@ -111,7 +111,7 @@ internal class HomeRetryFixture(
             getDinnerBookStreamUseCase =
                 GetDinnerBookStreamUseCase(
                     dinnerDataSource = DemoDinnerDataSource(store = store),
-                    starterMealsDataSource = CommonStarterMealsDataSource(),
+                    starterMealsDataSource = DemoStarterMealsDataSource(),
                 ),
             getMembersStreamUseCase =
                 GetMembersStreamUseCase(householdDataSource = DemoHouseholdDataSource(store = store)),

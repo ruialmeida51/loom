@@ -4,15 +4,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterNotesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.MoreDestination
+import com.eyther.lumbridge.app.navigation.model.sheet.NotesSheets
 import com.eyther.lumbridge.app.navigation.sheet.HouseholdDetailsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.home.presentation.screen.HouseScreen
@@ -22,8 +31,13 @@ import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.Membe
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.notes.presentation.screen.NotesScreen
+import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
+import com.eyther.lumbridge.navigation.host.household.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_new_note
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_notes
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -35,8 +49,8 @@ internal fun MoreHost(
     onSwitchHousehold: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
-    request: MoreDestination?,
-    onRequestOpened: () -> Unit,
+    redirectTo: RedirectTo?,
+    onRedirected: () -> Unit,
     onHouseholdExited: (explicit: Boolean) -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = MoreDestination.Overview) {
@@ -56,11 +70,12 @@ internal fun MoreHost(
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
-    LaunchedEffect(request) {
-        if (request != null) {
+    LaunchedEffect(redirectTo) {
+        val page = redirectTo?.toHousePage()
+        if (page != null) {
             navigator.resetTo(MoreDestination.Overview)
-            navigator.navigateTo(request)
-            onRequestOpened()
+            navigator.navigateTo(page)
+            onRedirected()
         }
     }
     ScreenAnalyticsEffect(
@@ -135,8 +150,36 @@ internal fun MoreHost(
             MoreDestination.Dinner -> DinnerHost(onBack = navigator::goBack)
             MoreDestination.Savings -> SavingsHost(onBack = navigator::goBack)
             MoreDestination.Wishlists -> WishlistsHost(onBack = navigator::goBack)
-            is MoreDestination.Notes ->
-                NotesHost(startOnNews = key.news, onBack = navigator::goBack)
+            is MoreDestination.Notes -> {
+                val viewModel: NotesScreenViewModelContract = koinViewModel()
+                val notesState by viewModel.state.platformCollectAsStateOnStart()
+                val controller = rememberBottomSheetController()
+                RegisterNotesBottomSheets(controller = controller, viewModel = viewModel)
+                HandleBottomSheet(
+                    controller = controller,
+                    sheet = if (notesState.form == null) null else NotesSheets.Form,
+                )
+                BottomSheetLayout(
+                    controller = controller,
+                    dismissEnabled = !notesState.busy,
+                    onDismissed = viewModel::onCloseForm,
+                ) {
+                    FlowScaffold(
+                        title = stringResource(Res.string.toolbar_notes),
+                        onBack = navigator::goBack,
+                        actions = {
+                            HeadingAction(
+                                modifier = Modifier.testTag("add_note"),
+                                glyph = Glyph.PLUS,
+                                label = stringResource(Res.string.toolbar_new_note),
+                                onClick = viewModel::onAddNote,
+                            )
+                        },
+                    ) {
+                        NotesScreen(viewModel = viewModel, startOnNews = key.news)
+                    }
+                }
+            }
             MoreDestination.Feed -> FeedHost(onBack = navigator::goBack)
             MoreDestination.LegacyReminders ->
                 LaunchedEffect(Unit) {
@@ -159,3 +202,15 @@ internal fun MoreHost(
         }
     }
 }
+
+/** Null for what another tab opens. */
+private fun RedirectTo.toHousePage(): MoreDestination? =
+    when (this) {
+        is RedirectTo.Dinner -> MoreDestination.Dinner
+        is RedirectTo.Savings -> MoreDestination.Savings
+        is RedirectTo.Wishlists -> MoreDestination.Wishlists
+        is RedirectTo.Tasks,
+        is RedirectTo.Money,
+        is RedirectTo.Balances,
+        -> null
+    }

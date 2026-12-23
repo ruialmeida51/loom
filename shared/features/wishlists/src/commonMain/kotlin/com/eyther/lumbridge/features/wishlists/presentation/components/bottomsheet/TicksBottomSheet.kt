@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A list where every tick is saved right away, so there is nothing to confirm at the end. */
 @Composable
-fun TicksBottomSheet(
+internal fun TicksBottomSheet(
     title: String,
     ticks: ImmutableList<TickUi>,
     busy: Boolean,

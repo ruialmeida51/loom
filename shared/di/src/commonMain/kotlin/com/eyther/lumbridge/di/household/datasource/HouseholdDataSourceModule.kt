@@ -5,8 +5,10 @@ import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.data.network.datasource.CommonPaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
-import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonStarterMealsDataSource
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonAtHomeIngredientsDataSource
+import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonDinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.AtHomeIngredientsDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseAccountDataSource
@@ -214,5 +216,10 @@ class HouseholdDataSourceModule(
     ): WishlistsDataSource = CommonWishlistsDataSource(access = access, context = context)
 
     @Single
-    fun provideStarterMealsDataSource(): StarterMealsDataSource = CommonStarterMealsDataSource()
+    fun provideStarterMealsDataSource(): StarterMealsDataSource =
+        CommonStarterMealsDataSource(access = access)
+
+    @Single
+    fun provideAtHomeIngredientsDataSource(): AtHomeIngredientsDataSource =
+        CommonAtHomeIngredientsDataSource(context = context)
 }

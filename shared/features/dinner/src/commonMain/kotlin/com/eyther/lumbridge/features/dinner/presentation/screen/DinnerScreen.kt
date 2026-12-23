@@ -47,6 +47,7 @@ fun DinnerScreen(
     viewModel: DinnerScreenViewModelContract,
     onMeal: (mealKey: String) -> Unit,
     onMeals: () -> Unit,
+    onPlanDay: (day: LocalDate) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
@@ -79,7 +80,7 @@ fun DinnerScreen(
             onToggle = viewModel::onIngredientToggled,
             onAddToList = viewModel::onAddToList,
             onWeek = viewModel::onWeekMoved,
-            onDay = viewModel::onPlanDay,
+            onDay = onPlanDay,
             onFill = viewModel::onFillWeek,
             onMeal = onMeal,
             onMeals = onMeals,

@@ -3,6 +3,8 @@ package com.eyther.lumbridge.di.household.datasource
 import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonAtHomeIngredientsDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.AtHomeIngredientsDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
@@ -121,4 +123,8 @@ class ProvidedHouseholdDataSourceModule(
     @Single fun provideWishlistsDataSource(): WishlistsDataSource = wishlistsDataSource
 
     @Single fun provideStarterMealsDataSource(): StarterMealsDataSource = starterMealsDataSource
+
+    @Single
+    fun provideAtHomeIngredientsDataSource(): AtHomeIngredientsDataSource =
+        CommonAtHomeIngredientsDataSource(context = context)
 }

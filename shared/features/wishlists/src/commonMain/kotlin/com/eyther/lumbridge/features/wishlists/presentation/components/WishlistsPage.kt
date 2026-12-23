@@ -18,24 +18,30 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackba
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
-import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsState
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsPageState
 import org.jetbrains.compose.resources.stringResource
 
-/** What every page about wishes shares: refreshing, what went wrong, and what was just done. */
+/**
+ * What every page about wishes shares: refreshing, what went wrong, and what was just done.
+ *
+ * @param showsActionError False while a sheet or a question is open, which shows its own.
+ */
 @Composable
 internal fun WishlistsPage(
-    state: WishlistsState,
-    viewModel: WishlistsScreenViewModelContract,
+    page: WishlistsPageState,
     tag: String,
+    onRefresh: () -> Unit,
+    onDismissError: () -> Unit,
+    onFeedbackDismissed: () -> Unit,
+    showsActionError: Boolean = true,
     bottom: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     PullToRefreshContentContainer(
-        isRefreshing = state.refreshing,
-        onRefresh = viewModel::onRefresh,
+        isRefreshing = page.refreshing,
+        onRefresh = onRefresh,
         snackbarHost = {
-            SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
+            SuccessSnackbar(message = page.feedback, onDismiss = onFeedbackDismissed)
         },
     ) {
         Column(Modifier.fillMaxSize().imePadding()) {
@@ -44,26 +50,25 @@ internal fun WishlistsPage(
                 contentPadding = PaddingValues(LoomSpacing.content),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             ) {
-                state.loadError?.let { message ->
+                page.loadError?.let { message ->
                     item(key = "load_error") {
                         RetryNotice(
                             message = message,
-                            onRetry = viewModel::onRefresh,
+                            onRetry = onRefresh,
                             retryText = stringResource(Res.string.ui_try_again),
                         )
                     }
                 }
-                // A sheet or a question shows its own failure.
-                if (state.sheet == null && state.asked == null)
-                    state.actionError?.let { message ->
+                if (showsActionError)
+                    page.actionError?.let { message ->
                         item(key = "action_error") {
-                            ErrorNotice(message = message, onDismiss = viewModel::onDismissError)
+                            ErrorNotice(message = message, onDismiss = onDismissError)
                         }
                     }
-                if (state.loaded) content()
-                if (state.loading) item(key = "loading") { LoadingRows() }
+                if (page.loaded) content()
+                if (page.loading) item(key = "loading") { LoadingRows() }
             }
-            if (state.loaded) bottom?.invoke()
+            if (page.loaded) bottom?.invoke()
         }
     }
 }

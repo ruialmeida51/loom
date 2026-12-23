@@ -28,6 +28,8 @@ include(":shared:entrypoint")
 
 include(":shared:di")
 
+include(":shared:navigation")
+
 include(":shared:features:authentication")
 
 include(":shared:features:household")

@@ -122,4 +122,6 @@
         <item quantity="one">%1$d thing added to %2$s</item>
         <item quantity="other">%1$d things added to %2$s</item>
     </plurals>
+    <!-- Which of the server's starter meals to show, not a text of its own. -->
+    <string name="starter_meals_language">en</string>
 </resources>
