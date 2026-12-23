@@ -7,6 +7,7 @@ import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
@@ -66,7 +67,7 @@ class LogEmoji(config: Config) : Rule(
     }
 }
 
-/** Text a handler receives is what someone typed. Only its ids may reach a log line. */
+/** Text a ViewModel receives is what someone typed. Only its ids may reach a log line. */
 class NoTypedTextInLog(config: Config) : Rule(
     config,
     "Leave this out of the log: it can be something a person typed. Log ids instead.",
@@ -75,7 +76,8 @@ class NoTypedTextInLog(config: Config) : Rule(
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)
 
-        if (expression.receiverText() != "logManager") return
+        val owner = PsiTreeUtil.getParentOfType(expression, KtClass::class.java)?.name.orEmpty()
+        if (expression.receiverText() != "logManager" || !owner.endsWith("ViewModel")) return
 
         val function = PsiTreeUtil.getParentOfType(expression, KtNamedFunction::class.java)
         val typed = function?.valueParameters.orEmpty().filter { it.isTypedText() }.map { it.name }

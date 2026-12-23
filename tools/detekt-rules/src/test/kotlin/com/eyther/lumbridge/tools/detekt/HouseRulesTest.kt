@@ -248,10 +248,15 @@ class HouseRulesTest {
     @Test
     fun `typed text stays out of the log`() {
         val code = """
-            fun onChanged(memberId: String, value: String, visible: Boolean) {
-                logManager.debug(TAG, "📝 onChanged(memberId(${'$'}memberId), visible(${'$'}visible))")
-                logManager.debug(TAG, "📝 onChanged(${'$'}value)")
-                logManager.debug(TAG, "📝 onChanged(${'$'}{value.length})")
+            class NoteViewModel {
+                fun onChanged(memberId: String, value: String, visible: Boolean) {
+                    logManager.debug(TAG, "📝 a(id(${'$'}memberId), visible(${'$'}visible))")
+                    logManager.debug(TAG, "📝 onChanged(${'$'}value)")
+                    logManager.debug(TAG, "📝 onChanged(${'$'}{value.length})")
+                }
+            }
+            class ServerAccess {
+                fun fail(action: String) = logManager.error(TAG, "💥 A ${'$'}action failed.")
             }
         """.trimIndent()
 
