@@ -42,7 +42,7 @@ fun PatternsScreen(
     onPicture: (pictureId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    PatternsInnerScreen(
+    InnerPatternsScreen(
         paintings = state.paintings,
         canGoBack = state.canGoBack,
         onBack = onBack,
@@ -53,7 +53,7 @@ fun PatternsScreen(
 }
 
 @Composable
-private fun PatternsInnerScreen(
+private fun InnerPatternsScreen(
     paintings: List<PaintingDomain>,
     canGoBack: Boolean,
     onBack: () -> Unit,

@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.games.quietcolours.domain.model.PaintingDomain
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.start_over_confirm
 import com.eyther.lumbridge.games.quietcolours.generated.resources.start_over_keep
@@ -48,10 +51,11 @@ import com.eyther.lumbridge.games.quietcolours.presentation.components.WholePict
 import com.eyther.lumbridge.games.quietcolours.presentation.mapper.getString
 import com.eyther.lumbridge.games.quietcolours.presentation.theme.DeskColor
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.PaintingScreenViewModelContract
-import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.PaintingState
 
 private val TopRowHeight = FloatingControlSize + 16.dp
 private val FinishedPanelHeight = 214.dp
+private val CompactPanelHeight = 92.dp
+private val ShortWindow = 480.dp
 private val BareEdge = 16.dp
 
 @Composable
@@ -61,8 +65,12 @@ fun PaintingScreen(
     onPicture: (pictureId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    PaintingInnerScreen(
-        state = state,
+    InnerPaintingScreen(
+        painting = state.painting,
+        number = state.number,
+        hiddenPiece = state.hiddenPiece,
+        round = state.round,
+        finished = state.finished,
         onBack = onBack,
         onNumberSelected = viewModel::onNumberSelected,
         onPiecePainted = viewModel::onPiecePainted,
@@ -86,26 +94,36 @@ fun PaintingScreen(
 }
 
 @Composable
-private fun PaintingInnerScreen(
-    state: PaintingState,
+private fun InnerPaintingScreen(
+    painting: PaintingDomain?,
+    number: Int?,
+    hiddenPiece: Int?,
+    round: Int,
+    finished: Boolean,
     onBack: () -> Unit,
     onNumberSelected: (number: Int) -> Unit,
     onPiecePainted: (piece: Int) -> Unit,
     onStartOver: () -> Unit,
     onNext: () -> Unit,
 ) {
-    val painting = state.painting
     val haptics = LocalHapticFeedback.current
     var controlsHidden by rememberSaveable { mutableStateOf(false) }
     var otherNumber by remember { mutableStateOf<Int?>(null) }
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    // The tabs below and the sides may have made room already.
+    var consumed by remember { mutableStateOf(WindowInsets()) }
+    val insets = WindowInsets.safeDrawing.exclude(consumed).asPaddingValues()
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(DeskColor).testTag("quiet_colours_painting"),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(DeskColor)
+            .onConsumedWindowInsetsChanged { consumed = it }
+            .testTag("quiet_colours_painting"),
     ) {
+        val compact = maxHeight < ShortWindow && maxWidth > maxHeight
         val board = painting?.let {
             rememberPaintingBoard(
                 painting = it,
-                round = state.round,
+                round = round,
                 onPiecePainted = onPiecePainted,
             )
         }
@@ -116,32 +134,35 @@ private fun PaintingInnerScreen(
         val title = painting.picture.title.getString()
         BoardUpdates(
             board = board,
-            number = state.number,
+            number = number,
             width = maxWidth,
             height = maxHeight,
             top = insets.calculateTopPadding() + if (controlsHidden) BareEdge else TopRowHeight,
             bottom = insets.calculateBottomPadding() + when {
-                state.finished -> FinishedPanelHeight
+                finished && compact -> CompactPanelHeight
+                finished -> FinishedPanelHeight
                 controlsHidden -> BareEdge
                 else -> ColourRowHeight
             },
         )
+        LaunchedEffect(board, finished) { if (finished) board.showWhole() }
         PaintingBoard(
             modifier = Modifier.fillMaxSize(),
             board = board,
             title = title,
             numberCount = painting.picture.palette.size,
-            chosen = state.number,
-            onOtherNumber = { number -> otherNumber = number },
-            onNumberHeld = { number ->
+            chosen = number,
+            hiddenPiece = hiddenPiece,
+            onOtherNumber = { other -> otherNumber = other },
+            onNumberHeld = { held ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 otherNumber = null
-                onNumberSelected(number)
+                onNumberSelected(held)
             },
         )
         PaintingTopRow(modifier = Modifier.padding(insets), onBack = onBack) {
             when {
-                state.finished -> Unit
+                finished -> Unit
                 controlsHidden -> {
                     Box(Modifier.weight(1f))
                     ShowControls(onShow = { controlsHidden = false })
@@ -150,7 +171,7 @@ private fun PaintingInnerScreen(
                     PaintingTools(
                         title = title,
                         percent = painting.percent,
-                        onFind = state.hiddenPiece?.let { piece -> { board.showPiece(piece) } },
+                        onFind = hiddenPiece?.let { piece -> { board.showPiece(piece) } },
                         onHide = { controlsHidden = true },
                     )
             }
@@ -162,13 +183,18 @@ private fun PaintingInnerScreen(
             number = otherNumber,
             onGone = { otherNumber = null },
         )
-        if (state.finished) {
+        if (finished) {
             FinishedPanel(
                 modifier = Modifier.align(Alignment.BottomCenter),
                 title = title,
                 painting = painting,
                 onStartOver = onStartOver,
-                onWatch = { board.startReplay(order = painting.painted) },
+                compact = compact,
+                onWatch = if (board.canReplay) {
+                    { board.startReplay(order = painting.painted) }
+                } else {
+                    null
+                },
                 onNext = onNext,
             )
         } else {
@@ -186,7 +212,7 @@ private fun PaintingInnerScreen(
                     ColourRow(
                         modifier = Modifier.align(Alignment.BottomCenter),
                         painting = painting,
-                        number = state.number,
+                        number = number,
                         onNumber = onNumberSelected,
                     )
                 }

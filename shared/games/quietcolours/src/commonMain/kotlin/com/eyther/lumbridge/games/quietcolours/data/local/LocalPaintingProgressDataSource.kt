@@ -29,11 +29,13 @@ class LocalPaintingProgressDataSource(
             key = paintedKey(pictureId),
             value = progress.painted.ifEmpty { null }?.joinToString(","),
         )
-        gameSaveDataSource.save(key = LAST_PICTURE, value = pictureId)
         changes.update { oldState -> oldState + 1 }
     }
 
     override suspend fun getLastPictureId(): String? = gameSaveDataSource.load(LAST_PICTURE)
+
+    override suspend fun saveLastPictureId(pictureId: String) =
+        gameSaveDataSource.save(key = LAST_PICTURE, value = pictureId)
 
     override suspend fun getPatternPage(): Int =
         gameSaveDataSource.load(PATTERN_PAGE)?.toIntOrNull() ?: 0

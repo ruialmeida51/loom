@@ -92,12 +92,15 @@ private suspend fun AwaitPointerEventScope.awaitStart(
 private suspend fun AwaitPointerEventScope.paint(board: PaintingBoardState, from: Offset) {
     var last = from
     board.paintAlong(from = from, to = from)
+    // The finger may be well on its way already, and a fast one lifts far from its last place.
+    var event = currentEvent
     while (true) {
-        val pressed = awaitPointerEvent().consumed().changes.filter { it.pressed }
-        if (pressed.size > 1) return move(board)
-        val now = pressed.firstOrNull()?.position ?: break
-        board.paintAlong(from = last, to = now)
+        val now = event.changes.first().position
+        if (now != last) board.paintAlong(from = last, to = now)
         last = now
+        if (event.changes.none { it.pressed }) break
+        event = awaitPointerEvent().consumed()
+        if (event.changes.count { it.pressed } > 1) return move(board)
     }
     board.onTapped()
 }
@@ -111,7 +114,9 @@ private suspend fun AwaitPointerEventScope.move(board: PaintingBoardState) {
         val event = awaitPointerEvent().consumed()
         val pressed = event.changes.count { it.pressed }
         // A finger more or less jumps the middle between them, which is not a movement.
-        if (pressed != fingers) tracker.resetTracking()
+        if (pressed > 0 && pressed != fingers) tracker.resetTracking()
+        // Lifting counts too: a finger that stopped first should not send the picture off.
+        if (pressed == 0) tracker.addPosition(event.changes.first().uptimeMillis, pivot)
         val moved = pressed > 0 && event.changes.any { it.previousPressed && it.pressed }
         if (moved) {
             pivot = event.calculateCentroid()

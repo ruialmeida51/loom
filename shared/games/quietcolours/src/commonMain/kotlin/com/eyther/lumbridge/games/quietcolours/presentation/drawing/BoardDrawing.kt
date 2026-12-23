@@ -62,7 +62,7 @@ internal fun DrawScope.drawBoard(
 
 private fun DrawScope.drawKept(picture: BoardPicture, board: PaintingBoardState) {
     val view = board.view
-    val change = view.zoom / picture.view.zoom
+    val change = board.scale() / picture.scale
     translate(
         left = view.x - picture.view.x * change,
         top = view.y - picture.view.y * change,

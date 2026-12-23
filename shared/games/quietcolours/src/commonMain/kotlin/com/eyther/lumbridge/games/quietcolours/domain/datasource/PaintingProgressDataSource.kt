@@ -15,6 +15,8 @@ interface PaintingProgressDataSource {
     /** The picture last worked on, or null before the first. */
     suspend fun getLastPictureId(): String?
 
+    suspend fun saveLastPictureId(pictureId: String)
+
     suspend fun getPatternPage(): Int
 
     suspend fun savePatternPage(page: Int)

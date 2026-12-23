@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.quietcolours.presentation.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,10 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.extensions.shimmer
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.card_carry_on
@@ -37,11 +40,11 @@ fun QuietColoursCard(viewModel: GalleryScreenViewModelContract, onClick: () -> U
         onClick = onClick,
         contentPadding = PaddingValues(),
     ) {
+        val coverModifier = Modifier.fillMaxWidth().height(CoverHeight)
         if (cover != null) {
-            PictureThumbnail(
-                modifier = Modifier.fillMaxWidth().height(CoverHeight),
-                painting = cover,
-            )
+            PictureThumbnail(modifier = coverModifier, painting = cover)
+        } else {
+            Box(coverModifier.shimmer(shouldShimmer = true, shape = RectangleShape))
         }
         Column(Modifier.padding(LoomSpacing.content)) {
             Text(

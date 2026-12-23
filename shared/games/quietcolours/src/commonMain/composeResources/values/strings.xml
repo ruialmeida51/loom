@@ -13,7 +13,7 @@
     <string name="patterns_description">For when you run out. You won’t run out.</string>
     <string name="patterns_intro">Made fresh, one of a kind, no last page. Pick whatever looks nice.</string>
     <string name="patterns_more">Six more</string>
-    <string name="patterns_back">Back</string>
+    <string name="patterns_back">Previous six</string>
     <string name="picture_new">Not started</string>
     <string name="picture_done">Finished</string>
     <string name="picture_percent">%1$d% done</string>
@@ -24,6 +24,7 @@
     <string name="controls_show">Show the controls</string>
     <string name="whole_picture">Whole picture</string>
     <string name="board_description">%1$s. Colour it by touch.</string>
+    <string name="colour_piece">Colour a piece</string>
     <string name="other_number">That one is %1$d. Hold to pick it</string>
     <string name="colour_done">Colour %1$d, finished</string>
     <string name="finished_facts">%1$s, %2$s, all done</string>

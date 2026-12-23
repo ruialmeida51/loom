@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.quietcolours.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,12 +33,17 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.watch_again
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * @param compact One row of buttons and nothing else, for a phone on its side.
+ * @param onWatch Null when the picture cannot colour itself again.
+ */
 @Composable
 internal fun FinishedPanel(
     title: String,
     painting: PaintingDomain,
+    compact: Boolean,
     onStartOver: () -> Unit,
-    onWatch: () -> Unit,
+    onWatch: (() -> Unit)?,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,6 +62,13 @@ internal fun FinishedPanel(
                 .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
+            if (compact) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+                    SecondaryActions(onStartOver = onStartOver, onWatch = onWatch)
+                    NextButton(modifier = Modifier.weight(1f), onNext = onNext)
+                }
+                return@Column
+            }
             Column {
                 Text(text = title, style = MaterialTheme.typography.headlineSmall)
                 Text(
@@ -77,22 +90,34 @@ internal fun FinishedPanel(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                LoomSecondaryButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(Res.string.colour_again),
-                    onClick = onStartOver,
-                )
-                LoomSecondaryButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(Res.string.watch_again),
-                    onClick = onWatch,
-                )
+                SecondaryActions(onStartOver = onStartOver, onWatch = onWatch)
             }
-            LoomButton(
-                modifier = Modifier.fillMaxWidth().testTag("next_picture"),
-                text = stringResource(Res.string.next_picture),
-                onClick = onNext,
-            )
+            NextButton(modifier = Modifier.fillMaxWidth(), onNext = onNext)
         }
     }
+}
+
+@Composable
+private fun RowScope.SecondaryActions(onStartOver: () -> Unit, onWatch: (() -> Unit)?) {
+    LoomSecondaryButton(
+        modifier = Modifier.weight(1f),
+        text = stringResource(Res.string.colour_again),
+        onClick = onStartOver,
+    )
+    if (onWatch != null) {
+        LoomSecondaryButton(
+            modifier = Modifier.weight(1f),
+            text = stringResource(Res.string.watch_again),
+            onClick = onWatch,
+        )
+    }
+}
+
+@Composable
+private fun NextButton(onNext: () -> Unit, modifier: Modifier = Modifier) {
+    LoomButton(
+        modifier = modifier.testTag("next_picture"),
+        text = stringResource(Res.string.next_picture),
+        onClick = onNext,
+    )
 }

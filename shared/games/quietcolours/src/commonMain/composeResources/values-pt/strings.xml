@@ -24,6 +24,7 @@
     <string name="controls_show">Mostrar os controlos</string>
     <string name="whole_picture">Imagem inteira</string>
     <string name="board_description">%1$s. Pinta com o dedo.</string>
+    <string name="colour_piece">Pintar uma peça</string>
     <string name="other_number">Essa é a %1$d. Mantém premido para a escolher</string>
     <string name="colour_done">Cor %1$d, terminada</string>
     <string name="finished_facts">%1$s, %2$s, tudo pintado</string>

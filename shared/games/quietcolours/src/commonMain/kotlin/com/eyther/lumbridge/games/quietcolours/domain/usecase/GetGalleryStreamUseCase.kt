@@ -20,6 +20,7 @@ class GetGalleryStreamUseCase(
             getPaintingsStreamUseCase(pictures = pictures).map { paintings ->
                 val last = paintingProgressDataSource.getLastPictureId()
                 val current = paintings.firstOrNull { it.picture.id == last && !it.finished }
+                    ?: paintings.firstOrNull { it.painted.isNotEmpty() && !it.finished }
                     ?: paintings.firstOrNull { !it.finished }
                     ?: paintings.first()
 

@@ -60,7 +60,7 @@ fun GalleryScreen(
     onPatterns: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    GalleryInnerScreen(
+    InnerGalleryScreen(
         gallery = state.gallery,
         sample = state.sample,
         onBack = onBack,
@@ -70,7 +70,7 @@ fun GalleryScreen(
 }
 
 @Composable
-private fun GalleryInnerScreen(
+private fun InnerGalleryScreen(
     gallery: GalleryDomain?,
     sample: PaintingDomain?,
     onBack: () -> Unit,

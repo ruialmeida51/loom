@@ -56,6 +56,9 @@ internal class PaintingBoardState(
     private var slide: BoardMotion.Slide? = null
     private var replay: BoardMotion.Replay? = null
 
+    // Not when the phone is set to go without animations.
+    val canReplay: Boolean = !still
+
     var view by mutableStateOf(Viewport(zoom = 1f, x = 0f, y = 0f))
         private set
     var whole by mutableStateOf<BoardPicture?>(null)
@@ -82,10 +85,13 @@ internal class PaintingBoardState(
         val oldFrame = frame
         if (oldFrame == newFrame) return
         frame = newFrame
-        when {
-            oldFrame == null -> view = newFrame.whole
-            view.zoom <= CLOSE_ZOOM -> flyTo(newFrame.whole)
-            else -> flyTo(newFrame.settled(view))
+        if (oldFrame == null) {
+            view = newFrame.whole
+        } else {
+            val target = if (view.zoom <= CLOSE_ZOOM) newFrame.whole else newFrame.settled(view)
+            // The same size on the screen as before, which is another zoom in the new frame.
+            view = view.copy(zoom = view.zoom * oldFrame.scale(1f) / newFrame.scale(1f))
+            flyTo(target)
         }
         redraw()
     }
@@ -139,8 +145,13 @@ internal class PaintingBoardState(
     fun pieceAt(point: Offset): Int? =
         sheet.pieceAt(x = (point.x - view.x) / scale(), y = (point.y - view.y) / scale())
 
-    fun openPieceAt(point: Offset): Int? =
-        pieceAt(point)?.let { if (sheet.spots[it].colourable && !painted[it]) it else null }
+    /** A piece still to colour. None while the finished picture colours itself again. */
+    fun openPieceAt(point: Offset): Int? {
+        val piece = pieceAt(point) ?: return null
+        val open = replay == null && sheet.spots[piece].colourable && !painted[piece]
+
+        return if (open) piece else null
+    }
 
     /** An empty piece of the chosen colour under the finger, or up to [reach] dp away from it. */
     fun wantedPieceAt(point: Offset, reach: Float): Int? {
@@ -169,6 +180,13 @@ internal class PaintingBoardState(
             val point = from + (to - from) * (step.toFloat() / max(steps, 1))
             wantedPieceAt(point = point, reach = reach)?.let { paint(piece = it, from = point) }
         }
+    }
+
+    /** Colours a piece from its middle, for people who cannot see where it is. */
+    fun paintPiece(piece: Int) {
+        val spot = sheet.spots[piece]
+        if (painted[piece]) return
+        paint(piece = piece, from = Offset(x = spot.x, y = spot.y) * scale() + view.place())
     }
 
     private fun paint(piece: Int, from: Offset) {
@@ -302,7 +320,8 @@ internal class PaintingBoardState(
                 pivot = slide.pivot,
             ),
         )
-        val outside = target != moved
+        // Working out the target rounds a little, so a hair's breadth is not outside.
+        val outside = (target.place() - moved.place()).getDistance() > OUTSIDE
         val pull = 1 - exp(-passed * PULL)
         val speed = slide.speed * exp(-passed * if (outside) BRAKE else FRICTION)
         val next = Viewport(
@@ -310,7 +329,7 @@ internal class PaintingBoardState(
             x = moved.x + (target.x - moved.x) * pull,
             y = moved.y + (target.y - moved.y) * pull,
         )
-        val near = hypot(target.x - next.x, target.y - next.y) < 1f
+        val near = (target.place() - next.place()).getDistance() < 1f
         val resting = speed.getDistance() < SLOWEST_SLIDE * density && near
         view = if (resting) target else next
         this.slide = if (resting) null else slide.copy(speed = speed)
@@ -319,17 +338,16 @@ internal class PaintingBoardState(
     private fun finishSpreads() {
         val ended = spreads.filter { share(it.startedAt, it.seconds) >= 1f }
         if (ended.isEmpty()) return
-        ended.forEach { bake(it.piece) }
         spreads = spreads - ended.toSet()
+        bake(ended.map { it.piece })
     }
 
     private fun advanceReplay(current: BoardMotion.Replay) {
         val share = share(current.startedAt, current.seconds)
         val until = ceil(current.order.size * share).toInt()
-        current.order.subList(current.done, until).forEach { piece ->
-            painted[piece] = true
-            bake(piece)
-        }
+        val pieces = current.order.subList(current.done, until)
+        pieces.forEach { painted[it] = true }
+        bake(pieces)
         replay = if (share < 1f) current.copy(done = until) else null
     }
 
@@ -340,11 +358,18 @@ internal class PaintingBoardState(
 
     // region Kept drawings
 
-    private fun bake(piece: Int) {
-        whole?.drawPiece(painter = painter, piece = piece, painted = painted, chosen = chosen)
-        close?.drawPiece(painter = painter, piece = piece, painted = painted, chosen = chosen)
+    private fun bake(pieces: List<Int>) {
+        val settled = settled()
+        pieces.forEach { piece ->
+            whole?.drawPiece(painter = painter, piece = piece, painted = settled, chosen = chosen)
+            close?.drawPiece(painter = painter, piece = piece, painted = settled, chosen = chosen)
+        }
         revision++
     }
+
+    // What still spreads is not there yet. It is added when it ends.
+    private fun settled(): BooleanArray =
+        painted.copyOf().also { done -> spreads.forEach { done[it.piece] = false } }
 
     private fun redraw() {
         val current = frame ?: return
@@ -386,9 +411,7 @@ internal class PaintingBoardState(
         view: Viewport,
         scale: Float,
     ): BoardPicture {
-        // What still spreads is not there yet. It is added when it ends.
-        val spreading = spreads.map { it.piece }.toSet()
-        val before = BooleanArray(painted.size) { painted[it] && it !in spreading }
+        val before = settled()
         val number = chosen
         val picture = withContext(Dispatchers.Default) {
             BoardPicture(
@@ -404,10 +427,10 @@ internal class PaintingBoardState(
                     )
                 }
         }
-        val stillSpreading = spreads.map { it.piece }.toSet()
-        painted.indices
-            .filter { painted[it] != before[it] && it !in stillSpreading }
-            .forEach { picture.drawPiece(painter, piece = it, painted = painted, chosen = number) }
+        val after = settled()
+        after.indices
+            .filter { after[it] != before[it] }
+            .forEach { picture.drawPiece(painter, piece = it, painted = after, chosen = number) }
 
         return picture
     }
@@ -439,6 +462,7 @@ internal class PaintingBoardState(
         private const val LONGEST_REPLAY = 5200f
         private const val FASTEST_SLIDE = 3200f
         private const val SLOWEST_SLIDE = 8f
+        private const val OUTSIDE = 0.5f
         private const val PULL = 14f
         private const val FRICTION = 3.6f
         private const val BRAKE = 18f

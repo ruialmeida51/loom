@@ -13,7 +13,7 @@ import com.eyther.lumbridge.games.quietcolours.presentation.drawing.PicturePaint
 internal class BoardPicture(
     val image: ImageBitmap,
     val view: Viewport,
-    private val scale: Float,
+    val scale: Float,
 ) {
     private val canvas = Canvas(image).apply {
         translate(view.x, view.y)

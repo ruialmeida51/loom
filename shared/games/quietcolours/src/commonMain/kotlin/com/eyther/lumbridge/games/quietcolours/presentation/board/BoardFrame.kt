@@ -19,7 +19,8 @@ internal data class BoardFrame(
     val bottom: Float,
     val density: Float,
 ) {
-    private val room = height - top - bottom
+    // A tiny window may have less than nothing left between the controls.
+    private val room = max(SMALLEST_ROOM * density, height - top - bottom)
     private val fit = min(width / PictureDomain.WIDTH, room / PictureDomain.HEIGHT)
 
     // All of the picture, in the middle of the room.
@@ -77,7 +78,7 @@ internal data class BoardFrame(
         val size = PictureDomain.HEIGHT * scale(zoom)
         val centred = top + (room - size) / 2
 
-        return if (size <= room) centred..centred else (height - bottom - size)..top
+        return if (size <= room) centred..centred else (top + room - size)..top
     }
 
     private fun stretched(value: Float, range: ClosedFloatingPointRange<Float>): Float =
@@ -93,6 +94,7 @@ internal data class BoardFrame(
 
     companion object {
         const val MAX_ZOOM = 9f
+        private const val SMALLEST_ROOM = 120f
         private const val GIVE = 220f
         private const val OUT_FEEL = 400f
         private const val IN_FEEL = 40f

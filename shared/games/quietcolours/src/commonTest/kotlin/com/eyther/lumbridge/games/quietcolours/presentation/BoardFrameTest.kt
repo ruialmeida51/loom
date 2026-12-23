@@ -45,6 +45,15 @@ class BoardFrameTest {
     }
 
     @Test
+    fun aTinyWindowStillHasRoomForThePicture() {
+        val tiny = frame.copy(height = 300f, top = 84f, bottom = 238f)
+
+        assertTrue(tiny.scale(1f) > 0f)
+        assertEquals(84f, tiny.whole.y, 0.5f)
+        assertEquals(tiny.whole, tiny.settled(tiny.whole))
+    }
+
+    @Test
     fun aFingerCanStretchPastTheEdgeButOnlyALittle() {
         val pulled = frame.stretched(
             wanted = frame.whole.copy(x = frame.whole.x + 2_000f),

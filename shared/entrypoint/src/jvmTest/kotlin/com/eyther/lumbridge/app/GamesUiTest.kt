@@ -2,7 +2,10 @@ package com.eyther.lumbridge.app
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -11,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -101,13 +103,42 @@ class GamesUiTest {
             awaitTag("colour_1")
         }
 
+    @Test
+    fun aPhoneOnItsSideShowsTheFinishedPictureAndScreenReadersCanColour() =
+        runSkikoComposeUiTest(size = Size(1480f, 680f), density = Density(2f)) {
+            val saved = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.tea"
+            PlatformStorage.put(key = saved, value = (1 until PIECES_OF_TEATIME).joinToString(","))
+            openGames(theme = "LIGHT")
+            onNodeWithTag("open_quiet_colours").performClick()
+            awaitTag("quiet_colours_gallery")
+            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_tea"))
+            onNodeWithTag("picture_tea").performClick()
+            waitForPictures()
+            capture("games-on-its-side")
+            val colourPiece = SemanticsMatcher("can colour a piece") { node ->
+                node.config.getOrNull(SemanticsActions.CustomActions).orEmpty().any {
+                    it.label == "Colour a piece"
+                }
+            }
+            while (onAllNodes(colourPiece).fetchSemanticsNodes().isNotEmpty()) {
+                onNode(colourPiece).fetchSemanticsNode()
+                    .config[SemanticsActions.CustomActions]
+                    .single()
+                    .action()
+                waitForPictures()
+            }
+            awaitTag("next_picture")
+            waitForPictures()
+            capture("games-finished-on-its-side")
+        }
+
     private fun SkikoComposeUiTest.openGames(theme: String) {
         ThemePreferences.set(theme)
         setContent { LoomDemoApp() }
         awaitLoadedDestination("home_content")
         onNodeWithTag("navigation_house").performClick()
         awaitLoadedDestination("house_content")
-        onNodeWithTag("open_games").performScrollTo()
+        onNodeWithTag("house_content").performScrollToNode(hasTestTag("open_games"))
         capture("games-house-$theme")
         onNodeWithTag("open_games").performClick()
         awaitTag("open_quiet_colours")
