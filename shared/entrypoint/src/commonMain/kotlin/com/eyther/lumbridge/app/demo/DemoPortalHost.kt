@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.demo.data.DemoAdminDataSource
 import com.eyther.lumbridge.app.demo.data.DemoAnalyticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoDiagnosticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExchangeRateDataSource
@@ -35,6 +36,7 @@ import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStatementDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.app.navigation.AccountHost
+import com.eyther.lumbridge.app.navigation.AdminHost
 import com.eyther.lumbridge.app.navigation.HouseholdHost
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
@@ -43,7 +45,6 @@ import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
@@ -77,6 +78,7 @@ internal fun DemoPortalHost(
     val diagnostics = remember { DemoDiagnosticsDataSource() }
     val profile = remember(stores) { DemoProfileDataSource(stores = stores.values) }
     val paymentHandles = remember { DemoPaymentHandlesDataSource() }
+    val admin = remember { DemoAdminDataSource() }
     val accountGraph = remember {
         koinApplication {
             modules(
@@ -87,6 +89,7 @@ internal fun DemoPortalHost(
                     diagnosticsDataSource = diagnostics,
                     settingsDataSource = settings,
                     paymentHandlesDataSource = paymentHandles,
+                    adminDataSource = admin,
                 ),
             )
         }
@@ -139,6 +142,7 @@ internal fun DemoPortalHost(
             subclass(PortalDestination.Household::class)
             subclass(PortalDestination.Households::class)
             subclass(PortalDestination.Account::class)
+            subclass(PortalDestination.Admin::class)
         }
         val navigator = remember(navigationState) { Navigator(state = navigationState) }
         val pendingPush by PendingPush.destination.collectAsState()
@@ -185,11 +189,13 @@ internal fun DemoPortalHost(
                             }
                         }
                     }
+                PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
                 PortalDestination.Account ->
                     AccountHost(
                         viewModel = accountViewModel,
                         onBack = navigator::goBack,
                         onSignOut = onSignOut,
+                        onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
                         signingOut = signingOut,
                         signOutError = signOutError,
                         onSignOutDismissed = onSignOutDismissed,

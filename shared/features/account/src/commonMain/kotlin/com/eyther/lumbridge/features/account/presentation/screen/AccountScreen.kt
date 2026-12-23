@@ -29,6 +29,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.account.generated.resources.Res
 import com.eyther.lumbridge.features.account.generated.resources.account_deletion_description
+import com.eyther.lumbridge.features.account.generated.resources.admin_description
+import com.eyther.lumbridge.features.account.generated.resources.admin_title
 import com.eyther.lumbridge.features.account.generated.resources.appearance_title
 import com.eyther.lumbridge.features.account.generated.resources.delete_account
 import com.eyther.lumbridge.features.account.generated.resources.language_title
@@ -61,6 +63,7 @@ fun AccountScreen(
     onSignOut: () -> Unit,
     onUsageData: () -> Unit,
     onAllowNotifications: () -> Unit,
+    onAdmin: () -> Unit,
     notificationsBlocked: Boolean = false,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
     signingOut: Boolean = false,
@@ -84,6 +87,7 @@ fun AccountScreen(
             nickname = state.profile?.nickname.orEmpty(),
             canEditNickname = state.canEditNickname,
             loading = state.loading,
+            admin = state.admin,
             preferences = state.preferences,
             notificationsBlocked = notificationsBlocked,
             theme = state.theme,
@@ -99,6 +103,7 @@ fun AccountScreen(
                 if (enabled) onAllowNotifications() else viewModel.onNotificationsChanged(false)
             },
             onUsageData = onUsageData,
+            onAdmin = onAdmin,
             onRetry = viewModel::onRetry,
             onDismiss = viewModel::onDismissError,
             onSignOut = viewModel::onSignOutRequested,
@@ -134,6 +139,7 @@ private fun InnerAccountScreen(
     nickname: String,
     canEditNickname: Boolean,
     loading: Boolean,
+    admin: Boolean,
     preferences: SettingsDomain,
     notificationsBlocked: Boolean,
     theme: ThemeMode,
@@ -150,6 +156,7 @@ private fun InnerAccountScreen(
     onDismiss: () -> Unit,
     onSignOut: () -> Unit,
     onUsageData: () -> Unit,
+    onAdmin: () -> Unit,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     LazyColumn(
@@ -264,6 +271,19 @@ private fun InnerAccountScreen(
                 }
             }
         }
+        if (admin)
+            item {
+                GroupedSurface {
+                    NavigationRow(
+                        modifier = Modifier.testTag("open_admin"),
+                        title = stringResource(Res.string.admin_title),
+                        description = stringResource(Res.string.admin_description),
+                        glyph = Glyph.SETTINGS,
+                        onClick = onAdmin,
+                        enabled = !busy,
+                    )
+                }
+            }
         item {
             GroupedSurface {
                 NavigationRow(

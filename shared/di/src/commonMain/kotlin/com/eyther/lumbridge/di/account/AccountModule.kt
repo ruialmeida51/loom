@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.account
 
+import com.eyther.lumbridge.di.admin.AdminModule
 import com.eyther.lumbridge.di.common.CommonModule
 import com.eyther.lumbridge.di.consent.ConsentModule
 import com.eyther.lumbridge.di.householdsetup.HouseholdSetupModule
@@ -12,6 +13,7 @@ import org.koin.core.annotation.Module
         CommonModule::class,
         NotificationsModule::class,
         ConsentModule::class,
+        AdminModule::class,
         AccountUseCaseModule::class,
         AccountViewModelModule::class,
     ],

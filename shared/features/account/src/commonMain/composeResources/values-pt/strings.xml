@@ -42,4 +42,6 @@
     <string name="nickname_change">Mudar o teu nome</string>
     <string name="privacy_title">Privacidade</string>
     <string name="sign_out_stay">Ficar</string>
+    <string name="admin_title">Administração do Loom</string>
+    <string name="admin_description">Totais e estado do sistema</string>
 </resources>

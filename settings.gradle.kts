@@ -53,3 +53,5 @@ include(":shared:features:diagnostics")
 include(":shared:features:legal")
 
 include(":shared:features:account")
+
+include(":shared:features:admin")

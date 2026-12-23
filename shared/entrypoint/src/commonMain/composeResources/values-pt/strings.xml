@@ -29,4 +29,5 @@
     <string name="toolbar_share">Partilhar</string>
     <string name="household_details">Detalhes da casa</string>
     <string name="flow_you">Tu</string>
+    <string name="flow_admin">Administração do Loom</string>
 </resources>

@@ -14,6 +14,7 @@ import com.eyther.lumbridge.di.household.datasource.module
 import com.eyther.lumbridge.di.household.module
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
+import com.eyther.lumbridge.features.admin.domain.datasource.AdminDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
@@ -133,6 +134,7 @@ fun providedAccountModules(
     diagnosticsDataSource: DiagnosticsDataSource,
     settingsDataSource: SettingsDataSource,
     paymentHandlesDataSource: PaymentHandlesDataSource,
+    adminDataSource: AdminDataSource,
 ): List<Module> =
     listOf(
         AccountModule().module(),
@@ -143,6 +145,7 @@ fun providedAccountModules(
                 diagnosticsDataSource = diagnosticsDataSource,
                 settingsDataSource = settingsDataSource,
                 paymentHandlesDataSource = paymentHandlesDataSource,
+                adminDataSource = adminDataSource,
             )
             .module(),
     )

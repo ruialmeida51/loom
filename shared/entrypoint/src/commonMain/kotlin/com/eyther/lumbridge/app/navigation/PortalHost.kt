@@ -105,6 +105,7 @@ internal fun PortalHost(
             subclass(PortalDestination.Household::class)
             subclass(PortalDestination.Households::class)
             subclass(PortalDestination.Account::class)
+            subclass(PortalDestination.Admin::class)
         }
         val navigator = remember(state) { Navigator(state = state) }
         val pendingPush by PendingPush.destination.collectAsState()
@@ -183,11 +184,13 @@ internal fun PortalHost(
                         accountAction = accountAction,
                         currentHouseholdId = context?.id,
                     )
+                PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
                 PortalDestination.Account ->
                     AccountHost(
                         viewModel = accountViewModel,
                         onBack = navigator::goBack,
                         onSignOut = onSignOut,
+                        onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
                         signingOut = signingOut,
                         signOutError = signOutError,
                         onSignOutDismissed = onSignOutDismissed,

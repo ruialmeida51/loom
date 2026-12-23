@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.domain.errors.PictureError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -18,6 +19,7 @@ import com.eyther.lumbridge.features.account.domain.usecase.UpdateNicknameUseCas
 import com.eyther.lumbridge.features.account.presentation.mapper.toAccountTextResource
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountState
+import com.eyther.lumbridge.features.admin.domain.usecase.GetAdminAccessUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetAppLanguageStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SetLanguageUseCase
@@ -28,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 
 private const val TAG = "AccountScreenViewModel"
@@ -45,6 +48,7 @@ class AccountScreenViewModel(
     private val setProfilePictureUseCase: SetProfilePictureUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
     private val savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
+    private val getAdminAccessUseCase: GetAdminAccessUseCase,
     private val logManager: LogManager,
 ) : AccountScreenViewModelContract() {
     private data class InnerInputState(
@@ -91,6 +95,16 @@ class AccountScreenViewModel(
                                 loadError = result.error.toAccountTextResource(),
                             )
                     }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            // Without an answer the page simply has no way in; the server checks again anyway.
+            refreshRequests
+                .mapLatest { getAdminAccessUseCase().getOrNull() == true }
+                .updateState(state) { admin ->
+                    copy(
+                        admin = admin,
+                    )
                 }
         }
         .observeWith(viewModelScope) { state ->

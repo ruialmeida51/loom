@@ -1,0 +1,59 @@
+<resources>
+    <string name="admin_numbers">Numbers</string>
+    <string name="admin_health">Health</string>
+    <string name="admin_promise">Counts only, never names or content.</string>
+    <string name="admin_denied">This page is only for Loom’s administrators.</string>
+    <string name="admin_people">People</string>
+    <string name="admin_households">Households</string>
+    <string name="admin_new_this_month">+%1$d this month</string>
+    <string name="admin_active">Active this week</string>
+    <string name="admin_of_people">%1$d% of people</string>
+    <string name="admin_per_household">Per household</string>
+    <string name="admin_decimal">%1$d.%2$d</string>
+    <string name="admin_on_average">people on average</string>
+    <string name="admin_percent">%1$d%</string>
+    <string name="admin_trend_description">Households went from %1$d to %2$d</string>
+    <string name="admin_usage">Households using it this month</string>
+    <string name="admin_shopping">Shopping</string>
+    <string name="admin_money">Money</string>
+    <string name="admin_chores">Chores</string>
+    <string name="admin_news">News</string>
+    <string name="admin_ok">OK</string>
+    <string name="admin_look">Look</string>
+    <string name="admin_all_well">All is well</string>
+    <string name="admin_all_well_detail">Nothing needs you right now</string>
+    <string name="admin_attention_detail">Everything else is fine</string>
+    <string name="admin_worker">Background worker</string>
+    <string name="admin_never_ran">No run recorded yet</string>
+    <string name="admin_last_run_failed">The last run failed</string>
+    <string name="admin_ran_now">Ran just now</string>
+    <string name="admin_notifications">Notifications</string>
+    <string name="admin_notifications_sent">%1$d sent today, %2$d failed</string>
+    <string name="admin_notifications_late">%1$d late, %2$d failed today</string>
+    <string name="admin_feeds">News feeds</string>
+    <string name="admin_feeds_failing">%1$d of %2$d failing</string>
+    <string name="admin_feeds_well">All %1$d working</string>
+    <string name="admin_photos">Photo clean-up</string>
+    <string name="admin_photos_late">%1$d waiting too long</string>
+    <string name="admin_photos_well">Nothing waiting</string>
+    <string name="admin_limits">Free plan limits</string>
+    <string name="admin_database">Database</string>
+    <string name="admin_storage">Photo storage</string>
+    <string name="admin_megabytes">%1$d of %2$d MB</string>
+    <plurals name="admin_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="admin_attention">
+        <item quantity="one">%1$d thing needs a look</item>
+        <item quantity="other">%1$d things need a look</item>
+    </plurals>
+    <plurals name="admin_ran_minutes">
+        <item quantity="one">Ran %1$d minute ago</item>
+        <item quantity="other">Ran %1$d minutes ago</item>
+    </plurals>
+    <plurals name="admin_ran_hours">
+        <item quantity="one">Ran %1$d hour ago</item>
+        <item quantity="other">Ran %1$d hours ago</item>
+    </plurals>
+</resources>

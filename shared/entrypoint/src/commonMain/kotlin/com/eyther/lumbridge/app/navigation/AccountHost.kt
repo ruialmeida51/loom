@@ -37,6 +37,7 @@ internal fun AccountHost(
     viewModel: AccountScreenViewModelContract,
     onBack: () -> Unit,
     onSignOut: () -> Unit,
+    onAdmin: () -> Unit,
     signingOut: Boolean = false,
     signOutError: TextResource? = null,
     onSignOutDismissed: () -> Unit = {},
@@ -132,6 +133,7 @@ internal fun AccountHost(
                 signOutError = signOutError,
                 onSignOutDismissed = onSignOutDismissed,
                 onUsageData = consentViewModel::onOpen,
+                onAdmin = onAdmin,
                 onAllowNotifications = notificationViewModel::onOpen,
                 notificationsBlocked = notificationState.permission ==
                     NotificationPermissionDomain.DENIED,

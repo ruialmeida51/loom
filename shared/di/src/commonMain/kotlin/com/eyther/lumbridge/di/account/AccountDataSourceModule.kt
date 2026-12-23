@@ -4,6 +4,8 @@ import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.features.account.data.network.datasource.CommonPaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
+import com.eyther.lumbridge.features.admin.data.network.datasource.CommonAdminDataSource
+import com.eyther.lumbridge.features.admin.domain.datasource.AdminDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
@@ -28,6 +30,9 @@ class AccountDataSourceModule(
     @Single fun provideDiagnosticsDataSource(): DiagnosticsDataSource = diagnosticsDataSource
 
     @Single fun provideAnalyticsDataSource(): AnalyticsDataSource = analyticsDataSource
+
+    @Single
+    fun provideAdminDataSource(): AdminDataSource = CommonAdminDataSource(access = access)
 
     @Single
     fun providePaymentHandlesDataSource(): PaymentHandlesDataSource =

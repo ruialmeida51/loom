@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.shared.core)
+            implementation(projects.shared.features.admin)
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.legal)
             api(libs.compose.runtime)

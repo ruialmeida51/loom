@@ -11,6 +11,7 @@ kotlin {
             implementation(projects.shared.features.diagnostics)
             implementation(projects.shared.features.authentication)
             implementation(projects.shared.features.account)
+            implementation(projects.shared.features.admin)
             implementation(projects.shared.features.expenses)
             implementation(projects.shared.features.feed)
             implementation(projects.shared.features.home)

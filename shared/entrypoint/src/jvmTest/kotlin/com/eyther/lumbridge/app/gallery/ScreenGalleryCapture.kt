@@ -276,6 +276,17 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("edit_payment_details").performScrollTo().tap()
             save("account-payment-details")
         },
+        householdTour("admin") { save ->
+            onNodeWithTag("open_my_account").tap()
+            awaitLoadedDestination("account_content")
+            onNodeWithTag("account_content").performScrollToNode(hasTestTag("open_admin"))
+            onNodeWithTag("open_admin").tap()
+            awaitTag("admin_numbers")
+            save("admin-numbers")
+            onNodeWithTag("admin_health_tab").tap()
+            awaitTag("admin_health")
+            save("admin-health")
+        },
         householdTour("account-bottom") { save ->
             onNodeWithTag("open_my_account").tap()
             awaitLoadedDestination("account_content")

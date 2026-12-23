@@ -154,7 +154,7 @@ insert into loom_private.app_admins(user_id)
 select id from auth.users where email = '<their sign-in email>';
 ```
 
-Remove access by deleting the row. `is_app_admin` only decides whether the app shows the screen.
+The screen opens from You, as Loom admin, once the account is on the list. Remove access by deleting the row. `is_app_admin` only decides whether the app shows the screen.
 `admin_statistics` and `admin_health` check the list themselves and return totals only: no names,
 identifiers or household content. Keep it that way when adding a number.
 
