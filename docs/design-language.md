@@ -28,8 +28,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   user content remain data. Keep useful phrases without repeating the page title or instructions.
 - Use the Privacy & Legal compact icon-led row pattern for account actions, preferences and
   list/account/feed management. Group related rows with dividers and a selected/status cue. Keep one
-  clear row action; overflow menus hold secondary actions. Sign out and Delete account have separate
-  red rows. Inputs remain inputs rather than being disguised as navigation.
+  clear row action; overflow menus hold secondary actions. Sign out, Delete account, Leave household
+  and Delete household are red rows. Inputs remain inputs rather than being disguised as navigation.
 - Debt amounts/status use Material error roles; money owed back uses Loom's semantic green roles in
   light and dark. Keep personal names and textual cues so colour is never the only distinction.
 

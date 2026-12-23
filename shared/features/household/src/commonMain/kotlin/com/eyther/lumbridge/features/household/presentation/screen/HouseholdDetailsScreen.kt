@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.household.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -24,7 +25,6 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackba
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
@@ -220,7 +220,7 @@ private fun InnerHouseholdDetailsScreen(
                             stringResource(Res.string.management_last_owner_hint)
                         },
                         glyph = Glyph.LOG_OUT,
-                        glyphTone = LoomTone.PEACH,
+                        emphasisColor = MaterialTheme.colorScheme.error,
                         onClick = onLeave,
                         enabled = !busy,
                     )
@@ -230,7 +230,7 @@ private fun InnerHouseholdDetailsScreen(
                             modifier = Modifier.testTag("delete_household"),
                             title = stringResource(Res.string.management_delete_row),
                             glyph = Glyph.DELETE,
-                            glyphTone = LoomTone.PEACH,
+                            emphasisColor = MaterialTheme.colorScheme.error,
                             onClick = onDelete,
                             enabled = !busy,
                         )

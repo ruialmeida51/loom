@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,7 +26,6 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.picture.rememberPicturePicker
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.account.generated.resources.Res
 import com.eyther.lumbridge.features.account.generated.resources.account_deletion_description
@@ -290,6 +290,7 @@ private fun InnerAccountScreen(
                     modifier = Modifier.testTag("sign_out"),
                     title = stringResource(Res.string.sign_out),
                     glyph = Glyph.LOG_OUT,
+                    emphasisColor = MaterialTheme.colorScheme.error,
                     onClick = onSignOut,
                     enabled = !busy,
                 )
@@ -302,7 +303,7 @@ private fun InnerAccountScreen(
                     title = stringResource(Res.string.delete_account),
                     description = stringResource(Res.string.account_deletion_description),
                     glyph = Glyph.DELETE,
-                    glyphTone = LoomTone.PEACH,
+                    emphasisColor = MaterialTheme.colorScheme.error,
                     onClick = { onOpenLegalDocument(LegalDocumentDomain.ACCOUNT_DELETION) },
                     enabled = !busy,
                 )
