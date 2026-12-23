@@ -33,6 +33,15 @@ object HouseholdLedgerDomain {
         return balances.entries.sortedBy { it.key }.associate { it.key to it.value }
     }
 
+    /** The balances once [settlement] is counted too. */
+    fun balancesAfter(
+        balances: Map<String, Long>,
+        settlement: SettlementDomain,
+    ): Map<String, Long> =
+        balances +
+            (settlement.from to (balances[settlement.from] ?: 0L) + settlement.amountMinor) +
+            (settlement.to to (balances[settlement.to] ?: 0L) - settlement.amountMinor)
+
     fun suggestions(balances: Map<String, Long>): List<SuggestedSettlementDomain> {
         requireDomain(balances.values.sum() == 0L) {
             ExpenseError.UnbalancedLedger()

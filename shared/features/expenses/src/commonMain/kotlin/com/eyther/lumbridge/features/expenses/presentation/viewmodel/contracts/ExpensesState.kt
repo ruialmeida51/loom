@@ -32,7 +32,6 @@ import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -40,8 +39,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 /**
  * @param ownPaymentHandles How you like to be paid, added to shared balances when someone owes you.
@@ -202,6 +199,8 @@ data class ExpensesState(
     val ownRepayments: ImmutableList<SuggestedRepaymentUi> = suggestedRepayments
         .filter { it.isCurrentUserSender || it.isCurrentUserRecipient }
         .toImmutableList()
+    // An archived account keeps its balances but takes no more repayments.
+    val canSettleUp: Boolean = settlementAvailable && ownRepayments.isNotEmpty()
     val monthSummary: MonthSpendingUi? = if (monthSpending == null || today == null) {
         null
     } else {
@@ -242,6 +241,7 @@ data class ExpensesState(
                     ExpenseHistoryItemUi.Purchase(
                         expense = record.expense,
                         payerName = memberNames[record.expense.paidBy],
+                        enteredOn = record.enteredOn(timeZone = timeZone),
                         canManage = account?.canAddExpense(userId = userId) == true &&
                             record.expense.canManage(userId = userId, isOwner = isOwner),
                         amount = MoneyDomain(record.expense.amountMinor, currency).formatted(),
@@ -257,6 +257,7 @@ data class ExpensesState(
                         settlement = record.settlement,
                         fromName = memberNames[record.settlement.from],
                         toName = memberNames[record.settlement.to],
+                        enteredOn = record.enteredOn(timeZone = timeZone),
                         canManage = account?.archived == false &&
                             record.settlement.canManage(userId = userId, isOwner = isOwner),
                         isUserSender = record.settlement.from == userId,
@@ -267,10 +268,7 @@ data class ExpensesState(
         }
         .toImmutableList()
     val historyDays: ImmutableList<HistoryDayUi> = history
-        .groupBy { it.addedOn(timeZone = timeZone) }
+        .groupBy { it.enteredOn }
         .map { (day, items) -> HistoryDayUi(day = day, items = items.toImmutableList()) }
         .toImmutableList()
-
-    private fun ExpenseHistoryItemUi.addedOn(timeZone: String): LocalDate =
-        Instant.parseOrNull(addedAt)?.toLocalDateTime(TimeZone.of(timeZone))?.date ?: calendarDate
 }

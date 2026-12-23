@@ -116,6 +116,7 @@ fun ExpensesScreen(
             recurringSummary = state.recurringSummary,
             ownBalance = state.ownBalance,
             ownRepayments = state.ownRepayments,
+            canSettleUp = state.canSettleUp,
             month = state.monthSummary,
             onSettleUp = onSettleUp,
             onBalances = onBalances,
@@ -170,6 +171,7 @@ private fun InnerExpensesScreen(
     onRetryLoadMoreHistory: () -> Unit,
     ownBalance: BalanceSummaryUi,
     ownRepayments: ImmutableList<SuggestedRepaymentUi>,
+    canSettleUp: Boolean,
     month: MonthSpendingUi?,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
@@ -283,6 +285,7 @@ private fun InnerExpensesScreen(
                         MoneySummaryCard(
                             balance = ownBalance,
                             repayments = ownRepayments,
+                            canSettleUp = canSettleUp,
                             month = month,
                             onSettleUp = onSettleUp,
                             onBalances = onBalances,

@@ -33,6 +33,8 @@ data class RecurringExpenseFormState(
     val payerMembers: ImmutableList<MemberDomain> = members
         .filter { it.active || it.id == rule?.paidBy }
         .toImmutableList()
+    // A bill set for the 31st is due on the 28th in February, but still belongs to the 31st.
+    val billDay: Int? = if (nextOn == rule?.nextOn) rule?.anchorDay else nextOn?.day
     val currency: String = account?.currency ?: "EUR"
     val amountMinor: Long? = try {
         MoneyDomain.parse(text = amount, currency = currency).minorUnits

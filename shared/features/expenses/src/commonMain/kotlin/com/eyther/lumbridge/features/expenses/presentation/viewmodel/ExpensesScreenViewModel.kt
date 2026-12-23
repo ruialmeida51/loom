@@ -18,6 +18,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
@@ -83,8 +84,9 @@ class ExpensesScreenViewModel(
     )
     private var successJob: Job? = null
 
-    // Kept across a failed attempt, so trying again cannot record the same money twice.
-    private var pendingPayment: SettlementDomain? = null
+    // Every repayment whose saving failed, though the server may have it: only its answer was lost.
+    // Trying the same one again sends the same id, so the money cannot be recorded twice.
+    private var unconfirmedPayments: List<SettlementDomain> = emptyList()
     private val mutableState = MutableStateFlow(
         ExpensesState(
             userId = context.userId,
@@ -178,17 +180,20 @@ class ExpensesScreenViewModel(
                 }
         }
         .observeWith(viewModelScope) { state ->
-            // A line under the balance; failing to load it hides it quietly.
+            // A line under the balance; failing to load it leaves what was there, quietly.
             refreshRequests
                 .flatMapLatest {
                     val month = today(context.timeZone)
                     getMonthSpendingStreamUseCase(month = month).map { month to it }
                 }
                 .updateState(state) { (month, result) ->
-                    copy(
-                        today = month,
-                        monthSpending = result.getOrNull(),
-                    )
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            today = month,
+                            monthSpending = result.value,
+                        )
+                        is AppResult.Failure -> this
+                    }
                 }
         }
     override val state = mutableState.asStateFlow()
@@ -501,7 +506,7 @@ class ExpensesScreenViewModel(
         launch {
             when (val result = recordSettlementUseCase(settlement = payment)) {
                 is AppResult.Success -> {
-                    pendingPayment = null
+                    unconfirmedPayments -= payment
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,
@@ -509,7 +514,10 @@ class ExpensesScreenViewModel(
                             // Shown as settled at once, so the same card cannot be used twice. The
                             // reload after the write may already have counted it.
                             balances = if (oldState.balances == balancesBefore) {
-                                balancesBefore.settledBy(payment = payment)
+                                HouseholdLedgerDomain.balancesAfter(
+                                    balances = balancesBefore,
+                                    settlement = payment,
+                                )
                             } else {
                                 oldState.balances
                             },
@@ -519,8 +527,12 @@ class ExpensesScreenViewModel(
                         message = TextResource.Resource(Res.string.payment_saved),
                         undoPayment = payment,
                     )
+                    // Starts the ledger again. An open one may pair the new history with the old
+                    // balances for a moment, which would offer the settled debt a second time.
+                    refreshRequests.update { oldVersion -> oldVersion + 1 }
                 }
-                is AppResult.Failure ->
+                is AppResult.Failure -> {
+                    if (payment !in unconfirmedPayments) unconfirmedPayments += payment
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,
@@ -528,6 +540,7 @@ class ExpensesScreenViewModel(
                             error = result.error.toExpensesTextResource(),
                         )
                     }
+                }
             }
         }
     }
@@ -584,31 +597,25 @@ class ExpensesScreenViewModel(
         suggestion: SuggestedSettlementDomain,
         accountId: String,
     ): SettlementDomain {
-        val retried = pendingPayment
-        if (
-            retried != null &&
-                retried.accountId == accountId &&
-                retried.from == suggestion.from &&
-                retried.to == suggestion.to &&
-                retried.amountMinor == suggestion.amountMinor
-        )
-            return retried
-        return SettlementDomain(
-            id = newId(),
-            from = suggestion.from,
-            to = suggestion.to,
-            amountMinor = suggestion.amountMinor,
-            occurredOn = today(context.timeZone),
-            accountId = accountId,
-            createdBy = context.userId,
-        )
-            .also { pendingPayment = it }
+        // One the ledger already lists was saved after all, so an equal debt now is a new one.
+        val savedIds = state.value.settlements.map { it.id }.toSet()
+        return unconfirmedPayments.firstOrNull { payment ->
+            payment.id !in savedIds &&
+                payment.accountId == accountId &&
+                payment.from == suggestion.from &&
+                payment.to == suggestion.to &&
+                payment.amountMinor == suggestion.amountMinor
+        }
+            ?: SettlementDomain(
+                id = newId(),
+                from = suggestion.from,
+                to = suggestion.to,
+                amountMinor = suggestion.amountMinor,
+                occurredOn = today(context.timeZone),
+                accountId = accountId,
+                createdBy = context.userId,
+            )
     }
-
-    private fun Map<String, Long>.settledBy(payment: SettlementDomain): Map<String, Long> =
-        this +
-            (payment.from to (this[payment.from] ?: 0L) + payment.amountMinor) +
-            (payment.to to (this[payment.to] ?: 0L) - payment.amountMinor)
 
     /** @param undoPayment Offers to take this repayment back while the message shows. */
     private fun showSuccess(message: TextResource, undoPayment: SettlementDomain? = null) {
@@ -670,6 +677,8 @@ class ExpensesScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 refreshing = true,
+                // The failed action is over; the reload shows whether the server saved it.
+                error = null,
             )
         }
         refreshRequests.update { oldVersion -> oldVersion + 1 }

@@ -35,8 +35,8 @@ class MoneyOverviewFixture {
     val ledger = LedgerFixtureDataSource()
     val payments = SettlementFixtureDataSource()
 
-    /** Whether recording reloads the balances before it returns, as a quick server would. */
-    var reloadsBeforeReturning = true
+    /** Whether the server saves the repayment even though its reply is lost. */
+    var savesDespiteFailure = false
 
     private val references = ExpenseFormFixture().apply {
         accountResult.complete(AppResult.Success(account))
@@ -57,7 +57,7 @@ class MoneyOverviewFixture {
     private val expenses = object : ExpenseDataSource by ledger {
         override suspend fun recordSettlement(settlement: SettlementDomain): AppResult<Unit> {
             val result = payments.recordSettlement(settlement = settlement)
-            if (result is AppResult.Success && reloadsBeforeReturning)
+            if (result is AppResult.Success || savesDespiteFailure)
                 move(settlement = settlement, amountMinor = settlement.amountMinor)
             return result
         }
@@ -119,6 +119,11 @@ class MoneyOverviewFixture {
     }
 
     private fun move(settlement: SettlementDomain, amountMinor: Long) = ledger.write {
+        settlements = if (amountMinor > 0) {
+            settlements + settlement.copy(createdAt = "2026-11-26T12:00:00Z")
+        } else {
+            settlements.filterNot { it.id == settlement.id }
+        }
         balances = balances +
             (settlement.from to balances.getValue(settlement.from) + amountMinor) +
             (settlement.to to balances.getValue(settlement.to) - amountMinor)

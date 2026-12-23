@@ -50,6 +50,7 @@ private const val NAMED_PEOPLE = 2
 internal fun MoneySummaryCard(
     balance: BalanceSummaryUi,
     repayments: ImmutableList<SuggestedRepaymentUi>,
+    canSettleUp: Boolean,
     month: MonthSpendingUi?,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
@@ -92,7 +93,7 @@ internal fun MoneySummaryCard(
                 modifier = Modifier.padding(top = LoomSpacing.extraSmall),
                 horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             ) {
-                if (repayments.isNotEmpty())
+                if (canSettleUp)
                     LoomButton(
                         modifier = Modifier.weight(1f).testTag("settle_up"),
                         text = stringResource(Res.string.settle_up),

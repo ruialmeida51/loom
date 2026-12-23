@@ -17,6 +17,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,9 @@ class LedgerFixtureDataSource : ExpenseDataSource {
     var balances: Map<String, Long> = emptyMap()
     var pageFailure: AppError? = null
 
+    /** Holds every balance read back while set, so the history can answer first. */
+    var balancesGate: CompletableDeferred<Unit>? = null
+
     /** Every page read: the cursor it started after (null for the newest) and its limit. */
     val pageReads = mutableListOf<Pair<LedgerCursorDomain?, Int>>()
     private val writes = MutableStateFlow(0)
@@ -45,7 +49,10 @@ class LedgerFixtureDataSource : ExpenseDataSource {
     }
 
     override fun streamBalances(accountId: String): Flow<AppResult<Map<String, Long>>> =
-        writes.map { AppResult.Success(balances) }
+        writes.map {
+            balancesGate?.await()
+            AppResult.Success(balances)
+        }
 
     override suspend fun getSpending(accountId: String): AppResult<AccountSpendingDomain> =
         AppResult.Success(AccountSpendingDomain())

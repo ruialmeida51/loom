@@ -74,6 +74,7 @@ fun RecurringExpenseFormScreen(
         members = state.payerMembers,
         split = state.split,
         nextOn = state.nextOn,
+        billDay = state.billDay,
         loading = state.loading,
         ready = state.rule != null,
         busy = state.busy,
@@ -101,6 +102,7 @@ private fun InnerRecurringExpenseFormScreen(
     members: ImmutableList<MemberDomain>,
     split: ExpenseSplitSelectionDomain,
     nextOn: LocalDate?,
+    billDay: Int?,
     loading: Boolean,
     ready: Boolean,
     busy: Boolean,
@@ -166,7 +168,7 @@ private fun InnerRecurringExpenseFormScreen(
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_date"),
-                            title = nextOn?.let { stringResource(Res.string.bill_day, it.day) }
+                            title = billDay?.let { stringResource(Res.string.bill_day, it) }
                                 .orEmpty(),
                             description = nextOn?.let {
                                 stringResource(Res.string.bill_next_on, calendarDateText(it))
