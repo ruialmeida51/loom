@@ -128,7 +128,6 @@ fun HouseNoteFormBottomSheet(
             label = stringResource(Res.string.notes_field_details),
             value = note.body,
             enabled = !busy,
-            singleLine = false,
             maxLines = MAX_VISIBLE_LINES,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             onValueChange = onBody,

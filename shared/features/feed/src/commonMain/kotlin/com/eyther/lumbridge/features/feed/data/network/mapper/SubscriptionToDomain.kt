@@ -11,7 +11,7 @@ internal fun FeedSubscriptionResponse.toDomain(): FeedSubscriptionDomain =
         id = id,
         url = url,
         publisher = if (publisher.isNullOrBlank()) Url(url).host else publisher,
-        lastFetchedAt = lastFetchedAt?.let(Instant::parse),
+        lastLoadedAt = lastLoadedAt?.let(Instant::parse),
         status = when {
             lastError == "This publisher is not supported yet" ->
                 FeedSubscriptionStatusDomain.UNSUPPORTED_PUBLISHER

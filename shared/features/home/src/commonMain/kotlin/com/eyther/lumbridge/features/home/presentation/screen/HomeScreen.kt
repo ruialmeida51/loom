@@ -97,7 +97,7 @@ fun HomeScreen(
             feedLoading = state.feedLoading,
             feedRefreshing = state.feedRefreshing,
             feedError = state.feedError,
-            hasFeed = state.feedItems != null,
+            feedLoaded = state.feedItems != null,
             onRetry = viewModel::onRetry,
             onDismissTasksError = viewModel::onTasksErrorDismissed,
             onDismissShoppingError = viewModel::onShoppingErrorDismissed,
@@ -138,7 +138,7 @@ private fun InnerHomeScreen(
     feedLoading: Boolean,
     feedRefreshing: Boolean,
     feedError: TextResource?,
-    hasFeed: Boolean,
+    feedLoaded: Boolean,
     onRetry: () -> Unit,
     onDismissTasksError: () -> Unit,
     onDismissShoppingError: () -> Unit,
@@ -238,12 +238,11 @@ private fun InnerHomeScreen(
         }
         item(key = "news") {
             HomeNews(
-                firstDay = firstDay,
                 article = article,
                 loading = feedLoading,
                 refreshing = feedRefreshing,
                 error = feedError,
-                hasFeed = hasFeed,
+                feedLoaded = feedLoaded,
                 onRetry = onRetry,
                 onDismissError = onDismissFeedError,
                 onFeed = onFeed,
@@ -256,18 +255,19 @@ private fun InnerHomeScreen(
 /** One story and the way to the rest; a household without sources is offered some. */
 @Composable
 private fun HomeNews(
-    firstDay: Boolean,
     article: ArticlePreviewUi?,
     loading: Boolean,
     refreshing: Boolean,
     error: TextResource?,
-    hasFeed: Boolean,
+    feedLoaded: Boolean,
     onRetry: () -> Unit,
     onDismissError: () -> Unit,
     onFeed: () -> Unit,
     onOpenStory: (url: String) -> Unit,
 ) {
-    if (firstDay || (article == null && hasFeed && error == null && !loading && !refreshing)) {
+    val busy = loading || refreshing
+    val hasNoStories = feedLoaded && article == null
+    if (hasNoStories && error == null && !busy) {
         ToneNavigationCard(
             modifier = Modifier.testTag("home_pick_news"),
             tone = LoomTone.SKY,
@@ -296,12 +296,12 @@ private fun HomeNews(
                         onOpen = { onOpenStory(article.url) },
                     )
                 }
-            loading || refreshing -> ArticleRowLoading()
+            busy -> ArticleRowLoading()
         }
         error?.let {
             HomeSectionError(
                 message = it,
-                onDismiss = if (hasFeed) onDismissError else null,
+                onDismiss = if (feedLoaded) onDismissError else null,
                 onRetry = onRetry,
             )
         }

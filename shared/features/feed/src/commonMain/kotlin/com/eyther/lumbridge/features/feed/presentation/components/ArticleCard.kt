@@ -31,8 +31,7 @@ import com.eyther.lumbridge.features.feed.generated.resources.article_day
 import com.eyther.lumbridge.features.feed.generated.resources.article_today
 import com.eyther.lumbridge.features.feed.generated.resources.article_yesterday
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.plus
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
 
 private const val ArticlePictureRatio = 2.4f
@@ -95,18 +94,16 @@ fun ArticleCard(
 /** Where a story is from and how old it is, such as "Around the table, today". */
 @Composable
 internal fun articleSourceText(article: ArticlePreviewUi): String {
-    val day = article.publishedOn ?: return article.source
-    return when (article.daysOld) {
+    val day = article.publishedOn
+    return when (day.daysUntil(article.today)) {
         0 -> stringResource(Res.string.article_today, article.source)
         1 -> stringResource(Res.string.article_yesterday, article.source)
-        else -> {
-            val today = day.plus(DatePeriod(days = article.daysOld))
+        else ->
             stringResource(
                 Res.string.article_day,
                 article.source,
-                calendarShortDateText(date = day, currentYear = today.year),
+                calendarShortDateText(date = day, currentYear = article.today.year),
             )
-        }
     }
 }
 

@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 internal class FakeHouseholdDataSource : HouseholdDataSource {
+    var households: AppResult<List<HouseholdDomain>> = AppResult.Success(emptyList())
     var members: List<MemberDomain> = emptyList()
     var invitationCode: String = "test-invitation"
     var revocationCalls = 0
     var revocationGate: CompletableDeferred<AppResult<Unit>>? = null
     var revocationResult: AppResult<Unit> = AppResult.Success(Unit)
 
-    override suspend fun getHouseholds(): AppResult<List<HouseholdDomain>> =
-        AppResult.Success(emptyList())
+    override suspend fun getHouseholds(): AppResult<List<HouseholdDomain>> = households
 
     override suspend fun createHousehold(
         name: String,

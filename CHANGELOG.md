@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
-- Tap + on Home to add an item or an expense, or + Chore for a chore, without leaving the page.
+- Tap + on Home to add an item or an expense, or the big + for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.
 - The tabs have a new order: Home, Shopping, Plan, Money and House. Plan is where Tasks was.
 - Plan shows your week at a glance, with chores and bills on their days. Tap Show month for the whole month.

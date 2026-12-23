@@ -62,7 +62,6 @@ fun WishFormBottomSheet(
             label = stringResource(Res.string.wish_field_detail),
             value = wish.detail,
             enabled = !busy,
-            singleLine = false,
             maxLines = DETAIL_LINES,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             onValueChange = { onChange(form.copy(wish = wish.copy(detail = it))) },

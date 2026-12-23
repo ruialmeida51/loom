@@ -13,7 +13,7 @@ internal class FeedSubscriptionFixture : FeedSubscriptionDataSource {
             id = "expresso",
             url = "https://rss.impresa.pt/feed/latest/expresso.rss",
             publisher = "rss.impresa.pt",
-            lastFetchedAt = null,
+            lastLoadedAt = null,
             status = FeedSubscriptionStatusDomain.REFRESH_FAILED,
         )
     val updates =

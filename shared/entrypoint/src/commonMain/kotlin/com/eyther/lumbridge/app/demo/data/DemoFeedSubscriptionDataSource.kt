@@ -21,7 +21,7 @@ class DemoFeedSubscriptionDataSource(private val store: DemoHouseholdStore) :
             subscriptions.map {
                 if (it.id == id)
                     it.copy(
-                        lastFetchedAt = Clock.System.now(),
+                        lastLoadedAt = Clock.System.now(),
                         status = FeedSubscriptionStatusDomain.READY,
                     )
                 else it
@@ -40,7 +40,7 @@ class DemoFeedSubscriptionDataSource(private val store: DemoHouseholdStore) :
                         id = id,
                         url = address,
                         publisher = Url(address).host,
-                        lastFetchedAt = null,
+                        lastLoadedAt = null,
                         status = FeedSubscriptionStatusDomain.PENDING,
                     )
                 else it

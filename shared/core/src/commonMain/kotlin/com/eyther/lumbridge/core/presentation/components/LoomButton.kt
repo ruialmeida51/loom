@@ -32,7 +32,7 @@ fun LoomButton(
 }
 
 /**
- * A soft secondary action that still reads as positive, such as Settle up beside Add expense.
+ * A second action worth taking, such as Shuffle beside Cook this: green too, but soft.
  * [compact] tightens the sides for short labels that share a row.
  */
 @Composable

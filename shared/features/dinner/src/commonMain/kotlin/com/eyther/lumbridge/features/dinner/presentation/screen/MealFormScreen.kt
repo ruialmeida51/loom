@@ -215,7 +215,6 @@ private fun InnerMealFormScreen(
                         label = stringResource(Res.string.dinner_notes),
                         value = notes,
                         enabled = !busy,
-                        singleLine = false,
                         maxLines = NOTE_LINES,
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,

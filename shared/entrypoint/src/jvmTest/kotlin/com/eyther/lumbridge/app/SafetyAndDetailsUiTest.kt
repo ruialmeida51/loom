@@ -153,7 +153,7 @@ class SafetyAndDetailsUiTest {
     fun splitUsesStackedFullWidthActionsAndAMenuBesideTheMethod() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, 1.3f)) {
             startApp()
-            onNodeWithTag("home_add_expense").performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             awaitLoadedDestination("expense_title")
             onNodeWithTag("expense_title").performTextInput("Dinner together")
             onNodeWithTag("expense_amount").performTextInput("30.00")

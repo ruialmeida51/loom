@@ -4,7 +4,6 @@ import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 
 fun ArticleDomain.toPreviewUi(timeZone: String, today: LocalDate): ArticlePreviewUi {
@@ -17,6 +16,6 @@ fun ArticleDomain.toPreviewUi(timeZone: String, today: LocalDate): ArticlePrevie
         summary = summary,
         imageUrl = imageUrl,
         publishedOn = publishedOn,
-        daysOld = publishedOn.daysUntil(today),
+        today = today,
     )
 }

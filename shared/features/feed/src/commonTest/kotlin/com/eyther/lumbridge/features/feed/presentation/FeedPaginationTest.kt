@@ -226,7 +226,7 @@ class FeedPaginationTest {
                                 id = id,
                                 url = "https://example.test/$id",
                                 publisher = id,
-                                lastFetchedAt = null,
+                                lastLoadedAt = null,
                                 status = FeedSubscriptionStatusDomain.READY,
                             )
                         },

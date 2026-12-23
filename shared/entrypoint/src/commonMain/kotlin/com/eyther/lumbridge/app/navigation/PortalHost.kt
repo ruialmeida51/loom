@@ -131,6 +131,7 @@ internal fun PortalHost(
                 onAccount = { navigator.navigateTo(PortalDestination.Account) },
             )
         }
+        val openChooser = householdsViewModel::onChooserOpened
         val portalToolbar: @Composable () -> Unit = {
             val householdsState by householdsViewModel.state.collectAsState()
             PortalToolbar(
@@ -139,16 +140,17 @@ internal fun PortalHost(
                     it.id == context?.id
                 }?.imagePath,
                 householdName = context?.name,
-                onHousehold = householdsViewModel::onChooserOpened,
+                onHousehold = openChooser,
                 accountAction = accountAction,
             )
         }
-        val openChooser = householdsViewModel::onChooserOpened
         val chooserState by householdsViewModel.state.collectAsState()
         HouseholdsSheetHost(
             visible = chooserState.showChooser,
             choices = chooserState.choices,
             currentHouseholdId = context?.id,
+            loading = chooserState.loading || chooserState.refreshing,
+            error = chooserState.error,
             onSelect = { household ->
                 householdsViewModel.onChooserClosed()
                 onSelect(household)
@@ -161,6 +163,8 @@ internal fun PortalHost(
                 householdsViewModel.onChooserClosed()
                 navigator.navigateTo(PortalDestination.JoinHousehold)
             },
+            onRetry = householdsViewModel::onRefresh,
+            onDismissError = householdsViewModel::onDismissError,
             onDismiss = householdsViewModel::onChooserClosed,
         ) {
             DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
@@ -209,7 +213,7 @@ internal fun PortalHost(
                                 householdsViewModel.onRefresh()
                                 navigator.goBack()
                                 // The new home is one tap away, next to the one they came from.
-                                householdsViewModel.onChooserOpened()
+                                openChooser()
                             },
                             onBack = navigator::goBack,
                         )

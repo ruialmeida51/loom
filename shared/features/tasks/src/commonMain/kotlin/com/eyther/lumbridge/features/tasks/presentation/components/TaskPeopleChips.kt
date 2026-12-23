@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.PillRow
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -26,7 +27,7 @@ internal fun TaskPeopleChips(
     onAssignee: (memberId: String?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        TaskFieldLabel(stringResource(Res.string.task_who))
+        GroupLabel(text = stringResource(Res.string.task_who))
         PillRow {
             PersonChip(
                 modifier = Modifier.testTag("task_assignee_anyone"),
