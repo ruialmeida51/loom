@@ -189,6 +189,11 @@ begin
     assert (select count(*) from public.notifications where user_id = cat and event_key like 'wish-removed:%') = 3, 'Told again about the lamp only';
     assert (select count(*) from public.wish_claims where wish_id = vase) = 2
         and (select paid_back from public.wish_claims where wish_id = vase and user_id = ben), 'What was given stays as it was';
+    perform public.receive_wish(home, vase, false);
+    assert not exists (select 1 from public.wish_claims where wish_id = vase and user_id = cat)
+        and exists (select 1 from public.wish_claims where wish_id = vase and user_id = ben),
+        'Wanted again, so nobody who cannot see it still holds it';
+    assert (select count(*) from public.notifications where user_id = cat and event_key like 'wish-removed:%') = 4;
     perform public.save_wishlist_profile(home, 2, 28, 'both', '{}');
 
     -- The birthday lasts until midnight at home, wherever the server is.

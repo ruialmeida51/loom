@@ -140,6 +140,26 @@ begin
     end loop;
 end;
 $$;
+-- Whoever can no longer open a list hears that what they were getting is gone, exactly as if it had
+-- been removed, and it is free again. The owner is told nothing. A present already given stays given.
+create function loom_private.let_go_of_hidden_wishes(p_household_id uuid, p_owner_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare hidden uuid[];
+begin
+    select hidden_from into hidden from public.wishlist_profiles
+    where household_id = p_household_id and user_id = p_owner_id;
+    insert into public.notifications(household_id, user_id, event_key, title, body, data)
+    select p_household_id, c.user_id, 'wish-removed:' || c.id, 'A wish was removed',
+        'Something you were getting is no longer on a wishlist.',
+        jsonb_build_object('route', 'wishlists', 'household_id', p_household_id)
+    from public.wish_claims c join public.wishes w on w.id = c.wish_id
+    where w.household_id = p_household_id and w.owner_id = p_owner_id
+        and w.received_at is null and c.user_id = any(hidden)
+    on conflict (user_id, event_key) do nothing;
+    perform loom_private.drop_wish_claims(p_household_id, person.id, null, p_owner_id)
+    from unnest(hidden) as person(id);
+end;
+$$;
 -- Someone who leaves would otherwise keep a present that nobody else could see or take.
 create function loom_private.release_promises_on_leaving() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -152,7 +172,8 @@ create trigger household_members_release_promises after update of active on publ
     for each row when (old.active and not new.active)
     execute function loom_private.release_promises_on_leaving();
 revoke all on function loom_private.can_reveal_wish(public.wishes),
-    loom_private.drop_wish_claims(uuid, uuid, uuid, uuid), loom_private.release_promises_on_leaving(),
+    loom_private.drop_wish_claims(uuid, uuid, uuid, uuid), loom_private.let_go_of_hidden_wishes(uuid, uuid),
+    loom_private.release_promises_on_leaving(),
     loom_private.wish_claims_json(public.wishes) from public, anon, authenticated;
 
 create function loom_private.household_wishlists(p_household_id uuid) returns jsonb
@@ -270,6 +291,10 @@ begin
     where id = p_id and household_id = p_household_id and owner_id = auth.uid()
         and removed_at is null;
     if not found then raise exception 'wishlists.not_found'; end if;
+    -- Someone the list was hidden from meanwhile could neither see this wish nor let go of it.
+    if not p_received then
+        perform loom_private.let_go_of_hidden_wishes(p_household_id, auth.uid());
+    end if;
 end;
 $$;
 create function public.receive_wish(p_household_id uuid, p_id uuid, p_received boolean) returns void
@@ -571,18 +596,7 @@ begin
     on conflict (household_id, user_id) do update set birthday_month = excluded.birthday_month,
         birthday_day = excluded.birthday_day, reminder = excluded.reminder,
         hidden_from = excluded.hidden_from;
-    -- Whoever can no longer open the list hears that what they were getting is gone, exactly as if
-    -- it had been removed. The owner is told nothing.
-    insert into public.notifications(household_id, user_id, event_key, title, body, data)
-    select p_household_id, c.user_id, 'wish-removed:' || c.id, 'A wish was removed',
-        'Something you were getting is no longer on a wishlist.',
-        jsonb_build_object('route', 'wishlists', 'household_id', p_household_id)
-    from public.wish_claims c join public.wishes w on w.id = c.wish_id
-    where w.household_id = p_household_id and w.owner_id = auth.uid()
-        and w.received_at is null and c.user_id = any(p_hidden_from)
-    on conflict (user_id, event_key) do nothing;
-    perform loom_private.drop_wish_claims(p_household_id, hidden.id, null, auth.uid())
-    from unnest(p_hidden_from) as hidden(id);
+    perform loom_private.let_go_of_hidden_wishes(p_household_id, auth.uid());
 end;
 $$;
 create function public.save_wishlist_profile(

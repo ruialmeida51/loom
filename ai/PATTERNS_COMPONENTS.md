@@ -22,16 +22,12 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Illustrated empty state | core DrawnEmptyState with a LoomDrawing. Feature-owned copy |
 | Drawings and the little house | core Drawing, HouseScene and SceneBanner; restingSky when the scene says nothing about the time |
 | Calendar | core CalendarCard with its week and month; date picker dialogs take loomDatePickerColors |
-<<<<<<< HEAD
-| On/off setting | core SwitchRow |
 | How much of an amount is there | core AmountBar |
 | Field filled from a menu or sheet | core PickerField, beside LabelledTextField in forms |
 | A quiet line of explanation | core QuietNote; ToneNotice when it needs a soft colour |
 | "Alex, Sam and Rita" | core joinedText |
 | Amount text | expenses Long.toMoney, then formatted, or formattedShort for large round sums; toAmountInput fills a field |
-=======
 | On/off setting | core SwitchRow; LoomSwitch alone when the words of the row do something else |
->>>>>>> claude/pensive-maxwell-ko358x-audit-fixes
 | Labelled input | core LabelledTextField |
 | Heading over a group of rows | core GroupLabel, or GroupHeading for a group within a page such as a day; SectionTitle when it carries a link (HeaderLink) |
 | One important way in | core ToneNavigationCard |

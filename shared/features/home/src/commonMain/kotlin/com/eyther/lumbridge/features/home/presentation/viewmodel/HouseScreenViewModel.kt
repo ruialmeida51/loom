@@ -131,9 +131,10 @@ class HouseScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        val today = today(context.timeZone)
         mutableState.update { oldState ->
             oldState.copy(
-                today = today(context.timeZone),
+                today = today,
                 refreshing = true,
                 loadError = null,
             )
