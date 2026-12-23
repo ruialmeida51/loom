@@ -9,7 +9,6 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpressionWithTypeRHS
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtContainerNodeForControlStructureBody
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtFunctionType
@@ -98,7 +97,9 @@ class NoElseIfChain(config: Config) : Rule(
     override fun visitIfExpression(expression: KtIfExpression) {
         super.visitIfExpression(expression)
 
-        val isHeadOfChain = expression.parent !is KtContainerNodeForControlStructureBody
+        // Only an else belongs to the chain above; an if can also be a loop's whole body.
+        val parent = expression.parent?.parent
+        val isHeadOfChain = parent !is KtIfExpression || parent.`else` != expression
 
         if (isHeadOfChain && expression.`else` is KtIfExpression) {
             report(Finding(Entity.from(expression), description))
@@ -170,7 +171,7 @@ class MaxLineLength(config: Config) : Rule(
                 val indent = line.length - line.trimStart().length
                 val element = file.findElementAt(offset + indent) ?: file
                 val owner = PsiTreeUtil.getNonStrictParentOfType(element, KtElement::class.java)
-                // The line's own text keeps its baseline entry stable as the file changes.
+                // Named by its own text, so the finding is the same when lines above it change.
                 val entity = Entity(
                     signature = "${file.name}:${line.trim()}",
                     location = Location.from(element),

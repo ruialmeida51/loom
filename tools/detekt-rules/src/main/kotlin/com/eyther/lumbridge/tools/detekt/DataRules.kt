@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
 
 /**
  * A wire timestamp becomes an `Instant` in its data mapper, inside the DataSource's error handling,
- * so domain and presentation never parse one.
+ * so domain and presentation never parse one. `parseOrNull` is allowed: it cannot throw.
  */
 class NoInstantParse(config: Config) : Rule(
     config,

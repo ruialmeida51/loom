@@ -262,4 +262,45 @@ class HouseRulesTest {
 
         assertEquals(2, NoTypedTextInLog(Config.empty).lint(code, compile = false).size)
     }
+
+    @Test
+    fun `an if inside a loop is its own decision`() {
+        val code = """
+            fun f(items: List<Int>) {
+                for (x in items) if (x > 1) a() else if (x > 0) b() else c()
+            }
+        """.trimIndent()
+
+        assertEquals(1, NoElseIfChain(Config.empty).lint(code, compile = false).size)
+    }
+
+    @Test
+    fun `lines end at one hundred columns`() {
+        val fits = "// " + "x".repeat(97)
+        val code = "package com.example.${"a".repeat(100)}\n\n$fits\n${fits}x\n"
+
+        assertEquals(1, MaxLineLength(Config.empty).lint(code, compile = false).size)
+    }
+
+    @Test
+    fun `only core draws spinners and modal sheets`() {
+        val body = "fun f() {\n    CircularProgressIndicator()\n    ModalBottomSheet()\n}"
+        val core = "package com.eyther.lumbridge.core.presentation.components.bottomsheet\n\n$body"
+        val feature = "package com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet" +
+            "\n\n$body"
+
+        listOf(core to 0, feature to 1).forEach { (code, findings) ->
+            val spinners = NoCircularProgressIndicator(Config.empty).lint(code, compile = false)
+            val sheets = NoModalBottomSheet(Config.empty).lint(code, compile = false)
+            assertEquals(findings, spinners.size)
+            assertEquals(findings, sheets.size)
+        }
+    }
+
+    @Test
+    fun `no repositories`() {
+        val code = "interface TaskRepository\nclass TaskDataSource\nobject FeedRepository"
+
+        assertEquals(2, NoRepository(Config.empty).lint(code, compile = false).size)
+    }
 }

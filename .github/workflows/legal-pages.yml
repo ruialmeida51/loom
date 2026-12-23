@@ -9,6 +9,7 @@ on:
     paths:
       - legal-site/**
       - config/loom-legal.properties
+      - config/loom-public.properties
       - tools/build_legal_site.py
       - tools/check_legal_site.py
       - tools/website_milestones.py

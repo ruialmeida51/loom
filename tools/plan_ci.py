@@ -19,11 +19,12 @@ FAST_CHECKS_ONLY = (
     '.github/workflows/legal-pages.yml', '.github/workflows/play-release.yml',
 )
 BACKEND = ('supabase/*', 'tools/test_database.py')
-ANDROID = ('androidApp/*', 'tools/check_android_usability.sh', 'tools/verify_android_symbols.py')
-IOS = ('iosApp/*', 'tools/archive_ios_symbols.sh', 'tools/configure_firebase_ios.mjs')
+ANDROID_ONLY = ('androidApp/*', 'tools/check_android_usability.sh', 'tools/verify_android_symbols.py')
+IOS_ONLY = ('iosApp/*', 'tools/archive_ios_symbols.sh', 'tools/configure_firebase_ios.mjs')
 # The release archive takes most of an hour, so a pull request builds it only when it touches these.
-IOS_RELEASE = IOS + ('*.gradle.kts', 'gradle/*', 'gradle.properties', 'buildsystem/*')
-EVERYTHING = ('.github/workflows/ci.yml', 'tools/plan_ci.py')
+IOS_RELEASE = IOS_ONLY + ('*.gradle.kts', 'gradle/*', 'gradle.properties', 'buildsystem/*')
+EVERYTHING = ('.github/workflows/ci.yml', '.github/workflows/ci-retarget.yml', 'tools/plan_ci.py')
+CI_WORKFLOWS = ('ci.yml', 'ci-retarget.yml')
 
 
 def matches(path, patterns):
@@ -42,11 +43,12 @@ def plan(paths, on_main=False, already_tested=False):
             continue
         if matches(path, FAST_CHECKS_ONLY):
             continue
-        jobs['android'] |= not matches(path, IOS)
-        jobs['ios'] |= not matches(path, ANDROID)
-        jobs['ios_release'] |= matches(path, IOS_RELEASE) and not matches(path, ANDROID)
+        jobs['android'] |= not matches(path, IOS_ONLY)
+        jobs['ios'] |= not matches(path, ANDROID_ONLY)
+        jobs['ios_release'] |= matches(path, IOS_RELEASE) and not matches(path, ANDROID_ONLY)
     if on_main:
         jobs['ios_release'] |= jobs['ios']
+    # The release archive stays: most pull requests skip it, so this is the first time it is built.
     if already_tested:
         jobs.update(backend=False, android=False, ios=False)
     return jobs
@@ -59,8 +61,8 @@ def was_tested(commit, get):
         head = pull['head']['sha']
         if get(f'commits/{head}')['commit']['tree']['sha'] != tree:
             continue
-        runs = get(f'actions/workflows/ci.yml/runs?head_sha={head}&event=pull_request&status=success')
-        if runs['total_count']:
+        query = f'runs?head_sha={head}&event=pull_request&status=success'
+        if any(get(f'actions/workflows/{name}/{query}')['total_count'] for name in CI_WORKFLOWS):
             return True
     return False
 

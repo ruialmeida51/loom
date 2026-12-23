@@ -7,7 +7,10 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
-/** Content loading uses `a skeleton`; only components draw a spinner (button loading). */
+private const val CORE_COMPONENTS = "com.eyther.lumbridge.core.presentation.components"
+private const val CORE_BOTTOM_SHEET = "$CORE_COMPONENTS.bottomsheet"
+
+/** Content loading uses a skeleton; only core's components draw a spinner (button loading). */
 class NoCircularProgressIndicator(config: Config) : Rule(
     config,
     "Use a skeleton for content loading, or a component's loading = true for actions.",
@@ -18,7 +21,7 @@ class NoCircularProgressIndicator(config: Config) : Rule(
 
         val isSpinner = expression.calleeName() == "CircularProgressIndicator"
 
-        if (isSpinner && !expression.packageName().contains(".components")) {
+        if (isSpinner && !expression.packageName().startsWith(CORE_COMPONENTS)) {
             report(Finding(Entity.from(expression), description))
         }
     }
@@ -35,7 +38,7 @@ class NoModalBottomSheet(config: Config) : Rule(
 
         val isModalSheet = expression.calleeName() == "ModalBottomSheet"
 
-        if (isModalSheet && !expression.packageName().contains("bottomsheet")) {
+        if (isModalSheet && !expression.packageName().startsWith(CORE_BOTTOM_SHEET)) {
             report(Finding(Entity.from(expression), description))
         }
     }

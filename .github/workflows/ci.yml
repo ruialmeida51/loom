@@ -1,23 +1,23 @@
 name: Loom CI
 # A pull request into main is tested once. Branches and stacked pull requests are not, so a stack
-# runs when its last pull request is pointed at main.
+# runs when its last pull request is pointed at main (see ci-retarget.yml).
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
+  workflow_call:
   workflow_dispatch:
 concurrency:
-  # Editing a title must not cancel a run, so those events get a group of their own and do nothing.
-  group: loom-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edited' || '' }}
+  # A new commit replaces the pull request's run. Every merge to main keeps its own, because each run
+  # only looks at the files that merge changed.
+  group: loom-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   # Minutes, not an hour: everything slower waits for this and runs only for what changed.
   checks:
-    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
     permissions:
       actions: read
