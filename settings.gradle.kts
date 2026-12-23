@@ -71,3 +71,5 @@ include(":shared:games:nestguard")
 include(":shared:games:quietcolours")
 
 include(":shared:games:sockmatch")
+
+include(":shared:games:tidyup")

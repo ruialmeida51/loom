@@ -21,6 +21,7 @@ import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCar
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.components.SockMatchCard
+import com.eyther.lumbridge.games.tidyup.presentation.components.TidyUpCard
 import org.jetbrains.compose.resources.stringResource
 
 /** Each game brings its own card and keeps it up to date, so the page itself has no state. */
@@ -54,6 +55,9 @@ internal fun GamesPage(
             }
             item(key = "sock_match") {
                 SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
+            }
+            item(key = "tidy_up") {
+                TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
             }
             item(key = "engine") {
                 Text(

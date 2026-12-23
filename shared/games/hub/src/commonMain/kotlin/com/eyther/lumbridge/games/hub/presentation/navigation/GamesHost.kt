@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHos
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.navigation.SockMatchHost
+import com.eyther.lumbridge.games.tidyup.presentation.navigation.TidyUpHost
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -21,6 +22,7 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.QuietColours::class)
         subclass(GamesDestination.NestGuard::class)
         subclass(GamesDestination.SockMatch::class)
+        subclass(GamesDestination.TidyUp::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
@@ -36,6 +38,7 @@ fun GamesHost(onBack: () -> Unit) {
             GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
             GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
             GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
+            GamesDestination.TidyUp -> TidyUpHost(onBack = navigator::goBack)
         }
     }
 }

@@ -14,6 +14,7 @@ kotlin {
             api(projects.shared.games.common)
             implementation(projects.shared.games.nestguard)
             implementation(projects.shared.games.quietcolours)
+            implementation(projects.shared.games.tidyup)
             implementation(projects.shared.games.sockmatch)
             api(libs.compose.runtime)
             api(libs.compose.foundation)

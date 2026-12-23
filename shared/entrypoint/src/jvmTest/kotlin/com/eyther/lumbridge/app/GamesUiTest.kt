@@ -242,6 +242,55 @@ class GamesUiTest {
             capture("games-sock-endless")
         }
 
+    @Test
+    fun tidyUpShowsBeforeAndAfter() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = TIDY_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_tidy_up", page = "tidy_open")
+            capture("games-tidy-front")
+            onNodeWithTag("tidy_open").performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-tidy-messy")
+            repeat(MOST_HELP_FROM_BRAM) {
+                if (onAllNodesWithTag("tidy_next").fetchSemanticsNodes().isEmpty()) {
+                    onNodeWithTag("tidy_bram").performClick()
+                    mainClock.advanceTimeBy(2_500)
+                }
+            }
+            capture("games-tidy-before-and-after")
+            onNodeWithTag("tidy_next").performClick()
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("tidy_bram").assertIsDisplayed()
+        }
+
+    @Test
+    fun tidyUpKeepsWhatWasFoundAndGoesOnForEver() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = TIDY_KEY, value = CUPBOARDS_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_tidy_up", page = "tidy_finds")
+            capture("games-tidy-front-dark")
+            onNodeWithTag("tidy_finds").performScrollTo().performClick()
+            awaitTag("tidy_finds_page")
+            capture("games-tidy-finds")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("tidy_open")
+            onNodeWithTag("tidy_open").performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("tidy_bram").performClick()
+            mainClock.advanceTimeBy(600)
+            capture("games-tidy-arcade")
+            onNodeWithTag("game_leave").performClick()
+            awaitTag("tidy_wall")
+            onNodeWithTag("tidy_wall").performScrollTo().performClick()
+            awaitTag("tidy_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-tidy-wall")
+        }
+
     private fun SkikoComposeUiTest.openGame(card: String, page: String) {
         onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
         waitForPictures()
@@ -310,6 +359,12 @@ class GamesUiTest {
             "drawer":{"STRIPES":5,"GHOSTS":8,"BATS":11,"PUMPKINS":14,"CATS":17,"FROGS":20,
             "DUCKS":3,"HEARTS":1}}
         """.trimIndent()
+        const val TIDY_KEY = "game.${DemoHouseholdStore.USER}.tidy-up"
+        val CUPBOARDS_UNDER_WAY = """
+            {"nextCupboard":5,"thingsPutRight":81,"wallLength":0,
+            "finds":["DUCK","KEY","TOOTH","MUSIC","EYE"]}
+        """.trimIndent()
+        const val MOST_HELP_FROM_BRAM = 20
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val DRAWING_PAUSE = 150L
