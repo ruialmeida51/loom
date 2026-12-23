@@ -14,6 +14,11 @@ data class DinnerBookDomain(
     private val mealsByKey: Map<String, MealDomain> = meals.associateBy { it.key }
     private val daysByDate: Map<LocalDate, DinnerDayDomain> = days.associateBy { it.day }
 
+    private val daysByMeal: Map<String?, List<DinnerDayDomain>> = days
+        .filter { it.kind == DinnerKindDomain.MEAL }
+        .sortedByDescending { it.day }
+        .groupBy { mealOn(day = it)?.key }
+
     fun meal(key: String): MealDomain? = mealsByKey[key]
 
     /** Null for a meal deleted since; the day still knows what it was called. */
@@ -22,12 +27,12 @@ data class DinnerBookDomain(
 
     fun day(date: LocalDate): DinnerDayDomain? = daysByDate[date]
 
+    /** What a planned day is called, by the name its meal has now. */
+    fun nameOf(day: DinnerDayDomain): String = mealOn(day = day)?.name ?: day.title
+
     /** Planned dinners whose day has passed count as cooked. Newest first. */
-    fun timesCooked(meal: MealDomain, today: LocalDate): List<DinnerDayDomain> =
-        days
-            .filter { it.day < today && it.kind == DinnerKindDomain.MEAL }
-            .filter { mealOn(day = it)?.key == meal.key }
-            .sortedByDescending { it.day }
+    fun cookedOn(meal: MealDomain, today: LocalDate): List<DinnerDayDomain> =
+        daysByMeal[meal.key].orEmpty().filter { it.day < today }
 
     /**
      * What to propose for [today], best first. The order is a shuffle that stays put all day, with
@@ -50,7 +55,7 @@ data class DinnerBookDomain(
         val turns = cooks
             .associateWith { cook ->
                 days.count {
-                    it.cookId == cook && it.day >= first.minus(WEEK_DAYS, DateTimeUnit.DAY)
+                    it.cookId == cook && it.day >= first.minus(1, DateTimeUnit.WEEK)
                 }
             }
             .toMutableMap()
@@ -63,6 +68,5 @@ data class DinnerBookDomain(
 
     private companion object {
         const val LATELY_DAYS = 14
-        const val WEEK_DAYS = 7
     }
 }

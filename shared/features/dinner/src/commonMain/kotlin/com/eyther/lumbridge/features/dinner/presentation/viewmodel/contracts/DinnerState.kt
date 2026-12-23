@@ -1,13 +1,12 @@
 package com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts
 
-import androidx.compose.foundation.layout.size
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
+import com.eyther.lumbridge.features.dinner.domain.model.merged
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_cancel
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_delete
@@ -18,14 +17,20 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_restore_m
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_restore_title
 import com.eyther.lumbridge.features.dinner.presentation.mapper.daysOfWeek
 import com.eyther.lumbridge.features.dinner.presentation.mapper.startOfWeek
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerPlanUi
 import com.eyther.lumbridge.features.dinner.presentation.model.IngredientStatusUi
 import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
+import com.eyther.lumbridge.features.dinner.presentation.model.MealNeedsUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 
@@ -35,24 +40,29 @@ data class DinnerState(
     val book: DinnerBookDomain = DinnerBookDomain(),
     val members: ImmutableList<MemberDomain> = persistentListOf(),
     val shopping: ShoppingSnapshotDomain = ShoppingSnapshotDomain(),
+    val preferredListId: String = "",
+    // Added a moment ago, until the list itself says so.
+    val justAdded: ImmutableSet<String> = persistentSetOf(),
     val weekStart: LocalDate = today.startOfWeek(),
     val shuffles: Int = 0,
-    val atHome: Set<String> = emptySet(),
-    val servings: Map<String, Int> = emptyMap(),
+    val atHome: ImmutableSet<String> = persistentSetOf(),
+    val servings: ImmutableMap<String, Int> = persistentMapOf(),
     val loading: Boolean = true,
     val refreshing: Boolean = false,
-    val busy: Boolean = false,
+    val acting: DinnerActionUi? = null,
     val plan: DinnerPlanUi? = null,
     val deleting: MealDomain? = null,
+    val deletedKey: String? = null,
     val loadError: TextResource? = null,
     val actionError: TextResource? = null,
     val planError: TextResource? = null,
     val deleteError: TextResource? = null,
     val feedback: TextResource? = null,
 ) {
+    val busy: Boolean = acting != null
     val people: ImmutableList<MemberDomain> = members.filter { it.active }.toImmutableList()
     val list: ShoppingListDomain? = shopping
-        .resolveActiveListId(preferredId = "")
+        .resolveActiveListId(preferredId = preferredListId)
         .let { id -> shopping.activeLists.firstOrNull { it.id == id } }
     val tonight: DinnerDayDomain? = book.day(today)
 
@@ -60,25 +70,15 @@ data class DinnerState(
     val tonightMeal: MealDomain? = if (tonight == null) suggestion()
     else book.mealOn(day = tonight)
     val week: ImmutableList<LocalDate> = weekStart.daysOfWeek().toImmutableList()
+    val tonightNeeds: MealNeedsUi = tonightMeal?.let { needsUi(meal = it) } ?: MealNeedsUi()
     val emptyDays: ImmutableList<LocalDate> = week
         .filter { it >= today && book.day(it) == null }
         .toImmutableList()
 
     // What this week's dinners still need, each thing once.
-    val weekNeeds: ImmutableList<IngredientDomain> = week
-        .filter { it >= today }
-        .mapNotNull { day -> book.day(day)?.let { book.mealOn(day = it) } }
+    val weekNeeds: ImmutableList<IngredientDomain> = plannedMeals()
         .flatMap { needs(meal = it) }
-        .groupBy { it.key }
-        .map { (_, same) ->
-            same.first().copy(
-                amount = same
-                    .map { it.amount }
-                    .filter { it.isNotEmpty() }
-                    .joinToString(separator = " + ")
-                    .take(IngredientDomain.MAX_AMOUNT_LENGTH),
-            )
-        }
+        .merged()
         .toImmutableList()
     val deleteConfirmation: DestructiveConfirmationUi? = deleting?.let { meal ->
         val restores = meal.starterKey != null
@@ -97,6 +97,12 @@ data class DinnerState(
             cancelText = TextResource.Resource(Res.string.dinner_cancel),
         )
     }
+
+    private fun plannedMeals(): List<MealDomain> =
+        week
+            .filter { it >= today }
+            .mapNotNull { day -> book.day(day) }
+            .mapNotNull { planned -> book.mealOn(day = planned) }
 
     private fun suggestion(): MealDomain? {
         val meals = book.suggestions(today = today)
@@ -127,9 +133,29 @@ data class DinnerState(
         ingredients(meal = meal)
             .filter { it.status == IngredientStatusUi.NEEDED }
             .map { it.ingredient }
+            .merged()
             .toImmutableList()
 
+    private fun needsUi(meal: MealDomain): MealNeedsUi {
+        val (onList, notOnList) =
+            ingredients(meal = meal).partition { it.status == IngredientStatusUi.ON_LIST }
+        return MealNeedsUi(
+            notOnList = notOnList.toImmutableList(),
+            needed = needs(meal = meal),
+            onList = onList.map { it.ingredient.name }.toImmutableList(),
+        )
+    }
+
+    /** The next morning, "tonight" is another day, and the week may be another week. */
+    fun on(day: LocalDate): DinnerState =
+        copy(
+            today = day,
+            weekStart = if (weekStart == today.startOfWeek()) day.startOfWeek() else weekStart,
+        )
+
     private fun isOnList(ingredient: IngredientDomain): Boolean =
-        list != null &&
-            shopping.containsUncheckedItem(listId = list.id, name = ingredient.name.trim())
+        list != null && (
+            ingredient.key in justAdded ||
+                shopping.containsUncheckedItem(listId = list.id, name = ingredient.name.trim())
+        )
 }

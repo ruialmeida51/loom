@@ -228,7 +228,6 @@ class DesignFlowsUiTest {
         }
     }
 
-
     private fun hasTestTagPrefix(prefix: String): SemanticsMatcher =
         SemanticsMatcher("TestTag starts with $prefix") { node ->
             node.config.getOrNull(SemanticsProperties.TestTag)?.let {

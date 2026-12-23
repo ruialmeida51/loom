@@ -1,6 +1,6 @@
 package com.eyther.lumbridge.features.wishlists.domain
 
-import androidx.compose.foundation.layout.size
+import com.eyther.lumbridge.features.wishlists.domain.errors.WishlistsError
 import com.eyther.lumbridge.features.wishlists.domain.model.BirthdayDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishClaimDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.wishlists.domain.model.WishlistProfileDomai
 import com.eyther.lumbridge.features.wishlists.domain.model.WishlistsDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -28,7 +29,27 @@ class WishlistsDomainTest {
 
         assertEquals(90_00, wish.openMinor(userId = "you"))
         assertEquals(40_00, wish.openMinor(userId = "marta"))
-        assertTrue(wish.shared)
+        assertTrue(wish.chippedIn)
+    }
+
+    @Test
+    fun aPriceLoweredBelowWhatWasPromisedLeavesNothingOpen() {
+        val claims = listOf(WishClaimDomain(userId = "sam", amountMinor = 40_00))
+
+        assertEquals(0, wish(price = 30_00, claims = claims).openMinor(userId = "you"))
+        assertEquals(0, wish(price = null, claims = claims).openMinor(userId = "you"))
+    }
+
+    @Test
+    fun aLinkGetsTheStartABrowserNeeds() {
+        val lamp = wish().copy(link = " ikea.com/lamp ")
+
+        assertEquals("https://ikea.com/lamp", lamp.validated().link)
+        assertEquals("http://a.pt", lamp.copy(link = "http://a.pt").validated().link)
+        assertEquals("", lamp.copy(link = " ").validated().link)
+        listOf("the blue one", "javascript://a.b").forEach { link ->
+            assertFailsWith<WishlistsError.InvalidLink> { lamp.copy(link = link).validated() }
+        }
     }
 
     @Test
@@ -36,7 +57,7 @@ class WishlistsDomainTest {
         val wish = wish(claims = listOf(WishClaimDomain(userId = "sam", amountMinor = null)))
 
         assertTrue(wish.taken)
-        assertFalse(wish.shared)
+        assertFalse(wish.chippedIn)
     }
 
     @Test
@@ -49,7 +70,7 @@ class WishlistsDomainTest {
             ),
         )
 
-        assertEquals(1, lists.newWishes(ownerId = "alex", today = today))
+        assertEquals(1, lists.newWishCount(ownerId = "alex", today = today))
         assertEquals(2, lists.listedWishes(ownerId = "alex").size)
         // Whoever took the removed one still sees it, to know not to buy it.
         assertEquals(3, lists.openWishes(ownerId = "alex").size)

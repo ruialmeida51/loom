@@ -2,6 +2,8 @@
     <string name="ui_try_again">Try again</string>
     <string name="error_title_missing">Say what it is first.</string>
     <string name="error_invalid_price">Enter a price above zero, or leave it empty.</string>
+    <string name="error_invalid_link">That link doesn’t look right. Copy it from the browser.</string>
+    <string name="error_revealed">This was already shown, so it can’t change hands now.</string>
     <string name="error_taken">Somebody else is already getting this.</string>
     <string name="error_no_price">This wish has no price to share.</string>
     <string name="error_too_much">That’s more than what is still missing.</string>
@@ -47,7 +49,6 @@
     <string name="wish_who_sees">Who can see my list</string>
     <string name="wish_everyone_sees">Everyone at home</string>
     <string name="wish_nobody_sees">Nobody</string>
-    <string name="wish_and">%1$s and %2$s</string>
     <string name="wish_you">You</string>
     <string name="wish_from">From %1$s</string>
     <string name="wish_add">Add a wish</string>
@@ -144,4 +145,7 @@
         <item quantity="other">%1$d new</item>
     </plurals>
     <string name="wish_close">Close</string>
+    <string name="wishlist_received">Already have it</string>
+    <string name="wishlist_visibility">Who can see my list</string>
+    <string name="wishlist_share_ideas">Show an idea to %1$s</string>
 </resources>

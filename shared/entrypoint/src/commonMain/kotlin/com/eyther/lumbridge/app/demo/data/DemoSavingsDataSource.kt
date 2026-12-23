@@ -25,38 +25,42 @@ class DemoSavingsDataSource(private val store: DemoHouseholdStore) : SavingsData
         store.savingsGoals.update { goals -> goals.filterNot { it.id == goal.id } }
     }
 
-    override suspend fun addEntry(entry: SavingsEntryDomain) = safeCall {
-        change(goalId = entry.goalId) { goal ->
-            val entries = (goal.entries + entry).sortedByDescending { it.happenedOn }
-            goal.copy(entries = entries)
+    override suspend fun addEntry(entry: SavingsEntryDomain, monthly: Boolean) = safeCall {
+        changeGoal(goalId = entry.goalId) { goal ->
+            val entries = (listOf(entry) + goal.entries).sortedByDescending { it.happenedOn }
+            val added = goal.copy(entries = entries)
+            if (monthly) added.withSchedule(amountMinor = entry.amountMinor) else added
         }
     }
 
     override suspend fun deleteEntry(entry: SavingsEntryDomain) = safeCall {
-        change(goalId = entry.goalId) { goal ->
+        changeGoal(goalId = entry.goalId) { goal ->
             goal.copy(entries = goal.entries.filterNot { it.id == entry.id })
         }
     }
 
     override suspend fun setSchedule(goalId: String, amountMinor: Long?) = safeCall {
+        changeGoal(goalId = goalId) { goal -> goal.withSchedule(amountMinor = amountMinor) }
+    }
+
+    private fun SavingsGoalDomain.withSchedule(amountMinor: Long?): SavingsGoalDomain {
         val userId = store.context.userId
         val today = today(store.context.timeZone)
         val own = amountMinor?.let {
             SavingsScheduleDomain(
-                goalId = goalId,
+                goalId = id,
                 memberId = userId,
                 amountMinor = it,
                 nextOn = LocalDate(year = today.year, month = today.month, day = 1)
                     .plus(1, DateTimeUnit.MONTH),
             )
         }
-        change(goalId = goalId) { goal ->
-            val others = goal.schedules.filterNot { it.memberId == userId }
-            goal.copy(schedules = others + listOfNotNull(own))
-        }
+        return copy(
+            schedules = schedules.filterNot { it.memberId == userId } + listOfNotNull(own),
+        )
     }
 
-    private fun change(
+    private fun changeGoal(
         goalId: String,
         change: (goal: SavingsGoalDomain) -> SavingsGoalDomain,
     ) {

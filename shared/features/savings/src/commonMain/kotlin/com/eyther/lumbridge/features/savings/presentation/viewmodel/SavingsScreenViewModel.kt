@@ -22,14 +22,15 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_d
 import com.eyther.lumbridge.features.savings.generated.resources.savings_goal_deleted
 import com.eyther.lumbridge.features.savings.generated.resources.savings_goal_saved
 import com.eyther.lumbridge.features.savings.generated.resources.savings_money_added
+import com.eyther.lumbridge.features.savings.generated.resources.savings_money_taken
 import com.eyther.lumbridge.features.savings.generated.resources.savings_schedule_stopped
 import com.eyther.lumbridge.features.savings.presentation.mapper.toSavingsTextResource
+import com.eyther.lumbridge.features.savings.presentation.model.SavingsDeletionUi
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsState
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,6 +73,7 @@ class SavingsScreenViewModel(
                     when (result) {
                         is AppResult.Success ->
                             copy(
+                                today = today(context.timeZone),
                                 goals = result.value.toImmutableList(),
                                 loading = false,
                                 refreshing = false,
@@ -123,10 +125,12 @@ class SavingsScreenViewModel(
         showFeedback(Res.string.savings_goal_saved)
     }
 
-    override fun onMoneySaved() {
-        logManager.debug(TAG, "📝 onMoneySaved()")
+    override fun onMoneySaved(takenOut: Boolean) {
+        logManager.debug(TAG, "📝 onMoneySaved(takenOut($takenOut))")
 
-        showFeedback(Res.string.savings_money_added)
+        showFeedback(
+            if (takenOut) Res.string.savings_money_taken else Res.string.savings_money_added,
+        )
     }
 
     override fun onDeleteGoal(goal: SavingsGoalDomain) {
@@ -135,8 +139,7 @@ class SavingsScreenViewModel(
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
-                deletingGoal = goal,
-                deletingEntry = null,
+                deleting = SavingsDeletionUi.Goal(goal = goal),
                 deleteError = null,
             )
         }
@@ -148,8 +151,7 @@ class SavingsScreenViewModel(
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
-                deletingGoal = null,
-                deletingEntry = entry,
+                deleting = SavingsDeletionUi.Entry(entry = entry),
                 deleteError = null,
             )
         }
@@ -158,9 +160,8 @@ class SavingsScreenViewModel(
     override fun onConfirmDelete() {
         logManager.debug(TAG, "📝 onConfirmDelete()")
 
-        val goal = state.value.deletingGoal
-        val entry = state.value.deletingEntry
-        if (state.value.busy || (goal == null && entry == null)) return
+        val deleting = state.value.deleting ?: return
+        if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
                 busy = true,
@@ -168,18 +169,20 @@ class SavingsScreenViewModel(
             )
         }
         launch {
-            val result = when {
-                goal != null -> deleteSavingsGoalUseCase(goal = goal)
-                entry != null -> deleteSavingsEntryUseCase(entry = entry)
-                else -> AppResult.Success(Unit)
+            val result = when (deleting) {
+                is SavingsDeletionUi.Goal -> deleteSavingsGoalUseCase(goal = deleting.goal)
+                is SavingsDeletionUi.Entry -> deleteSavingsEntryUseCase(entry = deleting.entry)
             }
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
                         oldState.copy(
                             busy = false,
-                            deletingGoal = null,
-                            deletingEntry = null,
+                            deleting = null,
+                            deletedGoalId = when (deleting) {
+                                is SavingsDeletionUi.Goal -> deleting.goal.id
+                                is SavingsDeletionUi.Entry -> oldState.deletedGoalId
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -190,8 +193,10 @@ class SavingsScreenViewModel(
             }
             if (result is AppResult.Success)
                 showFeedback(
-                    if (goal != null) Res.string.savings_goal_deleted
-                    else Res.string.savings_entry_deleted,
+                    when (deleting) {
+                        is SavingsDeletionUi.Goal -> Res.string.savings_goal_deleted
+                        is SavingsDeletionUi.Entry -> Res.string.savings_entry_deleted
+                    },
                 )
         }
     }
@@ -202,8 +207,7 @@ class SavingsScreenViewModel(
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
-                deletingGoal = null,
-                deletingEntry = null,
+                deleting = null,
                 deleteError = null,
             )
         }

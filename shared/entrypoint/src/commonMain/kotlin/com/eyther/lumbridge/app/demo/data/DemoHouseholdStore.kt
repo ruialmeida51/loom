@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.app.demo.data
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.todayIso

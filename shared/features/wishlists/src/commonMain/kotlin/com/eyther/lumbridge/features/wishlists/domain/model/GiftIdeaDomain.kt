@@ -20,6 +20,8 @@ data class GiftIdeaDomain(
     val givenOn: LocalDate? = null,
     val version: Long = 0,
 ) {
+    val isNew: Boolean = version == 0L
+
     fun validated(): GiftIdeaDomain {
         requireDomain(title.isNotBlank()) { WishlistsError.TitleMissing() }
         return copy(title = title.trim(), detail = detail.trim())

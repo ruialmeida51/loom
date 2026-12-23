@@ -26,6 +26,7 @@ import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -46,7 +47,6 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_who_sees
 import com.eyther.lumbridge.features.wishlists.presentation.components.RowChevron
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishRow
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.namesText
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
@@ -144,7 +144,7 @@ private fun LazyListScope.myWishlistItems(
                     // Two names fit a line; a full house is easier said whole.
                     viewers.size == othersCount && othersCount > 2 ->
                         stringResource(Res.string.wish_everyone_sees)
-                    else -> namesText(viewers.map { it.name })
+                    else -> joinedText(viewers.map { it.name })
                 },
                 glyph = Glyph.HOUSEHOLD,
                 glyphTone = LoomTone.MINT,
@@ -165,7 +165,7 @@ private fun LazyListScope.myWishlistItems(
                             description = wish.claims?.let { claims ->
                                 stringResource(
                                     Res.string.wish_from,
-                                    namesText(
+                                    joinedText(
                                         claims.mapNotNull { claim ->
                                             members.firstOrNull { it.id == claim.userId }?.name
                                         },

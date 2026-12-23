@@ -39,6 +39,7 @@ declare
     lines jsonb := '[{"name": "Chickpeas", "amount": "2 tins"}]';
 begin
     perform pg_temp.sign_in(ana);
+    perform public.save_dinner_meal(home, curry, 0, null, 'Chickpea cury', 30, 3, lines, '', array[ben]);
     perform public.save_dinner_meal(home, curry, 0, null, 'Chickpea curry', 30, 3, lines, '', array[ben]);
     assert pg_temp.fails_with(format('select public.save_dinner_meal(%L, gen_random_uuid(), 0, null, ''x'', 1, 1, ''[{"name": " "}]'', '''', ''{}'')', home), 'dinner.invalid_ingredient');
     assert pg_temp.fails_with(format('select public.save_dinner_meal(%L, gen_random_uuid(), 0, null, ''x'', 1, 1, ''[]'', '''', array[%L::uuid])', home, outsider), 'dinner.not_a_member');
@@ -53,6 +54,9 @@ begin
     perform public.plan_dinners(home, '[{"day": "2026-12-22", "kind": "away", "title": "Porto weekend"}]');
     perform public.plan_dinners(home, '[{"day": "2026-12-22"}]');
     assert (select count(*) from public.dinner_days) = 1, 'A day with no kind is cleared';
+    perform public.plan_dinners(home, '[{"day": "2026-12-21", "kind": "away", "only_if_empty": true}, {"day": "2026-12-24", "kind": "away", "only_if_empty": true}]');
+    assert (select count(*) from public.dinner_days where kind = 'away') = 1, 'Filling the week keeps what somebody planned';
+    perform public.plan_dinners(home, '[{"day": "2026-12-24"}]');
     perform public.delete_dinner_meal(home, curry, 1);
     assert (select title from public.dinner_days) = 'Chickpea curry' and (select meal_id from public.dinner_days) is null,
         'Deleting a meal keeps what was cooked';
@@ -60,5 +64,15 @@ begin
     perform pg_temp.sign_in(outsider);
     assert not exists (select 1 from public.dinner_days) and not exists (select 1 from public.dinner_meals), 'Outsiders see nothing';
     assert pg_temp.fails_with(format('select public.plan_dinners(%L, ''[{"day": "2026-12-23"}]'')', home), 'dinner.access_denied');
+end $$;
+reset role;
+do $$
+declare
+    home uuid := current_setting('loom.test.home')::uuid;
+    cat uuid := '00000000-0000-4000-8000-00000000f3a3';
+begin
+    insert into public.dinner_days(household_id, day, kind, cook_id) values (home, current_date + 2, 'leftovers', cat);
+    update public.household_members set active = false where household_id = home and user_id = cat;
+    assert (select cook_id from public.dinner_days where day = current_date + 2) is null, 'Somebody who left is not cooking';
 end $$;
 rollback;

@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.wishlists.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.AmountBar
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomButton
@@ -37,6 +37,7 @@ import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
 import com.eyther.lumbridge.features.wishlists.domain.model.WishClaimDomain
@@ -77,11 +78,12 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_you
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_you_buy
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_you_get
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.toMoney
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
+import com.eyther.lumbridge.features.wishlists.presentation.model.WishActionUi
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistConfirmationUi
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -103,7 +105,8 @@ fun WishScreen(viewModel: WishlistsScreenViewModelContract, wishId: String) {
                     wish = wish,
                     members = state.members,
                     userId = state.userId,
-                    busy = state.busy,
+                    acting = state.acting,
+                    enabled = !state.busy,
                     onTake = { viewModel.onTakeWish(wish = wish) },
                     onRelease = { viewModel.onReleaseWish(wish = wish) },
                     onChipIn = { viewModel.onChipIn(wish = wish) },
@@ -128,16 +131,13 @@ fun WishScreen(viewModel: WishlistsScreenViewModelContract, wishId: String) {
                 currency = state.currency,
                 busy = state.busy,
                 // An address that opens nothing, such as one typed by hand, is left alone.
-                onLink = { runCatching { links.openUri(webLink(address = wish.link)) } },
+                onLink = { runCatching { links.openUri(wish.link) } },
                 onBuyer = { userId -> viewModel.onBuyer(wish = wish, userId = userId) },
                 onPaidBack = { paid -> viewModel.onPaidBack(wish = wish, paidBack = paid) },
                 onReveal = { viewModel.onAsk(WishlistConfirmationUi.Reveal(wish = wish)) },
             )
     }
 }
-
-private fun webLink(address: String): String =
-    if ("://" in address) address else "https://$address"
 
 private fun LazyListScope.wishItems(
     wish: WishDomain,
@@ -161,7 +161,7 @@ private fun LazyListScope.wishItems(
             )
         }
     item(key = "givers") {
-        if (wish.shared)
+        if (wish.chippedIn)
             PromisedCard(wish = wish, members = members, userId = userId, currency = currency)
         else GiverCard(wish = wish, members = members, userId = userId, currency = currency)
     }
@@ -175,10 +175,12 @@ private fun LazyListScope.wishItems(
                 )
             }
         }
-    if (wish.shared && wish.claimOf(userId = userId) != null)
+    val mine = wish.claimOf(userId = userId)
+    if (wish.chippedIn && mine != null)
         item(key = "buying") {
             BuyingRows(
                 wish = wish,
+                mine = mine,
                 members = members,
                 userId = userId,
                 currency = currency,
@@ -196,7 +198,7 @@ private fun LazyListScope.wishItems(
                     text = stringResource(Res.string.wish_revealed, ownerName),
                 )
             }
-        wish.canReveal && wish.claimOf(userId = userId) != null ->
+        wish.canReveal && mine != null ->
             item(key = "reveal") {
                 GroupedSurface {
                     NavigationRow(
@@ -346,6 +348,7 @@ private fun GiverRow(
 @Composable
 private fun BuyingRows(
     wish: WishDomain,
+    mine: WishClaimDomain,
     members: ImmutableList<MemberDomain>,
     userId: String,
     currency: String,
@@ -353,7 +356,6 @@ private fun BuyingRows(
     onBuyer: (userId: String) -> Unit,
     onPaidBack: (paid: Boolean) -> Unit,
 ) {
-    val mine = wish.claimOf(userId = userId) ?: return
     val buyer = wish.claims
         ?.firstOrNull { it.buyer }
         ?.let { claim -> members.firstOrNull { it.id == claim.userId } }
@@ -448,76 +450,110 @@ private fun WishActions(
     wish: WishDomain,
     members: ImmutableList<MemberDomain>,
     userId: String,
-    busy: Boolean,
+    acting: WishActionUi?,
+    enabled: Boolean,
     onTake: () -> Unit,
     onRelease: () -> Unit,
     onChipIn: () -> Unit,
     onRemind: () -> Unit,
 ) {
     val mine = wish.claimOf(userId = userId)
-    val others = wish.othersClaims(userId = userId)
-    val open = !wish.removed && !wish.received
-    // Someone else getting the whole thing, or a present already given, leaves nothing to do.
-    if (mine == null && (!open || (wish.taken && !wish.shared))) return
+    // A present already given or shown stays with whoever got it.
+    val open = !wish.removed && !wish.received && !wish.revealed
+    val canChipIn = open && wish.openMinor(userId = userId) > 0
+    when {
+        mine != null && wish.chippedIn && canChipIn ->
+            OwnPartActions(
+                others = wish.othersClaims(userId = userId).toImmutableList(),
+                members = members,
+                acting = acting,
+                enabled = enabled,
+                onChipIn = onChipIn,
+                onRemind = onRemind,
+            )
+        mine != null ->
+            ActionsRow {
+                LoomTonalButton(
+                    modifier = Modifier.fillMaxWidth().testTag("release_wish"),
+                    text = stringResource(
+                        if (open && !wish.chippedIn) Res.string.wish_undo
+                        else Res.string.wish_let_go,
+                    ),
+                    loading = acting == WishActionUi.RELEASE,
+                    enabled = enabled,
+                    onClick = onRelease,
+                )
+            }
+        open && !wish.taken ->
+            ActionsRow {
+                LoomButton(
+                    modifier = Modifier.weight(1f).testTag("take_wish"),
+                    text = stringResource(Res.string.wish_get_it),
+                    loading = acting == WishActionUi.TAKE,
+                    enabled = enabled,
+                    onClick = onTake,
+                )
+                if (canChipIn)
+                    LoomSoftButton(
+                        modifier = Modifier.testTag("chip_in"),
+                        text = stringResource(Res.string.wish_chip_in),
+                        enabled = enabled,
+                        onClick = onChipIn,
+                    )
+            }
+        wish.chippedIn && canChipIn ->
+            ActionsRow {
+                LoomButton(
+                    modifier = Modifier.fillMaxWidth().testTag("chip_in"),
+                    text = stringResource(Res.string.wish_chip_in),
+                    enabled = enabled,
+                    onClick = onChipIn,
+                )
+            }
+        // Somebody else is getting it, or it was given: there is nothing left to do.
+        else -> Unit
+    }
+}
+
+@Composable
+private fun OwnPartActions(
+    others: ImmutableList<WishClaimDomain>,
+    members: ImmutableList<MemberDomain>,
+    acting: WishActionUi?,
+    enabled: Boolean,
+    onChipIn: () -> Unit,
+    onRemind: () -> Unit,
+) {
+    val onlyOther = others.singleOrNull()?.let { claim ->
+        members.firstOrNull { it.id == claim.userId }
+    }
+    ActionsRow {
+        LoomButton(
+            modifier = Modifier.weight(1f).testTag("chip_in"),
+            text = stringResource(Res.string.wish_change_part),
+            enabled = enabled,
+            onClick = onChipIn,
+        )
+        if (others.isNotEmpty())
+            LoomSoftButton(
+                modifier = Modifier.testTag("remind_givers"),
+                text = if (onlyOther == null) stringResource(Res.string.wish_remind_others)
+                else stringResource(Res.string.wish_remind_one, onlyOther.name),
+                loading = acting == WishActionUi.REMIND,
+                enabled = enabled,
+                onClick = onRemind,
+            )
+    }
+}
+
+@Composable
+private fun ActionsRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier.padding(
             horizontal = LoomSpacing.content,
             vertical = LoomSpacing.medium,
         ),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
-    ) {
-        when {
-            !open ->
-                LoomTonalButton(
-                    modifier = Modifier.fillMaxWidth().testTag("release_wish"),
-                    text = stringResource(Res.string.wish_let_go),
-                    loading = busy,
-                    onClick = onRelease,
-                )
-            !wish.taken -> {
-                LoomButton(
-                    modifier = Modifier.weight(1f).testTag("take_wish"),
-                    text = stringResource(Res.string.wish_get_it),
-                    loading = busy,
-                    onClick = onTake,
-                )
-                if (wish.priceMinor != null)
-                    LoomSoftButton(
-                        modifier = Modifier.testTag("chip_in"),
-                        text = stringResource(Res.string.wish_chip_in),
-                        enabled = !busy,
-                        onClick = onChipIn,
-                    )
-            }
-            !wish.shared ->
-                LoomTonalButton(
-                    modifier = Modifier.fillMaxWidth().testTag("release_wish"),
-                    text = stringResource(Res.string.wish_undo),
-                    loading = busy,
-                    onClick = onRelease,
-                )
-            else -> {
-                LoomButton(
-                    modifier = Modifier.weight(1f).testTag("chip_in"),
-                    text = stringResource(
-                        if (mine == null) Res.string.wish_chip_in
-                        else Res.string.wish_change_part,
-                    ),
-                    loading = busy,
-                    onClick = onChipIn,
-                )
-                if (mine != null && others.isNotEmpty())
-                    LoomSoftButton(
-                        modifier = Modifier.testTag("remind_givers"),
-                        text = others
-                            .singleOrNull()
-                            ?.let { claim -> members.firstOrNull { it.id == claim.userId } }
-                            ?.let { stringResource(Res.string.wish_remind_one, it.name) }
-                            ?: stringResource(Res.string.wish_remind_others),
-                        enabled = !busy,
-                        onClick = onRemind,
-                    )
-            }
-        }
-    }
+        content = content,
+    )
 }

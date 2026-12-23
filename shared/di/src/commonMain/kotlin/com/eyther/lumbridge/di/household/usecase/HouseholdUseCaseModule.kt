@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDat
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
+import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
@@ -949,4 +950,10 @@ class HouseholdUseCaseModule {
     fun provideSetWishReceivedUseCase(
         wishlistsDataSource: WishlistsDataSource,
     ): SetWishReceivedUseCase = SetWishReceivedUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideAddIngredientsToListUseCase(
+        addShoppingItemsUseCase: AddShoppingItemsUseCase,
+    ): AddIngredientsToListUseCase =
+        AddIngredientsToListUseCase(addShoppingItemsUseCase = addShoppingItemsUseCase)
 }

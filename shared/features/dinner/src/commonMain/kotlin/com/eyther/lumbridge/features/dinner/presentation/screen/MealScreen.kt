@@ -23,13 +23,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.components.QuietNote
+import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -60,12 +60,13 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_notes
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_plan_it
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_times_cooked
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_vegetarian
+import com.eyther.lumbridge.features.dinner.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.dinner.presentation.components.IngredientRows
 import com.eyther.lumbridge.features.dinner.presentation.components.MealPicture
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -93,7 +94,7 @@ fun MealScreen(viewModel: DinnerScreenViewModelContract, mealKey: String) {
             needed = meal?.let { state.needs(meal = it) } ?: persistentListOf(),
             servings = meal?.let { state.servingsFor(meal = it) } ?: 1,
             cooked = meal
-                ?.let { state.book.timesCooked(meal = it, today = state.today) }
+                ?.let { state.book.cookedOn(meal = it, today = state.today) }
                 .orEmpty()
                 .toImmutableList(),
             members = state.members,
@@ -101,8 +102,10 @@ fun MealScreen(viewModel: DinnerScreenViewModelContract, mealKey: String) {
             today = state.today,
             listName = state.list?.name,
             loading = state.loading,
-            busy = state.busy,
+            acting = state.acting,
+            loadError = state.loadError,
             error = state.actionError,
+            onRetry = viewModel::onRefresh,
             onServings = { servings ->
                 meal?.let { viewModel.onServingsChanged(meal = it, servings = servings) }
             },
@@ -126,8 +129,10 @@ private fun InnerMealScreen(
     today: LocalDate,
     listName: String?,
     loading: Boolean,
-    busy: Boolean,
+    acting: DinnerActionUi?,
+    loadError: TextResource?,
     error: TextResource?,
+    onRetry: () -> Unit,
     onServings: (servings: Int) -> Unit,
     onToggle: (ingredient: IngredientDomain, atHome: Boolean) -> Unit,
     onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
@@ -140,14 +145,27 @@ private fun InnerMealScreen(
             contentPadding = PaddingValues(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
+            loadError?.let { message ->
+                item(key = "load_error") {
+                    RetryNotice(
+                        message = message,
+                        onRetry = onRetry,
+                        retryText = stringResource(Res.string.ui_try_again),
+                    )
+                }
+            }
             if (meal == null) {
                 item(key = "missing") {
-                    if (loading) LoadingRows()
-                    else
-                        Text(
-                            text = stringResource(Res.string.dinner_gone),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                    when {
+                        loading -> LoadingRows()
+                        // It may well be there; the notice above says why it isn't shown.
+                        loadError != null -> Unit
+                        else ->
+                            Text(
+                                text = stringResource(Res.string.dinner_gone),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                    }
                 }
                 return@LazyColumn
             }
@@ -161,7 +179,9 @@ private fun InnerMealScreen(
                 )
             }
             if (meal.minutes != null || meal.tags.isNotEmpty())
-                item(key = "facts") { MealFacts(minutes = meal.minutes, tags = meal.tags) }
+                item(key = "facts") {
+                    MealFacts(minutes = meal.minutes, tags = meal.tags.toImmutableList())
+                }
             error?.let { message ->
                 item(key = "error") { ErrorNotice(message = message, onDismiss = onDismissError) }
             }
@@ -198,7 +218,7 @@ private fun InnerMealScreen(
             MealActions(
                 needed = needed,
                 listName = listName,
-                busy = busy,
+                acting = acting,
                 onAddToList = onAddToList,
                 onPlan = onPlan,
             )
@@ -209,7 +229,7 @@ private fun InnerMealScreen(
 private fun MealActions(
     needed: ImmutableList<IngredientDomain>,
     listName: String?,
-    busy: Boolean,
+    acting: DinnerActionUi?,
     onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
     onPlan: () -> Unit,
 ) {
@@ -225,20 +245,21 @@ private fun MealActions(
             LoomButton(
                 modifier = Modifier.fillMaxWidth().testTag("plan_meal"),
                 text = plan,
-                enabled = !busy,
+                enabled = acting == null,
                 onClick = onPlan,
             )
         else {
             LoomButton(
                 modifier = Modifier.weight(1f).testTag("add_meal_needs"),
                 text = stringResource(Res.string.dinner_add_to, needed.size, listName),
-                loading = busy,
+                loading = acting == DinnerActionUi.ADD_TO_LIST,
+                enabled = acting == null,
                 onClick = { onAddToList(needed) },
             )
             LoomTonalButton(
                 modifier = Modifier.testTag("plan_meal"),
                 text = plan,
-                enabled = !busy,
+                enabled = acting == null,
                 onClick = onPlan,
             )
         }
@@ -246,7 +267,7 @@ private fun MealActions(
 }
 
 @Composable
-private fun MealFacts(minutes: Int?, tags: List<MealTagDomain>) {
+private fun MealFacts(minutes: Int?, tags: ImmutableList<MealTagDomain>) {
     Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         minutes?.let {
             FactPill(text = stringResource(Res.string.dinner_minutes_short, it), timed = true)

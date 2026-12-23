@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.update
 class DemoWishlistsDataSource(private val store: DemoHouseholdStore) : WishlistsDataSource {
     private val userId = store.context.userId
 
-    override fun stream() = store.wishlists.map { AppResult.Success(it) }
+    override fun stream() = store.wishlists.map { lists ->
+        AppResult.Success(lists.copy(wishes = lists.wishes.map { it.asSeenByUser() }))
+    }
 
     override suspend fun saveWish(wish: WishDomain) = safeCall {
         val saved = wish.copy(
@@ -108,6 +110,9 @@ class DemoWishlistsDataSource(private val store: DemoHouseholdStore) : Wishlists
             )
         }
     }
+
+    private fun WishDomain.asSeenByUser(): WishDomain =
+        if (ownerId == userId && !revealed) copy(claims = null) else this
 
     private fun changeWish(id: String, change: (wish: WishDomain) -> WishDomain) {
         store.wishlists.update { lists ->

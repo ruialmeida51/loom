@@ -41,6 +41,7 @@ declare
 begin
     perform pg_temp.sign_in(ana);
     perform public.save_wish(home, boots, 0, 'Hiking boots', 'Size 41', '', 13000);
+    perform public.save_wish(home, book, 0, 'Cookbok', '', 'https://example.org/book', null);
     perform public.save_wish(home, book, 0, 'Cookbook', '', 'https://example.org/book', null);
     untouched := public.household_wishlists(home);
 
@@ -91,6 +92,9 @@ begin
     perform public.reveal_wish(home, boots);
     perform pg_temp.sign_in(ana);
     assert public.household_wishlists(home)::text like '%5000%', 'Once shown, the owner can say thank you';
+    perform public.receive_wish(home, boots, false);
+    assert not public.household_wishlists(home)::text like '%5000%', 'A wish still to be granted is a secret again';
+    perform public.receive_wish(home, boots, true);
 
     -- Hidden lists.
     perform public.save_wishlist_profile(home, 2, 29, 'both', array[cat]);
@@ -102,6 +106,7 @@ begin
 
     -- A removed wish tells only the person who had taken it.
     perform pg_temp.sign_in(ana);
+    perform public.delete_wish(home, book);
     perform public.delete_wish(home, book);
     assert not public.household_wishlists(home)::text like '%Cookbook%';
     assert not exists (select 1 from public.notifications), 'Its owner is told nothing';
@@ -116,6 +121,91 @@ begin
 end $$;
 
 reset role;
+
+create function pg_temp.leaves(p_home uuid, p_user uuid) returns void language sql as $$
+    update public.household_members set active = false where household_id = p_home and user_id = p_user;
+$$;
+create function pg_temp.returns(p_home uuid, p_user uuid) returns void language sql as $$
+    update public.household_members set active = true where household_id = p_home and user_id = p_user;
+$$;
+
+do $$
+declare
+    home uuid := current_setting('loom.test.home')::uuid;
+    ana uuid := '00000000-0000-4000-8000-00000000f4a1';
+    ben uuid := '00000000-0000-4000-8000-00000000f4a2';
+    cat uuid := '00000000-0000-4000-8000-00000000f4a3';
+    lamp uuid := gen_random_uuid();
+    rug uuid := gen_random_uuid();
+    zone text;
+    today date;
+    untouched jsonb;
+begin
+    perform pg_temp.sign_in(ana);
+    perform public.save_wishlist_profile(home, 2, 28, 'both', '{}');
+    perform public.save_wish(home, lamp, 0, 'Lamp', '', '', 8000);
+    perform public.save_wish(home, rug, 0, 'Rug', '', '', null);
+    untouched := public.household_wishlists(home);
+
+    -- Someone who leaves takes their promises with them.
+    perform pg_temp.sign_in(ben);
+    perform public.claim_wish(home, rug, null);
+    perform public.claim_wish(home, lamp, 6000);
+    perform public.set_wish_buyer(home, lamp, ben);
+    perform pg_temp.sign_in(cat);
+    perform public.claim_wish(home, lamp, 2000);
+    perform public.set_wish_paid_back(home, lamp, true);
+    perform pg_temp.leaves(home, ben);
+    assert not (select paid_back from public.wish_claims where wish_id = lamp), 'The buyer they had paid is gone';
+    perform public.claim_wish(home, rug, null);
+    perform public.claim_wish(home, lamp, 8000);
+    perform pg_temp.returns(home, ben);
+    assert (select count(*) from public.wish_claims where wish_id in (lamp, rug)) = 2, 'Coming back does not take a present again';
+
+    -- Hiding a list lets go of what that person had taken, and tells its owner nothing.
+    perform pg_temp.sign_in(ana);
+    perform public.save_wishlist_profile(home, 2, 28, 'both', array[cat]);
+    assert public.household_wishlists(home) -> 'wishes' = untouched -> 'wishes';
+    assert not exists (select 1 from public.notifications where user_id = ana);
+    assert (select count(*) from public.notifications where user_id = cat and event_key in ('wish-removed:' || lamp, 'wish-removed:' || rug)) = 2;
+    perform pg_temp.sign_in(ben);
+    perform public.claim_wish(home, rug, null);
+    perform pg_temp.sign_in(ana);
+    perform public.save_wishlist_profile(home, 2, 28, 'both', '{}');
+
+    -- The birthday lasts until midnight at home, wherever the server is.
+    update public.wish_claims set created_at = now() - interval '40 days' where wish_id = rug;
+    foreach zone in array array['Pacific/Pago_Pago', 'Pacific/Kiritimati'] loop
+        update public.households set time_zone = zone where id = home;
+        today := (now() at time zone zone)::date;
+        update public.wishlist_profiles set birthday_month = extract(month from today), birthday_day = extract(day from today)
+        where household_id = home and user_id = ana;
+        assert not (select loom_private.can_reveal_wish(w) from public.wishes w where id = rug), 'Not on the day itself';
+        update public.wishlist_profiles set birthday_month = extract(month from today - 1), birthday_day = extract(day from today - 1)
+        where household_id = home and user_id = ana;
+        assert (select loom_private.can_reveal_wish(w) from public.wishes w where id = rug), 'The day after';
+    end loop;
+
+    -- After the secret is out, a new promise would not be one.
+    perform pg_temp.sign_in(ben);
+    perform public.reveal_wish(home, rug);
+    perform public.release_wish(home, rug);
+    perform pg_temp.sign_in(cat);
+    perform public.claim_wish(home, rug, null);
+    perform pg_temp.sign_in(ana);
+    assert not public.household_wishlists(home)::text like '%"revealed": true, "claims": [%' and public.household_wishlists(home) -> 'wishes'
+        @> jsonb_build_array(jsonb_build_object('id', rug, 'revealed', false, 'claims', null)), 'The next promise is a secret again';
+    perform pg_temp.sign_in(cat);
+    perform public.release_wish(home, rug);
+    perform pg_temp.sign_in(ben);
+    perform public.claim_wish(home, lamp, 1000);
+    perform pg_temp.sign_in(ana);
+    update public.wishes set revealed_at = now() where id = lamp;
+    perform pg_temp.sign_in(cat);
+    assert pg_temp.fails_with(format('select public.claim_wish(%L, %L, 1000)', home, lamp), 'wishlists.revealed');
+    delete from public.wishlist_profiles where user_id = cat;
+    delete from public.notifications;
+end $$;
 -- Two weeks before someone's birthday, the others hear about it once. They do not.
 update public.households set time_zone = zone.name from (
     select name from pg_timezone_names where extract(hour from now() at time zone name) between 10 and 20

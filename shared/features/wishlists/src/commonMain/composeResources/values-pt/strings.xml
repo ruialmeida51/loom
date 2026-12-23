@@ -2,6 +2,8 @@
     <string name="ui_try_again">Tentar outra vez</string>
     <string name="error_title_missing">Diz primeiro o que é.</string>
     <string name="error_invalid_price">Indica um preço acima de zero, ou deixa vazio.</string>
+    <string name="error_invalid_link">Esse link não parece certo. Copia-o do navegador.</string>
+    <string name="error_revealed">Isto já foi mostrado, por isso já não muda de mãos.</string>
     <string name="error_taken">Outra pessoa já vai oferecer isto.</string>
     <string name="error_no_price">Este desejo não tem preço para dividir.</string>
     <string name="error_too_much">É mais do que ainda falta.</string>
@@ -47,7 +49,6 @@
     <string name="wish_who_sees">Quem vê a minha lista</string>
     <string name="wish_everyone_sees">Toda a gente cá de casa</string>
     <string name="wish_nobody_sees">Ninguém</string>
-    <string name="wish_and">%1$s e %2$s</string>
     <string name="wish_you">Tu</string>
     <string name="wish_from">De %1$s</string>
     <string name="wish_add">Adicionar um desejo</string>
@@ -144,4 +145,7 @@
         <item quantity="other">%1$d novos</item>
     </plurals>
     <string name="wish_close">Fechar</string>
+    <string name="wishlist_received">Já tenho</string>
+    <string name="wishlist_visibility">Quem vê a minha lista</string>
+    <string name="wishlist_share_ideas">Mostrar uma ideia a %1$s</string>
 </resources>

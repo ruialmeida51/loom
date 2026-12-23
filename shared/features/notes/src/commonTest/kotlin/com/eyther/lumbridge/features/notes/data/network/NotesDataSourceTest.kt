@@ -1,10 +1,8 @@
 package com.eyther.lumbridge.features.notes.data.network
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
-import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.model.HouseActivityKindDomain
@@ -21,7 +19,6 @@ import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 
 class NotesDataSourceTest {
@@ -44,19 +41,18 @@ class NotesDataSourceTest {
                 """,
             ),
         ) { source -> source.stream().first() }
-            .getOrNull()
+            .getOrThrow()
 
         assertEquals(
             listOf(HouseActivityKindDomain.EXPENSE, HouseActivityKindDomain.SHOPPING),
-            news?.map { it.kind },
+            news.map { it.kind },
         )
-        assertEquals(54_00, news?.first()?.amount?.minorUnits)
-        assertEquals(3, news?.last()?.count)
+        assertEquals(54_00, news.first()?.amount?.minorUnits)
+        assertEquals(3, news.last()?.count)
     }
 
     private suspend fun <T> answering(
         answers: Map<String, String>,
-        status: HttpStatusCode = HttpStatusCode.OK,
         action: suspend (source: CommonHouseActivityDataSource) -> AppResult<T>,
     ): AppResult<T> {
         val client =
@@ -70,7 +66,7 @@ class NotesDataSourceTest {
                 httpEngine = MockEngine { request ->
                     respond(
                         content = answers.getValue(request.url.encodedPath.substringAfterLast('/')),
-                        status = status,
+                        status = HttpStatusCode.OK,
                         headers = headersOf(HttpHeaders.ContentType, "application/json"),
                     )
                 }

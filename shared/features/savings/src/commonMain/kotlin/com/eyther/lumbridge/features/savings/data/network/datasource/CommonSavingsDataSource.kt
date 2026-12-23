@@ -34,7 +34,6 @@ class CommonSavingsDataSource(
             .watch { loadGoals() }
             .asApiResult(mapError = Exception::toSavingsError, retryTransientFailures = true)
 
-
     override suspend fun saveGoal(goal: SavingsGoalDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toSavingsError) {
             access.write { client ->
@@ -61,12 +60,15 @@ class CommonSavingsDataSource(
             Unit
         }
 
-    override suspend fun addEntry(entry: SavingsEntryDomain): AppResult<Unit> =
+    override suspend fun addEntry(
+        entry: SavingsEntryDomain,
+        monthly: Boolean,
+    ): AppResult<Unit> =
         safeApiCall(mapError = Exception::toSavingsError) {
             access.write { client ->
                 client.postgrest.rpc(
                     function = "add_savings_entry",
-                    parameters = entry.toRequest(householdId = context.id),
+                    parameters = entry.toRequest(householdId = context.id, monthly = monthly),
                 )
             }
             Unit

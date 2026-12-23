@@ -27,10 +27,11 @@ data class WishDomain(
     val claims: List<WishClaimDomain>? = null,
     val version: Long = 0,
 ) {
+    val isNew: Boolean = version == 0L
     val promisedMinor: Long = claims.orEmpty().sumOf { it.amountMinor ?: 0 }
 
     // Several people each paying a part, rather than one person getting it.
-    val shared: Boolean = claims.orEmpty().any { it.amountMinor != null }
+    val chippedIn: Boolean = claims.orEmpty().any { it.amountMinor != null }
     val taken: Boolean = !claims.isNullOrEmpty()
 
     fun othersClaims(userId: String): List<WishClaimDomain> =
@@ -39,13 +40,16 @@ data class WishDomain(
     fun claimOf(userId: String): WishClaimDomain? = claims?.firstOrNull { it.userId == userId }
 
     /** What somebody could still promise, on top of or instead of what they promised before. */
-    fun openMinor(userId: String): Long =
-        (priceMinor ?: 0) - promisedMinor + (claimOf(userId = userId)?.amountMinor ?: 0)
+    fun openMinor(userId: String): Long {
+        val mine = claimOf(userId = userId)?.amountMinor ?: 0
+        // The owner may have lowered the price below what was already promised.
+        return maxOf((priceMinor ?: 0) - promisedMinor + mine, 0)
+    }
 
     fun validated(): WishDomain {
         requireDomain(title.isNotBlank()) { WishlistsError.TitleMissing() }
         requireDomain(priceMinor == null || priceMinor > 0) { WishlistsError.InvalidPrice() }
-        return copy(title = title.trim(), detail = detail.trim(), link = link.trim())
+        return copy(title = title.trim(), detail = detail.trim(), link = link.asWebAddress())
     }
 
     companion object {
@@ -54,3 +58,16 @@ data class WishDomain(
         const val MAX_LINK_LENGTH = 500
     }
 }
+
+// Most people paste "ikea.com/lamp" without the start a browser needs.
+private fun String.asWebAddress(): String {
+    val typed = trim()
+    if (typed.isEmpty()) return typed
+    val address = if ("://" in typed) typed else "https://$typed"
+    requireDomain(WebAddress.matches(address) && address.length <= WishDomain.MAX_LINK_LENGTH) {
+        WishlistsError.InvalidLink()
+    }
+    return address
+}
+
+private val WebAddress = Regex("""https?://[^\s/]+\.[^\s]+""", RegexOption.IGNORE_CASE)

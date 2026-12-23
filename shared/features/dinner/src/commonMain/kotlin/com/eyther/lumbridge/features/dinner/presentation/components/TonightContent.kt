@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
@@ -23,6 +23,7 @@ import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
@@ -42,13 +43,11 @@ import com.eyther.lumbridge.features.dinner.presentation.mapper.cookText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayDetailText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayTitleText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.favouriteText
-import com.eyther.lumbridge.features.dinner.presentation.mapper.joinedText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.mealSummaryText
-import com.eyther.lumbridge.features.dinner.presentation.model.IngredientStatusUi
-import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
+import com.eyther.lumbridge.features.dinner.presentation.model.MealNeedsUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -60,13 +59,13 @@ private val FanAvatarSize = 24.dp
 internal fun LazyListScope.tonightItems(
     tonight: DinnerDayDomain?,
     meal: MealDomain?,
-    ingredients: ImmutableList<IngredientUi>,
+    needs: MealNeedsUi,
     book: DinnerBookDomain,
     people: ImmutableList<MemberDomain>,
     userId: String,
     today: LocalDate,
     listName: String?,
-    busy: Boolean,
+    acting: DinnerActionUi?,
     onCook: () -> Unit,
     onShuffle: () -> Unit,
     onChange: () -> Unit,
@@ -85,46 +84,61 @@ internal fun LazyListScope.tonightItems(
                 people = people,
                 userId = userId,
                 today = today,
-                busy = busy,
+                acting = acting,
                 onCook = onCook,
                 onShuffle = onShuffle,
                 onChange = onChange,
                 onMeal = { onMeal(meal.key) },
             )
     }
-    if (meal == null || ingredients.isEmpty()) return
-    val shown = ingredients.filter { it.status != IngredientStatusUi.ON_LIST }.toImmutableList()
-    val needed = shown.filter { it.status == IngredientStatusUi.NEEDED }.map { it.ingredient }
-    val onList = ingredients
-        .filter { it.status == IngredientStatusUi.ON_LIST }
-        .map { it.ingredient.name }
-    if (shown.isNotEmpty()) {
+    if (needs.notOnList.isNotEmpty()) {
         item(key = "needs_title") {
-            SectionTitle(
-                title = stringResource(Res.string.dinner_you_may_need),
-                action = if (needed.isEmpty() || listName == null) null
-                else
-                    pluralStringResource(
-                        Res.plurals.dinner_add_count,
-                        needed.size,
-                        needed.size,
-                    ),
-                onAction = { onAddToList(needed) },
+            NeedsTitle(
+                needed = needs.needed,
+                hasList = listName != null,
+                enabled = acting == null,
+                onAddToList = onAddToList,
             )
         }
-        item(key = "needs") { IngredientRows(ingredients = shown, onToggle = onToggle) }
+        item(key = "needs") { IngredientRows(ingredients = needs.notOnList, onToggle = onToggle) }
     }
-    if (onList.isNotEmpty() && listName != null)
+    if (needs.onList.isNotEmpty() && listName != null)
         item(key = "on_list") {
             QuietNote(
                 glyph = Glyph.CHECK,
                 text = stringResource(
                     Res.string.dinner_already_on_list,
                     listName,
-                    joinedText(onList),
+                    joinedText(needs.onList),
                 ),
             )
         }
+}
+
+@Composable
+private fun NeedsTitle(
+    needed: ImmutableList<IngredientDomain>,
+    hasList: Boolean,
+    enabled: Boolean,
+    onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SectionTitle(
+            modifier = Modifier.weight(1f),
+            title = stringResource(Res.string.dinner_you_may_need),
+        )
+        if (needed.isNotEmpty() && hasList)
+            HeaderLink(
+                modifier = Modifier.testTag("add_tonight_needs"),
+                text = pluralStringResource(
+                    Res.plurals.dinner_add_count,
+                    needed.size,
+                    needed.size,
+                ),
+                enabled = enabled,
+                onClick = { onAddToList(needed) },
+            )
+    }
 }
 
 @Composable
@@ -135,7 +149,7 @@ private fun TonightCard(
     people: ImmutableList<MemberDomain>,
     userId: String,
     today: LocalDate,
-    busy: Boolean,
+    acting: DinnerActionUi?,
     onCook: () -> Unit,
     onShuffle: () -> Unit,
     onChange: () -> Unit,
@@ -178,14 +192,15 @@ private fun TonightCard(
                     LoomButton(
                         modifier = Modifier.weight(1f).testTag("cook_this"),
                         text = stringResource(Res.string.dinner_cook_this),
-                        loading = busy,
+                        loading = acting == DinnerActionUi.COOK,
+                        enabled = acting == null,
                         onClick = onCook,
                     )
                     LoomTonalButton(
                         modifier = Modifier.testTag("shuffle_meal"),
                         text = stringResource(Res.string.dinner_shuffle),
                         glyph = Glyph.SHUFFLE,
-                        enabled = !busy,
+                        enabled = acting == null,
                         onClick = onShuffle,
                     )
                 } else {
@@ -197,7 +212,7 @@ private fun TonightCard(
                     LoomTonalButton(
                         modifier = Modifier.testTag("change_tonight"),
                         text = stringResource(Res.string.dinner_change),
-                        enabled = !busy,
+                        enabled = acting == null,
                         onClick = onChange,
                     )
                 }
@@ -213,7 +228,7 @@ private fun FavouriteLine(
     userId: String,
 ) {
     val fans = people.filter { it.id in meal.lovedBy }
-    val text = favouriteText(fans = fans, people = people.size, userId = userId) ?: return
+    val text = favouriteText(fans = fans, peopleCount = people.size, userId = userId) ?: return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),

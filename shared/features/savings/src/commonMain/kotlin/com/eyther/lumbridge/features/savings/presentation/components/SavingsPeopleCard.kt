@@ -14,13 +14,12 @@ import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_former
 import com.eyther.lumbridge.features.savings.generated.resources.savings_you
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.coroutines.flow.firstOrNull
 import org.jetbrains.compose.resources.stringResource
 
 private val PersonAvatarSize = 32.dp

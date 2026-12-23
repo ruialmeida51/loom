@@ -39,6 +39,7 @@ fun TicksBottomSheet(
         title = title,
         onDismiss = onClose,
         dismissLabel = stringResource(Res.string.wish_close),
+        busy = busy,
     ) {
         GroupedSurface {
             ticks.forEachIndexed { index, tick ->

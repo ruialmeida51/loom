@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.AmountBar
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -41,6 +40,7 @@ import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneyEntryCard
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
@@ -60,7 +60,6 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_saved_o
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_amount
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_out
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate

@@ -1,10 +1,9 @@
 package com.eyther.lumbridge.features.savings.data.network
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.savings.data.network.datasource.CommonSavingsDataSource
 import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
@@ -23,20 +22,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
 class SavingsDataSourceTest {
     @Test
     fun goalsArriveWithTheirOwnMoneyNewestFirst() = runTest {
-        val goals = answering(answers = ROWS) { source -> source.stream().first() }.getOrNull()
+        val goals = answering(answers = ROWS) { source -> source.stream().first() }.getOrThrow()
 
-        val goal = goals?.single()
-        assertEquals(150_00, goal?.savedMinor)
-        assertEquals(listOf("late", "early"), goal?.entries?.map { it.id })
-        assertEquals(LocalDate(2027, 10, 1), goal?.targetMonth)
-        assertEquals(20_00, goal?.schedules?.single()?.amountMinor)
+        val goal = goals.single()
+        assertEquals(150_00, goal.savedMinor)
+        assertEquals(listOf("late", "early"), goal.entries?.map { it.id })
+        assertEquals(LocalDate(2027, 10, 1), goal.targetMonth)
+        assertEquals(20_00, goal.schedules?.single()?.amountMinor)
     }
 
     @Test

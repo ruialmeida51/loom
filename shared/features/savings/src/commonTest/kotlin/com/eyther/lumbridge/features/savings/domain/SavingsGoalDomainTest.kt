@@ -9,7 +9,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.toList
 import kotlinx.datetime.LocalDate
 
 class SavingsGoalDomainTest {
@@ -53,6 +52,28 @@ class SavingsGoalDomainTest {
 
         assertTrue(goal.reached)
         assertEquals(LocalDate(2026, 12, 20), goal.reachedOn)
+    }
+
+    @Test
+    fun moneyMovedOnOneDayCountsInTheOrderItHappened() {
+        val goal = goal(
+            target = 100_00,
+            month = null,
+            entry(100_00, day = 20),
+            entry(-100_00, day = 20),
+            entry(100_00, day = 5),
+        )
+
+        assertEquals(LocalDate(2026, 12, 20), goal.reachedOn)
+    }
+
+    @Test
+    fun aGoalIsLateOnlyOnceItsMonthIsOver() {
+        val goal = goal(target = 100_00, month = LocalDate(2026, 12, 1))
+
+        assertFalse(goal.isOverdue(today = today))
+        assertTrue(goal.isOverdue(today = LocalDate(2027, 1, 1)))
+        assertFalse(goal.copy(targetMinor = null).copy(targetMonth = null).isOverdue(today = today))
     }
 
     @Test

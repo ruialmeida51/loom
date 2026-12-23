@@ -1,10 +1,9 @@
 package com.eyther.lumbridge.features.wishlists.data.network
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.wishlists.data.network.datasource.CommonWishlistsDataSource
 import com.eyther.lumbridge.features.wishlists.domain.errors.WishlistsError
@@ -36,9 +35,9 @@ class WishlistsDataSourceTest {
         val lists = answering(answers = mapOf("household_wishlists" to LISTS)) { source ->
             source.stream().first()
         }
-            .getOrNull()
+            .getOrThrow()
 
-        val mine = lists?.wish(id = "mine")
+        val mine = lists.wish(id = "mine")
         assertNotNull(mine)
         assertNull(mine.claims)
         assertFalse(mine.taken)
@@ -51,14 +50,14 @@ class WishlistsDataSourceTest {
         val lists = answering(answers = mapOf("household_wishlists" to LISTS)) { source ->
             source.stream().first()
         }
-            .getOrNull()
+            .getOrThrow()
 
-        val boots = lists?.wish(id = "boots")
+        val boots = lists.wish(id = "boots")
         assertEquals(90_00, boots?.promisedMinor)
         assertEquals("sam", boots?.claims?.single { it.buyer }?.userId)
-        assertEquals(BirthdayDomain(month = 1, day = 15), lists?.profile(userId = "alex")?.birthday)
-        assertEquals(BirthdayReminderDomain.OFF, lists?.profile(userId = "you")?.reminder)
-        assertEquals(setOf("sam"), lists?.profile(userId = "you")?.hiddenFrom)
+        assertEquals(BirthdayDomain(month = 1, day = 15), lists.profile(userId = "alex")?.birthday)
+        assertEquals(BirthdayReminderDomain.OFF, lists.profile(userId = "you")?.reminder)
+        assertEquals(setOf("sam"), lists.profile(userId = "you")?.hiddenFrom)
     }
 
     @Test

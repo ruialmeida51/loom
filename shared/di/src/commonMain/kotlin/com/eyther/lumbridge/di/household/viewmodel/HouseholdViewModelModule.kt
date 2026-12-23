@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
@@ -584,7 +585,6 @@ class HouseholdViewModelModule {
         getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         addSavingsEntryUseCase: AddSavingsEntryUseCase,
-        setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): SavingsEntryFormScreenViewModelContract =
@@ -593,7 +593,6 @@ class HouseholdViewModelModule {
             getSavingsGoalsStreamUseCase = getSavingsGoalsStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             addSavingsEntryUseCase = addSavingsEntryUseCase,
-            setSavingsScheduleUseCase = setSavingsScheduleUseCase,
             context = context,
             logManager = logManager,
         )
@@ -641,9 +640,10 @@ class HouseholdViewModelModule {
         getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
+        getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
         planDinnersUseCase: PlanDinnersUseCase,
         deleteMealUseCase: DeleteMealUseCase,
-        addShoppingItemsUseCase: AddShoppingItemsUseCase,
+        addIngredientsToListUseCase: AddIngredientsToListUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): DinnerScreenViewModelContract =
@@ -651,9 +651,10 @@ class HouseholdViewModelModule {
             getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getShoppingStreamUseCase = getShoppingStreamUseCase,
+            getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
             planDinnersUseCase = planDinnersUseCase,
             deleteMealUseCase = deleteMealUseCase,
-            addShoppingItemsUseCase = addShoppingItemsUseCase,
+            addIngredientsToListUseCase = addIngredientsToListUseCase,
             context = context,
             logManager = logManager,
         )

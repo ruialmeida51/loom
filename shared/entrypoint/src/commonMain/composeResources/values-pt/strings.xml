@@ -46,8 +46,4 @@
     <string name="toolbar_new_note">Nova nota</string>
     <string name="toolbar_edit">Editar</string>
     <string name="toolbar_delete">Apagar</string>
-    <string name="wishlist_received">Já tenho</string>
-    <string name="wishlist_visibility">Quem vê a minha lista</string>
-    <string name="wishlist_share_ideas">Mostrar uma ideia a %1$s</string>
-    <string name="wishlist_and">%1$s e %2$s</string>
 </resources>

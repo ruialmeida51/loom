@@ -46,6 +46,20 @@ grant all on public.dinner_days to service_role;
 grant select on public.dinner_days to authenticated;
 create policy dinner_days_read on public.dinner_days for select to authenticated using(loom_private.is_member(household_id));
 
+-- Dinners still to come lose their cook when that person leaves.
+create function loom_private.free_dinners_on_leaving() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+    update public.dinner_days set cook_id = null
+    where household_id = new.household_id and cook_id = new.user_id and day >= current_date - 1;
+    return new;
+end;
+$$;
+create trigger household_members_free_dinners after update of active on public.household_members
+    for each row when (old.active and not new.active)
+    execute function loom_private.free_dinners_on_leaving();
+revoke all on function loom_private.free_dinners_on_leaving() from public, anon, authenticated;
+
 create function loom_private.save_dinner_meal(
     p_household_id uuid,
     p_id uuid,
@@ -77,11 +91,21 @@ begin
         if (select count(*) from public.dinner_meals where household_id = p_household_id) >= 500 then
             raise exception 'dinner.too_many';
         end if;
+        -- Somebody else may have changed the same starting meal a moment ago.
+        if exists (select 1 from public.dinner_meals where household_id = p_household_id
+            and starter_key = p_starter_key and id <> p_id) then
+            raise exception 'dinner.changed';
+        end if;
         insert into public.dinner_meals(id, household_id, starter_key, name, minutes, serves,
             ingredients, notes, loved_by, created_by)
         values (p_id, p_household_id, p_starter_key, trim(p_name), p_minutes, p_serves,
             p_ingredients, trim(p_notes), p_loved_by, auth.uid())
-        on conflict do nothing;
+        -- Asking again after a lost reply is the same meal.
+        on conflict (id) do update set name = excluded.name, minutes = excluded.minutes,
+            serves = excluded.serves, ingredients = excluded.ingredients, notes = excluded.notes,
+            loved_by = excluded.loved_by
+        where dinner_meals.household_id = p_household_id
+            and dinner_meals.created_by = auth.uid() and dinner_meals.version = 1;
         if not found then raise exception 'dinner.changed'; end if;
         return;
     end if;
@@ -135,7 +159,11 @@ begin
         raise exception 'dinner.invalid_plan';
     end if;
     for entry in select * from jsonb_to_recordset(p_days) as given(
-        day date, kind text, meal_id uuid, starter_key text, title text, cook_id uuid) loop
+        day date, kind text, meal_id uuid, starter_key text, title text, cook_id uuid,
+        only_if_empty boolean) loop
+        -- What somebody planned a moment ago is not replaced by a suggestion.
+        if entry.only_if_empty and exists (select 1 from public.dinner_days
+            where household_id = p_household_id and day = entry.day) then continue; end if;
         -- No kind clears the day.
         if entry.kind is null then
             delete from public.dinner_days where household_id = p_household_id and day = entry.day;

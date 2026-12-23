@@ -50,6 +50,7 @@ import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsIconDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
@@ -68,7 +69,6 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_two
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.mapper.glyph
 import com.eyther.lumbridge.features.savings.presentation.mapper.label
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
 import com.eyther.lumbridge.features.savings.presentation.mapper.tone
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalFormScreenViewModelContract
 import kotlinx.datetime.LocalDate
@@ -103,7 +103,7 @@ fun SavingsGoalFormScreen(
         targetMonth = state.targetMonth,
         remindMonthly = state.remindMonthly,
         monthlyMinor = state.monthlyMinor,
-        people = state.people,
+        peopleCount = state.peopleCount,
         currency = state.currency,
         loading = state.loading,
         busy = state.busy,
@@ -130,7 +130,7 @@ private fun InnerSavingsGoalFormScreen(
     targetMonth: LocalDate?,
     remindMonthly: Boolean,
     monthlyMinor: Long?,
-    people: Int,
+    peopleCount: Int,
     currency: String,
     loading: Boolean,
     busy: Boolean,
@@ -197,7 +197,7 @@ private fun InnerSavingsGoalFormScreen(
                             glyph = Glyph.BULB,
                             text = planHintText(
                                 monthlyMinor = monthly,
-                                people = people,
+                                peopleCount = peopleCount,
                                 currency = currency,
                             ),
                         )
@@ -245,16 +245,16 @@ private fun InnerSavingsGoalFormScreen(
 }
 
 @Composable
-private fun planHintText(monthlyMinor: Long, people: Int, currency: String): String {
+private fun planHintText(monthlyMinor: Long, peopleCount: Int, currency: String): String {
     val monthly = monthlyMinor.toMoney(currency = currency).formattedShort()
-    if (people < 2) return stringResource(Res.string.savings_hint_alone, monthly)
+    if (peopleCount < 2) return stringResource(Res.string.savings_hint_alone, monthly)
     return stringResource(
         Res.string.savings_hint_shared,
         monthly,
-        SavingsGoalDomain.shareMinor(monthlyMinor = monthlyMinor, people = people)
+        SavingsGoalDomain.shareMinor(monthlyMinor = monthlyMinor, people = peopleCount)
             .toMoney(currency = currency)
             .formattedShort(),
-        if (people == 2) stringResource(Res.string.savings_two) else people.toString(),
+        if (peopleCount == 2) stringResource(Res.string.savings_two) else peopleCount.toString(),
     )
 }
 

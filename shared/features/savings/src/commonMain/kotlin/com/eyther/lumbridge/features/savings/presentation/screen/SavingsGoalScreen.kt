@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
@@ -25,6 +24,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSoftButton
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
+import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -35,10 +35,9 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackba
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
-import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
 import com.eyther.lumbridge.core.presentation.resources.dayText
-import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
@@ -62,9 +61,11 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_wheneve
 import com.eyther.lumbridge.features.savings.generated.resources.savings_you_added
 import com.eyther.lumbridge.features.savings.generated.resources.savings_you_took
 import com.eyther.lumbridge.features.savings.generated.resources.savings_your_schedule
+import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.components.SavingsPeopleCard
 import com.eyther.lumbridge.features.savings.presentation.components.SavingsRing
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
+import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
+import com.eyther.lumbridge.features.savings.presentation.mapper.overdueText
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -97,7 +98,9 @@ fun SavingsGoalScreen(
             today = state.today,
             loading = state.loading,
             busy = state.busy,
+            loadError = state.loadError,
             error = state.scheduleError,
+            onRetry = viewModel::onRefresh,
             onAddMoney = onAddMoney,
             onTakeOut = onTakeOut,
             onStopSchedule = { viewModel.onStopSchedule(goalId = goalId) },
@@ -116,7 +119,9 @@ private fun InnerSavingsGoalScreen(
     today: LocalDate,
     loading: Boolean,
     busy: Boolean,
+    loadError: TextResource?,
     error: TextResource?,
+    onRetry: () -> Unit,
     onAddMoney: () -> Unit,
     onTakeOut: () -> Unit,
     onStopSchedule: () -> Unit,
@@ -129,14 +134,27 @@ private fun InnerSavingsGoalScreen(
             contentPadding = PaddingValues(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
+            loadError?.let { message ->
+                item(key = "load_error") {
+                    RetryNotice(
+                        message = message,
+                        onRetry = onRetry,
+                        retryText = stringResource(Res.string.ui_try_again),
+                    )
+                }
+            }
             if (goal == null) {
                 item(key = "missing") {
-                    if (loading) LoadingRows()
-                    else
-                        Text(
-                            text = stringResource(Res.string.savings_gone),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                    when {
+                        loading -> LoadingRows()
+                        // It may well be there; the notice above says why it isn't shown.
+                        loadError != null -> Unit
+                        else ->
+                            Text(
+                                text = stringResource(Res.string.savings_gone),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                    }
                 }
                 return@LazyColumn
             }
@@ -239,6 +257,7 @@ private fun InnerSavingsGoalScreen(
 private fun GoalProgress(goal: SavingsGoalDomain, currency: String, today: LocalDate) {
     val monthly = goal.monthlyMinor(today = today)
     val month = goal.targetMonth
+    val overdue = overdueText(goal = goal, currency = currency, today = today)
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -257,12 +276,12 @@ private fun GoalProgress(goal: SavingsGoalDomain, currency: String, today: Local
         Text(
             text = when {
                 goal.reached -> stringResource(Res.string.savings_reached)
+                overdue != null -> overdue
                 monthly != null && month != null ->
                     stringResource(
                         Res.string.savings_monthly_by,
                         monthly.toMoney(currency = currency).formattedShort(),
-                        if (month.year == today.year) calendarMonthText(month)
-                        else monthYearText(month),
+                        monthInYearText(date = month, today = today),
                     )
                 else -> stringResource(Res.string.savings_whenever)
             },

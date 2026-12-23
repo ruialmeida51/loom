@@ -2,8 +2,10 @@ package com.eyther.lumbridge.features.savings.domain.model
 
 import com.eyther.lumbridge.core.domain.errors.requireDomain
 import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
+import kotlinx.datetime.plus
 
 /**
  * Something the home saves for. Loom only keeps count: the money stays in people's own banks.
@@ -23,6 +25,7 @@ data class SavingsGoalDomain(
     val schedules: List<SavingsScheduleDomain> = emptyList(),
     val version: Long = 0,
 ) {
+    val isNew: Boolean = version == 0L
     val savedMinor: Long = entries.sumOf { it.amountMinor }
     val reached: Boolean = targetMinor != null && savedMinor >= targetMinor
     val remainingMinor: Long? = targetMinor?.let { maxOf(it - savedMinor, 0) }
@@ -52,6 +55,10 @@ data class SavingsGoalDomain(
         return ceilToUnit(minor = divideUp(value = left, by = maxOf(months, 1).toLong()))
     }
 
+    /** The month it should have been ready by is over, and it isn't. */
+    fun isOverdue(today: LocalDate): Boolean =
+        !reached && targetMonth != null && targetMonth.plus(1, DateTimeUnit.MONTH) <= today
+
     fun validated(): SavingsGoalDomain {
         requireDomain(name.isNotBlank()) { SavingsError.NameMissing() }
         requireDomain(targetMinor == null || targetMinor > 0) { SavingsError.InvalidAmount() }
@@ -74,12 +81,14 @@ data class SavingsGoalDomain(
     }
 }
 
+// Oldest first, starting over whenever money taken out drops below the target again.
 private fun List<SavingsEntryDomain>.reachedOn(target: Long): LocalDate? {
     var total = 0L
     var reachedOn: LocalDate? = null
-    sortedBy { it.happenedOn }.forEach { entry ->
+    asReversed().forEach { entry ->
+        val before = total
         total += entry.amountMinor
-        reachedOn = if (total < target) null else reachedOn ?: entry.happenedOn
+        if (before < target && total >= target) reachedOn = entry.happenedOn
     }
     return reachedOn
 }

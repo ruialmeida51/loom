@@ -11,14 +11,13 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.toAmountInput
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
 import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
-import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
 import com.eyther.lumbridge.features.savings.presentation.mapper.toSavingsTextResource
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormScreenViewModelContract
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormState
@@ -26,7 +25,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -38,7 +36,6 @@ class SavingsEntryFormScreenViewModel(
     private val getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val addSavingsEntryUseCase: AddSavingsEntryUseCase,
-    private val setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : SavingsEntryFormScreenViewModelContract() {
@@ -86,8 +83,7 @@ class SavingsEntryFormScreenViewModel(
     override fun onAmountPicked(amountMinor: Long) {
         logManager.debug(TAG, "📝 onAmountPicked()")
 
-        val amount = MoneyDomain(minorUnits = amountMinor, currency = context.currency)
-        changeInput { it.copy(amount = amount.inputText()) }
+        changeInput { it.copy(amount = amountMinor.toAmountInput(currency = context.currency)) }
     }
 
     override fun onMemberChanged(value: String) {
@@ -127,22 +123,17 @@ class SavingsEntryFormScreenViewModel(
             )
         }
         launch {
-            val result = safeCall {
-                addSavingsEntryUseCase(
-                    entry = SavingsEntryDomain(
-                        id = entryId,
-                        goalId = params.goalId,
-                        memberId = current.memberId,
-                        amountMinor = amount,
-                        note = current.note,
-                        happenedOn = current.happenedOn,
-                    ),
-                )
-                    .getOrThrow()
-                if (current.canRepeat && current.monthly)
-                    setSavingsScheduleUseCase(goalId = params.goalId, amountMinor = amount)
-                        .getOrThrow()
-            }
+            val result = addSavingsEntryUseCase(
+                entry = SavingsEntryDomain(
+                    id = entryId,
+                    goalId = params.goalId,
+                    memberId = current.memberId,
+                    amountMinor = amount,
+                    note = current.note,
+                    happenedOn = current.happenedOn,
+                ),
+                monthly = current.canRepeat && current.monthly,
+            )
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->

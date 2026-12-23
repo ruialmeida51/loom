@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -25,9 +24,9 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_counting_note
@@ -38,7 +37,7 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_reached
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.components.GoalCard
 import com.eyther.lumbridge.features.savings.presentation.components.LeadingGoalCard
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
+import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
@@ -64,7 +63,7 @@ fun SavingsScreen(
             reached = state.reached,
             currency = state.currency,
             today = state.today,
-            people = state.peopleCount,
+            peopleCount = state.peopleCount,
             loading = state.loading,
             error = state.loadError,
             onRetry = viewModel::onRefresh,
@@ -80,7 +79,7 @@ private fun InnerSavingsScreen(
     reached: ImmutableList<SavingsGoalDomain>,
     currency: String,
     today: LocalDate,
-    people: Int,
+    peopleCount: Int,
     loading: Boolean,
     error: TextResource?,
     onRetry: () -> Unit,
@@ -123,7 +122,7 @@ private fun InnerSavingsScreen(
                     goal = goal,
                     currency = currency,
                     today = today,
-                    people = people,
+                    peopleCount = peopleCount,
                     onOpen = { onGoal(goal.id) },
                     onAdd = { onAddMoney(goal.id) },
                 )
@@ -131,7 +130,12 @@ private fun InnerSavingsScreen(
         }
         if (reached.isNotEmpty())
             item(key = "reached") {
-                ReachedGoals(goals = reached, currency = currency, onGoal = onGoal)
+                ReachedGoals(
+                    goals = reached,
+                    currency = currency,
+                    today = today,
+                    onGoal = onGoal,
+                )
             }
         item(key = "note") {
             QuietNote(
@@ -146,6 +150,7 @@ private fun InnerSavingsScreen(
 private fun ReachedGoals(
     goals: ImmutableList<SavingsGoalDomain>,
     currency: String,
+    today: LocalDate,
     onGoal: (goalId: String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
@@ -160,7 +165,7 @@ private fun ReachedGoals(
                         stringResource(
                             Res.string.savings_reached_on,
                             goal.savedMinor.toMoney(currency = currency).formattedShort(),
-                            calendarMonthText(day),
+                            monthInYearText(date = day, today = today),
                         )
                     },
                     glyph = Glyph.CHECK,

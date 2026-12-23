@@ -7,9 +7,11 @@ import com.eyther.lumbridge.features.wishlists.domain.errors.WishlistsError
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_changed
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_invalid_birthday
+import com.eyther.lumbridge.features.wishlists.generated.resources.error_invalid_link
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_invalid_price
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_no_price
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_not_found
+import com.eyther.lumbridge.features.wishlists.generated.resources.error_revealed
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_taken
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_title_missing
 import com.eyther.lumbridge.features.wishlists.generated.resources.error_too_early
@@ -22,6 +24,10 @@ fun AppError.toWishlistsTextResource(): TextResource =
             TextResource.Resource(Res.string.error_title_missing)
         is WishlistsError.InvalidPrice ->
             TextResource.Resource(Res.string.error_invalid_price)
+        is WishlistsError.InvalidLink ->
+            TextResource.Resource(Res.string.error_invalid_link)
+        is WishlistsError.Revealed ->
+            TextResource.Resource(Res.string.error_revealed)
         is WishlistsError.Taken ->
             TextResource.Resource(Res.string.error_taken)
         is WishlistsError.NoPrice ->

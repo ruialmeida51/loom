@@ -17,6 +17,8 @@ data class HouseNoteDomain(
     val value: String = "",
     val version: Long = 0,
 ) {
+    val isNew: Boolean = version == 0L
+
     fun validated(): HouseNoteDomain {
         requireDomain(title.isNotBlank()) { NotesError.NameMissing() }
         return copy(title = title.trim(), body = body.trim(), value = value.trim())

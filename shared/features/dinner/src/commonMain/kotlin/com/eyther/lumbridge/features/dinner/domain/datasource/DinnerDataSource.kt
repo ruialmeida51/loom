@@ -14,5 +14,6 @@ interface DinnerDataSource {
 
     suspend fun deleteMeal(meal: MealDomain): AppResult<Unit>
 
-    suspend fun plan(days: List<DinnerDayDomain>): AppResult<Unit>
+    /** With [onlyIfEmpty], days somebody else planned in the meantime stay as they are. */
+    suspend fun plan(days: List<DinnerDayDomain>, onlyIfEmpty: Boolean): AppResult<Unit>
 }

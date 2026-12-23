@@ -42,7 +42,6 @@ class CommonDinnerDataSource(
             }
             .asApiResult(mapError = Exception::toDinnerError, retryTransientFailures = true)
 
-
     override suspend fun saveMeal(meal: MealDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toDinnerError) {
             access.write { client ->
@@ -69,14 +68,17 @@ class CommonDinnerDataSource(
             Unit
         }
 
-    override suspend fun plan(days: List<DinnerDayDomain>): AppResult<Unit> =
+    override suspend fun plan(
+        days: List<DinnerDayDomain>,
+        onlyIfEmpty: Boolean,
+    ): AppResult<Unit> =
         safeApiCall(mapError = Exception::toDinnerError) {
             access.write { client ->
                 client.postgrest.rpc(
                     function = "plan_dinners",
                     parameters = PlanDinnersRequest(
                         householdId = context.id,
-                        days = days.map { it.toRequest() },
+                        days = days.map { it.toRequest(onlyIfEmpty = onlyIfEmpty) },
                     ),
                 )
             }

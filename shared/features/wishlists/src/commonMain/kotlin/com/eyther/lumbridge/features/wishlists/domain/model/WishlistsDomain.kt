@@ -13,6 +13,15 @@ data class WishlistsDomain(
     fun profile(userId: String): WishlistProfileDomain =
         profiles.firstOrNull { it.userId == userId } ?: WishlistProfileDomain(userId = userId)
 
+    // Whether any idea is known to more people than the one who had it.
+    val sharesIdeas: Boolean = ideas.any { it.shared }
+
+    fun withProfile(profile: WishlistProfileDomain): WishlistsDomain =
+        copy(profiles = profiles.filterNot { it.userId == profile.userId } + profile)
+
+    fun withIdea(idea: GiftIdeaDomain): WishlistsDomain =
+        copy(ideas = ideas.map { if (it.id == idea.id) idea else it })
+
     fun wish(id: String): WishDomain? = wishes.firstOrNull { it.id == id }
 
     fun openWishes(ownerId: String): List<WishDomain> =
@@ -26,7 +35,7 @@ data class WishlistsDomain(
         openWishes(ownerId = ownerId).filterNot { it.removed }
 
     /** How many wishes somebody put on their list in the last week. */
-    fun newWishes(ownerId: String, today: LocalDate): Int =
+    fun newWishCount(ownerId: String, today: LocalDate): Int =
         listedWishes(ownerId = ownerId).count { wish ->
             wish.createdOn != null && wish.createdOn.daysUntil(today) < NEW_FOR_DAYS
         }

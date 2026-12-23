@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -132,19 +131,19 @@ private fun LazyListScope.wishlistsItems(
     onReminder: (reminder: BirthdayReminderDomain) -> Unit,
     onBirthday: (on: Boolean) -> Unit,
 ) {
-    nextBirthday
-        ?.let { (person, day) -> Triple(person, day, today.daysUntil(day)) }
-        ?.let { (person, day, daysLeft) ->
-            if (daysLeft <= BIRTHDAY_CARD_DAYS)
-                item(key = "birthday") {
-                    BirthdayCard(
-                        person = person,
-                        day = day,
-                        daysLeft = daysLeft,
-                        onClick = { onPerson(person.id) },
-                    )
-                }
-        }
+    nextBirthday?.let { (person, day) ->
+        val daysLeft = today.daysUntil(day)
+        if (daysLeft <= BIRTHDAY_CARD_DAYS)
+            item(key = "birthday") {
+                BirthdayCard(
+                    person = person,
+                    day = day,
+                    daysLeft = daysLeft,
+                    listVisible = lists.profile(userId = person.id).visible,
+                    onClick = { onPerson(person.id) },
+                )
+            }
+    }
     item(key = "people") {
         GroupedSurface {
             others.forEach { person ->
@@ -191,11 +190,18 @@ private fun LazyListScope.wishlistsItems(
 }
 
 @Composable
-private fun BirthdayCard(person: MemberDomain, day: LocalDate, daysLeft: Int, onClick: () -> Unit) {
+private fun BirthdayCard(
+    person: MemberDomain,
+    day: LocalDate,
+    daysLeft: Int,
+    listVisible: Boolean,
+    onClick: () -> Unit,
+) {
     val tone = LoomColors.tone(LoomTone.ROSE)
     ToneCard(
         modifier = Modifier.testTag("birthday_card"),
         tone = LoomTone.ROSE,
+        enabled = listVisible,
         onClick = onClick,
     ) {
         Row(
@@ -228,12 +234,13 @@ private fun BirthdayCard(person: MemberDomain, day: LocalDate, daysLeft: Int, on
                     color = tone.content,
                 )
             }
-            LoomIcon(
-                modifier = Modifier.size(20.dp),
-                glyph = Glyph.CHEVRON_RIGHT,
-                tint = tone.content,
-                decorative = true,
-            )
+            if (listVisible)
+                LoomIcon(
+                    modifier = Modifier.size(20.dp),
+                    glyph = Glyph.CHEVRON_RIGHT,
+                    tint = tone.content,
+                    decorative = true,
+                )
         }
     }
 }
@@ -269,9 +276,9 @@ private fun listSummaryText(lists: WishlistsDomain, personId: String, today: Loc
     val profile = lists.profile(userId = personId)
     if (!profile.visible) return stringResource(Res.string.wish_list_private)
     val wishes = lists.listedWishes(ownerId = personId)
-    val new = lists.newWishes(ownerId = personId, today = today)
+    val newCount = lists.newWishCount(ownerId = personId, today = today)
     val extra = when {
-        new > 0 -> pluralStringResource(Res.plurals.wish_new_count, new, new)
+        newCount > 0 -> pluralStringResource(Res.plurals.wish_new_count, newCount, newCount)
         profile.birthday != null ->
             stringResource(
                 Res.string.wish_birthday_in,
@@ -304,17 +311,19 @@ private fun IdeasSection(
                 text = stringResource(Res.string.wish_my_ideas),
                 style = MaterialTheme.typography.titleLarge,
             )
-            LoomIcon(
-                modifier = Modifier.size(16.dp),
-                glyph = Glyph.LOCK,
-                tint = colors.onSurfaceVariant,
-                decorative = true,
-            )
-            Text(
-                text = stringResource(Res.string.wish_only_you),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
+            if (!lists.sharesIdeas) {
+                LoomIcon(
+                    modifier = Modifier.size(16.dp),
+                    glyph = Glyph.LOCK,
+                    tint = colors.onSurfaceVariant,
+                    decorative = true,
+                )
+                Text(
+                    text = stringResource(Res.string.wish_only_you),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
         }
         GroupedSurface {
             others.forEachIndexed { index, person ->

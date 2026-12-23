@@ -12,7 +12,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 private const val BIRTHDAY_NOTICE_DAYS = 60
-private const val WHOLE = 100
+private const val PERCENT = 100
 
 internal fun houseTilesUi(
     dinner: DinnerBookDomain?,
@@ -25,17 +25,17 @@ internal fun houseTilesUi(
         dinner = dinner?.toHouseUi(today = today),
         savings = goals?.firstOrNull { !it.reached }?.let { goal ->
             // Rounded down, so 100 is only ever said of a goal that is there.
-            HouseSavingsUi(name = goal.name, percent = goal.progress?.let { (it * WHOLE).toInt() })
+            HouseSavingsUi(
+                name = goal.name,
+                percent = goal.progress?.let { (it * PERCENT).toInt() },
+            )
         },
         birthday = wishlists?.birthdayUi(others = others, today = today),
     )
 
 private fun DinnerBookDomain.toHouseUi(today: LocalDate): HouseDinnerUi {
     val planned = day(today) ?: return HouseDinnerUi(kind = null, meal = "")
-    return HouseDinnerUi(
-        kind = planned.kind,
-        meal = mealOn(day = planned)?.name ?: planned.title,
-    )
+    return HouseDinnerUi(kind = planned.kind, meal = nameOf(day = planned))
 }
 
 private fun WishlistsDomain.birthdayUi(

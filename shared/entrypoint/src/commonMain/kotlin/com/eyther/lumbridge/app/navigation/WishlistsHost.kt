@@ -10,6 +10,7 @@ import com.eyther.lumbridge.app.navigation.model.WishlistsDestination
 import com.eyther.lumbridge.app.navigation.sheet.WishlistsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
+import com.eyther.lumbridge.core.navigation.model.observeCurrentRoute
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
@@ -45,6 +46,8 @@ internal fun WishlistsHost(onBack: () -> Unit) {
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: WishlistsScreenViewModelContract = koinViewModel()
     val lists by viewModel.state.platformCollectAsStateOnStart()
+    // A failure belongs to the page it happened on.
+    navigator.observeCurrentRoute { viewModel.onDismissError() }
     WishlistsSheetHost(viewModel = viewModel) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
@@ -90,13 +93,10 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                     }
                 is WishlistsDestination.Wish -> {
                     val wish = lists.lists.wish(id = key.wishId)
+                    val owner = wish?.let { lists.member(id = it.ownerId) }
                     FlowScaffold(
-                        title = wish
-                            ?.let { lists.member(id = it.ownerId) }
-                            ?.let {
-                                stringResource(Res.string.toolbar_wish, wish.title, it.name)
-                            }
-                            .orEmpty(),
+                        title = if (wish == null || owner == null) ""
+                        else stringResource(Res.string.toolbar_wish, wish.title, owner.name),
                         onBack = navigator::goBack,
                     ) {
                         WishScreen(viewModel = viewModel, wishId = key.wishId)

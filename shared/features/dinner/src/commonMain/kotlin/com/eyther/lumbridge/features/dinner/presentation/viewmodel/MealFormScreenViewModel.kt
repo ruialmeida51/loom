@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.dinner.presentation.viewmodel
 
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -22,13 +21,11 @@ import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.Mea
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -62,7 +59,7 @@ class MealFormScreenViewModel(
                     minutes = input.minutes,
                     serves = input.serves,
                     ingredients = input.ingredients.toImmutableList(),
-                    lovedBy = input.lovedBy,
+                    lovedBy = input.lovedBy.toImmutableSet(),
                     notes = input.notes,
                 )
             }
@@ -167,7 +164,7 @@ class MealFormScreenViewModel(
             val result = saveMealUseCase(
                 meal = meal.copy(
                     // The home's version of a starting meal is a new record under the same key.
-                    id = if (meal.version == 0L) newMealId else meal.id,
+                    id = if (meal.isNew) newMealId else meal.id,
                     name = input.name,
                     minutes = input.minutes,
                     serves = input.serves,

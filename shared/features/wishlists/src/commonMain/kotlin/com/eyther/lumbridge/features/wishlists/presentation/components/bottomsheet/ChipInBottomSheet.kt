@@ -12,12 +12,12 @@ import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneyEntryCard
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_part_left
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_take_back
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_your_part
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.toMoney
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
 import org.jetbrains.compose.resources.stringResource
 

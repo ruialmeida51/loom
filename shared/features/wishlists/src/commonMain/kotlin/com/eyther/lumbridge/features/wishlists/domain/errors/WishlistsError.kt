@@ -7,8 +7,10 @@ sealed class WishlistsError(cause: Throwable? = null) : AppError(cause) {
 
     class InvalidPrice(cause: Throwable? = null) : WishlistsError(cause)
 
+    class InvalidLink(cause: Throwable? = null) : WishlistsError(cause)
     class Taken(cause: Throwable? = null) : WishlistsError(cause)
 
+    class Revealed(cause: Throwable? = null) : WishlistsError(cause)
     class NoPrice(cause: Throwable? = null) : WishlistsError(cause)
 
     class TooMuch(cause: Throwable? = null) : WishlistsError(cause)

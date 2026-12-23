@@ -1,7 +1,5 @@
 begin;
 
-
-
 create function loom_private.household_activity(p_household_id uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare zone text := (select time_zone from public.households where id = p_household_id);

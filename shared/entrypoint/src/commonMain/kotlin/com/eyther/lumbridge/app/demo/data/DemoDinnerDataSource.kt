@@ -5,7 +5,6 @@ import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -25,11 +24,12 @@ class DemoDinnerDataSource(private val store: DemoHouseholdStore) : DinnerDataSo
         }
     }
 
-    override suspend fun plan(days: List<DinnerDayDomain>) = safeCall {
+    override suspend fun plan(days: List<DinnerDayDomain>, onlyIfEmpty: Boolean) = safeCall {
         store.dinner.update { book ->
-            val planned = days.map { it.day }.toSet()
+            val changed = days.filterNot { onlyIfEmpty && book.day(it.day) != null }
+            val planned = changed.map { it.day }.toSet()
             val kept = book.days.filterNot { it.day in planned }
-            book.copy(days = kept + days.filter { it.kind != null })
+            book.copy(days = kept + changed.filter { it.kind != null })
         }
     }
 }

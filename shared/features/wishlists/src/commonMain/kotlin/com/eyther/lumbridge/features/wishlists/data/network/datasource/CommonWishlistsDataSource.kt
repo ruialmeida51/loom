@@ -44,7 +44,6 @@ class CommonWishlistsDataSource(
             }
             .asApiResult(mapError = Exception::toWishlistsError, retryTransientFailures = true)
 
-
     override suspend fun saveWish(wish: WishDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toWishlistsError) {
             access.write { client ->

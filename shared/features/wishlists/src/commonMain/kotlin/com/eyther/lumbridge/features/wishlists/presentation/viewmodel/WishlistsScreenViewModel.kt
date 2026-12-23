@@ -7,13 +7,13 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.toAmountInput
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.wishlists.domain.errors.WishlistsError
@@ -21,6 +21,7 @@ import com.eyther.lumbridge.features.wishlists.domain.model.BirthdayReminderDoma
 import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishlistProfileDomain
+import com.eyther.lumbridge.features.wishlists.domain.model.WishlistsDomain
 import com.eyther.lumbridge.features.wishlists.domain.usecase.ClaimWishUseCase
 import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteGiftIdeaUseCase
 import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteWishUseCase
@@ -46,6 +47,7 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_reminded
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_saved
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_shown
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.toWishlistsTextResource
+import com.eyther.lumbridge.features.wishlists.presentation.model.WishActionUi
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistConfirmationUi
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
@@ -53,7 +55,6 @@ import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,6 +86,8 @@ class WishlistsScreenViewModel(
     private val logManager: LogManager,
 ) : WishlistsScreenViewModelContract() {
     private val sheetInput = MutableStateFlow<WishlistSheetUi?>(null)
+    // Keeps its id while it is typed, so trying again never saves the idea twice.
+    private val quickIdeaInput = MutableStateFlow<GiftIdeaDomain?>(null)
     private val refreshRequests = MutableStateFlow(0)
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(
@@ -102,6 +105,13 @@ class WishlistsScreenViewModel(
             }
         }
         .observeWith(viewModelScope) { state ->
+            quickIdeaInput.updateState(state) { input ->
+                copy(
+                    quickIdea = input,
+                )
+            }
+        }
+        .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
                     getWishlistsStreamUseCase()
@@ -113,8 +123,10 @@ class WishlistsScreenViewModel(
                     when (result) {
                         is AppResult.Success ->
                             copy(
+                                today = today(context.timeZone),
                                 lists = result.value,
                                 loading = false,
+                                loaded = true,
                                 refreshing = false,
                                 loadError = null,
                             )
@@ -202,16 +214,14 @@ class WishlistsScreenViewModel(
             WishlistSheetUi.Visibility,
             is WishlistSheetUi.SharedIdeas,
             null,
-            -> onCloseSheet()
+            -> closeSheet()
         }
     }
 
     override fun onCloseSheet() {
         logManager.debug(TAG, "📝 onCloseSheet()")
 
-        if (state.value.busy) return
-        sheetInput.value = null
-        clearActionError()
+        closeSheet()
     }
 
     override fun onAddWish() {
@@ -231,10 +241,7 @@ class WishlistsScreenViewModel(
         openSheet(
             sheet = WishlistSheetUi.Wish(
                 wish = wish,
-                price = wish.priceMinor
-                    ?.let { MoneyDomain(minorUnits = it, currency = context.currency) }
-                    ?.inputText()
-                    .orEmpty(),
+                price = wish.priceMinor.toAmountInput(currency = context.currency),
             ),
         )
     }
@@ -250,7 +257,7 @@ class WishlistsScreenViewModel(
     override fun onTakeWish(wish: WishDomain) {
         logManager.debug(TAG, "📝 onTakeWish()")
 
-        perform(message = Res.string.wish_claimed) {
+        perform(message = Res.string.wish_claimed, action = WishActionUi.TAKE) {
             claimWishUseCase(wishId = wish.id, amountMinor = null)
         }
     }
@@ -258,7 +265,9 @@ class WishlistsScreenViewModel(
     override fun onReleaseWish(wish: WishDomain) {
         logManager.debug(TAG, "📝 onReleaseWish()")
 
-        perform(message = Res.string.wish_released) { releaseWishUseCase(wishId = wish.id) }
+        perform(message = Res.string.wish_released, action = WishActionUi.RELEASE) {
+            releaseWishUseCase(wishId = wish.id)
+        }
     }
 
     override fun onChipIn(wish: WishDomain) {
@@ -268,10 +277,7 @@ class WishlistsScreenViewModel(
         openSheet(
             sheet = WishlistSheetUi.Part(
                 wishId = wish.id,
-                amount = mine
-                    ?.let { MoneyDomain(minorUnits = it, currency = context.currency) }
-                    ?.inputText()
-                    .orEmpty(),
+                amount = mine.toAmountInput(currency = context.currency),
             ),
         )
     }
@@ -291,7 +297,9 @@ class WishlistsScreenViewModel(
     override fun onRemindGivers(wish: WishDomain) {
         logManager.debug(TAG, "📝 onRemindGivers()")
 
-        perform(message = Res.string.wish_reminded) { remindWishGiversUseCase(wishId = wish.id) }
+        perform(message = Res.string.wish_reminded, action = WishActionUi.REMIND) {
+            remindWishGiversUseCase(wishId = wish.id)
+        }
     }
 
     override fun onAddIdea(forUserId: String) {
@@ -300,20 +308,43 @@ class WishlistsScreenViewModel(
         openSheet(sheet = WishlistSheetUi.Idea(idea = newIdea(forUserId = forUserId, title = "")))
     }
 
-    override fun onQuickIdea(forUserId: String, title: String) {
-        logManager.debug(TAG, "📝 onQuickIdea()")
+    override fun onQuickIdeaChanged(forUserId: String, title: String) {
+        logManager.debug(TAG, "📝 onQuickIdeaChanged()")
 
-        if (title.isBlank()) return
-        perform(message = Res.string.wish_idea_saved) {
-            saveGiftIdeaUseCase(idea = newIdea(forUserId = forUserId, title = title))
+        if (state.value.busy) return
+        val short = title.take(WishDomain.MAX_TITLE_LENGTH)
+        quickIdeaInput.update { oldState ->
+            if (oldState?.forUserId == forUserId) oldState.copy(title = short)
+            else newIdea(forUserId = forUserId, title = short)
+        }
+    }
+
+    override fun onSaveQuickIdea() {
+        logManager.debug(TAG, "📝 onSaveQuickIdea()")
+
+        val idea = quickIdeaInput.value ?: return
+        if (idea.title.isBlank()) return
+        perform(
+            message = Res.string.wish_idea_saved,
+            onSaved = { quickIdeaInput.value = null },
+        ) {
+            saveGiftIdeaUseCase(idea = idea)
         }
     }
 
     override fun onIdeaShared(idea: GiftIdeaDomain, shared: Boolean) {
         logManager.debug(TAG, "📝 onIdeaShared(shared($shared))")
 
-        perform(message = null, closesSheet = false) {
-            saveGiftIdeaUseCase(idea = idea.copy(shared = shared))
+        val changed = idea.copy(shared = shared)
+        perform(
+            message = null,
+            closesSheet = false,
+            // The next tick builds on this one, even before the lists have loaded again.
+            onSaved = {
+                applyToLists { it.withIdea(idea = changed.copy(version = idea.version + 1)) }
+            },
+        ) {
+            saveGiftIdeaUseCase(idea = changed)
         }
     }
 
@@ -346,7 +377,7 @@ class WishlistsScreenViewModel(
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
-                confirming = confirmation,
+                asked = confirmation,
                 actionError = null,
             )
         }
@@ -355,7 +386,7 @@ class WishlistsScreenViewModel(
     override fun onConfirm() {
         logManager.debug(TAG, "📝 onConfirm()")
 
-        when (val asked = state.value.confirming) {
+        when (val asked = state.value.asked) {
             is WishlistConfirmationUi.DeleteWish ->
                 perform(message = Res.string.wish_deleted) {
                     deleteWishUseCase(wishId = asked.wish.id)
@@ -378,7 +409,7 @@ class WishlistsScreenViewModel(
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
-                confirming = null,
+                asked = null,
                 actionError = null,
             )
         }
@@ -397,6 +428,12 @@ class WishlistsScreenViewModel(
         clearFeedback()
     }
 
+    private fun closeSheet() {
+        if (state.value.busy) return
+        sheetInput.value = null
+        clearActionError()
+    }
+
     private fun openSheet(sheet: WishlistSheetUi) {
         if (state.value.busy) return
         clearActionError()
@@ -408,9 +445,24 @@ class WishlistsScreenViewModel(
         closesSheet: Boolean = true,
         change: (profile: WishlistProfileDomain) -> WishlistProfileDomain,
     ) {
+        // Before the lists came, the usual settings would replace the real ones.
+        if (!state.value.loaded) return
         val profile = change(state.value.myProfile)
-        perform(message = message, closesSheet = closesSheet) {
+        perform(
+            message = message,
+            closesSheet = closesSheet,
+            // The next change builds on this one, even before the lists have loaded again.
+            onSaved = { applyToLists { it.withProfile(profile = profile) } },
+        ) {
             saveWishlistProfileUseCase(profile = profile)
+        }
+    }
+
+    private fun applyToLists(change: (lists: WishlistsDomain) -> WishlistsDomain) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                lists = change(oldState.lists),
+            )
         }
     }
 
@@ -418,27 +470,33 @@ class WishlistsScreenViewModel(
     private fun perform(
         message: StringResource?,
         closesSheet: Boolean = true,
+        action: WishActionUi? = null,
+        onSaved: () -> Unit = {},
         write: suspend () -> AppResult<Unit>,
     ) {
         if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
                 busy = true,
+                acting = action,
                 actionError = null,
             )
         }
         launch {
             val result = safeCall { write().getOrThrow() }
+            if (result is AppResult.Success) onSaved()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
                         oldState.copy(
                             busy = false,
-                            confirming = null,
+                            acting = null,
+                            asked = null,
                         )
                     is AppResult.Failure ->
                         oldState.copy(
                             busy = false,
+                            acting = null,
                             actionError = result.error.toWishlistsTextResource(),
                         )
                 }
@@ -450,12 +508,15 @@ class WishlistsScreenViewModel(
         }
     }
 
-    private fun parsePrice(text: String): Long? =
-        if (text.isBlank()) null
-        else
-            safeCall { MoneyDomain.parse(text = text, currency = context.currency).minorUnits }
-                .getOrNull()
-                ?: throw WishlistsError.InvalidPrice()
+    /** Null for a price left empty. */
+    private fun parsePrice(text: String): Long? {
+        if (text.isBlank()) return null
+        val price = safeCall { MoneyDomain.parse(text = text, currency = context.currency) }
+        return when (price) {
+            is AppResult.Success -> price.value.minorUnits
+            is AppResult.Failure -> throw WishlistsError.InvalidPrice(cause = price.error)
+        }
+    }
 
     private fun newIdea(forUserId: String, title: String): GiftIdeaDomain =
         GiftIdeaDomain(

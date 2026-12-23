@@ -12,7 +12,7 @@ abstract class SavingsScreenViewModelContract : LoomViewModel() {
 
     abstract fun onGoalSaved()
 
-    abstract fun onMoneySaved()
+    abstract fun onMoneySaved(takenOut: Boolean)
 
     abstract fun onDeleteGoal(goal: SavingsGoalDomain)
 

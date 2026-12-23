@@ -36,6 +36,7 @@ class HomeOverviewTest {
                 when (next) {
                     is HomeNextUi.Chore -> next.task.title
                     is HomeNextUi.Bill -> next.title
+                    is HomeNextUi.Dinner -> error("Nothing is planned for tonight.")
                 }
             },
         )

@@ -17,13 +17,13 @@ data class SavingsGoalFormState(
     val icon: SavingsIconDomain = SavingsIconDomain.TRIP,
     val targetMonth: LocalDate? = null,
     val remindMonthly: Boolean = true,
-    val people: Int = 1,
+    val peopleCount: Int = 1,
     val loading: Boolean = true,
     val busy: Boolean = false,
     val redirectTo: SavingsGoalFormScreenViewModelContract.RedirectTo? = null,
     val error: TextResource? = null,
 ) {
-    val isNew: Boolean = goal?.version == 0L
+    val isNew: Boolean = goal?.isNew == true
     val targetMinor: Long? = safeCall {
         MoneyDomain.parse(text = amount, currency = currency).minorUnits
     }

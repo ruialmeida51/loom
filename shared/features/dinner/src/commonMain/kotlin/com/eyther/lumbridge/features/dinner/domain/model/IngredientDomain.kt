@@ -7,13 +7,22 @@ data class IngredientDomain(val name: String, val amount: String = "") {
     // Two spellings of one thing, so nothing is bought twice.
     val key: String = name.trim().lowercase()
 
-    /** Scales the number an amount starts with; "a handful" stays a handful. */
+    /** Scales the numbers an amount starts with; "a handful" stays a handful. */
     fun scaled(from: Int, to: Int): IngredientDomain {
-        val number = LeadingNumber.find(amount)
-        if (from == to || from < 1 || number == null) return this
-        val value = number.value.replace(',', '.').toDouble() * to / from
-        return copy(amount = value.short() + amount.removePrefix(number.value))
+        val start = LeadingAmount.find(amount)
+        if (from == to || from < 1 || start == null) return this
+        val scaled = Number.replace(start.value) { number ->
+            (number.value.toAmount() * to / from).short()
+        }
+        return copy(amount = scaled + amount.removePrefix(start.value))
     }
+
+    // "2", "1,5", "1/2" or "1 1/2".
+    private fun String.toAmount(): Double =
+        split(' ').sumOf { part ->
+            val pieces = part.replace(',', '.').split('/').map { it.toDouble() }
+            pieces.first() / pieces.getOrElse(1) { 1.0 }
+        }
 
     private fun Double.short(): String {
         // Nobody weighs 133.3 g: big amounts go to whole numbers, small ones to a quarter.
@@ -28,6 +37,22 @@ data class IngredientDomain(val name: String, val amount: String = "") {
         const val MAX_AMOUNT_LENGTH = 40
         private const val WHOLE_FROM = 10
         private const val QUARTERS = 4
-        private val LeadingNumber = Regex("""^\d+(?:[.,]\d+)?""")
+        private const val NUMBER = """(?:\d+ )?[1-9]\d*/[1-9]\d*|\d+(?:[.,]\d+)?"""
+        private val Number = Regex(NUMBER)
+
+        // One number, or a range such as "2-3".
+        private val LeadingAmount = Regex("""^(?:$NUMBER)(?:\s*[-–]\s*(?:$NUMBER))?""")
     }
 }
+
+/** The same thing asked for twice becomes one line with both amounts. */
+fun List<IngredientDomain>.merged(): List<IngredientDomain> =
+    groupBy { it.key }.values.map { same ->
+        same.first().copy(
+            amount = same
+                .map { it.amount }
+                .filter { it.isNotEmpty() }
+                .joinToString(separator = " + ")
+                .take(IngredientDomain.MAX_AMOUNT_LENGTH),
+        )
+    }

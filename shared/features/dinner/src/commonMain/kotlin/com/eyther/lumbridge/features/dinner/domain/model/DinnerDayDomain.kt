@@ -23,7 +23,7 @@ data class DinnerDayDomain(
             DinnerDayDomain(
                 day = day,
                 kind = DinnerKindDomain.MEAL,
-                mealId = if (meal.version == 0L) null else meal.id,
+                mealId = if (meal.isNew) null else meal.id,
                 starterKey = meal.starterKey,
                 title = meal.name,
                 cookId = cookId,

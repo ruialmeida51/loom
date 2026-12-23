@@ -8,6 +8,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 class HouseStateTest {
     private val you = MemberDomain(id = "you", name = "Rita", role = "owner")
@@ -16,6 +18,8 @@ class HouseStateTest {
 
     private fun state(balances: Map<String, Long>?, userId: String = "you") =
         HouseState(
+            today = LocalDate(2026, 12, 22),
+            timeZone = TimeZone.UTC,
             userId = userId,
             currency = "EUR",
             members = listOf(alex, you, sam),

@@ -63,7 +63,7 @@ private fun DinnerBookDomain.tonightUi(
     val planned = day(today) ?: return null
     if (planned.kind != DinnerKindDomain.MEAL) return null
     return HomeNextUi.Dinner(
-        title = mealOn(day = planned)?.name ?: planned.title,
+        title = nameOf(day = planned),
         cook = members.firstOrNull { it.id == planned.cookId },
         mine = planned.cookId == userId,
     )

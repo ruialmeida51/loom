@@ -25,6 +25,9 @@ data class MealDomain(
     // Stays the same when the home changes a starting meal, so past dinners still count.
     val key: String = starterKey ?: id
 
+    // Not in the home's own book yet: a starting meal as it came, or one being written.
+    val isNew: Boolean = version == 0L
+
     fun validated(): MealDomain {
         requireDomain(name.isNotBlank()) { DinnerError.NameMissing() }
         return copy(

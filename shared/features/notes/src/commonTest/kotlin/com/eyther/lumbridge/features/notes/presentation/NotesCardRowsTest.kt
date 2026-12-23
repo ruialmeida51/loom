@@ -6,7 +6,6 @@ import com.eyther.lumbridge.features.notes.presentation.mapper.inCardRows
 import com.eyther.lumbridge.features.notes.presentation.mapper.phoneLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.map
 
 class NotesCardRowsTest {
     @Test

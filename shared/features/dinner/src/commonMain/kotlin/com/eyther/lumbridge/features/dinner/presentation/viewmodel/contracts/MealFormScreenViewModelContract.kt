@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts
 
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import kotlinx.coroutines.flow.StateFlow
 

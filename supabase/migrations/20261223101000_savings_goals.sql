@@ -66,6 +66,20 @@ grant all on public.savings_schedules to service_role;
 grant select on public.savings_schedules to authenticated;
 create policy savings_schedules_read on public.savings_schedules for select to authenticated using(loom_private.is_member(household_id));
 
+-- Monthly saving stops when someone leaves. Coming back does not book the months in between.
+create function loom_private.stop_saving_on_leaving() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+    delete from public.savings_schedules
+    where household_id = new.household_id and member_id = new.user_id;
+    return new;
+end;
+$$;
+create trigger household_members_stop_saving after update of active on public.household_members
+    for each row when (old.active and not new.active)
+    execute function loom_private.stop_saving_on_leaving();
+revoke all on function loom_private.stop_saving_on_leaving() from public, anon, authenticated;
+
 create function loom_private.save_savings_goal(
     p_household_id uuid,
     p_id uuid,
@@ -89,7 +103,12 @@ begin
             remind_monthly, created_by)
         values (p_id, p_household_id, trim(p_name), p_icon, p_target_minor, p_target_month,
             p_remind_monthly, auth.uid())
-        on conflict (id) do nothing;
+        -- Asking again after a lost reply is the same goal.
+        on conflict (id) do update set name = excluded.name, icon = excluded.icon,
+            target_minor = excluded.target_minor, target_month = excluded.target_month,
+            remind_monthly = excluded.remind_monthly
+        where savings_goals.household_id = p_household_id
+            and savings_goals.created_by = auth.uid() and savings_goals.version = 1;
         if not found then raise exception 'savings.changed'; end if;
         return;
     end if;
@@ -137,7 +156,8 @@ create function loom_private.add_savings_entry(
     p_member_id uuid,
     p_amount_minor bigint,
     p_note text,
-    p_happened_on date
+    p_happened_on date,
+    p_monthly boolean
 ) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -152,17 +172,23 @@ begin
         where household_id = p_household_id and user_id = p_member_id and active) then
         raise exception 'savings.not_a_member';
     end if;
-    -- Asking again after a lost reply is the same entry, not a second one.
-    if exists (select 1 from public.savings_entries
-        where id = p_id and goal_id = p_goal_id) then return; end if;
     if p_amount_minor + coalesce((select sum(amount_minor) from public.savings_entries
-        where goal_id = p_goal_id), 0) < 0 then
+        where goal_id = p_goal_id and id <> p_id), 0) < 0 then
         raise exception 'savings.not_enough';
     end if;
     insert into public.savings_entries(id, household_id, goal_id, member_id, amount_minor, note,
         happened_on, created_by)
     values (p_id, p_household_id, p_goal_id, p_member_id, p_amount_minor, trim(p_note),
-        p_happened_on, auth.uid());
+        p_happened_on, auth.uid())
+    -- Asking again after a lost reply is the same entry, with whatever was corrected since.
+    on conflict (id) do update set member_id = excluded.member_id,
+        amount_minor = excluded.amount_minor, note = excluded.note,
+        happened_on = excluded.happened_on
+    where savings_entries.goal_id = p_goal_id and savings_entries.created_by = auth.uid();
+    if not found then raise exception 'savings.changed'; end if;
+    if p_monthly then
+        perform loom_private.set_savings_schedule(p_household_id, p_goal_id, p_amount_minor);
+    end if;
 end;
 $$;
 create function public.add_savings_entry(
@@ -172,10 +198,11 @@ create function public.add_savings_entry(
     p_member_id uuid,
     p_amount_minor bigint,
     p_note text,
-    p_happened_on date
+    p_happened_on date,
+    p_monthly boolean
 ) returns void
 language sql security invoker set search_path = '' as $$
-    select loom_private.add_savings_entry(p_household_id, p_goal_id, p_id, p_member_id, p_amount_minor, p_note, p_happened_on);
+    select loom_private.add_savings_entry(p_household_id, p_goal_id, p_id, p_member_id, p_amount_minor, p_note, p_happened_on, p_monthly);
 $$;
 
 create function loom_private.delete_savings_entry(p_household_id uuid, p_id uuid) returns void
@@ -230,13 +257,13 @@ $$;
 
 revoke all on function loom_private.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean), public.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean),
     loom_private.delete_savings_goal(uuid, uuid, bigint), public.delete_savings_goal(uuid, uuid, bigint),
-    loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date),
+    loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean),
     loom_private.delete_savings_entry(uuid, uuid), public.delete_savings_entry(uuid, uuid),
     loom_private.set_savings_schedule(uuid, uuid, bigint), public.set_savings_schedule(uuid, uuid, bigint)
     from public, anon, authenticated;
 grant execute on function loom_private.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean), public.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean),
     loom_private.delete_savings_goal(uuid, uuid, bigint), public.delete_savings_goal(uuid, uuid, bigint),
-    loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date),
+    loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean),
     loom_private.delete_savings_entry(uuid, uuid), public.delete_savings_entry(uuid, uuid),
     loom_private.set_savings_schedule(uuid, uuid, bigint), public.set_savings_schedule(uuid, uuid, bigint)
     to authenticated, service_role;

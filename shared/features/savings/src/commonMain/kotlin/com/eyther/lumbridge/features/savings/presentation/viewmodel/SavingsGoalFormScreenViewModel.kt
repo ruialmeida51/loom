@@ -12,7 +12,7 @@ import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.toAmountInput
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
@@ -26,7 +26,6 @@ import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.Sa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -177,7 +176,7 @@ class SavingsGoalFormScreenViewModel(
     private suspend fun loadForm(state: MutableStateFlow<SavingsGoalFormState>) {
         val goalId = params.goalId
         // How many people could save only fills the hint, so a new goal never waits on it.
-        val people = getMembersStreamUseCase(householdId = context.id)
+        val peopleCount = getMembersStreamUseCase(householdId = context.id)
             .first()
             .getOrNull()
             ?.count { it.active }
@@ -197,10 +196,7 @@ class SavingsGoalFormScreenViewModel(
                 if (goalId != null)
                     inputState.value = InnerInputState(
                         name = goal.name,
-                        amount = goal.targetMinor
-                            ?.let { MoneyDomain(minorUnits = it, currency = context.currency) }
-                            ?.inputText()
-                            .orEmpty(),
+                        amount = goal.targetMinor.toAmountInput(currency = context.currency),
                         icon = goal.icon,
                         targetMonth = goal.targetMonth,
                         remindMonthly = goal.remindMonthly,
@@ -208,7 +204,7 @@ class SavingsGoalFormScreenViewModel(
                 state.update { oldState ->
                     oldState.copy(
                         goal = goal,
-                        people = people,
+                        peopleCount = peopleCount,
                         loading = false,
                         error = null,
                     )

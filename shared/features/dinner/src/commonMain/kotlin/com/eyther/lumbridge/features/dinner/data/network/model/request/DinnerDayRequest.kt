@@ -11,4 +11,5 @@ internal data class DinnerDayRequest(
     @SerialName("starter_key") val starterKey: String?,
     @SerialName("title") val title: String,
     @SerialName("cook_id") val cookId: String?,
+    @SerialName("only_if_empty") val onlyIfEmpty: Boolean,
 )

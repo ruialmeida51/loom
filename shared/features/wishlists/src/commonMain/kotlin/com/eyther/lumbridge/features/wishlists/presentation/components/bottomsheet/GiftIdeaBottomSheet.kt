@@ -15,6 +15,7 @@ import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
@@ -27,7 +28,6 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_given_te
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_new_idea
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_shared_with
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_some_shared
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.namesText
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -46,9 +46,10 @@ fun GiftIdeaBottomSheet(
     onClose: () -> Unit,
     onDismissError: () -> Unit,
 ) {
-    val isNew = idea.version == 0L
     FormBottomSheet(
-        title = stringResource(if (isNew) Res.string.wish_new_idea else Res.string.wish_edit_idea),
+        title = stringResource(
+            if (idea.isNew) Res.string.wish_new_idea else Res.string.wish_edit_idea,
+        ),
         onAction = onSave,
         onDismiss = onClose,
         actionEnabled = idea.title.isNotBlank(),
@@ -77,7 +78,7 @@ fun GiftIdeaBottomSheet(
                     modifier = Modifier.testTag("idea_shared"),
                     title = stringResource(
                         Res.string.wish_shared_with,
-                        namesText(coGivers.map { it.name }),
+                        joinedText(coGivers.map { it.name }),
                     ),
                     description = stringResource(Res.string.wish_some_shared, ownerName),
                     glyph = Glyph.HOUSEHOLD,
@@ -100,7 +101,7 @@ fun GiftIdeaBottomSheet(
             )
         }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!isNew)
+        if (!idea.isNew)
             DestructiveButton(
                 modifier = Modifier.fillMaxWidth().testTag("delete_idea"),
                 text = stringResource(Res.string.wish_delete),

@@ -12,4 +12,5 @@ internal data class AddSavingsEntryRequest(
     @SerialName("p_amount_minor") val amountMinor: Long,
     @SerialName("p_note") val note: String,
     @SerialName("p_happened_on") val happenedOn: String,
+    @SerialName("p_monthly") val monthly: Boolean,
 )

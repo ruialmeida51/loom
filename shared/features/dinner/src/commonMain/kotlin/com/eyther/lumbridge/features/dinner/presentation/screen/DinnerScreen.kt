@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
@@ -32,11 +31,11 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_tonight
 import com.eyther.lumbridge.features.dinner.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.dinner.presentation.components.tonightItems
 import com.eyther.lumbridge.features.dinner.presentation.components.weekItems
-import com.eyther.lumbridge.features.dinner.presentation.model.IngredientUi
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
+import com.eyther.lumbridge.features.dinner.presentation.model.MealNeedsUi
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,15 +63,13 @@ fun DinnerScreen(
             today = state.today,
             tonight = state.tonight,
             tonightMeal = state.tonightMeal,
-            tonightIngredients = state.tonightMeal
-                ?.let { state.ingredients(meal = it) }
-                ?: persistentListOf(),
+            tonightNeeds = state.tonightNeeds,
             week = state.week,
             weekNeeds = state.weekNeeds,
             hasEmptyDays = state.emptyDays.isNotEmpty(),
             listName = state.list?.name,
             loading = state.loading,
-            busy = state.busy,
+            acting = state.acting,
             loadError = state.loadError,
             actionError = state.actionError,
             onRetry = viewModel::onRefresh,
@@ -98,13 +95,13 @@ private fun InnerDinnerScreen(
     today: LocalDate,
     tonight: DinnerDayDomain?,
     tonightMeal: MealDomain?,
-    tonightIngredients: ImmutableList<IngredientUi>,
+    tonightNeeds: MealNeedsUi,
     week: ImmutableList<LocalDate>,
     weekNeeds: ImmutableList<IngredientDomain>,
     hasEmptyDays: Boolean,
     listName: String?,
     loading: Boolean,
-    busy: Boolean,
+    acting: DinnerActionUi?,
     loadError: TextResource?,
     actionError: TextResource?,
     onRetry: () -> Unit,
@@ -169,7 +166,7 @@ private fun InnerDinnerScreen(
                     needs = weekNeeds,
                     hasEmptyDays = hasEmptyDays,
                     listName = listName,
-                    busy = busy,
+                    acting = acting,
                     onWeek = onWeek,
                     onDay = onDay,
                     onAddToList = onAddToList,
@@ -180,13 +177,13 @@ private fun InnerDinnerScreen(
                 tonightItems(
                     tonight = tonight,
                     meal = tonightMeal,
-                    ingredients = tonightIngredients,
+                    needs = tonightNeeds,
                     book = book,
                     people = people,
                     userId = userId,
                     today = today,
                     listName = listName,
-                    busy = busy,
+                    acting = acting,
                     onCook = onCook,
                     onShuffle = onShuffle,
                     onChange = { onDay(today) },

@@ -28,7 +28,6 @@ import com.eyther.lumbridge.features.notes.generated.resources.notes_copy
 import com.eyther.lumbridge.features.notes.presentation.mapper.glyph
 import com.eyther.lumbridge.features.notes.presentation.mapper.label
 import com.eyther.lumbridge.features.notes.presentation.mapper.tone
-import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 
 private val NoteTileSize = 40.dp

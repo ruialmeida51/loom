@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,8 +24,10 @@ import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.ToneNotice
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
@@ -44,8 +45,6 @@ import com.eyther.lumbridge.features.wishlists.generated.resources.wish_you_undo
 import com.eyther.lumbridge.features.wishlists.presentation.components.RowChevron
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishRow
 import com.eyther.lumbridge.features.wishlists.presentation.components.WishlistsPage
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.namesText
-import com.eyther.lumbridge.features.wishlists.presentation.mapper.toMoney
 import com.eyther.lumbridge.features.wishlists.presentation.mapper.wishDetailText
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
@@ -142,7 +141,7 @@ private fun LazyListScope.personWishlistItems(
                 } else {
                     stringResource(
                         Res.string.wish_own_idea_text,
-                        namesText(coGivers.map { it.name }),
+                        joinedText(coGivers.map { it.name }),
                     )
                 },
                 glyph = Glyph.GIFT,
@@ -178,7 +177,7 @@ private fun LazyListScope.personWishlistItems(
 private fun openWishText(wish: WishDomain, currency: String): String? =
     when {
         wish.removed -> stringResource(Res.string.wish_taken_down)
-        wish.shared && wish.priceMinor != null ->
+        wish.chippedIn && wish.priceMinor != null ->
             listOf(
                 wish.priceMinor.toMoney(currency = currency).formattedShort(),
                 stringResource(Res.string.wish_chipping_in, wish.claims.orEmpty().size),
@@ -208,7 +207,7 @@ private fun WishStatus(
                 enabled = !busy,
                 onClick = onTake,
             )
-        !wish.shared && wish.claimOf(userId = userId) != null ->
+        !wish.chippedIn && wish.claimOf(userId = userId) != null ->
             LoomTonalButton(
                 modifier = Modifier.testTag("release_${wish.title}"),
                 text = stringResource(Res.string.wish_you_undo),

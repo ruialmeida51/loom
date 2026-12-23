@@ -54,16 +54,16 @@ internal fun WishlistsPage(
                     }
                 }
                 // A sheet or a question shows its own failure.
-                if (state.sheet == null && state.confirming == null)
+                if (state.sheet == null && state.asked == null)
                     state.actionError?.let { message ->
                         item(key = "action_error") {
                             ErrorNotice(message = message, onDismiss = viewModel::onDismissError)
                         }
                     }
+                if (state.loaded) content()
                 if (state.loading) item(key = "loading") { LoadingRows() }
-                else content()
             }
-            if (!state.loading) bottom?.invoke()
+            if (state.loaded) bottom?.invoke()
         }
     }
 }

@@ -13,7 +13,8 @@ interface SavingsDataSource {
 
     suspend fun deleteGoal(goal: SavingsGoalDomain): AppResult<Unit>
 
-    suspend fun addEntry(entry: SavingsEntryDomain): AppResult<Unit>
+    /** With [monthly], the signed-in person also adds the same amount every month from now on. */
+    suspend fun addEntry(entry: SavingsEntryDomain, monthly: Boolean): AppResult<Unit>
 
     suspend fun deleteEntry(entry: SavingsEntryDomain): AppResult<Unit>
 

@@ -26,6 +26,7 @@ data class NotesState(
     val activity: List<HouseActivityDomain> = emptyList(),
     val members: List<MemberDomain> = emptyList(),
     val loading: Boolean = true,
+    val activityLoading: Boolean = true,
     val refreshing: Boolean = false,
     val busy: Boolean = false,
     val form: HouseNoteDomain? = null,

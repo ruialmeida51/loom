@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
@@ -82,10 +83,9 @@ class HouseTilesUiTest {
         awaitTag("savings_goal_content")
         onNodeWithTag("delete_record").performClick()
         onNodeWithTag("confirm_delete_savings").performClick()
-        await { onAllNodesWithTag("confirm_delete_savings").isGone() }
-        onNodeWithContentDescription("Back").performClick()
+        // The page it was on goes with it.
         awaitTag("savings_content")
-        onNodeWithTag("goal_New sofa").assertDoesNotExist()
+        await { onAllNodesWithTag("goal_New sofa").isGone() }
     }
 
     @Test
@@ -106,6 +106,9 @@ class HouseTilesUiTest {
         awaitTag("chip_in")
         onNodeWithTag("chip_in").performClick()
         awaitTag("part_amount")
+        onNodeWithTag("part_amount").performTextReplacement("90.01")
+        onNodeWithTag("save_part").performClick()
+        await { onAllNodesWithText("That’s more than what is still missing.").isThere() }
         onNodeWithTag("part_amount").performTextReplacement("90.00")
         onNodeWithTag("save_part").performClick()
         await { onAllNodesWithText("€130").isThere() }
@@ -115,6 +118,8 @@ class HouseTilesUiTest {
     fun myOwnListNeverLetsOnThatAnythingWasTaken() = tileTest("wishlists", "wishlists_content") {
         onNodeWithTag("wishlist_Mine").performClick()
         awaitTag("my_wishlist_content")
+        // Alex is already getting this one, which only the others may know.
+        onNodeWithTag("wish_Good umbrella").assert(!hasText("Alex", substring = true))
         onNodeWithTag("add_wish").performClick()
         awaitTag("wish_title")
         onNodeWithTag("wish_title").performTextInput("Slippers")

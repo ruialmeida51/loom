@@ -41,7 +41,11 @@ begin
         end if;
         insert into public.house_notes(id, household_id, kind, title, body, value, created_by)
         values (p_id, p_household_id, p_kind, trim(p_title), trim(p_body), trim(p_value), auth.uid())
-        on conflict (id) do nothing;
+        -- Asking again after a lost reply is the same note.
+        on conflict (id) do update set kind = excluded.kind, title = excluded.title,
+            body = excluded.body, value = excluded.value
+        where house_notes.household_id = p_household_id
+            and house_notes.created_by = auth.uid() and house_notes.version = 1;
         if not found then raise exception 'notes.changed'; end if;
         return;
     end if;

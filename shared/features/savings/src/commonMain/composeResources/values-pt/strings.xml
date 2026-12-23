@@ -15,6 +15,7 @@
     <string name="savings_monthly_between">%1$s por mês entre todos chega lá</string>
     <string name="savings_monthly_alone">%1$s por mês chega lá</string>
     <string name="savings_monthly_by">%1$s por mês chega lá até %2$s</string>
+    <string name="savings_overdue">O plano era %1$s. Ainda faltam %2$s.</string>
     <string name="savings_whenever">Adiciona quando quiseres</string>
     <string name="savings_reached">Alcançadas</string>
     <string name="savings_reached_on">%1$s, alcançada em %2$s</string>
@@ -75,5 +76,6 @@
     <string name="savings_goal_deleted">Meta apagada</string>
     <string name="savings_entry_deleted">Registo apagado</string>
     <string name="savings_money_added">Posto de lado</string>
+    <string name="savings_money_taken">Tirado</string>
     <string name="savings_schedule_stopped">Poupança mensal parada</string>
 </resources>

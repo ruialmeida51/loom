@@ -41,9 +41,8 @@ fun WishFormBottomSheet(
     onDismissError: () -> Unit,
 ) {
     val wish = form.wish
-    val isNew = wish.version == 0L
     FormBottomSheet(
-        title = stringResource(if (isNew) Res.string.wish_add else Res.string.wish_edit),
+        title = stringResource(if (wish.isNew) Res.string.wish_add else Res.string.wish_edit),
         onAction = onSave,
         onDismiss = onClose,
         actionEnabled = wish.title.isNotBlank(),
@@ -91,7 +90,7 @@ fun WishFormBottomSheet(
             onValueChange = { onChange(form.copy(wish = wish.copy(link = it))) },
         )
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!isNew)
+        if (!wish.isNew)
             DestructiveButton(
                 modifier = Modifier.fillMaxWidth().testTag("delete_wish"),
                 text = stringResource(Res.string.wish_delete),

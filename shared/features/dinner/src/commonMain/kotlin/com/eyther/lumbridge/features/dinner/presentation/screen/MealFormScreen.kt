@@ -76,11 +76,13 @@ import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.Ing
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.PersonChip
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import org.jetbrains.compose.resources.stringResource
 
 private const val NOTE_LINES = 6
+
+// Enough for a household and its guests; the recipe itself still scales further.
 private const val MAX_LISTED_SERVES = 12
 private val AmountFieldWidth = 96.dp
 private val TimeChoices = listOf(10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120, 180, 240)
@@ -91,7 +93,7 @@ fun MealFormScreen(viewModel: MealFormScreenViewModelContract, onSaved: () -> Un
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
         when (state.redirectTo) {
-            MealFormScreenViewModelContract.RedirectTo.Saved -> {
+            is MealFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved()
             }
@@ -138,7 +140,7 @@ private fun InnerMealFormScreen(
     canAddIngredient: Boolean,
     members: ImmutableList<MemberDomain>,
     userId: String,
-    lovedBy: Set<String>,
+    lovedBy: ImmutableSet<String>,
     notes: String,
     loading: Boolean,
     busy: Boolean,
@@ -467,7 +469,7 @@ private fun LineField(
 private fun WhoLovesIt(
     members: ImmutableList<MemberDomain>,
     userId: String,
-    lovedBy: Set<String>,
+    lovedBy: ImmutableSet<String>,
     enabled: Boolean,
     onToggle: (memberId: String) -> Unit,
 ) {

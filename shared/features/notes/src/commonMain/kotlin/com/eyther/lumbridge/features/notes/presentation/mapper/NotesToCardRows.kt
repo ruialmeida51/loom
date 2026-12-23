@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.notes.presentation.mapper
 
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteDomain
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteKindDomain
-import kotlinx.coroutines.flow.map
 
 // A note longer than this takes the whole width instead of sharing a line with another.
 private const val SHORT_NOTE_LENGTH = 60

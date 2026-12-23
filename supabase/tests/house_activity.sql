@@ -43,7 +43,7 @@ begin
     perform public.save_account_expense(gen_random_uuid(), home, home, 'Friday dinner', 5400, ana, 'Food', current_date, false,
         jsonb_build_object(ana::text, 2700, ben::text, 2700), 0, 'equal', '{}'::jsonb);
     perform public.save_savings_goal(home, goal, 0, 'Japan trip', 'trip', null, null, false);
-    perform public.add_savings_entry(home, goal, gen_random_uuid(), ben, 1000, '', current_date);
+    perform public.add_savings_entry(home, goal, gen_random_uuid(), ben, 1000, '', current_date, false);
     perform pg_temp.sign_in(ben);
     recent := public.household_activity(home);
     assert recent @> jsonb_build_array(jsonb_build_object('kind', 'expense', 'actor_id', ana, 'subject', 'Friday dinner', 'amount_minor', 5400, 'currency', 'EUR'));

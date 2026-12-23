@@ -1,10 +1,8 @@
 package com.eyther.lumbridge.features.dinner.data.network
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
-import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonDinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -45,9 +43,9 @@ class DinnerDataSourceTest {
                 """,
             ),
         ) { source -> source.stream().first() }
-            .getOrNull()
+            .getOrThrow()
 
-        val tonight = book?.day(date = LocalDate(2026, 12, 23))
+        val tonight = book.day(date = LocalDate(2026, 12, 23))
         assertNotNull(tonight)
         assertEquals("2 tins", book.mealOn(day = tonight)?.ingredients?.single()?.amount)
         assertEquals(DinnerKindDomain.AWAY, book.day(date = LocalDate(2026, 12, 24))?.kind)
@@ -55,7 +53,6 @@ class DinnerDataSourceTest {
 
     private suspend fun <T> answering(
         answers: Map<String, String>,
-        status: HttpStatusCode = HttpStatusCode.OK,
         action: suspend (source: CommonDinnerDataSource) -> AppResult<T>,
     ): AppResult<T> {
         val client =
@@ -69,7 +66,7 @@ class DinnerDataSourceTest {
                 httpEngine = MockEngine { request ->
                     respond(
                         content = answers.getValue(request.url.encodedPath.substringAfterLast('/')),
-                        status = status,
+                        status = HttpStatusCode.OK,
                         headers = headersOf(HttpHeaders.ContentType, "application/json"),
                     )
                 }

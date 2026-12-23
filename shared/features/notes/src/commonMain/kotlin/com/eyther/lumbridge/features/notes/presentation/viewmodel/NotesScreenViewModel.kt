@@ -28,7 +28,6 @@ import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.Note
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -100,10 +99,12 @@ class NotesScreenViewModel(
                         is AppResult.Success ->
                             copy(
                                 activity = result.value,
+                                activityLoading = false,
                                 activityError = null,
                             )
                         is AppResult.Failure ->
                             copy(
+                                activityLoading = false,
                                 activityError = result.error.toNotesTextResource(),
                             )
                     }
@@ -149,13 +150,13 @@ class NotesScreenViewModel(
         val kind = if (state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI })
             HouseNoteKindDomain.CONTACT
         else HouseNoteKindDomain.WIFI
-        inputState.value = HouseNoteDomain(id = newId(), kind = kind, title = "")
+        openForm(note = HouseNoteDomain(id = newId(), kind = kind, title = ""))
     }
 
     override fun onEditNote(note: HouseNoteDomain) {
         logManager.debug(TAG, "📝 onEditNote(note(${note.id}))")
 
-        if (!state.value.busy) inputState.value = note
+        if (!state.value.busy) openForm(note = note)
     }
 
     override fun onKindChanged(kind: HouseNoteKindDomain) {
@@ -220,7 +221,7 @@ class NotesScreenViewModel(
 
         if (state.value.busy) return
         inputState.value = null
-        onDismissError()
+        clearFormError()
     }
 
     override fun onPasswordCopied() {
@@ -237,6 +238,7 @@ class NotesScreenViewModel(
             oldState.copy(
                 deleting = note,
                 deleteError = null,
+                formError = null,
             )
         }
     }
@@ -290,11 +292,7 @@ class NotesScreenViewModel(
     override fun onDismissError() {
         logManager.debug(TAG, "📝 onDismissError()")
 
-        mutableState.update { oldState ->
-            oldState.copy(
-                formError = null,
-            )
-        }
+        clearFormError()
     }
 
     override fun onFeedbackDismissed() {
@@ -302,6 +300,19 @@ class NotesScreenViewModel(
 
         feedbackJob?.cancel()
         clearFeedback()
+    }
+
+    private fun openForm(note: HouseNoteDomain) {
+        clearFormError()
+        inputState.value = note
+    }
+
+    private fun clearFormError() {
+        mutableState.update { oldState ->
+            oldState.copy(
+                formError = null,
+            )
+        }
     }
 
     private fun changeInput(change: (note: HouseNoteDomain) -> HouseNoteDomain) {

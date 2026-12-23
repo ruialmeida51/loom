@@ -24,7 +24,10 @@ internal fun SavingsGoalDomain.toRequest(householdId: String): SaveSavingsGoalRe
         remindMonthly = remindMonthly,
     )
 
-internal fun SavingsEntryDomain.toRequest(householdId: String): AddSavingsEntryRequest =
+internal fun SavingsEntryDomain.toRequest(
+    householdId: String,
+    monthly: Boolean,
+): AddSavingsEntryRequest =
     AddSavingsEntryRequest(
         householdId = householdId,
         goalId = goalId,
@@ -33,4 +36,5 @@ internal fun SavingsEntryDomain.toRequest(householdId: String): AddSavingsEntryR
         amountMinor = amountMinor,
         note = note,
         happenedOn = happenedOn.toString(),
+        monthly = monthly,
     )

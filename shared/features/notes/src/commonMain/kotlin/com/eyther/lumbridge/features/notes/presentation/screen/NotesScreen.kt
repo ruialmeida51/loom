@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.notes.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,7 +73,8 @@ fun NotesScreen(viewModel: NotesScreenViewModelContract, startOnNews: Boolean) {
             startOnNews = startOnNews,
             notes = state.notes,
             news = state.news,
-            loading = state.loading,
+            notesLoading = state.loading,
+            newsLoading = state.activityLoading,
             notesError = state.loadError,
             newsError = state.activityError,
             onRetry = viewModel::onRefresh,
@@ -94,7 +94,8 @@ private fun InnerNotesScreen(
     startOnNews: Boolean,
     notes: ImmutableList<HouseNoteDomain>,
     news: ImmutableList<HouseActivityUi>,
-    loading: Boolean,
+    notesLoading: Boolean,
+    newsLoading: Boolean,
     notesError: TextResource?,
     newsError: TextResource?,
     onRetry: () -> Unit,
@@ -104,6 +105,7 @@ private fun InnerNotesScreen(
 ) {
     var tab by rememberSaveable { mutableIntStateOf(if (startOnNews) NEWS_TAB else NOTES_TAB) }
     val error = if (tab == NOTES_TAB) notesError else newsError
+    val loading = if (tab == NOTES_TAB) notesLoading else newsLoading
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("notes_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
@@ -124,13 +126,11 @@ private fun InnerNotesScreen(
         }
         error?.let { message ->
             item(key = "error") {
-                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
-                    RetryNotice(
-                        message = message,
-                        onRetry = onRetry,
-                        retryText = stringResource(Res.string.ui_try_again),
-                    )
-                }
+                RetryNotice(
+                    message = message,
+                    onRetry = onRetry,
+                    retryText = stringResource(Res.string.ui_try_again),
+                )
             }
         }
         when {

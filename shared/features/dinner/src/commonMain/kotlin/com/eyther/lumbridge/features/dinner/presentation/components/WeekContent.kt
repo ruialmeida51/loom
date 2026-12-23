@@ -36,6 +36,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
@@ -54,8 +55,8 @@ import com.eyther.lumbridge.features.dinner.presentation.mapper.cookText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayDetailText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayTitleText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.minutesText
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -74,7 +75,7 @@ internal fun LazyListScope.weekItems(
     needs: ImmutableList<IngredientDomain>,
     hasEmptyDays: Boolean,
     listName: String?,
-    busy: Boolean,
+    acting: DinnerActionUi?,
     onWeek: (weeks: Int) -> Unit,
     onDay: (day: LocalDate) -> Unit,
     onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
@@ -87,11 +88,12 @@ internal fun LazyListScope.weekItems(
     item(key = "week") {
         GroupedSurface {
             week.forEachIndexed { index, date ->
+                val planned = book.day(date)
                 if (index > 0) LoomDivider()
                 DayRow(
                     date = date,
-                    planned = book.day(date),
-                    meal = book.day(date)?.let { book.mealOn(day = it) },
+                    planned = planned,
+                    meal = planned?.let { book.mealOn(day = it) },
                     people = people,
                     userId = userId,
                     today = today,
@@ -105,7 +107,8 @@ internal fun LazyListScope.weekItems(
             WeekNeedsCard(
                 count = needs.size,
                 listName = listName,
-                busy = busy,
+                loading = acting == DinnerActionUi.ADD_TO_LIST,
+                enabled = acting == null,
                 onAdd = { onAddToList(needs) },
             )
         }
@@ -115,7 +118,8 @@ internal fun LazyListScope.weekItems(
                 modifier = Modifier.fillMaxWidth().testTag("fill_week"),
                 text = stringResource(Res.string.dinner_fill),
                 glyph = Glyph.SHUFFLE,
-                enabled = !busy,
+                loading = acting == DinnerActionUi.FILL_WEEK,
+                enabled = acting == null,
                 onClick = onFill,
             )
         }
@@ -170,7 +174,7 @@ private fun DayRow(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dateColor = if (date == today) colors.primary else colors.onSurface
+    val isToday = date == today
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -187,12 +191,12 @@ private fun DayRow(
             Text(
                 text = shortWeekdayText(date.dayOfWeek),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (date == today) colors.primary else colors.onSurfaceVariant,
+                color = if (isToday) colors.primary else colors.onSurfaceVariant,
             )
             Text(
                 text = date.day.toString(),
                 style = MaterialTheme.typography.titleMedium,
-                color = dateColor,
+                color = if (isToday) colors.primary else colors.onSurface,
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -202,20 +206,19 @@ private fun DayRow(
                         text = meal?.name ?: dayTitleText(day = planned),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    val detail = dayDetailText(day = planned)
-                        ?: if (date < today) stringResource(Res.string.dinner_cooked)
-                        else
-                            listOfNotNull(
-                                cookText(
-                                    cookId = planned.cookId,
-                                    members = people,
-                                    userId = userId,
-                                ),
-                                meal?.minutes?.let { minutesText(minutes = it) },
-                            )
-                                .joinToString()
                     Text(
-                        text = detail,
+                        text = when {
+                            planned.kind != DinnerKindDomain.MEAL ->
+                                dayDetailText(day = planned).orEmpty()
+                            date < today -> stringResource(Res.string.dinner_cooked)
+                            else ->
+                                toCookText(
+                                    planned = planned,
+                                    meal = meal,
+                                    people = people,
+                                    userId = userId,
+                                )
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -254,8 +257,28 @@ private fun DayRow(
     }
 }
 
+/** "Alex cooks, 40 minutes". */
 @Composable
-private fun WeekNeedsCard(count: Int, listName: String, busy: Boolean, onAdd: () -> Unit) {
+private fun toCookText(
+    planned: DinnerDayDomain,
+    meal: MealDomain?,
+    people: ImmutableList<MemberDomain>,
+    userId: String,
+): String =
+    listOfNotNull(
+        cookText(cookId = planned.cookId, members = people, userId = userId),
+        meal?.minutes?.let { minutesText(minutes = it) },
+    )
+        .joinToString()
+
+@Composable
+private fun WeekNeedsCard(
+    count: Int,
+    listName: String,
+    loading: Boolean,
+    enabled: Boolean,
+    onAdd: () -> Unit,
+) {
     val tone = LoomColors.tone(LoomTone.MINT)
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -284,7 +307,8 @@ private fun WeekNeedsCard(count: Int, listName: String, busy: Boolean, onAdd: ()
                 modifier = Modifier.testTag("add_week_needs"),
                 text = stringResource(Res.string.dinner_add_all),
                 compact = true,
-                loading = busy,
+                loading = loading,
+                enabled = enabled,
                 onClick = onAdd,
             )
         }

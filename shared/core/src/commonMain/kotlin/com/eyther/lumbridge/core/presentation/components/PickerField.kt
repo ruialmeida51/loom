@@ -44,7 +44,10 @@ fun PickerField(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Surface(
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            modifier = Modifier.fillMaxWidth().semantics {
+                // One stop that says what the field is and what it holds.
+                contentDescription = "$label, ${value.ifEmpty { placeholder }}"
+            },
             onClick = onClick,
             enabled = enabled,
             shape = MaterialTheme.shapes.medium,

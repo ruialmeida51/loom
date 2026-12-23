@@ -15,7 +15,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun EditAndDelete(
     enabled: Boolean,
     onEdit: () -> Unit,
-    onDelete: (() -> Unit)?,
+    onDelete: () -> Unit,
+    canDelete: Boolean = true,
 ) {
     HeadingAction(
         modifier = Modifier.testTag("edit_record"),
@@ -24,7 +25,7 @@ internal fun EditAndDelete(
         enabled = enabled,
         onClick = onEdit,
     )
-    if (onDelete != null)
+    if (canDelete)
         HeadingAction(
             modifier = Modifier.testTag("delete_record"),
             glyph = Glyph.DELETE,

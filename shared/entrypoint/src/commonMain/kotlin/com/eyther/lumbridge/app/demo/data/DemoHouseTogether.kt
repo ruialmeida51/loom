@@ -248,7 +248,7 @@ internal fun demoWishlists(today: LocalDate): WishlistsDomain {
         price: Long? = null,
         link: String = "",
         daysOld: Int = 30,
-        claims: List<WishClaimDomain>? = if (owner == USER) null else emptyList(),
+        claims: List<WishClaimDomain> = emptyList(),
     ) =
         WishDomain(
             id = newId(),
@@ -335,6 +335,8 @@ internal fun demoWishlists(today: LocalDate): WishlistsDomain {
                 owner = USER,
                 title = demoText("Good umbrella", "Um bom guarda-chuva"),
                 detail = demoText("Dark green, please", "Verde-escuro, por favor"),
+                // Hidden from the signed-in person, like the server does.
+                claims = listOf(WishClaimDomain(userId = ALEX, amountMinor = null)),
             ),
             wish(
                 owner = USER,

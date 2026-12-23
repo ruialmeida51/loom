@@ -23,6 +23,11 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Drawings and the little house | core Drawing, HouseScene and SceneBanner; restingSky when the scene says nothing about the time |
 | Calendar | core CalendarCard with its week and month; date picker dialogs take loomDatePickerColors |
 | On/off setting | core SwitchRow |
+| How much of an amount is there | core AmountBar |
+| Field filled from a menu or sheet | core PickerField, beside LabelledTextField in forms |
+| A quiet line of explanation | core QuietNote; ToneNotice when it needs a soft colour |
+| "Alex, Sam and Rita" | core joinedText |
+| Amount text | expenses Long.toMoney, then formatted, or formattedShort for large round sums; toAmountInput fills a field |
 | Labelled input | core LabelledTextField |
 | Heading over a group of rows | core GroupLabel; SectionTitle when it carries a link |
 | Root content layout | core layout/RootHeading (with HeadingAction icons) and rootContentPadding align static titles/selectors and shared gutters |

@@ -15,6 +15,7 @@
     <string name="savings_monthly_between">%1$s a month between you gets you there</string>
     <string name="savings_monthly_alone">%1$s a month gets you there</string>
     <string name="savings_monthly_by">%1$s a month gets you there by %2$s</string>
+    <string name="savings_overdue">%1$s was the plan. You still need %2$s.</string>
     <string name="savings_whenever">Add whenever you like</string>
     <string name="savings_reached">Reached</string>
     <string name="savings_reached_on">%1$s, reached in %2$s</string>
@@ -75,5 +76,6 @@
     <string name="savings_goal_deleted">Goal deleted</string>
     <string name="savings_entry_deleted">Entry deleted</string>
     <string name="savings_money_added">Put aside</string>
+    <string name="savings_money_taken">Taken out</string>
     <string name="savings_schedule_stopped">Monthly saving stopped</string>
 </resources>

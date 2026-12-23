@@ -83,9 +83,13 @@ fun HouseholdHost(
                     navigator.navigateTo(HouseholdDestination.Tasks)
                     PendingPush.clear()
                 }
-                target.route == "savings" || target.route == "wishlists" -> {
-                    houseRequest = if (target.route == "savings") MoreDestination.Savings
-                    else MoreDestination.Wishlists
+                target.route == "savings" -> {
+                    houseRequest = MoreDestination.Savings
+                    navigator.navigateTo(HouseholdDestination.More)
+                    PendingPush.clear()
+                }
+                target.route == "wishlists" -> {
+                    houseRequest = MoreDestination.Wishlists
                     navigator.navigateTo(HouseholdDestination.More)
                     PendingPush.clear()
                 }

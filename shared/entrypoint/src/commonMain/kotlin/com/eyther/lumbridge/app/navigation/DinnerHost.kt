@@ -2,6 +2,7 @@ package com.eyther.lumbridge.app.navigation
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import com.eyther.lumbridge.app.navigation.model.DinnerDestination
 import com.eyther.lumbridge.app.navigation.sheet.DinnerSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
+import com.eyther.lumbridge.core.navigation.model.observeCurrentRoute
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
@@ -53,6 +55,8 @@ internal fun DinnerHost(onBack: () -> Unit) {
             onClick = { navigator.navigateTo(DinnerDestination.MealForm(mealKey = null)) },
         )
     }
+    // A failure belongs to the page it happened on.
+    navigator.observeCurrentRoute { viewModel.onDismissError() }
     DinnerSheetHost(viewModel = viewModel) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
@@ -94,13 +98,14 @@ internal fun DinnerHost(onBack: () -> Unit) {
                                         )
                                     },
                                     // A starting meal is part of Loom until the home changes it.
-                                    onDelete = if (meal.version == 0L) null
-                                    else {
-                                        { viewModel.onDeleteMeal(meal = meal) }
-                                    },
+                                    canDelete = !meal.isNew,
+                                    onDelete = { viewModel.onDeleteMeal(meal = meal) },
                                 )
                         },
                     ) {
+                        LaunchedEffect(dinner.deletedKey) {
+                            if (dinner.deletedKey == key.mealKey) navigator.goBack()
+                        }
                         MealScreen(viewModel = viewModel, mealKey = key.mealKey)
                     }
                 }

@@ -21,16 +21,17 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_add_money
 import com.eyther.lumbridge.features.savings.generated.resources.savings_by_month
 import com.eyther.lumbridge.features.savings.generated.resources.savings_of
-import com.eyther.lumbridge.features.savings.generated.resources.savings_saved_of
 import com.eyther.lumbridge.features.savings.generated.resources.savings_whenever
 import com.eyther.lumbridge.features.savings.presentation.mapper.glyph
 import com.eyther.lumbridge.features.savings.presentation.mapper.monthlyPlanText
-import com.eyther.lumbridge.features.savings.presentation.mapper.toMoney
+import com.eyther.lumbridge.features.savings.presentation.mapper.overdueText
+import com.eyther.lumbridge.features.savings.presentation.mapper.savedOfText
 import com.eyther.lumbridge.features.savings.presentation.mapper.tone
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -43,7 +44,7 @@ internal fun LeadingGoalCard(
     goal: SavingsGoalDomain,
     currency: String,
     today: LocalDate,
-    people: Int,
+    peopleCount: Int,
     onOpen: () -> Unit,
     onAdd: () -> Unit,
 ) {
@@ -85,12 +86,13 @@ internal fun LeadingGoalCard(
             )
         }
         Text(
-            text = monthlyPlanText(
-                goal = goal,
-                currency = currency,
-                today = today,
-                people = people,
-            )
+            text = overdueText(goal = goal, currency = currency, today = today)
+                ?: monthlyPlanText(
+                    goal = goal,
+                    currency = currency,
+                    today = today,
+                    peopleCount = peopleCount,
+                )
                 ?: stringResource(Res.string.savings_whenever),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -130,7 +132,6 @@ private fun SavedAmount(goal: SavingsGoalDomain, currency: String) {
 @Composable
 internal fun GoalCard(goal: SavingsGoalDomain, currency: String, onOpen: () -> Unit) {
     val tone = LoomColors.tone(goal.icon.tone())
-    val saved = goal.savedMinor.toMoney(currency = currency).formattedShort()
     LoomCard(modifier = Modifier.testTag("goal_${goal.name}"), onClick = onOpen) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -148,14 +149,7 @@ internal fun GoalCard(goal: SavingsGoalDomain, currency: String, onOpen: () -> U
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = goal.targetMinor?.let { target ->
-                            stringResource(
-                                Res.string.savings_saved_of,
-                                saved,
-                                target.toMoney(currency = currency).formattedShort(),
-                            )
-                        }
-                            ?: saved,
+                        text = savedOfText(goal = goal, currency = currency),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

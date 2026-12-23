@@ -2,9 +2,8 @@ package com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_cancel
@@ -13,6 +12,7 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_delete_
 import com.eyther.lumbridge.features.savings.generated.resources.savings_delete_entry_title
 import com.eyther.lumbridge.features.savings.generated.resources.savings_delete_goal_message
 import com.eyther.lumbridge.features.savings.generated.resources.savings_delete_goal_title
+import com.eyther.lumbridge.features.savings.presentation.model.SavingsDeletionUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -28,8 +28,8 @@ data class SavingsState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val busy: Boolean = false,
-    val deletingGoal: SavingsGoalDomain? = null,
-    val deletingEntry: SavingsEntryDomain? = null,
+    val deleting: SavingsDeletionUi? = null,
+    val deletedGoalId: String? = null,
     val loadError: TextResource? = null,
     val deleteError: TextResource? = null,
     val scheduleError: TextResource? = null,
@@ -42,27 +42,23 @@ data class SavingsState(
 
     fun goal(id: String): SavingsGoalDomain? = goals.firstOrNull { it.id == id }
 
-    private fun confirmation(): DestructiveConfirmationUi? {
-        val goal = deletingGoal
-        val entry = deletingEntry
-        return when {
-            goal != null -> confirmationUi(
+    private fun confirmation(): DestructiveConfirmationUi? =
+        when (deleting) {
+            is SavingsDeletionUi.Goal -> confirmationUi(
                 title = Res.string.savings_delete_goal_title,
                 message = Res.string.savings_delete_goal_message,
-                args = listOf(goal.name),
+                args = listOf(deleting.goal.name),
             )
-            entry != null -> confirmationUi(
+            is SavingsDeletionUi.Entry -> confirmationUi(
                 title = Res.string.savings_delete_entry_title,
                 message = Res.string.savings_delete_entry_message,
                 args = listOf(
-                    MoneyDomain(minorUnits = entry.amountMinor, currency = currency)
-                        .formattedMagnitude(),
-                    goal(entry.goalId)?.name.orEmpty(),
+                    deleting.entry.amountMinor.toMoney(currency = currency).formattedMagnitude(),
+                    goal(deleting.entry.goalId)?.name.orEmpty(),
                 ),
             )
-            else -> null
+            null -> null
         }
-    }
 
     private fun confirmationUi(title: StringResource, message: StringResource, args: List<Any>) =
         DestructiveConfirmationUi(

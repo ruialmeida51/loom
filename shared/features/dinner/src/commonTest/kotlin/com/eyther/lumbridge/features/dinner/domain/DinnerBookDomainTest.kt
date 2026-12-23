@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.dinner.domain
 
-import androidx.compose.foundation.layout.size
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
@@ -8,8 +7,6 @@ import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -33,7 +30,7 @@ class DinnerBookDomainTest {
             ),
         )
 
-        val cooked = book.timesCooked(meal = meals.first(), today = today)
+        val cooked = book.cookedOn(meal = meals.first(), today = today)
 
         assertEquals(listOf(-2, -30), cooked.map { today.daysUntil(it.day) })
     }
@@ -46,7 +43,7 @@ class DinnerBookDomainTest {
             days = listOf(planned(daysFromToday = -2, key = "curry")),
         )
 
-        assertEquals(1, book.timesCooked(meal = own, today = today).size)
+        assertEquals(1, book.cookedOn(meal = own, today = today).size)
         assertEquals("Our curry", book.mealOn(day = book.days.single())?.name)
     }
 

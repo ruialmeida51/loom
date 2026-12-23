@@ -49,9 +49,10 @@ fun HouseNoteFormBottomSheet(
     onClose: () -> Unit,
     onDismissError: () -> Unit,
 ) {
-    val isNew = note.version == 0L
     FormBottomSheet(
-        title = stringResource(if (isNew) Res.string.notes_new else Res.string.notes_edit_title),
+        title = stringResource(
+            if (note.isNew) Res.string.notes_new else Res.string.notes_edit_title,
+        ),
         onAction = onSave,
         onDismiss = onClose,
         actionEnabled = canSave,
@@ -134,7 +135,7 @@ fun HouseNoteFormBottomSheet(
         )
         QuietNote(glyph = Glyph.HOUSEHOLD, text = stringResource(Res.string.notes_shared))
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!isNew)
+        if (!note.isNew)
             DestructiveButton(
                 modifier = Modifier.fillMaxWidth().testTag("delete_note"),
                 text = stringResource(Res.string.notes_delete),

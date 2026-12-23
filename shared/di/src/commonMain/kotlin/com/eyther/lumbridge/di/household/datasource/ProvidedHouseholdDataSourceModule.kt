@@ -63,7 +63,6 @@ class ProvidedHouseholdDataSourceModule(
     @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource =
         paymentHandlesDataSource
 
-
     @Single fun provideFeatureGate(): FeatureGate = featureGate
 
     @Single

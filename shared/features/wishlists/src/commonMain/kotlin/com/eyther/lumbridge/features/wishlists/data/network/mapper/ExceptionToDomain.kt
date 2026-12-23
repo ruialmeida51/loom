@@ -9,6 +9,7 @@ internal fun Exception.toWishlistsError(): AppError {
     if (this !is PostgrestRestException || code != "P0001") return toAppError()
     return when (error) {
         "wishlists.taken" -> WishlistsError.Taken(cause = this)
+        "wishlists.revealed" -> WishlistsError.Revealed(cause = this)
         "wishlists.no_price" -> WishlistsError.NoPrice(cause = this)
         "wishlists.too_much" -> WishlistsError.TooMuch(cause = this)
         "wishlists.too_early" -> WishlistsError.TooEarly(cause = this)

@@ -21,7 +21,7 @@ internal fun MealDomain.toRequest(householdId: String): SaveMealRequest =
         lovedBy = lovedBy.toList(),
     )
 
-internal fun DinnerDayDomain.toRequest(): DinnerDayRequest =
+internal fun DinnerDayDomain.toRequest(onlyIfEmpty: Boolean): DinnerDayRequest =
     DinnerDayRequest(
         day = day.toString(),
         kind = when (kind) {
@@ -34,4 +34,5 @@ internal fun DinnerDayDomain.toRequest(): DinnerDayRequest =
         starterKey = starterKey,
         title = title,
         cookId = cookId,
+        onlyIfEmpty = onlyIfEmpty,
     )

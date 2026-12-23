@@ -41,17 +41,19 @@ declare
 begin
     perform pg_temp.sign_in(ana);
     perform public.save_savings_goal(home, trip, 0, 'Japan trip', 'trip', 400000, date '2099-10-01', true);
-    perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date);
-    perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date);
+    perform public.add_savings_entry(home, trip, first_entry, ana, 9000, '', current_date, true);
+    perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date, true);
+    assert (select amount_minor from public.savings_schedules where member_id = ana) = 7000, 'Saving again sends the corrected amount';
+    perform public.set_savings_schedule(home, trip, null);
     assert (select sum(amount_minor) from public.savings_entries) = 7000, 'A repeated request adds once';
     perform pg_temp.sign_in(ben);
-    perform public.add_savings_entry(home, trip, gen_random_uuid(), ben, 3000, 'Birthday money', current_date);
-    assert pg_temp.fails_with(format('select public.add_savings_entry(%L, %L, gen_random_uuid(), %L, -10001, '''', current_date)', home, trip, ben), 'savings.not_enough'),
+    perform public.add_savings_entry(home, trip, gen_random_uuid(), ben, 3000, 'Birthday money', current_date, false);
+    assert pg_temp.fails_with(format('select public.add_savings_entry(%L, %L, gen_random_uuid(), %L, -10001, '''', current_date, false)', home, trip, ben), 'savings.not_enough'),
         'Nobody takes out more than the goal holds';
-    perform public.add_savings_entry(home, trip, gen_random_uuid(), ben, -5000, '', current_date);
+    perform public.add_savings_entry(home, trip, gen_random_uuid(), ben, -5000, '', current_date, false);
     assert pg_temp.fails_with(format('select public.delete_savings_entry(%L, %L)', home, first_entry), 'savings.not_enough'),
         'Deleting money that was already taken out is refused';
-    assert pg_temp.fails_with(format('select public.add_savings_entry(%L, %L, gen_random_uuid(), %L, 100, '''', current_date)', home, trip, outsider), 'savings.not_a_member');
+    assert pg_temp.fails_with(format('select public.add_savings_entry(%L, %L, gen_random_uuid(), %L, 100, '''', current_date, false)', home, trip, outsider), 'savings.not_a_member');
     assert pg_temp.fails_with(format('select public.save_savings_goal(%L, %L, 9, ''x'', ''trip'', null, null, false)', home, trip), 'savings.changed');
     perform public.set_savings_schedule(home, trip, 2500);
     perform public.set_savings_schedule(home, trip, 4000);
@@ -79,5 +81,23 @@ select loom_private.queue_due_work();
 do $$ begin
     assert not exists (select 1 from public.savings_schedules);
     assert (select count(*) from public.savings_entries where amount_minor = 4000) = 2;
+end $$;
+create function pg_temp.leaves(p_home uuid, p_user uuid) returns void language sql as $$
+    update public.household_members set active = false where household_id = p_home and user_id = p_user;
+$$;
+create function pg_temp.returns(p_home uuid, p_user uuid) returns void language sql as $$
+    update public.household_members set active = true where household_id = p_home and user_id = p_user;
+$$;
+do $$
+declare
+    home uuid := current_setting('loom.test.home')::uuid;
+    ben uuid := '00000000-0000-4000-8000-00000000f2a2';
+    goal uuid := (select id from public.savings_goals where household_id = current_setting('loom.test.home')::uuid limit 1);
+begin
+    perform pg_temp.sign_in(ben);
+    perform public.set_savings_schedule(home, goal, 100);
+    perform pg_temp.leaves(home, ben);
+    perform pg_temp.returns(home, ben);
+    assert not exists (select 1 from public.savings_schedules), 'Coming back does not book the months in between';
 end $$;
 rollback;

@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -10,9 +11,9 @@ import com.eyther.lumbridge.app.navigation.components.EditAndDelete
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.model.SavingsDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.SavingsSheets
-import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
+import com.eyther.lumbridge.core.navigation.model.observeCurrentRoute
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
@@ -52,6 +53,8 @@ internal fun SavingsHost(onBack: () -> Unit) {
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: SavingsScreenViewModelContract = koinViewModel()
     val savings by viewModel.state.platformCollectAsStateOnStart()
+    // A failure belongs to the page it happened on.
+    navigator.observeCurrentRoute { viewModel.onDismissScheduleError() }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             SavingsDestination.Goals ->
@@ -97,6 +100,9 @@ internal fun SavingsHost(onBack: () -> Unit) {
                             )
                     },
                 ) {
+                    LaunchedEffect(savings.deletedGoalId) {
+                        if (savings.deletedGoalId == key.goalId) navigator.goBack()
+                    }
                     SavingsGoalScreen(
                         viewModel = viewModel,
                         goalId = key.goalId,
@@ -134,7 +140,7 @@ internal fun SavingsHost(onBack: () -> Unit) {
                     takingOut = key.takingOut,
                     onBack = navigator::goBack,
                     onSaved = {
-                        viewModel.onMoneySaved()
+                        viewModel.onMoneySaved(takenOut = key.takingOut)
                         navigator.goBack()
                     },
                 )

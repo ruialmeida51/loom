@@ -9,8 +9,13 @@ import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
 import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 
 class AddSavingsEntryUseCase(private val savingsDataSource: SavingsDataSource) {
-    suspend operator fun invoke(entry: SavingsEntryDomain): AppResult<Unit> = safeCall {
+    suspend operator fun invoke(
+        entry: SavingsEntryDomain,
+        monthly: Boolean,
+    ): AppResult<Unit> = safeCall {
         requireDomain(entry.amountMinor != 0L) { SavingsError.InvalidAmount() }
-        savingsDataSource.addEntry(entry = entry.copy(note = entry.note.trim())).getOrThrow()
+        savingsDataSource
+            .addEntry(entry = entry.copy(note = entry.note.trim()), monthly = monthly)
+            .getOrThrow()
     }
 }
