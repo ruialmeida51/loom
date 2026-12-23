@@ -37,7 +37,7 @@ data class NestProgressDomain(
     // The story or a choice about the house waits for you. Nothing moves meanwhile.
     val held: Boolean get() = scene != null || choosingFix || finished && !climbing
 
-    // Over every room, spring clean and stair, so it only ever goes up.
+    // Over every room, spring clean and stair, so that starting over adds to it.
     val wavesHeld: Int
         get() {
             val house = RoomDomain.entries.size * NestTuning.WAVES

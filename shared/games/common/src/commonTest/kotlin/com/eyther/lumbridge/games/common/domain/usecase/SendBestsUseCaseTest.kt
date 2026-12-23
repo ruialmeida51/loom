@@ -40,6 +40,18 @@ class SendBestsUseCaseTest {
     }
 
     @Test
+    fun everythingWaitingIsSentTogether() = runTest {
+        keepBest(game = GameDomain.BUTTON_BOX, best = 40)
+        keepBest(game = GameDomain.TIDY_UP, best = 12)
+        backgroundScope.launch { sendBests() }
+
+        advanceTimeBy(4.seconds)
+
+        val expected = listOf(GameDomain.BUTTON_BOX to 40, GameDomain.TIDY_UP to 12)
+        assertEquals(expected, home.told)
+    }
+
+    @Test
     fun withoutSignalItTriesAgain() = runTest {
         home.reachable = false
         backgroundScope.launch { sendBests() }

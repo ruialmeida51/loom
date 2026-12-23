@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import com.eyther.lumbridge.core.data.local.PlatformStorage
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 private const val AT_ONCE = 8
@@ -23,9 +24,14 @@ internal actual class SoundPlayer {
 
     // The pool only reads files.
     actual fun load(name: String, wav: ByteArray) {
-        folder.mkdirs()
         val file = File(folder, "$name.wav")
-        file.writeBytes(wav)
+        try {
+            folder.mkdirs()
+            file.writeBytes(wav)
+        } catch (_: IOException) {
+            // A full phone plays on without this noise.
+            return
+        }
         loaded[name] = pool.load(file.path, 1)
     }
 

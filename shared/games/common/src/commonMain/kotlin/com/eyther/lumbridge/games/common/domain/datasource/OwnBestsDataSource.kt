@@ -13,5 +13,5 @@ interface OwnBestsDataSource {
     /** Nothing changes unless [best] is a new best. */
     suspend fun keep(game: GameDomain, best: Int)
 
-    suspend fun markSent(game: GameDomain, best: Int)
+    suspend fun markSent(bests: Map<GameDomain, Int>)
 }

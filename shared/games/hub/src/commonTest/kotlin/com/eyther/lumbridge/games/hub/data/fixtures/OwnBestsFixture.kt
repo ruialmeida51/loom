@@ -11,5 +11,5 @@ class OwnBestsFixture(private val bests: Map<GameDomain, Int>) : OwnBestsDataSou
 
     override suspend fun keep(game: GameDomain, best: Int) = Unit
 
-    override suspend fun markSent(game: GameDomain, best: Int) = Unit
+    override suspend fun markSent(bests: Map<GameDomain, Int>) = Unit
 }

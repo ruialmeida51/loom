@@ -26,34 +26,34 @@ class LocalOwnBestsDataSource(
 ) : OwnBestsDataSource {
     private val sentKey = "bests-sent.$householdId"
     private val mutex = Mutex()
-    private val bests = MutableStateFlow<Bests?>(null)
+    private val kept = MutableStateFlow<Bests?>(null)
 
-    override fun stream(): Flow<Map<GameDomain, Int>> = kept().map { it.own }
+    override fun stream(): Flow<Map<GameDomain, Int>> = loaded().map { it.own }
 
-    override fun streamUnsent(): Flow<Map<GameDomain, Int>> = kept()
+    override fun streamUnsent(): Flow<Map<GameDomain, Int>> = loaded()
         .map { kept -> kept.own.filter { (game, best) -> best > (kept.sent[game] ?: 0) } }
         .distinctUntilChanged()
 
     override suspend fun keep(game: GameDomain, best: Int) = mutex.withLock {
-        val kept = load()
-        if (best <= (kept.own[game] ?: 0)) return@withLock
-        val next = kept.copy(own = kept.own + (game to best))
-        bests.value = next
+        val before = load()
+        if (best <= (before.own[game] ?: 0)) return@withLock
+        val next = before.copy(own = before.own + (game to best))
+        kept.value = next
         save(key = BESTS, values = next.own)
     }
 
-    override suspend fun markSent(game: GameDomain, best: Int) = mutex.withLock {
-        val kept = load()
-        val next = kept.copy(sent = kept.sent + (game to best))
-        bests.value = next
+    override suspend fun markSent(bests: Map<GameDomain, Int>) = mutex.withLock {
+        val before = load()
+        val next = before.copy(sent = before.sent + bests)
+        kept.value = next
         save(key = sentKey, values = next.sent)
     }
 
-    private fun kept(): Flow<Bests> =
-        bests.onStart { mutex.withLock { load() } }.filterNotNull()
+    private fun loaded(): Flow<Bests> =
+        kept.onStart { mutex.withLock { load() } }.filterNotNull()
 
     private suspend fun load(): Bests =
-        bests.value ?: Bests(own = read(BESTS), sent = read(sentKey)).also { bests.value = it }
+        kept.value ?: Bests(own = read(BESTS), sent = read(sentKey)).also { kept.value = it }
 
     private suspend fun save(key: String, values: Map<GameDomain, Int>) =
         gameSaveDataSource.save(

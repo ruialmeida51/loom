@@ -21,10 +21,11 @@ class SendBestsUseCase(
         delay(Rest)
         // What was sent leaves the stream, which starts this again with whatever is left.
         while (unsent.isNotEmpty()) {
-            for ((game, best) in unsent) {
-                val sent = gameScoresDataSource.send(game = game, best = best)
-                if (sent is AppResult.Success) ownBestsDataSource.markSent(game, best)
+            val sent = unsent.filter { (game, best) ->
+                gameScoresDataSource.send(game = game, best = best) is AppResult.Success
             }
+            // All at once, because the stream starting again would cut off the rest.
+            if (sent.isNotEmpty()) ownBestsDataSource.markSent(sent)
             delay(TriesAgainAfter)
         }
     }

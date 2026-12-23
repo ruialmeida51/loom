@@ -45,7 +45,8 @@ class CommonGameSoundsDataSource(
             }
             awaitCancellation()
         } finally {
-            player = null
+            // Games may have been opened again already, with a player of its own.
+            if (player === current) player = null
             current.close()
         }
     }

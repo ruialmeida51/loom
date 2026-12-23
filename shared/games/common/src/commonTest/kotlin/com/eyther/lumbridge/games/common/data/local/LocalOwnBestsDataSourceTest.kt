@@ -25,7 +25,7 @@ class LocalOwnBestsDataSourceTest {
         val bests = bestsAt("home")
         bests.keep(game = GameDomain.TIDY_UP, best = 12)
         bests.keep(game = GameDomain.BUTTON_BOX, best = 900)
-        bests.markSent(game = GameDomain.TIDY_UP, best = 12)
+        bests.markSent(mapOf(GameDomain.TIDY_UP to 12))
 
         val afterwards = bestsAt("home")
 
@@ -37,7 +37,7 @@ class LocalOwnBestsDataSourceTest {
     fun anotherHomeIsToldToo() = runTest {
         val bests = bestsAt("home")
         bests.keep(game = GameDomain.TIDY_UP, best = 12)
-        bests.markSent(game = GameDomain.TIDY_UP, best = 12)
+        bests.markSent(mapOf(GameDomain.TIDY_UP to 12))
 
         val elsewhere = bestsAt("the-coast")
 
