@@ -33,8 +33,8 @@ fun DarkPage(palette: DarkPalette, content: @Composable () -> Unit) {
     )
     CompositionLocalProvider(
         LocalLoomSemanticColors provides LoomDarkSemanticColors.copy(
-            action = palette.accent,
-            onAction = palette.onAccent,
+            action = palette.button,
+            onAction = palette.onButton,
         ),
         LocalContentColor provides colours.onSurface,
     ) {
