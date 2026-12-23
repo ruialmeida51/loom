@@ -13,9 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.LoomSoftButton
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.drawing.Drawing
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
@@ -56,7 +57,7 @@ internal fun MoneySummaryCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().testTag("money_summary"),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(LoomTone.MINT).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -84,7 +85,8 @@ internal fun MoneySummaryCard(
                         it.ownShare,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Row(
@@ -96,11 +98,13 @@ internal fun MoneySummaryCard(
                         modifier = Modifier.weight(1f).testTag("settle_up"),
                         text = stringResource(Res.string.settle_up),
                         onClick = onSettleUp,
+                        compact = true,
                     )
-                LoomSecondaryButton(
+                LoomSoftButton(
                     modifier = Modifier.weight(1f).testTag("see_balances"),
                     text = stringResource(Res.string.see_balances),
                     onClick = onBalances,
+                    compact = true,
                 )
             }
         }
@@ -123,11 +127,13 @@ internal fun OwnBalance(balance: BalanceSummaryUi, modifier: Modifier = Modifier
                     if (balance.isOwed) Res.string.ui_you_re_owed else Res.string.ui_you_owe,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 modifier = Modifier.testTag("own_balance"),
                 text = balance.amount,
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displayMedium,
                 color = if (balance.isOwed) {
                     LoomColors.positive
                 } else {

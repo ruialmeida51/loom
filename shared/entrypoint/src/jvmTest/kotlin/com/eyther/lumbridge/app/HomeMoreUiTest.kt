@@ -43,9 +43,9 @@ class HomeMoreUiTest {
             }
             onNodeWithTag("household_choice_The little nest").assertIsSelected()
             capture("household-chooser-light")
-            onNodeWithContentDescription("Back").performClick()
+            onNodeWithTag("household_choice_The little nest").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithText("Feed").assertDoesNotExist()
             onNodeWithTag("home_add_task").performClick()
@@ -96,7 +96,7 @@ class HomeMoreUiTest {
             onNodeWithTag("home_feed_preview").assertExists()
             capture("home-news-light")
             onNodeWithText("All news").performClick()
-            onNodeWithText("The reading corner").assertExists()
+            onNodeWithTag("manage_feeds").assertExists()
             onNodeWithContentDescription("Back").performClick()
             onNodeWithText("All news").assertIsDisplayed()
         }

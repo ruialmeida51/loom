@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -71,8 +72,8 @@ class PlanTest {
             .weeks
             .flatten()
             .associateBy { it.date }
-        assertEquals(listOf(LoomTone.MINT), days[LocalDate(2027, 1, 6)]?.marks?.toList())
-        assertEquals(listOf(LoomTone.SKY), days[LocalDate(2027, 1, 24)]?.marks?.toList())
+        assertEquals(listOf(CalendarMarkUi.Person(memberId = "alex")), days[LocalDate(2027, 1, 6)]?.marks?.toList())
+        assertEquals(listOf(CalendarMarkUi.Kind(tone = LoomTone.SKY)), days[LocalDate(2027, 1, 24)]?.marks?.toList())
         assertEquals(emptyList(), days[LocalDate(2027, 1, 8)]?.marks?.toList())
     }
 

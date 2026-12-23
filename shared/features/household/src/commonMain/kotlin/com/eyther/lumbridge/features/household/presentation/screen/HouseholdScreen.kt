@@ -23,9 +23,11 @@ import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.households_add
 import com.eyther.lumbridge.features.household.generated.resources.households_title
 import com.eyther.lumbridge.features.household.presentation.components.FirstHomeContent
-import com.eyther.lumbridge.features.household.presentation.components.HouseholdChoiceCard
+import com.eyther.lumbridge.features.household.presentation.components.HouseholdChoices
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdStartCards
+import com.eyther.lumbridge.features.household.presentation.model.HouseholdChoiceUi
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
+import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -34,7 +36,6 @@ fun HouseholdScreen(
     onSelect: (household: HouseholdDomain) -> Unit,
     onCreate: () -> Unit,
     onJoin: () -> Unit,
-    currentHouseholdId: String? = null,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
@@ -42,8 +43,7 @@ fun HouseholdScreen(
         onRefresh = viewModel::onRefresh,
     ) {
         InnerHouseholdScreen(
-            currentHouseholdId = currentHouseholdId,
-            items = state.items,
+            choices = state.choices,
             loading = state.loading,
             isFirstHome = state.isFirstHome,
             error = state.error,
@@ -57,8 +57,7 @@ fun HouseholdScreen(
 
 @Composable
 private fun InnerHouseholdScreen(
-    currentHouseholdId: String?,
-    items: List<HouseholdDomain>,
+    choices: ImmutableList<HouseholdChoiceUi>,
     loading: Boolean,
     isFirstHome: Boolean,
     error: TextResource?,
@@ -85,15 +84,7 @@ private fun InnerHouseholdScreen(
         }
         if (loading) LoadingRows()
         else {
-            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
-                items.forEach { household ->
-                    HouseholdChoiceCard(
-                        household = household,
-                        current = household.id == currentHouseholdId,
-                        onClick = { onSelect(household) },
-                    )
-                }
-            }
+            HouseholdChoices(choices = choices, currentHouseholdId = null, onSelect = onSelect)
             GroupLabel(text = stringResource(Res.string.households_add))
             HouseholdStartCards(onCreate = onCreate, onJoin = onJoin)
         }

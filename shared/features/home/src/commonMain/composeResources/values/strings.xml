@@ -2,8 +2,8 @@
   <string name="ui_try_again">Try again</string>
     <string name="home_news">News</string>
     <string name="home_all_news">All news</string>
-    <string name="home_choose_sources">Choose your feeds</string>
-    <string name="home_news_empty">A little reading, when you fancy it.</string>
+    <string name="home_choose_sources">Pick some news</string>
+    <string name="home_news_empty">Recipes, home, anything with a feed</string>
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
@@ -17,7 +17,6 @@
     <string name="member_profile_you_owe">You owe %1$s</string>
     <string name="member_profile_owes">%1$s owes %2$s</string>
     <string name="member_profile_payment">Pay %1$s with</string>
-    <string name="member_profile_pay">You owe %1$s %2$s</string>
     <string name="member_profile_no_payment">%1$s hasn’t shared payment details yet.</string>
     <string name="member_profile_tasks">%1$s’s chores</string>
     <string name="member_profile_no_tasks">Nothing assigned right now.</string>
@@ -25,7 +24,7 @@
     <string name="home_add_expense">Add an expense</string>
     <string name="home_add_item">Add an item</string>
     <string name="home_first_title">Welcome home</string>
-    <string name="home_first_summary">A few things to get started</string>
+    <string name="home_first_summary">Three things to get started</string>
     <string name="home_first_invite">Invite your people</string>
     <string name="home_first_invite_detail">Share a code</string>
     <string name="home_first_list">Write the first list</string>
@@ -33,14 +32,14 @@
     <string name="home_first_expense_detail">Loom works out who owes what</string>
     <string name="home_chores_none">Nothing left to do today</string>
     <string name="home_next_day_time">%1$s, %2$s</string>
-    <string name="home_next_detail">%1$s · %2$s</string>
+    <string name="home_next_detail">%1$s, %2$s</string>
     <string name="home_to_buy_none">Nothing to buy</string>
     <string name="home_balance_settled_detail">Nobody owes anything</string>
     <string name="home_owes_you_one">%1$s owes you</string>
     <string name="home_owe_you_two">%1$s and %2$s owe you</string>
     <string name="home_you_owe_one">You owe %1$s</string>
     <string name="home_you_owe_two">You owe %1$s and %2$s</string>
-    <string name="home_add_chore">Chore</string>
+    <string name="home_add_chore">Add a chore</string>
     <plurals name="home_chores_left">
         <item quantity="one">A quiet one: %1$d chore left</item>
         <item quantity="other">%1$d chores left today</item>
@@ -56,7 +55,12 @@
   <string name="house_owner">Owner</string>
   <string name="house_member">Member</string>
   <string name="house_details">Household details</string>
-  <string name="house_details_description">Photo, people and leaving</string>
   <string name="member_profile_your_tasks">Your chores</string>
   <string name="home_tile_unavailable">Couldn’t load this</string>
+  <string name="home_first_summary_two">Two things to get started</string>
+  <string name="home_next_turn">%1$s, %2$s’s turn</string>
+  <string name="home_next_your_turn">%1$s, your turn</string>
+  <string name="member_profile_from_account">For Everyday</string>
+  <string name="house_menu">Household options</string>
+  <string name="house_invite_someone">Invite someone</string>
 </resources>

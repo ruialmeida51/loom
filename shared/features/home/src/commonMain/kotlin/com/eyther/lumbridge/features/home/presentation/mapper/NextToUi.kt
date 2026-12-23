@@ -34,6 +34,7 @@ internal fun homeNextUi(
             HomeNextUi.Chore(
                 task = row,
                 mine = task.assigneeId == userId,
+                takesTurns = task.takesTurns,
                 daysFromToday = date.daysFromToday,
             )
         }

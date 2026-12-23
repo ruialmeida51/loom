@@ -12,19 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.home.generated.resources.Res
-import com.eyther.lumbridge.features.home.generated.resources.house_details
-import com.eyther.lumbridge.features.home.generated.resources.house_details_description
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HouseHeader
 import com.eyther.lumbridge.features.home.presentation.components.HousePeople
@@ -88,7 +83,13 @@ private fun InnerHouseScreen(
         item(key = "people") {
             // The faces sit half on the drawing, so they are pulled up over its lower edge.
             Column(verticalArrangement = Arrangement.spacedBy(-FaceOverlap)) {
-                HouseHeader(name = householdName, onSwitch = onSwitch)
+                HouseHeader(
+                    name = householdName,
+                    canInvite = canInvite,
+                    onSwitch = onSwitch,
+                    onDetails = onDetails,
+                    onInvite = onInvite,
+                )
                 if (!loading)
                     HousePeople(
                         people = people,
@@ -111,17 +112,6 @@ private fun InnerHouseScreen(
                         retryText = stringResource(Res.string.ui_try_again),
                     )
                 }
-            }
-        }
-        item(key = "details") {
-            GroupedSurface(modifier = Modifier.padding(LoomSpacing.content)) {
-                NavigationRow(
-                    modifier = Modifier.testTag("open_household_details"),
-                    title = stringResource(Res.string.house_details),
-                    description = stringResource(Res.string.house_details_description),
-                    glyph = Glyph.HOUSEHOLD,
-                    onClick = onDetails,
-                )
             }
         }
     }

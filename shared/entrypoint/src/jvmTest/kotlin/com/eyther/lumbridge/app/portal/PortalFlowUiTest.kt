@@ -59,6 +59,7 @@ class PortalFlowUiTest {
                     PortalHost(
                         onHouseholdExited = { _, _ -> },
                         userId = "member",
+                        email = "member@example.com",
                         context = selected,
                         access = SupabaseAccess(client = null),
                         householdDataSource = households,
@@ -108,6 +109,7 @@ class PortalFlowUiTest {
                     PortalHost(
                         onHouseholdExited = { _, _ -> },
                         userId = "member",
+                        email = "member@example.com",
                         context =
                             HouseholdContextDomain(
                                 id = "home",

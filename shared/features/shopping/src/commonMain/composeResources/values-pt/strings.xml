@@ -44,7 +44,7 @@
     <string name="ui_favorite_add">Adicionar aos favoritos</string>
     <string name="ui_favorite_remove">Remover dos favoritos</string>
     <string name="error_list_name_already_exists">Já existe uma lista com este nome.</string>
-    <string name="ui_move_to_list">Mover para outra lista</string>
+    <string name="ui_move_to_list">Mover para uma lista</string>
     <string name="move_title">Mover para lista</string>
     <string name="move_description">Escolhe para onde vai “%1$s”.</string>
     <string name="ui_item_name">Nome do artigo</string>

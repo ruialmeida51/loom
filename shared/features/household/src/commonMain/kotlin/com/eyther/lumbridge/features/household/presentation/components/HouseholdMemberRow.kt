@@ -41,7 +41,12 @@ internal fun HouseholdMemberRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        MemberAvatar(memberId = member.id, name = member.name, picturePath = member.avatarPath)
+        MemberAvatar(
+            memberId = member.id,
+            name = member.name,
+            picturePath = member.avatarPath,
+            size = 36.dp,
+        )
         Text(
             modifier = Modifier.weight(1f),
             text = if (member.isCurrentUser) {
@@ -49,7 +54,7 @@ internal fun HouseholdMemberRow(
             } else {
                 member.name
             },
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
         )
         MemberRoleChip(isOwner = member.isOwner)
         trailingContent()

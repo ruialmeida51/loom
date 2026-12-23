@@ -5,14 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.PillChip
@@ -31,7 +31,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDom
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_currency
-import com.eyther.lumbridge.features.expenses.generated.resources.account_icon
 import com.eyther.lumbridge.features.expenses.generated.resources.account_name
 import com.eyther.lumbridge.features.expenses.generated.resources.account_participants
 import com.eyther.lumbridge.features.expenses.generated.resources.account_save
@@ -43,6 +42,8 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import org.jetbrains.compose.resources.stringResource
+
+private val CurrencyHeight = 44.dp
 
 @Composable
 fun ExpenseAccountFormScreen(
@@ -131,23 +132,15 @@ private fun InnerExpenseAccountFormScreen(
                 )
             }
             if (members.isNotEmpty()) {
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
+                LabelledTextField(
+                    modifier = Modifier.testTag("account_name"),
                     value = name,
                     onValueChange = onName,
-                    singleLine = true,
                     enabled = !busy,
-                    label = { Text(stringResource(Res.string.account_name)) },
-                )
-                Text(
-                    stringResource(Res.string.account_icon),
-                    style = MaterialTheme.typography.titleSmall,
+                    label = stringResource(Res.string.account_name),
                 )
                 AccountIconPicker(selected = icon, enabled = !busy, onSelected = onIcon)
-                Text(
-                    stringResource(Res.string.account_currency),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                GroupLabel(text = stringResource(Res.string.account_currency))
                 FlowRow(
                     modifier = Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
@@ -155,6 +148,7 @@ private fun InnerExpenseAccountFormScreen(
                 ) {
                     HouseholdCurrencyDomain.entries.forEach { choice ->
                         PillChip(
+                            modifier = Modifier.heightIn(min = CurrencyHeight),
                             text = choice.name,
                             selected = currency == choice.name,
                             role = Role.RadioButton,
@@ -163,10 +157,7 @@ private fun InnerExpenseAccountFormScreen(
                         )
                     }
                 }
-                Text(
-                    stringResource(Res.string.account_participants),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                GroupLabel(text = stringResource(Res.string.account_participants))
                 PersonChips(
                     members = members,
                     selected = selected,
@@ -176,7 +167,6 @@ private fun InnerExpenseAccountFormScreen(
                 )
                 if (showsGuests)
                     AccountGuestsSection(
-                        modifier = Modifier.padding(top = 8.dp),
                         guests = guests,
                         canAdd = canAddGuest,
                         busyId = guestBusyId,
@@ -188,7 +178,10 @@ private fun InnerExpenseAccountFormScreen(
             }
         }
         LoomButton(
-            modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("save_expense_account"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+                .testTag("save_expense_account"),
             text = stringResource(Res.string.account_save),
             onClick = onSave,
             enabled = canSave,

@@ -127,6 +127,7 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
                     accountId = account,
                     version = maxOf(1, it.version),
                     createdBy = it.createdBy.ifBlank { store.context.userId },
+                    hasReceipt = store.expenseReceipts[it.id]?.objectPath != null,
                 )
             }
     }

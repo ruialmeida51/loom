@@ -16,9 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
 import com.eyther.lumbridge.core.presentation.components.drawing.Drawing
@@ -34,8 +36,10 @@ import com.eyther.lumbridge.features.shopping.generated.resources.to_buy
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+// The basket fills with the colour it is drawn in, on light and dark paper alike.
+private val BasketColor = Color(0xFFD9803A)
 private val ProgressHeight = 8.dp
-private val BasketWidth = 104.dp
+private val BasketWidth = 120.dp
 
 /** What is left to buy on the chosen list, or that there is nothing left at all. */
 @Composable
@@ -58,7 +62,7 @@ private fun ToBuyCard(toBuyCount: Int, basketCount: Int, modifier: Modifier) {
     val colors = LoomColors.tone(LoomTone.PEACH)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = colors.container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -78,7 +82,7 @@ private fun ToBuyCard(toBuyCount: Int, basketCount: Int, modifier: Modifier) {
                 Text(
                     modifier = Modifier.testTag("shopping_to_buy"),
                     text = pluralStringResource(Res.plurals.to_buy, toBuyCount, toBuyCount),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                 )
                 Text(
                     modifier = Modifier.testTag("basket_progress"),
@@ -87,7 +91,8 @@ private fun ToBuyCard(toBuyCount: Int, basketCount: Int, modifier: Modifier) {
                         basketCount,
                         basketCount,
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // The lines above already say it.
@@ -98,7 +103,7 @@ private fun ToBuyCard(toBuyCount: Int, basketCount: Int, modifier: Modifier) {
                         .height(ProgressHeight)
                         .clearAndSetSemantics {},
                     progress = { progress },
-                    color = colors.content,
+                    color = BasketColor,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     strokeCap = StrokeCap.Round,
                     gapSize = 0.dp,

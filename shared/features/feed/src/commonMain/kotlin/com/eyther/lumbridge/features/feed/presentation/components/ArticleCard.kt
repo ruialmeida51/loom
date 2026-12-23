@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,16 +19,25 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.IconTile
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.picture.RemotePicture
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.features.feed.generated.resources.Res
+import com.eyther.lumbridge.features.feed.generated.resources.article_day
+import com.eyther.lumbridge.features.feed.generated.resources.article_today
+import com.eyther.lumbridge.features.feed.generated.resources.article_yesterday
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.stringResource
 
 private const val ArticlePictureRatio = 2.4f
+private val ArticleTitleSize = 18.sp
+private val ArticleSummarySize = 15.sp
 private const val ARTICLE_TITLE_LINES = 3
 
 /** One article as a single tap target; only stories with a picture show one. */
@@ -40,70 +47,65 @@ fun ArticleCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasPicture = article.imageUrl != null
     LoomCard(
         modifier = modifier.testTag("article_card_${article.id}"),
         onClick = onOpen,
         contentPadding = PaddingValues(),
         verticalArrangement = Arrangement.Top,
     ) {
-        if (hasPicture)
+        if (article.imageUrl != null)
             ArticlePicture(
                 modifier = Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio),
                 path = article.imageUrl,
             )
         Column(
-            Modifier.padding(
-                start = LoomSpacing.content,
-                bottom = LoomSpacing.content,
-                top = 12.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .padding(top = 12.dp, bottom = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!hasPicture) IconTile(glyph = Glyph.FEED, size = 32.dp)
-                Column(Modifier.weight(1f).padding(start = if (hasPicture) 0.dp else 10.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f, fill = false),
-                            text = article.source,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    article.publishedOn?.let {
-                        Text(
-                            calendarDateText(it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            Column(
-                Modifier.padding(end = LoomSpacing.content),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = ArticleTitleSize,
+                maxLines = ARTICLE_TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (article.summary.isNotBlank())
                 Text(
-                    article.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = ARTICLE_TITLE_LINES,
+                    text = article.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = ArticleSummarySize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (article.summary.isNotBlank())
-                    Text(
-                        article.summary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-            }
+            Text(
+                modifier = Modifier.padding(top = LoomSpacing.extraSmall),
+                text = articleSourceText(article),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Where a story is from and how old it is, such as "Around the table, today". */
+@Composable
+internal fun articleSourceText(article: ArticlePreviewUi): String {
+    val day = article.publishedOn ?: return article.source
+    return when (article.daysOld) {
+        0 -> stringResource(Res.string.article_today, article.source)
+        1 -> stringResource(Res.string.article_yesterday, article.source)
+        else -> {
+            val today = day.plus(DatePeriod(days = article.daysOld))
+            stringResource(
+                Res.string.article_day,
+                article.source,
+                calendarShortDateText(date = day, currentYear = today.year),
+            )
         }
     }
 }

@@ -18,7 +18,7 @@ import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.household_picture_description
 import org.jetbrains.compose.resources.stringResource
 
-private val HeaderBadgeSize = 76.dp
+private val HeaderBadgeSize = 84.dp
 
 /** The household's photo (or initial badge) with a pencil any member can use, and its name. */
 @Composable
@@ -56,7 +56,7 @@ internal fun HouseholdPictureHeader(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = name, style = MaterialTheme.typography.headlineSmall)
+            Text(text = name, style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,

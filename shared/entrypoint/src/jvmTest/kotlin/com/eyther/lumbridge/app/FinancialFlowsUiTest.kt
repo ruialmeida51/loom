@@ -43,7 +43,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Lisbon weekend")
+            onNodeWithTag("account_name").performTextInput("Lisbon weekend")
             onNodeWithText("GBP").performClick()
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -110,7 +110,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("expense_amount").performTextReplacement("18.00")
             onNodeWithTag("save_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Expense details").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("expense_details_content").fetchSemanticsNodes().isNotEmpty()
             }
             awaitLoadedDestination(tag = "expense_details_content")
             onNodeWithText("Electrician final").assertExists()
@@ -120,7 +120,7 @@ class FinancialFlowsUiTest {
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Expense details").fetchSemanticsNodes().isEmpty()
+                onAllNodesWithTag("expense_details_content").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithTag("expenses_content").assertIsDisplayed()
             onNodeWithText("Electrician final").assertDoesNotExist()
@@ -188,7 +188,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Summer rental")
+            onNodeWithTag("account_name").performTextInput("Summer rental")
             onNodeWithText("GBP").performClick()
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {

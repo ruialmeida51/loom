@@ -55,7 +55,7 @@ private fun InnerMemberAccountPositionsScreen(
     ) {
         Text(
             stringResource(Res.string.departure_balances),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
         )
         when {
             loading -> LoadingRows(rows = 2)
@@ -81,7 +81,7 @@ private fun InnerMemberAccountPositionsScreen(
                                 if (row.position.isDefault)
                                     stringResource(Res.string.account_everyday)
                                 else row.position.accountName,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
                                 stringResource(
@@ -97,7 +97,7 @@ private fun InnerMemberAccountPositionsScreen(
                         }
                         Text(
                             row.balance.amount,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = color,
                         )
                     }

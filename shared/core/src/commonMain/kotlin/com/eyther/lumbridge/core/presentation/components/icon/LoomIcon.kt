@@ -22,6 +22,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_add
 import com.eyther.lumbridge.core.generated.resources.icon_bell
 import com.eyther.lumbridge.core.generated.resources.icon_bills
 import com.eyther.lumbridge.core.generated.resources.icon_calendar
+import com.eyther.lumbridge.core.generated.resources.icon_camera
 import com.eyther.lumbridge.core.generated.resources.icon_cart
 import com.eyther.lumbridge.core.generated.resources.icon_delete
 import com.eyther.lumbridge.core.generated.resources.icon_document
@@ -48,6 +49,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_photo
 import com.eyther.lumbridge.core.generated.resources.icon_privacy
 import com.eyther.lumbridge.core.generated.resources.icon_produce
 import com.eyther.lumbridge.core.generated.resources.icon_repeat
+import com.eyther.lumbridge.core.generated.resources.icon_server
 import com.eyther.lumbridge.core.generated.resources.icon_settings
 import com.eyther.lumbridge.core.generated.resources.icon_share
 import com.eyther.lumbridge.core.generated.resources.icon_shopping
@@ -102,6 +104,8 @@ fun LoomIcon(
             Glyph.DOCUMENT -> Res.string.icon_document
             Glyph.MOON -> Res.string.icon_moon
             Glyph.KEY -> Res.string.icon_key
+            Glyph.SERVER -> Res.string.icon_server
+            Glyph.CAMERA -> Res.string.icon_camera
         },
     )
     Canvas(
@@ -152,6 +156,32 @@ fun LoomIcon(
                 drawCircle(tint, 4f * s, Offset(8f * s, 16f * s), style = Stroke(1.7f * s))
                 line(11f, 13f, 20f, 4f)
                 line(16f, 8f, 19f, 11f)
+            }
+            Glyph.SERVER ->
+                listOf(4f, 13f).forEach { y ->
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(4f * s, y * s),
+                        size = Size(16f * s, 7f * s),
+                        cornerRadius = CornerRadius(2f * s),
+                        style = Stroke(1.7f * s),
+                    )
+                    drawCircle(tint, 1f * s, Offset(8f * s, (y + 3.5f) * s))
+                }
+            Glyph.CAMERA -> {
+                val body = Path().apply {
+                    moveTo(4f * s, 8f * s)
+                    lineTo(8f * s, 8f * s)
+                    lineTo(10f * s, 5f * s)
+                    lineTo(14f * s, 5f * s)
+                    lineTo(16f * s, 8f * s)
+                    lineTo(20f * s, 8f * s)
+                    lineTo(20f * s, 19f * s)
+                    lineTo(4f * s, 19f * s)
+                    close()
+                }
+                drawPath(body, tint, style = Stroke(1.7f * s, join = StrokeJoin.Round))
+                drawCircle(tint, 3.5f * s, Offset(12f * s, 13f * s), style = Stroke(1.7f * s))
             }
             Glyph.MORE ->
                 listOf(5f, 12f, 19f).forEach { y ->
@@ -213,18 +243,22 @@ fun LoomIcon(
                 line(12f, 15f, 17f, 10f)
             }
             Glyph.REPEAT -> {
-                // A circular arrow: most of a ring, with its head where the ring opens.
-                drawArc(
-                    tint,
-                    startAngle = -60f,
-                    sweepAngle = 300f,
-                    useCenter = false,
-                    topLeft = Offset(5f * s, 5f * s),
-                    size = Size(14f * s, 14f * s),
-                    style = Stroke(1.7f * s, cap = StrokeCap.Round),
-                )
-                line(8.5f, 5.94f, 5.6f, 5.16f)
-                line(8.5f, 5.94f, 7.72f, 8.84f)
+                // Two arrows chasing each other round a ring.
+                listOf(-170f, 10f).forEach { start ->
+                    drawArc(
+                        tint,
+                        startAngle = start,
+                        sweepAngle = 130f,
+                        useCenter = false,
+                        topLeft = Offset(4.5f * s, 4.5f * s),
+                        size = Size(15f * s, 15f * s),
+                        style = Stroke(1.7f * s, cap = StrokeCap.Round),
+                    )
+                }
+                line(20f, 4f, 20f, 8.5f)
+                line(20f, 8.5f, 15.5f, 8.5f)
+                line(4f, 20f, 4f, 15.5f)
+                line(4f, 15.5f, 8.5f, 15.5f)
             }
             Glyph.EDIT -> {
                 // A pencil: barrel, tip and the eraser band.
@@ -328,9 +362,6 @@ fun LoomIcon(
                 line(3f, 10f, 21f, 10f)
                 line(8f, 3f, 8f, 7f)
                 line(16f, 3f, 16f, 7f)
-                line(7f, 14f, 10f, 14f)
-                line(14f, 14f, 17f, 14f)
-                line(7f, 18f, 10f, 18f)
             }
             Glyph.PHOTO -> {
                 drawRoundRect(

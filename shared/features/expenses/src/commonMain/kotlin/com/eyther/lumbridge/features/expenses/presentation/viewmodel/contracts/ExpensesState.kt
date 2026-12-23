@@ -239,6 +239,7 @@ data class ExpensesState(
                     ExpenseHistoryItemUi.Purchase(
                         expense = record.expense,
                         payerName = memberNames[record.expense.paidBy],
+                        isPayerCurrentUser = record.expense.paidBy == userId,
                         enteredOn = record.enteredOn(timeZone = timeZone),
                         canManage = account?.canAddExpense(userId = userId) == true &&
                             record.expense.canManage(userId = userId, isOwner = isOwner),

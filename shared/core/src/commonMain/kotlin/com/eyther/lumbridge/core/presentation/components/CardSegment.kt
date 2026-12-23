@@ -9,12 +9,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private val CardSegmentRadius = 24.dp
+val CardSegmentRadius = 24.dp
 
 /** The outer shape of one row of a segmented card: only the ends round their corners. */
 fun cardSegmentShape(first: Boolean, last: Boolean, radius: Dp = CardSegmentRadius): Shape =
@@ -27,8 +29,8 @@ fun cardSegmentShape(first: Boolean, last: Boolean, radius: Dp = CardSegmentRadi
 
 /**
  * Paints one row of a card that a lazy list renders row by row: rows share the card surface and
- * only the [first] and [last] rows round their outer corners. When the list spaces its items,
- * pass that spacing as [gap]: the surface then bridges it and a hairline divider marks the seam.
+ * only the [first] and [last] rows round their outer corners, with a hairline between rows. When
+ * the list spaces its items, pass that spacing as [gap]: the surface then bridges it.
  */
 @Composable
 fun Modifier.cardSegment(
@@ -39,8 +41,11 @@ fun Modifier.cardSegment(
 ): Modifier {
     val shape = cardSegmentShape(first = first, last = last, radius = radius)
     val color = MaterialTheme.colorScheme.surfaceContainerLow
-    if (gap == 0.dp) return this.clip(shape).background(color)
     val dividerColor = MaterialTheme.colorScheme.outlineVariant
+    if (gap == 0.dp)
+        return this.clip(shape).background(color).drawBehind {
+            if (!last) drawSeam(color = dividerColor, y = size.height - 1.dp.toPx() / 2)
+        }
     return this.drawBehind {
         val bridge = if (last) 0f else gap.toPx()
         val outline = shape.createOutline(
@@ -49,15 +54,14 @@ fun Modifier.cardSegment(
             density = this,
         )
         drawOutline(outline = outline, color = color)
-        if (!last) {
-            val y = size.height + bridge / 2
-            val inset = 16.dp.toPx()
-            drawLine(
-                color = dividerColor,
-                start = Offset(inset, y),
-                end = Offset(size.width - inset, y),
-                strokeWidth = 1.dp.toPx(),
-            )
-        }
+        if (!last) drawSeam(color = dividerColor, y = size.height + bridge / 2)
     }
 }
+
+private fun DrawScope.drawSeam(color: Color, y: Float) =
+    drawLine(
+        color = color,
+        start = Offset(0f, y),
+        end = Offset(size.width, y),
+        strokeWidth = 1.dp.toPx(),
+    )

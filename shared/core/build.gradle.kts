@@ -74,6 +74,8 @@ val loomKey =
     providers.environmentVariable("SUPABASE_PUBLISHABLE_KEY").orNull
         ?: loomProperties.getProperty("SUPABASE_PUBLISHABLE_KEY", "")
 
+val loomVersion = providers.gradleProperty("loomVersionName").get()
+
 require(loomUrl.isBlank() || Regex("https?://[A-Za-z0-9.:-]+/?").matches(loomUrl)) {
     "Invalid SUPABASE_URL"
 }
@@ -91,6 +93,7 @@ val generateLoomConfig =
     tasks.register("generateLoomConfig") {
         inputs.property("url", loomUrl)
         inputs.property("publishableKey", loomKey)
+        inputs.property("version", loomVersion)
         outputs.dir(generatedConfig)
         doLast {
             generatedConfig
@@ -100,7 +103,7 @@ val generateLoomConfig =
                 .apply {
                     parentFile.mkdirs()
                     writeText(
-                        "package com.eyther.lumbridge.core.data.network.config\ninternal object LoomBuildConfig {\n const val supabaseUrl = \"$loomUrl\"\n const val supabasePublishableKey = \"$loomKey\"\n}\n",
+                        "package com.eyther.lumbridge.core.data.network.config\ninternal object LoomBuildConfig {\n const val supabaseUrl = \"$loomUrl\"\n const val supabasePublishableKey = \"$loomKey\"\n const val versionName = \"$loomVersion\"\n}\n",
                     )
                 }
         }

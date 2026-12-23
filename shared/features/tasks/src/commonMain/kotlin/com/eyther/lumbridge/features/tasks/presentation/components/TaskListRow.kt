@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_former_member
 import com.eyther.lumbridge.features.tasks.generated.resources.task_nobody_yet
 import com.eyther.lumbridge.features.tasks.generated.resources.task_options
+import com.eyther.lumbridge.features.tasks.generated.resources.task_takes_turns
 import com.eyther.lumbridge.features.tasks.generated.resources.task_turn_then
 import com.eyther.lumbridge.features.tasks.generated.resources.task_you_inline
 import com.eyther.lumbridge.features.tasks.generated.resources.task_your_turn_then
@@ -44,10 +46,13 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import org.jetbrains.compose.resources.stringResource
 
+/** Where a chore says which day it is for: nowhere, under its title or at the end of its row. */
+internal enum class PlanDayPlacement { NONE, DETAIL, END }
+
 /**
  * One chore of a grouped card. The whole row toggles completion; everything else lives in its
- * overflow menu. [showsDay] puts the day where the avatar would be, for groups that hold more than
- * one. [first], [last] and [gap] join rows into one card.
+ * overflow menu. [dayPlacement] is for groups that hold more than one day. [first], [last] and
+ * [gap] join rows into one card.
  */
 @Composable
 internal fun TaskListRow(
@@ -63,8 +68,9 @@ internal fun TaskListRow(
     first: Boolean = true,
     last: Boolean = true,
     gap: Dp = 0.dp,
-    showsDay: Boolean = false,
+    dayPlacement: PlanDayPlacement = PlanDayPlacement.NONE,
 ) {
+    val dayAtEnd = dayPlacement == PlanDayPlacement.END
     val task = row.task
     Row(
         modifier = Modifier
@@ -94,13 +100,11 @@ internal fun TaskListRow(
                     ActionProgress(size = TaskProgressSize)
                 else CheckCircle(checked = task.completed, onCheckedChange = null, muted = false)
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                     textDecoration = if (task.completed) TextDecoration.LineThrough else null,
                     color = if (task.completed) {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -112,7 +116,8 @@ internal fun TaskListRow(
                     row = row,
                     userId = userId,
                     showsPeople = showsPeople,
-                    namesAssignee = showsDay,
+                    namesAssignee = dayAtEnd,
+                    showsDay = dayPlacement == PlanDayPlacement.DETAIL,
                 )
                 if (detail.isNotEmpty())
                     Text(
@@ -122,10 +127,12 @@ internal fun TaskListRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
             }
-            if (showsDay) row.date?.let { PlanDayLabel(it.date, it.daysFromToday) }
-            if (showsPeople && !showsDay)
+            if (dayAtEnd) row.date?.let { PlanDayLabel(it.date, it.daysFromToday) }
+            if (showsPeople && !dayAtEnd)
                 row.assignee?.let {
+                    // Nothing else in the row says the name, so the picture does.
                     MemberAvatar(
+                        modifier = Modifier.semantics { contentDescription = it.name },
                         memberId = it.id,
                         name = it.name,
                         picturePath = it.avatarPath,
@@ -174,6 +181,7 @@ private fun taskDetailText(
     userId: String,
     showsPeople: Boolean,
     namesAssignee: Boolean,
+    showsDay: Boolean,
 ): String {
     val repeat = taskRepeatText(row.task.recurrence)
     val people = if (showsPeople) {
@@ -181,7 +189,12 @@ private fun taskDetailText(
     } else {
         null
     }
-    return listOfNotNull(row.date?.time, repeat, people)
+    val day = if (showsDay) {
+        row.date?.let { planDayText(date = it.date, daysFromToday = it.daysFromToday) }
+    } else {
+        null
+    }
+    return listOfNotNull(day, row.date?.time, repeat, people)
         .joinToString()
         .replaceFirstChar { it.uppercase() }
 }
@@ -199,6 +212,7 @@ private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolea
         row.assigneeMissing -> stringResource(Res.string.task_former_member)
         assignee == null -> stringResource(Res.string.task_nobody_yet)
         next == null && !namesAssignee -> null
+        !namesAssignee -> stringResource(Res.string.task_takes_turns)
         next == null -> if (row.isMine) you else assignee.name
         row.isMine -> stringResource(Res.string.task_your_turn_then, next)
         else -> stringResource(Res.string.task_turn_then, assignee.name, next)
@@ -208,5 +222,5 @@ private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolea
 // Reserve the same leading geometry while a completion request is running.
 private val TaskCheckSlot = 48.dp
 private val TaskProgressSize = 22.dp
-private val TaskAvatarSize = 26.dp
-private val TaskRowMinimumHeight = 60.dp
+private val TaskAvatarSize = 28.dp
+private val TaskRowMinimumHeight = 56.dp

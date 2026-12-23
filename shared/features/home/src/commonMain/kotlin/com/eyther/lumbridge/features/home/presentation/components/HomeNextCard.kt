@@ -28,13 +28,15 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.home_next_day_time
 import com.eyther.lumbridge.features.home.generated.resources.home_next_detail
+import com.eyther.lumbridge.features.home.generated.resources.home_next_turn
+import com.eyther.lumbridge.features.home.generated.resources.home_next_your_turn
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_you
 import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.tasks.presentation.components.taskRelativeDayText
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
-private val NextRowHeight = 60.dp
+private val NextRowHeight = 56.dp
 private val NextAvatarSize = 28.dp
 
 /** What is coming up, to read rather than tick: each row opens the tab it lives in. */
@@ -73,10 +75,12 @@ private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
         glyph = Glyph.TASKS,
         tone = LoomTone.MINT,
         title = chore.task.title,
-        detail = if (who == null) {
-            whenText
-        } else {
-            stringResource(Res.string.home_next_detail, who, whenText)
+        detail = when {
+            who == null -> whenText
+            !chore.takesTurns || chore.daysFromToday == 0 ->
+                stringResource(Res.string.home_next_detail, who, whenText)
+            chore.mine -> stringResource(Res.string.home_next_your_turn, whenText)
+            else -> stringResource(Res.string.home_next_turn, whenText, who)
         },
         detailColor = if (chore.daysFromToday < 0) {
             MaterialTheme.colorScheme.error
@@ -107,7 +111,7 @@ private fun BillRow(bill: HomeNextUi.Bill, onClick: () -> Unit) {
         detailColor = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick = onClick,
     ) {
-        Text(text = bill.amount, style = MaterialTheme.typography.titleSmall)
+        Text(text = bill.amount, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -136,7 +140,7 @@ private fun NextRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

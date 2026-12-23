@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
@@ -37,22 +36,34 @@ fun SectionTitle(
             text = title,
             style = MaterialTheme.typography.titleLarge,
         )
-        if (action != null)
-            // A quiet header link: the section's content carries the visual weight.
-            Box(
-                modifier = Modifier
-                    .heightIn(min = SectionActionMinimumHeight)
-                    .clip(MaterialTheme.shapes.extraSmall)
-                    .clickable(role = Role.Button, onClick = onAction)
-                    .padding(horizontal = LoomSpacing.extraSmall),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Text(
-                    text = action,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+        if (action != null) HeaderLink(text = action, onClick = onAction)
+    }
+}
+
+/** A quiet link at the end of a heading: the section's content carries the visual weight. */
+@Composable
+fun HeaderLink(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Box(
+        modifier = modifier
+            .heightIn(min = SectionActionMinimumHeight)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = LoomSpacing.extraSmall),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (enabled) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
     }
 }

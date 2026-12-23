@@ -29,6 +29,7 @@ fun DestructiveConfirmation(
     error: TextResource? = null,
 ) {
     AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(confirmation.title.getString()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {

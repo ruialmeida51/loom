@@ -86,4 +86,6 @@
     <string name="icon_document">Documento</string>
     <string name="icon_moon">Aspeto</string>
     <string name="icon_key">Código</string>
+    <string name="icon_server">Sistema</string>
+    <string name="icon_camera">Câmara</string>
 </resources>

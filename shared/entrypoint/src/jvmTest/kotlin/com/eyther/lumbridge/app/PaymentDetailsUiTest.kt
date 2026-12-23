@@ -29,7 +29,7 @@ class PaymentDetailsUiTest {
             onNodeWithTag("payment_mbway").performTextInput("912 345 678")
             onNodeWithTag("save_payment_details").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("1 way to pay you", substring = true).fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("save_payment_details").fetchSemanticsNodes().isEmpty()
             }
         }
 

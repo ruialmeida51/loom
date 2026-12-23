@@ -13,6 +13,7 @@ import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.push.PendingPush
+import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -30,6 +31,8 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateData
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
+import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseholdScreen
+import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import kotlinx.serialization.modules.subclass
@@ -42,6 +45,7 @@ import org.koin.dsl.koinApplication
 @Composable
 internal fun PortalHost(
     userId: String,
+    email: String,
     context: HouseholdContextDomain?,
     access: SupabaseAccess,
     householdDataSource: HouseholdDataSource,
@@ -100,10 +104,13 @@ internal fun PortalHost(
         val householdsViewModel: HouseholdScreenViewModelContract = koinViewModel(
             key = "toolbar-households-$userId",
             viewModelStoreOwner = accountViewModelScope,
-        )
+        ) {
+            parametersOf(HouseholdScreenViewModelContract.Params(userId = userId))
+        }
         val state = rememberNavigationState(startRoot = PortalDestination.Household) {
             subclass(PortalDestination.Household::class)
-            subclass(PortalDestination.Households::class)
+            subclass(PortalDestination.CreateHousehold::class)
+            subclass(PortalDestination.JoinHousehold::class)
             subclass(PortalDestination.Account::class)
             subclass(PortalDestination.Admin::class)
         }
@@ -132,64 +139,93 @@ internal fun PortalHost(
                     it.id == context?.id
                 }?.imagePath,
                 householdName = context?.name,
-                onHousehold = { navigator.navigateTo(PortalDestination.Households) },
+                onHousehold = householdsViewModel::onChooserOpened,
                 accountAction = accountAction,
             )
         }
-        DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
-            when (destination) {
-                PortalDestination.Household -> {
-                    if (context == null || householdGraph == null) {
-                        HouseholdSetupHost(
-                            userId = userId,
-                            onSelect = onSelect,
-                            accountAction = accountAction,
-                        )
-                    } else {
-                        // A new graph (another household, or this one's details changed) starts
-                        // every screen afresh with its own ViewModels, so no screen keeps reading
-                        // the previous graph while the ones opened next read the new one.
-                        key(householdGraph) {
-                            CompositionLocalProvider(
-                                LocalViewModelStoreOwner provides
-                                    rememberScopedViewModelStoreOwner(scope = householdGraph),
-                            ) {
-                                KoinIsolatedContext(context = householdGraph) {
-                                    HouseholdHost(
-                                        context = context,
-                                        portalToolbar = portalToolbar,
-                                        onSwitchHousehold = {
-                                            navigator.navigateTo(PortalDestination.Households)
-                                        },
-                                        onHouseholdExited = onHouseholdExited,
-                                    )
+        val openChooser = householdsViewModel::onChooserOpened
+        val chooserState by householdsViewModel.state.collectAsState()
+        HouseholdsSheetHost(
+            visible = chooserState.showChooser,
+            choices = chooserState.choices,
+            currentHouseholdId = context?.id,
+            onSelect = { household ->
+                householdsViewModel.onChooserClosed()
+                onSelect(household)
+            },
+            onCreate = {
+                householdsViewModel.onChooserClosed()
+                navigator.navigateTo(PortalDestination.CreateHousehold)
+            },
+            onJoin = {
+                householdsViewModel.onChooserClosed()
+                navigator.navigateTo(PortalDestination.JoinHousehold)
+            },
+            onDismiss = householdsViewModel::onChooserClosed,
+        ) {
+            DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
+                when (destination) {
+                    PortalDestination.Household -> {
+                        if (context == null || householdGraph == null) {
+                            HouseholdSetupHost(
+                                userId = userId,
+                                onSelect = onSelect,
+                                accountAction = accountAction,
+                            )
+                        } else {
+                            // A new graph (another household, or this one's details changed) starts
+                            // every screen afresh with its own ViewModels, so no screen keeps
+                            // reading the previous graph while the ones opened next read the new.
+                            key(householdGraph) {
+                                CompositionLocalProvider(
+                                    LocalViewModelStoreOwner provides
+                                        rememberScopedViewModelStoreOwner(scope = householdGraph),
+                                ) {
+                                    KoinIsolatedContext(context = householdGraph) {
+                                        HouseholdHost(
+                                            context = context,
+                                            portalToolbar = portalToolbar,
+                                            onSwitchHousehold = openChooser,
+                                            onHouseholdExited = onHouseholdExited,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+                    PortalDestination.CreateHousehold ->
+                        CreateHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onCreated = { household ->
+                                onSelect(household)
+                                navigator.goBack()
+                            },
+                            onBack = navigator::goBack,
+                        )
+                    PortalDestination.JoinHousehold ->
+                        JoinHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onJoined = {
+                                householdsViewModel.onRefresh()
+                                navigator.goBack()
+                                // The new home is one tap away, next to the one they came from.
+                                householdsViewModel.onChooserOpened()
+                            },
+                            onBack = navigator::goBack,
+                        )
+                    PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
+                    PortalDestination.Account ->
+                        AccountHost(
+                            viewModel = accountViewModel,
+                            email = email,
+                            onBack = navigator::goBack,
+                            onSignOut = onSignOut,
+                            onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
+                            signingOut = signingOut,
+                            signOutError = signOutError,
+                            onSignOutDismissed = onSignOutDismissed,
+                        )
                 }
-                PortalDestination.Households ->
-                    HouseholdSetupHost(
-                        userId = userId,
-                        onSelect = { household ->
-                            onSelect(household)
-                            navigator.goBack()
-                        },
-                        onBack = navigator::goBack,
-                        accountAction = accountAction,
-                        currentHouseholdId = context?.id,
-                    )
-                PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
-                PortalDestination.Account ->
-                    AccountHost(
-                        viewModel = accountViewModel,
-                        onBack = navigator::goBack,
-                        onSignOut = onSignOut,
-                        onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
-                        signingOut = signingOut,
-                        signOutError = signOutError,
-                        onSignOutDismissed = onSignOutDismissed,
-                    )
             }
         }
     }

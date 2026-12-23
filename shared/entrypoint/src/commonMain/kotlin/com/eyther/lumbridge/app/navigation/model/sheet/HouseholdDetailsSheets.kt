@@ -5,7 +5,6 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.model.Botto
 
 @Stable
 internal sealed interface HouseholdDetailsSheets : BottomSheetType {
-    @Stable data object Confirmation : HouseholdDetailsSheets
 
     @Stable data object Invitation : HouseholdDetailsSheets
 }

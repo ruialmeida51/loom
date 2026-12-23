@@ -41,10 +41,11 @@ fun LauncherHost() {
                 },
             )
         },
-        authenticatedContent = { userId, context, signingOut, signOutError ->
+        authenticatedContent = { userId, email, context, signingOut, signOutError ->
             key(userId) {
                 PortalHost(
                     userId = userId,
+                    email = email,
                     context = context,
                     access = access,
                     householdDataSource = householdDataSource,

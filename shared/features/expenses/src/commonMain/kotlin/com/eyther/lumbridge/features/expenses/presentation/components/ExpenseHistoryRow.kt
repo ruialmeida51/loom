@@ -36,11 +36,12 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
-import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.history_edit
-import com.eyther.lumbridge.features.expenses.generated.resources.history_original
-import com.eyther.lumbridge.features.expenses.generated.resources.history_paid_by
+import com.eyther.lumbridge.features.expenses.generated.resources.history_receipt
 import com.eyther.lumbridge.features.expenses.generated.resources.history_recurring
+import com.eyther.lumbridge.features.expenses.generated.resources.history_settled_up
+import com.eyther.lumbridge.features.expenses.generated.resources.history_with_detail
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
@@ -50,7 +51,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
-private val EntryIconSize = 40.dp // Shared by expenses and recorded payments.
+private val EntryIconSize = 44.dp // Shared by expenses and recorded payments.
 
 // Matches the overview list's item spacing, which the joined card bridges.
 internal val HistoryRowGap = LoomSpacing.small
@@ -80,17 +81,16 @@ internal fun ExpenseHistoryRow(
     }
     when (item) {
         is ExpenseHistoryItemUi.Purchase -> {
-            val paidBy = stringResource(
-                Res.string.history_paid_by,
-                item.payerName ?: stringResource(Res.string.former_member),
+            val details = listOfNotNull(
+                paidText(name = item.payerName, isYou = item.isPayerCurrentUser),
+                item.originalAmount,
+                if (item.expense.hasReceipt) stringResource(Res.string.history_receipt) else null,
+                date,
             )
             HistoryCard(
                 title = item.expense.title,
-                subtitle = item.originalAmount
-                    ?.let { stringResource(Res.string.history_original, paidBy, it) }
-                    ?: paidBy,
+                subtitle = listed(details),
                 amount = item.amount,
-                date = date,
                 glyph = item.expense.category.toGlyph(),
                 recurring = item.expense.recurring,
                 person = HistoryPerson(
@@ -113,9 +113,9 @@ internal fun ExpenseHistoryRow(
         }
         is ExpenseHistoryItemUi.Repayment -> {
             val direction = when {
-                item.isUserSender -> MaterialTheme.colorScheme.error
+                item.isUserSender -> LoomColors.tone(LoomTone.PEACH).content
                 item.isUserRecipient -> LoomColors.positive
-                else -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
             }
             HistoryCard(
                 title = paymentTitle(
@@ -124,11 +124,12 @@ internal fun ExpenseHistoryRow(
                     isUserSender = item.isUserSender,
                     isUserRecipient = item.isUserRecipient,
                 ),
-                subtitle = null,
+                subtitle = listed(
+                    listOfNotNull(stringResource(Res.string.history_settled_up), date),
+                ),
                 amount = item.amount,
-                date = date,
                 glyph = Glyph.CHECK,
-                tint = direction,
+                tone = LoomTone.MINT,
                 amountColor = direction,
                 canManage = item.canManage,
                 enabled = enabled,
@@ -144,20 +145,28 @@ internal fun ExpenseHistoryRow(
     }
 }
 
+/** Short facts on one line, such as "You paid, receipt". */
+@Composable
+private fun listed(details: List<String>): String {
+    var line = details.first()
+    details.drop(1).forEach { line = stringResource(Res.string.history_with_detail, line, it) }
+    return line
+}
+
 /** Who a record is about, shown as a small photo before its subtitle. */
 private data class HistoryPerson(val id: String, val name: String, val avatarPath: String?)
 
 /**
  * One compact geometry and anchored overflow for both kinds of ledger record: what and who on the
- * left, how much and when on the right, so amounts and dates read down as columns.
+ * left and how much on the right, so amounts read down as a column.
  */
 @Composable
 private fun HistoryCard(
     title: String,
-    subtitle: String?,
+    subtitle: String,
     amount: String,
-    date: String?,
     glyph: Glyph,
+    tone: LoomTone,
     amountColor: Color,
     canManage: Boolean,
     enabled: Boolean,
@@ -168,8 +177,6 @@ private fun HistoryCard(
     onOpen: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    tone: LoomTone? = null,
-    tint: Color? = null,
     person: HistoryPerson? = null,
     recurring: Boolean = false,
 ) {
@@ -189,7 +196,7 @@ private fun HistoryCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
-            IconTile(glyph = glyph, size = EntryIconSize, tint = tint, tone = tone)
+            IconTile(glyph = glyph, size = EntryIconSize, tone = tone)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
@@ -216,42 +223,28 @@ private fun HistoryCard(
                             decorative = true,
                         )
                 }
-                subtitle?.let {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        person?.let {
-                            MemberAvatar(
-                                memberId = it.id,
-                                name = it.name,
-                                picturePath = it.avatarPath,
-                                size = 18.dp,
-                            )
-                        }
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    person?.let {
+                        MemberAvatar(
+                            memberId = it.id,
+                            name = it.name,
+                            picturePath = it.avatarPath,
+                            size = 18.dp,
                         )
                     }
-                }
-            }
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
-            ) {
-                Text(amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
-                date?.let {
                     Text(
-                        it,
+                        text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
+            Text(text = amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
             if (canManage)
                 ActionMenu(
                     modifier = Modifier.testTag(tag),

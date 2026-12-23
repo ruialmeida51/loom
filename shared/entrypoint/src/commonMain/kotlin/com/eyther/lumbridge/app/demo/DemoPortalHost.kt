@@ -1,8 +1,5 @@
 package com.eyther.lumbridge.app.demo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -10,9 +7,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.demo.data.DemoAdminDataSource
 import com.eyther.lumbridge.app.demo.data.DemoAnalyticsDataSource
@@ -39,10 +36,10 @@ import com.eyther.lumbridge.app.navigation.AccountHost
 import com.eyther.lumbridge.app.navigation.AdminHost
 import com.eyther.lumbridge.app.navigation.HouseholdHost
 import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
-import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.push.PendingPush
+import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
@@ -53,16 +50,18 @@ import com.eyther.lumbridge.di.providedAccountModules
 import com.eyther.lumbridge.di.providedHouseholdModules
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
-import com.eyther.lumbridge.features.household.presentation.components.HouseholdChoiceCard
+import com.eyther.lumbridge.features.household.presentation.model.HouseholdChoiceUi
+import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseholdScreen
+import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.insights.data.export.CommonStatementExportDataSource
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.ui_choose_a_preview_household
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.modules.subclass
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
+
+private const val DEMO_EMAIL = "you@example.com"
 
 @Composable
 internal fun DemoPortalHost(
@@ -141,7 +140,8 @@ internal fun DemoPortalHost(
         }
         val navigationState = rememberNavigationState(startRoot = PortalDestination.Household) {
             subclass(PortalDestination.Household::class)
-            subclass(PortalDestination.Households::class)
+            subclass(PortalDestination.CreateHousehold::class)
+            subclass(PortalDestination.JoinHousehold::class)
             subclass(PortalDestination.Account::class)
             subclass(PortalDestination.Admin::class)
         }
@@ -152,6 +152,7 @@ internal fun DemoPortalHost(
                 navigator.navigateAndPopTo(PortalDestination.Household)
             }
         }
+        var showHomes by remember { mutableStateOf(false) }
         val portalToolbar: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
             val householdPicture by store.picturePath.collectAsState()
@@ -159,7 +160,7 @@ internal fun DemoPortalHost(
                 householdId = store.context.id,
                 householdPicturePath = householdPicture,
                 householdName = store.context.name,
-                onHousehold = { navigator.navigateTo(PortalDestination.Households) },
+                onHousehold = { showHomes = true },
                 accountAction = {
                     AccountAvatarButton(
                         userId = store.context.userId,
@@ -171,75 +172,94 @@ internal fun DemoPortalHost(
                 },
             )
         }
-        DefaultNavDisplay(navigator = navigator, navigationState = navigationState) { destination ->
-            when (destination) {
-                PortalDestination.Household ->
-                    // Mirrors PortalHost: each graph gets fresh screens and ViewModels.
-                    key(householdGraph) {
-                        CompositionLocalProvider(
-                            LocalViewModelStoreOwner provides
-                                rememberScopedViewModelStoreOwner(scope = householdGraph),
-                        ) {
-                            KoinIsolatedContext(context = householdGraph) {
-                                HouseholdHost(
-                                    context = store.context,
-                                    portalToolbar = portalToolbar,
-                                    onSwitchHousehold = {
-                                        navigator.navigateTo(PortalDestination.Households)
-                                    },
-                                    onHouseholdExited = { _, _ ->
-                                        navigator.resetTo(PortalDestination.Households)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
-                PortalDestination.Account ->
-                    AccountHost(
-                        viewModel = accountViewModel,
-                        onBack = navigator::goBack,
-                        onSignOut = onSignOut,
-                        onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
-                        signingOut = signingOut,
-                        signOutError = signOutError,
-                        onSignOutDismissed = onSignOutDismissed,
-                    )
-                PortalDestination.Households ->
-                    FlowScaffold(
-                        title = stringResource(Res.string.ui_choose_a_preview_household),
-                        onBack = navigator::goBack,
-                    ) {
-                        Column(
-                            Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            stores.values
-                                .filter {
-                                    !it.deleted.value &&
-                                        it.members.any { member ->
-                                            member.id == it.context.userId && member.active
-                                        }
-                                }
-                                .forEach { household ->
-                                    HouseholdChoiceCard(
-                                        household = HouseholdDomain(
-                                            id = household.context.id,
-                                            name = household.context.name,
-                                            currency = household.context.currency,
-                                            timeZone = household.context.timeZone,
-                                            imagePath = household.picturePath.value,
-                                        ),
-                                        current = household.context.id == store.context.id,
-                                        onClick = {
-                                            onSelect(household.context.id)
-                                            navigator.resetTo(PortalDestination.Household)
+        HouseholdsSheetHost(
+            visible = showHomes,
+            choices = stores.values.filter { it.isMine() }.map { it.toChoice() }.toImmutableList(),
+            currentHouseholdId = store.context.id,
+            onSelect = { household ->
+                showHomes = false
+                onSelect(household.id)
+            },
+            onCreate = {
+                showHomes = false
+                navigator.navigateTo(PortalDestination.CreateHousehold)
+            },
+            onJoin = {
+                showHomes = false
+                navigator.navigateTo(PortalDestination.JoinHousehold)
+            },
+            onDismiss = { showHomes = false },
+        ) {
+            DefaultNavDisplay(
+                navigator = navigator,
+                navigationState = navigationState,
+            ) { destination ->
+                when (destination) {
+                    PortalDestination.Household ->
+                        // Mirrors PortalHost: each graph gets fresh screens and ViewModels.
+                        key(householdGraph) {
+                            CompositionLocalProvider(
+                                LocalViewModelStoreOwner provides
+                                    rememberScopedViewModelStoreOwner(scope = householdGraph),
+                            ) {
+                                KoinIsolatedContext(context = householdGraph) {
+                                    HouseholdHost(
+                                        context = store.context,
+                                        portalToolbar = portalToolbar,
+                                        onSwitchHousehold = { showHomes = true },
+                                        onHouseholdExited = { _, _ ->
+                                            val next = stores.values.firstOrNull { it.isMine() }
+                                            if (next == null) onSignOut()
+                                            else onSelect(next.context.id)
                                         },
                                     )
                                 }
+                            }
                         }
-                    }
+                    PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
+                    PortalDestination.Account ->
+                        AccountHost(
+                            viewModel = accountViewModel,
+                        email = DEMO_EMAIL,
+                            onBack = navigator::goBack,
+                            onSignOut = onSignOut,
+                            onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
+                            signingOut = signingOut,
+                            signOutError = signOutError,
+                            onSignOutDismissed = onSignOutDismissed,
+                        )
+                    PortalDestination.CreateHousehold ->
+                        CreateHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onCreated = { navigator.goBack() },
+                            onBack = navigator::goBack,
+                        )
+                    PortalDestination.JoinHousehold ->
+                        JoinHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onJoined = navigator::goBack,
+                            onBack = navigator::goBack,
+                        )
+                }
             }
         }
     }
 }
+
+private fun DemoHouseholdStore.isMine(): Boolean =
+    !deleted.value && members.any { it.id == context.userId && it.active }
+
+private fun DemoHouseholdStore.toChoice(): HouseholdChoiceUi =
+    HouseholdChoiceUi(
+        household = HouseholdDomain(
+            id = context.id,
+            name = context.name,
+            currency = context.currency,
+            timeZone = context.timeZone,
+            imagePath = picturePath.value,
+        ),
+        others = members
+            .filter { it.active && it.id != context.userId }
+            .map { it.name }
+            .toImmutableList(),
+    )

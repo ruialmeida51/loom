@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 private val HouseWidth = 98.dp
@@ -28,6 +29,10 @@ private val HouseEnd = 26.dp
 private val CenteredRise = 18.dp
 private val CenteredTreeReach = 98.dp
 private val LightRadius = 22.dp
+
+// Where the sun or moon sits, in from the top end corner. Centred scenes keep it off their menu.
+private val CornerLight = DpOffset(x = 40.dp, y = 46.dp)
+private val CenteredLight = DpOffset(x = 82.dp, y = 58.dp)
 private val TrunkColor = Color(0xFF6B5140)
 private const val CLOUD_ALPHA = 0.85f
 private val HillStops = listOf(0f, 0.17f, 0.36f, 0.55f, 0.72f, 0.87f, 1f)
@@ -62,15 +67,16 @@ fun HouseScene(
         Canvas(Modifier.fillMaxSize()) {
             drawRect(brush = Brush.verticalGradient(colors = palette.sky))
             if (showLights) {
+                val light = if (centered) CenteredLight else CornerLight
                 when (sky) {
                     HouseSky.DAY -> {
-                        drawSun(color = palette.light)
+                        drawSun(color = palette.light, center = light)
                         drawCloud()
                     }
-                    HouseSky.DUSK -> drawSun(color = palette.light)
+                    HouseSky.DUSK -> drawSun(color = palette.light, center = light)
                     HouseSky.NIGHT -> {
                         drawStars(color = palette.light)
-                        drawMoon(color = palette.light)
+                        drawMoon(color = palette.light, center = light)
                     }
                 }
             }
@@ -107,18 +113,19 @@ fun HouseScene(
     }
 }
 
-private fun DrawScope.drawSun(color: Color) {
-    drawCircle(color = color, radius = LightRadius.toPx(), center = lightCenter())
+private fun DrawScope.drawSun(color: Color, center: DpOffset) {
+    drawCircle(color = color, radius = LightRadius.toPx(), center = fromCorner(center))
 }
 
 /** A crescent: the full circle with a second one, moved up and across, cut out of it. */
-private fun DrawScope.drawMoon(color: Color) {
+private fun DrawScope.drawMoon(color: Color, center: DpOffset) {
     val radius = LightRadius.toPx()
-    val full = Path().apply { addOval(Rect(center = lightCenter(), radius = radius)) }
+    val middle = fromCorner(center)
+    val full = Path().apply { addOval(Rect(center = middle, radius = radius)) }
     val shade = Path().apply {
         addOval(
             Rect(
-                center = lightCenter() + Offset(x = radius * 0.55f, y = -radius * 0.45f),
+                center = middle + Offset(x = radius * 0.55f, y = -radius * 0.45f),
                 radius = radius,
             ),
         )
@@ -129,15 +136,15 @@ private fun DrawScope.drawMoon(color: Color) {
     )
 }
 
-private fun DrawScope.lightCenter(): Offset =
-    Offset(x = size.width - 40.dp.toPx(), y = 46.dp.toPx())
+private fun DrawScope.fromCorner(offset: DpOffset): Offset =
+    Offset(x = size.width - offset.x.toPx(), y = offset.y.toPx())
 
 private fun DrawScope.drawCloud() {
     val color = Color.White.copy(alpha = CLOUD_ALPHA)
-    val left = size.width - 146.dp.toPx()
+    val left = size.width - 118.dp.toPx()
     drawRoundRect(
         color = color,
-        topLeft = Offset(x = left, y = 32.dp.toPx()),
+        topLeft = Offset(x = left, y = 14.dp.toPx()),
         size = Size(width = 54.dp.toPx(), height = 17.dp.toPx()),
         cornerRadius = CornerRadius(9.dp.toPx()),
     )

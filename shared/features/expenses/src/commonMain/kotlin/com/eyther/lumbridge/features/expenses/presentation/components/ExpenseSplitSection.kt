@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
+import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
@@ -55,7 +55,7 @@ internal fun ExpenseSplitSection(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = splitMethodTitle(split.method),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                 )
                 val detail = if (isEqual) {
                     share?.let { stringResource(Res.string.split_each, it) }
@@ -75,12 +75,11 @@ internal fun ExpenseSplitSection(
                     )
                 }
             }
-            LoomTonalButton(
+            HeaderLink(
                 modifier = Modifier.testTag("split_method_pill"),
                 text = stringResource(Res.string.split_change),
                 onClick = onChange,
                 enabled = enabled,
-                compact = true,
             )
         }
         if (isEqual)

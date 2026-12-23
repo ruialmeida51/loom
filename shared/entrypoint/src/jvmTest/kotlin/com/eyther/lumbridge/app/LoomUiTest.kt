@@ -55,7 +55,7 @@ class LoomUiTest {
             awaitLoadedDestination(tag = "manage_feeds")
             onNodeWithTag("manage_feeds").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
-            onNodeWithText("Add a feed").performClick()
+            onNodeWithTag("add_feed").performClick()
             onNodeWithText("https://…").performTextInput("https://")
             onNodeWithTag("save_feed_subscription").performClick()
 
@@ -136,7 +136,7 @@ class LoomUiTest {
             capture("money-light", tag = "loom_app")
             onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("see_balances"))
             onNodeWithTag("see_balances").performClick()
-            onNodeWithText("Who owes whom").assertExists()
+            onNodeWithText("You’re owed", substring = true).assertExists()
             capture("balances-light", tag = "loom_app")
             onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_home").performClick()

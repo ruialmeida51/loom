@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
@@ -45,6 +46,8 @@ import com.eyther.lumbridge.features.household.generated.resources.invitation_ti
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdInvitationUi
 import org.jetbrains.compose.resources.stringResource
 
+private val CodeSize = 44.sp
+private val CodeLetterSpacing = 3.sp
 private const val CODE_GROUP = 3
 private const val WAITING_CODE_WIDTH = 0.6f
 
@@ -82,7 +85,10 @@ fun InvitationBottomSheet(
     } else {
         null
     }
-    FormBottomSheet(title = stringResource(Res.string.invitation_title)) {
+    FormBottomSheet(
+        title = stringResource(Res.string.invitation_title),
+        titleAlign = TextAlign.Center,
+    ) {
         InvitationCodeCard(
             code = code,
             expiry = expiry,
@@ -133,7 +139,7 @@ private fun InvitationCodeCard(
     loading: Boolean,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(LoomTone.MINT).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -144,7 +150,7 @@ private fun InvitationCodeCard(
                 .padding(LoomSpacing.content),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
-                space = LoomSpacing.small,
+                space = LoomSpacing.extraSmall,
                 alignment = Alignment.CenterVertically,
             ),
         ) {
@@ -162,6 +168,8 @@ private fun InvitationCodeCard(
                             text = code.chunked(CODE_GROUP).joinToString(separator = " "),
                             style = MaterialTheme.typography.displayMedium,
                             color = LoomColors.tone(LoomTone.MINT).content,
+                            fontSize = CodeSize,
+                            letterSpacing = CodeLetterSpacing,
                         )
                     }
                 expiry != null ->

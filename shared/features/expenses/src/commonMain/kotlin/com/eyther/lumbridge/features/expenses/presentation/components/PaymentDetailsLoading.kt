@@ -23,7 +23,7 @@ internal fun PaymentDetailsLoading() {
         LoomCard {
             LoadingLine(widthFraction = .4f, style = MaterialTheme.typography.labelMedium)
             LoadingLine(widthFraction = .7f, style = MaterialTheme.typography.titleLarge)
-            LoadingLine(widthFraction = .5f, style = MaterialTheme.typography.displaySmall)
+            LoadingLine(widthFraction = .5f, style = MaterialTheme.typography.displayMedium)
         }
         GroupedSurface(modifier = Modifier.testTag("loading_rows")) {
             repeat(4) { index ->

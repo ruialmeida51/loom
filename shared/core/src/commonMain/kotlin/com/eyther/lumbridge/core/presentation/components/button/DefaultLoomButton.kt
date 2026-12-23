@@ -21,11 +21,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
-private val MinimumButtonHeight = 48.dp
+private val MinimumButtonHeight = 52.dp
+private val CompactButtonHeight = 48.dp
+private val ButtonTextSize = 15.sp
 private const val DisabledContentAlpha = 0.38f
 private val ButtonProgressSize = 18.dp
 private val ButtonBorderWidth = 1.dp
@@ -49,7 +52,9 @@ internal fun DefaultLoomButton(
     compact: Boolean = false,
 ) {
     Button(
-        modifier = modifier.heightIn(min = MinimumButtonHeight),
+        modifier = modifier.heightIn(
+            min = if (compact) CompactButtonHeight else MinimumButtonHeight,
+        ),
         onClick = onClick,
         enabled = enabled && !loading,
         shape = CircleShape,
@@ -83,6 +88,7 @@ internal fun DefaultLoomButton(
                 Text(
                     text = text,
                     style = MaterialTheme.typography.labelLarge,
+                    fontSize = ButtonTextSize,
                     textAlign = TextAlign.Center,
                 )
                 trailingGlyph?.let { ButtonGlyph(glyph = it) }

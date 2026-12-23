@@ -14,7 +14,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.presentation.model.PaymentPersonUi
 
-private val PersonSize = 48.dp
+private val PersonSize = 56.dp
 
 /** Who paid and who got it, side by side with the money going right. */
 @Composable

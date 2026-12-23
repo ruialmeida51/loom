@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.model.FeedDestination
 import com.eyther.lumbridge.app.navigation.sheet.FeedSheetHost
@@ -14,6 +16,8 @@ import com.eyther.lumbridge.app.navigation.sheet.FeedSubscriptionsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedScreen
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedSubscriptionsScreen
 import com.eyther.lumbridge.features.feed.presentation.viewmodel.contracts.FeedScreenViewModelContract
@@ -44,12 +48,22 @@ internal fun FeedHost(onBack: () -> Unit) {
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { destination ->
         when (destination) {
             FeedDestination.Articles -> {
-                FlowScaffold(title = stringResource(Res.string.toolbar_feed), onBack = onBack) {
+                FlowScaffold(
+                    title = stringResource(Res.string.toolbar_feed),
+                    onBack = onBack,
+                    actions = {
+                        HeadingAction(
+                            modifier = Modifier.testTag("manage_feeds"),
+                            glyph = Glyph.MORE,
+                            label = stringResource(Res.string.toolbar_feed_subscriptions),
+                            onClick = { navigator.navigateTo(FeedDestination.Subscriptions) },
+                        )
+                    },
+                ) {
                     FeedSheetHost(viewModel = feedViewModel) {
                         FeedScreen(
                             viewModel = feedViewModel,
                             onOpen = uriHandler::openUri,
-                            onManageFeeds = { navigator.navigateTo(FeedDestination.Subscriptions) },
                         )
                     }
                 }

@@ -7,6 +7,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 data class SessionState(
     val stage: SessionStageUi = SessionStageUi.RESTORING,
     val userId: String? = null,
+    val email: String = "",
     val context: HouseholdContextDomain? = null,
     val reconnecting: Boolean = false,
     val sessionRecoveryAvailable: Boolean = false,

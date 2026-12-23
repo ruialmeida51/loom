@@ -1,13 +1,11 @@
 package com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -70,12 +68,11 @@ fun TaskBottomSheet(
         busy = busy,
         actionModifier = Modifier.testTag("save_task"),
     ) {
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth().testTag("task_title"),
+        LabelledTextField(
+            modifier = Modifier.testTag("task_title"),
             value = title,
             onValueChange = onTitle,
-            label = { Text(stringResource(Res.string.ui_what_needs_doing)) },
-            singleLine = true,
+            label = stringResource(Res.string.ui_what_needs_doing),
             enabled = !busy,
         )
         TaskScheduleFields(

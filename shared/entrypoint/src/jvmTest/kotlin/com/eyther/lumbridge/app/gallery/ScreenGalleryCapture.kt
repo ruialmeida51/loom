@@ -256,7 +256,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("house-details") { save ->
             open("house", "house_content")
-            onNodeWithTag("open_household_details").tap()
+            onNodeWithTag("house_menu").tap()
+            save("house-menu")
+            onNodeWithText("Household details").tap()
             awaitLoadedDestination("household_details_content")
             save("house-details")
             onNodeWithTag("member_actions_Alex").performScrollTo().tap()

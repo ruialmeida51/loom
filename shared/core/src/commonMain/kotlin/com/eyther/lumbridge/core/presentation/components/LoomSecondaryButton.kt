@@ -22,6 +22,7 @@ fun LoomSecondaryButton(
     glyph: Glyph? = null,
     trailingGlyph: Glyph? = null,
     leadingContent: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     DefaultLoomButton(
         modifier = modifier,
@@ -34,6 +35,29 @@ fun LoomSecondaryButton(
         leadingContent = leadingContent,
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        compact = compact,
         outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = SecondaryOutlineAlpha),
+    )
+}
+
+/** The quieter partner of a main button inside a card: a soft fill instead of an outline. */
+@Composable
+fun LoomSoftButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    compact: Boolean = false,
+) {
+    DefaultLoomButton(
+        modifier = modifier,
+        text = text,
+        onClick = onClick,
+        enabled = enabled,
+        loading = loading,
+        compact = compact,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 }

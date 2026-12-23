@@ -51,12 +51,6 @@ data class AccountState(
     val theme: ThemeMode = ThemeMode.entries.firstOrNull { it.name == preferences.theme }
         ?: ThemeMode.SYSTEM
     val displayError: TextResource? = error ?: loadError
-    // How many ways to be paid are shared, for the profile row.
-    val paymentMethodCount: Int = listOfNotNull(
-        paymentHandles?.mbwayPhone,
-        paymentHandles?.revolutUsername,
-        paymentHandles?.paypalUsername,
-    ).size
 
     val canEditNickname: Boolean = profile != null && !busy
     val hasPicture: Boolean = profile?.avatarPath != null

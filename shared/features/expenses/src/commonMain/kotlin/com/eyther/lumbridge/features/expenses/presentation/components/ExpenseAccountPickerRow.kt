@@ -1,9 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,10 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
@@ -49,26 +47,15 @@ internal fun ExpenseAccountPickerRow(
             {
                 Box {
                     LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
-                    DropdownMenu(
+                    LoomMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false },
+                        onDismiss = { expanded = false },
                     ) {
                         accounts.forEach { choice ->
-                            DropdownMenuItem(
-                                modifier = Modifier
-                                    .testTag("expense_account_${choice.name}")
-                                    .semantics { selected = choice.id == account.id },
-                                leadingIcon = {
-                                    LoomIcon(
-                                        glyph = choice.glyph(),
-                                        decorative = true,
-                                    )
-                                },
-                                text = { Text(accountLabel(choice)) },
-                                trailingIcon = {
-                                    if (choice.id == account.id)
-                                        LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                                },
+                            LoomMenuItem(
+                                modifier = Modifier.testTag("expense_account_${choice.name}"),
+                                text = accountLabel(choice),
+                                selected = choice.id == account.id,
                                 onClick = {
                                     expanded = false
                                     onSelected(choice.id)

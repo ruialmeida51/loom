@@ -1,12 +1,11 @@
 package com.eyther.lumbridge.features.account.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.generated.resources.Res
@@ -37,15 +36,14 @@ fun NicknameBottomSheet(
             text = stringResource(Res.string.ui_nickname_help),
             style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth().testTag("nickname_input"),
+        LabelledTextField(
+            modifier = Modifier.testTag("nickname_input"),
             value = nickname,
             onValueChange = onChanged,
-            label = { Text(stringResource(Res.string.ui_nickname_title)) },
-            singleLine = true,
+            label = stringResource(Res.string.ui_nickname_title),
             enabled = !busy,
             isError = error != null,
-            supportingText = error?.let { message -> { Text(message.getString()) } },
+            supportingText = error?.getString(),
         )
     }
 }

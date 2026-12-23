@@ -2,7 +2,7 @@ package com.eyther.lumbridge.features.tasks.presentation.mapper
 
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarUi
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -39,9 +39,15 @@ internal fun planUi(
         .map { PlanItemUi.Chore(row = it) }
     val repeats = chores
         .flatMap {
-            it.toRepeats(until = horizon, zone = timeZone, today = today, members = members)
+            it.toRepeats(
+                until = horizon,
+                zone = timeZone,
+                today = today,
+                members = members,
+                userId = userId,
+            )
         }
-        .filter { !onlyMine || it.assignee?.id == userId }
+        .filter { !onlyMine || it.isMine }
     val shownBills = bills.filter { !onlyMine || it.paidBy == userId }
     val billDays = shownBills.flatMap { bill ->
         // The next one is always known, however far away it is.
@@ -85,16 +91,19 @@ private fun TaskRowUi.toRepeats(
     zone: String,
     today: LocalDate,
     members: List<MemberDomain>,
+    userId: String,
 ): List<PlanItemUi.Repeat> =
     task
         .repeats(until = until, zone = zone, activeIds = members.map { it.id }.toSet())
         .filter { it.date > today }
         .map { repeat ->
+            val assignee = members.firstOrNull { it.id == repeat.assigneeId }
             PlanItemUi.Repeat(
                 taskId = task.id,
                 title = task.title,
                 recurrence = task.recurrence,
-                assignee = members.firstOrNull { it.id == repeat.assigneeId },
+                assignee = assignee,
+                isMine = assignee?.id == userId,
                 day = PlanDayUi(
                     date = repeat.date,
                     daysFromToday = today.daysUntil(repeat.date),
@@ -108,8 +117,8 @@ private fun PlanItemUi.isDailyRepeat(): Boolean =
 
 private fun PlanItemUi.isBeforeToday(): Boolean = day?.let { it.daysFromToday < 0 } == true
 
-private fun List<PlanItemUi>.marks(): Map<LocalDate, Set<LoomTone>> =
+private fun List<PlanItemUi>.marks(): Map<LocalDate, Set<CalendarMarkUi>> =
     filterNot { it.isDailyRepeat() }
-        .mapNotNull { item -> item.day?.let { it.date to item.tone } }
+        .mapNotNull { item -> item.day?.let { it.date to item.mark } }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })
-        .mapValues { (_, tones) -> tones.toSet() }
+        .mapValues { (_, marks) -> marks.toSet() }

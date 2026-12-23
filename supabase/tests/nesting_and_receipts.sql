@@ -64,6 +64,7 @@ select public.save_expense_receipt(current_setting('loom.new.home')::uuid,curren
 set request.jwt.claim.sub = '00000000-0000-4000-8000-000000000902';
 do $$ begin
  assert (select count(*) from public.expense_receipts)=1,'Household members can read an attached receipt';
+ assert (select has_receipt from public.account_expenses_with_shares where id='00000000-0000-4000-8000-000000000919'),'The ledger marks an expense with a receipt';
  assert (select count(*) from storage.objects where bucket_id='expense-receipts')=1,'Authenticated household photo read';
  begin perform public.save_expense_receipt(current_setting('loom.new.home')::uuid,current_setting('loom.new.home')::uuid,'00000000-0000-4000-8000-000000000919',null,1); raise exception 'Non-manager removed receipt';
  exception when raise_exception then if sqlerrm <> 'expenses.account_access_denied' then raise;end if;end;
@@ -78,6 +79,7 @@ end;$$;
 set request.jwt.claim.sub = '00000000-0000-4000-8000-000000000901';
 select public.save_expense_receipt(current_setting('loom.new.home')::uuid,current_setting('loom.new.home')::uuid,'00000000-0000-4000-8000-000000000919',null,1);
 do $$ begin
+ assert not (select has_receipt from public.account_expenses_with_shares where id='00000000-0000-4000-8000-000000000919'),'A removed receipt is no longer marked';
  begin perform public.save_expense_receipt(current_setting('loom.new.home')::uuid,current_setting('loom.new.home')::uuid,'00000000-0000-4000-8000-000000000919',current_setting('loom.new.photo1'),2); raise exception 'Queued object was reattached';
  exception when raise_exception then if sqlerrm <> 'expenses.receipt_changed' then raise;end if;end;
 end;$$;

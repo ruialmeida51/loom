@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.ic_arrow_back
 import com.eyther.lumbridge.core.generated.resources.toolbar_back
@@ -29,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Toolbar(
-    text: String,
+    text: String?,
     showBackButton: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -43,8 +44,8 @@ fun Toolbar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(windowInsets)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -57,14 +58,20 @@ fun Toolbar(
             }
         }
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            modifier = Modifier
+                .weight(1f)
+                // With no arrow before it, the title starts where the page does.
+                .padding(start = if (showBackButton) 0.dp else 12.dp, end = 8.dp),
         ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            text?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 17.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,

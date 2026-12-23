@@ -39,4 +39,6 @@ enum class Glyph {
     DOCUMENT,
     MOON,
     KEY,
+    SERVER,
+    CAMERA,
 }

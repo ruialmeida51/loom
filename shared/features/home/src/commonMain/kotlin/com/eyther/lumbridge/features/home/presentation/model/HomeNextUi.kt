@@ -7,11 +7,15 @@ import androidx.compose.runtime.Immutable
 sealed interface HomeNextUi {
     val daysFromToday: Int
 
-    /** @param mine Whether it is the current user's turn. */
+    /**
+     * @param mine Whether it is the current user's turn.
+     * @param takesTurns Whether it passes from one person to the next.
+     */
     @Immutable
     data class Chore(
         val task: HomeTaskUi,
         val mine: Boolean,
+        val takesTurns: Boolean,
         override val daysFromToday: Int,
     ) : HomeNextUi
 

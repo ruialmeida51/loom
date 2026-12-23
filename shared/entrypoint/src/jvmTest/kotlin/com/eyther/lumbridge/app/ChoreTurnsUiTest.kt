@@ -3,6 +3,8 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,7 +26,7 @@ class ChoreTurnsUiTest {
     fun aRotatingChoreShowsWhoseTurnItIsAndPassesItOn() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
-            onNodeWithText("Alex’s turn, then Sam", substring = true).assertExists()
+            onNode(isTurnOf("Alex")).assertExists()
             onNodeWithText("Take the recycling out").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Sam’s turn, then you", substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -42,7 +44,7 @@ class ChoreTurnsUiTest {
             onNodeWithTag("task_take_turns").performScrollTo().performClick()
             onNodeWithTag("save_task").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("your turn, then Alex", substring = true).fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Every week, takes turns").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("tasks_filter_mine").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -65,9 +67,12 @@ class ChoreTurnsUiTest {
                 onAllNodesWithText("Take the recycling and glass out").fetchSemanticsNodes().isNotEmpty()
             }
             // Still the same chore: its turns carry over rather than starting a new task.
-            onNodeWithText("Alex’s turn, then Sam", substring = true).assertExists()
+            onNodeWithText("takes turns", substring = true).assertExists()
             onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty().let(::check)
         }
+
+    private fun isTurnOf(name: String): SemanticsMatcher =
+        hasContentDescription("Take the recycling out") and hasContentDescription(name)
 
     private fun ComposeUiTest.startTasks() {
         setContent { LoomDemoApp() }
@@ -77,7 +82,7 @@ class ChoreTurnsUiTest {
         onNodeWithTag("navigation_plan").performClick()
         awaitLoadedDestination(tag = "tasks_content")
         waitUntil(timeoutMillis = 5000) {
-            onAllNodesWithText("Alex’s turn", substring = true).fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText("takes turns", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 }

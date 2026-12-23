@@ -84,7 +84,7 @@ class NestingAndReceiptsUiTest {
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_receipt").assertIsDisplayed()
             onNodeWithText("Cancel").performClick()
-            onNodeWithText("View photo").assertExists()
+            onNodeWithText("Tap to see the photo").assertExists()
             onNodeWithTag("receipt_options").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_receipt").performClick()

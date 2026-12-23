@@ -28,6 +28,7 @@ sealed interface ExpenseHistoryItemUi {
         override val amount: String,
         val payerAvatarPath: String? = null,
         val originalAmount: String? = null,
+        val isPayerCurrentUser: Boolean = false,
     ) : ExpenseHistoryItemUi {
         override val key: String = "expense-${expense.id}"
         override val calendarDate: LocalDate = expense.occurredOn

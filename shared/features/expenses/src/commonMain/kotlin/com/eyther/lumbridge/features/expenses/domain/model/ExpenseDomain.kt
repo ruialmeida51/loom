@@ -23,6 +23,7 @@ data class ExpenseDomain(
     val splitValues: Map<String, Long> = emptyMap(),
     val createdAt: String = "",
     val original: OriginalAmountDomain? = null,
+    val hasReceipt: Boolean = false,
 ) {
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         userId == createdBy || userId == paidBy || isOwner

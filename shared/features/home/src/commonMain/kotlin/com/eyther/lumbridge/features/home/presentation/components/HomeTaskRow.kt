@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,19 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.IconTile
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskDueDate
 
 private val HomeRowMinimumHeight = 60.dp
 
-/** A due task; overdue ones get the error tint so they stand out without reading the date. */
+/** Someone's open chore, to read: ticking it happens in Plan, where the row leads. */
 @Composable
 internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
-    val overdue = (task.date?.daysFromToday ?: 0) < 0
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -38,24 +34,15 @@ internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconTile(
-            glyph = if (task.date?.time != null) Glyph.BELL else Glyph.TASKS,
-            tint = if (overdue) MaterialTheme.colorScheme.error else null,
-        )
+        CheckCircle(checked = false, onCheckedChange = null)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 task.title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             task.date?.let { TaskDueDate(date = it) }
         }
-        LoomIcon(
-            modifier = Modifier.size(18.dp),
-            glyph = Glyph.CHEVRON_RIGHT,
-            tint = MaterialTheme.colorScheme.outline,
-            decorative = true,
-        )
     }
 }

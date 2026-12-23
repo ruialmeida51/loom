@@ -27,6 +27,7 @@ fun SessionScreen(
     signedOutContent: @Composable () -> Unit,
     authenticatedContent: @Composable (
         userId: String,
+        email: String,
         context: HouseholdContextDomain?,
         signingOut: Boolean,
         signOutError: TextResource?,
@@ -38,6 +39,7 @@ fun SessionScreen(
     InnerSessionScreen(
         stage = state.stage,
         userId = state.userId,
+        email = state.email,
         context = state.context,
         reconnecting = state.reconnecting,
         sessionRecoveryAvailable = state.sessionRecoveryAvailable,
@@ -61,6 +63,7 @@ fun SessionScreen(
 private fun InnerSessionScreen(
     stage: SessionStageUi,
     userId: String?,
+    email: String,
     context: HouseholdContextDomain?,
     reconnecting: Boolean,
     sessionRecoveryAvailable: Boolean,
@@ -78,6 +81,7 @@ private fun InnerSessionScreen(
     signedOutContent: @Composable () -> Unit,
     authenticatedContent: @Composable (
         userId: String,
+        email: String,
         context: HouseholdContextDomain?,
         signingOut: Boolean,
         signOutError: TextResource?,
@@ -102,7 +106,7 @@ private fun InnerSessionScreen(
         SessionStageUi.READY ->
             userId?.let { id ->
                 Box(Modifier.fillMaxSize()) {
-                    authenticatedContent(id, context, signingOut, signOutError)
+                    authenticatedContent(id, email, context, signingOut, signOutError)
                     SuccessSnackbar(
                         modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
                         message = selectionMessage,

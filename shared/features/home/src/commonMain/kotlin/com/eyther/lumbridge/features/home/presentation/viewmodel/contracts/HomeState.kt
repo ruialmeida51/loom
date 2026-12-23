@@ -91,7 +91,7 @@ data class HomeState(
     val article: ArticlePreviewUi? = feedItems
         .orEmpty()
         .firstOrNull()
-        ?.toPreviewUi(timeZone = timeZone)
+        ?.toPreviewUi(timeZone = timeZone, today = date)
 
     private val loaded: Boolean = taskItems != null &&
         shoppingPreview != null &&

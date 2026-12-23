@@ -1,12 +1,15 @@
 package com.eyther.lumbridge.core.presentation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
@@ -18,26 +21,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 private val PillHeight = 40.dp
 private val PillGlyphSize = 18.dp
+private const val OutlineAlpha = 0.6f
 private val PillMaximumWidth = 220.dp
+private val PillShadowRoom = 2.dp // Scrolling would cut the shadow otherwise.
 
 /**
  * The one pill used to pick among peers: shopping lists, Money views and similar. The selected
  * pill is solid ink; the others sit on the card surface. [leading] is for a picture, such as a
- * person's avatar.
+ * person's avatar. [outlined] is for a filter that stands alone, such as Only mine.
+ * [glyphTint] is for a pill that opens something rather than picks it.
  */
 @Composable
 fun PillChip(
@@ -49,6 +56,8 @@ fun PillChip(
     leading: (@Composable () -> Unit)? = null,
     role: Role = Role.Tab,
     enabled: Boolean = true,
+    outlined: Boolean = false,
+    glyphTint: Color? = null,
 ) {
     Surface(
         modifier = modifier
@@ -62,27 +71,35 @@ fun PillChip(
                 onClick = onClick,
             ),
         shape = CircleShape,
-        color = if (selected) {
-            MaterialTheme.colorScheme.inverseSurface
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+        color = when {
+            selected -> MaterialTheme.colorScheme.inverseSurface
+            outlined -> Color.Transparent
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
         contentColor = if (selected) {
             MaterialTheme.colorScheme.inverseOnSurface
         } else {
             MaterialTheme.colorScheme.onSurface
         },
-        shadowElevation = if (!selected && LoomColors.cardShadow) 1.dp else 0.dp,
-        border = if (selected) null else BorderStroke(1.dp, LoomColors.cardBorder),
+        shadowElevation = if (!selected && !outlined && LoomColors.cardShadow) 1.dp else 0.dp,
+        border = when {
+            selected -> null
+            outlined ->
+                BorderStroke(
+                    width = 1.5.dp,
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = OutlineAlpha),
+                )
+            else -> BorderStroke(1.dp, LoomColors.cardBorder)
+        },
     ) {
         Row(
             modifier = Modifier.padding(
                 start = when {
                     leading != null -> 6.dp
                     leadingGlyph != null -> 12.dp
-                    else -> 16.dp
+                    else -> 14.dp
                 },
-                end = 16.dp,
+                end = 14.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -92,7 +109,7 @@ fun PillChip(
                 LoomIcon(
                     modifier = Modifier.size(PillGlyphSize),
                     glyph = it,
-                    tint = LocalContentColor.current,
+                    tint = glyphTint ?: LocalContentColor.current,
                     decorative = true,
                 )
             }
@@ -100,7 +117,6 @@ fun PillChip(
                 modifier = Modifier.weight(1f, fill = false),
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -109,8 +125,8 @@ fun PillChip(
 }
 
 /**
- * The "+ New list" at the end of a pill row that creates another peer (a list, an account). It is
- * outlined and labelled so it reads as an action, not as another pill to pick.
+ * The "+ New list" at the end of a pill row that creates another peer (a list, an account). It
+ * looks like the others; the plus and its button role say that it adds.
  */
 @Composable
 fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -118,9 +134,9 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier.heightIn(min = PillHeight).semantics { role = Role.Button },
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.primary,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = if (LoomColors.cardShadow) 1.dp else 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 16.dp),
@@ -142,14 +158,14 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun PillRowAction(
     label: String,
-    glyph: Glyph,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    glyph: Glyph? = null,
     enabled: Boolean = true,
     glyphRotation: Float = 0f,
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 36.dp),
+        modifier = modifier.heightIn(min = 44.dp),
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
@@ -157,16 +173,18 @@ fun PillRowAction(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Row(
-            modifier = Modifier.padding(start = 10.dp, end = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            LoomIcon(
-                modifier = Modifier.size(16.dp).rotate(glyphRotation),
-                glyph = glyph,
-                tint = LocalContentColor.current,
-                decorative = true,
-            )
+            glyph?.let {
+                LoomIcon(
+                    modifier = Modifier.size(18.dp).rotate(glyphRotation),
+                    glyph = it,
+                    tint = LocalContentColor.current,
+                    decorative = true,
+                )
+            }
             Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
@@ -189,4 +207,18 @@ fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, const
         ),
     )
     layout(placeable.width - extra, placeable.height) { placeable.place(-bleed.roundToPx(), 0) }
+}
+
+/** One line of pills that scrolls to the screen edges when it does not fit. */
+@Composable
+fun PillRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = modifier
+            .bleedHorizontally(LoomSpacing.content)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = LoomSpacing.content, vertical = PillShadowRoom),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+        content = content,
+    )
 }

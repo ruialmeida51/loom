@@ -25,14 +25,15 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 private val MinimumRowHeight = 56.dp // Compact single-line rows retain a full touch target.
 private val MaximumSummaryWidth = 180.dp // Keep the row title readable on a compact phone.
 
-private val IconTileSize = 36.dp
+private val IconTileSize = 40.dp
+private val RowTextGap = 2.dp
 private val TrailingIconSize = 18.dp
 
 /**
- * Compact navigation/action row; emphasisColor can identify a destructive action without relying on
- * colour alone. [leading] is for a picture, such as a person's avatar, in place of [glyph].
- * [trailingContent] keeps a popup's anchor beside its caret, or shows action
- * progress.
+ * Compact navigation/action row. [glyphTint] marks just the icon: red for a destructive action or
+ * a source that failed, whose words say the same. [leading] is
+ * for a picture, such as a person's avatar, in place of [glyph]. [trailingContent] keeps a popup's
+ * anchor beside its caret, or shows action progress.
  */
 @Composable
 fun NavigationRow(
@@ -44,21 +45,11 @@ fun NavigationRow(
     value: String? = null,
     glyph: Glyph? = null,
     glyphTone: LoomTone? = null,
+    glyphTint: Color? = null,
     leading: (@Composable () -> Unit)? = null,
     trailingGlyph: Glyph = Glyph.CHEVRON_RIGHT,
-    emphasisColor: Color = Color.Unspecified,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val titleColor = if (emphasisColor == Color.Unspecified) {
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        emphasisColor
-    }
-    val iconColor = if (emphasisColor == Color.Unspecified) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        emphasisColor
-    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -75,14 +66,14 @@ fun NavigationRow(
                 glyph = it,
                 size = IconTileSize,
                 tone = glyphTone,
-                tint = if (emphasisColor == Color.Unspecified) null else iconColor,
+                tint = glyphTint,
             )
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+            verticalArrangement = Arrangement.spacedBy(RowTextGap),
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall, color = titleColor)
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
             if (description != null) {
                 Text(
                     text = description,

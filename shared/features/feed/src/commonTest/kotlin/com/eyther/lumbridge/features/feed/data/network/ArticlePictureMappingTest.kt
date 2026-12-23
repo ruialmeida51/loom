@@ -6,6 +6,7 @@ import com.eyther.lumbridge.features.feed.presentation.mapper.toPreviewUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 
 class ArticlePictureMappingTest {
@@ -23,7 +24,9 @@ class ArticlePictureMappingTest {
         assertEquals("https://img.example.test/a.jpg", domain.imageUrl)
         assertEquals(
             "https://img.example.test/a.jpg",
-            domain.toPreviewUi(timeZone = "Europe/Lisbon").imageUrl,
+            domain
+                .toPreviewUi(timeZone = "Europe/Lisbon", today = LocalDate(2026, 11, 26))
+                .imageUrl,
         )
     }
 

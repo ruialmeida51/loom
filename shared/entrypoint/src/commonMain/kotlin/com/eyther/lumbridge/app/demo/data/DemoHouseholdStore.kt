@@ -2,7 +2,6 @@ package com.eyther.lumbridge.app.demo.data
 
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.domain.newId
-import com.eyther.lumbridge.core.domain.nowIso
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -290,14 +289,14 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                 id = "weekend",
                 url = "https://www.theguardian.com/lifeandstyle/rss",
                 publisher = demoText("The weekend edit", "Edição de fim de semana"),
-                lastFetchedAt = nowIso(),
+                lastFetchedAt = Clock.System.now(),
                 status = FeedSubscriptionStatusDomain.READY,
             ),
             FeedSubscriptionDomain(
                 id = "table",
                 url = "https://feeds.bbci.co.uk/news/world/rss.xml",
                 publisher = demoText("Around the table", "À volta da mesa"),
-                lastFetchedAt = nowIso(),
+                lastFetchedAt = Clock.System.now(),
                 status = FeedSubscriptionStatusDomain.READY,
             ),
         ),

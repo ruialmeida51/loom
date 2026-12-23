@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
-import kotlinx.datetime.LocalDate
 import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -8,10 +7,12 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDom
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
+import com.eyther.lumbridge.features.expenses.presentation.mapper.equalShareText
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.LocalDate
 
 data class RecurringExpenseFormState(
     val userId: String,
@@ -41,6 +42,7 @@ data class RecurringExpenseFormState(
     } catch (_: AppError) {
         null
     }
+    val equalShare: String? = split.equalShareText(amountMinor = amountMinor, currency = currency)
     val canSave: Boolean = !loading &&
         !busy &&
         redirectTo == null &&

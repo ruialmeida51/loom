@@ -9,19 +9,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.ActionFab
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
-import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
+import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleRow
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleRowLoading
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
@@ -68,9 +68,9 @@ fun HomeScreen(
         onRefresh = viewModel::onRetry,
         coverContentOnRefresh = false,
         floatingActionButton = {
-            ActionFab(
+            AddFab(
                 modifier = Modifier.testTag("home_add_task"),
-                text = stringResource(Res.string.home_add_chore),
+                label = stringResource(Res.string.home_add_chore),
                 onClick = onAddChore,
             )
         },
@@ -162,7 +162,7 @@ private fun InnerHomeScreen(
                 greeting = greeting,
                 date = date,
                 choresLeft = choresLeft,
-                firstDay = firstDay,
+                firstStepCount = firstSteps.size,
             )
         }
         if (firstDay)
@@ -230,6 +230,7 @@ private fun InnerHomeScreen(
         }
         item(key = "news") {
             HomeNews(
+                firstDay = firstDay,
                 article = article,
                 loading = feedLoading,
                 refreshing = feedRefreshing,
@@ -247,6 +248,7 @@ private fun InnerHomeScreen(
 /** One story and the way to the rest; a household without sources is offered some. */
 @Composable
 private fun HomeNews(
+    firstDay: Boolean,
     article: ArticlePreviewUi?,
     loading: Boolean,
     refreshing: Boolean,
@@ -257,6 +259,17 @@ private fun HomeNews(
     onFeed: () -> Unit,
     onOpenStory: (url: String) -> Unit,
 ) {
+    if (firstDay || (article == null && hasFeed && error == null && !loading && !refreshing)) {
+        ToneNavigationCard(
+            modifier = Modifier.testTag("home_pick_news"),
+            tone = LoomTone.SKY,
+            glyph = Glyph.FEED,
+            title = stringResource(Res.string.home_choose_sources),
+            description = stringResource(Res.string.home_news_empty),
+            onClick = onFeed,
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
         SectionTitle(
             title = stringResource(Res.string.home_news),
@@ -276,14 +289,6 @@ private fun HomeNews(
                     )
                 }
             loading || refreshing -> ArticleRowLoading()
-            hasFeed && error == null -> GroupedSurface {
-                NavigationRow(
-                    glyph = Glyph.FEED,
-                    title = stringResource(Res.string.home_choose_sources),
-                    description = stringResource(Res.string.home_news_empty),
-                    onClick = onFeed,
-                )
-            }
         }
         error?.let {
             HomeSectionError(

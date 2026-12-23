@@ -3,7 +3,6 @@ package com.eyther.lumbridge.features.shopping.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
@@ -36,12 +34,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.eyther.lumbridge.core.presentation.components.DestructiveButton
+import com.eyther.lumbridge.core.presentation.components.CardSegmentRadius
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.GroupLabelWithAction
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
@@ -339,7 +337,11 @@ private fun InnerShoppingScreen(
                 Box(
                     Modifier
                         .reorderable(held = held, reorder = reorder, itemScope = this)
-                        .cardSegment(first = index == 0, last = false)
+                        .cardSegment(
+                            first = index == 0 || held,
+                            last = held,
+                            radius = if (held) HeldRowRadius else CardSegmentRadius,
+                        )
                         .padding(horizontal = CardInset),
                 ) {
                     when (row) {
@@ -437,24 +439,15 @@ private fun InnerShoppingScreen(
             }
         if (!loading && completedItems.isNotEmpty()) {
             item(key = "basket_header") {
-                Row(
-                    modifier = Modifier.padding(
-                        top = LoomSpacing.section,
-                        bottom = LoomSpacing.small,
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SectionTitle(
-                        modifier = Modifier.weight(1f),
-                        title = stringResource(Res.string.basket_title),
-                    )
-                    DestructiveButton(
-                        modifier = Modifier.testTag("clear_basket"),
-                        text = stringResource(Res.string.basket_clear),
-                        onClick = onClearBasket,
-                        enabled = canClearBasket,
-                    )
-                }
+                GroupLabelWithAction(
+                    modifier = Modifier
+                        .padding(top = LoomSpacing.medium)
+                        .testTag("basket_header"),
+                    text = stringResource(Res.string.basket_title),
+                    action = stringResource(Res.string.basket_clear),
+                    enabled = canClearBasket,
+                    onAction = onClearBasket,
+                )
             }
             itemsIndexed(completedItems, key = { _, item -> item.id }) { index, item ->
                 Box(
@@ -491,6 +484,9 @@ private fun InnerShoppingScreen(
     }
 }
 
+private val HeldRowRadius = 18.dp
+private const val HELD_ROW_TILT = -1f
+
 /** Held rows follow the finger above the others, which slide out of the way. */
 @Composable
 private fun Modifier.reorderable(
@@ -500,7 +496,10 @@ private fun Modifier.reorderable(
 ): Modifier = when {
     held ->
         zIndex(1f)
-            .graphicsLayer { translationY = reorder.dragOffset }
+            .graphicsLayer {
+                translationY = reorder.dragOffset
+                rotationZ = HELD_ROW_TILT
+            }
             .shadow(elevation = 8.dp, shape = MaterialTheme.shapes.medium)
     reorder.active ->
         with(itemScope) { animateItem(fadeInSpec = null, fadeOutSpec = null) }

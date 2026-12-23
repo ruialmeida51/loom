@@ -54,6 +54,12 @@ internal fun ShoppingItemName(
         modifier = modifier,
         text = text,
         style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.Medium,
+        color = if (checked) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
         textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
     )
 }

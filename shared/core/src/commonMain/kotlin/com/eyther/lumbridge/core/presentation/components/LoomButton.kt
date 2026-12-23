@@ -16,6 +16,7 @@ fun LoomButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     glyph: Glyph? = null,
+    compact: Boolean = false,
 ) {
     DefaultLoomButton(
         modifier = modifier,
@@ -24,6 +25,7 @@ fun LoomButton(
         enabled = enabled,
         loading = loading,
         glyph = glyph,
+        compact = compact,
         containerColor = LoomColors.action,
         contentColor = LoomColors.onAction,
     )

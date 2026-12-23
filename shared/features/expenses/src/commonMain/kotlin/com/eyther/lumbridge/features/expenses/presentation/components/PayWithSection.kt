@@ -20,12 +20,10 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_number_copied
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_open
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal_amount
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut
@@ -62,45 +60,6 @@ fun PayWithSection(
         title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         GroupedSurface {
             val rows = listOfNotNull(
-                options.paypalLink?.let { link ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_paypal"),
-                            title = stringResource(Res.string.pay_paypal),
-                            description = if (options.amount != null) {
-                                stringResource(
-                                    Res.string.pay_paypal_amount,
-                                    options.amountLabel,
-                                )
-                            } else {
-                                link.removePrefix("https://")
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = { uriHandler.openUri(link) },
-                        )
-                    }
-                },
-                options.revolutLink?.let { link ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_revolut"),
-                            title = stringResource(Res.string.pay_revolut),
-                            description = if (options.amount != null) {
-                                stringResource(Res.string.pay_revolut_hint)
-                            } else {
-                                link.removePrefix("https://")
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = {
-                                options.amount?.let {
-                                    clipboard.setText(AnnotatedString(it))
-                                    copied = "amount"
-                                }
-                                uriHandler.openUri(link)
-                            },
-                        )
-                    }
-                },
                 options.handles.mbwayPhone?.let { phone ->
                     @Composable {
                         NavigationRow(
@@ -123,16 +82,45 @@ fun PayWithSection(
                                 copied = "mbway"
                                 runCatching { uriHandler.openUri(MbWayAppLink) }
                             },
-                            trailingContent = {
-                                Text(
-                                    stringResource(
-                                        if (copied == "mbway") Res.string.pay_copied
-                                        else Res.string.pay_open,
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                        )
+                    }
+                },
+                options.revolutLink?.let { link ->
+                    @Composable {
+                        NavigationRow(
+                            modifier = Modifier.testTag("pay_revolut"),
+                            title = stringResource(Res.string.pay_revolut),
+                            description = if (options.amount != null) {
+                                stringResource(Res.string.pay_revolut_hint)
+                            } else {
+                                "@${options.handles.revolutUsername}"
                             },
+                            glyph = Glyph.MONEY,
+                            onClick = {
+                                options.amount?.let {
+                                    clipboard.setText(AnnotatedString(it))
+                                    copied = "amount"
+                                }
+                                uriHandler.openUri(link)
+                            },
+                        )
+                    }
+                },
+                options.paypalLink?.let { link ->
+                    @Composable {
+                        NavigationRow(
+                            modifier = Modifier.testTag("pay_paypal"),
+                            title = stringResource(Res.string.pay_paypal),
+                            description = if (options.amount != null) {
+                                stringResource(
+                                    Res.string.pay_paypal_amount,
+                                    options.amountLabel,
+                                )
+                            } else {
+                                options.handles.paypalUsername
+                            },
+                            glyph = Glyph.MONEY,
+                            onClick = { uriHandler.openUri(link) },
                         )
                     }
                 },

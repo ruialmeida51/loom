@@ -37,7 +37,7 @@ class AccountGuestsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Marta").fetchSemanticsNodes().isNotEmpty()
             }
-            onAllNodesWithText("Guest").fetchSemanticsNodes().isNotEmpty().let(::check)
+            onAllNodesWithText("Guest, owes").fetchSemanticsNodes().isNotEmpty().let(::check)
         }
 
     @Test
@@ -113,7 +113,7 @@ class AccountGuestsUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Lisbon")
+            onNodeWithTag("account_name").performTextInput("Lisbon")
             onNodeWithTag("add_account_guest").performScrollTo().performClick()
             onNodeWithTag("guest_name_field").performTextInput("Joana")
             onNodeWithTag("confirm_guest_name").performClick()

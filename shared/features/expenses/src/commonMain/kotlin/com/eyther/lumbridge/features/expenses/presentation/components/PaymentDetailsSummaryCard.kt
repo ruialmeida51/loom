@@ -18,7 +18,7 @@ import com.eyther.lumbridge.features.expenses.presentation.model.PaymentDetailsU
 @Composable
 internal fun PaymentDetailsSummaryCard(details: PaymentDetailsUi) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(LoomTone.MINT).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -37,7 +37,7 @@ internal fun PaymentDetailsSummaryCard(details: PaymentDetailsUi) {
                 ),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(text = details.amount, style = MaterialTheme.typography.displaySmall)
+            Text(text = details.amount, style = MaterialTheme.typography.displayMedium)
         }
     }
 }

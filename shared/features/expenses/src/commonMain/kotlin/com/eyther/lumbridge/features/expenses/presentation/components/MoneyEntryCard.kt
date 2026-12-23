@@ -66,7 +66,7 @@ internal fun MoneyEntryCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = LoomColors.tone(tone).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -100,7 +100,7 @@ internal fun MoneyEntryCard(
 private fun CurrencySymbol(currency: String) {
     Text(
         text = MoneyDomain.symbol(currency),
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -116,7 +116,7 @@ private fun AmountField(
     val focusManager = LocalFocusManager.current
     val typography = MaterialTheme.typography
     val style = if (amount.length <= LARGE_AMOUNT_LENGTH) {
-        typography.displayMedium
+        typography.displayLarge
     } else {
         typography.headlineMedium
     }

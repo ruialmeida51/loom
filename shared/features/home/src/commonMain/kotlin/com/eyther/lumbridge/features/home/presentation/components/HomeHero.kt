@@ -22,6 +22,7 @@ import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.home_chores_left
 import com.eyther.lumbridge.features.home.generated.resources.home_chores_none
 import com.eyther.lumbridge.features.home.generated.resources.home_first_summary
+import com.eyther.lumbridge.features.home.generated.resources.home_first_summary_two
 import com.eyther.lumbridge.features.home.generated.resources.home_first_title
 import com.eyther.lumbridge.features.home.generated.resources.home_greeting_afternoon
 import com.eyther.lumbridge.features.home.generated.resources.home_greeting_evening
@@ -40,13 +41,16 @@ private val HillClearance = 60.dp
 // From here the greeting can reach the corner where the sun or moon sits.
 private const val LARGE_TEXT_SCALE = 1.25f
 
-/** The day at a glance: the sky follows the clock and [choresLeft] sums up what is due. */
+/**
+ * The day at a glance: the sky follows the clock and [choresLeft] sums up what is due. A household
+ * with [firstStepCount] things to set up is welcomed instead.
+ */
 @Composable
 internal fun HomeHero(
     greeting: HomeGreetingUi,
     date: LocalDate,
     choresLeft: Int?,
-    firstDay: Boolean,
+    firstStepCount: Int,
     modifier: Modifier = Modifier,
 ) {
     val sky = if (greeting == HomeGreetingUi.EVENING) HouseSky.NIGHT else HouseSky.DAY
@@ -74,7 +78,7 @@ internal fun HomeHero(
                 color = sky.ink,
             )
             Text(
-                text = if (firstDay) {
+                text = if (firstStepCount > 0) {
                     stringResource(Res.string.home_first_title)
                 } else {
                     greetingText(greeting)
@@ -84,8 +88,11 @@ internal fun HomeHero(
             )
             Text(
                 modifier = Modifier.padding(end = HouseClearance),
-                text = if (firstDay) {
-                    stringResource(Res.string.home_first_summary)
+                text = if (firstStepCount > 0) {
+                    stringResource(
+                        if (firstStepCount == 2) Res.string.home_first_summary_two
+                        else Res.string.home_first_summary,
+                    )
                 } else {
                     choresText(choresLeft)
                 },

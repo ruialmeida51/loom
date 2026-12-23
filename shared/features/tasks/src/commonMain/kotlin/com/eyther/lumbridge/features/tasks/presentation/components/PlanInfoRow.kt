@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -29,7 +30,7 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
 
-private val InfoRowMinimumHeight = 60.dp
+private val InfoRowMinimumHeight = 56.dp
 
 /** A bill in the plan. It is paid by itself, so there is nothing to tick; it opens Money. */
 @Composable
@@ -51,8 +52,8 @@ internal fun PlanBillRow(
             .testTag("plan_bill_${bill.id}")
             .cardSegment(first = first, last = last, gap = gap)
             .clickable(role = Role.Button, onClick = onClick),
-        glyph = Glyph.MONEY,
-        tone = bill.tone,
+        glyph = Glyph.REPEAT,
+        tone = LoomTone.SKY,
         title = bill.title,
         detail = listOfNotNull(bill.amount, payer).joinToString(),
     ) {
@@ -77,7 +78,7 @@ internal fun PlanRepeatRow(
     InfoRow(
         modifier = Modifier.cardSegment(first = first, last = last, gap = gap),
         glyph = Glyph.REPEAT,
-        tone = repeat.tone,
+        tone = LoomTone.MINT,
         title = repeat.title,
         detail = listOfNotNull(every, whose).joinToString(),
     ) {}
@@ -97,13 +98,17 @@ private fun InfoRow(
             .fillMaxWidth()
             .then(modifier)
             .heightIn(min = InfoRowMinimumHeight)
-            .padding(horizontal = LoomSpacing.medium, vertical = LoomSpacing.small),
+            .padding(horizontal = 14.dp, vertical = LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        IconTile(glyph = glyph, tone = tone, size = 34.dp)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+        IconTile(glyph = glyph, tone = tone, size = 32.dp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodySmall,
