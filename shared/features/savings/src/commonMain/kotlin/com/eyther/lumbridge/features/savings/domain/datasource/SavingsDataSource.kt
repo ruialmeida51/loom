@@ -18,6 +18,6 @@ interface SavingsDataSource {
 
     suspend fun deleteEntry(entry: SavingsEntryDomain): AppResult<Unit>
 
-    /** Sets what the signed-in person adds each month, or stops it with null. */
-    suspend fun setSchedule(goalId: String, amountMinor: Long?): AppResult<Unit>
+    /** The signed-in person no longer adds money by themselves each month. */
+    suspend fun stopSchedule(goalId: String): AppResult<Unit>
 }

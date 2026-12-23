@@ -55,9 +55,9 @@ class WishlistsDataSourceTest {
         val boots = lists.wish(id = "boots")
         assertEquals(90_00, boots?.promisedMinor)
         assertEquals("sam", boots?.claims?.single { it.buyer }?.userId)
-        assertEquals(BirthdayDomain(month = 1, day = 15), lists.profile(userId = "alex")?.birthday)
-        assertEquals(BirthdayReminderDomain.OFF, lists.profile(userId = "you")?.reminder)
-        assertEquals(setOf("sam"), lists.profile(userId = "you")?.hiddenFrom)
+        assertEquals(BirthdayDomain(month = 1, day = 15), lists.profile(userId = "alex").birthday)
+        assertEquals(BirthdayReminderDomain.OFF, lists.profile(userId = "you").reminder)
+        assertEquals(setOf("sam"), lists.profile(userId = "you").hiddenFrom)
     }
 
     @Test

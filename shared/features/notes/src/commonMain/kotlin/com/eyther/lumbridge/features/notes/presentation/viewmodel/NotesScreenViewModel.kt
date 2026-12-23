@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -73,6 +74,7 @@ class NotesScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { showToday(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
@@ -131,9 +133,9 @@ class NotesScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        showToday(state = mutableState)
         mutableState.update { oldState ->
             oldState.copy(
-                today = today(context.timeZone),
                 refreshing = true,
                 loadError = null,
                 activityError = null,
@@ -300,6 +302,16 @@ class NotesScreenViewModel(
 
         feedbackJob?.cancel()
         clearFeedback()
+    }
+
+    /** The page may stay open past midnight. */
+    private fun showToday(state: MutableStateFlow<NotesState>) {
+        val today = today(context.timeZone)
+        state.update { oldState ->
+            oldState.copy(
+                today = today,
+            )
+        }
     }
 
     private fun openForm(note: HouseNoteDomain) {

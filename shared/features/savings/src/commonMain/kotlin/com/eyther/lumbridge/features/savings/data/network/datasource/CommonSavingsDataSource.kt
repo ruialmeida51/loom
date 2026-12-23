@@ -11,7 +11,7 @@ import com.eyther.lumbridge.features.savings.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.savings.data.network.mapper.toSavingsError
 import com.eyther.lumbridge.features.savings.data.network.model.request.DeleteSavingsEntryRequest
 import com.eyther.lumbridge.features.savings.data.network.model.request.DeleteSavingsGoalRequest
-import com.eyther.lumbridge.features.savings.data.network.model.request.SetSavingsScheduleRequest
+import com.eyther.lumbridge.features.savings.data.network.model.request.StopSavingsScheduleRequest
 import com.eyther.lumbridge.features.savings.data.network.model.response.SavingsEntryResponse
 import com.eyther.lumbridge.features.savings.data.network.model.response.SavingsGoalResponse
 import com.eyther.lumbridge.features.savings.data.network.model.response.SavingsScheduleResponse
@@ -88,15 +88,14 @@ class CommonSavingsDataSource(
             Unit
         }
 
-    override suspend fun setSchedule(goalId: String, amountMinor: Long?): AppResult<Unit> =
+    override suspend fun stopSchedule(goalId: String): AppResult<Unit> =
         safeApiCall(mapError = Exception::toSavingsError) {
             access.write { client ->
                 client.postgrest.rpc(
-                    function = "set_savings_schedule",
-                    parameters = SetSavingsScheduleRequest(
+                    function = "stop_savings_schedule",
+                    parameters = StopSavingsScheduleRequest(
                         householdId = context.id,
                         goalId = goalId,
-                        amountMinor = amountMinor,
                     ),
                 )
             }

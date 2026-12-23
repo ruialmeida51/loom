@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -86,6 +87,7 @@ class WishlistsScreenViewModel(
     private val logManager: LogManager,
 ) : WishlistsScreenViewModelContract() {
     private val sheetInput = MutableStateFlow<WishlistSheetUi?>(null)
+
     // Keeps its id while it is typed, so trying again never saves the idea twice.
     private val quickIdeaInput = MutableStateFlow<GiftIdeaDomain?>(null)
     private val refreshRequests = MutableStateFlow(0)
@@ -119,11 +121,11 @@ class WishlistsScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { showToday(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
                             copy(
-                                today = today(context.timeZone),
                                 lists = result.value,
                                 loading = false,
                                 loaded = true,
@@ -160,9 +162,9 @@ class WishlistsScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        showToday(state = mutableState)
         mutableState.update { oldState ->
             oldState.copy(
-                today = today(context.timeZone),
                 refreshing = true,
                 loadError = null,
                 actionError = null,
@@ -426,6 +428,16 @@ class WishlistsScreenViewModel(
 
         feedbackJob?.cancel()
         clearFeedback()
+    }
+
+    /** The page may stay open past midnight. */
+    private fun showToday(state: MutableStateFlow<WishlistsState>) {
+        val today = today(context.timeZone)
+        state.update { oldState ->
+            oldState.copy(
+                today = today,
+            )
+        }
     }
 
     private fun closeSheet() {

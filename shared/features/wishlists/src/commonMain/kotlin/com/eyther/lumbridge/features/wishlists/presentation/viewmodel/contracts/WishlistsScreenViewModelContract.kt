@@ -42,6 +42,7 @@ abstract class WishlistsScreenViewModelContract : LoomViewModel() {
     abstract fun onAddIdea(forUserId: String)
 
     abstract fun onQuickIdeaChanged(forUserId: String, title: String)
+
     abstract fun onSaveQuickIdea()
 
     abstract fun onIdeaShared(idea: GiftIdeaDomain, shared: Boolean)

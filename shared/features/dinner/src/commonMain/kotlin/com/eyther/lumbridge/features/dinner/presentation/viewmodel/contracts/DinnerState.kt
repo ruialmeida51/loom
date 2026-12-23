@@ -147,11 +147,13 @@ data class DinnerState(
     }
 
     /** The next morning, "tonight" is another day, and the week may be another week. */
-    fun on(day: LocalDate): DinnerState =
-        copy(
-            today = day,
-            weekStart = if (weekStart == today.startOfWeek()) day.startOfWeek() else weekStart,
+    fun movedToToday(today: LocalDate): DinnerState {
+        val showsThisWeek = weekStart == this.today.startOfWeek()
+        return copy(
+            today = today,
+            weekStart = if (showsThisWeek) today.startOfWeek() else weekStart,
         )
+    }
 
     private fun isOnList(ingredient: IngredientDomain): Boolean =
         list != null && (

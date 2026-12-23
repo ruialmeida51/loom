@@ -145,7 +145,5 @@
         <item quantity="other">%1$d new</item>
     </plurals>
     <string name="wish_close">Close</string>
-    <string name="wishlist_received">Already have it</string>
-    <string name="wishlist_visibility">Who can see my list</string>
-    <string name="wishlist_share_ideas">Show an idea to %1$s</string>
+    <string name="wish_received_title">Already have it</string>
 </resources>

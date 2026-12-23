@@ -43,6 +43,8 @@ create table public.savings_schedules (
     member_id uuid not null references public.profiles(id),
     amount_minor bigint not null check (amount_minor between 1 and 100000000000),
     next_on date not null check (extract(day from next_on) = 1),
+    -- The entry that turned it on, so correcting that entry can turn it off again.
+    started_by uuid,
     unique (goal_id, member_id),
     foreign key (goal_id, household_id)
         references public.savings_goals(id, household_id) on delete cascade
@@ -188,6 +190,11 @@ begin
     if not found then raise exception 'savings.changed'; end if;
     if p_monthly then
         perform loom_private.set_savings_schedule(p_household_id, p_goal_id, p_amount_minor);
+        update public.savings_schedules set started_by = p_id
+        where goal_id = p_goal_id and member_id = auth.uid();
+    else
+        delete from public.savings_schedules
+        where goal_id = p_goal_id and member_id = auth.uid() and started_by = p_id;
     end if;
 end;
 $$;
@@ -250,22 +257,22 @@ begin
     if not found then raise exception 'savings.not_found'; end if;
 end;
 $$;
-create function public.set_savings_schedule(p_household_id uuid, p_goal_id uuid, p_amount_minor bigint) returns void
+create function public.stop_savings_schedule(p_household_id uuid, p_goal_id uuid) returns void
 language sql security invoker set search_path = '' as $$
-    select loom_private.set_savings_schedule(p_household_id, p_goal_id, p_amount_minor);
+    select loom_private.set_savings_schedule(p_household_id, p_goal_id, null);
 $$;
 
 revoke all on function loom_private.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean), public.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean),
     loom_private.delete_savings_goal(uuid, uuid, bigint), public.delete_savings_goal(uuid, uuid, bigint),
     loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean),
     loom_private.delete_savings_entry(uuid, uuid), public.delete_savings_entry(uuid, uuid),
-    loom_private.set_savings_schedule(uuid, uuid, bigint), public.set_savings_schedule(uuid, uuid, bigint)
+    loom_private.set_savings_schedule(uuid, uuid, bigint), public.stop_savings_schedule(uuid, uuid)
     from public, anon, authenticated;
 grant execute on function loom_private.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean), public.save_savings_goal(uuid, uuid, bigint, text, text, bigint, date, boolean),
     loom_private.delete_savings_goal(uuid, uuid, bigint), public.delete_savings_goal(uuid, uuid, bigint),
     loom_private.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean), public.add_savings_entry(uuid, uuid, uuid, uuid, bigint, text, date, boolean),
     loom_private.delete_savings_entry(uuid, uuid), public.delete_savings_entry(uuid, uuid),
-    loom_private.set_savings_schedule(uuid, uuid, bigint), public.set_savings_schedule(uuid, uuid, bigint)
+    loom_private.set_savings_schedule(uuid, uuid, bigint), public.stop_savings_schedule(uuid, uuid)
     to authenticated, service_role;
 
 commit;

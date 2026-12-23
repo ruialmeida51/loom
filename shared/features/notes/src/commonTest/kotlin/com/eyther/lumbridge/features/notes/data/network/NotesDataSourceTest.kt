@@ -47,8 +47,8 @@ class NotesDataSourceTest {
             listOf(HouseActivityKindDomain.EXPENSE, HouseActivityKindDomain.SHOPPING),
             news.map { it.kind },
         )
-        assertEquals(54_00, news.first()?.amount?.minorUnits)
-        assertEquals(3, news.last()?.count)
+        assertEquals(54_00, news.first().amount?.minorUnits)
+        assertEquals(3, news.last().count)
     }
 
     private suspend fun <T> answering(

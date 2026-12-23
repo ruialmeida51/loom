@@ -112,7 +112,7 @@ language sql stable security definer set search_path = '' as $$
         on m.household_id = p_wish.household_id and m.user_id = c.user_id and m.active
     where c.wish_id = p_wish.id;
 $$;
--- Takes someone's promises back: on one wish, on everything one person wants, or all of them.
+-- Takes someone's promises back: on one wish, on everything one person still wants, or all of them.
 create function loom_private.drop_wish_claims(
     p_household_id uuid,
     p_user_id uuid,
@@ -126,7 +126,7 @@ begin
         delete from public.wish_claims c using public.wishes w
         where w.id = c.wish_id and w.household_id = p_household_id and c.user_id = p_user_id
             and (p_wish_id is null or w.id = p_wish_id)
-            and (p_owner_id is null or w.owner_id = p_owner_id)
+            and (p_owner_id is null or (w.owner_id = p_owner_id and w.received_at is null))
         returning c.wish_id, c.buyer
     loop
         -- What was paid back went to the buyer who is gone.
@@ -290,7 +290,7 @@ begin
     update public.wishes set removed_at = coalesce(removed_at, now()) where id = p_id;
     -- Only the people who had taken it hear about it. Its owner gets the same answer either way.
     insert into public.notifications(household_id, user_id, event_key, title, body, data)
-    select p_household_id, c.user_id, 'wish-removed:' || p_id, 'A wish was removed',
+    select p_household_id, c.user_id, 'wish-removed:' || c.id, 'A wish was removed',
         'Something you were getting is no longer on a wishlist.',
         jsonb_build_object('route', 'wishlists', 'household_id', p_household_id)
     from public.wish_claims c join public.household_members m
@@ -574,7 +574,7 @@ begin
     -- Whoever can no longer open the list hears that what they were getting is gone, exactly as if
     -- it had been removed. The owner is told nothing.
     insert into public.notifications(household_id, user_id, event_key, title, body, data)
-    select distinct p_household_id, c.user_id, 'wish-removed:' || w.id, 'A wish was removed',
+    select p_household_id, c.user_id, 'wish-removed:' || c.id, 'A wish was removed',
         'Something you were getting is no longer on a wishlist.',
         jsonb_build_object('route', 'wishlists', 'household_id', p_household_id)
     from public.wish_claims c join public.wishes w on w.id = c.wish_id

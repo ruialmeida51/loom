@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 
 /** What was asked for and waits for a yes. */
+@Stable
 sealed interface WishlistConfirmationUi {
     @Stable
     data class DeleteWish(val wish: WishDomain) : WishlistConfirmationUi

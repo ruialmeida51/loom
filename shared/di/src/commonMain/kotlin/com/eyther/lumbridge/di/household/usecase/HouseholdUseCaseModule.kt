@@ -101,7 +101,7 @@ import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUs
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.SaveSavingsGoalUseCase
-import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.StopSavingsScheduleUseCase
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SetNotificationsUseCase
@@ -851,9 +851,10 @@ class HouseholdUseCaseModule {
     ): SaveSavingsGoalUseCase = SaveSavingsGoalUseCase(savingsDataSource = savingsDataSource)
 
     @Single
-    fun provideSetSavingsScheduleUseCase(
+    fun provideStopSavingsScheduleUseCase(
         savingsDataSource: SavingsDataSource,
-    ): SetSavingsScheduleUseCase = SetSavingsScheduleUseCase(savingsDataSource = savingsDataSource)
+    ): StopSavingsScheduleUseCase =
+        StopSavingsScheduleUseCase(savingsDataSource = savingsDataSource)
 
     @Single
     fun provideDeleteMealUseCase(

@@ -46,6 +46,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -83,10 +84,11 @@ class DinnerScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { showToday(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
-                            on(day = today(context.timeZone)).copy(
+                            copy(
                                 book = result.value,
                                 loading = false,
                                 refreshing = false,
@@ -151,8 +153,9 @@ class DinnerScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        showToday(state = mutableState)
         mutableState.update { oldState ->
-            oldState.on(day = today(context.timeZone)).copy(
+            oldState.copy(
                 refreshing = true,
                 loadError = null,
                 actionError = null,
@@ -181,6 +184,7 @@ class DinnerScreenViewModel(
                 DinnerDayDomain.of(day = current.today, meal = meal, cookId = context.userId),
             ),
             action = DinnerActionUi.COOK,
+            onlyIfEmpty = true,
             message = Res.string.dinner_planned,
         )
     }
@@ -268,6 +272,7 @@ class DinnerScreenViewModel(
         planDays(
             days = days,
             action = DinnerActionUi.FILL_WEEK,
+            onlyIfEmpty = true,
             message = Res.string.dinner_week_planned,
         )
     }
@@ -330,6 +335,8 @@ class DinnerScreenViewModel(
         planDays(
             days = listOf(day),
             action = DinnerActionUi.SAVE_PLAN,
+            // The sheet shows what the day already has, so saving it may replace that.
+            onlyIfEmpty = false,
             message = if (plan.kind == null) Res.string.dinner_day_cleared
             else Res.string.dinner_planned,
         )
@@ -425,6 +432,14 @@ class DinnerScreenViewModel(
         clearFeedback()
     }
 
+    /** The page may stay open past midnight. */
+    private fun showToday(state: MutableStateFlow<DinnerState>) {
+        val today = today(context.timeZone)
+        state.update { oldState ->
+            oldState.movedToToday(today = today)
+        }
+    }
+
     private fun openPlan(plan: DinnerPlanUi) {
         planInput.value = plan
         mutableState.update { oldState ->
@@ -437,16 +452,13 @@ class DinnerScreenViewModel(
     private fun planDays(
         days: List<DinnerDayDomain>,
         action: DinnerActionUi,
+        onlyIfEmpty: Boolean,
         message: StringResource,
     ) {
         if (state.value.busy) return
         startAction(action = action)
         launch {
-            val result = planDinnersUseCase(
-                days = days,
-                // Only the sheet shows what a day already has, so only it may replace that.
-                onlyIfEmpty = action != DinnerActionUi.SAVE_PLAN,
-            )
+            val result = planDinnersUseCase(days = days, onlyIfEmpty = onlyIfEmpty)
             finishAction(result = result)
             if (result is AppResult.Success) {
                 planInput.value = null

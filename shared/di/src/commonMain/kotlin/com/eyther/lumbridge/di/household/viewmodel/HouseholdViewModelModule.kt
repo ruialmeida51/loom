@@ -113,7 +113,7 @@ import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUs
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.SaveSavingsGoalUseCase
-import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.StopSavingsScheduleUseCase
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsEntryFormScreenViewModel
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsGoalFormScreenViewModel
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsScreenViewModel
@@ -621,7 +621,7 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         deleteSavingsGoalUseCase: DeleteSavingsGoalUseCase,
         deleteSavingsEntryUseCase: DeleteSavingsEntryUseCase,
-        setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
+        stopSavingsScheduleUseCase: StopSavingsScheduleUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): SavingsScreenViewModelContract =
@@ -630,7 +630,7 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             deleteSavingsGoalUseCase = deleteSavingsGoalUseCase,
             deleteSavingsEntryUseCase = deleteSavingsEntryUseCase,
-            setSavingsScheduleUseCase = setSavingsScheduleUseCase,
+            stopSavingsScheduleUseCase = stopSavingsScheduleUseCase,
             context = context,
             logManager = logManager,
         )

@@ -11,7 +11,7 @@ data class IngredientDomain(val name: String, val amount: String = "") {
     fun scaled(from: Int, to: Int): IngredientDomain {
         val start = LeadingAmount.find(amount)
         if (from == to || from < 1 || start == null) return this
-        val scaled = Number.replace(start.value) { number ->
+        val scaled = AnyNumber.replace(start.value) { number ->
             (number.value.toAmount() * to / from).short()
         }
         return copy(amount = scaled + amount.removePrefix(start.value))
@@ -37,11 +37,11 @@ data class IngredientDomain(val name: String, val amount: String = "") {
         const val MAX_AMOUNT_LENGTH = 40
         private const val WHOLE_FROM = 10
         private const val QUARTERS = 4
-        private const val NUMBER = """(?:\d+ )?[1-9]\d*/[1-9]\d*|\d+(?:[.,]\d+)?"""
-        private val Number = Regex(NUMBER)
+        private const val ONE_NUMBER = """(?:\d+ )?[1-9]\d*/[1-9]\d*|\d+(?:[.,]\d+)?"""
+        private val AnyNumber = Regex(ONE_NUMBER)
 
         // One number, or a range such as "2-3".
-        private val LeadingAmount = Regex("""^(?:$NUMBER)(?:\s*[-–]\s*(?:$NUMBER))?""")
+        private val LeadingAmount = Regex("""^(?:$ONE_NUMBER)(?:\s*[-–]\s*(?:$ONE_NUMBER))?""")
     }
 }
 

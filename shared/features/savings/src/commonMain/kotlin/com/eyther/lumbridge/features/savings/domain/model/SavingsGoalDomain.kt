@@ -56,8 +56,10 @@ data class SavingsGoalDomain(
     }
 
     /** The month it should have been ready by is over, and it isn't. */
-    fun isOverdue(today: LocalDate): Boolean =
-        !reached && targetMonth != null && targetMonth.plus(1, DateTimeUnit.MONTH) <= today
+    fun isOverdue(today: LocalDate): Boolean {
+        if (targetMinor == null || targetMonth == null || reached) return false
+        return targetMonth.plus(1, DateTimeUnit.MONTH) <= today
+    }
 
     fun validated(): SavingsGoalDomain {
         requireDomain(name.isNotBlank()) { SavingsError.NameMissing() }

@@ -137,6 +137,7 @@ declare
     cat uuid := '00000000-0000-4000-8000-00000000f4a3';
     lamp uuid := gen_random_uuid();
     rug uuid := gen_random_uuid();
+    vase uuid := gen_random_uuid();
     zone text;
     today date;
     untouched jsonb;
@@ -167,10 +168,27 @@ begin
     perform public.save_wishlist_profile(home, 2, 28, 'both', array[cat]);
     assert public.household_wishlists(home) -> 'wishes' = untouched -> 'wishes';
     assert not exists (select 1 from public.notifications where user_id = ana);
-    assert (select count(*) from public.notifications where user_id = cat and event_key in ('wish-removed:' || lamp, 'wish-removed:' || rug)) = 2;
+    assert (select count(*) from public.notifications where user_id = cat and event_key like 'wish-removed:%') = 2;
     perform pg_temp.sign_in(ben);
     perform public.claim_wish(home, rug, null);
     perform pg_temp.sign_in(ana);
+    perform public.save_wishlist_profile(home, 2, 28, 'both', '{}');
+
+    -- Taking it again after that and losing it again is news again. A present already given stays given.
+    perform public.save_wish(home, vase, 0, 'Vase', '', '', 4000);
+    perform pg_temp.sign_in(cat);
+    perform public.claim_wish(home, lamp, 2000);
+    perform public.claim_wish(home, vase, 2000);
+    perform public.set_wish_buyer(home, vase, cat);
+    perform pg_temp.sign_in(ben);
+    perform public.claim_wish(home, vase, 2000);
+    perform public.set_wish_paid_back(home, vase, true);
+    perform pg_temp.sign_in(ana);
+    perform public.receive_wish(home, vase, true);
+    perform public.save_wishlist_profile(home, 2, 28, 'both', array[cat]);
+    assert (select count(*) from public.notifications where user_id = cat and event_key like 'wish-removed:%') = 3, 'Told again about the lamp only';
+    assert (select count(*) from public.wish_claims where wish_id = vase) = 2
+        and (select paid_back from public.wish_claims where wish_id = vase and user_id = ben), 'What was given stays as it was';
     perform public.save_wishlist_profile(home, 2, 28, 'both', '{}');
 
     -- The birthday lasts until midnight at home, wherever the server is.

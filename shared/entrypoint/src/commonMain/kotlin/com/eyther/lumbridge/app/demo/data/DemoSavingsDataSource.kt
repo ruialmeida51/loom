@@ -39,8 +39,8 @@ class DemoSavingsDataSource(private val store: DemoHouseholdStore) : SavingsData
         }
     }
 
-    override suspend fun setSchedule(goalId: String, amountMinor: Long?) = safeCall {
-        changeGoal(goalId = goalId) { goal -> goal.withSchedule(amountMinor = amountMinor) }
+    override suspend fun stopSchedule(goalId: String) = safeCall {
+        changeGoal(goalId = goalId) { goal -> goal.withSchedule(amountMinor = null) }
     }
 
     private fun SavingsGoalDomain.withSchedule(amountMinor: Long?): SavingsGoalDomain {

@@ -44,7 +44,12 @@ begin
     perform public.add_savings_entry(home, trip, first_entry, ana, 9000, '', current_date, true);
     perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date, true);
     assert (select amount_minor from public.savings_schedules where member_id = ana) = 7000, 'Saving again sends the corrected amount';
-    perform public.set_savings_schedule(home, trip, null);
+    perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date, false);
+    assert not exists (select 1 from public.savings_schedules), 'Saving again without monthly turns it off';
+    perform loom_private.set_savings_schedule(home, trip, 7000);
+    perform public.add_savings_entry(home, trip, first_entry, ana, 7000, '', current_date, false);
+    assert exists (select 1 from public.savings_schedules), 'One entry leaves a schedule it did not start alone';
+    perform public.stop_savings_schedule(home, trip);
     assert (select sum(amount_minor) from public.savings_entries) = 7000, 'A repeated request adds once';
     perform pg_temp.sign_in(ben);
     perform public.add_savings_entry(home, trip, gen_random_uuid(), ben, 3000, 'Birthday money', current_date, false);
@@ -55,14 +60,14 @@ begin
         'Deleting money that was already taken out is refused';
     assert pg_temp.fails_with(format('select public.add_savings_entry(%L, %L, gen_random_uuid(), %L, 100, '''', current_date, false)', home, trip, outsider), 'savings.not_a_member');
     assert pg_temp.fails_with(format('select public.save_savings_goal(%L, %L, 9, ''x'', ''trip'', null, null, false)', home, trip), 'savings.changed');
-    perform public.set_savings_schedule(home, trip, 2500);
-    perform public.set_savings_schedule(home, trip, 4000);
+    perform loom_private.set_savings_schedule(home, trip, 2500);
+    perform loom_private.set_savings_schedule(home, trip, 4000);
     assert (select amount_minor from public.savings_schedules where member_id = ben) = 4000 and (select next_on from public.savings_schedules) = month,
         'Changing a monthly amount keeps one schedule, from the next 1st';
     perform pg_temp.sign_in(outsider);
     assert not exists (select 1 from public.savings_goals) and not exists (select 1 from public.savings_entries)
         and not exists (select 1 from public.savings_schedules), 'Outsiders see nothing';
-    assert pg_temp.fails_with(format('select public.set_savings_schedule(%L, %L, 1)', home, trip), 'savings.access_denied');
+    assert pg_temp.fails_with(format('select loom_private.set_savings_schedule(%L, %L, 1)', home, trip), 'savings.access_denied');
     assert pg_temp.fails_with('select loom_private.queue_home_work()', 'permission denied for function queue_home_work');
 end $$;
 
@@ -95,7 +100,7 @@ declare
     goal uuid := (select id from public.savings_goals where household_id = current_setting('loom.test.home')::uuid limit 1);
 begin
     perform pg_temp.sign_in(ben);
-    perform public.set_savings_schedule(home, goal, 100);
+    perform loom_private.set_savings_schedule(home, goal, 100);
     perform pg_temp.leaves(home, ben);
     perform pg_temp.returns(home, ben);
     assert not exists (select 1 from public.savings_schedules), 'Coming back does not book the months in between';

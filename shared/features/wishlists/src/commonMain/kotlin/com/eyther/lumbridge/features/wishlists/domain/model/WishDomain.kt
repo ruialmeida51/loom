@@ -63,11 +63,12 @@ data class WishDomain(
 private fun String.asWebAddress(): String {
     val typed = trim()
     if (typed.isEmpty()) return typed
-    val address = if ("://" in typed) typed else "https://$typed"
+    val address = if (AnyScheme.containsMatchIn(typed)) typed else "https://$typed"
     requireDomain(WebAddress.matches(address) && address.length <= WishDomain.MAX_LINK_LENGTH) {
         WishlistsError.InvalidLink()
     }
     return address
 }
 
+private val AnyScheme = Regex("""^[a-z][a-z\d+.-]*://""", RegexOption.IGNORE_CASE)
 private val WebAddress = Regex("""https?://[^\s/]+\.[^\s]+""", RegexOption.IGNORE_CASE)

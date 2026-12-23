@@ -16,7 +16,7 @@ import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
-import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.StopSavingsScheduleUseCase
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_deleted
 import com.eyther.lumbridge.features.savings.generated.resources.savings_goal_deleted
@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -48,7 +49,7 @@ class SavingsScreenViewModel(
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val deleteSavingsGoalUseCase: DeleteSavingsGoalUseCase,
     private val deleteSavingsEntryUseCase: DeleteSavingsEntryUseCase,
-    private val setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
+    private val stopSavingsScheduleUseCase: StopSavingsScheduleUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : SavingsScreenViewModelContract() {
@@ -69,11 +70,11 @@ class SavingsScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { showToday(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
                             copy(
-                                today = today(context.timeZone),
                                 goals = result.value.toImmutableList(),
                                 loading = false,
                                 refreshing = false,
@@ -109,9 +110,9 @@ class SavingsScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         if (state.value.refreshing) return
+        showToday(state = mutableState)
         mutableState.update { oldState ->
             oldState.copy(
-                today = today(context.timeZone),
                 refreshing = true,
                 loadError = null,
             )
@@ -224,7 +225,7 @@ class SavingsScreenViewModel(
             )
         }
         launch {
-            val result = setSavingsScheduleUseCase(goalId = goalId, amountMinor = null)
+            val result = stopSavingsScheduleUseCase(goalId = goalId)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -257,6 +258,16 @@ class SavingsScreenViewModel(
 
         feedbackJob?.cancel()
         clearFeedback()
+    }
+
+    /** The page may stay open past midnight. */
+    private fun showToday(state: MutableStateFlow<SavingsState>) {
+        val today = today(context.timeZone)
+        state.update { oldState ->
+            oldState.copy(
+                today = today,
+            )
+        }
     }
 
     private fun showFeedback(message: StringResource) {

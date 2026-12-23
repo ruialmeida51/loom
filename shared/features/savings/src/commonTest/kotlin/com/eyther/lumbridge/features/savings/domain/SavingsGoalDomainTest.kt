@@ -72,8 +72,10 @@ class SavingsGoalDomainTest {
         val goal = goal(target = 100_00, month = LocalDate(2026, 12, 1))
 
         assertFalse(goal.isOverdue(today = today))
-        assertTrue(goal.isOverdue(today = LocalDate(2027, 1, 1)))
-        assertFalse(goal.copy(targetMinor = null).copy(targetMonth = null).isOverdue(today = today))
+        val nextMonth = LocalDate(2027, 1, 1)
+        assertTrue(goal.isOverdue(today = nextMonth))
+        assertFalse(goal.copy(targetMonth = null).isOverdue(today = nextMonth))
+        assertFalse(goal.copy(targetMinor = null).isOverdue(today = nextMonth))
     }
 
     @Test

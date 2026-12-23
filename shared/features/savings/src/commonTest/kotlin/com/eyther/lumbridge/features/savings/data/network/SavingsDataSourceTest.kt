@@ -32,9 +32,9 @@ class SavingsDataSourceTest {
 
         val goal = goals.single()
         assertEquals(150_00, goal.savedMinor)
-        assertEquals(listOf("late", "early"), goal.entries?.map { it.id })
+        assertEquals(listOf("late", "early"), goal.entries.map { it.id })
         assertEquals(LocalDate(2027, 10, 1), goal.targetMonth)
-        assertEquals(20_00, goal.schedules?.single()?.amountMinor)
+        assertEquals(20_00, goal.schedules.single().amountMinor)
     }
 
     @Test

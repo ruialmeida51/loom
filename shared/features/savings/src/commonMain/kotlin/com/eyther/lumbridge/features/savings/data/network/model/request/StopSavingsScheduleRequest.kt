@@ -4,8 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class SetSavingsScheduleRequest(
+internal data class StopSavingsScheduleRequest(
     @SerialName("p_household_id") val householdId: String,
     @SerialName("p_goal_id") val goalId: String,
-    @SerialName("p_amount_minor") val amountMinor: Long?,
 )

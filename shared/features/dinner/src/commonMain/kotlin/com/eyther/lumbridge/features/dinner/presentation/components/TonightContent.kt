@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
@@ -96,7 +97,7 @@ internal fun LazyListScope.tonightItems(
             NeedsTitle(
                 needed = needs.needed,
                 hasList = listName != null,
-                enabled = acting == null,
+                acting = acting,
                 onAddToList = onAddToList,
             )
         }
@@ -119,7 +120,7 @@ internal fun LazyListScope.tonightItems(
 private fun NeedsTitle(
     needed: ImmutableList<IngredientDomain>,
     hasList: Boolean,
-    enabled: Boolean,
+    acting: DinnerActionUi?,
     onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,17 +128,20 @@ private fun NeedsTitle(
             modifier = Modifier.weight(1f),
             title = stringResource(Res.string.dinner_you_may_need),
         )
-        if (needed.isNotEmpty() && hasList)
-            HeaderLink(
-                modifier = Modifier.testTag("add_tonight_needs"),
-                text = pluralStringResource(
-                    Res.plurals.dinner_add_count,
-                    needed.size,
-                    needed.size,
-                ),
-                enabled = enabled,
-                onClick = { onAddToList(needed) },
-            )
+        when {
+            acting == DinnerActionUi.ADD_TO_LIST -> ActionProgress()
+            needed.isNotEmpty() && hasList ->
+                HeaderLink(
+                    modifier = Modifier.testTag("add_tonight_needs"),
+                    text = pluralStringResource(
+                        Res.plurals.dinner_add_count,
+                        needed.size,
+                        needed.size,
+                    ),
+                    enabled = acting == null,
+                    onClick = { onAddToList(needed) },
+                )
+        }
     }
 }
 

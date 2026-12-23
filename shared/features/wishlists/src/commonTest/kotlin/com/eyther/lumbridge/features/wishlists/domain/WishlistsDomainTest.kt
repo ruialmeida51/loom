@@ -45,6 +45,8 @@ class WishlistsDomainTest {
         val lamp = wish().copy(link = " ikea.com/lamp ")
 
         assertEquals("https://ikea.com/lamp", lamp.validated().link)
+        val redirect = lamp.copy(link = "shop.com/go?url=https://ikea.com/lamp")
+        assertEquals("https://shop.com/go?url=https://ikea.com/lamp", redirect.validated().link)
         assertEquals("http://a.pt", lamp.copy(link = "http://a.pt").validated().link)
         assertEquals("", lamp.copy(link = " ").validated().link)
         listOf("the blue one", "javascript://a.b").forEach { link ->

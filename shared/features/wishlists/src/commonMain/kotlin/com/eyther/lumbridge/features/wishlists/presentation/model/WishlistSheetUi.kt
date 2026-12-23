@@ -6,6 +6,7 @@ import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 
 /** What is being written or chosen on top of the lists. One at a time. */
+@Stable
 sealed interface WishlistSheetUi {
     /** @param price As typed. */
     @Stable

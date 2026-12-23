@@ -3,9 +3,9 @@ package com.eyther.lumbridge.features.wishlists.presentation.components.bottomsh
 import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
-import com.eyther.lumbridge.features.wishlists.generated.resources.wishlist_received
-import com.eyther.lumbridge.features.wishlists.generated.resources.wishlist_share_ideas
-import com.eyther.lumbridge.features.wishlists.generated.resources.wishlist_visibility
+import com.eyther.lumbridge.features.wishlists.generated.resources.wish_show_idea
+import com.eyther.lumbridge.features.wishlists.generated.resources.wish_who_sees
+import com.eyther.lumbridge.features.wishlists.generated.resources.wish_received_title
 import com.eyther.lumbridge.features.wishlists.presentation.model.TickUi
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistConfirmationUi
 import com.eyther.lumbridge.features.wishlists.presentation.model.WishlistSheetUi
@@ -79,7 +79,7 @@ fun WishlistSheet(
             )
         WishlistSheetUi.Visibility ->
             TicksBottomSheet(
-                title = stringResource(Res.string.wishlist_visibility),
+                title = stringResource(Res.string.wish_who_sees),
                 ticks = state.others
                     .map { person ->
                         TickUi(
@@ -112,7 +112,7 @@ fun WishlistSheet(
 private fun ReceivedSheet(state: WishlistsState, viewModel: WishlistsScreenViewModelContract) {
     val mine = state.lists.wishes.filter { it.ownerId == state.userId }
     TicksBottomSheet(
-        title = stringResource(Res.string.wishlist_received),
+        title = stringResource(Res.string.wish_received_title),
         ticks = mine
             .map { TickUi(id = it.id, title = it.title, ticked = it.received) }
             .toImmutableList(),
@@ -138,7 +138,7 @@ private fun SharedIdeasSheet(
     val names = state.othersThan(id = forUserId).map { it.name }
     TicksBottomSheet(
         title = stringResource(
-            Res.string.wishlist_share_ideas,
+            Res.string.wish_show_idea,
             joinedText(names),
         ),
         ticks = mine
