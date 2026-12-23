@@ -30,7 +30,7 @@ class PersonWishlistScreenViewModel(
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : PersonWishlistScreenViewModelContract() {
-    private val page = WishlistsPage(
+    private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
         getMembersStreamUseCase = getMembersStreamUseCase,

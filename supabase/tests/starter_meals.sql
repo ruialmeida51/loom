@@ -30,6 +30,12 @@ begin
         raise exception 'Somebody signed in could change the starter meals';
     exception when insufficient_privilege then null;
     end;
+    begin
+        insert into public.starter_meals(key, language, name, minutes, ingredients)
+        values ('mine', 'en', 'Mine', 5, '[{"name": "Bread", "amount": "1"}]');
+        raise exception 'Somebody signed in could add a starter meal';
+    exception when insufficient_privilege then null;
+    end;
 end $$;
 reset role;
 set role anon;

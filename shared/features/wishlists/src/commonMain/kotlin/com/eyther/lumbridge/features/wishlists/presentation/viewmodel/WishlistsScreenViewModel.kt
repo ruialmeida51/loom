@@ -32,7 +32,7 @@ class WishlistsScreenViewModel(
     private val logManager: LogManager,
 ) : WishlistsScreenViewModelContract() {
     private val birthdayInput = MutableStateFlow<BirthdayDomain?>(null)
-    private val page = WishlistsPage(
+    private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
         getMembersStreamUseCase = getMembersStreamUseCase,

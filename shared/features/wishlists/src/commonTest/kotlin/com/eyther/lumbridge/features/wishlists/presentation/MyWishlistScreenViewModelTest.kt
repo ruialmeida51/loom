@@ -25,6 +25,8 @@ import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MyWishlistScreenViewModelTest {
+    private val members = MembersFixture(names = listOf("you", "alex", "sam"))
+
     @Test
     fun hidingFromTwoPeopleInARowHidesFromBoth() = runTest {
         val source = WishlistsFixture(
@@ -41,6 +43,23 @@ class MyWishlistScreenViewModelTest {
         }
     }
 
+    @Test
+    fun namesAnsweringLateNeverUndoWhoItWasJustHiddenFrom() = runTest {
+        val source = WishlistsFixture(
+            first = AppResult.Success(WishlistsDomain(profiles = listOf(PROFILE))),
+        )
+        withMine(source = source) { viewModel ->
+            viewModel.onVisibleTo(memberId = "alex", visible = false)
+            runCurrent()
+            members.answerAgain(names = listOf("you", "alex", "sam", "kim"))
+            runCurrent()
+            viewModel.onVisibleTo(memberId = "sam", visible = false)
+            runCurrent()
+
+            assertEquals(setOf("alex", "sam"), source.savedProfiles.last().hiddenFrom)
+        }
+    }
+
     private suspend fun TestScope.withMine(
         source: WishlistsFixture,
         block: suspend TestScope.(viewModel: MyWishlistScreenViewModel) -> Unit,
@@ -52,9 +71,7 @@ class MyWishlistScreenViewModelTest {
                 deleteWishUseCase = DeleteWishUseCase(source),
                 saveWishlistProfileUseCase = SaveWishlistProfileUseCase(source),
                 getWishlistsStreamUseCase = GetWishlistsStreamUseCase(source),
-                getMembersStreamUseCase = GetMembersStreamUseCase(
-                    MembersFixture(names = listOf("you", "alex", "sam")),
-                ),
+                getMembersStreamUseCase = GetMembersStreamUseCase(members),
                 context = TestHousehold,
                 logManager = LogManager(),
             )

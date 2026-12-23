@@ -136,13 +136,15 @@ class MealScreenViewModel(
             }
         }
         .observeWith(viewModelScope) { state ->
-            getKitchenChoicesStreamUseCase().updateState(state) { choices ->
-                copy(
-                    kitchen = kitchen.copy(
-                        choices = choices,
-                    ),
-                )
-            }
+            refreshRequests
+                .flatMapLatest { getKitchenChoicesStreamUseCase() }
+                .updateState(state) { choices ->
+                    copy(
+                        kitchen = kitchen.copy(
+                            choices = choices,
+                        ),
+                    )
+                }
         }
 
     override val state = mutableState.asStateFlow()

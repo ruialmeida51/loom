@@ -91,7 +91,7 @@ Read [PATTERNS_SCREEN](../PATTERNS_SCREEN.md), [PATTERNS_VIEWMODEL](../PATTERNS_
   helpers may run inside reducers when they only transform the supplied values.
 - Side effects live in `Handle*`. `Handle*Dialog` may own transient visibility/payload and render
   a dialog; it is not restricted to containing only `LaunchedEffect`.
-- Host owns shared VM lifetime. Picker inputs: the VM owns value + error and receives
+- Host owns each page's VM lifetime. Picker inputs: the VM owns value + error and receives
   `on*Selected(value)`; the dialog draft lives in the component's state holder. Flag drafts mirrored
   into VM state, `*PickerAction` plumbing, injected picker helpers or component VMs/Hosts.
 - Components never export `Handle*` and never need Screen wiring to function; `Handle*` is Screen-level.

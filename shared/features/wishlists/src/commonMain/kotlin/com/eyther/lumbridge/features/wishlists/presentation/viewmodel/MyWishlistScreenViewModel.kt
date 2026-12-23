@@ -41,7 +41,7 @@ class MyWishlistScreenViewModel(
     private val logManager: LogManager,
 ) : MyWishlistScreenViewModelContract() {
     private val sheetInput = MutableStateFlow<MyWishlistSheetUi?>(null)
-    private val page = WishlistsPage(
+    private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
         getMembersStreamUseCase = getMembersStreamUseCase,

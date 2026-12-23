@@ -84,6 +84,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                         FlowScaffold(
                             title = stringResource(Res.string.toolbar_dinner),
                             onBack = onBack,
+                            backEnabled = !dinnerState.busy,
                             actions = addMeal,
                         ) {
                             DinnerScreen(
@@ -99,6 +100,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                                 },
                             )
                         }
+                        BusyNavigationGuard(busy = dinnerState.busy)
                     }
                     DinnerDestination.Meals -> {
                         val viewModel: MealsScreenViewModelContract = koinViewModel()

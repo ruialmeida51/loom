@@ -82,6 +82,7 @@ fun GiftIdeasScreen(
                 )
             },
             busy = page.busy,
+            canOpen = !page.busy && state.person != null,
             onIdea = { idea -> state.person?.let { person -> onIdea(idea, person) } },
             quickIdea = state.quickIdea?.title.orEmpty(),
             onQuickIdea = viewModel::onQuickIdeaChanged,
@@ -117,6 +118,7 @@ private fun LazyListScope.giftIdeasItems(
     userId: String,
     reminderOn: LocalDate?,
     busy: Boolean,
+    canOpen: Boolean,
     onIdea: (idea: GiftIdeaDomain) -> Unit,
     quickIdea: String,
     onQuickIdea: (title: String) -> Unit,
@@ -147,7 +149,7 @@ private fun LazyListScope.giftIdeasItems(
                         glyph = Glyph.GIFT,
                         glyphTone = LoomTone.LILAC,
                         // Only its author can change an idea someone shared.
-                        enabled = !busy && idea.authorId == userId,
+                        enabled = canOpen && idea.authorId == userId,
                         onClick = { onIdea(idea) },
                     )
                 }
@@ -191,7 +193,7 @@ private fun LazyListScope.giftIdeasItems(
     }
     if (given.isNotEmpty())
         item(key = "given") {
-            GivenCard(given = given, userId = userId, enabled = !busy, onIdea = onIdea)
+            GivenCard(given = given, userId = userId, enabled = canOpen, onIdea = onIdea)
         }
 }
 

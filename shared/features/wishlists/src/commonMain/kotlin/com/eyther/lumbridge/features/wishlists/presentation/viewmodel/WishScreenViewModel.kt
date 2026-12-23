@@ -50,7 +50,7 @@ class WishScreenViewModel(
     private val logManager: LogManager,
 ) : WishScreenViewModelContract() {
     private val partInput = MutableStateFlow<String?>(null)
-    private val page = WishlistsPage(
+    private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
         getMembersStreamUseCase = getMembersStreamUseCase,

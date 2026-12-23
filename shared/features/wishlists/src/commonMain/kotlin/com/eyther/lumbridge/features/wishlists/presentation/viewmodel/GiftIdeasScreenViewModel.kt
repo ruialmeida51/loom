@@ -32,7 +32,7 @@ class GiftIdeasScreenViewModel(
 ) : GiftIdeasScreenViewModelContract() {
     // Keeps its id while it is typed, so trying again never saves the idea twice.
     private val quickIdeaInput = MutableStateFlow<GiftIdeaDomain?>(null)
-    private val page = WishlistsPage(
+    private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
         getMembersStreamUseCase = getMembersStreamUseCase,

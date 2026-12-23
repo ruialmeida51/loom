@@ -19,8 +19,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.StringResource
  * to, saves one thing at a time, and says how that went. Each page's ViewModel has its own.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class WishlistsPage(
+internal class WishlistsPageLogic(
     private val scope: CoroutineScope,
     private val getWishlistsStreamUseCase: GetWishlistsStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
@@ -48,19 +48,20 @@ internal class WishlistsPage(
         .observeWith(scope) { state ->
             refreshRequests
                 .flatMapLatest {
-                    combine(
-                        getWishlistsStreamUseCase(),
-                        getMembersStreamUseCase(householdId = context.id),
-                        // The page may stay open past midnight.
-                    ) { lists, members -> Triple(lists, members, today(context.timeZone)) }
+                    getWishlistsStreamUseCase()
                         .delayFirstAtLeast(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
-                .updateState(state) { (lists, members, today) ->
-                    withMembers(result = members)
-                        .withLists(result = lists, today = today)
-                }
+                // The page may stay open past midnight.
+                .map { result -> result to today(context.timeZone) }
+                .updateState(state) { (result, today) -> withLists(result = result, today = today) }
+        }
+        // Apart from the lists: names that answer late must not bring back the lists of before.
+        .observeWith(scope) { state ->
+            refreshRequests
+                .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
+                .updateState(state) { result -> withMembers(result = result) }
         }
 
     val state = mutableState.asStateFlow()

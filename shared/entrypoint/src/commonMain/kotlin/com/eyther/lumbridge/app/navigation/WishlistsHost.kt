@@ -101,6 +101,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                             FlowScaffold(
                                 title = stringResource(Res.string.toolbar_wishlists),
                                 onBack = onBack,
+                                backEnabled = !listsState.page.busy,
                             ) {
                                 WishlistsScreen(
                                     viewModel = viewModel,
@@ -114,6 +115,7 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 )
                             }
                         }
+                        BusyNavigationGuard(busy = listsState.page.busy)
                     }
                     WishlistsDestination.Mine -> {
                         val viewModel: MyWishlistScreenViewModelContract = koinViewModel()
