@@ -20,6 +20,7 @@ import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
 import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.components.SockMatchCard
 import org.jetbrains.compose.resources.stringResource
 
 /** Each game brings its own card and keeps it up to date, so the page itself has no state. */
@@ -50,6 +51,9 @@ internal fun GamesPage(
             }
             item(key = "nest_guard") {
                 NestGuardCard(onClick = { onGame(GamesDestination.NestGuard) })
+            }
+            item(key = "sock_match") {
+                SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
             }
             item(key = "engine") {
                 Text(

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -197,6 +198,69 @@ class GamesUiTest {
             capture("games-nest-stairs")
         }
 
+    @Test
+    fun sockMatchFoldsAWash() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_sock_match", page = "sock_wash")
+            capture("games-sock-front")
+            onNodeWithTag("sock_wash").performClick()
+            awaitTag("sock_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-sock-wash")
+            onNodeWithTag("sock_helper_drum_ball").performClick()
+            mainClock.advanceTimeBy(300)
+            capture("games-sock-fold")
+            onNodeWithTag("game_leave").performClick()
+            awaitTag("sock_front")
+            onNodeWithText("Carry on").assertIsDisplayed()
+        }
+
+    @Test
+    fun sockMatchNamesSocksAndNeverRunsOut() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = SOCKS_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_sock_match", page = "sock_drawer")
+            capture("games-sock-front-dark")
+            onNodeWithTag("sock_drawer").performScrollTo().performClick()
+            awaitTag("sock_drawer_page")
+            capture("games-sock-drawer")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("sock_things")
+            onNodeWithTag("sock_things").performScrollTo().performClick()
+            awaitTag("sock_things_page")
+            capture("games-sock-things")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("sock_endless")
+            onNodeWithTag("sock_endless").performScrollTo().performClick()
+            awaitTag("sock_board")
+            mainClock.advanceTimeBy(1_500)
+            tapAllOver(tag = "sock_board")
+            mainClock.advanceTimeBy(1_000)
+            capture("games-sock-endless")
+        }
+
+    private fun SkikoComposeUiTest.openGame(card: String, page: String) {
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
+        waitForPictures()
+        capture("games-card-$card")
+        onNodeWithTag(card).performClick()
+        awaitTag(page)
+    }
+
+    private fun SkikoComposeUiTest.tapAllOver(tag: String) {
+        for (down in listOf(0.28f, 0.42f, 0.55f, 0.66f)) {
+            for (across in listOf(0.2f, 0.4f, 0.6f, 0.8f)) {
+                onNodeWithTag(tag).performTouchInput {
+                    click(Offset(x = width * across, y = height * down))
+                }
+                mainClock.advanceTimeBy(250)
+            }
+        }
+    }
+
     private fun SkikoComposeUiTest.openGames(theme: String) {
         ThemePreferences.set(theme)
         setContent { LoomDemoApp() }
@@ -240,6 +304,12 @@ class GamesUiTest {
 
     private companion object {
         const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
+        const val SOCK_KEY = "game.${DemoHouseholdStore.USER}.sock-match"
+        val SOCKS_UNDER_WAY = """
+            {"nextWash":10,"buttons":164,"mostFolds":212,"things":["FERN","RADIO","NEON_SIGN"],
+            "drawer":{"STRIPES":5,"GHOSTS":8,"BATS":11,"PUMPKINS":14,"CATS":17,"FROGS":20,
+            "DUCKS":3,"HEARTS":1}}
+        """.trimIndent()
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val DRAWING_PAUSE = 150L

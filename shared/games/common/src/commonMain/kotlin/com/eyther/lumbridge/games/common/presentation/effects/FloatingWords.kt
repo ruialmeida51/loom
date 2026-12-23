@@ -9,8 +9,15 @@ private const val RISE = 34f
 private const val LIFE = 0.8f
 private const val FADE = 4f
 
-/** Scores and shouts that rise off the board and fade. */
-class FloatingWords(private val letters: BoardLetters) {
+/**
+ * Scores and shouts that rise off the board and fade.
+ *
+ * @param outline keeps them readable on anything.
+ */
+class FloatingWords(
+    private val letters: BoardLetters,
+    private val outline: Color = Color.White,
+) {
     private val words = mutableListOf<Word>()
 
     fun say(text: String, at: Offset, colour: Color, size: Float = 16f, life: Float = LIFE) {
@@ -41,7 +48,7 @@ class FloatingWords(private val letters: BoardLetters) {
                     at = Offset(x = word.x, y = word.y),
                     size = word.size,
                     colour = word.colour,
-                    outline = Color.White,
+                    outline = outline,
                     alpha = (word.life * FADE).coerceIn(0f, 1f),
                 )
             }
