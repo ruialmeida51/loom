@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.catrunner.presentation.components.CatRunnerCard
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.games
@@ -58,6 +59,9 @@ internal fun GamesPage(
             }
             item(key = "tidy_up") {
                 TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
+            }
+            item(key = "cat_runner") {
+                CatRunnerCard(onClick = { onGame(GamesDestination.CatRunner) })
             }
             item(key = "engine") {
                 Text(

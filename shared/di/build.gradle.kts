@@ -29,6 +29,7 @@ kotlin {
             implementation(projects.shared.games.common)
             implementation(projects.shared.games.nestguard)
             implementation(projects.shared.games.quietcolours)
+            implementation(projects.shared.games.catrunner)
             implementation(projects.shared.games.tidyup)
             implementation(projects.shared.games.sockmatch)
             api(libs.koin.core)

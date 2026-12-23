@@ -291,6 +291,48 @@ class GamesUiTest {
             capture("games-tidy-wall")
         }
 
+    @Test
+    fun theCatRunsUntilItIsCaught() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = CAT_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_cat_runner", page = "cat_run")
+            capture("games-cat-front")
+            onNodeWithTag("cat_run").performClick()
+            awaitTag("cat_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-cat-run")
+            repeat(LONGEST_RUN) {
+                if (onAllNodesWithTag("cat_results").fetchSemanticsNodes().isEmpty()) {
+                    mainClock.advanceTimeBy(1_000)
+                }
+            }
+            capture("games-cat-results")
+            onNodeWithTag("cat_again").performScrollTo().performClick()
+            mainClock.advanceTimeBy(1_200)
+            onNodeWithTag("cat_board").performTouchInput { click(center) }
+            mainClock.advanceTimeBy(100)
+            capture("games-cat-jump")
+        }
+
+    @Test
+    fun theCatSpendsItsFishOnDisguises() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = CAT_KEY, value = CAT_UNDER_WAY)
+            openGames(theme = "DARK")
+            openGame(card = "open_cat_runner", page = "cat_disguises")
+            onNodeWithTag("cat_disguises").performScrollTo().performClick()
+            awaitTag("cat_disguises_page")
+            onNodeWithTag("disguise_WITCH").performClick()
+            capture("games-cat-disguises")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("cat_charges")
+            capture("games-cat-front-dark")
+            onNodeWithTag("cat_charges").performScrollTo().performClick()
+            awaitTag("cat_charges_page")
+            capture("games-cat-charges")
+        }
+
     private fun SkikoComposeUiTest.openGame(card: String, page: String) {
         onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
         waitForPictures()
@@ -365,6 +407,14 @@ class GamesUiTest {
             "finds":["DUCK","KEY","TOOTH","MUSIC","EYE"]}
         """.trimIndent()
         const val MOST_HELP_FROM_BRAM = 20
+        const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
+        val CAT_UNDER_WAY = """
+            {"fish":386,"best":1204,"runs":41,"pigeons":17,"missions":[
+            {"kind":"FAR","level":3},{"kind":"CLOSE","level":1},{"kind":"COMBO","level":1}],
+            "nextMission":"PIGEONS","missionsDone":9,"disguises":["BOW","COSY"],"worn":"COSY",
+            "loot":{"VASE":22,"GERANIUM":31,"GNOME":19,"URN":7,"PUMPKIN":9,"ROBOT":1}}
+        """.trimIndent()
+        const val LONGEST_RUN = 60
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val DRAWING_PAUSE = 150L

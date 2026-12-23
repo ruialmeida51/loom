@@ -16,4 +16,6 @@ internal sealed interface GamesDestination : NavDestination {
     @Stable @Serializable data object SockMatch : GamesDestination
 
     @Stable @Serializable data object TidyUp : GamesDestination
+
+    @Stable @Serializable data object CatRunner : GamesDestination
 }

@@ -1,0 +1,185 @@
+<resources>
+    <string name="title">Foi o Gato</string>
+    <string name="card_description">Um peixe roubado, um telhado comprido e muitas jarras.</string>
+    <string name="front_text">Um peixe roubado. Um telhado comprido. Toca para saltar, mantém para saltar mais alto.</string>
+    <string name="run">Correr</string>
+    <string name="disguises">Disfarces</string>
+    <string name="disguises_text">Não enganam ninguém. Ficam bem.</string>
+    <string name="count_of">%1$d de %2$d</string>
+    <string name="wear">Vestir</string>
+    <string name="worn">Vestido</string>
+    <string name="charges">A lista de acusações</string>
+    <string name="charges_text">Tudo o que já deitaste abaixo.</string>
+    <string name="charges_count">%1$d coisas, até agora</string>
+    <string name="charge_unknown">Ainda de pé</string>
+    <string name="not_yet">Ainda não. Dá-lhe tempo</string>
+    <string name="furthest">Mais longe</string>
+    <string name="metres_short">%1$d m</string>
+    <string name="points_short">%1$s pontos</string>
+    <plurals name="fish_count">
+        <item quantity="one">%1$d peixe</item>
+        <item quantity="other">%1$d peixes</item>
+    </plurals>
+    <string name="board">Um gato a correr pelos telhados. Toca para saltar</string>
+    <string name="leave">Parar de correr</string>
+    <string name="mission_far">Corre %1$d m de seguida</string>
+    <string name="mission_smash">Deita abaixo %1$d coisas numa corrida</string>
+    <string name="mission_fish">Apanha %1$d peixes numa corrida</string>
+    <string name="mission_close">%1$d tangentes numa corrida</string>
+    <string name="mission_pigeons">Aterra em %1$d pombos, ao todo</string>
+    <string name="mission_combo">Chega a %1$d seguidas</string>
+    <string name="mission_done">Feito. %1$d peixes</string>
+    <string name="mission_open">Por fazer</string>
+    <string name="note_first">Toca para saltar. Mantém para ir mais alto. Toca outra vez no ar</string>
+    <string name="note_done">Feito: %1$s</string>
+    <string name="power_tuna">Atum. Tudo o que é peixe vem ter contigo</string>
+    <string name="power_catnip">Erva-gateira. Nada te para. Nada</string>
+    <string name="power_umbrella">Guarda-chuva. Salva-te de uma queda</string>
+    <string name="disguise_bow">Laço</string>
+    <string name="disguise_bow_text">Para o tribunal</string>
+    <string name="disguise_thimble">Capacete de dedal</string>
+    <string name="disguise_thimble_text">Primeiro a segurança, depois a moral</string>
+    <string name="disguise_witch">Chapéu de bruxa</string>
+    <string name="disguise_witch_text">A bruxa quer isso de volta</string>
+    <string name="disguise_cosy">Abafador de chá</string>
+    <string name="disguise_cosy_text">Orelhas quentes, coração frio</string>
+    <string name="disguise_glasses">Óculos de oito bits</string>
+    <string name="disguise_glasses_text">Vê tudo em dezasseis cores</string>
+    <string name="disguise_nightcap">Gorro de dormir roubado</string>
+    <string name="disguise_nightcap_text">Falta um ao duque de alguém</string>
+    <string name="disguise_detective">Chapéu de detetive</string>
+    <string name="disguise_detective_text">Investiga-se a si próprio. Sem pistas</string>
+    <string name="disguise_space">Capacete espacial</string>
+    <string name="disguise_space_text">No espaço ninguém te ouve partir uma jarra</string>
+    <string name="disguise_crown">Coroa de papel</string>
+    <string name="disguise_crown_text">Rei dos telhados, por nomeação própria</string>
+    <string name="loot_vase">Uma jarra. De herança</string>
+    <string name="loot_geranium">Uma sardinheira</string>
+    <string name="loot_gnome">Um gnomo. Viu-te a cara</string>
+    <string name="loot_trophy">Um troféu da malha, 1983</string>
+    <string name="loot_urn">A urna do avô. Desculpa, avô</string>
+    <string name="loot_cake">Um bolo de noiva, o andar de cima</string>
+    <string name="loot_pumpkin">Uma abóbora. Ela gritou primeiro</string>
+    <string name="loot_crystal_ball">Uma bola de cristal. Viu-te chegar</string>
+    <string name="loot_cartridges">Três jogos raros. Eram</string>
+    <string name="loot_robot">Um robô pequeno. Só queria amigos</string>
+    <string name="loot_popcorn">Pipocas. Grandes, para partilhar</string>
+    <plurals name="vases">
+        <item quantity="one">%1$d jarra</item>
+        <item quantity="other">%1$d jarras</item>
+    </plurals>
+    <plurals name="geraniums">
+        <item quantity="one">%1$d sardinheira</item>
+        <item quantity="other">%1$d sardinheiras</item>
+    </plurals>
+    <plurals name="gnomes">
+        <item quantity="one">%1$d gnomo</item>
+        <item quantity="other">%1$d gnomos</item>
+    </plurals>
+    <plurals name="trophies">
+        <item quantity="one">%1$d troféu</item>
+        <item quantity="other">%1$d troféus</item>
+    </plurals>
+    <plurals name="grandads">
+        <item quantity="one">%1$d avô</item>
+        <item quantity="other">%1$d avôs</item>
+    </plurals>
+    <plurals name="cakes">
+        <item quantity="one">%1$d bolo</item>
+        <item quantity="other">%1$d bolos</item>
+    </plurals>
+    <plurals name="pumpkins">
+        <item quantity="one">%1$d abóbora</item>
+        <item quantity="other">%1$d abóboras</item>
+    </plurals>
+    <plurals name="crystal_balls">
+        <item quantity="one">%1$d bola de cristal</item>
+        <item quantity="other">%1$d bolas de cristal</item>
+    </plurals>
+    <plurals name="cartridges">
+        <item quantity="one">%1$d pilha de jogos</item>
+        <item quantity="other">%1$d pilhas de jogos</item>
+    </plurals>
+    <plurals name="robots">
+        <item quantity="one">%1$d robô</item>
+        <item quantity="other">%1$d robôs</item>
+    </plurals>
+    <plurals name="popcorns">
+        <item quantity="one">%1$d balde de pipocas</item>
+        <item quantity="other">%1$d baldes de pipocas</item>
+    </plurals>
+    <string name="metres">Metros</string>
+    <string name="points">Pontos</string>
+    <string name="fish">Peixe</string>
+    <string name="close_shaves">Tangentes</string>
+    <string name="evidence">Provas: %1$s.</string>
+    <string name="evidence_none">Nenhuma prova. Suspeito.</string>
+    <string name="verdict_record">Um recorde. Que vergonha</string>
+    <string name="verdict_1">O gato nega tudo</string>
+    <string name="verdict_2">Culpado</string>
+    <string name="verdict_3">Apanhado. Por uma chaminé</string>
+    <string name="verdict_4">Sem mais perguntas</string>
+    <string name="go_home">Ir para casa</string>
+    <string name="again">Outra vez</string>
+    <string name="pigeon">Com licença</string>
+    <string name="close_shave">À tangente</string>
+    <string name="umbrella">Guarda-chuva!</string>
+    <string name="in_a_row">%1$s seguidas</string>
+    <string name="your_best">O teu melhor</string>
+    <string name="carry_on">Toca para continuar</string>
+    <string name="fell_1">Foi de propósito</string>
+    <string name="fell_2">A gravidade. Outra vez</string>
+    <string name="bumped_1">Au</string>
+    <string name="bumped_2">Quem pôs isto aqui</string>
+    <string name="bumped_3">Isto não estava aqui</string>
+    <string name="hour_midnight">Meia-noite</string>
+    <string name="hour_rain">Chuva, 2 da manhã</string>
+    <string name="hour_fog">Nevoeiro, 4 da manhã</string>
+    <string name="hour_dawn">Madrugada</string>
+    <string name="hour_noon">Meio-dia. Luz a mais</string>
+    <string name="hour_golden">Hora dourada</string>
+    <string name="hour_dusk">Anoitecer</string>
+    <string name="district_old_town">A parte velha</string>
+    <string name="district_haunted">O bairro assombrado</string>
+    <string name="district_arcade">A rua das máquinas</string>
+    <string name="district_space">A zona de aterragem</string>
+    <string name="district_film">O estúdio de cinema</string>
+    <string-array name="signs_old_town">
+        <item>Número 14</item>
+        <item>Gatos não</item>
+        <item>A padaria</item>
+        <item>Cuidado com o vão</item>
+        <item>Continua a não</item>
+        <item>Dentista</item>
+        <item>O teu telhado. Olá</item>
+        <item>Procura-se: gato</item>
+    </string-array>
+    <string-array name="signs_haunted">
+        <item>Arrenda-se. Assombrado</item>
+        <item>Bu</item>
+        <item>Bruxa, 2.º andar</item>
+        <item>Gatos não. Nem pretos</item>
+        <item>Dentista de vampiros</item>
+    </string-array>
+    <string-array name="signs_arcade">
+        <item>Insere moeda</item>
+        <item>Nível 2</item>
+        <item>Avariada</item>
+        <item>Recorde: gato</item>
+        <item>Carrega em start</item>
+    </string-array>
+    <string-array name="signs_space">
+        <item>Viemos em paz</item>
+        <item>Só para discos</item>
+        <item>Aceitam-se humanos</item>
+        <item>Perdeu-se um planeta</item>
+        <item>Terra, 3.º andar</item>
+    </string-array>
+    <string-array name="signs_film">
+        <item>Silêncio, por favor</item>
+        <item>Cena 9, take 40</item>
+        <item>O monstro foi almoçar</item>
+        <item>Só gatos duplos</item>
+        <item>Fim</item>
+    </string-array>
+</resources>

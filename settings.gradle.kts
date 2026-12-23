@@ -73,3 +73,5 @@ include(":shared:games:quietcolours")
 include(":shared:games:sockmatch")
 
 include(":shared:games:tidyup")
+
+include(":shared:games:catrunner")

@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
@@ -23,6 +24,7 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.NestGuard::class)
         subclass(GamesDestination.SockMatch::class)
         subclass(GamesDestination.TidyUp::class)
+        subclass(GamesDestination.CatRunner::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
@@ -39,6 +41,7 @@ fun GamesHost(onBack: () -> Unit) {
             GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
             GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
             GamesDestination.TidyUp -> TidyUpHost(onBack = navigator::goBack)
+            GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
         }
     }
 }

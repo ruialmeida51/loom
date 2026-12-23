@@ -6,6 +6,7 @@
 - Little Nest Guard, in Games: dust is after your biscuits, and a kettle, a cactus, a lamp and a broom stand in its way. They keep collecting buttons while you are out. Three rooms, a silly story, hats to try on, and stairs that never end.
 - Sock Match, in Games: it is 3 am at the launderette. Tap three socks the same and they fold themselves. Fourteen kinds with ghosts, frogs and flying saucers on them, and a pile that never runs out.
 - Tidy Up, in Games: put Aunt Odile's cupboards in order, from the kitchen to a witch's larder and an old arcade. Look at before and after, then mess it all up again.
+- The Cat Did It, in Games: a black cat, a stolen fish and rooftops that go on for ever. Knock things off, land on pigeons and spend your fish on disguises.
 - A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
 - Tap + on Home to add an item or an expense, or the big + for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.
