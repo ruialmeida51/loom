@@ -265,6 +265,59 @@ class GamesUiTest {
             capture("games-stairs-deck")
         }
 
+    @Test
+    fun warOfTheShedsIsFoughtFromTheMenu() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SHEDS_KEY, value = null)
+            openSheds(theme = "LIGHT")
+            capture("games-sheds-menu")
+            onNodeWithTag("shed_feud_squabble").performClick()
+            awaitTag("shed_board")
+            mainClock.advanceTimeBy(600)
+            capture("games-sheds-start")
+            repeat(2) { onNodeWithTag("shed_send_quick").performClick() }
+            onNodeWithTag("shed_send_far").performClick()
+            mainClock.advanceTimeBy(9_000)
+            capture("games-sheds-battle")
+            onNodeWithTag("shed_leave").performClick()
+            awaitTag("shed_carry_on")
+            onNodeWithTag("shed_feud_war").performScrollTo().performClick()
+            capture("games-sheds-start-over")
+            onNodeWithTag("dialog_dismiss").performClick()
+            onNodeWithTag("shed_carry_on").performScrollTo().performClick()
+            awaitTag("shed_board")
+        }
+
+    @Test
+    fun theWholeStreetWantsTheLadderInTheDark() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SHEDS_KEY, value = SHEDS_DOWN_THE_STREET)
+            openSheds(theme = "DARK")
+            onNodeWithTag("shed_street").performScrollTo()
+            capture("games-sheds-menu-dark")
+            onNodeWithTag("shed_street").performClick()
+            awaitTag("shed_board")
+            repeat(2) { onNodeWithTag("shed_send_big").performClick() }
+            onNodeWithTag("shed_send_far").performClick()
+            onNodeWithTag("shed_send_quick").performClick()
+            mainClock.advanceTimeBy(14_000)
+            capture("games-sheds-street")
+            onNodeWithTag("shed_age").performClick()
+            mainClock.advanceTimeBy(600)
+            capture("games-sheds-new-age")
+        }
+
+    private fun SkikoComposeUiTest.openSheds(theme: String) {
+        openGames(theme = theme)
+        onNodeWithTag("games_content")
+            .performScrollToNode(hasTestTag("open_war_of_the_sheds"))
+        waitForPictures()
+        capture("games-list-sheds")
+        onNodeWithTag("open_war_of_the_sheds").performClick()
+        awaitTag("shed_menu_content")
+        waitForPictures()
+    }
+
     private fun SkikoComposeUiTest.openStairs(theme: String) {
         openGames(theme = theme)
         onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_up_the_stairs"))
@@ -340,6 +393,12 @@ class GamesUiTest {
         const val PIECES_OF_TEATIME = 52
         const val DRAWING_ROUNDS = 6
         const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"
+        const val SHEDS_KEY = "game.${DemoHouseholdStore.USER}.war-of-the-sheds"
+        const val SHEDS_DOWN_THE_STREET = """
+            {"wins":{"SQUABBLE":2,"FEUD":1},"quickest":{"SQUABBLE":247,"FEUD":391},"bestStreet":3,
+            "street":{"number":3,"age":"PAWS","coins":2600,"experience":1600,
+            "turrets":["PAWS","HAUNT"],"places":2,"lifePart":0.8}}
+        """
         const val CARDS_AT = 0.9f
         const val DRAWING_PAUSE = 150L
     }

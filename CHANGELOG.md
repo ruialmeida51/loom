@@ -5,6 +5,7 @@
 - New in House: Games. The first is Quiet Colours, colouring by number with seventeen pictures to choose from, like a cat at Christmas, a frog band, a whale with a village on its back and a noodle shop in the rain. Patterns for when you run out. Drag to colour, pinch to zoom, and pick up where you left off.
 - Little Nest Guard, in Games: dust is after your biscuits, and a kettle, a cactus, a lamp and a broom stand in its way. They keep collecting buttons while you are out. Three rooms, a silly story, hats to try on, and stairs that never end.
 - Up the Stairs, in Games: there were twelve stairs yesterday. Climb a house that is slightly wrong with a hand of cards, match colours to make them multiply, and be polite to whoever answers the door. Four heroes to find, a new set of stairs every day, and an attic that never ends.
+- War of the Sheds, in Games: the neighbour has had your ladder for forty thousand years. Send newts, ghosts, badgers, a very angry arcade machine and agents who are not there to get it back. Five ages, five ways to cheat, three kinds of feud and then the whole street.
 - A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
 - Tap + on Home to add an item or an expense, or the big + for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.

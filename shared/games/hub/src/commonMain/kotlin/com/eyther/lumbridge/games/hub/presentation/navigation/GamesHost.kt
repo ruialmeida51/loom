@@ -9,6 +9,7 @@ import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.navigation.WarOfTheShedsHost
 import com.eyther.lumbridge.games.upstairs.presentation.navigation.UpTheStairsHost
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -21,6 +22,7 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.QuietColours::class)
         subclass(GamesDestination.NestGuard::class)
         subclass(GamesDestination.UpTheStairs::class)
+        subclass(GamesDestination.WarOfTheSheds::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
@@ -36,6 +38,7 @@ fun GamesHost(onBack: () -> Unit) {
             GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
             GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
             GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
+            GamesDestination.WarOfTheSheds -> WarOfTheShedsHost(onBack = navigator::goBack)
         }
     }
 }

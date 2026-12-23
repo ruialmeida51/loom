@@ -11,6 +11,7 @@ import org.koin.core.annotation.Single
         NestGuardModule::class,
         QuietColoursModule::class,
         UpTheStairsModule::class,
+        WarOfTheShedsModule::class,
     ],
 )
 class GamesModule {
