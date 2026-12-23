@@ -86,4 +86,8 @@
     <string name="icon_document">Document</string>
     <string name="icon_moon">Look</string>
     <string name="icon_key">Code</string>
+    <string name="icon_games">Games</string>
+    <string name="icon_hint">Hint</string>
+    <string name="icon_show">Show</string>
+    <string name="icon_hide">Hide</string>
 </resources>

@@ -39,4 +39,8 @@ enum class Glyph {
     DOCUMENT,
     MOON,
     KEY,
+    GAMEPAD,
+    HINT,
+    EYE,
+    EYE_OFF,
 }

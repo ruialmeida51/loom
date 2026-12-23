@@ -1,0 +1,35 @@
+package com.eyther.lumbridge.games.hub.presentation.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
+import com.eyther.lumbridge.core.navigation.model.Navigator
+import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
+import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
+import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
+import kotlinx.serialization.modules.subclass
+import org.koin.compose.viewmodel.koinViewModel
+
+/** Every game and the page that lists them. This module is the only one that knows them all. */
+@Composable
+fun GamesHost(onBack: () -> Unit) {
+    val state = rememberNavigationState(startRoot = GamesDestination.Overview) {
+        subclass(GamesDestination.Overview::class)
+        subclass(GamesDestination.QuietColours::class)
+    }
+    val navigator = remember(state) { Navigator(state = state) }
+    HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
+        when (key) {
+            GamesDestination.Overview -> {
+                val quietColours: GalleryScreenViewModelContract = koinViewModel()
+                GamesPage(
+                    quietColoursViewModel = quietColours,
+                    onBack = onBack,
+                    onQuietColours = { navigator.navigateTo(GamesDestination.QuietColours) },
+                )
+            }
+            GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
+        }
+    }
+}

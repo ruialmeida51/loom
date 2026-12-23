@@ -1,0 +1,47 @@
+package com.eyther.lumbridge.games.hub.presentation.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
+import com.eyther.lumbridge.games.hub.generated.resources.Res
+import com.eyther.lumbridge.games.hub.generated.resources.games
+import com.eyther.lumbridge.games.hub.generated.resources.games_description
+import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
+import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
+import org.jetbrains.compose.resources.stringResource
+
+/** Each game brings its own card and keeps it up to date, so the page itself has no state. */
+@Composable
+internal fun GamesPage(
+    quietColoursViewModel: GalleryScreenViewModelContract,
+    onBack: () -> Unit,
+    onQuietColours: () -> Unit,
+) {
+    GameScaffold(title = stringResource(Res.string.games), onBack = onBack) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).testTag("games_content"),
+            contentPadding = PaddingValues(LoomSpacing.content),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+        ) {
+            item(key = "description") {
+                Text(
+                    text = stringResource(Res.string.games_description),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item(key = "quiet_colours") {
+                QuietColoursCard(viewModel = quietColoursViewModel, onClick = onQuietColours)
+            }
+        }
+    }
+}

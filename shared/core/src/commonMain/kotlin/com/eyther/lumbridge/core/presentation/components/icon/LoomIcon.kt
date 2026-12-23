@@ -30,9 +30,12 @@ import com.eyther.lumbridge.core.generated.resources.icon_edit
 import com.eyther.lumbridge.core.generated.resources.icon_expand
 import com.eyther.lumbridge.core.generated.resources.icon_feed
 import com.eyther.lumbridge.core.generated.resources.icon_food_drink
+import com.eyther.lumbridge.core.generated.resources.icon_games
 import com.eyther.lumbridge.core.generated.resources.icon_gift
 import com.eyther.lumbridge.core.generated.resources.icon_grip
 import com.eyther.lumbridge.core.generated.resources.icon_health
+import com.eyther.lumbridge.core.generated.resources.icon_hide
+import com.eyther.lumbridge.core.generated.resources.icon_hint
 import com.eyther.lumbridge.core.generated.resources.icon_home
 import com.eyther.lumbridge.core.generated.resources.icon_household
 import com.eyther.lumbridge.core.generated.resources.icon_key
@@ -51,6 +54,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_repeat
 import com.eyther.lumbridge.core.generated.resources.icon_settings
 import com.eyther.lumbridge.core.generated.resources.icon_share
 import com.eyther.lumbridge.core.generated.resources.icon_shopping
+import com.eyther.lumbridge.core.generated.resources.icon_show
 import com.eyther.lumbridge.core.generated.resources.icon_star
 import com.eyther.lumbridge.core.generated.resources.icon_tasks
 import com.eyther.lumbridge.core.generated.resources.icon_travel
@@ -102,6 +106,10 @@ fun LoomIcon(
             Glyph.DOCUMENT -> Res.string.icon_document
             Glyph.MOON -> Res.string.icon_moon
             Glyph.KEY -> Res.string.icon_key
+            Glyph.GAMEPAD -> Res.string.icon_games
+            Glyph.HINT -> Res.string.icon_hint
+            Glyph.EYE -> Res.string.icon_show
+            Glyph.EYE_OFF -> Res.string.icon_hide
         },
     )
     Canvas(
@@ -549,6 +557,41 @@ fun LoomIcon(
                 drawCircle(tint, 2.6f * s, Offset(18 * s, 18.5f * s), style = Stroke(1.7f * s))
                 line(8.3f, 10.7f, 15.7f, 6.8f)
                 line(8.3f, 13.3f, 15.7f, 17.2f)
+            }
+            Glyph.GAMEPAD -> {
+                drawRoundRect(
+                    tint,
+                    Offset(2.5f * s, 7 * s),
+                    Size(19 * s, 11 * s),
+                    CornerRadius(5.5f * s),
+                    style = Stroke(1.7f * s),
+                )
+                line(5.8f, 12.5f, 10.2f, 12.5f)
+                line(8f, 10.3f, 8f, 14.7f)
+                drawCircle(tint, 1.1f * s, Offset(15 * s, 13.8f * s))
+                drawCircle(tint, 1.1f * s, Offset(17.6f * s, 11.2f * s))
+            }
+            Glyph.HINT -> {
+                val bulb = Path().apply {
+                    moveTo(9 * s, 17 * s)
+                    cubicTo(9 * s, 14 * s, 5.5f * s, 13 * s, 5.5f * s, 9 * s)
+                    cubicTo(5.5f * s, 0.8f * s, 18.5f * s, 0.8f * s, 18.5f * s, 9 * s)
+                    cubicTo(18.5f * s, 13 * s, 15 * s, 14 * s, 15 * s, 17 * s)
+                    close()
+                }
+                drawPath(bulb, tint, style = Stroke(1.7f * s))
+                line(10f, 20.5f, 14f, 20.5f)
+            }
+            Glyph.EYE, Glyph.EYE_OFF -> {
+                val eye = Path().apply {
+                    moveTo(2.5f * s, 12 * s)
+                    quadraticTo(12 * s, 0.5f * s, 21.5f * s, 12 * s)
+                    quadraticTo(12 * s, 23.5f * s, 2.5f * s, 12 * s)
+                    close()
+                }
+                drawPath(eye, tint, style = Stroke(1.7f * s))
+                drawCircle(tint, 2.8f * s, Offset(12 * s, 12 * s), style = Stroke(1.7f * s))
+                if (glyph == Glyph.EYE_OFF) line(4.5f, 20f, 19.5f, 4f)
             }
             Glyph.HEART -> {
                 val heart = Path().apply {

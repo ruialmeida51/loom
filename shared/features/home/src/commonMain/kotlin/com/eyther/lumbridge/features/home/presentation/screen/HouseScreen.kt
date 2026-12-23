@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -25,6 +26,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.house_details
 import com.eyther.lumbridge.features.home.generated.resources.house_details_description
+import com.eyther.lumbridge.features.home.generated.resources.house_games
+import com.eyther.lumbridge.features.home.generated.resources.house_games_description
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HouseHeader
 import com.eyther.lumbridge.features.home.presentation.components.HousePeople
@@ -45,6 +48,7 @@ fun HouseScreen(
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
+    onGames: () -> Unit,
     onDetails: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -63,6 +67,7 @@ fun HouseScreen(
             onSwitch = onSwitch,
             onPerson = onPerson,
             onInvite = onInvite,
+            onGames = onGames,
             onDetails = onDetails,
         )
     }
@@ -79,6 +84,7 @@ private fun InnerHouseScreen(
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
+    onGames: () -> Unit,
     onDetails: () -> Unit,
 ) {
     LazyColumn(
@@ -115,6 +121,14 @@ private fun InnerHouseScreen(
         }
         item(key = "details") {
             GroupedSurface(modifier = Modifier.padding(LoomSpacing.content)) {
+                NavigationRow(
+                    modifier = Modifier.testTag("open_games"),
+                    title = stringResource(Res.string.house_games),
+                    description = stringResource(Res.string.house_games_description),
+                    glyph = Glyph.GAMEPAD,
+                    onClick = onGames,
+                )
+                LoomDivider()
                 NavigationRow(
                     modifier = Modifier.testTag("open_household_details"),
                     title = stringResource(Res.string.house_details),

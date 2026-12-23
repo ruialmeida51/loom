@@ -36,6 +36,7 @@ kotlin {
             implementation(projects.shared.features.insights)
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.home)
+            implementation(projects.shared.games.hub)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

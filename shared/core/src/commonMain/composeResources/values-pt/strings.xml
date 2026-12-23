@@ -86,4 +86,8 @@
     <string name="icon_document">Documento</string>
     <string name="icon_moon">Aspeto</string>
     <string name="icon_key">Código</string>
+    <string name="icon_games">Jogos</string>
+    <string name="icon_hint">Dica</string>
+    <string name="icon_show">Mostrar</string>
+    <string name="icon_hide">Esconder</string>
 </resources>

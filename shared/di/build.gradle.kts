@@ -21,6 +21,8 @@ kotlin {
             implementation(projects.shared.features.tasks)
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.shopping)
+            implementation(projects.shared.games.common)
+            implementation(projects.shared.games.quietcolours)
             api(libs.koin.core)
             implementation(libs.koin.annotations)
             implementation(libs.koin.viewmodel)

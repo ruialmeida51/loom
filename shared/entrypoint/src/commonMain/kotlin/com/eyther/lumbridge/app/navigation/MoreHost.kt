@@ -22,6 +22,7 @@ import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.Membe
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.navigation.GamesHost
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
 import kotlinx.serialization.modules.subclass
@@ -41,6 +42,7 @@ internal fun MoreHost(
         subclass(MoreDestination.Overview::class)
         subclass(MoreDestination.LegacyReminders::class)
         subclass(MoreDestination.Feed::class)
+        subclass(MoreDestination.Games::class)
         subclass(MoreDestination.HouseholdDetails::class)
         subclass(MoreDestination.MemberProfile::class)
     }
@@ -81,6 +83,7 @@ internal fun MoreHost(
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                         },
                         onInvite = detailsViewModel::onInviteOpened,
+                        onGames = { navigator.navigateTo(MoreDestination.Games) },
                         onDetails = { navigator.navigateTo(MoreDestination.HouseholdDetails) },
                     )
                 }
@@ -111,6 +114,7 @@ internal fun MoreHost(
                 BusyNavigationGuard(busy = detailsState.busy)
             }
             MoreDestination.Feed -> FeedHost(onBack = navigator::goBack)
+            MoreDestination.Games -> GamesHost(onBack = navigator::goBack)
             MoreDestination.LegacyReminders ->
                 LaunchedEffect(Unit) {
                     navigator.resetTo(MoreDestination.Overview)

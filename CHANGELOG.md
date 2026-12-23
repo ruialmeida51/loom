@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- New in House: Games. The first is Quiet Colours, colouring by number with five pictures and patterns that never run out. Drag to colour, pinch to zoom, and pick up where you left off.
 - A brighter Home: a little house under today's sky, what's coming up next, what's left to buy and who owes what, all at a glance.
 - Tap + on Home to add an item or an expense, or + Chore for a chore, without leaving the page.
 - New here? Home now shows three things to get your household started.

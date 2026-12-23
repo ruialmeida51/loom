@@ -23,6 +23,14 @@ for build in (ROOT / 'shared/features').glob('*/build.gradle.kts'):
         if nested != build and 'build' not in nested.relative_to(build.parent).parts:
             issues.append(f'Layer Gradle module: {nested.relative_to(ROOT)}')
 
+for build in (ROOT / 'shared/games').glob('*/build.gradle.kts'):
+    text = build.read_text()
+    games = set(re.findall(r'projects\.shared\.games\.([A-Za-z]+)', text)) - {'common'}
+    if games and build.parent.name != 'hub':
+        issues.append(f'Only the hub may know other games: {build.relative_to(ROOT)}')
+    if re.search(r'projects\.shared\.(?:features|di)\b', text):
+        issues.append(f'Game depends on the rest of the app: {build.relative_to(ROOT)}')
+
 for build in ROOT.rglob('*.gradle.kts'):
     if any(p in ('build', '.gradle') for p in build.relative_to(ROOT).parts):
         continue
@@ -187,6 +195,7 @@ print(f'PASS: {source_count} Kotlin files; feature ownership and package paths m
 print('PASS: domain imports, core boundaries, direct dependencies and acyclic feature graph.')
 print('PASS: production sources contain no demo graph imports or demo feature branches.')
 print('PASS: Gradle uses named project references; features contain no layer modules.')
+print('PASS: Games know only the shared games module, and only the hub knows every game.')
 print('PASS: DI providers stay in shared/di; feature modules do not depend on composition.')
 print('PASS: typed domain failures, resource-backed UI messages, stream naming and explicit imports.')
 print('PASS: screens receive prepared collections; exports and permission decisions stay outside composables.')

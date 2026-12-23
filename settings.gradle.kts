@@ -55,3 +55,9 @@ include(":shared:features:legal")
 include(":shared:features:account")
 
 include(":shared:features:admin")
+
+include(":shared:games:common")
+
+include(":shared:games:hub")
+
+include(":shared:games:quietcolours")

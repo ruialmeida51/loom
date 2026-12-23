@@ -1,0 +1,30 @@
+package com.eyther.lumbridge.games.quietcolours.domain.model
+
+/** What a picture is called. The words live with the screens. */
+enum class PictureTitleDomain {
+    TEATIME,
+    WINDOWSILL,
+    STREET,
+    PLANT_SHELF,
+    BIG_BLOOM,
+    CEILING,
+    CALM_EXPLOSION,
+    BIG_PLATE,
+    DOILY,
+    KITCHEN_FLOOR,
+    BATHROOM,
+    GOOD_TILES,
+    STAIRWELL,
+    DRAGON,
+    WALLPAPER,
+    CARDIGAN,
+    ROOF_TILES,
+    BEHIND_THE_SHED,
+    WEEDS,
+    NOBODY_MOWS,
+    MOON_GARDEN,
+    BUTTON_TIN,
+    POND,
+    MICROSCOPE,
+    TOO_MANY_PLATES,
+}
