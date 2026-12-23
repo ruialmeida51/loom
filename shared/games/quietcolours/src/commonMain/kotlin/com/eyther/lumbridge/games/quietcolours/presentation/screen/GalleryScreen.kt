@@ -96,9 +96,6 @@ private fun InnerGalleryScreen(
             item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
                 CurrentCard(painting = gallery.current, onPicture = onPicture)
             }
-            item(key = "patterns", span = { GridItemSpan(maxLineSpan) }) {
-                PatternsCard(sample = sample, onPatterns = onPatterns)
-            }
             item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
                 SectionTitle(stringResource(Res.string.gallery_pictures))
             }
@@ -108,6 +105,9 @@ private fun InnerGalleryScreen(
                     title = painting.picture.title.getString(),
                     onClick = { onPicture(painting.picture.id) },
                 )
+            }
+            item(key = "patterns", span = { GridItemSpan(maxLineSpan) }) {
+                PatternsCard(sample = sample, onPatterns = onPatterns)
             }
         }
     }

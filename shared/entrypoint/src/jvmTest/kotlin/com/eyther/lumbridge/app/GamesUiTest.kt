@@ -65,7 +65,8 @@ class GamesUiTest {
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             openGames(theme = "DARK")
             onNodeWithTag("open_quiet_colours").performClick()
-            awaitTag("open_patterns")
+            awaitTag("quiet_colours_gallery")
+            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("open_patterns"))
             onNodeWithTag("open_patterns").performClick()
             awaitTag("picture_pattern-1")
             waitForPictures()

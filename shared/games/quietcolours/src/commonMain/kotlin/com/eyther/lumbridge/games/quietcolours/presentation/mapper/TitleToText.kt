@@ -13,11 +13,17 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cardiga
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ceiling
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_doily
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_forest_nap
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_frog_band
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_kitchen_floor
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_microscope
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_moon_garden
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_mushroom_house
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_nobody_mows
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_noodle_shop
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_octopus_tea
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_otters
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_plant_shelf
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pond
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_roof_tiles
@@ -25,8 +31,10 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_stairwe
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_street
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_teatime
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_too_many_plates
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_tree_house
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_wallpaper
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_weeds
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_whale_village
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_windowsill
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -40,6 +48,14 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.STREET -> Res.string.title_street
     PictureTitleDomain.PLANT_SHELF -> Res.string.title_plant_shelf
     PictureTitleDomain.BIG_BLOOM -> Res.string.title_big_bloom
+    PictureTitleDomain.FOREST_NAP -> Res.string.title_forest_nap
+    PictureTitleDomain.FROG_BAND -> Res.string.title_frog_band
+    PictureTitleDomain.OTTERS -> Res.string.title_otters
+    PictureTitleDomain.MUSHROOM_HOUSE -> Res.string.title_mushroom_house
+    PictureTitleDomain.WHALE_VILLAGE -> Res.string.title_whale_village
+    PictureTitleDomain.NOODLE_SHOP -> Res.string.title_noodle_shop
+    PictureTitleDomain.OCTOPUS_TEA -> Res.string.title_octopus_tea
+    PictureTitleDomain.TREE_HOUSE -> Res.string.title_tree_house
     PictureTitleDomain.CEILING -> Res.string.title_ceiling
     PictureTitleDomain.CALM_EXPLOSION -> Res.string.title_calm_explosion
     PictureTitleDomain.BIG_PLATE -> Res.string.title_big_plate

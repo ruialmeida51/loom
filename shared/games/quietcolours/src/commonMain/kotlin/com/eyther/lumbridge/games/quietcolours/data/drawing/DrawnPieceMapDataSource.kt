@@ -16,7 +16,8 @@ import kotlinx.coroutines.withContext
 
 /** Draws every piece in a colour of its own, then reads which colour ended up on top. */
 class DrawnPieceMapDataSource(
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    // Each one needs room for a full picture while it is worked out, so only a few at once.
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(4),
 ) : PieceMapDataSource {
 
     private val mutex = Mutex()
@@ -25,11 +26,14 @@ class DrawnPieceMapDataSource(
     private val kept = linkedMapOf<String, PieceMapDomain>()
 
     override suspend fun getPieceMap(picture: PictureDomain): PieceMapDomain =
+        mutex.withLock { kept[picture.id] }
+            // Outside the lock, so a gallery is worked out side by side.
+            ?: withContext(dispatcher) { draw(picture) }.also { keep(id = picture.id, map = it) }
+
+    private suspend fun keep(id: String, map: PieceMapDomain) =
         mutex.withLock {
-            kept[picture.id] ?: withContext(dispatcher) { draw(picture) }.also { map ->
-                kept[picture.id] = map
-                if (kept.size > KEPT_MAPS) kept.remove(kept.keys.first())
-            }
+            kept[id] = map
+            if (kept.size > KEPT_MAPS) kept.remove(kept.keys.first())
         }
 
     private fun draw(picture: PictureDomain): PieceMapDomain {
@@ -58,7 +62,8 @@ class DrawnPieceMapDataSource(
 
     private companion object {
         const val POINTS_PER_UNIT = 2
-        const val KEPT_MAPS = 12
+        // Every drawn picture, a page of patterns and the one being coloured.
+        const val KEPT_MAPS = 20
         const val OPAQUE = 0xFF shl 24
         const val COLOUR_BITS = 0xFFFFFF
     }

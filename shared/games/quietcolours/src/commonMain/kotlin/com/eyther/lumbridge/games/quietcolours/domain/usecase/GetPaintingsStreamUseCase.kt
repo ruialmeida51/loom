@@ -4,6 +4,9 @@ import com.eyther.lumbridge.games.quietcolours.domain.datasource.PaintingProgres
 import com.eyther.lumbridge.games.quietcolours.domain.datasource.PieceMapDataSource
 import com.eyther.lumbridge.games.quietcolours.domain.model.PaintingDomain
 import com.eyther.lumbridge.games.quietcolours.domain.model.PictureDomain
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -15,7 +18,9 @@ class GetPaintingsStreamUseCase(
     private val paintingProgressDataSource: PaintingProgressDataSource,
 ) {
     operator fun invoke(pictures: List<PictureDomain>): Flow<List<PaintingDomain>> = flow {
-        val maps = pictures.map { pieceMapDataSource.getPieceMap(picture = it) }
+        val maps = coroutineScope {
+            pictures.map { async { pieceMapDataSource.getPieceMap(picture = it) } }.awaitAll()
+        }
         emitAll(
             paintingProgressDataSource.streamProgress(pictures.map { it.id }).map { progress ->
                 pictures.zip(maps) { picture, map ->
