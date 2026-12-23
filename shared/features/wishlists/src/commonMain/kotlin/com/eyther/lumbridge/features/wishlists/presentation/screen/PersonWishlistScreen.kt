@@ -76,6 +76,7 @@ fun PersonWishlistScreen(
             userId = state.page.userId,
             currency = state.page.currency,
             busy = state.page.busy,
+            canAddIdea = state.person != null,
             onWish = onWish,
             onTake = viewModel::onTakeWish,
             onRelease = viewModel::onReleaseWish,
@@ -93,6 +94,7 @@ private fun LazyListScope.personWishlistItems(
     userId: String,
     currency: String,
     busy: Boolean,
+    canAddIdea: Boolean,
     onWish: (wishId: String) -> Unit,
     onTake: (wish: WishDomain) -> Unit,
     onRelease: (wish: WishDomain) -> Unit,
@@ -150,6 +152,7 @@ private fun LazyListScope.personWishlistItems(
                 },
                 glyph = Glyph.GIFT,
                 glyphTone = LoomTone.LILAC,
+                enabled = canAddIdea,
                 onClick = onIdea,
             )
         }

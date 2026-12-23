@@ -166,15 +166,16 @@ private fun LazyListScope.wishlistsItems(
             )
         }
     }
-    if (others.isEmpty())
+    if (others.isNotEmpty())
+        item(key = "ideas") { IdeasSection(lists = lists, others = others, onIdeas = onIdeas) }
+    // Once your own name is there, so are the names of everyone else.
+    if (others.isEmpty() && me != null)
         item(key = "alone") {
             QuietNote(
                 glyph = Glyph.HOUSEHOLD,
                 text = stringResource(Res.string.wish_overview_empty),
             )
         }
-    else
-        item(key = "ideas") { IdeasSection(lists = lists, others = others, onIdeas = onIdeas) }
     item(key = "birthdays") {
         BirthdaysSection(
             reminder = reminder,
