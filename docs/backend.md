@@ -96,16 +96,18 @@ The default allowlist includes BBC, The Guardian, Hacker News, Ars Technica, Fee
 
 Recurring schedules are readable by household members and manageable by their payer, creator, or the household owner. Pause/cancel stop future entries, resuming schedules the next future monthly occurrence, and cancellation retains expense history. Recorded-payment dates use the household timezone and cannot be in the future. Schedule changes increment a version only when values change, preserving compatibility with the minute worker.
 
+## Spending this month
+
+`public.account_month_spending` is a security-invoker view: each person's share of an account's
+expenses per calendar month. Row access follows `expenses`, so it shows nothing a member could not
+already read.
+
 ## Tasks and existing reminder clients
 
 Apply the household-tasks migration before distributing a build with the Tasks tab. The migration
 renames the existing table to `public.tasks`, retaining its row policies, scope trigger, grants and
 realtime publication. Existing records keep notifications enabled. New tasks may omit a date, and
 Loom explicitly disables notifications by default. A notification or repeat requires a date.
-
-`public.account_month_spending` is a security-invoker view: each person's share of an account's
-expenses per calendar month. Row access follows `expenses`, so it shows nothing a member could not
-already read.
 
 `public.reminders` remains a security-invoker compatibility view restricted to dated, notifying
 tasks. Existing mobile clients and push queue workers continue to use that view; legacy realtime

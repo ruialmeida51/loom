@@ -9,6 +9,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 - Use a complete semantic Material color scheme in light and dark. Loom adapts the original
   Lumbridge warm palette; use surface-container roles for grouped content rather than ad hoc fills.
+- The soft colours come from `LoomTone`: a container and the ink that reads on it, in both themes.
+  One lead card or icon per block takes a tone; ordinary rows stay on the card surface.
 - Use bundled Inter for body/controls and Space Grotesk for headings, following Plannot. The shared
   scale uses 20sp sheet titles, 16sp item titles, 14–15sp body copy and 12sp metadata; headings are
   22–28sp. Money uses tabular numerals. Text scales and wraps; never give copy a fixed height.
@@ -35,7 +37,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
   push/pop slides. Android Back from a non-Home root returns Home; only Home root exits.
-- Root toolbars contain household selection and the global profile. Selectors use a label-adjacent
+- Home carries household selection and the way to You. House opens the same chooser from its name;
+  Shopping, Plan and Money start with their own heading. Selectors use a label-adjacent
   caret and generous touch areas. Child Hosts own Back, title and contextual actions. Global account
   remains outside household scope; sign-out belongs there.
 - Forward and backward navigation use one direction policy, including system/predictive Back and
@@ -47,8 +50,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   Close or replace a sheet rather than stacking sheets.
 - All form sheets stack full-width primary Save above full-width outlined Cancel, with consistent
   spacing. Labels may wrap at larger text sizes; fields scroll above this fixed footer. Read-only sheets say Close; immediate-selection
-  managers omit Cancel/Done. Optional task date controls stay compact, with a gap before the consistently
-  outlined 48dp remove-date control. Menus anchor to their caret or overflow icon, not the full row.
+  managers omit Cancel/Done. A task due on a day but at no hour picks
+  the Any time pill. Menus anchor to their caret or overflow icon, not the full row.
 - Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
   Dialogs are for brief confirmations. Confirm sign out, destructive shared deletes and invitation
   revocation. Keep retryable failures in context and disable competing dismissal/actions during a write.
@@ -140,9 +143,9 @@ and current balances. History is grouped under the day each record was
 added. Rows prioritize title and total, then payer; a row shows its own date only when it differs
 from the heading.
 Expense details expose Edit/Delete in their Host toolbar menu. Prioritize total/title and personal
-share, then grouped payer/date/account metadata and named participant shares. Green payer/owner cues
-include labels; an expense allocation is not an outstanding debt. Confirmations pair outlined Cancel
-with a filled destructive action. Repayments use personal wording and named Paid by/Received by rows.
+share, then grouped payer/date/account metadata and named participant shares. An expense allocation
+is not an outstanding debt. Confirmations pair outlined Cancel
+with a filled destructive action. Repayments use personal wording and named Who paid/Who got it rows.
 
 House opens on `HouseScene`, drawn up to the top edge, with everyone's face over it and what stands
 between each of them and you on the everyday account. The household's name opens the chooser; a face
@@ -165,7 +168,7 @@ Use stable item keys and immutable presentation collections. Serialize stream re
 equal snapshots; stale responses must not undo acknowledged shopping changes. Shimmer reads its
 animation in drawing rather than recomposing its entire skeleton every frame.
 
-Finish with the [reviewer procedure](../ai/agents/AGENTS_REVIEWER.agent.md) after validation and fixes.
+Finish with [the audit](../ai/SKILLS_AUDIT.md) after validation and fixes.
 Review light/dark, narrow screens, large text, empty/loading/error, real IME, system/toolbar Back,
 sheet cancellation and background/resume with a draft. Desktop captures validate shared layout;
 Android system bars/IME and iOS gestures require native verification. Keep those limits explicit.
@@ -177,8 +180,8 @@ preceding root; left swipe moves it out. Accessibility actions provide the same 
 geometry. Parent completion includes children. Moving a parent moves its children; deleting it
 promotes surviving children, and Undo restores the relationship when versions still match.
 
-Receipt capture is optional within the expense form. The compact Add receipt row opens a
-Camera/Gallery menu anchored to its overflow control. A local preview is kept through upload retries;
+Receipt capture is optional within the expense form. The Receipt pill beside the
+day and Repeat opens a Camera/Gallery menu anchored to it. A local preview is kept through upload retries;
 financial writes are not repeated after an attachment failure. Details opens a dedicated photo viewer
 with pinch/pan, zoom buttons and Reset. Persistent photo deletion is confirmed; draft discard is direct.
 The photo picker is remembered at the Screen root so a system picker does not depend on a sheet's
@@ -204,11 +207,12 @@ standalone icons still identify the target.
 ## Optional data and notification consent
 
 Use Plannot's independent analytics/crash switches in a startup sheet, off by default. Essential
-services are explained separately. Allow all and Save choices have equal prominence and full-width
-vertical placement. Dismissing declines new optional categories while preserving any older analytics
-choice; persist the answer so resume does not repeat the sheet. My account opens the same chooser.
+services are explained separately. A filled Save keeps the
+switches as they are; an outlined Allow both sits under it, so accepting is never the easier choice. Dismissing declines new optional categories while preserving any older analytics
+choice; persist the answer so resume does not repeat the sheet. What you share, in You, opens the
+same chooser.
 Notification priming is contextual to creating or viewing a dated notification task, or enabling
-notifications in My account. Only Allow opens the OS prompt; Not now persists. Denied permissions
+notifications in You. Only Allow opens the OS prompt; Not now persists. Denied permissions
 lead to system settings, with registration checked on return from that explicit action.
 
 Expense and reimbursement history share compact card geometry and anchored Edit/Delete overflow
@@ -222,8 +226,8 @@ section geometry; initial/manual refresh retain the existing minimum duration.
 ## Root geometry and recurring management (18 November 2026)
 
 All five roots use core's rootContentPadding: 16 dp top/side gutters,
-with RootHeading aligning static titles and selectors to the same 48 dp header geometry. with Home's edge-to-edge feed
-retained and feature-specific FAB/IME clearance. Root headings use the same title-to-content rhythm;
+with RootHeading aligning static titles and selectors to the same 48 dp header geometry
+and feature-specific FAB/IME clearance. Root headings use the same title-to-content rhythm;
 checklist rows stay compact. Loaded, empty and loading states retain their grouping.
 
 Active and paused recurring bills open a dedicated full-screen editor. Reuse expense capture fields

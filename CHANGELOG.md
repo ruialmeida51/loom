@@ -26,6 +26,7 @@
 - Tapping a chore reminder now opens Plan.
 - Dark mode: calmer green buttons, and people keep the same colour in light and dark.
 - The privacy question is shorter, with Save as the main button, and both choices still start off.
+- Chores that take turns show whose turn is next in Plan.
 
 ## [4.0.32] - 2026-12-02
 

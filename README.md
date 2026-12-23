@@ -81,6 +81,7 @@ shared/
     feed/                    domain/ · data/ · presentation/
     insights/                domain/ · data/
     settings/                domain/ · data/ · presentation/
+    admin/                   domain/ · data/ · presentation/
     analytics/               domain/ · data/ · presentation/
     legal/                   domain/ · data/ · presentation/
 supabase/                    Versioned schema, functions, schedules, database integration tests
@@ -126,7 +127,7 @@ For the desktop development preview, `desktopApp` starts the dedicated `LoomDemo
 ./gradlew :shared:di:jvmTest :shared:core:jvmTest \
   :shared:features:authentication:jvmTest :shared:features:analytics:jvmTest \
   :shared:features:account:jvmTest :shared:features:home:jvmTest \
-  :shared:features:settings:jvmTest \
+  :shared:features:settings:jvmTest :shared:features:admin:jvmTest \
   :shared:features:household:jvmTest :shared:features:shopping:jvmTest \
   :shared:features:expenses:jvmTest :shared:features:feed:jvmTest \
   :shared:features:insights:jvmTest :shared:features:tasks:jvmTest \

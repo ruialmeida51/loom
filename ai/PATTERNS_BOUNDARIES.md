@@ -8,7 +8,8 @@ Authority: [engineering conventions](../AGENTS.md). Adapted from Plannot's
 - Feature models stay in their feature; dependencies between features are explicit and acyclic.
 - Core owns generic infrastructure/components, never household, shopping or financial concepts.
 - Screens collect state and own effects. InnerScreens take individual values/callbacks, never VMs/state bags.
-- Hosts own routes, shared VM stores and sheet controllers. Each navigable workflow has its own screen/VM.
+- Hosts own routes, shared VM stores and sheet controllers. Each navigable workflow has its own
+  screen/VM; views of one loaded ledger share its VM.
 - Private inputState is authoritative; observeWith mirrors it into public state.
 - Reducers build from named oldState and are pure. No effects, clock reads or stale captured copies.
 - Data maps transport failures into typed AppError families. Only data checks HTTP/SQL codes or raw messages.

@@ -7,10 +7,9 @@ Use disposable PostgreSQL for RLS, atomicity, invitation expiry/revocation/guess
 Mock HTTP proves wire mapping, not authorization. Use native Android tests for IME, touch geometry,
 refresh gestures, background/resume and system Back. JVM Compose tests cover state-driven UI flows.
 
-Run tools/audit_project.py; appropriate Gradle JVM/common/Android builds; database integration checks;
+Run ./gradlew detekt and tools/audit_project.py; appropriate Gradle JVM/common/Android builds; database integration checks;
 release tools tests when affected. No concurrent Gradle processes. iOS verification requires macOS/Xcode.
 Record actual checks and gaps. Screenshots/previews do not by themselves prove device behavior.
 
-Finish with [the reviewer checklist](agents/AGENTS_REVIEWER.agent.md) against origin/main, after all
-fixes. Recheck changed code after audit fixes. Findings include path:line, severity, problem and concrete
-fix; report pass / pass with remaining findings / needs revision and validation limits.
+Finish with [the audit](SKILLS_AUDIT.md) of the whole change after validation, and audit again what its
+fixes changed. Say which checks could not run.

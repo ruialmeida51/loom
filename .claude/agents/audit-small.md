@@ -1,6 +1,6 @@
 ---
 name: audit-small
-description: The single pass of a small Loom audit (under about 150 changed Kotlin lines, or strings and docs only). Runs as part of the audit skill, on a brief naming the code and commits to review.
+description: The single pass of a small Loom audit, as sized in ai/SKILLS_AUDIT.md. Runs as part of the audit skill, on a brief naming the code and commits to review.
 tools: Read, Grep, Glob
 model: inherit
 ---

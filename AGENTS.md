@@ -4,7 +4,7 @@ Loom focuses on household management for roommates and couples. Follow the deliv
 
 Follow the Plannot-derived architecture described in `docs/architecture.md` and the screen and interaction language in `docs/design-language.md`.
 
-- Use the [Loom patterns skill](.agents/skills/loom-patterns/SKILL.md) when implementing or reviewing UI. The guides in `ai/` adapt Plannot's patterns; finish with the [reviewer checklist](ai/agents/AGENTS_REVIEWER.agent.md) against the final diff after fixes and validation.
+- Use the [Loom patterns skill](.agents/skills/loom-patterns/SKILL.md) when implementing or reviewing UI. The guides in `ai/` adapt Plannot's patterns; finish with [the audit](ai/SKILLS_AUDIT.md) of the final diff after fixes and validation.
 - Use filled primary, tonal/outlined secondary buttons and grouped navigation rows; avoid text buttons for app actions. The two text-styled exceptions are SectionTitle's header link (such as All tasks) and the snackbar's Undo action, both with 44dp targets. Destructive actions use a filled or outlined destructive button (with loading support), never a text button. A menu may open the confirmation, whose confirm control follows this rule.
 - All labelled action buttons delegate to core's DefaultLoomButton through LoomButton, LoomSecondaryButton or DestructiveButton. Follow Plannot's pill shape, shared minimum touch height and label-preserving loading state; do not add feature-owned Material Button/OutlinedButton variants. Selection chips, navigation rows, icon controls and FABs retain their own semantics.
 - Brief date/time and confirmation dialogs use DialogActions with two equally weighted controls. This is the explicit exception to vertically stacked full-width form-sheet footers.

@@ -45,7 +45,7 @@ Terms from other projects' checklists map here as: Scene → Screen (owns the VM
 Read [PATTERNS_BOUNDARIES](../PATTERNS_BOUNDARIES.md).
 
 - `Host → Screen → ViewModel → UseCase → DataSource`; no Repository layer or skipped boundary.
-- Screen owns injection, `platformCollectAsStateOnStart()` and `Handle*`; InnerScreen receives
+- The Host supplies the ViewModel. Screen owns `platformCollectAsStateOnStart()` and `Handle*`; InnerScreen receives
   individual values and callbacks, never the whole VM State or a controller bag.
 - UI interaction state belongs in the VM; business policy belongs in domain models/policies or
   UseCases; wire parsing and request/response mapping belong in data.
@@ -189,15 +189,5 @@ Read [PATTERNS_DI](../PATTERNS_DI.md).
 
 ## Findings
 
-For every finding record:
-
-`path:line | category | blocking / should-fix / nit | problem in one sentence | concrete fix`
-
-- **blocking:** correctness/security bug, broken build or violation of a hard boundary.
-- **should-fix:** material inconsistency, missing handling or avoidable complexity.
-- **nit:** small readability/maintenance improvement.
-
-Group by severity and separate current-change findings from unrelated legacy findings. Finish with
-`pass`, `pass with remaining findings`, or `needs revision`, plus validation limits. When acting only
-as reviewer, provide findings without modifying code. During implementation, fix scoped findings and
-repeat the final review.
+Record and grade each finding the way [the audit](../SKILLS_AUDIT.md#2-find) describes: evidence, no
+fix and no verdict. Separate findings in the current change from older ones it did not touch.

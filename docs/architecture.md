@@ -37,6 +37,7 @@ Sharing a model does not change which domain owns it. A feature imports another 
 | `account/domain/model` | Global profile and nickname, independent of household membership |
 | `expenses/domain/model` | Spending accounts, participants, integer money, split methods, repayments, and ledger rules |
 | `authentication/data/local` | Secure authentication session serialization over core's native storage |
+| `admin` | Totals and system health for Loom's own administrators; the server checks the allowlist on every call |
 | `settings` | Local preferences, combined usage-data consent, contextual notification prompts and push-device registration |
 | `insights/data/export` | Native monthly-statement CSV sharing |
 | `analytics` | Typed consent state and event vocabulary, local consent storage, and native Firebase Analytics adapters |
@@ -64,7 +65,7 @@ All provider declarations live in `shared/di`, organized by application/account/
 
 `HouseholdHost` owns five peer tabs: Home, Shopping, Plan, Money and House. Each has a feature Host that owns its toolbar and child stack. Home renders a compact portal toolbar with household selector and profile avatar, and House draws to the top edge with the selector in its heading; child destinations replace it with Back/title/actions. Home opens task creation in place and its expense shortcut within its own stack. TasksHost owns Plan, which lays chores and the everyday account's bills around a calendar (tasks depends on expenses for them); MoreHost owns House, whose root and household details share one details ViewModel so the invitation sheet opens over either; it introduces no shared feature models or domain module. Balances owns account management, expense details/editing and recurrence. `ExpenseFormHost` owns split and date sheets. Payment details and create/edit forms have their own Hosts and expenses-feature Screen/contract/ViewModel; the overview owns neither payment inputs nor payment sheets. Both record details refresh silently when returning from a child form. Each split opening gets a scoped ViewModel store; dismissing it destroys only the unconfirmed split draft. Core owns only generic toolbar, sheet and navigation infrastructure.
 
-Android Back pops a child first, then returns Shopping/Money/Tasks/More roots to Home. Only Home root leaves the app. Tab transitions fade; child transitions slide in the appropriate forward/back direction. Navigation decorators retain per-tab stores, and the household graph stays alive through account/chooser visits. Safe-area padding is applied and consumed once by the owning scaffold.
+Android Back pops a child first, then returns the Shopping, Plan, Money and House roots to Home. Only Home root leaves the app. Tab transitions fade; child transitions slide in the appropriate forward/back direction. Navigation decorators retain per-tab stores, and the household graph stays alive through account/chooser visits. Safe-area padding is applied and consumed once by the owning scaffold.
 
 ## Data and money
 
@@ -94,7 +95,7 @@ The private worker tables deny client access. The worker secret is generated int
 
 Features own their string/plural catalogs and presentation message mappings. Domain failures use typed errors. Non-Composable presentation mappers produce `TextResource`; ViewModels store those resources in error, info, and undo state, and Compose resolves them for the current locale. App routes and generic components own their respective catalogs. Build dependencies use Gradle-generated references such as `projects.shared.features.household`, with `TYPESAFE_PROJECT_ACCESSORS` enabled.
 
-Run `python3 tools/audit_project.py` to check package paths, feature dependencies, domain imports, demo isolation, typed error boundaries, transport-model files/annotations, stream naming, explicit imports, UI resource use, and named project references.
+Run `./gradlew detekt` for the house rules and `python3 tools/audit_project.py` to check package paths, feature dependencies, domain imports, demo isolation, typed error boundaries, transport-model files/annotations, stream naming, explicit imports, UI resource use, and named project references.
 
 ## Screen and sheet ownership
 
@@ -126,8 +127,8 @@ GetFeedPageUseCase. Source IDs and unread status filter server-side before a 20-
 published-at/ID cursor has matching indexes and avoids OFFSET. The data adapter parses timestamps
 to Instant and reads one extra row to determine whether another page exists. Request generations
 discard stale filter/page results; append errors retain existing rows and cursor. The reader is a
-stable snapshot refreshed explicitly or on return from management, and Home retains a bounded live
-three-article stream. Both reads use the existing authenticated session/recovery gate. A
+stable snapshot refreshed explicitly or on return from management, and Home shows the latest three
+in their own bounded read. Both use the existing authenticated session/recovery gate. A
 security-invoker subscription view obtains publisher titles under existing household RLS; no
 privileged function, new writes or customer data duplication is introduced.
 

@@ -9,8 +9,8 @@ author and [the audit](./SKILLS_AUDIT.md).
 
 ## Calls and `copy`
 
-- A `copy` inside `update { }` or `updateState { }` puts each field on its own line with a trailing
-  comma, even a single one. **detekt**
+- A `copy` inside `update { }` or `updateState { }` puts each field on its own line, even a single
+  one. **detekt** Each field ends with a comma.
 - The `update { }` parameter is always `oldState`, for input and output state alike. **detekt**
 - Two or more arguments to a composable, a constructor or a state take one named argument per line
   once they no longer read as one short call.
@@ -54,8 +54,10 @@ modifier = Modifier
 ## Handlers read top to bottom
 
 A handler is named locals, a blank line, then the state update. Work the value out first and name
-it; the `update` lambda only assigns. That lambda re-runs when a write races it, so it never
-launches, emits or calls a use case. **detekt**
+it; the `update` lambda only assigns.
+
+That lambda re-runs when a write races it, so it never launches, emits or calls a use case.
+**detekt**
 
 A blank line separates logical steps. When an outcome has several branches, name each transition as
 a private state extension rather than growing the `when` inside `update`.
@@ -128,8 +130,8 @@ override fun onListSelected(id: String) {
 - `📝` for debug, `💥` for errors. No other emoji.
 - Name the function, and only the ids, switches and modes it received. Never log what someone typed,
   a name, an email, an amount, a password, a token or a code.
-- An error line is a plain sentence and passes the throwable. `SupabaseAccess` logs every failed
-  server call once, so a ViewModel does not log the same failure again.
+- An error line is a plain sentence and passes the throwable. `SupabaseAccess` logs a
+  failed `read`, `write` or `watch`, so a ViewModel does not log the same failure again.
 - Installed builds drop debug lines and print only the types of an error, never its message.
 - Tests pass `LogManager()`, which has no loggers and stays silent.
 
