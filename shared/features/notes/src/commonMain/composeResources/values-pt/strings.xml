@@ -5,7 +5,6 @@
     <string name="error_too_many">Já não cabem mais notas. Apaga uma primeiro.</string>
     <string name="notes_tab">Notas</string>
     <string name="notes_whats_new">Novidades</string>
-    <string name="notes_add">Adicionar uma nota</string>
     <string name="notes_new">Nova nota</string>
     <string name="notes_edit_title">Editar nota</string>
     <string name="notes_kind_wifi">Wi-Fi</string>

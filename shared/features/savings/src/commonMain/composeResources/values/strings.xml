@@ -9,8 +9,6 @@
     <string name="error_not_a_member">That person no longer lives here.</string>
     <string name="savings_add_money">Add money</string>
     <string name="savings_take_out">Take out</string>
-    <string name="savings_new_goal">New goal</string>
-    <string name="savings_edit_goal">Edit goal</string>
     <string name="savings_by_month">By %1$s</string>
     <string name="savings_of">of %1$s</string>
     <string name="savings_saved_of">%1$s of %2$s</string>
@@ -36,9 +34,7 @@
     <string name="savings_your_schedule">You add %1$s every month</string>
     <string name="savings_schedule_next">Next on %1$s</string>
     <string name="savings_delete">Delete</string>
-    <string name="savings_edit">Edit</string>
     <string name="savings_cancel">Cancel</string>
-    <string name="savings_goal_options">Goal options</string>
     <string name="savings_entry_options">Options for %1$s</string>
     <string name="savings_delete_goal_title">Delete this goal?</string>
     <string name="savings_delete_goal_message">%1$s and everything put aside for it will be gone for everyone at home.</string>

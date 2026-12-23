@@ -214,8 +214,6 @@
     <string name="people_two">%1$s e %2$s</string>
     <string name="people_more">%1$s, %2$s e mais %3$d</string>
     <string name="bills_next">Próxima: %1$s, %2$s</string>
-    <string name="history_today">Hoje</string>
-    <string name="history_yesterday">Ontem</string>
     <string name="settle_for_account">De %1$s</string>
     <string name="settle_for_shared">Por despesas partilhadas</string>
     <string name="settle_remind">Lembrar</string>

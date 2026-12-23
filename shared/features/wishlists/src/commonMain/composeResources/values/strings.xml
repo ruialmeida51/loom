@@ -28,8 +28,6 @@
     <string name="wish_my_birthday">My birthday</string>
     <string name="wish_my_birthday_on">Day and month only, %1$s</string>
     <string name="wish_my_birthday_off">Day and month only, if you like</string>
-    <string name="wish_their_list">%1$s’s wishlist</string>
-    <string name="wish_my_list">My wishlist</string>
     <string name="wish_secret_list">%1$s can’t see any of this: not who took what, not that anything was taken.</string>
     <string name="wish_get_it">I’ll get it</string>
     <string name="wish_you_undo">You, undo</string>
@@ -64,7 +62,6 @@
     <string name="wish_cancel">Cancel</string>
     <string name="wish_delete_title">Delete this wish?</string>
     <string name="wish_delete_message">%1$s leaves your list. Loom won’t tell you if someone had taken it.</string>
-    <string name="wish_page_title">%1$s, for %2$s</string>
     <string name="wish_promised">of %1$s promised</string>
     <string name="wish_to_go">%1$s to go</string>
     <string name="wish_all_there">It’s all there</string>
@@ -103,7 +100,6 @@
     <string name="wish_your_part">Your part</string>
     <string name="wish_part_left">Up to %1$s</string>
     <string name="wish_take_back">Take my part back</string>
-    <string name="wish_ideas_for">Ideas for %1$s</string>
     <string name="wish_only_you_see">Only you can see these</string>
     <string name="wish_some_shared">%1$s can’t see any of these</string>
     <string name="wish_new_idea">New idea</string>

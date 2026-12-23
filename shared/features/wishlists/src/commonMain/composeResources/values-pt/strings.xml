@@ -28,8 +28,6 @@
     <string name="wish_my_birthday">O meu aniversário</string>
     <string name="wish_my_birthday_on">Só o dia e o mês, %1$s</string>
     <string name="wish_my_birthday_off">Só o dia e o mês, se quiseres</string>
-    <string name="wish_their_list">Lista de %1$s</string>
-    <string name="wish_my_list">A minha lista</string>
     <string name="wish_secret_list">%1$s não vê nada disto: nem quem ficou com o quê, nem que alguém ficou com alguma coisa.</string>
     <string name="wish_get_it">Eu ofereço</string>
     <string name="wish_you_undo">Tu, desfazer</string>
@@ -64,7 +62,6 @@
     <string name="wish_cancel">Cancelar</string>
     <string name="wish_delete_title">Apagar este desejo?</string>
     <string name="wish_delete_message">%1$s sai da tua lista. O Loom não te diz se alguém tinha ficado com ele.</string>
-    <string name="wish_page_title">%1$s, para %2$s</string>
     <string name="wish_promised">de %1$s prometidos</string>
     <string name="wish_to_go">Faltam %1$s</string>
     <string name="wish_all_there">Já está tudo</string>
@@ -103,7 +100,6 @@
     <string name="wish_your_part">A tua parte</string>
     <string name="wish_part_left">Até %1$s</string>
     <string name="wish_take_back">Retirar a minha parte</string>
-    <string name="wish_ideas_for">Ideias para %1$s</string>
     <string name="wish_only_you_see">Só tu vês isto</string>
     <string name="wish_some_shared">%1$s não vê nada disto</string>
     <string name="wish_new_idea">Nova ideia</string>

@@ -9,8 +9,6 @@
     <string name="error_not_a_member">Essa pessoa já não vive cá em casa.</string>
     <string name="savings_add_money">Adicionar dinheiro</string>
     <string name="savings_take_out">Tirar</string>
-    <string name="savings_new_goal">Nova meta</string>
-    <string name="savings_edit_goal">Editar meta</string>
     <string name="savings_by_month">Até %1$s</string>
     <string name="savings_of">de %1$s</string>
     <string name="savings_saved_of">%1$s de %2$s</string>
@@ -36,9 +34,7 @@
     <string name="savings_your_schedule">Adicionas %1$s todos os meses</string>
     <string name="savings_schedule_next">Próxima a %1$s</string>
     <string name="savings_delete">Apagar</string>
-    <string name="savings_edit">Editar</string>
     <string name="savings_cancel">Cancelar</string>
-    <string name="savings_goal_options">Opções da meta</string>
     <string name="savings_entry_options">Opções de %1$s</string>
     <string name="savings_delete_goal_title">Apagar esta meta?</string>
     <string name="savings_delete_goal_message">%1$s e tudo o que foi posto de lado desaparecem para toda a gente cá de casa.</string>

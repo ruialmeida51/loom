@@ -19,6 +19,14 @@
 - Recurring bills are now called Regular bills, and show what they come to each month.
 - Splits, payments, expense details and new accounts share the same brighter look.
 - House has a new look: your home, everyone in it and who owes what. Tap a face to see that person, or + to bring someone in.
+- Dinner, in House: pick something for tonight or let Loom shuffle, plan the week and share out the cooking. It starts with Portuguese classics, and you can add your own meals.
+- Dinner puts what's missing on your shopping list, scaled to how many of you are eating.
+- Savings, in House: goals you save for together, with who put in what and how much a month gets you there. Loom keeps count, and the money stays in your bank.
+- Wishlists, in House: write down what you'd like, and quietly say "I'll get it" on somebody else's list. They never see it.
+- Chip in for a present together, keep private gift ideas, and get a reminder before birthdays.
+- Notes, in House: the Wi-Fi password, the plumber, the spare key and bin days, where everyone can find them.
+- What's new, in House, shows what everyone has been up to at home.
+- Tonight's dinner shows on Home, with who is cooking.
 - Your invitation code is bigger, easy to read out, and no longer covered by a message.
 - Your own page is tidier, with one place for how people pay you, how Loom looks and your privacy.
 - Signing in is simpler: Google, a code by email or a password. The code goes in by itself once you type the last digit.

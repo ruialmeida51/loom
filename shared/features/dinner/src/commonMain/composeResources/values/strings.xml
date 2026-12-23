@@ -7,7 +7,6 @@
     <string name="error_not_found">This meal is gone. Pick another one.</string>
     <string name="error_too_many">There is no room for more meals. Delete one first.</string>
     <string name="error_not_a_member">That person no longer lives here.</string>
-    <string name="dinner_title">What’s for dinner?</string>
     <string name="dinner_tonight">Tonight</string>
     <string name="dinner_this_week">This week</string>
     <string name="dinner_last_cooked">last cooked %1$s</string>
@@ -28,11 +27,8 @@
     <string name="dinner_you_cook">You cook</string>
     <string name="dinner_cooks">%1$s cooks</string>
     <string name="dinner_cooked">Cooked</string>
-    <string name="dinner_cooked_by">Cooked by %1$s</string>
-    <string name="dinner_cooked_by_you">Cooked by you</string>
     <string name="dinner_you_may_need">You may need</string>
     <string name="dinner_already_on_list">Already on %1$s: %2$s</string>
-    <string name="dinner_all_set">Everything is on the list or at home.</string>
     <string name="dinner_pick_meal">Pick a meal</string>
     <string name="dinner_leftovers">Leftovers</string>
     <string name="dinner_nobody_cooks">Nobody cooks</string>
@@ -61,8 +57,6 @@
     <string name="dinner_add_to">Add %1$d to %2$s</string>
     <string name="dinner_plan_it">Plan it</string>
     <string name="dinner_gone">This meal is gone.</string>
-    <string name="dinner_meal_options">Meal options</string>
-    <string name="dinner_edit">Edit</string>
     <string name="dinner_delete">Delete</string>
     <string name="dinner_cancel">Cancel</string>
     <string name="dinner_delete_title">Delete this meal?</string>
@@ -70,8 +64,6 @@
     <string name="dinner_restore">Go back</string>
     <string name="dinner_restore_title">Go back to the original?</string>
     <string name="dinner_restore_message">Your changes to %1$s will be gone, and the original recipe comes back.</string>
-    <string name="dinner_new_meal">New meal</string>
-    <string name="dinner_edit_meal">Edit meal</string>
     <string name="dinner_field_meal">Meal</string>
     <string name="dinner_field_time">Time</string>
     <string name="dinner_field_serves">Serves</string>

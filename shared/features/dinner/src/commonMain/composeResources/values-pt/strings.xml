@@ -7,7 +7,6 @@
     <string name="error_not_found">Este prato já não existe. Escolhe outro.</string>
     <string name="error_too_many">Já não cabem mais pratos. Apaga um primeiro.</string>
     <string name="error_not_a_member">Essa pessoa já não vive cá em casa.</string>
-    <string name="dinner_title">O que é o jantar?</string>
     <string name="dinner_tonight">Hoje</string>
     <string name="dinner_this_week">Esta semana</string>
     <string name="dinner_last_cooked">feito %1$s</string>
@@ -28,11 +27,8 @@
     <string name="dinner_you_cook">Cozinhas tu</string>
     <string name="dinner_cooks">Cozinha %1$s</string>
     <string name="dinner_cooked">Feito</string>
-    <string name="dinner_cooked_by">Feito por %1$s</string>
-    <string name="dinner_cooked_by_you">Feito por ti</string>
     <string name="dinner_you_may_need">Pode fazer falta</string>
     <string name="dinner_already_on_list">Já em %1$s: %2$s</string>
-    <string name="dinner_all_set">Está tudo na lista ou em casa.</string>
     <string name="dinner_pick_meal">Escolher um prato</string>
     <string name="dinner_leftovers">Sobras</string>
     <string name="dinner_nobody_cooks">Ninguém cozinha</string>
@@ -61,8 +57,6 @@
     <string name="dinner_add_to">Juntar %1$d a %2$s</string>
     <string name="dinner_plan_it">Planear</string>
     <string name="dinner_gone">Este prato já não existe.</string>
-    <string name="dinner_meal_options">Opções do prato</string>
-    <string name="dinner_edit">Editar</string>
     <string name="dinner_delete">Apagar</string>
     <string name="dinner_cancel">Cancelar</string>
     <string name="dinner_delete_title">Apagar este prato?</string>
@@ -70,8 +64,6 @@
     <string name="dinner_restore">Repor</string>
     <string name="dinner_restore_title">Voltar ao original?</string>
     <string name="dinner_restore_message">As vossas alterações a %1$s desaparecem e a receita original volta.</string>
-    <string name="dinner_new_meal">Novo prato</string>
-    <string name="dinner_edit_meal">Editar prato</string>
     <string name="dinner_field_meal">Prato</string>
     <string name="dinner_field_time">Tempo</string>
     <string name="dinner_field_serves">Para quantos</string>

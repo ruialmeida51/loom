@@ -46,7 +46,7 @@ def build(output, allow_draft=False, milestones=None):
     pages = {
         '': ('Life, woven together.', f'''
             <p class="lead">A little less household admin. A little more life together.</p>
-            <p>Loom helps roommates and couples manage shared shopping lists, reminders, expenses, recurring bills and household feeds.</p>
+            <p>Loom helps roommates and couples manage shared shopping lists, reminders, expenses, recurring bills, dinners, savings goals, wishlists, house notes and household feeds.</p>
             {milestone_cards(milestones)}
             <div class="cards">
                 <a href="{prefix}/privacy/"><strong>Your privacy</strong><span>Understand the data behind your household.</span></a>
@@ -62,6 +62,7 @@ def build(output, allow_draft=False, milestones=None):
               <li><strong>Account information:</strong> your email address, account identifier, display name and authentication/session information. You can use Google sign-in or an email/password account. When you choose Google, Google supplies account identifiers, email and profile information (such as your name or profile image) to Supabase Auth; we do not receive your Google password. Supabase Auth handles authentication; Loom stores sessions using the operating system's protected storage. Choosing Google sign-in does not enable optional analytics.</li>
               <li><strong>Household information:</strong> household names, membership and roles, invitations, chosen currency and timezone.</li>
               <li><strong>Shared content:</strong> shopping lists and items, reminder titles and schedules, expenses, participants and shares, repayment records, recurring schedules and monthly statement snapshots.</li>
+              <li><strong>What your home keeps together:</strong> meals and dinner plans, savings goals and the amounts you record towards them, house notes, wishes, gift ideas and birthdays (day and month, never the year). House notes can hold contacts or a Wi-Fi password, so add only what your household should see. Your gift ideas stay private unless you share them, and Loom does not show the owner of a wish who has taken it unless a giver chooses to after their birthday.</li>
               <li><strong>Optional receipt photos:</strong> one photo you choose to attach to an expense, from the camera or photo picker. The app resizes and re-encodes the selected image before uploading it to private Supabase Storage. Members who can access the expense can view its receipt. Photos may contain personal or payment information visible in the image.</li>
               <li><strong>Feed information:</strong> RSS/Atom subscription URLs and your article-read state.</li>
               <li><strong>Device preferences:</strong> theme, independent analytics/crash-report consent and notification preferences. Enabling push notifications registers a device token and platform with Loom for delivery. The Firebase Messaging SDK can initialize installation and delivery identifiers when the Android app starts, separately from optional usage analytics.</li>
