@@ -63,4 +63,28 @@
   <string name="member_profile_from_account">For Everyday</string>
   <string name="house_menu">Household options</string>
   <string name="house_invite_someone">Invite someone</string>
+  <string name="home_next_dinner">%1$s for dinner</string>
+  <string name="home_next_you_cook">You cook</string>
+  <string name="home_next_cooks">%1$s cooks</string>
+  <string name="home_next_tonight">Tonight</string>
+  <string name="house_dinner">Dinner</string>
+  <string name="house_savings">Savings</string>
+  <string name="house_wishlists">Wishlists</string>
+  <string name="house_notes">Notes</string>
+  <string name="house_dinner_tonight">%1$s tonight</string>
+  <string name="house_dinner_leftovers">Leftovers tonight</string>
+  <string name="house_dinner_away">Away tonight</string>
+  <string name="house_dinner_empty">Pick something for tonight</string>
+  <string name="house_dinner_about">What to cook this week</string>
+  <string name="house_savings_progress">%1$s, %2$d%</string>
+  <string name="house_savings_about">Save for something together</string>
+  <string name="house_birthday_today">%1$s’s birthday today</string>
+  <string name="house_wishlists_about">Wishes and birthdays</string>
+  <string name="house_notes_about">Wi-Fi, contacts, bins</string>
+  <string name="house_news">What’s new</string>
+  <string name="house_see_all">See all</string>
+  <plurals name="house_birthday_in">
+      <item quantity="one">%2$s in %1$d day</item>
+      <item quantity="other">%2$s in %1$d days</item>
+  </plurals>
 </resources>

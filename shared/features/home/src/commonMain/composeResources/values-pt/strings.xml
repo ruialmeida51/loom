@@ -63,4 +63,28 @@
     <string name="member_profile_from_account">Do Dia a dia</string>
     <string name="house_menu">Opções da casa</string>
     <string name="house_invite_someone">Convidar alguém</string>
+    <string name="home_next_dinner">Jantar: %1$s</string>
+    <string name="home_next_you_cook">Cozinhas tu</string>
+    <string name="home_next_cooks">Cozinha %1$s</string>
+    <string name="home_next_tonight">Hoje</string>
+    <string name="house_dinner">Jantar</string>
+    <string name="house_savings">Poupanças</string>
+    <string name="house_wishlists">Desejos</string>
+    <string name="house_notes">Notas</string>
+    <string name="house_dinner_tonight">%1$s hoje</string>
+    <string name="house_dinner_leftovers">Sobras hoje</string>
+    <string name="house_dinner_away">Fora hoje</string>
+    <string name="house_dinner_empty">Escolham algo para hoje</string>
+    <string name="house_dinner_about">O que cozinhar esta semana</string>
+    <string name="house_savings_progress">%1$s, %2$d%</string>
+    <string name="house_savings_about">Poupem para algo juntos</string>
+    <string name="house_birthday_today">%1$s faz anos hoje</string>
+    <string name="house_wishlists_about">Desejos e aniversários</string>
+    <string name="house_notes_about">Wi-Fi, contactos, lixo</string>
+    <string name="house_news">Novidades</string>
+    <string name="house_see_all">Ver tudo</string>
+    <plurals name="house_birthday_in">
+        <item quantity="one">%2$s daqui a %1$d dia</item>
+        <item quantity="other">%2$s daqui a %1$d dias</item>
+    </plurals>
 </resources>

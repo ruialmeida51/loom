@@ -51,7 +51,7 @@ private val CursorRoom = 4.dp
  * it and whatever else belongs to the sum below. [currencyAction] sits right after the amount.
  */
 @Composable
-internal fun MoneyEntryCard(
+fun MoneyEntryCard(
     tone: LoomTone,
     amount: String,
     currency: String?,

@@ -34,6 +34,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.model.HouseholdDestination
 import com.eyther.lumbridge.app.navigation.model.HouseholdTab
+import com.eyther.lumbridge.app.navigation.model.MoreDestination
 import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -62,6 +63,8 @@ fun HouseholdHost(
     val navigator = remember(state) { Navigator(state = state) }
     val colors = MaterialTheme.colorScheme
     var showTabs by remember { mutableStateOf(true) }
+    // What Home or a notification asked House to open; House clears it once it has.
+    var houseRequest by remember { mutableStateOf<MoreDestination?>(null) }
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     NavigationBackHandler(
         state = backState,
@@ -78,6 +81,12 @@ fun HouseholdHost(
                 }
                 target.route == "tasks" || target.route == "reminders" -> {
                     navigator.navigateTo(HouseholdDestination.Tasks)
+                    PendingPush.clear()
+                }
+                target.route == "savings" || target.route == "wishlists" -> {
+                    houseRequest = if (target.route == "savings") MoreDestination.Savings
+                    else MoreDestination.Wishlists
+                    navigator.navigateTo(HouseholdDestination.More)
                     PendingPush.clear()
                 }
                 else -> navigator.navigateTo(HouseholdDestination.Home)
@@ -171,6 +180,10 @@ fun HouseholdHost(
                             onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
                             onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
                             onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
+                            onDinner = {
+                                houseRequest = MoreDestination.Dinner
+                                navigator.navigateTo(HouseholdDestination.More)
+                            },
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
@@ -195,6 +208,8 @@ fun HouseholdHost(
                             onSwitchHousehold = onSwitchHousehold,
                             onRootChanged = { showTabs = it },
                             onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
+                            request = houseRequest,
+                            onRequestOpened = { houseRequest = null },
                         )
                 }
             }

@@ -1,0 +1,332 @@
+package com.eyther.lumbridge.features.notes.presentation.viewmodel
+
+import androidx.lifecycle.viewModelScope
+import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
+import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
+import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.newId
+import com.eyther.lumbridge.core.domain.today
+import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
+import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.model.HouseNoteDomain
+import com.eyther.lumbridge.features.notes.domain.model.HouseNoteKindDomain
+import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseActivityStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
+import com.eyther.lumbridge.features.notes.generated.resources.Res
+import com.eyther.lumbridge.features.notes.generated.resources.notes_copied
+import com.eyther.lumbridge.features.notes.generated.resources.notes_deleted
+import com.eyther.lumbridge.features.notes.generated.resources.notes_saved
+import com.eyther.lumbridge.features.notes.presentation.mapper.toNotesTextResource
+import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
+import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesState
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+
+private const val TAG = "NotesScreenViewModel"
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NotesScreenViewModel(
+    private val getHouseNotesStreamUseCase: GetHouseNotesStreamUseCase,
+    private val getHouseActivityStreamUseCase: GetHouseActivityStreamUseCase,
+    private val getMembersStreamUseCase: GetMembersStreamUseCase,
+    private val saveHouseNoteUseCase: SaveHouseNoteUseCase,
+    private val deleteHouseNoteUseCase: DeleteHouseNoteUseCase,
+    private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
+) : NotesScreenViewModelContract() {
+    private val inputState = MutableStateFlow<HouseNoteDomain?>(null)
+    private val refreshRequests = MutableStateFlow(0)
+    private var feedbackJob: Job? = null
+    private val mutableState = MutableStateFlow(
+        NotesState(
+            userId = context.userId,
+            timeZone = TimeZone.of(context.timeZone),
+            today = today(context.timeZone),
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    form = input,
+                )
+            }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getHouseNotesStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                notes = result.value.toImmutableList(),
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toNotesTextResource(),
+                            )
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { getHouseActivityStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                activity = result.value,
+                                activityError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                activityError = result.error.toNotesTextResource(),
+                            )
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                members = result.value,
+                            )
+                        // Lines still say what happened; House itself reports a failed list.
+                        is AppResult.Failure -> this
+                    }
+                }
+        }
+
+    override val state = mutableState.asStateFlow()
+
+    override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
+        if (state.value.refreshing) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                today = today(context.timeZone),
+                refreshing = true,
+                loadError = null,
+                activityError = null,
+            )
+        }
+        refreshRequests.update { oldState -> oldState + 1 }
+    }
+
+    override fun onAddNote() {
+        logManager.debug(TAG, "📝 onAddNote()")
+
+        if (state.value.busy) return
+        // The first note is nearly always the one everybody asks for.
+        val kind = if (state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI })
+            HouseNoteKindDomain.CONTACT
+        else HouseNoteKindDomain.WIFI
+        inputState.value = HouseNoteDomain(id = newId(), kind = kind, title = "")
+    }
+
+    override fun onEditNote(note: HouseNoteDomain) {
+        logManager.debug(TAG, "📝 onEditNote(note(${note.id}))")
+
+        if (!state.value.busy) inputState.value = note
+    }
+
+    override fun onKindChanged(kind: HouseNoteKindDomain) {
+        logManager.debug(TAG, "📝 onKindChanged(kind($kind))")
+
+        changeInput { it.copy(kind = kind) }
+    }
+
+    override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
+        changeInput { it.copy(title = value.take(HouseNoteDomain.MAX_TITLE_LENGTH)) }
+    }
+
+    override fun onBodyChanged(value: String) {
+        logManager.debug(TAG, "📝 onBodyChanged()")
+
+        changeInput { it.copy(body = value.take(HouseNoteDomain.MAX_BODY_LENGTH)) }
+    }
+
+    override fun onValueChanged(value: String) {
+        logManager.debug(TAG, "📝 onValueChanged()")
+
+        changeInput { it.copy(value = value.take(HouseNoteDomain.MAX_VALUE_LENGTH)) }
+    }
+
+    override fun onSaveNote() {
+        logManager.debug(TAG, "📝 onSaveNote()")
+
+        val note = inputState.value ?: return
+        if (!state.value.canSave) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
+        }
+        launch {
+            val result = saveHouseNoteUseCase(note = note)
+            mutableState.update { oldState ->
+                when (result) {
+                    is AppResult.Success ->
+                        oldState.copy(
+                            busy = false,
+                        )
+                    is AppResult.Failure ->
+                        oldState.copy(
+                            busy = false,
+                            formError = result.error.toNotesTextResource(),
+                        )
+                }
+            }
+            if (result is AppResult.Success) {
+                inputState.value = null
+                showFeedback(TextResource.Resource(Res.string.notes_saved))
+            }
+        }
+    }
+
+    override fun onCloseForm() {
+        logManager.debug(TAG, "📝 onCloseForm()")
+
+        if (state.value.busy) return
+        inputState.value = null
+        onDismissError()
+    }
+
+    override fun onPasswordCopied() {
+        logManager.debug(TAG, "📝 onPasswordCopied()")
+
+        showFeedback(TextResource.Resource(Res.string.notes_copied))
+    }
+
+    override fun onDeleteNote(note: HouseNoteDomain) {
+        logManager.debug(TAG, "📝 onDeleteNote(note(${note.id}))")
+
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                deleting = note,
+                deleteError = null,
+            )
+        }
+    }
+
+    override fun onConfirmDelete() {
+        logManager.debug(TAG, "📝 onConfirmDelete()")
+
+        val note = state.value.deleting ?: return
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                deleteError = null,
+            )
+        }
+        launch {
+            val result = deleteHouseNoteUseCase(note = note)
+            mutableState.update { oldState ->
+                when (result) {
+                    is AppResult.Success ->
+                        oldState.copy(
+                            busy = false,
+                            deleting = null,
+                        )
+                    is AppResult.Failure ->
+                        oldState.copy(
+                            busy = false,
+                            deleteError = result.error.toNotesTextResource(),
+                        )
+                }
+            }
+            if (result is AppResult.Success) {
+                inputState.value = null
+                showFeedback(TextResource.Resource(Res.string.notes_deleted))
+            }
+        }
+    }
+
+    override fun onDismissDelete() {
+        logManager.debug(TAG, "📝 onDismissDelete()")
+
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                deleting = null,
+                deleteError = null,
+            )
+        }
+    }
+
+    override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                formError = null,
+            )
+        }
+    }
+
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        clearFeedback()
+    }
+
+    private fun changeInput(change: (note: HouseNoteDomain) -> HouseNoteDomain) {
+        if (state.value.busy) return
+        inputState.update { oldState -> oldState?.let(change) }
+    }
+
+    private fun showFeedback(message: TextResource) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                feedback = message,
+            )
+        }
+        feedbackJob?.cancel()
+        feedbackJob = launch {
+            delay(DEFAULT_ALERT_DURATION)
+            clearFeedback()
+        }
+    }
+
+    private fun clearFeedback() {
+        mutableState.update { oldState ->
+            oldState.copy(
+                feedback = null,
+            )
+        }
+    }
+}

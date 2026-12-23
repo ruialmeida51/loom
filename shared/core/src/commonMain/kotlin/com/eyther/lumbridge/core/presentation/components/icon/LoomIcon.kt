@@ -22,6 +22,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_add
 import com.eyther.lumbridge.core.generated.resources.icon_bell
 import com.eyther.lumbridge.core.generated.resources.icon_bills
 import com.eyther.lumbridge.core.generated.resources.icon_calendar
+import com.eyther.lumbridge.core.generated.resources.icon_call
 import com.eyther.lumbridge.core.generated.resources.icon_camera
 import com.eyther.lumbridge.core.generated.resources.icon_cart
 import com.eyther.lumbridge.core.generated.resources.icon_delete
@@ -46,16 +47,25 @@ import com.eyther.lumbridge.core.generated.resources.icon_next
 import com.eyther.lumbridge.core.generated.resources.icon_person
 import com.eyther.lumbridge.core.generated.resources.icon_pets
 import com.eyther.lumbridge.core.generated.resources.icon_photo
+import com.eyther.lumbridge.core.generated.resources.icon_previous
 import com.eyther.lumbridge.core.generated.resources.icon_privacy
+import com.eyther.lumbridge.core.generated.resources.icon_private
 import com.eyther.lumbridge.core.generated.resources.icon_produce
+import com.eyther.lumbridge.core.generated.resources.icon_remove_one
+import com.eyther.lumbridge.core.generated.resources.icon_repairs
 import com.eyther.lumbridge.core.generated.resources.icon_repeat
 import com.eyther.lumbridge.core.generated.resources.icon_server
 import com.eyther.lumbridge.core.generated.resources.icon_settings
 import com.eyther.lumbridge.core.generated.resources.icon_share
 import com.eyther.lumbridge.core.generated.resources.icon_shopping
+import com.eyther.lumbridge.core.generated.resources.icon_shuffle
 import com.eyther.lumbridge.core.generated.resources.icon_star
 import com.eyther.lumbridge.core.generated.resources.icon_tasks
+import com.eyther.lumbridge.core.generated.resources.icon_time
+import com.eyther.lumbridge.core.generated.resources.icon_tip
 import com.eyther.lumbridge.core.generated.resources.icon_travel
+import com.eyther.lumbridge.core.generated.resources.icon_visible
+import com.eyther.lumbridge.core.generated.resources.icon_wifi
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -87,6 +97,7 @@ fun LoomIcon(
             Glyph.LOG_OUT -> Res.string.icon_log_out
             Glyph.CHEVRON_DOWN -> Res.string.icon_expand
             Glyph.CHEVRON_RIGHT -> Res.string.icon_next
+            Glyph.CHEVRON_LEFT -> Res.string.icon_previous
             Glyph.CART -> Res.string.icon_cart
             Glyph.LEAF -> Res.string.icon_produce
             Glyph.GIFT -> Res.string.icon_gift
@@ -106,6 +117,15 @@ fun LoomIcon(
             Glyph.KEY -> Res.string.icon_key
             Glyph.SERVER -> Res.string.icon_server
             Glyph.CAMERA -> Res.string.icon_camera
+            Glyph.WIFI -> Res.string.icon_wifi
+            Glyph.WRENCH -> Res.string.icon_repairs
+            Glyph.LOCK -> Res.string.icon_private
+            Glyph.EYE -> Res.string.icon_visible
+            Glyph.SHUFFLE -> Res.string.icon_shuffle
+            Glyph.CLOCK -> Res.string.icon_time
+            Glyph.BULB -> Res.string.icon_tip
+            Glyph.MINUS -> Res.string.icon_remove_one
+            Glyph.PHONE -> Res.string.icon_call
         },
     )
     Canvas(
@@ -272,6 +292,10 @@ fun LoomIcon(
             Glyph.CHEVRON_RIGHT -> {
                 line(10f, 7f, 15f, 12f)
                 line(15f, 12f, 10f, 17f)
+            }
+            Glyph.CHEVRON_LEFT -> {
+                line(14f, 7f, 9f, 12f)
+                line(9f, 12f, 14f, 17f)
             }
             Glyph.LOG_OUT -> {
                 line(10f, 4f, 4f, 4f)
@@ -563,6 +587,114 @@ fun LoomIcon(
                     Size(9 * s, 8 * s),
                     style = Stroke(1.7f * s),
                 )
+            }
+            Glyph.WIFI -> {
+                listOf(4f, 8f, 12f).forEach { reach ->
+                    drawArc(
+                        color = tint,
+                        startAngle = 225f,
+                        sweepAngle = 90f,
+                        useCenter = false,
+                        topLeft = Offset((12f - reach) * s, (18f - reach) * s),
+                        size = Size(2 * reach * s, 2 * reach * s),
+                        style = Stroke(1.7f * s, cap = StrokeCap.Round),
+                    )
+                }
+                drawCircle(tint, 1.2f * s, Offset(12 * s, 18 * s))
+            }
+            Glyph.WRENCH -> {
+                val wrench = Path().apply {
+                    moveTo(14.5f * s, 6.5f * s)
+                    cubicTo(14.5f * s, 4.5f * s, 16.5f * s, 3 * s, 19 * s, 3.5f * s)
+                    lineTo(16.5f * s, 6 * s)
+                    lineTo(18 * s, 7.5f * s)
+                    lineTo(20.5f * s, 5 * s)
+                    cubicTo(21 * s, 8.5f * s, 18.5f * s, 10.5f * s, 15.5f * s, 9.8f * s)
+                    lineTo(7.2f * s, 19.6f * s)
+                    cubicTo(5 * s, 21.6f * s, 2.4f * s, 19 * s, 4.4f * s, 16.8f * s)
+                    lineTo(14.2f * s, 8.5f * s)
+                    close()
+                }
+                drawPath(wrench, tint, style = Stroke(1.7f * s))
+            }
+            Glyph.LOCK -> {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(5 * s, 10.5f * s),
+                    size = Size(14 * s, 10 * s),
+                    cornerRadius = CornerRadius(3 * s),
+                    style = Stroke(1.7f * s),
+                )
+                drawArc(
+                    color = tint,
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = Offset(8 * s, 3.5f * s),
+                    size = Size(8 * s, 8 * s),
+                    style = Stroke(1.7f * s),
+                )
+                line(8f, 7.5f, 8f, 10.5f)
+                line(16f, 7.5f, 16f, 10.5f)
+            }
+            Glyph.EYE -> {
+                val eye = Path().apply {
+                    moveTo(2.5f * s, 12 * s)
+                    cubicTo(6 * s, 4.5f * s, 18 * s, 4.5f * s, 21.5f * s, 12 * s)
+                    cubicTo(18 * s, 19.5f * s, 6 * s, 19.5f * s, 2.5f * s, 12 * s)
+                    close()
+                }
+                drawPath(eye, tint, style = Stroke(1.7f * s))
+                drawCircle(tint, 3 * s, Offset(12 * s, 12 * s), style = Stroke(1.7f * s))
+            }
+            Glyph.SHUFFLE -> {
+                line(3f, 6.5f, 7f, 6.5f)
+                line(7f, 6.5f, 16f, 17.5f)
+                line(16f, 17.5f, 20.5f, 17.5f)
+                line(3f, 17.5f, 7f, 17.5f)
+                line(7f, 17.5f, 10f, 13.8f)
+                line(13f, 10.2f, 16f, 6.5f)
+                line(16f, 6.5f, 20.5f, 6.5f)
+                line(18f, 4f, 20.5f, 6.5f)
+                line(18f, 9f, 20.5f, 6.5f)
+                line(18f, 15f, 20.5f, 17.5f)
+                line(18f, 20f, 20.5f, 17.5f)
+            }
+            Glyph.CLOCK -> {
+                drawCircle(tint, 8.5f * s, Offset(12 * s, 12 * s), style = Stroke(1.7f * s))
+                line(12f, 7f, 12f, 12f)
+                line(12f, 12f, 15.5f, 14f)
+            }
+            Glyph.BULB -> {
+                drawArc(
+                    color = tint,
+                    startAngle = 130f,
+                    sweepAngle = 280f,
+                    useCenter = false,
+                    topLeft = Offset(5.5f * s, 3 * s),
+                    size = Size(13 * s, 13 * s),
+                    style = Stroke(1.7f * s, cap = StrokeCap.Round),
+                )
+                line(8f, 14.5f, 9f, 17.5f)
+                line(16f, 14.5f, 15f, 17.5f)
+                line(9f, 17.5f, 15f, 17.5f)
+                line(10f, 20.8f, 14f, 20.8f)
+            }
+            Glyph.MINUS -> line(5f, 12f, 19f, 12f)
+            Glyph.PHONE -> {
+                val receiver = Path().apply {
+                    moveTo(5 * s, 4 * s)
+                    lineTo(9 * s, 4 * s)
+                    lineTo(10.5f * s, 8.5f * s)
+                    lineTo(8 * s, 10.5f * s)
+                    cubicTo(9 * s, 13 * s, 11 * s, 15 * s, 13.5f * s, 16 * s)
+                    lineTo(15.5f * s, 13.5f * s)
+                    lineTo(20 * s, 15 * s)
+                    lineTo(20 * s, 19 * s)
+                    cubicTo(12 * s, 21.5f * s, 2.5f * s, 12 * s, 5 * s, 4 * s)
+                    close()
+                }
+                drawPath(receiver, tint, style = Stroke(1.7f * s))
             }
             Glyph.GLOBE -> {
                 drawCircle(tint, 8.5f * s, Offset(12 * s, 12 * s), style = Stroke(1.7f * s))

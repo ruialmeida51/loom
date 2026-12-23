@@ -1,5 +1,7 @@
 package com.eyther.lumbridge.features.home.presentation.mapper
 
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
@@ -17,11 +19,12 @@ private const val BILL_NOTICE_DAYS = 7
 
 /**
  * The next few dated things at home, late ones first. [tasks] arrive soonest first; on a shared
- * day they come before the bill.
+ * day they come before dinner and the bill.
  */
 internal fun homeNextUi(
     tasks: List<TaskDomain>,
     bill: RecurringExpenseDomain?,
+    dinner: DinnerBookDomain?,
     today: String,
     timeZone: String,
     members: List<MemberDomain>,
@@ -42,10 +45,28 @@ internal fun homeNextUi(
     val bills = listOfNotNull(bill?.toNextUi(today = today, currency = currency))
         .filter { it.daysFromToday <= BILL_NOTICE_DAYS }
 
-    return (chores + bills)
+    val tonight = listOfNotNull(
+        dinner?.tonightUi(today = LocalDate.parse(today), members = members, userId = userId),
+    )
+
+    return (chores + tonight + bills)
         .sortedBy { it.daysFromToday }
         .take(HOME_NEXT_ROWS)
         .toImmutableList()
+}
+
+private fun DinnerBookDomain.tonightUi(
+    today: LocalDate,
+    members: List<MemberDomain>,
+    userId: String,
+): HomeNextUi.Dinner? {
+    val planned = day(today) ?: return null
+    if (planned.kind != DinnerKindDomain.MEAL) return null
+    return HomeNextUi.Dinner(
+        title = mealOn(day = planned)?.name ?: planned.title,
+        cook = members.firstOrNull { it.id == planned.cookId },
+        mine = planned.cookId == userId,
+    )
 }
 
 private fun RecurringExpenseDomain.toNextUi(today: String, currency: String): HomeNextUi.Bill =

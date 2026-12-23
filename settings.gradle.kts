@@ -50,6 +50,10 @@ include(":shared:features:analytics")
 
 include(":shared:features:diagnostics")
 
+include(":shared:features:notes")
+include(":shared:features:savings")
+include(":shared:features:dinner")
+include(":shared:features:wishlists")
 include(":shared:features:legal")
 
 include(":shared:features:account")

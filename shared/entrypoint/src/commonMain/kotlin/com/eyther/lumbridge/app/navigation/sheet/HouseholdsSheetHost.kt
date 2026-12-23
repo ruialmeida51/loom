@@ -2,7 +2,6 @@ package com.eyther.lumbridge.app.navigation.sheet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdsSheets
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController

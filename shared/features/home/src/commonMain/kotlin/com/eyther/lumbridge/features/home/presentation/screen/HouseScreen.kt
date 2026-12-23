@@ -22,16 +22,20 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HouseHeader
+import com.eyther.lumbridge.features.home.presentation.components.HouseNews
 import com.eyther.lumbridge.features.home.presentation.components.HousePeople
+import com.eyther.lumbridge.features.home.presentation.components.HouseTiles
 import com.eyther.lumbridge.features.home.presentation.model.HousePersonUi
+import com.eyther.lumbridge.features.home.presentation.model.HouseTilesUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HouseScreenViewModelContract
+import com.eyther.lumbridge.features.notes.presentation.model.HouseActivityUi
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 // How far the faces reach up into the drawing.
 private val FaceOverlap = 36.dp
 
-/** The House tab: who lives here, how things stand between you, and the way into the details. */
+/** The House tab: who lives here, what you keep together, and what everyone has been up to. */
 @Composable
 fun HouseScreen(
     viewModel: HouseScreenViewModelContract,
@@ -41,6 +45,11 @@ fun HouseScreen(
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
     onDetails: () -> Unit,
+    onDinner: () -> Unit,
+    onSavings: () -> Unit,
+    onWishlists: () -> Unit,
+    onNotes: () -> Unit,
+    onNews: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
@@ -52,6 +61,8 @@ fun HouseScreen(
             householdName = householdName,
             people = state.people,
             canInvite = state.canInvite,
+            tiles = state.tiles,
+            news = state.news,
             loading = state.loading,
             error = state.loadError,
             onRetry = viewModel::onRefresh,
@@ -59,6 +70,11 @@ fun HouseScreen(
             onPerson = onPerson,
             onInvite = onInvite,
             onDetails = onDetails,
+            onDinner = onDinner,
+            onSavings = onSavings,
+            onWishlists = onWishlists,
+            onNotes = onNotes,
+            onNews = onNews,
         )
     }
 }
@@ -68,6 +84,8 @@ private fun InnerHouseScreen(
     householdName: String,
     people: ImmutableList<HousePersonUi>,
     canInvite: Boolean,
+    tiles: HouseTilesUi,
+    news: ImmutableList<HouseActivityUi>,
     loading: Boolean,
     error: TextResource?,
     onRetry: () -> Unit,
@@ -75,6 +93,11 @@ private fun InnerHouseScreen(
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
     onDetails: () -> Unit,
+    onDinner: () -> Unit,
+    onSavings: () -> Unit,
+    onWishlists: () -> Unit,
+    onNotes: () -> Unit,
+    onNews: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("house_content"),
@@ -113,6 +136,34 @@ private fun InnerHouseScreen(
                     )
                 }
             }
+        }
+        if (!loading) {
+            item(key = "tiles") {
+                HouseTiles(
+                    modifier = Modifier.padding(
+                        start = LoomSpacing.content,
+                        top = LoomSpacing.content,
+                        end = LoomSpacing.content,
+                    ),
+                    tiles = tiles,
+                    onDinner = onDinner,
+                    onSavings = onSavings,
+                    onWishlists = onWishlists,
+                    onNotes = onNotes,
+                )
+            }
+            if (news.isNotEmpty())
+                item(key = "news") {
+                    HouseNews(
+                        modifier = Modifier.padding(
+                            start = LoomSpacing.content,
+                            top = LoomSpacing.large,
+                            end = LoomSpacing.content,
+                        ),
+                        news = news,
+                        onSeeAll = onNews,
+                    )
+                }
         }
     }
 }

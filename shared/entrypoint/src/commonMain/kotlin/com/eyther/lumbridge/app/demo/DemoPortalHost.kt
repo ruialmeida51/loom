@@ -14,12 +14,15 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.eyther.lumbridge.app.demo.data.DemoAdminDataSource
 import com.eyther.lumbridge.app.demo.data.DemoAnalyticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoDiagnosticsDataSource
+import com.eyther.lumbridge.app.demo.data.DemoDinnerDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExchangeRateDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseAccountDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseReceiptDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedSubscriptionDataSource
+import com.eyther.lumbridge.app.demo.data.DemoHouseActivityDataSource
+import com.eyther.lumbridge.app.demo.data.DemoHouseNotesDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdManagementDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
@@ -27,11 +30,13 @@ import com.eyther.lumbridge.app.demo.data.DemoMemberAccountPositionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoPaymentHandlesDataSource
 import com.eyther.lumbridge.app.demo.data.DemoProfileDataSource
 import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
+import com.eyther.lumbridge.app.demo.data.DemoSavingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStatementDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
+import com.eyther.lumbridge.app.demo.data.DemoWishlistsDataSource
 import com.eyther.lumbridge.app.navigation.AccountHost
 import com.eyther.lumbridge.app.navigation.AdminHost
 import com.eyther.lumbridge.app.navigation.HouseholdHost
@@ -49,6 +54,7 @@ import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
 import com.eyther.lumbridge.di.providedAccountModules
 import com.eyther.lumbridge.di.providedHouseholdModules
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonStarterMealsDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdChoiceUi
 import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseholdScreen
@@ -123,6 +129,14 @@ internal fun DemoPortalHost(
                     settingsDataSource = settings,
                     paymentHandlesDataSource = paymentHandles,
                     exchangeRateDataSource = DemoExchangeRateDataSource(),
+                    houseNotesDataSource = DemoHouseNotesDataSource(store = store),
+                    houseActivityDataSource = DemoHouseActivityDataSource(
+                        context = store.context,
+                    ),
+                    savingsDataSource = DemoSavingsDataSource(store = store),
+                    dinnerDataSource = DemoDinnerDataSource(store = store),
+                    wishlistsDataSource = DemoWishlistsDataSource(store = store),
+                    starterMealsDataSource = CommonStarterMealsDataSource(),
                 ),
             )
         }

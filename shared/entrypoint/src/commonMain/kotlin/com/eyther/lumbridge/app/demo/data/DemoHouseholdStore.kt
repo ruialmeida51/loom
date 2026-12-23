@@ -246,6 +246,10 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             ),
         ),
     )
+    val houseNotes = MutableStateFlow(demoHouseNotes())
+    val savingsGoals = MutableStateFlow(demoSavingsGoals(today = today))
+    val dinner = MutableStateFlow(demoDinnerBook(today = today))
+    val wishlists = MutableStateFlow(demoWishlists(today = today))
     val tasks = MutableStateFlow(
         listOf(
             TaskDomain(

@@ -36,6 +36,22 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
         }
     }
 
+    /** For large round sums, such as a savings goal: €4,000 rather than €4000.00. */
+    fun formattedShort(): String {
+        val digits = minorUnits.toString().removePrefix("-").padStart(3, '0')
+        val portuguese = symbolFollowsAmount()
+        val thousands = if (portuguese) NO_BREAK_SPACE else ","
+        val whole = digits.dropLast(2).reversed().chunked(3).joinToString(thousands).reversed()
+        val cents = digits.takeLast(2)
+        val decimals = if (cents == "00") "" else (if (portuguese) "," else ".") + cents
+        val symbol = symbol(currency)
+        return when {
+            portuguese -> whole + decimals + NO_BREAK_SPACE + symbol
+            symbol == currency -> "$symbol $whole$decimals"
+            else -> symbol + whole + decimals
+        }
+    }
+
     companion object {
         const val MAX_MINOR_UNITS = 100_000_000_000L
         private const val NO_BREAK_SPACE = "\u00A0"

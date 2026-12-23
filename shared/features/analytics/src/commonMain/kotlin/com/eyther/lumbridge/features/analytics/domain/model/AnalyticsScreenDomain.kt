@@ -19,4 +19,8 @@ enum class AnalyticsScreenDomain {
     EXPENSE_SPLIT,
     EXPENSE_ACCOUNT_FORM,
     MEMBER_PROFILE,
+    DINNER,
+    SAVINGS,
+    WISHLISTS,
+    HOUSE_NOTES,
 }

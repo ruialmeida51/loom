@@ -4,6 +4,14 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.DinnerScreenViewModel
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.MealFormScreenViewModel
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
@@ -93,6 +101,24 @@ import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInv
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
 import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsScreenViewModel
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseActivityStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
+import com.eyther.lumbridge.features.notes.presentation.viewmodel.NotesScreenViewModel
+import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
+import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.SaveSavingsGoalUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsEntryFormScreenViewModel
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsGoalFormScreenViewModel
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.SavingsScreenViewModel
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormScreenViewModelContract
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalFormScreenViewModelContract
+import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
@@ -112,6 +138,21 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
+import com.eyther.lumbridge.features.wishlists.domain.usecase.ClaimWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteGiftIdeaUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.GetWishlistsStreamUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.ReleaseWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.RemindWishGiversUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.RevealWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveGiftIdeaUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveWishlistProfileUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishBuyerUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishPaidBackUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishReceivedUseCase
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.WishlistsScreenViewModel
+import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
@@ -223,6 +264,7 @@ class HouseholdViewModelModule {
         getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
         getNextBillStreamUseCase: GetNextBillStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): HomeScreenViewModelContract =
@@ -233,6 +275,7 @@ class HouseholdViewModelModule {
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
             getNextBillStreamUseCase = getNextBillStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             context = context,
             logManager = logManager,
         )
@@ -303,12 +346,20 @@ class HouseholdViewModelModule {
     fun provideHouseScreenViewModel(
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getHomeBalanceStreamUseCase: GetHomeBalanceStreamUseCase,
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+        getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
+        getWishlistsStreamUseCase: GetWishlistsStreamUseCase,
+        getHouseActivityStreamUseCase: GetHouseActivityStreamUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): HouseScreenViewModelContract =
         HouseScreenViewModel(
             getMembersStreamUseCase = getMembersStreamUseCase,
             getHomeBalanceStreamUseCase = getHomeBalanceStreamUseCase,
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
+            getSavingsGoalsStreamUseCase = getSavingsGoalsStreamUseCase,
+            getWishlistsStreamUseCase = getWishlistsStreamUseCase,
+            getHouseActivityStreamUseCase = getHouseActivityStreamUseCase,
             context = context,
             logManager = logManager,
         )
@@ -503,6 +554,162 @@ class HouseholdViewModelModule {
             params = params,
             getSettlementFormUseCase = getSettlementFormUseCase,
             removeSettlementUseCase = removeSettlementUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [NotesScreenViewModelContract::class])
+    fun provideNotesScreenViewModel(
+        getHouseNotesStreamUseCase: GetHouseNotesStreamUseCase,
+        getHouseActivityStreamUseCase: GetHouseActivityStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        saveHouseNoteUseCase: SaveHouseNoteUseCase,
+        deleteHouseNoteUseCase: DeleteHouseNoteUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): NotesScreenViewModelContract =
+        NotesScreenViewModel(
+            getHouseNotesStreamUseCase = getHouseNotesStreamUseCase,
+            getHouseActivityStreamUseCase = getHouseActivityStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            saveHouseNoteUseCase = saveHouseNoteUseCase,
+            deleteHouseNoteUseCase = deleteHouseNoteUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [SavingsEntryFormScreenViewModelContract::class])
+    fun provideSavingsEntryFormScreenViewModel(
+        @InjectedParam params: SavingsEntryFormScreenViewModelContract.Params,
+        getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        addSavingsEntryUseCase: AddSavingsEntryUseCase,
+        setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): SavingsEntryFormScreenViewModelContract =
+        SavingsEntryFormScreenViewModel(
+            params = params,
+            getSavingsGoalsStreamUseCase = getSavingsGoalsStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            addSavingsEntryUseCase = addSavingsEntryUseCase,
+            setSavingsScheduleUseCase = setSavingsScheduleUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [SavingsGoalFormScreenViewModelContract::class])
+    fun provideSavingsGoalFormScreenViewModel(
+        @InjectedParam params: SavingsGoalFormScreenViewModelContract.Params,
+        getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        saveSavingsGoalUseCase: SaveSavingsGoalUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): SavingsGoalFormScreenViewModelContract =
+        SavingsGoalFormScreenViewModel(
+            params = params,
+            getSavingsGoalsStreamUseCase = getSavingsGoalsStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            saveSavingsGoalUseCase = saveSavingsGoalUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [SavingsScreenViewModelContract::class])
+    fun provideSavingsScreenViewModel(
+        getSavingsGoalsStreamUseCase: GetSavingsGoalsStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        deleteSavingsGoalUseCase: DeleteSavingsGoalUseCase,
+        deleteSavingsEntryUseCase: DeleteSavingsEntryUseCase,
+        setSavingsScheduleUseCase: SetSavingsScheduleUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): SavingsScreenViewModelContract =
+        SavingsScreenViewModel(
+            getSavingsGoalsStreamUseCase = getSavingsGoalsStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            deleteSavingsGoalUseCase = deleteSavingsGoalUseCase,
+            deleteSavingsEntryUseCase = deleteSavingsEntryUseCase,
+            setSavingsScheduleUseCase = setSavingsScheduleUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [DinnerScreenViewModelContract::class])
+    fun provideDinnerScreenViewModel(
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        getShoppingStreamUseCase: GetShoppingStreamUseCase,
+        planDinnersUseCase: PlanDinnersUseCase,
+        deleteMealUseCase: DeleteMealUseCase,
+        addShoppingItemsUseCase: AddShoppingItemsUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): DinnerScreenViewModelContract =
+        DinnerScreenViewModel(
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            getShoppingStreamUseCase = getShoppingStreamUseCase,
+            planDinnersUseCase = planDinnersUseCase,
+            deleteMealUseCase = deleteMealUseCase,
+            addShoppingItemsUseCase = addShoppingItemsUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [MealFormScreenViewModelContract::class])
+    fun provideMealFormScreenViewModel(
+        @InjectedParam params: MealFormScreenViewModelContract.Params,
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        saveMealUseCase: SaveMealUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): MealFormScreenViewModelContract =
+        MealFormScreenViewModel(
+            params = params,
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            saveMealUseCase = saveMealUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [WishlistsScreenViewModelContract::class])
+    fun provideWishlistsScreenViewModel(
+        getWishlistsStreamUseCase: GetWishlistsStreamUseCase,
+        getMembersStreamUseCase: GetMembersStreamUseCase,
+        saveWishUseCase: SaveWishUseCase,
+        setWishReceivedUseCase: SetWishReceivedUseCase,
+        deleteWishUseCase: DeleteWishUseCase,
+        claimWishUseCase: ClaimWishUseCase,
+        releaseWishUseCase: ReleaseWishUseCase,
+        setWishBuyerUseCase: SetWishBuyerUseCase,
+        setWishPaidBackUseCase: SetWishPaidBackUseCase,
+        remindWishGiversUseCase: RemindWishGiversUseCase,
+        revealWishUseCase: RevealWishUseCase,
+        saveGiftIdeaUseCase: SaveGiftIdeaUseCase,
+        deleteGiftIdeaUseCase: DeleteGiftIdeaUseCase,
+        saveWishlistProfileUseCase: SaveWishlistProfileUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): WishlistsScreenViewModelContract =
+        WishlistsScreenViewModel(
+            getWishlistsStreamUseCase = getWishlistsStreamUseCase,
+            getMembersStreamUseCase = getMembersStreamUseCase,
+            saveWishUseCase = saveWishUseCase,
+            setWishReceivedUseCase = setWishReceivedUseCase,
+            deleteWishUseCase = deleteWishUseCase,
+            claimWishUseCase = claimWishUseCase,
+            releaseWishUseCase = releaseWishUseCase,
+            setWishBuyerUseCase = setWishBuyerUseCase,
+            setWishPaidBackUseCase = setWishPaidBackUseCase,
+            remindWishGiversUseCase = remindWishGiversUseCase,
+            revealWishUseCase = revealWishUseCase,
+            saveGiftIdeaUseCase = saveGiftIdeaUseCase,
+            deleteGiftIdeaUseCase = deleteGiftIdeaUseCase,
+            saveWishlistProfileUseCase = saveWishlistProfileUseCase,
             context = context,
             logManager = logManager,
         )

@@ -3,6 +3,12 @@ package com.eyther.lumbridge.di.household.usecase
 import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
+import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
+import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -82,6 +88,19 @@ import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportD
 import com.eyther.lumbridge.features.insights.domain.usecase.ExportStatementUseCase
 import com.eyther.lumbridge.features.insights.domain.usecase.GetMonthlyStatementStreamUseCase
 import com.eyther.lumbridge.features.insights.domain.usecase.SaveStatementUseCase
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseActivityStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUseCase
+import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
+import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
+import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.SaveSavingsGoalUseCase
+import com.eyther.lumbridge.features.savings.domain.usecase.SetSavingsScheduleUseCase
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SetNotificationsUseCase
@@ -104,6 +123,20 @@ import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
+import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
+import com.eyther.lumbridge.features.wishlists.domain.usecase.ClaimWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteGiftIdeaUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.DeleteWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.GetWishlistsStreamUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.ReleaseWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.RemindWishGiversUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.RevealWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveGiftIdeaUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveWishUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveWishlistProfileUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishBuyerUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishPaidBackUseCase
+import com.eyther.lumbridge.features.wishlists.domain.usecase.SetWishReceivedUseCase
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -761,4 +794,159 @@ class HouseholdUseCaseModule {
         taskDataSource: TaskDataSource,
         context: HouseholdContextDomain,
     ): UpdateTaskUseCase = UpdateTaskUseCase(taskDataSource = taskDataSource, context = context)
+
+    @Single
+    fun provideDeleteHouseNoteUseCase(
+        houseNotesDataSource: HouseNotesDataSource,
+    ): DeleteHouseNoteUseCase = DeleteHouseNoteUseCase(houseNotesDataSource = houseNotesDataSource)
+
+    @Single
+    fun provideGetHouseActivityStreamUseCase(
+        houseActivityDataSource: HouseActivityDataSource,
+    ): GetHouseActivityStreamUseCase =
+        GetHouseActivityStreamUseCase(
+            houseActivityDataSource = houseActivityDataSource,
+        )
+
+    @Single
+    fun provideGetHouseNotesStreamUseCase(
+        houseNotesDataSource: HouseNotesDataSource,
+    ): GetHouseNotesStreamUseCase =
+        GetHouseNotesStreamUseCase(
+            houseNotesDataSource = houseNotesDataSource,
+        )
+
+    @Single
+    fun provideSaveHouseNoteUseCase(
+        houseNotesDataSource: HouseNotesDataSource,
+    ): SaveHouseNoteUseCase = SaveHouseNoteUseCase(houseNotesDataSource = houseNotesDataSource)
+
+    @Single
+    fun provideAddSavingsEntryUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): AddSavingsEntryUseCase = AddSavingsEntryUseCase(savingsDataSource = savingsDataSource)
+
+    @Single
+    fun provideDeleteSavingsEntryUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): DeleteSavingsEntryUseCase = DeleteSavingsEntryUseCase(savingsDataSource = savingsDataSource)
+
+    @Single
+    fun provideDeleteSavingsGoalUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): DeleteSavingsGoalUseCase = DeleteSavingsGoalUseCase(savingsDataSource = savingsDataSource)
+
+    @Single
+    fun provideGetSavingsGoalsStreamUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): GetSavingsGoalsStreamUseCase =
+        GetSavingsGoalsStreamUseCase(
+            savingsDataSource = savingsDataSource,
+        )
+
+    @Single
+    fun provideSaveSavingsGoalUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): SaveSavingsGoalUseCase = SaveSavingsGoalUseCase(savingsDataSource = savingsDataSource)
+
+    @Single
+    fun provideSetSavingsScheduleUseCase(
+        savingsDataSource: SavingsDataSource,
+    ): SetSavingsScheduleUseCase = SetSavingsScheduleUseCase(savingsDataSource = savingsDataSource)
+
+    @Single
+    fun provideDeleteMealUseCase(
+        dinnerDataSource: DinnerDataSource,
+    ): DeleteMealUseCase = DeleteMealUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun provideGetDinnerBookStreamUseCase(
+        dinnerDataSource: DinnerDataSource,
+        starterMealsDataSource: StarterMealsDataSource,
+    ): GetDinnerBookStreamUseCase =
+        GetDinnerBookStreamUseCase(
+            dinnerDataSource = dinnerDataSource,
+            starterMealsDataSource = starterMealsDataSource,
+        )
+
+    @Single
+    fun providePlanDinnersUseCase(
+        dinnerDataSource: DinnerDataSource,
+    ): PlanDinnersUseCase = PlanDinnersUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun provideSaveMealUseCase(
+        dinnerDataSource: DinnerDataSource,
+    ): SaveMealUseCase = SaveMealUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun provideClaimWishUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): ClaimWishUseCase = ClaimWishUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideDeleteGiftIdeaUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): DeleteGiftIdeaUseCase = DeleteGiftIdeaUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideDeleteWishUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): DeleteWishUseCase = DeleteWishUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideGetWishlistsStreamUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): GetWishlistsStreamUseCase =
+        GetWishlistsStreamUseCase(
+            wishlistsDataSource = wishlistsDataSource,
+        )
+
+    @Single
+    fun provideReleaseWishUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): ReleaseWishUseCase = ReleaseWishUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideRemindWishGiversUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): RemindWishGiversUseCase = RemindWishGiversUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideRevealWishUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): RevealWishUseCase = RevealWishUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideSaveGiftIdeaUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SaveGiftIdeaUseCase = SaveGiftIdeaUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideSaveWishUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SaveWishUseCase = SaveWishUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideSaveWishlistProfileUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SaveWishlistProfileUseCase =
+        SaveWishlistProfileUseCase(
+            wishlistsDataSource = wishlistsDataSource,
+        )
+
+    @Single
+    fun provideSetWishBuyerUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SetWishBuyerUseCase = SetWishBuyerUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideSetWishPaidBackUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SetWishPaidBackUseCase = SetWishPaidBackUseCase(wishlistsDataSource = wishlistsDataSource)
+
+    @Single
+    fun provideSetWishReceivedUseCase(
+        wishlistsDataSource: WishlistsDataSource,
+    ): SetWishReceivedUseCase = SetWishReceivedUseCase(wishlistsDataSource = wishlistsDataSource)
 }

@@ -55,6 +55,7 @@ fun HomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddChore: () -> Unit,
     onAddItem: () -> Unit,
@@ -105,6 +106,7 @@ fun HomeScreen(
             onPlan = onPlan,
             onShopping = onShopping,
             onMoney = onMoney,
+            onDinner = onDinner,
             onInvite = onInvite,
             onAddItem = onAddItem,
             onAddExpense = onAddExpense,
@@ -145,6 +147,7 @@ private fun InnerHomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddItem: () -> Unit,
     onAddExpense: () -> Unit,
@@ -183,7 +186,12 @@ private fun InnerHomeScreen(
                         isRefreshing = tasksRefreshing,
                         skeleton = { HomeNextLoading(Modifier.fillMaxSize()) },
                     ) {
-                        HomeNextCard(next = next, onPlan = onPlan, onMoney = onMoney)
+                        HomeNextCard(
+                            next = next,
+                            onPlan = onPlan,
+                            onMoney = onMoney,
+                            onDinner = onDinner,
+                        )
                     }
                 }
         }

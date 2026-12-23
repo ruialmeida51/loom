@@ -18,6 +18,15 @@ internal sealed interface MoreDestination : NavDestination {
 
     @Stable @Serializable data object Feed : MoreDestination
 
+    @Stable @Serializable data object Dinner : MoreDestination
+
+    @Stable @Serializable data object Savings : MoreDestination
+
+    @Stable @Serializable data object Wishlists : MoreDestination
+
+    /** @param news Whether it opens on what people did rather than on the notes. */
+    @Stable @Serializable data class Notes(val news: Boolean = false) : MoreDestination
+
     @Stable @Serializable data object HouseholdDetails : MoreDestination
 
     /** A housemate's profile, opened from household details. */

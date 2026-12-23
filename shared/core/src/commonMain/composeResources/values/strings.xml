@@ -88,4 +88,15 @@
     <string name="icon_key">Code</string>
     <string name="icon_server">System</string>
     <string name="icon_camera">Camera</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_repairs">Repairs</string>
+    <string name="icon_private">Private</string>
+    <string name="icon_visible">Visible</string>
+    <string name="icon_shuffle">Shuffle</string>
+    <string name="icon_time">Time</string>
+    <string name="icon_tip">Tip</string>
+    <string name="icon_remove_one">One less</string>
+    <string name="icon_call">Call</string>
+    <string name="calendar_yesterday">Yesterday</string>
+    <string name="icon_previous">Previous</string>
 </resources>

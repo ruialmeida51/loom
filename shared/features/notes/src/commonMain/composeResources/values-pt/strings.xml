@@ -1,0 +1,56 @@
+<resources>
+    <string name="ui_try_again">Tentar outra vez</string>
+    <string name="error_name_missing">Dá-lhe um nome primeiro.</string>
+    <string name="error_changed">Alguém alterou esta nota. Atualiza e tenta outra vez.</string>
+    <string name="error_too_many">Já não cabem mais notas. Apaga uma primeiro.</string>
+    <string name="notes_tab">Notas</string>
+    <string name="notes_whats_new">Novidades</string>
+    <string name="notes_add">Adicionar uma nota</string>
+    <string name="notes_new">Nova nota</string>
+    <string name="notes_edit_title">Editar nota</string>
+    <string name="notes_kind_wifi">Wi-Fi</string>
+    <string name="notes_kind_contact">Contacto</string>
+    <string name="notes_kind_key">Chave</string>
+    <string name="notes_kind_bins">Lixo</string>
+    <string name="notes_kind_other">Outra</string>
+    <string name="notes_field_network">Rede</string>
+    <string name="notes_field_password">Palavra-passe</string>
+    <string name="notes_field_who">Para quê</string>
+    <string name="notes_field_phone">Telefone</string>
+    <string name="notes_field_name">Nome</string>
+    <string name="notes_field_details">Detalhes</string>
+    <string name="notes_copy">Copiar</string>
+    <string name="notes_call">Ligar a %1$s</string>
+    <string name="notes_delete">Apagar</string>
+    <string name="notes_delete_title">Apagar esta nota?</string>
+    <string name="notes_delete_message">%1$s desaparece para toda a gente cá de casa.</string>
+    <string name="notes_cancel">Cancelar</string>
+    <string name="notes_saved">Nota guardada</string>
+    <string name="notes_deleted">Nota apagada</string>
+    <string name="notes_copied">Palavra-passe copiada</string>
+    <string name="notes_empty_title">Ainda nada para consultar</string>
+    <string name="notes_empty_text">Guarda num só sítio a palavra-passe do Wi-Fi, a quem ligar e os dias do lixo.</string>
+    <string name="notes_shared">Toda a gente cá de casa pode ver e alterar.</string>
+    <string name="activity_empty">Ainda não há novidades cá em casa.</string>
+    <string name="activity_you_expense">Adicionaste %1$s</string>
+    <string name="activity_expense">%1$s adicionou %2$s</string>
+    <string name="activity_you_payment">Pagaste a %1$s</string>
+    <string name="activity_payment_you">%1$s pagou-te</string>
+    <string name="activity_payment">%1$s pagou a %2$s</string>
+    <string name="activity_you_chore">Terminaste %1$s</string>
+    <string name="activity_chore">%1$s terminou %2$s</string>
+    <string name="activity_you_saved">Poupaste para %1$s</string>
+    <string name="activity_saved">%1$s poupou para %2$s</string>
+    <string name="activity_you_took">Tiraste dinheiro de %1$s</string>
+    <string name="activity_took">%1$s tirou dinheiro de %2$s</string>
+    <string name="activity_you_joined">Entraste na casa</string>
+    <string name="activity_joined">%1$s entrou na casa</string>
+    <plurals name="activity_you_shopping">
+        <item quantity="one">Adicionaste %2$s às compras</item>
+        <item quantity="other">Adicionaste %1$d coisas para comprar</item>
+    </plurals>
+    <plurals name="activity_shopping">
+        <item quantity="one">%3$s adicionou %2$s às compras</item>
+        <item quantity="other">%3$s adicionou %1$d coisas para comprar</item>
+    </plurals>
+</resources>

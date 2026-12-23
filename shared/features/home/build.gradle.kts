@@ -11,12 +11,16 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.shared.features.account)
+            api(projects.shared.features.dinner)
             api(projects.shared.features.expenses)
             api(projects.shared.features.feed)
             api(projects.shared.core)
             api(projects.shared.features.household)
+            api(projects.shared.features.notes)
+            api(projects.shared.features.savings)
             api(projects.shared.features.tasks)
             api(projects.shared.features.shopping)
+            api(projects.shared.features.wishlists)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

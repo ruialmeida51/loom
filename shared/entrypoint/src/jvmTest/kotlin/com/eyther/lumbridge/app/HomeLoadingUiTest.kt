@@ -35,6 +35,7 @@ class HomeLoadingUiTest {
                             onInvite = {},
                             onAddChore = {},
                             onMoney = {},
+                            onDinner = {},
                             onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
