@@ -23,6 +23,8 @@
 - Your own page is tidier, with one place for how people pay you, how Loom looks and your privacy.
 - Signing in is simpler: Google, a code by email or a password. The code goes in by itself once you type the last digit.
 - Setting up your first home has a warmer start, and joining accepts the code with or without its space.
+- Tapping a chore reminder now opens Plan.
+- Dark mode: calmer green buttons, and people keep the same colour in light and dark.
 - The privacy question is shorter, with Save as the main button, and both choices still start off.
 
 ## [4.0.32] - 2026-12-02

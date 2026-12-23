@@ -10,7 +10,7 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSo
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 class GetExpenseFormUseCase(
     private val expenseAccountDataSource: ExpenseAccountDataSource,
@@ -51,8 +51,7 @@ class GetExpenseFormUseCase(
                 if (expenseId != null) emptyList()
                 else
                     // A missing list only hides the choice; the expense still goes to its account.
-                    runCatching { expenseAccountDataSource.stream().first() }
-                        .getOrNull()
+                    expenseAccountDataSource.stream().firstOrNull()
                         ?.getOrNull()
                         ?.filter { it.canAddExpense(userId = context.userId) }
                         .orEmpty()

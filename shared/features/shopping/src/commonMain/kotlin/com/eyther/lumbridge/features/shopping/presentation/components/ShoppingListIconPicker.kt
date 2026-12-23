@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
@@ -43,7 +44,7 @@ fun ShoppingListIconPicker(
                     .size(IconChoiceSize)
                     .clip(LoomSquircle)
                     .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary
+                        if (isSelected) LoomColors.action
                         else MaterialTheme.colorScheme.surfaceContainerLow,
                     )
                     .selectable(
@@ -58,7 +59,7 @@ fun ShoppingListIconPicker(
                 LoomIcon(
                     glyph = icon.toGlyph(),
                     tint = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
+                        LoomColors.onAction
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },

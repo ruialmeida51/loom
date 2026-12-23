@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 // Scroll clearance for a 56 dp action with its surrounding content gap.
@@ -26,8 +27,8 @@ fun ActionFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
         modifier = modifier,
         onClick = onClick,
         shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = LoomColors.action,
+        contentColor = LoomColors.onAction,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = LoomSpacing.content),
@@ -37,7 +38,7 @@ fun ActionFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
             LoomIcon(
                 glyph = Glyph.PLUS,
                 decorative = true,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = LoomColors.onAction,
             )
             Text(
                 text = text,

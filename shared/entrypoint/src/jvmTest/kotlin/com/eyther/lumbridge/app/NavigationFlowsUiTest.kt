@@ -111,6 +111,26 @@ class NavigationFlowsUiTest {
             }
         }
 
+    @Test
+    fun tappingAChoreReminderOpensPlan() =
+        runSkikoComposeUiTest(size = Size(440f, 760f)) {
+            PendingPush.clear()
+            try {
+                setContent { LoomDemoApp() }
+                awaitLoadedDestination("home_content")
+                runOnIdle {
+                    PendingPush.open(
+                        householdId = DemoHouseholdStore.households.first().id,
+                        route = "reminders",
+                    )
+                }
+                awaitLoadedDestination("tasks_content")
+                assertNull(PendingPush.destination.value)
+            } finally {
+                PendingPush.clear()
+            }
+        }
+
     private class BackInput : NavigationEventInput() {
         fun back() {
             dispatchOnBackCompleted()

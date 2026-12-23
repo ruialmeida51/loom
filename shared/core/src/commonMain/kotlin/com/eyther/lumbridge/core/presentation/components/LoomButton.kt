@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.components.button.DefaultLoomButton
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
 @Composable
 fun LoomButton(
@@ -23,8 +24,8 @@ fun LoomButton(
         enabled = enabled,
         loading = loading,
         glyph = glyph,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = LoomColors.action,
+        contentColor = LoomColors.onAction,
     )
 }
 

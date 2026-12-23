@@ -41,6 +41,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 
 class ExpenseFormFixture {
@@ -78,7 +79,9 @@ class ExpenseFormFixture {
 
     val accounts: ExpenseAccountDataSource =
         object : ExpenseAccountDataSource {
-            override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> = error("Not used")
+            // Without the list the form still opens, for the account it was asked for.
+            override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
+                flowOf(AppResult.Failure(CommonError.NoConnection()))
 
             override fun streamSelection(): StateFlow<String> = MutableStateFlow("home")
 

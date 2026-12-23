@@ -249,7 +249,7 @@ private fun CalendarDay(
                 .sizeIn(minWidth = DayDisc, minHeight = DayDisc)
                 .then(
                     when {
-                        day.selected -> Modifier.background(colors.primary, CircleShape)
+                        day.selected -> Modifier.background(LoomColors.action, CircleShape)
                         day.today -> Modifier.border(TodayRingWidth, colors.primary, CircleShape)
                         else -> Modifier
                     },
@@ -261,7 +261,7 @@ private fun CalendarDay(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (day.selected || day.today) FontWeight.SemiBold else null,
                 color = when {
-                    day.selected -> colors.onPrimary
+                    day.selected -> LoomColors.onAction
                     faded -> colors.onSurfaceVariant
                     else -> colors.onSurface
                 },

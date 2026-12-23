@@ -2,8 +2,9 @@ package com.eyther.lumbridge.core.data.network
 
 import com.eyther.lumbridge.core.data.media.PICTURE_MAXIMUM_BYTES
 import com.eyther.lumbridge.core.data.media.preparePicture
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.media.PictureLoader
+import com.eyther.lumbridge.core.domain.newId
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
 import kotlinx.coroutines.sync.Mutex
@@ -39,7 +40,7 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
 
     /** Withdraws an upload that could not be linked, so it does not wait for the hourly sweep. */
     suspend fun discard(path: String) {
-        runCatching { access.read { client -> client.storage[PICTURE_BUCKET].delete(path) } }
+        safeApiCall { access.read { client -> client.storage[PICTURE_BUCKET].delete(path) } }
     }
 
     override suspend fun load(path: String): ByteArray? {
@@ -49,13 +50,12 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
                 return cached
             }
         }
-        val bytes = runCatching {
-                access.read { client ->
-                    client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
-                }
+        val download = safeApiCall {
+            access.read { client ->
+                client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
             }
-            .getOrNull()
-            ?: return null
+        }
+        val bytes = download.getOrNull() ?: return null
         if (bytes.isEmpty() || bytes.size > PICTURE_MAXIMUM_BYTES * 2) return null
 
         remember(path = path, bytes = bytes)

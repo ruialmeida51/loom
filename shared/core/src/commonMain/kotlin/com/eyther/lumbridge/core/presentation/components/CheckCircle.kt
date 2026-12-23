@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
 private val CheckCircleTouchSize = 48.dp
 private val CheckCircleSize = 22.dp
@@ -60,7 +61,7 @@ fun CheckCircle(
                 .alpha(if (enabled || onCheckedChange == null) 1f else 0.5f)
                 .clip(CircleShape)
                 .then(
-                    if (checked) Modifier.background(colors.primary)
+                    if (checked) Modifier.background(LoomColors.action)
                     else
                         Modifier.border(
                             BorderStroke(CheckCircleBorderWidth, ringColor),
@@ -73,7 +74,7 @@ fun CheckCircle(
                 LoomIcon(
                     modifier = Modifier.size(CheckCircleGlyphSize),
                     glyph = Glyph.CHECK,
-                    tint = colors.onPrimary,
+                    tint = LoomColors.onAction,
                     decorative = true,
                 )
         }

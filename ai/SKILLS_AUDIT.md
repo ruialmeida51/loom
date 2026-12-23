@@ -77,7 +77,22 @@ fix for each finding that survives.
 6. **Validation limits:** the checks actually run and the device and iOS checks still pending. A
    preview is not a device check, and a mock response does not prove backend policy.
 
-## 5. Record rejected findings
+## 5. Merge without a human reviewer
+
+Nobody else reads most Loom changes, so when the owner has allowed merging, the audit is the review.
+Merge only when all of these hold:
+
+- Every blocking and should-fix finding that survived is fixed. None is carried over as a follow-up.
+- The audit ran again on the final diff and its verdict is `pass`. Only nits may remain.
+- Each pull request of a stack was audited against its parent branch, never only as one large diff.
+- A change to a policy, grant or `SECURITY DEFINER` function had the four separate passes, whatever
+  its size.
+- CI is green on the exact commit being merged.
+- Every migration the change needs is applied to the hosted project, because a merge to `main` sends
+  a build to testers.
+- Nothing is left under **Your call**. Those findings wait for the owner.
+
+## 6. Record rejected findings
 
 When the developer rejects a finding, find out why and propose a one-line edit where it belongs.
 There is no separate ledger, because a second home for rules drifts.

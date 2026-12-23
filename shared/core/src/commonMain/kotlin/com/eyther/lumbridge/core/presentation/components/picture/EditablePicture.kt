@@ -33,6 +33,7 @@ import com.eyther.lumbridge.core.generated.resources.picture_choose
 import com.eyther.lumbridge.core.generated.resources.picture_remove
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import org.jetbrains.compose.resources.stringResource
 
 private val PencilBadgeSize = 30.dp
@@ -81,14 +82,14 @@ fun EditablePicture(
             onClick = open,
             enabled = enabled && !saving,
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = LoomColors.action,
+            contentColor = LoomColors.onAction,
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface),
         ) {
             LoomIcon(
                 modifier = Modifier.padding(7.dp),
                 glyph = Glyph.EDIT,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = LoomColors.onAction,
                 decorative = true,
             )
         }

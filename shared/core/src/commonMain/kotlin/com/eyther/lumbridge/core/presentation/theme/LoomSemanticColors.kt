@@ -19,9 +19,23 @@ internal data class LoomSemanticColors(
     val snackbar: Color,
     val onSnackbar: Color,
     val snackbarAction: Color,
+    val action: Color,
+    val onAction: Color,
+    val destructiveAction: Color,
     val members: List<Color>,
     val onMember: Color,
+    val accents: List<Color>,
     val tones: Map<LoomTone, ToneColors>,
+)
+
+// People and homes keep one strong colour each, in light and dark alike.
+private val MemberColors = listOf(
+    Color(0xFF1E6B57),
+    Color(0xFFB4651E),
+    Color(0xFF6A58B0),
+    Color(0xFF2E6FA8),
+    Color(0xFFA33D6E),
+    Color(0xFF5E6B1F),
 )
 
 internal val LoomLightSemanticColors = LoomSemanticColors(
@@ -33,15 +47,12 @@ internal val LoomLightSemanticColors = LoomSemanticColors(
     snackbar = Color(0xFF1B1A17),
     onSnackbar = Color(0xFFF5F3EE),
     snackbarAction = Color(0xFF9FE3CC),
-    members = listOf(
-        Color(0xFF1E6B57),
-        Color(0xFFB4651E),
-        Color(0xFF6A58B0),
-        Color(0xFF2E6FA8),
-        Color(0xFFA33D6E),
-        Color(0xFF5E6B1F),
-    ),
+    action = Color(0xFF1E6B57),
+    onAction = Color(0xFFFFFFFF),
+    destructiveAction = Color(0xFFA2431C),
+    members = MemberColors,
     onMember = Color(0xFFFFFFFF),
+    accents = MemberColors,
     tones = mapOf(
         LoomTone.MINT to ToneColors(
             container = Color(0xFFDDEFE8),
@@ -82,7 +93,12 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
     snackbar = Color(0xFF3A3936),
     onSnackbar = Color(0xFFEFECE6),
     snackbarAction = Color(0xFF7FDABD),
-    members = listOf(
+    action = Color(0xFF2B8069),
+    onAction = Color(0xFFFFFFFF),
+    destructiveAction = Color(0xFFB4481F),
+    members = MemberColors,
+    onMember = Color(0xFFFFFFFF),
+    accents = listOf(
         Color(0xFF7FDABD),
         Color(0xFFF0B07A),
         Color(0xFFB8ACF0),
@@ -90,7 +106,6 @@ internal val LoomDarkSemanticColors = LoomSemanticColors(
         Color(0xFFEDA3C8),
         Color(0xFFC9D684),
     ),
-    onMember = Color(0xFF141413),
     tones = mapOf(
         LoomTone.MINT to ToneColors(
             container = Color(0xFF17362D),
@@ -149,6 +164,17 @@ object LoomColors {
     val snackbarAction: Color
         @Composable get() = LocalLoomSemanticColors.current.snackbarAction
 
+    // Fills main buttons and anything ticked or picked. Text and icons use `primary` instead.
+    val action: Color
+        @Composable get() = LocalLoomSemanticColors.current.action
+
+    val onAction: Color
+        @Composable get() = LocalLoomSemanticColors.current.onAction
+
+    // Fills destructive buttons. Their text and icons elsewhere use `error` instead.
+    val destructiveAction: Color
+        @Composable get() = LocalLoomSemanticColors.current.destructiveAction
+
     val onMember: Color
         @Composable get() = LocalLoomSemanticColors.current.onMember
 
@@ -159,11 +185,11 @@ object LoomColors {
 
     /**
      * One of the accent colours, for things people pick a colour for (such as an expense
-     * category), from the same tuned palette members use, so it holds up in light and dark.
+     * category). Unlike [member], these are tuned to be read as ink, so they are lighter in dark.
      */
     @Composable
     fun accent(index: Int): Color {
-        val palette = LocalLoomSemanticColors.current.members
+        val palette = LocalLoomSemanticColors.current.accents
         return palette[index.mod(palette.size)]
     }
 
