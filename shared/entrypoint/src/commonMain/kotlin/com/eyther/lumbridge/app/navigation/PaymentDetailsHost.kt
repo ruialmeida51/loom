@@ -9,9 +9,6 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
 import com.eyther.lumbridge.features.expenses.presentation.screen.PaymentDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentDetailsScreenViewModelContract
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_payment_details
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -38,7 +35,7 @@ internal fun PaymentDetailsHost(
         if (active) viewModel.onContentChanged()
     }
     FlowScaffold(
-        title = stringResource(Res.string.flow_payment_details),
+        title = null,
         onBack = onBack,
         backEnabled = !state.busy,
         actions = {

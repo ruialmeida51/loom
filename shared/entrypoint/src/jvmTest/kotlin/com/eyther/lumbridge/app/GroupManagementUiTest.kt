@@ -54,7 +54,7 @@ class GroupManagementUiTest {
             }
             onNodeWithTag("shopping_inline_input").assertDoesNotExist()
             onNodeWithText("Create list").performClick()
-            onNodeWithText("List name").performTextInput("Weekend groceries")
+            onNodeWithText("Name").performTextInput("Weekend groceries")
             onNodeWithTag("save_shopping_list").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Weekend groceries").fetchSemanticsNodes().isNotEmpty()
@@ -69,7 +69,7 @@ class GroupManagementUiTest {
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
             onNodeWithTag("shopping_new_list").performClick()
-            onNodeWithText("List name").performTextInput("Holiday")
+            onNodeWithText("Name").performTextInput("Holiday")
             onNodeWithTag("list_icon_travel").performClick().assertIsSelected()
             waitForIdle()
             val screenshot = Image.makeFromBitmap(captureToImage().asSkiaBitmap())
@@ -81,12 +81,11 @@ class GroupManagementUiTest {
                 .writeBytes(checkNotNull(screenshot.encodeToData(EncodedImageFormat.PNG)).bytes)
             onNodeWithTag("save_shopping_list").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithTag("list_chip_Holiday").fetchSemanticsNodes().isNotEmpty() ||
-                    onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("manage_lists").performClick()
             onNodeWithTag("list_actions_Holiday").performClick()
-            onNodeWithText("Rename").performClick()
+            onNodeWithText("Edit").performClick()
             onNodeWithTag("list_icon_travel").assertIsSelected()
             onNodeWithTag("list_icon_bag").assertIsNotSelected()
         }
@@ -100,7 +99,7 @@ class GroupManagementUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Finished holiday")
+            onNodeWithTag("account_name").performTextInput("Finished holiday")
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Finished holiday").fetchSemanticsNodes().isNotEmpty()
@@ -108,7 +107,7 @@ class GroupManagementUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithTag("account_actions_Finished holiday").performClick()
-            onNodeWithText("Archive account").performClick()
+            onNodeWithText("Archive").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Archived").fetchSemanticsNodes().isNotEmpty()
             }

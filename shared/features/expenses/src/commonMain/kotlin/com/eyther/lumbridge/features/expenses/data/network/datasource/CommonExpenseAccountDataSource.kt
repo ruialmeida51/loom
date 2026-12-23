@@ -39,10 +39,9 @@ class CommonExpenseAccountDataSource(
     private val selectionKey = "expense-account-${context.userId}-${context.id}"
     // One selection per person and household, whichever instance reads it: a household graph
     // rebuilt mid-session must not leave two screens following different accounts.
-    private val selectedId =
-        selections.getOrPut(selectionKey) {
-            MutableStateFlow(PlatformStorage.get(selectionKey) ?: context.id)
-        }
+    private val selectedId = selections.getOrPut(selectionKey) {
+        MutableStateFlow(PlatformStorage.get(selectionKey) ?: context.id)
+    }
     private val changes = MutableStateFlow(0L)
     private val accounts = ReferenceSnapshot<List<ExpenseAccountDomain>>()
 
@@ -192,7 +191,7 @@ class CommonExpenseAccountDataSource(
 
     private suspend fun writeGuest(
         accountId: String,
-        call: suspend (SupabaseClient) -> Unit,
+        call: suspend (client: SupabaseClient) -> Unit,
     ): AppResult<ExpenseAccountDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access.write { client -> call(client) }

@@ -87,19 +87,18 @@ class CommonExpenseReceiptDataSource(
             val path = "${context.id}/${receipt.accountId}/${receipt.expenseId}/${photo.id}.jpg"
             val client = access.requireClient()
             // A stable draft path reconciles a committed upload whose response was lost.
-            val current =
-                client
-                    .from("expense_receipts")
-                    .select {
-                        filter {
-                            eq("household_id", context.id)
-                            eq("expense_id", receipt.expenseId)
-                            eq("account_id", receipt.accountId)
-                        }
+            val current = client
+                .from("expense_receipts")
+                .select {
+                    filter {
+                        eq("household_id", context.id)
+                        eq("expense_id", receipt.expenseId)
+                        eq("account_id", receipt.accountId)
                     }
-                    .decodeList<ExpenseReceiptResponse>()
-                    .singleOrNull()
-                    ?.toDomain()
+                }
+                .decodeList<ExpenseReceiptResponse>()
+                .singleOrNull()
+                ?.toDomain()
             if (current?.objectPath == path) return@safeApiCall current
             val bucket = client.storage[RECEIPT_BUCKET]
             if (!bucket.exists(path))

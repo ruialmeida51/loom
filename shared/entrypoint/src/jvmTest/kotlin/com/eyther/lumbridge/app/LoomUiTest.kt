@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -56,7 +55,7 @@ class LoomUiTest {
             awaitLoadedDestination(tag = "manage_feeds")
             onNodeWithTag("manage_feeds").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
-            onNodeWithText("Add a feed").performClick()
+            onNodeWithTag("add_feed").performClick()
             onNodeWithText("https://…").performTextInput("https://")
             onNodeWithTag("save_feed_subscription").performClick()
 
@@ -75,7 +74,7 @@ class LoomUiTest {
         }
 
     @Test
-    fun inlineShoppingSavesTheTypedLineWhenVisitingMyAccount() =
+    fun inlineShoppingSavesTheTypedLineWhenVisitingAnotherTab() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             ThemePreferences.set("LIGHT")
             setContent {
@@ -98,9 +97,9 @@ class LoomUiTest {
             capture("shopping-light", tag = "loom_app")
             // Leaving with a typed line saves it: no Next needed, nothing left to clear.
             onNodeWithTag("shopping_inline_input").performTextInput("Keep this line")
-            onNodeWithTag("open_my_account").performClick()
-            onNodeWithText("My account").assertExists()
-            onNodeWithContentDescription("Back").performClick()
+            onNodeWithTag("navigation_home").performClick()
+            awaitLoadedDestination(tag = "home_content")
+            onNodeWithTag("navigation_shopping").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Keep this line").fetchSemanticsNodes().isNotEmpty()
             }
@@ -119,7 +118,7 @@ class LoomUiTest {
                 onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Streaming service")
             onNodeWithTag("expense_amount").performTextInput("15.00")
             onNodeWithTag("expense_category_picker").performScrollToNode(hasTestTag("expense_category_bills"))
@@ -135,10 +134,12 @@ class LoomUiTest {
             onNodeWithTag("expenses_content").performScrollToNode(hasText("Streaming service"))
             onNodeWithText("Streaming service").assertExists()
             capture("money-light", tag = "loom_app")
-            onNodeWithTag("balances_view_balances").performClick()
-            onNodeWithText("Who owes whom").assertExists()
+            onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("see_balances"))
+            onNodeWithTag("see_balances").performClick()
+            onNodeWithText("You’re owed", substring = true).assertExists()
             capture("balances-light", tag = "loom_app")
-            onNodeWithContentDescription("Back").assertDoesNotExist()
+            onNodeWithContentDescription("Back").performClick()
+            onNodeWithTag("navigation_home").performClick()
             onNodeWithTag("open_my_account").performClick()
             onNodeWithTag("account_content").performScrollToNode(hasTestTag("usage_data_settings"))
             onNodeWithTag("usage_data_settings").performClick()
@@ -160,7 +161,7 @@ class LoomUiTest {
             onNodeWithTag("appearance_preference").performScrollTo().performClick()
             onNodeWithText("Dark", useUnmergedTree = true).performClick()
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithTag("balances_view_expenses").performClick()
+            onNodeWithTag("navigation_money").performClick()
             capture("money-dark", tag = "loom_app")
             onNodeWithTag("navigation_home").performClick()
             capture("home-dark", tag = "loom_app")

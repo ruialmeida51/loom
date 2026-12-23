@@ -3,7 +3,7 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -27,7 +27,7 @@ class RecurringBillsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("expense_account_picker").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("Adding to").assertExists()
+            onNodeWithText("Account").assertExists()
             onNodeWithTag("expense_account_picker").performClick()
             onNodeWithTag("expense_account_Porto weekend").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -53,7 +53,7 @@ class RecurringBillsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithText("next: Internet", substring = true).assertExists()
+            onNodeWithText("Next: Internet", substring = true).assertExists()
             onNodeWithTag("recurring_bills_row").performClick()
             awaitLoadedDestination(tag = "recurring_content")
             // The bill the summary names is listed on the screen it opens.
@@ -65,8 +65,8 @@ class RecurringBillsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("expense_recurring").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("expense_recurring").performScrollTo().assertIsOn()
-            onNodeWithText("of every month", substring = true).assertExists()
+            onNodeWithTag("expense_recurring").performScrollTo().assertIsSelected()
+            onNodeWithTag("expense_repeat_day").assertExists()
         }
 
     private fun ComposeUiTest.startApp() {

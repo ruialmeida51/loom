@@ -8,5 +8,6 @@ class GetHouseholdsUseCase(
     private val householdDataSource: HouseholdDataSource,
 ) {
 
-    suspend operator fun invoke(): AppResult<List<HouseholdDomain>> = householdDataSource.getHouseholds()
+    suspend operator fun invoke(): AppResult<List<HouseholdDomain>> =
+        householdDataSource.getHouseholds()
 }

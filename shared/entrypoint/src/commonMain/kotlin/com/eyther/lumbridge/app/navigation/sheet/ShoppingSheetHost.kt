@@ -22,15 +22,14 @@ internal fun ShoppingSheetHost(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val requestedSheet =
-        when {
-            state.showListForm -> ShoppingSheets.ShoppingListName
-            state.showLists -> ShoppingSheets.ShoppingLists
-            state.showAdd -> ShoppingSheets.ShoppingItem
-            state.showFavorites -> ShoppingSheets.ShoppingFavorites
-            state.movingItem != null -> ShoppingSheets.ShoppingMove
-            else -> null
-        }
+    val requestedSheet = when {
+        state.showListForm -> ShoppingSheets.ShoppingListName
+        state.showLists -> ShoppingSheets.ShoppingLists
+        state.showAdd -> ShoppingSheets.ShoppingItem
+        state.showFavorites -> ShoppingSheets.ShoppingFavorites
+        state.movingItem != null -> ShoppingSheets.ShoppingMove
+        else -> null
+    }
     LaunchedEffect(requestedSheet) {
         if (requestedSheet == null) controller.hideBottomSheet()
         else controller.showBottomSheet(requestedSheet)
@@ -52,10 +51,9 @@ internal fun ShoppingSheetHost(
     }
     controller.registerBottomSheet<ShoppingSheets.ShoppingLists> {
         ShoppingListsBottomSheet(
-            lists = state.orderedLists,
-            activeLists = state.activeLists,
-            selectedListId = state.selectedListId,
+            lists = state.managedLists,
             onSelect = viewModel::onListSelected,
+            canArchive = state.canArchive,
             busy = state.busy || state.addingInline || state.savingItemIds.isNotEmpty(),
             formError = state.formError,
             onListForm = viewModel::onOpenListForm,
@@ -68,6 +66,7 @@ internal fun ShoppingSheetHost(
         ShoppingListNameBottomSheet(
             listName = state.listName,
             listIcon = state.listIcon,
+            editing = state.editsList,
             busy = state.busy,
             formError = state.formError,
             onCloseListForm = viewModel::onCloseListForm,
@@ -79,7 +78,6 @@ internal fun ShoppingSheetHost(
     }
     controller.registerBottomSheet<ShoppingSheets.ShoppingFavorites> {
         ShoppingFavoritesBottomSheet(
-            listName = state.selectedList?.name.orEmpty(),
             favorites = state.favorites,
             busy = state.busy || state.savingItemIds.isNotEmpty(),
             error = state.displayError,

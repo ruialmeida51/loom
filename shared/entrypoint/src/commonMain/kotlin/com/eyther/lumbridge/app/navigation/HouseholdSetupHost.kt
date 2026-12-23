@@ -12,7 +12,6 @@ import com.eyther.lumbridge.app.navigation.model.HouseholdSetupDestination
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.toolbar.Toolbar
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
@@ -20,33 +19,30 @@ import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseho
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_households
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
 import kotlinx.serialization.modules.subclass
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 internal fun HouseholdSetupHost(
     userId: String,
-    onSelect: (HouseholdDomain) -> Unit,
-    onBack: (() -> Unit)? = null,
-    onAccount: (() -> Unit)? = null,
-    currentHouseholdId: String? = null,
+    onSelect: (household: HouseholdDomain) -> Unit,
+    accountAction: (@Composable () -> Unit)? = null,
 ) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.HOUSEHOLDS)
-    val selectionViewModel: HouseholdScreenViewModelContract =
-        koinViewModel(key = "households-$userId")
-    val state =
-        rememberNavigationState(
-            startRoot = HouseholdSetupDestination.Select,
-            roots = setOf(HouseholdSetupDestination.Select),
-        ) {
-            subclass(HouseholdSetupDestination.Select::class)
-            subclass(HouseholdSetupDestination.Create::class)
-            subclass(HouseholdSetupDestination.Join::class)
-        }
+    val selectionViewModel: HouseholdScreenViewModelContract = koinViewModel(
+        key = "households-$userId",
+    ) {
+        parametersOf(HouseholdScreenViewModelContract.Params(userId = userId))
+    }
+    val state = rememberNavigationState(
+        startRoot = HouseholdSetupDestination.Select,
+        roots = setOf(HouseholdSetupDestination.Select),
+    ) {
+        subclass(HouseholdSetupDestination.Select::class)
+        subclass(HouseholdSetupDestination.Create::class)
+        subclass(HouseholdSetupDestination.Join::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
 
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { destination ->
@@ -55,23 +51,10 @@ internal fun HouseholdSetupHost(
                 Scaffold(
                     topBar = {
                         Toolbar(
-                            text =
-                                stringResource(
-                                    Res.string.portal_households,
-                                ),
-                            showBackButton = onBack != null,
-                            onBack = { onBack?.invoke() },
-                            actions = {
-                                if (onAccount != null)
-                                    LoomSecondaryButton(
-                                        text =
-                                            stringResource(
-                                                Res.string.portal_my_account,
-                                            ),
-                                        onClick = onAccount,
-                                        modifier = Modifier,
-                                    )
-                            },
+                            text = "",
+                            showBackButton = false,
+                            onBack = {},
+                            actions = { accountAction?.invoke() },
                         )
                     },
                 ) { padding ->
@@ -83,7 +66,6 @@ internal fun HouseholdSetupHost(
                             onSelect = onSelect,
                             onCreate = { navigator.navigateTo(HouseholdSetupDestination.Create) },
                             onJoin = { navigator.navigateTo(HouseholdSetupDestination.Join) },
-                            currentHouseholdId = currentHouseholdId,
                         )
                     }
                 }

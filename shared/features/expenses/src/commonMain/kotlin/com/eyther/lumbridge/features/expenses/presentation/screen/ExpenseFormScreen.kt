@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,61 +22,51 @@ import com.eyther.lumbridge.core.presentation.components.LoadingRow
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
-import com.eyther.lumbridge.features.expenses.generated.resources.form_date
-import com.eyther.lumbridge.features.expenses.generated.resources.form_monthly
 import com.eyther.lumbridge.features.expenses.generated.resources.form_recurring_unchanged
-import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_off
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
-import com.eyther.lumbridge.features.expenses.generated.resources.form_save
-import com.eyther.lumbridge.features.expenses.generated.resources.form_split
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_keep_expense
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
-import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
-import com.eyther.lumbridge.features.expenses.generated.resources.split_summary
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_who_paid
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCategoryPicker
-import com.eyther.lumbridge.features.expenses.presentation.components.SplitBetweenSection
+import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseExtrasRow
+import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSplitSection
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
-import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.saveText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
-import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ExpenseFormScreen(
     viewModel: ExpenseFormScreenViewModelContract,
     onSaved: () -> Unit,
-    onEditSplit: (Long) -> Unit,
+    onEditSplit: (amountMinor: Long) -> Unit,
     onChooseDate: () -> Unit,
     onViewReceipt: () -> Unit = {},
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickers =
-        rememberReceiptPickers(
-            onPicked = viewModel::onReceiptPicked,
-            onError = viewModel::onReceiptPickFailed,
-        )
+    val pickers = rememberReceiptPickers(
+        onPicked = viewModel::onReceiptPicked,
+        onError = viewModel::onReceiptPickFailed,
+    )
     LaunchedEffect(state.redirectTo) {
         when (val redirect = state.redirectTo) {
             ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
@@ -98,32 +86,31 @@ fun ExpenseFormScreen(
         title = state.title,
         amount = state.amount,
         paidBy = state.paidBy,
-        date = state.occurredOn?.let { calendarDateText(it) }.orEmpty(),
+        day = state.occurredOn?.let { dayText(day = it, today = state.today) }.orEmpty(),
+        userId = state.userId,
+        saveAmount = state.saveAmount,
         category = state.category,
         recurring = state.recurring,
-        amountCurrency = state.amountCurrency.takeIf { state.account != null },
+        amountCurrency = if (state.account != null) state.amountCurrency else null,
         canChooseCurrency = state.canChooseCurrency,
         onCurrency = viewModel::onEntryCurrencyChanged,
         onRate = viewModel::onRateChanged,
-        conversion =
-            state.entryCurrency?.let { from ->
-                ConversionUi(
-                    from = from,
-                    to = state.currency,
-                    converted = state.convertedAmount,
-                    rate = state.rate,
-                    custom = state.rateIsCustom,
-                    loading = state.rateLoading,
-                    error = state.rateError,
-                )
-            },
+        conversion = state.entryCurrency?.let { from ->
+            ConversionUi(
+                from = from,
+                to = state.currency,
+                converted = state.convertedAmount,
+                rate = state.rate,
+                custom = state.rateIsCustom,
+                loading = state.rateLoading,
+                error = state.rateError,
+            )
+        },
         repeatDay = state.repeatDay,
         accounts = state.accounts,
         canChooseAccount = state.canChooseAccount,
         onAccount = viewModel::onAccountChanged,
-        splitMethod = state.split.method,
-        participantCount = state.split.participants.size,
-        splitParticipants = state.split.participants,
+        split = state.split,
         equalShare = state.equalShare,
         onSplitParticipant = viewModel::onSplitParticipantToggled,
         editing = state.editing,
@@ -167,34 +154,34 @@ private fun InnerExpenseFormScreen(
     title: String,
     amount: String,
     paidBy: String,
-    date: String,
+    day: String,
+    userId: String,
+    saveAmount: String?,
     category: ExpenseCategoryDomain,
     recurring: Boolean,
     amountCurrency: String?,
     canChooseCurrency: Boolean,
-    onCurrency: (String) -> Unit,
-    onRate: (String) -> Unit,
+    onCurrency: (currency: String) -> Unit,
+    onRate: (rate: String) -> Unit,
     conversion: ConversionUi?,
     repeatDay: Int?,
     accounts: List<ExpenseAccountDomain>,
     canChooseAccount: Boolean,
-    onAccount: (String) -> Unit,
-    splitMethod: ExpenseSplitMethodDomain,
-    participantCount: Int,
-    splitParticipants: Set<String>,
+    onAccount: (accountId: String) -> Unit,
+    split: ExpenseSplitSelectionDomain,
     equalShare: String?,
-    onSplitParticipant: (String) -> Unit,
+    onSplitParticipant: (memberId: String) -> Unit,
     editing: Boolean,
     readyForInput: Boolean,
     loading: Boolean,
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
-    onTitle: (String) -> Unit,
-    onAmount: (String) -> Unit,
-    onPayer: (String) -> Unit,
-    onCategory: (ExpenseCategoryDomain) -> Unit,
-    onRecurring: (Boolean) -> Unit,
+    onTitle: (title: String) -> Unit,
+    onAmount: (amount: String) -> Unit,
+    onPayer: (memberId: String) -> Unit,
+    onCategory: (category: ExpenseCategoryDomain) -> Unit,
+    onRecurring: (enabled: Boolean) -> Unit,
     onSplit: () -> Unit,
     onDate: () -> Unit,
     onSave: () -> Unit,
@@ -221,138 +208,126 @@ private fun InnerExpenseFormScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            if (readyForInput) {
-                ExpenseCaptureFields(
-                    amount = amount,
-                    title = title,
-                    currency = amountCurrency ?: account?.currency,
-                    enabled = !busy && !receiptPending,
-                    onAmount = onAmount,
-                    onTitle = onTitle,
-                    onCurrency = if (canChooseCurrency && account != null) onCurrency else null,
-                    conversion = conversion,
-                    onChangeRate = onRate,
-                )
-                ExpenseCategoryPicker(
-                    selected = category,
-                    enabled = !busy && !receiptPending,
-                    onSelect = onCategory,
-                )
-            } else if (loading) LoadingForm()
+            when {
+                readyForInput -> {
+                    ExpenseCaptureFields(
+                        tone = category.toTone(),
+                        amount = amount,
+                        title = title,
+                        currency = amountCurrency ?: account?.currency,
+                        enabled = !busy && !receiptPending,
+                        onAmount = onAmount,
+                        onTitle = onTitle,
+                        onCurrency = if (canChooseCurrency && account != null) onCurrency else null,
+                        conversion = conversion,
+                        onChangeRate = onRate,
+                    )
+                    ExpenseCategoryPicker(
+                        selected = category,
+                        enabled = !busy && !receiptPending,
+                        onSelect = onCategory,
+                    )
+                }
+                loading -> LoadingForm()
+            }
             error?.let { message ->
                 ErrorNotice(message = message, onDismiss = if (account == null) null else onDismiss)
                 if (account == null)
                     LoomSecondaryButton(
+                        modifier = Modifier,
                         text = stringResource(Res.string.balance_retry),
                         onClick = onRetry,
-                        modifier = Modifier,
                     )
             }
             if (loading && account == null && readyForInput) LoadingRow()
             if (account != null) {
                 GroupedSurface {
-                    ExpenseAccountPickerRow(
-                        account = account,
-                        accounts = accounts,
-                        canChoose = canChooseAccount,
-                        editing = editing,
-                        onSelected = onAccount,
-                    )
-                }
-                GroupedSurface {
                     MemberPickerRow(
-                        label = stringResource(Res.string.ui_who_paid),
+                        modifier = Modifier.testTag("expense_payer"),
+                        label = null,
+                        title = paidText(
+                            name = members.firstOrNull { it.id == paidBy }?.name,
+                            isYou = paidBy == userId,
+                        ),
                         members = members,
                         qualifier = guestQualifier(),
                         selectedId = paidBy,
+                        currentUserId = userId,
                         onSelected = onPayer,
                         enabled = !busy && !receiptPending,
                     )
                     LoomDivider()
-                    if (splitMethod == ExpenseSplitMethodDomain.EQUAL) {
-                        SplitBetweenSection(
-                            members = members,
-                            selected = splitParticipants,
-                            share = equalShare,
-                            enabled = !busy && !receiptPending,
-                            onToggle = onSplitParticipant,
-                            onChangeMethod = onSplit,
-                        )
-                    } else
-                        NavigationRow(
-                            title = stringResource(Res.string.form_split),
-                            value =
-                                stringResource(
-                                    Res.string.split_summary,
-                                    splitMethodLabel(splitMethod),
-                                    pluralStringResource(
-                                        Res.plurals.split_participant_count,
-                                        participantCount,
-                                        participantCount,
-                                    ),
-                                ),
-                            onClick = onSplit,
-                            enabled = !busy && !receiptPending,
-                        )
-                    LoomDivider()
-                    NavigationRow(
-                        title = stringResource(Res.string.form_date),
-                        description = date,
-                        onClick = onDate,
+                    ExpenseSplitSection(
+                        members = members,
+                        split = split,
+                        share = equalShare,
                         enabled = !busy && !receiptPending,
+                        onToggle = onSplitParticipant,
+                        onChange = onSplit,
                     )
-                    if (!editing) {
-                        LoomDivider()
-                        NavigationRow(
-                            title = stringResource(Res.string.form_monthly),
-                            description =
-                                if (recurring && repeatDay != null)
-                                    stringResource(Res.string.form_repeat_on, repeatDay)
-                                else stringResource(Res.string.form_repeat_off),
-                            glyph = Glyph.REPEAT,
-                            onClick = { onRecurring(!recurring) },
-                            enabled = !busy && !receiptPending,
-                            modifier = Modifier.testTag("expense_repeat_row"),
-                            trailingContent = {
-                                Switch(
-                                    modifier = Modifier.testTag("expense_recurring"),
-                                    checked = recurring,
-                                    onCheckedChange = onRecurring,
-                                    enabled = !busy && !receiptPending,
-                                )
-                            },
-                        )
-                    }
+                    LoomDivider()
+                    ExpenseAccountPickerRow(
+                        account = account,
+                        accounts = accounts,
+                        canChoose = canChooseAccount,
+                        onSelected = onAccount,
+                    )
                 }
-                ExpenseReceiptSection(
-                    photo = receiptPhoto,
-                    attached = receiptAttached,
-                    loading = receiptLoading,
-                    preparing = receiptPreparing,
-                    busy = busy || receiptPending || receiptPreparing,
-                    canManage = receiptReady,
-                    canDelete = false,
+                // A receipt gets its own card once there is something to show or to retry.
+                val showsReceiptCard = receiptPhoto != null ||
+                    receiptAttached ||
+                    receiptPreparing ||
+                    receiptError != null
+                ExpenseExtrasRow(
+                    day = day,
+                    recurring = recurring,
+                    canRepeat = !editing,
+                    showsReceipt = !showsReceiptCard,
+                    receiptEnabled = receiptReady && !receiptLoading,
                     cameraSupported = cameraSupported,
-                    showDraftActions = false,
-                    error = receiptError,
+                    enabled = !busy && !receiptPending,
+                    onDay = onDate,
+                    onRecurring = onRecurring,
                     onGallery = onReceiptGallery,
                     onCamera = onReceiptCamera,
-                    onView = onReceiptView,
-                    onDiscard = onReceiptDiscard,
-                    onSave = onSave,
-                    onDelete = {},
-                    onRetry = onReceiptRetry,
-                    onInvalidPhoto = onInvalidPhoto,
                 )
+                if (recurring && !editing && repeatDay != null)
+                    Text(
+                        modifier = Modifier.testTag("expense_repeat_day"),
+                        text = stringResource(Res.string.form_repeat_on, repeatDay),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                if (showsReceiptCard)
+                    ExpenseReceiptSection(
+                        photo = receiptPhoto,
+                        attached = receiptAttached,
+                        loading = receiptLoading,
+                        preparing = receiptPreparing,
+                        busy = busy || receiptPending || receiptPreparing,
+                        canManage = receiptReady,
+                        canDelete = false,
+                        cameraSupported = cameraSupported,
+                        showDraftActions = false,
+                        error = receiptError,
+                        onGallery = onReceiptGallery,
+                        onCamera = onReceiptCamera,
+                        onView = onReceiptView,
+                        onDiscard = onReceiptDiscard,
+                        onSave = onSave,
+                        onDelete = {},
+                        onRetry = onReceiptRetry,
+                        onInvalidPhoto = onInvalidPhoto,
+                    )
                 if (receiptPending && !busy) {
                     Text(
                         stringResource(Res.string.receipt_pending),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     LoomSecondaryButton(
+                        modifier = Modifier.testTag("keep_expense"),
                         text = stringResource(Res.string.receipt_keep_expense),
                         onClick = onKeepExpense,
-                        modifier = Modifier.testTag("keep_expense"),
                     )
                 }
                 if (editing && recurring)
@@ -363,14 +338,14 @@ private fun InnerExpenseFormScreen(
             }
         }
         LoomButton(
-            text = stringResource(Res.string.form_save),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("save_expense")
+                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            text = saveText(amount = saveAmount),
             onClick = onSave,
             enabled = canSave,
             loading = busy,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .testTag("save_expense")
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         )
     }
 }

@@ -2,13 +2,16 @@ package com.eyther.lumbridge.features.tasks.presentation
 
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
+import com.eyther.lumbridge.features.tasks.presentation.components.quickDayAfter
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toDateUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Instant
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 class TaskDateTest {
     @Test
@@ -30,9 +33,8 @@ class TaskDateTest {
             assertNotNull(task.toDateUi(today = LocalDate(2026, 11, 16), timeZone = "Asia/Tokyo"))
         assertEquals(1, lisbon.daysFromToday)
         assertEquals(2, tokyo.daysFromToday)
-        assertEquals(18, tokyo.day)
+        assertEquals(LocalDate(2026, 11, 18), tokyo.date)
         assertEquals("08:30", tokyo.time)
-        assertNull(tokyo.year)
     }
 
     @Test
@@ -47,8 +49,7 @@ class TaskDateTest {
             )
         val date = assertNotNull(task.toDateUi(today = LocalDate(2027, 1, 2), timeZone = "UTC"))
         assertEquals(-2, date.daysFromToday)
-        assertEquals(2026, date.year)
-        assertEquals(12, date.month)
+        assertEquals(LocalDate(2026, 12, 31), date.date)
         assertNull(date.time, "A due date alone is not a notification time")
     }
 
@@ -63,5 +64,19 @@ class TaskDateTest {
                 completed = false,
             )
         assertNull(task.toDateUi(today = LocalDate(2026, 11, 17), timeZone = "Europe/Lisbon"))
+    }
+
+    @Test
+    fun theQuickDayIsNeverTodayOrTomorrow() {
+        val monday = LocalDate(2026, 12, 21)
+        val offered = (0..6).map { quickDayAfter(today = monday.plus(DatePeriod(days = it))) }
+
+        val friday = LocalDate(2026, 12, 25)
+        val nextMonday = LocalDate(2026, 12, 28)
+        val nextFriday = LocalDate(2027, 1, 1)
+        assertEquals(
+            listOf(friday, friday, friday, nextMonday, nextMonday, nextFriday, nextFriday),
+            offered,
+        )
     }
 }

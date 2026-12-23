@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.household.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.data.fixtures.FakeHouseholdDataSource
 import com.eyther.lumbridge.features.household.data.fixtures.FakeHouseholdManagementDataSource
 import com.eyther.lumbridge.features.household.domain.errors.HouseholdError
@@ -189,7 +190,70 @@ class InvitationConfirmationTest {
         assertNotNull(model.state.value.confirmation)
     }
 
+    @Test
+    fun invitingWaitsForDetailsThatFailedToLoadAndThenMakesTheFirstCode() =
+        withModel(
+            initial = AppResult.Failure(CommonError.NoConnection()),
+        ) { model, source ->
+            model.onInviteOpened()
+            assertTrue(model.state.value.showInvitation)
+            advanceTimeBy(350)
+            runCurrent()
+            // The sheet says why there is no code, and asks again from its own button.
+            assertNotNull(model.state.value.invitationError)
+            assertTrue(source.creations.isEmpty())
+            source.snapshot.value =
+                AppResult.Success(
+                    HouseholdManagementDomain(
+                        members = listOf(source.owner, source.member),
+                        invitation = null,
+                    ),
+                )
+            runCurrent()
+            model.onCreateInvitation()
+            runCurrent()
+            assertEquals(1, source.creations.size)
+            assertEquals("ABC234", model.state.value.invitation?.code)
+            assertNull(model.state.value.invitationError)
+        }
+
+    @Test
+    fun invitingReadsTheDetailsAgainWhenTheirLastReloadFailed() = withModel { model, source ->
+        val loaded = HouseholdManagementDomain(
+            members = listOf(source.owner, source.member),
+            invitation = null,
+        )
+        source.snapshot.value = AppResult.Success(loaded)
+        runCurrent()
+        source.snapshot.value = AppResult.Failure(CommonError.NoConnection())
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        source.snapshot.value = AppResult.Success(loaded.copy(members = loaded.members.reversed()))
+        model.onInviteOpened()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(1, source.creations.size)
+    }
+
+    @Test
+    fun someoneWhoIsNoLongerAnOwnerIsToldSoInTheSheet() = withModel { model, source ->
+        source.snapshot.value =
+            AppResult.Success(
+                HouseholdManagementDomain(
+                    members = listOf(source.owner.copy(role = "member")),
+                    invitation = null,
+                ),
+            )
+        runCurrent()
+        model.onInviteOpened()
+        advanceTimeBy(350)
+        runCurrent()
+        assertNotNull(model.state.value.invitationError)
+        assertTrue(source.creations.isEmpty())
+    }
+
     private fun withModel(
+        initial: AppResult<HouseholdManagementDomain>? = null,
         block:
             suspend TestScope.(
                 HouseholdDetailsScreenViewModel,
@@ -198,6 +262,7 @@ class InvitationConfirmationTest {
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val source = FakeHouseholdManagementDataSource()
+        initial?.let { source.snapshot.value = it }
         val store = ViewModelStore()
         val model =
             HouseholdDetailsScreenViewModel(
@@ -217,6 +282,7 @@ class InvitationConfirmationTest {
                     deleteHouseholdUseCase = DeleteHouseholdUseCase(source),
                     getHouseholdsStreamUseCase = GetHouseholdsStreamUseCase(FakeHouseholdDataSource()),
                     setHouseholdPictureUseCase = SetHouseholdPictureUseCase(FakeHouseholdDataSource()),
+                    logManager = LogManager(),
                 )
                 .also { store.put("home", it) }
         try {

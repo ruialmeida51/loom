@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsPreferencesDomain
@@ -16,6 +17,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
@@ -40,6 +42,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
 
 class ExpenseFormFixture {
     val receipts = ReceiptFixtureDataSource()
@@ -76,7 +80,9 @@ class ExpenseFormFixture {
 
     val accounts: ExpenseAccountDataSource =
         object : ExpenseAccountDataSource {
-            override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> = error("Not used")
+            // Without the list the form still opens, for the account it was asked for.
+            override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
+                flowOf(AppResult.Failure(CommonError.NoConnection()))
 
             override fun streamSelection(): StateFlow<String> = MutableStateFlow("home")
 
@@ -181,6 +187,11 @@ class ExpenseFormFixture {
             override suspend fun getSpending(accountId: String): AppResult<AccountSpendingDomain> =
                 error("Not used")
 
+            override fun streamMonthSpending(
+                accountId: String,
+                month: LocalDate,
+            ): Flow<AppResult<MonthSpendingDomain>> = error("Not used")
+
             override fun streamLedgerPage(
                 accountId: String,
                 limit: Int,
@@ -255,6 +266,7 @@ class ExpenseFormFixture {
             getExchangeRateUseCase = GetExchangeRateUseCase(exchangeRateDataSource = rates),
             trackAnalyticsEventUseCase =
                 TrackAnalyticsEventUseCase(analyticsDataSource = analytics),
+            logManager = LogManager(),
         )
 
     fun detailsViewModel(): ExpenseDetailsScreenViewModel =
@@ -285,5 +297,6 @@ class ExpenseFormFixture {
                 ),
             deleteExpenseUseCase = DeleteExpenseUseCase(expenseDataSource = expenses),
             context = context,
+            logManager = LogManager(),
         )
 }

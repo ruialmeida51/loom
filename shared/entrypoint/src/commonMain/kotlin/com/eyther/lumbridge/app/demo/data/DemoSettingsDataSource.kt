@@ -13,10 +13,9 @@ import kotlinx.coroutines.flow.update
 
 class DemoSettingsDataSource : SettingsDataSource {
 
-    private val mutable =
-        MutableStateFlow(
-            SettingsDomain(theme = ThemePreferences.mode.value, notifications = false),
-        )
+    private val mutable = MutableStateFlow(
+        SettingsDomain(theme = ThemePreferences.mode.value, notifications = false),
+    )
 
     override fun stream() = mutable.asStateFlow()
 

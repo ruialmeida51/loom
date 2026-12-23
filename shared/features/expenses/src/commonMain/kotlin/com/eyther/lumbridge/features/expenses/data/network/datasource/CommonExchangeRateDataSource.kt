@@ -28,19 +28,19 @@ class CommonExchangeRateDataSource(private val client: HttpClient) : ExchangeRat
     override suspend fun latestRate(from: String, to: String): AppResult<String> {
         lock.withLock { cache[from to to] }?.let { return AppResult.Success(it) }
         return try {
-            val response =
-                client.get(RATES_URL) {
-                    parameter("base", from)
-                    parameter("symbols", to)
-                }
-            if (!response.status.isSuccess()) return AppResult.Failure(ExpenseError.RateUnavailable())
-            val rate =
-                json
-                    .decodeFromString<ExchangeRateResponse>(response.bodyAsText())
-                    .rates[to]
-                    ?.content
-                    ?.let { OriginalAmountDomain.normalizeRate(it) }
-                    ?: return AppResult.Failure(ExpenseError.RateUnavailable())
+            val response = client.get(RATES_URL) {
+                parameter("base", from)
+                parameter("symbols", to)
+            }
+            if (!response.status.isSuccess()) {
+                return AppResult.Failure(ExpenseError.RateUnavailable())
+            }
+            val rate = json
+                .decodeFromString<ExchangeRateResponse>(response.bodyAsText())
+                .rates[to]
+                ?.content
+                ?.let { OriginalAmountDomain.normalizeRate(it) }
+                ?: return AppResult.Failure(ExpenseError.RateUnavailable())
             lock.withLock { cache[from to to] = rate }
             AppResult.Success(rate)
         } catch (cancellation: CancellationException) {

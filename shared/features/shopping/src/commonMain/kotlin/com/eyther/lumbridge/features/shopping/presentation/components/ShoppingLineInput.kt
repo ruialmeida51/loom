@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ShoppingLineInput(
     value: String,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     onNext: () -> Unit,
     onFocusLost: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,23 +57,45 @@ internal fun ShoppingLineInput(
     val label = stringResource(Res.string.ui_item_name)
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     BasicTextField(
+        modifier = modifier
+            .focusRequester(focusRequester)
+            .onFocusChanged { state ->
+                if (focused && !state.isFocused) onFocusLost()
+                focused = state.isFocused
+            }
+            .onPreviewKeyEvent { event ->
+                when {
+                    event.type == KeyEventType.KeyDown &&
+                        (event.key == Key.Enter || event.key == Key.NumPadEnter) -> {
+                        onNext()
+                        true
+                    }
+                    onDeleteEmpty != null &&
+                        event.type == KeyEventType.KeyDown &&
+                        event.key == Key.Backspace &&
+                        shown.text.isEmpty() -> {
+                        onDeleteEmpty()
+                        true
+                    }
+                    else -> false
+                }
+            }
+            .semantics { contentDescription = label },
         value = shown,
         onValueChange = { next ->
             field = next
             if (next.text != value) onValue(next.text)
         },
         singleLine = true,
-        keyboardOptions =
-            KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Next,
-            ),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Next,
+        ),
         keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
-        textStyle =
-            MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface,
-                textDecoration = textDecoration,
-            ),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            textDecoration = textDecoration,
+        ),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { input ->
             Box {
@@ -82,30 +104,5 @@ internal fun ShoppingLineInput(
                 input()
             }
         },
-        modifier =
-            modifier
-                .focusRequester(focusRequester)
-                .onFocusChanged { state ->
-                    if (focused && !state.isFocused) onFocusLost()
-                    focused = state.isFocused
-                }
-                .onPreviewKeyEvent { event ->
-                    if (
-                        event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                    ) {
-                        onNext()
-                        true
-                    } else if (
-                        onDeleteEmpty != null &&
-                            event.type == KeyEventType.KeyDown &&
-                            event.key == Key.Backspace &&
-                            shown.text.isEmpty()
-                    ) {
-                        onDeleteEmpty()
-                        true
-                    } else false
-                }
-                .semantics { contentDescription = label },
     )
 }

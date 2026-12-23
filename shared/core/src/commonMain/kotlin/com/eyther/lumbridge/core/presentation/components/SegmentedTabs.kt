@@ -35,7 +35,7 @@ data class SegmentedTab(val label: String, val tag: String)
 fun SegmentedTabs(
     tabs: List<SegmentedTab>,
     selectedIndex: Int,
-    onSelect: (Int) -> Unit,
+    onSelect: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -50,34 +50,39 @@ fun SegmentedTabs(
             tabs.forEachIndexed { index, tab ->
                 val selected = index == selectedIndex
                 Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onSelect(index) },
+                        )
+                        .testTag(tab.tag),
                     shape = CircleShape,
-                    color =
-                        if (!selected) Color.Transparent
-                        else if (LoomColors.cardShadow) MaterialTheme.colorScheme.surfaceContainerLowest
-                        else MaterialTheme.colorScheme.surfaceBright,
+                    color = when {
+                        !selected -> Color.Transparent
+                        LoomColors.cardShadow -> {
+                            MaterialTheme.colorScheme.surfaceContainerLowest
+                        }
+                        else -> MaterialTheme.colorScheme.surfaceBright
+                    },
                     shadowElevation = if (selected && LoomColors.cardShadow) 1.dp else 0.dp,
-                    modifier =
-                        Modifier.weight(1f)
-                            .heightIn(min = 40.dp)
-                            .clip(CircleShape)
-                            .selectable(
-                                selected = selected,
-                                role = Role.Tab,
-                                onClick = { onSelect(index) },
-                            )
-                            .testTag(tab.tag),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                             text = tab.label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            color =
-                                if (selected) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         )
                     }
                 }

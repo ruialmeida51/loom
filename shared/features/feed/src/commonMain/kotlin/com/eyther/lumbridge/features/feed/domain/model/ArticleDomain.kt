@@ -2,6 +2,9 @@ package com.eyther.lumbridge.features.feed.domain.model
 
 import kotlin.time.Instant
 
+/**
+ * @param imageUrl The publisher's picture for the story (https), when the feed offers one.
+ */
 data class ArticleDomain(
     val id: String,
     val title: String,
@@ -10,6 +13,5 @@ data class ArticleDomain(
     val source: String,
     val publishedAt: Instant,
     val subscriptionId: String,
-    /** The publisher's picture for the story (https), when the feed offers one. */
     val imageUrl: String? = null,
 )

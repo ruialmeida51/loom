@@ -46,7 +46,7 @@ class FeedManagementUiTest {
             awaitLoadedDestination(tag = "manage_feeds")
             onNodeWithTag("manage_feeds").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
-            onNodeWithText("Add a feed").performClick()
+            onNodeWithTag("add_feed").performClick()
             onNodeWithText("https://…")
                 .performTextInput("https://rss.impresa.pt/feed/latest/expresso.rss")
             onNodeWithTag("save_feed_subscription").performClick()
@@ -85,7 +85,7 @@ class FeedManagementUiTest {
                     .bytes,
             )
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithText("The reading corner").assertExists()
+            onNodeWithTag("manage_feeds").assertExists()
             for ((mode, name) in listOf("LIGHT" to "feed-light", "DARK" to "feed-dark")) {
                 ThemePreferences.set(mode)
                 waitForIdle()

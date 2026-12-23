@@ -60,11 +60,10 @@ class SaveExpenseUseCase(
                 }
             }
             // Guests take part like members, inside their own account only.
-            val people =
-                memberRequest.await() +
-                    account.guests
-                        .filter { !it.removed || expense.version > 0 }
-                        .map { it.id }
+            val people = memberRequest.await() +
+                account.guests
+                    .filter { !it.removed || expense.version > 0 }
+                    .map { it.id }
             requireDomain(expense.paidBy in people && people.containsAll(expense.shares.keys)) {
                 ExpenseError.InvalidMembers()
             }

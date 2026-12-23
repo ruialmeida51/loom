@@ -20,12 +20,17 @@ data class RecurringExpenseDomain(
     val splitValues: Map<String, Long> = shares,
 ) {
 
-    val status: RecurringExpenseStatusDomain =
-        when {
-            cancelled -> RecurringExpenseStatusDomain.CANCELLED
-            active -> RecurringExpenseStatusDomain.ACTIVE
-            else -> RecurringExpenseStatusDomain.PAUSED
-        }
+    val status: RecurringExpenseStatusDomain = when {
+        cancelled -> RecurringExpenseStatusDomain.CANCELLED
+        active -> RecurringExpenseStatusDomain.ACTIVE
+        else -> RecurringExpenseStatusDomain.PAUSED
+    }
+
+    /** The days this bill is recorded on, up to and including [until]. */
+    fun datesUntil(until: LocalDate): List<LocalDate> =
+        generateSequence(nextOn) { MonthlyRecurrenceDomain.nextAfter(it, anchorDay) }
+            .takeWhile { it <= until }
+            .toList()
 
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         !cancelled && canDelete(userId = userId, isOwner = isOwner)

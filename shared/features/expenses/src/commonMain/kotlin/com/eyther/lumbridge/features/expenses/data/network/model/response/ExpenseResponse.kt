@@ -20,6 +20,7 @@ internal data class ExpenseResponse(
     @SerialName("shares") val shares: Map<String, Long>,
     @SerialName("recurring") val recurring: Boolean,
     @SerialName("created_at") val createdAt: String = "",
+    @SerialName("has_receipt") val hasReceipt: Boolean = false,
     @SerialName("original_currency") val originalCurrency: String? = null,
     @SerialName("original_amount_minor") val originalAmountMinor: Long? = null,
     // A numeric column: kept as its literal text so a rate like 0.0004 never becomes "4.0E-4".

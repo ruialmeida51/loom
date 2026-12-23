@@ -2,8 +2,9 @@ package com.eyther.lumbridge.core.data.network
 
 import com.eyther.lumbridge.core.data.media.PICTURE_MAXIMUM_BYTES
 import com.eyther.lumbridge.core.data.media.preparePicture
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.media.PictureLoader
+import com.eyther.lumbridge.core.domain.newId
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
 import kotlinx.coroutines.sync.Mutex
@@ -21,7 +22,9 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
     private val mutex = Mutex()
     private val cache = linkedMapOf<String, ByteArray>()
 
-    /** Prepares [bytes] and stores them under [folder] (such as `profiles/<id>`); returns the path. */
+    /**
+     * Prepares [bytes] and stores them under [folder] (such as `profiles/<id>`); returns the path.
+     */
     suspend fun upload(folder: String, bytes: ByteArray): String {
         val picture = preparePicture(bytes = bytes)
         val path = "$folder/${newId()}.jpg"
@@ -37,7 +40,7 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
 
     /** Withdraws an upload that could not be linked, so it does not wait for the hourly sweep. */
     suspend fun discard(path: String) {
-        runCatching { access.read { client -> client.storage[PICTURE_BUCKET].delete(path) } }
+        safeApiCall { access.read { client -> client.storage[PICTURE_BUCKET].delete(path) } }
     }
 
     override suspend fun load(path: String): ByteArray? {
@@ -47,15 +50,14 @@ class PictureStorage(private val access: SupabaseAccess) : PictureLoader {
                 return cached
             }
         }
-        val bytes =
-            runCatching {
-                    access.read { client ->
-                        client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
-                    }
-                }
-                .getOrNull()
-                ?.takeIf { it.isNotEmpty() && it.size <= PICTURE_MAXIMUM_BYTES * 2 }
-                ?: return null
+        val download = safeApiCall {
+            access.read { client ->
+                client.storage[PICTURE_BUCKET].downloadAuthenticated(path = path)
+            }
+        }
+        val bytes = download.getOrNull() ?: return null
+        if (bytes.isEmpty() || bytes.size > PICTURE_MAXIMUM_BYTES * 2) return null
+
         remember(path = path, bytes = bytes)
         return bytes
     }

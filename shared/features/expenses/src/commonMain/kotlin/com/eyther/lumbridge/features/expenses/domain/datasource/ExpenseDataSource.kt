@@ -5,8 +5,10 @@ import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 interface ExpenseDataSource {
     /** Every expense of the account, however many; for statements that need full history. */
@@ -20,6 +22,12 @@ interface ExpenseDataSource {
 
     /** What was spent in an account and who paid it. */
     suspend fun getSpending(accountId: String): AppResult<AccountSpendingDomain>
+
+    /** What was spent in the calendar month of [month], and how much of it was each person's. */
+    fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>>
 
     /** The account's newest [limit] expenses and repayments; reloads after this app's writes. */
     fun streamLedgerPage(accountId: String, limit: Int): Flow<AppResult<LedgerPageDomain>>

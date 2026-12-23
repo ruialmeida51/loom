@@ -7,18 +7,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import com.eyther.lumbridge.app.navigation.model.HomeDestination
+import com.eyther.lumbridge.app.navigation.sheet.ShoppingSheetHost
 import com.eyther.lumbridge.app.navigation.sheet.TasksSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
+import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.home.presentation.screen.HomeScreen
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -26,20 +38,23 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun HomeHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
     onShopping: () -> Unit,
-    onTasks: () -> Unit,
+    onPlan: () -> Unit,
     onMoney: () -> Unit,
+    onDinner: () -> Unit,
+    onInvite: () -> Unit,
 ) {
-    val state =
-        rememberNavigationState(startRoot = HomeDestination.Home) {
-            subclass(HomeDestination.Home::class)
-            subclass(HomeDestination.Feed::class)
-            subclass(HomeDestination.LegacyReminders::class)
-            subclass(HomeDestination.ExpenseForm::class)
-        }
+    val state = rememberNavigationState(startRoot = HomeDestination.Home) {
+        subclass(HomeDestination.Home::class)
+        subclass(HomeDestination.Feed::class)
+        subclass(HomeDestination.LegacyReminders::class)
+        subclass(HomeDestination.ExpenseForm::class)
+    }
     val navigator = remember(state) { Navigator(state = state) }
     val quickTaskViewModel: TasksScreenViewModelContract = koinViewModel()
+    var hostsItemSheet by rememberSaveable { mutableStateOf(false) }
+    val itemRequests = remember { Channel<Unit>(capacity = Channel.CONFLATED) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == HomeDestination.Home) }
     val uriHandler = LocalUriHandler.current
@@ -51,24 +66,33 @@ internal fun HomeHost(
                         TasksSheetHost(
                             viewModel = quickTaskViewModel,
                             timeZone = context.timeZone,
+                            snackbarBottomPadding = FloatingActionContentPadding,
                         ) {
                             HomeScreen(
                                 viewModel = koinViewModel<HomeScreenViewModelContract>(),
                                 onShopping = onShopping,
                                 onFeed = { navigator.navigateTo(HomeDestination.Feed) },
                                 onOpenStory = uriHandler::openUri,
-                                onTasks = onTasks,
-                                onBalances = onMoney,
+                                onPlan = onPlan,
+                                onInvite = onInvite,
+                                onMoney = onMoney,
+                                onDinner = onDinner,
                                 onAddExpense = {
                                     navigator.navigateTo(
                                         HomeDestination.ExpenseForm(accountId = context.id),
                                     )
                                 },
-                                onAddTask = {
+                                onAddChore = {
                                     quickTaskViewModel.onAddSheetVisibilityChanged(true)
+                                },
+                                onAddItem = {
+                                    hostsItemSheet = true
+                                    itemRequests.trySend(Unit)
                                 },
                             )
                         }
+                        // Loads Shopping's own data only once someone adds an item from here.
+                        if (hostsItemSheet) QuickItemHost(requests = itemRequests)
                     }
                 }
             HomeDestination.Feed -> FeedHost(onBack = navigator::goBack)
@@ -76,7 +100,7 @@ internal fun HomeHost(
                 LaunchedEffect(key) {
                     navigator.resetTo(HomeDestination.Home)
                     if (key.compose) quickTaskViewModel.onAddSheetVisibilityChanged(true)
-                    else onTasks()
+                    else onPlan()
                 }
             is HomeDestination.ExpenseForm ->
                 ExpenseFormHost(
@@ -85,6 +109,27 @@ internal fun HomeHost(
                     onBack = navigator::goBack,
                     onSaved = navigator::goBack,
                 )
+        }
+    }
+}
+
+/** Shopping's add form over Home, writing to the list Shopping has selected. */
+@Composable
+private fun QuickItemHost(requests: ReceiveChannel<Unit>) {
+    val viewModel: ShoppingScreenViewModelContract = koinViewModel()
+    val state by viewModel.state.platformCollectAsStateOnStart()
+    // Each tap is received once, so coming back to Home does not open the sheet again.
+    LaunchedEffect(requests) {
+        for (request in requests) viewModel.onAddSheetVisibilityChanged(true)
+    }
+    ShoppingSheetHost(viewModel = viewModel) {
+        Box(Modifier.fillMaxSize()) {
+            SuccessSnackbar(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = FloatingActionContentPadding),
+                message = state.successMessage,
+            )
         }
     }
 }

@@ -19,13 +19,13 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun TasksHost(
     context: HouseholdContextDomain,
-    portalToolbar: @Composable () -> Unit,
-    onRootChanged: (Boolean) -> Unit,
+    onMoney: () -> Unit,
+    onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
     LaunchedEffect(Unit) { onRootChanged(true) }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.TASKS)
-    Scaffold(topBar = portalToolbar) { padding ->
+    Scaffold { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             TasksSheetHost(
                 viewModel = viewModel,
@@ -33,7 +33,7 @@ internal fun TasksHost(
                 snackbarBottomPadding = FloatingActionContentPadding,
                 primeOnOpen = true,
             ) {
-                TasksScreen(viewModel = viewModel)
+                TasksScreen(viewModel = viewModel, onMoney = onMoney)
             }
         }
     }

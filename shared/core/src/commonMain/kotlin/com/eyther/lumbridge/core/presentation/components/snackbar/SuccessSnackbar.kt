@@ -36,10 +36,10 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
-/** Plain confirmations only need a glance. */
+// Plain confirmations only need a glance.
 const val DEFAULT_ALERT_DURATION: Long = 2_500L
 
-/** Long enough to reach Undo without the message lingering over the screen. */
+// Long enough to reach Undo without the message lingering over the screen.
 const val DEFAULT_ACTION_ALERT_DURATION: Long = 5_000L
 
 private val SnackbarMaximumWidth = 360.dp // Sized to its words, never a full-width banner.
@@ -72,64 +72,63 @@ fun SuccessSnackbar(
         ) {
             val hasAction = actionText != null && onAction != null
             Surface(
-                modifier =
-                    Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
-                        .widthIn(max = SnackbarMaximumWidth)
-                        .heightIn(min = SnackbarMinimumHeight)
-                        .then(
-                            if (onDismiss == null) Modifier
-                            else
-                                Modifier.pointerInput(onDismiss) {
-                                    detectVerticalDragGestures { _, dragAmount ->
-                                        if (dragAmount > SnackbarDismissDragPx) onDismiss()
-                                    }
-                                },
-                        )
-                        .semantics { liveRegion = LiveRegionMode.Polite }
-                        .testTag("success_snackbar"),
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .widthIn(max = SnackbarMaximumWidth)
+                    .heightIn(min = SnackbarMinimumHeight)
+                    .then(
+                        if (onDismiss == null) Modifier
+                        else
+                            Modifier.pointerInput(onDismiss) {
+                                detectVerticalDragGestures { _, dragAmount ->
+                                    if (dragAmount > SnackbarDismissDragPx) onDismiss()
+                                }
+                            },
+                    )
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("success_snackbar"),
                 shape = SnackbarShape,
                 color = LoomColors.snackbar,
                 contentColor = LoomColors.onSnackbar,
                 shadowElevation = 6.dp,
             ) {
                 Row(
-                    modifier =
-                        Modifier.padding(
-                            start = 16.dp,
-                            end = if (hasAction) 4.dp else 16.dp,
-                        ),
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = if (hasAction) 4.dp else 16.dp,
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!hasAction) {
                         LoomIcon(
+                            modifier = Modifier.size(SnackbarIconSize),
                             glyph = Glyph.CHECK,
                             tint = LoomColors.snackbarAction,
                             decorative = true,
-                            modifier = Modifier.size(SnackbarIconSize),
                         )
                         Box(Modifier.size(width = 10.dp, height = 1.dp))
                     }
                     Text(
-                        text = message?.getString().orEmpty(),
                         modifier = Modifier.padding(vertical = 12.dp).weight(1f, fill = false),
+                        text = message?.getString().orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (hasAction)
                         Box(
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .heightIn(min = SnackbarActionMinimumSize)
+                                .widthIn(min = SnackbarActionMinimumSize)
+                                .clickable(
+                                    enabled = actionEnabled && !actionLoading,
+                                    role = Role.Button,
+                                    onClick = { onAction?.invoke() },
+                                )
+                                .padding(horizontal = 12.dp)
+                                .testTag("snackbar_action"),
                             contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier.padding(start = 8.dp)
-                                    .heightIn(min = SnackbarActionMinimumSize)
-                                    .widthIn(min = SnackbarActionMinimumSize)
-                                    .clickable(
-                                        enabled = actionEnabled && !actionLoading,
-                                        role = Role.Button,
-                                        onClick = { onAction?.invoke() },
-                                    )
-                                    .padding(horizontal = 12.dp)
-                                    .testTag("snackbar_action"),
                         ) {
                             if (actionLoading)
                                 CircularProgressIndicator(
@@ -142,9 +141,11 @@ fun SuccessSnackbar(
                                     text = actionText.orEmpty(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
-                                    color =
-                                        if (actionEnabled) LoomColors.snackbarAction
-                                        else LoomColors.snackbarAction.copy(alpha = 0.5f),
+                                    color = if (actionEnabled) {
+                                        LoomColors.snackbarAction
+                                    } else {
+                                        LoomColors.snackbarAction.copy(alpha = 0.5f)
+                                    },
                                 )
                         }
                 }

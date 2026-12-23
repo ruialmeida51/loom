@@ -19,14 +19,13 @@ class GetHomeTasksStreamUseCase(
             result.mapToResult { tasks ->
                 HomeTasksDomain(
                     today = todayIso(context.timeZone),
-                    tasks =
-                        tasks
-                            .filterNot { it.completed }
-                            .sortedWith(
-                                compareBy<TaskDomain> { it.dueAt == null }
-                                    .thenBy { it.dueAt }
-                                    .thenBy { it.id },
-                            ),
+                    tasks = tasks
+                        .filterNot { it.completed }
+                        .sortedWith(
+                            compareBy<TaskDomain> { it.dueAt == null }
+                                .thenBy { it.dueAt }
+                                .thenBy { it.id },
+                        ),
                 )
             }
         }

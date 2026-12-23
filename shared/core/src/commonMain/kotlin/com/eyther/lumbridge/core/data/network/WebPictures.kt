@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.readByteArray
 
-/** Story pictures fill a card about 264–360dp wide, so 800px stays sharp on a 3x screen. */
+// Story pictures fill a card about 264–360dp wide, so 800px stays sharp on a 3x screen.
 private const val WEB_PICTURE_MAXIMUM_EDGE = 800
 private val WebPictureJpegQualities = listOf(80, 70)
 private const val WEB_PICTURE_MAXIMUM_BYTES = 200_000
@@ -39,21 +39,20 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
                 return cached
             }
         }
-        val picture =
-            try {
-                download(path = path)?.let { bytes ->
-                    encodeJpeg(
-                        bytes = bytes,
-                        maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
-                        jpegQualities = WebPictureJpegQualities,
-                        maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
-                    )
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                null
+        val picture = try {
+            download(path = path)?.let { bytes ->
+                encodeJpeg(
+                    bytes = bytes,
+                    maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
+                    jpegQualities = WebPictureJpegQualities,
+                    maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
+                )
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
         if (picture == null || picture.isEmpty()) return null
         mutex.withLock {
             cache[path] = picture
@@ -66,7 +65,12 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
         val response = client.get(path)
         if (!response.status.isSuccess()) return null
         if ((response.contentLength() ?: 0) > WEB_PICTURE_SOURCE_BYTES) return null
-        val bytes = response.bodyAsChannel().readRemaining(WEB_PICTURE_SOURCE_BYTES + 1).readByteArray()
-        return bytes.takeIf { it.isNotEmpty() && it.size <= WEB_PICTURE_SOURCE_BYTES }
+        val bytes = response
+            .bodyAsChannel()
+            .readRemaining(WEB_PICTURE_SOURCE_BYTES + 1)
+            .readByteArray()
+        val isUsable = bytes.isNotEmpty() && bytes.size <= WEB_PICTURE_SOURCE_BYTES
+
+        return if (isUsable) bytes else null
     }
 }

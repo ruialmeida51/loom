@@ -27,20 +27,26 @@ fun HouseholdBadge(
     size: Dp = 32.dp,
     picturePath: String? = null,
 ) {
-    RemotePicture(path = picturePath, shape = LoomSquircle, modifier = modifier.size(size)) {
+    RemotePicture(modifier = modifier.size(size), path = picturePath, shape = LoomSquircle) {
         InitialBadge(id = id, name = name, size = size)
     }
 }
 
 @Composable
 private fun InitialBadge(id: String, name: String, size: Dp) {
-    Surface(color = LoomColors.member(id), contentColor = LoomColors.onMember, shape = LoomSquircle) {
+    Surface(
+        color = LoomColors.member(id),
+        contentColor = LoomColors.onMember,
+        shape = LoomSquircle,
+    ) {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             Text(
                 householdInitial(name),
-                style =
-                    if (size >= 44.dp) MaterialTheme.typography.titleLarge
-                    else MaterialTheme.typography.labelLarge,
+                style = when {
+                    size >= 64.dp -> MaterialTheme.typography.displaySmall
+                    size >= 44.dp -> MaterialTheme.typography.titleLarge
+                    else -> MaterialTheme.typography.labelLarge
+                },
                 fontWeight = FontWeight.SemiBold,
             )
         }

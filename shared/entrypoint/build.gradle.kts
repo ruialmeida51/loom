@@ -1,22 +1,12 @@
 plugins {
-    alias(libs.plugins.kmp)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.loom.kmp.targets)
     alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.serialization)
 }
 
 kotlin {
-    android {
-        namespace = "com.eyther.lumbridge.shared.entrypoint"
-        compileSdk = 37
-        minSdk = 30
-        withHostTest {}
-        androidResources { enable = true }
-    }
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
+    android { androidResources { enable = true } }
 
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
         binaries.framework {
@@ -35,13 +25,19 @@ kotlin {
             api(projects.shared.features.analytics)
             api(projects.shared.features.diagnostics)
             api(projects.shared.core)
+            api(projects.shared.navigation)
             implementation(projects.shared.features.authentication)
             implementation(projects.shared.features.account)
+            implementation(projects.shared.features.admin)
             implementation(projects.shared.features.household)
             implementation(projects.shared.features.shopping)
             implementation(projects.shared.features.tasks)
             implementation(projects.shared.features.expenses)
             implementation(projects.shared.features.feed)
+            implementation(projects.shared.features.wishlists)
+            implementation(projects.shared.features.dinner)
+            implementation(projects.shared.features.savings)
+            implementation(projects.shared.features.notes)
             implementation(projects.shared.features.insights)
             implementation(projects.shared.features.settings)
             implementation(projects.shared.features.home)
@@ -82,11 +78,27 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
+    // Demo state lives in memory, so test classes can share the machine; a third fork would starve
+    // the UI tests' own waiting on a four-core runner.
+    maxParallelForks = 2
     systemProperty("java.awt.headless", "true")
     systemProperty("skiko.data.path", layout.buildDirectory.dir("skiko").get().asFile.absolutePath)
     systemProperty(
         "loom.screenshots.dir",
         rootProject.layout.buildDirectory.dir("screenshots").get().asFile.absolutePath,
+    )
+    // Design review captures run only on request: ./gradlew ... -PloomGalleryCapture=true
+    systemProperty(
+        "loom.gallery.capture",
+        providers.gradleProperty("loomGalleryCapture").getOrElse("false"),
+    )
+    systemProperty(
+        "loom.gallery.tours",
+        providers.gradleProperty("loomGalleryTours").getOrElse(""),
+    )
+    systemProperty(
+        "loom.gallery.dir",
+        rootProject.layout.buildDirectory.dir("screen-gallery").get().asFile.absolutePath,
     )
     // Store listing captures run only on request: ./gradlew ... -PloomStoreCapture=true
     systemProperty("loom.store.capture", providers.gradleProperty("loomStoreCapture").getOrElse("false"))

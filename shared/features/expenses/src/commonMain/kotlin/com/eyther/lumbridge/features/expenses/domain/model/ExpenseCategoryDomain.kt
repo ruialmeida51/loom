@@ -16,6 +16,7 @@ enum class ExpenseCategoryDomain(val key: String) {
     OTHER("Other");
 
     companion object {
-        fun fromKey(key: String): ExpenseCategoryDomain = entries.firstOrNull { it.key == key } ?: OTHER
+        fun fromKey(key: String): ExpenseCategoryDomain =
+            entries.firstOrNull { it.key == key } ?: OTHER
     }
 }

@@ -5,14 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,113 +16,106 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.IconTile
+import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.picture.RemotePicture
-import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
+import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.feed.generated.resources.Res
+import com.eyther.lumbridge.features.feed.generated.resources.article_day
+import com.eyther.lumbridge.features.feed.generated.resources.article_today
+import com.eyther.lumbridge.features.feed.generated.resources.article_yesterday
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
 
-internal val ArticlePictureHeight = 108.dp
 private const val ArticlePictureRatio = 2.4f
+private val ArticleTitleSize = 18.sp
+private val ArticleSummarySize = 15.sp
+private const val ARTICLE_TITLE_LINES = 3
 
-/**
- * One article as a single tap target: tapping anywhere opens it. [compact] is the Home carousel variant, which reserves title lines and the picture so
- * cards align; in the list, only stories with a picture show one.
- */
+/** One article as a single tap target; only stories with a picture show one. */
 @Composable
 fun ArticleCard(
     article: ArticlePreviewUi,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
 ) {
-    val hasPicture = compact || article.imageUrl != null
     LoomCard(
-        onClick = onOpen,
         modifier = modifier.testTag("article_card_${article.id}"),
+        onClick = onOpen,
         contentPadding = PaddingValues(),
         verticalArrangement = Arrangement.Top,
     ) {
-        if (hasPicture)
+        if (article.imageUrl != null)
             ArticlePicture(
+                modifier = Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio),
                 path = article.imageUrl,
-                modifier =
-                    if (compact) Modifier.fillMaxWidth().height(ArticlePictureHeight)
-                    else Modifier.fillMaxWidth().aspectRatio(ArticlePictureRatio),
             )
         Column(
-            Modifier.padding(start = LoomSpacing.content, bottom = LoomSpacing.content, top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .padding(top = 12.dp, bottom = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!hasPicture) IconTile(glyph = Glyph.FEED, size = 32.dp)
-                Column(Modifier.weight(1f).padding(start = if (hasPicture) 0.dp else 10.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            article.source,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                    }
-                    article.publishedOn?.let {
-                        Text(
-                            calendarDateText(it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            Column(
-                Modifier.padding(end = LoomSpacing.content),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = ArticleTitleSize,
+                maxLines = ARTICLE_TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (article.summary.isNotBlank())
                 Text(
-                    article.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    minLines = if (compact) FeedPreviewTitleLines else 1,
-                    maxLines = FeedPreviewTitleLines,
+                    text = article.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = ArticleSummarySize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!compact && article.summary.isNotBlank())
-                    Text(
-                        article.summary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-            }
+            Text(
+                modifier = Modifier.padding(top = LoomSpacing.extraSmall),
+                text = articleSourceText(article),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
+    }
+}
+
+/** Where a story is from and how old it is, such as "Around the table, today". */
+@Composable
+internal fun articleSourceText(article: ArticlePreviewUi): String {
+    val day = article.publishedOn
+    return when (day.daysUntil(article.today)) {
+        0 -> stringResource(Res.string.article_today, article.source)
+        1 -> stringResource(Res.string.article_yesterday, article.source)
+        else ->
+            stringResource(
+                Res.string.article_day,
+                article.source,
+                calendarShortDateText(date = day, currentYear = article.today.year),
+            )
     }
 }
 
 /** The publisher's picture, or a soft tile while it loads and when there is none. */
 @Composable
-private fun ArticlePicture(path: String?, modifier: Modifier) {
+internal fun ArticlePicture(path: String?, modifier: Modifier) {
     RemotePicture(
+        modifier = modifier.testTag(
+            if (path == null) "article_picture_none" else "article_picture",
+        ),
         path = path,
         shape = RectangleShape,
-        modifier = modifier.testTag(if (path == null) "article_picture_none" else "article_picture"),
     ) {
         Box(
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh),

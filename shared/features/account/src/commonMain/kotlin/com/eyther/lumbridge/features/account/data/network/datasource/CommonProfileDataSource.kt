@@ -48,17 +48,16 @@ class CommonProfileDataSource(
         userId: String,
         nickname: String,
     ): AppResult<ProfileDomain> = safeApiCall {
-        val profile =
-            access.write { client ->
-                client
-                    .from("profiles")
-                    .update(UpdateNicknameRequest(displayName = nickname)) {
-                        filter { eq("id", userId) }
-                        select()
-                    }
-                    .decodeSingle<ProfileResponse>()
-                    .toDomain()
-            }
+        val profile = access.write { client ->
+            client
+                .from("profiles")
+                .update(UpdateNicknameRequest(displayName = nickname)) {
+                    filter { eq("id", userId) }
+                    select()
+                }
+                .decodeSingle<ProfileResponse>()
+                .toDomain()
+        }
         changes.update { oldVersion -> oldVersion + 1L }
         profile
     }
@@ -69,7 +68,10 @@ class CommonProfileDataSource(
             try {
                 // The server links the new picture and queues the previous one for deletion.
                 access.write { client ->
-                    client.postgrest.rpc("set_profile_picture", SetProfilePictureRequest(path = path))
+                    client.postgrest.rpc(
+                        "set_profile_picture",
+                        SetProfilePictureRequest(path = path),
+                    )
                 }
             } catch (error: Exception) {
                 if (error !is CancellationException) path?.let { pictures.discard(it) }

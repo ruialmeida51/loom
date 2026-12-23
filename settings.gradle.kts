@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("buildsystem")
     repositories {
         google()
         mavenCentral()
@@ -19,11 +20,15 @@ rootProject.name = "Loom"
 
 include(":androidApp", ":desktopApp")
 
+include(":tools:detekt-rules")
+
 include(":shared:core")
 
 include(":shared:entrypoint")
 
 include(":shared:di")
+
+include(":shared:navigation")
 
 include(":shared:features:authentication")
 
@@ -47,6 +52,12 @@ include(":shared:features:analytics")
 
 include(":shared:features:diagnostics")
 
+include(":shared:features:notes")
+include(":shared:features:savings")
+include(":shared:features:dinner")
+include(":shared:features:wishlists")
 include(":shared:features:legal")
 
 include(":shared:features:account")
+
+include(":shared:features:admin")

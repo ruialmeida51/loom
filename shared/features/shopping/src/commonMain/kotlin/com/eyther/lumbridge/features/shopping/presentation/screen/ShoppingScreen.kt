@@ -3,14 +3,13 @@ package com.eyther.lumbridge.features.shopping.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -26,14 +25,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.eyther.lumbridge.core.presentation.components.CardSegmentRadius
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.GroupLabelWithAction
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.cardSegment
@@ -41,7 +45,6 @@ import com.eyther.lumbridge.core.presentation.components.container.PullToRefresh
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.share.rememberTextSharer
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -49,23 +52,28 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.action_undo
-import com.eyther.lumbridge.features.shopping.generated.resources.completed_delete_confirm
-import com.eyther.lumbridge.features.shopping.generated.resources.completed_delete_message
-import com.eyther.lumbridge.features.shopping.generated.resources.completed_delete_title
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_title
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_create
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty_description
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_refresh_and_retry
-import com.eyther.lumbridge.features.shopping.presentation.components.CompletedShoppingActions
-import com.eyther.lumbridge.features.shopping.presentation.components.CompletedShoppingSectionHeader
 import com.eyther.lumbridge.features.shopping.presentation.components.PendingShoppingItemRow
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingCheckboxWidth
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingDraftRow
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingEntryRow
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingHandleWidth
 import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingItemRow
-import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingListChips
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingListHeader
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingReorderHandle
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingReorderState
+import com.eyther.lumbridge.features.shopping.presentation.components.ShoppingSummaryCard
+import com.eyther.lumbridge.features.shopping.presentation.components.rememberShoppingReorderState
 import com.eyther.lumbridge.features.shopping.presentation.mapper.shoppingListShareText
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
+import com.eyther.lumbridge.features.shopping.presentation.model.itemIds
+import com.eyther.lumbridge.features.shopping.presentation.model.moveBlock
+import com.eyther.lumbridge.features.shopping.presentation.model.neighbourOf
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -89,8 +97,11 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
         snackbarHost = {
             SuccessSnackbar(
                 message = state.undoMessage ?: state.successMessage,
-                actionText =
-                    if (state.undoMessage != null) stringResource(Res.string.action_undo) else null,
+                actionText = if (state.undoMessage != null) {
+                    stringResource(Res.string.action_undo)
+                } else {
+                    null
+                },
                 actionEnabled = !state.busy && state.savingItemIds.isEmpty(),
                 actionLoading = state.busy,
                 onAction = viewModel::onUndo,
@@ -106,21 +117,17 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             nestingParentIds = state.nestingParentIds,
             indentedItemIds = state.indentedItemIds,
             completedItems = state.completedItems,
+            toBuyCount = state.toBuyCount,
+            basketCount = state.basketCount,
+            canClearBasket = state.canClearBasket,
             canMove = state.activeLists.size > 1,
             editingItemId = state.editingItemId,
             editingName = state.editingName,
             draftName = state.draftName,
-            showCompleted = state.showChecked,
-            selectingCompleted = state.selectingCompleted,
-            selectedCompletedIds = state.selectedCompletedIds,
-            selectedCount = state.selectedCompletedItems.size,
-            allCompletedSelected = state.allCompletedSelected,
-            onSelectingCompleted = viewModel::onCompletedSelectionChanged,
-            onSelectCompleted = viewModel::onCompletedItemSelected,
-            onSelectAllCompleted = viewModel::onSelectAllCompleted,
-            onDeleteCompleted = viewModel::onDeleteCompletedRequested,
+            onClearBasket = viewModel::onClearBasketRequested,
+            onReorder = viewModel::onReorderItems,
             loading = state.loading,
-            busy = state.busy || state.deletingCompleted,
+            busy = state.busy || state.clearingBasket,
             savingItemIds = state.savingItemIds,
             inlineName = state.inlineName,
             entryRevision = state.entryRevision,
@@ -146,11 +153,11 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
                     }
                 }
             },
-            onShowCompleted = viewModel::onCheckedItemsVisibilityChanged,
             onToggle = viewModel::onToggleItem,
             onStartEditing = viewModel::onStartEditing,
             onEditingName = viewModel::onEditingNameChanged,
             onEditingNext = viewModel::onEditingNext,
+            onAddBelow = viewModel::onAddBelow,
             onEditingFinished = viewModel::onEditingFinished,
             onEditingDeleteEmpty = viewModel::onEditingDeleteEmpty,
             onDraftDeleteEmpty = viewModel::onDraftDeleteEmpty,
@@ -167,24 +174,16 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             onRetry = viewModel::onRetry,
         )
     }
-    if (state.confirmingCompletedDeletion)
+    state.clearBasketConfirmation?.let { confirmation ->
         DestructiveConfirmation(
-            confirmation =
-                DestructiveConfirmationUi(
-                    title = TextResource.Resource(Res.string.completed_delete_title),
-                    message =
-                        TextResource.Resource(
-                            Res.string.completed_delete_message,
-                            args = listOf(state.pendingCompletedDeletion.size),
-                        ),
-                    confirmText = TextResource.Resource(Res.string.completed_delete_confirm),
-                    cancelText = TextResource.Resource(Res.string.ui_cancel),
-                ),
-            busy = state.deletingCompleted,
-            confirmationTag = "confirm_delete_completed",
-            onConfirm = viewModel::onDeleteCompletedConfirmed,
-            onDismiss = viewModel::onDeleteCompletedCancelled,
+            confirmation = confirmation,
+            busy = state.clearingBasket,
+            error = state.clearBasketError,
+            confirmationTag = "confirm_clear_basket",
+            onConfirm = viewModel::onClearBasketConfirmed,
+            onDismiss = viewModel::onClearBasketCancelled,
         )
+    }
     state.itemDeleteConfirmation?.let { confirmation ->
         DestructiveConfirmation(
             confirmation = confirmation,
@@ -201,24 +200,20 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
 private fun InnerShoppingScreen(
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
-    onSelectList: (String) -> Unit,
+    onSelectList: (listId: String) -> Unit,
     uncheckedRows: ImmutableList<ShoppingRowUi>,
     nestingParentIds: ImmutableMap<String, String>,
     indentedItemIds: ImmutableSet<String>,
     completedItems: ImmutableList<ShoppingItemDomain>,
+    toBuyCount: Int,
+    basketCount: Int,
     canMove: Boolean,
+    canClearBasket: Boolean,
     editingItemId: String?,
     editingName: String,
     draftName: String,
-    showCompleted: Boolean,
-    selectingCompleted: Boolean,
-    selectedCompletedIds: ImmutableSet<String>,
-    selectedCount: Int,
-    allCompletedSelected: Boolean,
-    onSelectingCompleted: (Boolean) -> Unit,
-    onSelectCompleted: (String) -> Unit,
-    onSelectAllCompleted: () -> Unit,
-    onDeleteCompleted: () -> Unit,
+    onClearBasket: () -> Unit,
+    onReorder: (itemIds: List<String>) -> Unit,
     loading: Boolean,
     busy: Boolean,
     savingItemIds: ImmutableSet<String>,
@@ -228,42 +223,49 @@ private fun InnerShoppingScreen(
     canAddInline: Boolean,
     inlineError: TextResource?,
     error: TextResource?,
-    onName: (String) -> Unit,
+    onName: (name: String) -> Unit,
     onAdd: () -> Unit,
-    onRetryEntry: (String) -> Unit,
-    onDiscardEntry: (String) -> Unit,
+    onRetryEntry: (entryId: String) -> Unit,
+    onDiscardEntry: (entryId: String) -> Unit,
     onCreateList: () -> Unit,
     onShowLists: () -> Unit,
     onShowFavorites: () -> Unit,
     onShare: () -> Unit,
-    onShowCompleted: (Boolean) -> Unit,
-    onToggle: (ShoppingItemDomain) -> Unit,
-    onStartEditing: (ShoppingItemDomain) -> Unit,
-    onEditingName: (String) -> Unit,
+    onToggle: (item: ShoppingItemDomain) -> Unit,
+    onStartEditing: (item: ShoppingItemDomain) -> Unit,
+    onEditingName: (name: String) -> Unit,
     onEditingNext: () -> Unit,
-    onEditingFinished: (String) -> Unit,
+    onAddBelow: (item: ShoppingItemDomain) -> Unit,
+    onEditingFinished: (itemId: String) -> Unit,
     onEditingDeleteEmpty: () -> Unit,
     onDraftDeleteEmpty: () -> Unit,
     onEntryDeleteEmpty: () -> Unit,
-    onDraftName: (String) -> Unit,
+    onDraftName: (name: String) -> Unit,
     onSubmitDraft: () -> Unit,
     onDraftFinished: () -> Unit,
-    onRemove: (ShoppingItemDomain) -> Unit,
-    onFavorite: (ShoppingItemDomain) -> Unit,
-    onMove: (ShoppingItemDomain) -> Unit,
-    onNest: (ShoppingItemDomain) -> Unit,
-    onUnnest: (ShoppingItemDomain) -> Unit,
+    onRemove: (item: ShoppingItemDomain) -> Unit,
+    onFavorite: (item: ShoppingItemDomain) -> Unit,
+    onMove: (item: ShoppingItemDomain) -> Unit,
+    onNest: (item: ShoppingItemDomain) -> Unit,
+    onUnnest: (item: ShoppingItemDomain) -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
 ) {
     val listState = rememberLazyListState()
+    val focusManager = LocalFocusManager.current
+    val reorder = rememberShoppingReorderState(listState = listState, onReorder = onReorder)
+    val shownRows = reorder.arrange(rows = uncheckedRows)
+    fun moveOneStep(itemId: String, down: Boolean) {
+        shownRows.moveBlock(itemId = itemId, down = down)?.let { onReorder(it.rows.itemIds()) }
+    }
+    LaunchedEffect(uncheckedRows) { reorder.onRowsChanged(rows = uncheckedRows) }
     val entryVisibility = remember { BringIntoViewRequester() }
     var entryFocused by remember { mutableStateOf(false) }
     val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
-    val entryIndex =
-        1 +
-            (if (error != null) 1 else 0) +
-            (if (loading) 1 else uncheckedRows.size)
+    // The header and the summary are the one item before the rows.
+    val entryIndex = 1 +
+        (if (error != null) 1 else 0) +
+        (if (loading) 1 else uncheckedRows.size)
     LaunchedEffect(entryRevision, keyboardHeight, entryFocused) {
         if (entryFocused && !loading && hasList) {
             listState.animateScrollToItem(entryIndex)
@@ -272,23 +274,29 @@ private fun InnerShoppingScreen(
         }
     }
     LazyColumn(
-        state = listState,
         modifier = Modifier.fillMaxSize().imePadding().testTag("shopping_content"),
+        state = listState,
         contentPadding = rootContentPadding(),
         verticalArrangement = Arrangement.spacedBy(ChecklistRowSpacing),
     ) {
         item(key = "list_selector") {
-            ShoppingListChips(
+            // The summary shares this item: the entry row is scrolled to by its position.
+            ShoppingListHeader(
                 lists = lists,
                 selectedListId = selectedListId,
-                favoritesEnabled = hasList && !busy && !loading,
+                actionsEnabled = hasList && !busy && !loading,
                 onSelect = onSelectList,
                 onManage = onShowLists,
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
                 onShare = onShare,
-                modifier = Modifier.fillMaxWidth().padding(bottom = LoomSpacing.content),
             )
+            if (!loading && hasList)
+                ShoppingSummaryCard(
+                    modifier = Modifier.padding(vertical = LoomSpacing.medium),
+                    toBuyCount = toBuyCount,
+                    basketCount = basketCount,
+                )
         }
         error?.let { message ->
             item {
@@ -300,9 +308,9 @@ private fun InnerShoppingScreen(
                 )
             }
         }
-        if (loading) item(key = "loading") { LoadingRows() }
-        else if (!hasList && error == null)
-            item(key = "empty_lists") {
+        when {
+            loading -> item(key = "loading") { LoadingCard() }
+            !hasList && error == null -> item(key = "empty_lists") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         stringResource(Res.string.lists_empty),
@@ -318,50 +326,85 @@ private fun InnerShoppingScreen(
                     )
                 }
             }
+        }
         if (!loading)
-            itemsIndexed(uncheckedRows, key = { _, row -> row.key }, contentType = { _, _ -> "checklist_item" }) { index, row ->
-                Box(Modifier.cardSegment(first = index == 0, last = false).padding(horizontal = CardInset)) {
-                when (row) {
-                    is ShoppingRowUi.Item ->
-                        ShoppingItemRow(
-                            item = row.item,
-                            busy = busy || row.item.id in savingItemIds,
-                            canMove = canMove,
-                            onToggle = onToggle,
-                            onStartEditing = onStartEditing,
-                            onRemove = onRemove,
-                            onFavorite = onFavorite,
-                            onMove = onMove,
-                            editing = row.item.id == editingItemId,
-                            editingName = editingName,
-                            onEditingName = onEditingName,
-                            onEditingNext = onEditingNext,
-                            onEditingFinished = onEditingFinished,
-                            onEditingDeleteEmpty = onEditingDeleteEmpty,
-                            indented = row.indented,
-                            canNest = row.item.id in nestingParentIds,
-                            canUnnest = row.item.parentId != null,
-                            onNest = onNest,
-                            onUnnest = onUnnest,
+            itemsIndexed(
+                shownRows,
+                key = { _, row -> row.key },
+                contentType = { _, _ -> "checklist_item" },
+            ) { index, row ->
+                val held = row.key in reorder.heldKeys
+                Box(
+                    Modifier
+                        .reorderable(held = held, reorder = reorder, itemScope = this)
+                        .cardSegment(
+                            first = index == 0 || held,
+                            last = held,
+                            radius = if (held) HeldRowRadius else CardSegmentRadius,
                         )
-                    is ShoppingRowUi.Pending ->
-                        PendingShoppingItemRow(
-                            name = row.entry.item.name,
-                            error = row.entry.error,
-                            indented = row.indented,
-                            onRetry = { onRetryEntry(row.entry.item.id) },
-                            onDiscard = { onDiscardEntry(row.entry.item.id) },
-                        )
-                    is ShoppingRowUi.Draft ->
-                        ShoppingDraftRow(
-                            value = draftName,
-                            indented = row.indented,
-                            onValue = onDraftName,
-                            onNext = onSubmitDraft,
-                            onFinished = onDraftFinished,
-                            onDeleteEmpty = onDraftDeleteEmpty,
-                        )
-                }
+                        .padding(horizontal = CardInset),
+                ) {
+                    when (row) {
+                        is ShoppingRowUi.Item ->
+                            ShoppingItemRow(
+                                item = row.item,
+                                busy = busy || row.item.id in savingItemIds,
+                                canMove = canMove,
+                                onToggle = onToggle,
+                                onStartEditing = onStartEditing,
+                                onRemove = onRemove,
+                                onFavorite = onFavorite,
+                                onMove = onMove,
+                                editing = row.item.id == editingItemId,
+                                editingName = editingName,
+                                onEditingName = onEditingName,
+                                onEditingNext = onEditingNext,
+                                onEditingFinished = onEditingFinished,
+                                onEditingDeleteEmpty = onEditingDeleteEmpty,
+                                indented = row.indented,
+                                canNest = row.item.id in nestingParentIds,
+                                canUnnest = row.item.parentId != null,
+                                onNest = onNest,
+                                onUnnest = onUnnest,
+                                onAddBelow = onAddBelow,
+                                handle = {
+                                    ShoppingReorderHandle(
+                                        modifier = Modifier.testTag("reorder_${row.item.name}"),
+                                        itemId = row.item.id,
+                                        name = row.item.displayName(),
+                                        enabled = !busy,
+                                        canMoveUp = shownRows.canReorder(row = row, down = false),
+                                        canMoveDown = shownRows.canReorder(row = row, down = true),
+                                        onStart = {
+                                            focusManager.clearFocus()
+                                            reorder.onStart(rows = shownRows, itemId = row.item.id)
+                                        },
+                                        onDrag = reorder::onDrag,
+                                        onFinish = reorder::onFinish,
+                                        onCancel = reorder::onCancel,
+                                        onMoveUp = { moveOneStep(row.item.id, down = false) },
+                                        onMoveDown = { moveOneStep(row.item.id, down = true) },
+                                    )
+                                },
+                            )
+                        is ShoppingRowUi.Pending ->
+                            PendingShoppingItemRow(
+                                name = row.entry.item.name,
+                                error = row.entry.error,
+                                indented = row.indented,
+                                onRetry = { onRetryEntry(row.entry.item.id) },
+                                onDiscard = { onDiscardEntry(row.entry.item.id) },
+                            )
+                        is ShoppingRowUi.Draft ->
+                            ShoppingDraftRow(
+                                value = draftName,
+                                indented = row.indented,
+                                onValue = onDraftName,
+                                onNext = onSubmitDraft,
+                                onFinished = onDraftFinished,
+                                onDeleteEmpty = onDraftDeleteEmpty,
+                            )
+                    }
                 }
             }
         if (hasList)
@@ -370,63 +413,54 @@ private fun InnerShoppingScreen(
                     Modifier.cardSegment(first = loading || uncheckedRows.isEmpty(), last = true)
                         .padding(horizontal = CardInset)
                 ) {
-                ShoppingEntryRow(
-                    value = inlineName,
-                    enabled = !busy,
-                    canSubmit = canAddInline,
-                    onValue = onName,
-                    onSubmit = onAdd,
-                    onDeleteEmpty = onEntryDeleteEmpty,
-                    onFocusLost = onAdd,
-                    modifier =
-                        Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
+                    ShoppingEntryRow(
+                        modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
                             entryFocused = it.hasFocus
                         },
-                )
-                inlineError?.let {
-                    Text(
-                        it.getString(),
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(start = 48.dp, bottom = 12.dp),
+                        value = inlineName,
+                        enabled = !busy,
+                        canSubmit = canAddInline,
+                        onValue = onName,
+                        onSubmit = onAdd,
+                        onDeleteEmpty = onEntryDeleteEmpty,
+                        onFocusLost = onAdd,
                     )
-                }
+                    inlineError?.let {
+                        Text(
+                            modifier = Modifier.padding(
+                                start = ShoppingHandleWidth + ShoppingCheckboxWidth,
+                                bottom = 12.dp,
+                            ),
+                            text = it.getString(),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         if (!loading && completedItems.isNotEmpty()) {
-            item(key = "completed_header") {
-                CompletedShoppingSectionHeader(
-                    modifier = Modifier.padding(top = LoomSpacing.small, bottom = 4.dp),
-                    count = completedItems.size,
-                    expanded = showCompleted,
-                    selecting = selectingCompleted,
-                    busy = busy,
-                    onExpanded = onShowCompleted,
-                    onSelecting = onSelectingCompleted,
+            item(key = "basket_header") {
+                GroupLabelWithAction(
+                    modifier = Modifier
+                        .padding(top = LoomSpacing.medium)
+                        .testTag("basket_header"),
+                    text = stringResource(Res.string.basket_title),
+                    action = stringResource(Res.string.basket_clear),
+                    enabled = canClearBasket,
+                    onAction = onClearBasket,
                 )
             }
-            if (selectingCompleted)
-                item(key = "completed_actions") {
-                    CompletedShoppingActions(
-                        selectedCount = selectedCount,
-                        allSelected = allCompletedSelected,
-                        busy = busy,
-                        onSelectAll = onSelectAllCompleted,
-                        onDelete = onDeleteCompleted,
+            itemsIndexed(completedItems, key = { _, item -> item.id }) { index, item ->
+                Box(
+                    Modifier.cardSegment(
+                        first = index == 0,
+                        last = index == completedItems.lastIndex,
                     )
-                }
-            if (showCompleted)
-                itemsIndexed(completedItems, key = { _, item -> item.id }) { index, item ->
-                    Box(
-                        Modifier.cardSegment(first = index == 0, last = index == completedItems.lastIndex)
-                            .padding(horizontal = CardInset)
-                    ) {
+                        .padding(horizontal = CardInset)
+                ) {
                     ShoppingItemRow(
                         item = item,
                         busy = busy || item.id in savingItemIds,
                         canMove = canMove,
-                        selectionMode = selectingCompleted,
-                        selected = item.id in selectedCompletedIds,
-                        onSelect = { onSelectCompleted(item.id) },
                         onToggle = onToggle,
                         onStartEditing = onStartEditing,
                         onRemove = onRemove,
@@ -444,8 +478,33 @@ private fun InnerShoppingScreen(
                         onNest = onNest,
                         onUnnest = onUnnest,
                     )
-                    }
                 }
+            }
         }
     }
 }
+
+private val HeldRowRadius = 18.dp
+private const val HELD_ROW_TILT = -1f
+
+/** Held rows follow the finger above the others, which slide out of the way. */
+@Composable
+private fun Modifier.reorderable(
+    held: Boolean,
+    reorder: ShoppingReorderState,
+    itemScope: LazyItemScope,
+): Modifier = when {
+    held ->
+        zIndex(1f)
+            .graphicsLayer {
+                translationY = reorder.dragOffset
+                rotationZ = HELD_ROW_TILT
+            }
+            .shadow(elevation = 8.dp, shape = MaterialTheme.shapes.medium)
+    reorder.active ->
+        with(itemScope) { animateItem(fadeInSpec = null, fadeOutSpec = null) }
+    else -> this
+}
+
+private fun List<ShoppingRowUi>.canReorder(row: ShoppingRowUi.Item, down: Boolean): Boolean =
+    neighbourOf(itemId = row.item.id, down = down) != null

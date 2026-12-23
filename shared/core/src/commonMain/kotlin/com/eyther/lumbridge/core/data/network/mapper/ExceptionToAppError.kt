@@ -29,7 +29,9 @@ fun Exception.toAppError(): AppError =
                 code == "P0001" && error == "Please sign in." -> CommonError.NotAuthenticated(this)
                 code == "P0001" && error == "Household access denied." ->
                     CommonError.AccessDenied(this)
-                code == "P0001" && error == "pictures.invalid_picture" -> PictureError.Rejected(this)
+                code == "P0001" && error == "pictures.invalid_picture" -> {
+                    PictureError.Rejected(this)
+                }
                 code == "P0001" && error == "pictures.access_denied" ->
                     CommonError.AccessDenied(this)
                 else -> toHttpError()

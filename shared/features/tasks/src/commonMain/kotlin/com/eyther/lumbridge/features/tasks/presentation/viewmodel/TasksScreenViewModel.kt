@@ -6,8 +6,12 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
+import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -25,7 +29,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_reopened
 import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +45,8 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
+private const val TAG = "TasksScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksScreenViewModel(
     private val context: HouseholdContextDomain,
@@ -51,6 +57,8 @@ class TasksScreenViewModel(
     private val removeTaskUseCase: RemoveTaskUseCase,
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
+    private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
+    private val logManager: LogManager,
 ) : TasksScreenViewModelContract() {
 
     private data class InnerInputState(
@@ -69,91 +77,127 @@ class TasksScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
 
-    private val mutableState =
-        MutableStateFlow(
-                TasksState(
-                    timeZone = context.timeZone,
-                    today = todayIso(context.timeZone),
-                    userId = context.userId,
-                ),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        title = input.title,
-                        date = input.date,
-                        time = input.time,
-                        recurrence = input.recurrence,
-                        hasDueDate = input.hasDueDate,
-                        notificationEnabled = input.notificationEnabled,
-                        assigneeId = input.assigneeId,
-                        takesTurns = input.takesTurns,
-                    )
-                }
+    private val mutableState = MutableStateFlow(
+        TasksState(
+            timeZone = context.timeZone,
+            today = todayIso(context.timeZone),
+            userId = context.userId,
+            currency = context.currency,
+        ),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    title = input.title,
+                    date = input.date,
+                    time = input.time,
+                    recurrence = input.recurrence,
+                    hasDueDate = input.hasDueDate,
+                    notificationEnabled = input.notificationEnabled,
+                    assigneeId = input.assigneeId,
+                    takesTurns = input.takesTurns,
+                )
             }
-            .observeWith(viewModelScope) { state ->
-                // Names are a nicety; a failure leaves tasks usable without them.
-                refreshRequests
-                    .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success -> copy(members = result.value)
-                            is AppResult.Failure -> this
-                        }
+        }
+        .observeWith(viewModelScope) { state ->
+            // Names are a nicety; a failure leaves tasks usable without them.
+            refreshRequests
+                .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            members = result.value,
+                        )
+                        is AppResult.Failure -> this
                     }
-            }
-            .observeWith(viewModelScope) { state ->
-                refreshRequests
-                    .flatMapLatest {
-                        getTasksStreamUseCase()
-                            .delayFirstAtLeast(
-                                enabled = state.value.loading || state.value.refreshing,
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            // Bills belong to Money; the plan is still useful when they cannot be read.
+            refreshRequests
+                .flatMapLatest { getActiveBillsStreamUseCase(accountId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            bills = result.value,
+                            billsLoaded = true,
+                            billsError = null,
+                        )
+                        is AppResult.Failure -> copy(
+                            billsError = result.error.toTasksTextResource(),
+                        )
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            refreshRequests
+                .flatMapLatest {
+                    getTasksStreamUseCase()
+                        .delayFirstAtLeast(
+                            enabled = state.value.loading || state.value.refreshing,
+                        )
+                }
+                .map { it to todayIso(context.timeZone) }
+                .updateState(state) { (result, currentDate) ->
+                    val current = withToday(currentDate)
+                    when (result) {
+                        is AppResult.Success ->
+                            current.copy(
+                                items = result.value,
+                                loading = false,
+                                refreshing = false,
+                                loadError = null,
+                            )
+                        is AppResult.Failure ->
+                            current.copy(
+                                loading = false,
+                                refreshing = false,
+                                loadError = result.error.toTasksTextResource(),
                             )
                     }
-                    .map { it to todayIso(context.timeZone) }
-                    .updateState(state) { (result, currentDate) ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(
-                                    items = result.value,
-                                    loading = false,
-                                    refreshing = false,
-                                    today = currentDate,
-                                    loadError = null,
-                                )
-                            is AppResult.Failure ->
-                                copy(
-                                    loading = false,
-                                    refreshing = false,
-                                    today = currentDate,
-                                    loadError = result.error.toTasksTextResource(),
-                                )
-                        }
-                    }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
     override fun onAddSheetVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
 
-        if (value)
-            inputState.value = InnerInputState(date = LocalDate.parse(todayIso(context.timeZone)))
+        if (value) {
+            showCurrentDay()
+            val today = LocalDate.parse(todayIso(context.timeZone))
+            // Adding while a later day is open means adding to that day.
+            val planned = state.value.selectedDay > today
+            inputState.value = InnerInputState(
+                date = if (planned) state.value.selectedDay else today,
+                hasDueDate = planned,
+            )
+        }
 
         mutableState.update { oldState ->
-            oldState.copy(showAdd = value, formError = null, editingTask = null)
+            oldState.copy(
+                showAdd = value,
+                formError = null,
+                editingTask = null,
+            )
         }
     }
 
     override fun onEditRequested(task: TaskDomain) {
+        logManager.debug(TAG, "📝 onEditRequested(task(${task.id}))")
+
         if (state.value.busy) return
+        showCurrentDay()
         val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
         inputState.value =
             InnerInputState(
                 title = task.title,
                 date = due?.date ?: LocalDate.parse(todayIso(context.timeZone)),
                 // The form picks hours and minutes; a stored due time can carry seconds.
-                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) } ?: InnerInputState().time,
+                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) }
+                    ?: InnerInputState().time,
                 recurrence = task.recurrence,
                 hasDueDate = due != null,
                 notificationEnabled = task.notificationEnabled,
@@ -161,35 +205,60 @@ class TasksScreenViewModel(
                 takesTurns = task.takesTurns,
             )
         mutableState.update { oldState ->
-            oldState.copy(showAdd = true, formError = null, editingTask = task)
+            oldState.copy(
+                showAdd = true,
+                formError = null,
+                editingTask = task,
+            )
         }
     }
 
     override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
         inputState.update { oldState ->
-            oldState.copy(title = value)
+            oldState.copy(
+                title = value,
+            )
         }
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         inputState.update { oldState ->
-            oldState.copy(date = value, hasDueDate = true)
+            oldState.copy(
+                date = value,
+                hasDueDate = true,
+            )
         }
     }
 
     override fun onTimeChanged(value: LocalTime) {
+        logManager.debug(TAG, "📝 onTimeChanged()")
+
         inputState.update { oldState ->
-            oldState.copy(time = value)
+            oldState.copy(
+                time = value,
+            )
         }
     }
 
     override fun onRecurrenceChanged(value: TaskRecurrenceDomain) {
+        logManager.debug(TAG, "📝 onRecurrenceChanged(value($value))")
+
         inputState.update { oldState ->
-            oldState.copy(recurrence = value)
+            // Repeating needs a day to start from; the form already holds one to offer.
+            oldState.copy(
+                recurrence = value,
+                hasDueDate = oldState.hasDueDate || value != TaskRecurrenceDomain.NONE,
+            )
         }
     }
 
     override fun onDueDateEnabledChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onDueDateEnabledChanged(value($value))")
+
         inputState.update { oldState ->
             oldState.copy(
                 hasDueDate = value,
@@ -200,34 +269,135 @@ class TasksScreenViewModel(
     }
 
     override fun onNotificationEnabledChanged(value: Boolean) {
-        inputState.update { oldState -> oldState.copy(notificationEnabled = value) }
+        logManager.debug(TAG, "📝 onNotificationEnabledChanged(value($value))")
+
+        inputState.update { oldState ->
+            oldState.copy(
+                notificationEnabled = value,
+            )
+        }
     }
 
     override fun onCompletedVisibilityChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(showCompleted = value) }
+        logManager.debug(TAG, "📝 onCompletedVisibilityChanged(value($value))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                showCompleted = value,
+            )
+        }
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
-            oldState.copy(error = null, loadError = null, formError = null)
+            oldState.copy(
+                error = null,
+                loadError = null,
+                billsError = null,
+                formError = null,
+            )
         }
     }
 
     override fun onAssigneeChanged(id: String?) {
+        logManager.debug(TAG, "📝 onAssigneeChanged(id($id))")
+
         inputState.update { oldState ->
-            oldState.copy(assigneeId = id, takesTurns = id != null && oldState.takesTurns)
+            oldState.copy(
+                assigneeId = id,
+                takesTurns = id != null && oldState.takesTurns,
+            )
         }
     }
 
     override fun onTakesTurnsChanged(value: Boolean) {
-        inputState.update { oldState -> oldState.copy(takesTurns = value) }
+        logManager.debug(TAG, "📝 onTakesTurnsChanged(value($value))")
+
+        inputState.update { oldState ->
+            oldState.copy(
+                takesTurns = value,
+            )
+        }
     }
 
-    override fun onFilterChanged(value: TaskFilterUi) {
-        mutableState.update { oldState -> oldState.copy(filter = value) }
+    override fun onKindChanged(value: PlanKindUi) {
+        logManager.debug(TAG, "📝 onKindChanged(value($value))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                kind = value,
+            )
+        }
+    }
+
+    override fun onOnlyMineChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onOnlyMineChanged(value($value))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                onlyMine = value,
+            )
+        }
+    }
+
+    override fun onDaySelected(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDaySelected()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedDay = value,
+                anchorDay = value,
+            )
+        }
+    }
+
+    override fun onCalendarMoved(forward: Boolean) {
+        logManager.debug(TAG, "📝 onCalendarMoved(forward($forward))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                anchorDay = calendarStep(
+                    anchor = oldState.anchorDay,
+                    expanded = oldState.monthOpen,
+                    forward = forward,
+                ),
+            )
+        }
+    }
+
+    override fun onMonthToggled() {
+        logManager.debug(TAG, "📝 onMonthToggled()")
+
+        mutableState.update { oldState ->
+            // Folding keeps the chosen day in sight when it belongs to the month on show.
+            val showsSelected = oldState.selectedDay in calendarDates(
+                anchor = oldState.anchorDay,
+                expanded = oldState.monthOpen,
+            )
+            oldState.copy(
+                monthOpen = !oldState.monthOpen,
+                anchorDay = if (showsSelected) oldState.selectedDay else oldState.anchorDay,
+            )
+        }
+    }
+
+    override fun onReturnToToday() {
+        logManager.debug(TAG, "📝 onReturnToToday()")
+
+        mutableState.update { oldState ->
+            val today = LocalDate.parse(oldState.today)
+            oldState.copy(
+                selectedDay = today,
+                anchorDay = today,
+            )
+        }
     }
 
     override fun onAssignRequested(task: TaskDomain) {
+        logManager.debug(TAG, "📝 onAssignRequested(task(${task.id}))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 assigningTask = task,
@@ -239,6 +409,8 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDraftChanged(id: String?) {
+        logManager.debug(TAG, "📝 onAssignDraftChanged(id($id))")
+
         mutableState.update { oldState ->
             oldState.copy(
                 assignDraftId = id,
@@ -248,37 +420,55 @@ class TasksScreenViewModel(
     }
 
     override fun onAssignDraftTurnsChanged(value: Boolean) {
-        mutableState.update { oldState -> oldState.copy(assignDraftTurns = value) }
+        logManager.debug(TAG, "📝 onAssignDraftTurnsChanged(value($value))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                assignDraftTurns = value,
+            )
+        }
     }
 
     override fun onAssignDismissed() {
+        logManager.debug(TAG, "📝 onAssignDismissed()")
+
         if (state.value.assigning) return
-        mutableState.update { oldState -> oldState.copy(assigningTask = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                assigningTask = null,
+            )
+        }
     }
 
     override fun onAssignConfirmed() {
+        logManager.debug(TAG, "📝 onAssignConfirmed()")
+
         val current = state.value
         val task = current.assigningTask ?: return
         if (current.assigning) return
-        mutableState.update { oldState -> oldState.copy(assigning = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                assigning = true,
+            )
+        }
         launch {
-            val result =
-                assignTaskUseCase(
-                    task = task,
-                    assigneeId = current.assignDraftId,
-                    takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
-                    memberIds = current.members.map { it.id },
-                )
+            val result = assignTaskUseCase(
+                task = task,
+                assigneeId = current.assignDraftId,
+                takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
+                memberIds = current.members.map { it.id },
+            )
+            if (result is AppResult.Success)
+                showSuccess(TextResource.Resource(Res.string.task_updated))
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
                         oldState.copy(
                             assigning = false,
                             assigningTask = null,
-                            items =
-                                oldState.items.map {
-                                    if (it.id == result.value.id) result.value else it
-                                },
+                            items = oldState.items.map {
+                                if (it.id == result.value.id) result.value else it
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -292,55 +482,58 @@ class TasksScreenViewModel(
     }
 
     override fun onSaveTask() {
+        logManager.debug(TAG, "📝 onSaveTask()")
+
         if (state.value.busy) return
         val input = inputState.value
 
         mutableState.update { oldState ->
-            oldState.copy(busy = true, formError = null)
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
         }
 
         launch {
             val editing = state.value.editingTask
             val takesTurns = input.takesTurns && state.value.canTakeTurns
             val memberIds = state.value.members.map { it.id }
-            val date = input.date.takeIf { input.hasDueDate }
+            val date = if (input.hasDueDate) input.date else null
             when (
-                val result =
-                    if (editing != null)
-                        updateTaskUseCase(
-                            task = editing,
-                            title = input.title,
-                            date = date,
-                            time = input.time,
-                            recurrence = input.recurrence,
-                            notificationEnabled = input.notificationEnabled,
-                            assigneeId = input.assigneeId,
-                            takesTurns = takesTurns,
-                            memberIds = memberIds,
-                        )
-                    else
-                        addTaskUseCase(
-                            title = input.title,
-                            date = date,
-                            time = input.time,
-                            recurrence = input.recurrence,
-                            notificationEnabled = input.notificationEnabled,
-                            assigneeId = input.assigneeId,
-                            takesTurns = takesTurns,
-                            memberIds = memberIds,
-                        )
+                val result = if (editing != null) {
+                    updateTaskUseCase(
+                        task = editing,
+                        title = input.title,
+                        date = date,
+                        time = input.time,
+                        recurrence = input.recurrence,
+                        notificationEnabled = input.notificationEnabled,
+                        assigneeId = input.assigneeId,
+                        takesTurns = takesTurns,
+                        memberIds = memberIds,
+                    )
+                } else {
+                    addTaskUseCase(
+                        title = input.title,
+                        date = date,
+                        time = input.time,
+                        recurrence = input.recurrence,
+                        notificationEnabled = input.notificationEnabled,
+                        assigneeId = input.assigneeId,
+                        takesTurns = takesTurns,
+                        memberIds = memberIds,
+                    )
+                }
             ) {
                 is AppResult.Success -> {
                     mutableState.update { oldState ->
                         oldState.copy(
-                            items =
-                                oldState.items.filterNot { it.id == result.value.id } +
-                                    result.value,
+                            items = oldState.items.filterNot { it.id == result.value.id } +
+                                result.value,
                             showAdd = false,
                             editingTask = null,
-                            notificationPrimeRequest =
-                                oldState.notificationPrimeRequest +
-                                    if (input.hasDueDate && input.notificationEnabled) 1 else 0,
+                            notificationPrimeRequest = oldState.notificationPrimeRequest +
+                                if (input.hasDueDate && input.notificationEnabled) 1 else 0,
                             busy = false,
                         )
                     }
@@ -363,15 +556,27 @@ class TasksScreenViewModel(
     }
 
     override fun onRefresh() {
+        logManager.debug(TAG, "📝 onRefresh()")
+
         if (state.value.refreshing) return
-        mutableState.update { oldState -> oldState.copy(refreshing = true, loadError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                refreshing = true,
+                loadError = null,
+            )
+        }
         refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onCompleteTask(item: TaskDomain) {
+        logManager.debug(TAG, "📝 onCompleteTask(item(${item.id}))")
+
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
         mutableState.update { oldState ->
-            oldState.copy(completingIds = oldState.completingIds.add(item.id), error = null)
+            oldState.copy(
+                completingIds = oldState.completingIds.add(item.id),
+                error = null,
+            )
         }
         launch {
             val result = completeTaskUseCase(task = item)
@@ -380,15 +585,16 @@ class TasksScreenViewModel(
                     is AppResult.Success ->
                         oldState.copy(
                             completingIds = oldState.completingIds.remove(item.id),
-                            items =
-                                oldState.items.map { task ->
-                                    if (
-                                        task.id == item.id &&
-                                            task.recurrence == TaskRecurrenceDomain.NONE
+                            items = oldState.items.map { task ->
+                                if (
+                                    task.id == item.id &&
+                                        task.recurrence == TaskRecurrenceDomain.NONE
+                                )
+                                    task.copy(
+                                        completed = !item.completed,
                                     )
-                                        task.copy(completed = !item.completed)
-                                    else task
-                                },
+                                else task
+                            },
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -410,21 +616,40 @@ class TasksScreenViewModel(
     }
 
     override fun onRemoveTask(id: String) {
+        logManager.debug(TAG, "📝 onRemoveTask(id($id))")
+
         if (id in state.value.completingIds || id in state.value.removingIds) return
         val task = state.value.items.firstOrNull { it.id == id } ?: return
-        mutableState.update { oldState -> oldState.copy(deletingTask = task, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingTask = task,
+                deleteError = null,
+            )
+        }
     }
 
     override fun onRemoveTaskCancelled() {
+        logManager.debug(TAG, "📝 onRemoveTaskCancelled()")
+
         if (state.value.deleting) return
-        mutableState.update { oldState -> oldState.copy(deletingTask = null, deleteError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingTask = null,
+                deleteError = null,
+            )
+        }
     }
 
     override fun onRemoveTaskConfirmed() {
+        logManager.debug(TAG, "📝 onRemoveTaskConfirmed()")
+
         val id = state.value.deletingTask?.id ?: return
         if (id in state.value.completingIds || id in state.value.removingIds) return
         mutableState.update { oldState ->
-            oldState.copy(removingIds = oldState.removingIds.add(id), deleteError = null)
+            oldState.copy(
+                removingIds = oldState.removingIds.add(id),
+                deleteError = null,
+            )
         }
         launch {
             val result = removeTaskUseCase(id)
@@ -448,12 +673,38 @@ class TasksScreenViewModel(
         }
     }
 
-    private fun showSuccess(message: TextResource) {
-        feedbackJob?.cancel()
-        mutableState.update { oldState -> oldState.copy(successMessage = message) }
-        feedbackJob = launch {
-            delay(DEFAULT_ALERT_DURATION)
-            mutableState.update { oldState -> oldState.copy(successMessage = null) }
+    // The app can stay open past midnight, and the form offers Today and Tomorrow.
+    private fun showCurrentDay() {
+        mutableState.update { oldState ->
+            oldState.withToday(todayIso(context.timeZone))
         }
     }
+
+    private fun showSuccess(message: TextResource) {
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = message,
+            )
+        }
+        feedbackJob = launch {
+            delay(DEFAULT_ALERT_DURATION)
+            mutableState.update { oldState ->
+                oldState.copy(
+                    successMessage = null,
+                )
+            }
+        }
+    }
+}
+
+/** Moves on to a new day, taking the calendar along unless the user is looking at another one. */
+private fun TasksState.withToday(value: String): TasksState {
+    val old = LocalDate.parse(today)
+    val new = LocalDate.parse(value)
+    return copy(
+        today = value,
+        selectedDay = if (selectedDay == old) new else selectedDay,
+        anchorDay = if (anchorDay == old) new else anchorDay,
+    )
 }

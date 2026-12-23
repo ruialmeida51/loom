@@ -227,7 +227,7 @@ class UsabilityDeviceTest {
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithTag("balances_view_balances").performClick()
+        compose.onNodeWithTag("see_balances").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("record_payment").fetchSemanticsNodes().isNotEmpty()
         }
@@ -272,8 +272,9 @@ class UsabilityDeviceTest {
         hideKeyboard()
         compose.onNodeWithTag("repayment_amount").assertTextContains("1.00")
         compose.onNodeWithTag("record_repayment_submit").performClick()
+        awaitDestination(tag = "balances_content")
+        compose.onNodeWithContentDescription("Back").performClick()
         awaitDestination(tag = "expenses_content")
-        compose.onNodeWithTag("balances_view_expenses").performClick()
         val paymentCard =
             SemanticsMatcher("Recorded payment card") { node ->
                 node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("payment_card_") ==
@@ -378,7 +379,7 @@ class UsabilityDeviceTest {
         awaitDestination(tag = "feed_subscriptions")
         pressSystemBack()
         awaitDestination(tag = "manage_feeds")
-        compose.onNodeWithText("The reading corner").assertIsDisplayed()
+        compose.onNodeWithTag("manage_feeds").assertIsDisplayed()
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }
@@ -387,8 +388,6 @@ class UsabilityDeviceTest {
     fun titleOnlyTaskSavesFromHomeAndSystemBackFromTasksReturnsHome() {
         val taskTitle = "Check hallway smoke alarm"
         awaitDestination(tag = "home_content")
-        // Add task now sits below Home's balance card; bring it fully on screen first.
-        compose.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_task"))
         compose.onNodeWithTag("home_add_task").performClick()
         compose.onNodeWithTag("task_title").performTextInput(taskTitle)
         compose.onNodeWithTag("task_notification").assertDoesNotExist()
@@ -398,7 +397,7 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
         }
         awaitDestination(tag = "home_content")
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
@@ -427,7 +426,7 @@ class UsabilityDeviceTest {
     @Test
     fun taskFabKeepsSubmitReachableWithTheRealKeyboardAndReturnsToTheList() {
         val title = "Book an annual boiler inspection"
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.onNodeWithTag("add_task").assertIsDisplayed().performClick()
         compose.onNodeWithTag("task_title").performClick().performTextInput(title)
@@ -467,18 +466,18 @@ class UsabilityDeviceTest {
             awaitDestination(tag = "account_content")
             pickLanguage(label = "Português")
             // AppCompat recreates the activity in the new language; the screen comes back.
-            awaitText(text = "Preferências")
+            awaitText(text = "O Loom neste telemóvel")
             compose.onNodeWithTag("account_content").assertIsDisplayed()
             capture(name = "language-portuguese")
-            pickLanguage(label = "Sistema")
-            awaitText(text = "Preferences")
+            pickLanguage(label = "Como o telemóvel")
+            awaitText(text = "Loom on this phone")
             compose.onNodeWithTag("account_content").assertIsDisplayed()
         } finally {
             runBlocking { LanguagePreferences.set(AppLanguage.SYSTEM) }
         }
     }
 
-    // The Appearance row can show the same word ("Sistema"), so pick inside the language menu.
+    // The Appearance row can show the same word ("Como o telemóvel"), so pick inside the language menu.
     private fun pickLanguage(label: String) {
         val choice = hasText(label) and hasAnyAncestor(hasTestTag("language_menu"))
         // Right after a language change the activity is still being recreated and can drop a
@@ -528,13 +527,13 @@ class UsabilityDeviceTest {
 
     @Test
     fun systemBackCancelsDangerousActionsWithoutLeavingTheCurrentScreen() {
-        compose.onNodeWithTag("navigation_tasks").performClick()
+        compose.onNodeWithTag("navigation_plan").performClick()
         awaitDestination(tag = "tasks_content")
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
         compose
-            .onNodeWithContentDescription("Task options: Water the plants")
+            .onNodeWithContentDescription("Chore options: Water the plants")
             .performScrollTo()
             .performClick()
         compose.onNodeWithText("Delete").performClick()
@@ -545,6 +544,8 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithTag("confirm_delete_task").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithContentDescription("Water the plants").assertIsDisplayed()
+        compose.onNodeWithTag("navigation_home").performClick()
+        awaitDestination(tag = "home_content")
         compose.onNodeWithTag("open_my_account").performClick()
         compose.onNodeWithTag("account_content").performScrollToNode(hasTestTag("sign_out"))
         compose.onNodeWithTag("sign_out").performClick()
@@ -618,6 +619,8 @@ class UsabilityDeviceTest {
                 null,
             )
             val title = "Receipt through gallery"
+            compose.onNodeWithTag("home_content")
+                .performScrollToNode(hasTestTag("home_balance_card"))
             compose.onNodeWithTag("home_add_expense").performClick()
             compose.onNodeWithTag("expense_title").performTextInput(title)
             compose.onNodeWithTag("expense_amount").performTextInput("8.40")
@@ -649,7 +652,7 @@ class UsabilityDeviceTest {
             compose.onNodeWithText(title).performScrollTo().performClick()
             awaitDestination(tag = "expense_details_content")
             compose.waitUntil(timeoutMillis = 5_000) {
-                compose.onAllNodesWithText("View photo").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithText("Tap to see the photo").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("expense_receipt").performScrollTo().performClick()
             compose.waitUntil(timeoutMillis = 10_000) {

@@ -19,11 +19,12 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.picture.RemotePicture
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
-private val AvatarSize =
-    32.dp // Compact identity cue; the adjacent name carries accessibility text.
+// Compact identity cue; the adjacent name carries accessibility text.
+private val AvatarSize = 32.dp
 
 // From this size an avatar is the screen's picture of someone, with initials to match.
 private val LargeAvatarSize = 64.dp
+private val MediumAvatarSize = 44.dp
 
 /**
  * The initial an avatar shows for [name]: its first letter or digit, so quotes and emoji are
@@ -52,9 +53,12 @@ fun PersonAvatar(
             else
                 Text(
                     text = initials,
-                    style =
-                        if (size >= LargeAvatarSize) MaterialTheme.typography.displaySmall
-                        else MaterialTheme.typography.labelMedium,
+                    style = when {
+                        size >= LargeAvatarSize -> MaterialTheme.typography.displaySmall
+                        size >= MediumAvatarSize -> MaterialTheme.typography.titleLarge
+                        size >= AvatarSize -> MaterialTheme.typography.labelLarge
+                        else -> MaterialTheme.typography.labelSmall
+                    },
                     color = contentColor,
                 )
         }
@@ -75,11 +79,11 @@ fun MemberAvatar(
     size: Dp = AvatarSize,
 ) {
     // The stored photo, when there is one, replaces the coloured initials.
-    RemotePicture(path = picturePath, shape = CircleShape, modifier = modifier.size(size)) {
+    RemotePicture(modifier = modifier.size(size), path = picturePath, shape = CircleShape) {
         PersonAvatar(
+            modifier = Modifier.fillMaxSize(),
             initials = memberInitial(name),
             size = size,
-            modifier = Modifier.fillMaxSize(),
             containerColor = LoomColors.member(memberId),
             contentColor = LoomColors.onMember,
         )

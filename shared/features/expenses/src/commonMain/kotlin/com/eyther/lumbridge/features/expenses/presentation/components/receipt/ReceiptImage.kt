@@ -32,25 +32,32 @@ internal fun ReceiptImage(
 ) {
     val result by
         produceState<Result<ImageBitmap>?>(initialValue = null, key1 = photo.id) {
-            val decoded =
-                withContext(Dispatchers.Default) {
-                    runCatching { photo.data.toByteArray().decodeToImageBitmap() }
-                }
+            val decoded = withContext(Dispatchers.Default) {
+                runCatching { photo.data.toByteArray().decodeToImageBitmap() }
+            }
             value = decoded
             if (decoded.isFailure) onInvalidPhoto()
         }
     val bitmap = result?.getOrNull()
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = stringResource(Res.string.receipt_photo_description),
-            contentScale = contentScale,
-            modifier = modifier,
-        )
-    } else if (result == null)
-        Box(modifier = modifier.shimmer(shouldShimmer = true, shape = MaterialTheme.shapes.medium))
-    else
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    when {
+        bitmap != null -> {
+            Image(
+                modifier = modifier,
+                bitmap = bitmap,
+                contentDescription = stringResource(Res.string.receipt_photo_description),
+                contentScale = contentScale,
+            )
+        }
+        result == null -> {
+            Box(
+                modifier = modifier.shimmer(
+                    shouldShimmer = true,
+                    shape = MaterialTheme.shapes.medium,
+                ),
+            )
+        }
+        else -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
             LoomIcon(glyph = Glyph.PHOTO, decorative = true)
         }
+    }
 }

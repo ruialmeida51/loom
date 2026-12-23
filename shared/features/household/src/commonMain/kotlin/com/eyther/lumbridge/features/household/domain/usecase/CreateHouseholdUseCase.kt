@@ -18,6 +18,10 @@ class CreateHouseholdUseCase(
             )
         if (currency !in HouseholdCurrencyDomain.supportedCodes)
             return AppResult.Failure(HouseholdError.UnsupportedCurrency())
-        return householdDataSource.createHousehold(name.trim(), currency, TimeZone.currentSystemDefault().id)
+        return householdDataSource.createHousehold(
+            name.trim(),
+            currency,
+            TimeZone.currentSystemDefault().id,
+        )
     }
 }

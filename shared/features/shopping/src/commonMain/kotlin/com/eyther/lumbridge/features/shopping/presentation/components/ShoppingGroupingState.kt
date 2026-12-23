@@ -53,12 +53,11 @@ internal class ShoppingGroupingState(
     /** A non-null result requests the next relationship; the feature VM owns persistence. */
     fun onFinish(threshold: Float, width: Float, canNest: Boolean, canUnnest: Boolean): Boolean? {
         dragging = false
-        val target =
-            when {
-                canNest && distance >= threshold -> true
-                canUnnest && distance <= -threshold -> false
-                else -> null
-            }
+        val target = when {
+            canNest && distance >= threshold -> true
+            canUnnest && distance <= -threshold -> false
+            else -> null
+        }
         settle(
             when (target) {
                 true -> width

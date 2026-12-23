@@ -50,44 +50,46 @@ private fun InnerMemberAccountPositionsScreen(
     onRetry: () -> Unit,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         modifier = Modifier.testTag("departure_balances"),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
         Text(
             stringResource(Res.string.departure_balances),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
         )
-        if (loading) LoadingRows(rows = 2)
-        else if (error != null) {
-            RetryNotice(
-                message = error,
-                onRetry = onRetry,
-                retryText = stringResource(Res.string.balance_retry),
-            )
-        } else
-            GroupedSurface {
+        when {
+            loading -> LoadingRows(rows = 2)
+            error != null -> {
+                RetryNotice(
+                    message = error,
+                    onRetry = onRetry,
+                    retryText = stringResource(Res.string.balance_retry),
+                )
+            }
+            else -> GroupedSurface {
                 positions.forEachIndexed { index, row ->
                     if (index > 0)
                         LoomDivider()
-                    val color =
-                        when {
-                            row.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
-                            row.balance.isOwed -> LoomColors.positive
-                            else -> MaterialTheme.colorScheme.error
-                        }
+                    val color = when {
+                        row.balance.isSettled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        row.balance.isOwed -> LoomColors.positive
+                        else -> MaterialTheme.colorScheme.error
+                    }
                     Row(Modifier.padding(LoomSpacing.content)) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 if (row.position.isDefault)
                                     stringResource(Res.string.account_everyday)
                                 else row.position.accountName,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
                                 stringResource(
-                                    if (row.balance.isSettled) Res.string.balance_all_settled
-                                    else if (row.balance.isOwed) Res.string.balance_gets_back
-                                    else Res.string.balance_owes,
+                                    when {
+                                        row.balance.isSettled -> Res.string.balance_all_settled
+                                        row.balance.isOwed -> Res.string.balance_gets_back
+                                        else -> Res.string.balance_owes
+                                    },
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = color,
@@ -95,11 +97,12 @@ private fun InnerMemberAccountPositionsScreen(
                         }
                         Text(
                             row.balance.amount,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = color,
                         )
                     }
                 }
             }
+        }
     }
 }

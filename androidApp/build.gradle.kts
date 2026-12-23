@@ -25,10 +25,10 @@ val uploadStorePath = providers.environmentVariable("LOOM_UPLOAD_STORE_FILE").or
 
 android {
     namespace = "com.eyther.lumbridge"
-    compileSdk = 37
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         applicationId = "com.eyther.lumbridge"
-        minSdk = 30
+        minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = 37
         versionCode = releaseVersionCode
         versionName = releaseVersionName

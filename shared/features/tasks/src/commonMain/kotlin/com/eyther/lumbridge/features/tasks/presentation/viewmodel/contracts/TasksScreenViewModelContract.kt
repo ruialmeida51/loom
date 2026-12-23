@@ -3,7 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
-import com.eyther.lumbridge.features.tasks.presentation.model.TaskFilterUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -37,7 +37,18 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onTakesTurnsChanged(value: Boolean)
 
-    abstract fun onFilterChanged(value: TaskFilterUi)
+    abstract fun onKindChanged(value: PlanKindUi)
+
+    abstract fun onOnlyMineChanged(value: Boolean)
+
+    abstract fun onDaySelected(value: LocalDate)
+
+    /** Looks at the week, or the open month, before or after the one on show. */
+    abstract fun onCalendarMoved(forward: Boolean)
+
+    abstract fun onMonthToggled()
+
+    abstract fun onReturnToToday()
 
     /** Opens the Who sheet for an existing task. */
     abstract fun onAssignRequested(task: TaskDomain)

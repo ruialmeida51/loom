@@ -29,15 +29,16 @@ fun DestructiveConfirmation(
     error: TextResource? = null,
 ) {
     AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(confirmation.title.getString()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
                 Text(confirmation.message.getString())
                 error?.let {
                     Text(
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         text = it.getString(),
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             }

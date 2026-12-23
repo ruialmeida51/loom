@@ -10,6 +10,7 @@ import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
@@ -20,11 +21,13 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.P
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import kotlinx.datetime.LocalDate
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+
+private const val TAG = "PaymentFormScreenViewModel"
 
 /** Owns one payment draft; opening a date picker or resuming the app cannot replace its inputs. */
 class PaymentFormScreenViewModel(
@@ -33,6 +36,7 @@ class PaymentFormScreenViewModel(
     private val recordSettlementUseCase: RecordSettlementUseCase,
     private val saveSettlementUseCase: SaveSettlementUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : PaymentFormScreenViewModelContract() {
     private data class InnerInputState(
         val from: String,
@@ -43,89 +47,137 @@ class PaymentFormScreenViewModel(
 
     private val paymentId: String = params.paymentId ?: newId()
     private var initialized: Boolean = false
-    private val inputState =
-        MutableStateFlow(
-            InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
-        )
-    private val mutableState =
-        MutableStateFlow(
-                PaymentFormState(userId = context.userId),
-            )
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        from = input.from,
-                        to = input.to,
-                        amount = input.amount,
-                        occurredOn = input.occurredOn,
-                    )
-                }
+    private val inputState = MutableStateFlow(
+        InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
+    )
+    private val mutableState = MutableStateFlow(
+        PaymentFormState(userId = context.userId, today = today(context.timeZone)),
+    )
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    from = input.from,
+                    to = input.to,
+                    amount = input.amount,
+                    occurredOn = input.occurredOn,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadForm(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onFromChanged(value: String) {
+        logManager.debug(TAG, "📝 onFromChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(from = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                from = value,
+            )
+        }
     }
 
     override fun onToChanged(value: String) {
+        logManager.debug(TAG, "📝 onToChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(to = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                to = value,
+            )
+        }
     }
 
     override fun onAmountChanged(value: String) {
+        logManager.debug(TAG, "📝 onAmountChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(amount = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                amount = value,
+            )
+        }
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(occurredOn = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                occurredOn = value,
+            )
+        }
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val account = state.value.account ?: return
         val input = inputState.value
         val before = state.value.payment
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = safeCall {
-                val payment =
-                    SettlementDomain(
-                        id = paymentId,
-                        from = input.from,
-                        to = input.to,
-                        amountMinor =
-                            MoneyDomain.parse(text = input.amount, currency = account.currency)
-                                .minorUnits,
-                        occurredOn = input.occurredOn,
-                        accountId = account.id,
-                        version = before?.version ?: 0,
-                        createdBy = before?.createdBy ?: context.userId,
-                    )
+                val payment = SettlementDomain(
+                    id = paymentId,
+                    from = input.from,
+                    to = input.to,
+                    amountMinor = MoneyDomain.parse(
+                        text = input.amount,
+                        currency = account.currency,
+                    ).minorUnits,
+                    occurredOn = input.occurredOn,
+                    accountId = account.id,
+                    version = before?.version ?: 0,
+                    createdBy = before?.createdBy ?: context.userId,
+                )
                 if (before == null) recordSettlementUseCase(settlement = payment).getOrThrow()
                 else saveSettlementUseCase(settlement = payment).getOrThrow()
             }
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(busy = false, redirectTo = RedirectTo.Saved)
+                    is AppResult.Success -> oldState.copy(
+                        busy = false,
+                        redirectTo = RedirectTo.Saved,
+                    )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                 }
             }
         }
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.loading || state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { loadForm(state = mutableState, refreshReferences = true) }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        logManager.debug(TAG, "📝 onDismissError()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadForm(
@@ -148,23 +200,21 @@ class PaymentFormScreenViewModel(
                     inputState.update { oldState ->
                         oldState.copy(
                             from = payment?.from ?: suggestion?.from ?: context.userId,
-                            to =
-                                payment?.to
-                                    ?: suggestion?.to
-                                    ?: data.members
-                                        .firstOrNull { it.id != context.userId }
-                                        ?.id
-                                        .orEmpty(),
-                            amount =
-                                (payment?.amountMinor ?: suggestion?.amountMinor)
-                                    ?.let {
-                                        MoneyDomain(
-                                                minorUnits = it,
-                                                currency = data.account.currency,
-                                            )
-                                            .inputText()
-                                    }
+                            to = payment?.to
+                                ?: suggestion?.to
+                                ?: data.members
+                                    .firstOrNull { it.id != context.userId }
+                                    ?.id
                                     .orEmpty(),
+                            amount = (payment?.amountMinor ?: suggestion?.amountMinor)
+                                ?.let {
+                                    MoneyDomain(
+                                            minorUnits = it,
+                                            currency = data.account.currency,
+                                        )
+                                        .inputText()
+                                }
+                                .orEmpty(),
                             occurredOn = payment?.occurredOn ?: oldState.occurredOn,
                         )
                     }
@@ -183,12 +233,21 @@ class PaymentFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

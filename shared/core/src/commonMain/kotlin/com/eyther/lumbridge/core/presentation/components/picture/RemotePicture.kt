@@ -14,11 +14,9 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 
 private const val MAX_DECODED_PICTURES = 64
 
-/**
- * Pictures already shown, decoded, so a screen that comes back (a tab switch, a toolbar on each
- * tab) draws them on its first frame instead of flashing the initials. Composition and
- * [produceState] both run on the main thread, so this needs no lock.
- */
+// Pictures already shown, decoded, so a screen that comes back (a tab switch, a toolbar on each
+// tab) draws them on its first frame instead of flashing the initials. Composition and
+// [produceState] both run on the main thread, so this needs no lock.
 private val decodedPictures = linkedMapOf<String, ImageBitmap>()
 
 private fun recall(path: String?): ImageBitmap? =
@@ -26,7 +24,9 @@ private fun recall(path: String?): ImageBitmap? =
 
 private fun remember(path: String, bitmap: ImageBitmap) {
     decodedPictures[path] = bitmap
-    if (decodedPictures.size > MAX_DECODED_PICTURES) decodedPictures.remove(decodedPictures.keys.first())
+    if (decodedPictures.size > MAX_DECODED_PICTURES) {
+        decodedPictures.remove(decodedPictures.keys.first())
+    }
 }
 
 /**
@@ -56,9 +56,9 @@ fun RemotePicture(
     if (image == null) Box(modifier) { fallback() }
     else
         Image(
+            modifier = modifier.clip(shape),
             bitmap = image,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = modifier.clip(shape),
         )
 }

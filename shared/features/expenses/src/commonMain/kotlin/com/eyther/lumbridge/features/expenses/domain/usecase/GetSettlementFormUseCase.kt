@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -39,15 +40,13 @@ class GetSettlementFormUseCase(
                 }
             }
             val account = accountRequest.await()
-            val members =
-                account.withGuests(membersRequest.await()).filter {
-                    it.id in account.participantIds
-                }
+            val members = account.withGuests(membersRequest.await()).filter {
+                it.id in account.participantIds
+            }
             // Payment details only make paying easier; the form works without them.
-            val handles =
-                (getPaymentHandlesUseCase(userIds = account.memberIds) as? AppResult.Success)
-                    ?.value
-                    .orEmpty()
+            val handles = getPaymentHandlesUseCase(userIds = account.memberIds)
+                .getOrNull()
+                .orEmpty()
             SettlementFormDomain(
                 account = account,
                 members = members,

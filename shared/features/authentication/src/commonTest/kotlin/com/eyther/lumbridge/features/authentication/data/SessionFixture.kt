@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.authentication.data
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.authentication.domain.usecase.GetSessionStreamUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.RecoverSessionUseCase
 import com.eyther.lumbridge.features.authentication.domain.usecase.SignOutUseCase
@@ -102,5 +103,6 @@ internal class SessionFixture {
             rememberHouseholdUseCase =
                 RememberHouseholdUseCase(selectionDataSource = selectionDataSource),
             signOutUseCase = SignOutUseCase(source = authentication),
+            logManager = LogManager(),
         )
 }

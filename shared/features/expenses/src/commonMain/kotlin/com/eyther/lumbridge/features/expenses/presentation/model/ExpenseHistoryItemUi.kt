@@ -9,24 +9,28 @@ import kotlinx.datetime.LocalDate
 sealed interface ExpenseHistoryItemUi {
     val key: String
 
-    /** When the record was entered, which orders the ledger. */
-    val addedAt: String
+    // The day the record was entered, which groups the ledger.
+    val enteredOn: LocalDate
     val calendarDate: LocalDate
     val amount: String
 
+    /**
+     * @param payerAvatarPath The payer's photo, beside their name in the row.
+     * @param originalAmount What was paid in another currency, such as "£48.00"; null when paid in
+     *   the account's.
+     */
     @Stable
     data class Purchase(
         val expense: ExpenseDomain,
         val payerName: String?,
+        override val enteredOn: LocalDate,
         val canManage: Boolean = false,
         override val amount: String,
-        /** The payer's photo, beside their name in the row. */
         val payerAvatarPath: String? = null,
-        /** What was paid in another currency, such as "£48.00"; null when paid in the account's. */
         val originalAmount: String? = null,
+        val isPayerCurrentUser: Boolean = false,
     ) : ExpenseHistoryItemUi {
         override val key: String = "expense-${expense.id}"
-        override val addedAt: String = expense.createdAt
         override val calendarDate: LocalDate = expense.occurredOn
     }
 
@@ -35,13 +39,13 @@ sealed interface ExpenseHistoryItemUi {
         val settlement: SettlementDomain,
         val fromName: String?,
         val toName: String?,
+        override val enteredOn: LocalDate,
         val canManage: Boolean = false,
         val isUserSender: Boolean = false,
         val isUserRecipient: Boolean = false,
         override val amount: String,
     ) : ExpenseHistoryItemUi {
         override val key: String = "settlement-${settlement.id}"
-        override val addedAt: String = settlement.createdAt
         override val calendarDate: LocalDate = settlement.occurredOn
     }
 }

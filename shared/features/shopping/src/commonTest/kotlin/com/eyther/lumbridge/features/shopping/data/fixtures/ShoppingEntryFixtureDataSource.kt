@@ -20,6 +20,9 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     val itemWrites = mutableMapOf<String, CompletableDeferred<AppResult<ShoppingItemDomain>>>()
     val requests = mutableListOf<List<ShoppingItemDomain>>()
     val insertAnchors = mutableListOf<String>()
+    val reorders = mutableListOf<List<String>>()
+    val reorderResponses =
+        Channel<AppResult<List<ShoppingItemDomain>>>(capacity = Channel.UNLIMITED)
     val responses = Channel<AppResult<List<ShoppingItemDomain>>>(Channel.UNLIMITED)
     val snapshot =
         MutableStateFlow<AppResult<ShoppingSnapshotDomain>>(
@@ -50,6 +53,14 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
         requests += listOf(item)
         insertAnchors += afterId
         return responses.receive()
+    }
+
+    override suspend fun reorderItems(
+        listId: String,
+        itemIds: List<String>,
+    ): AppResult<List<ShoppingItemDomain>> {
+        reorders += itemIds
+        return reorderResponses.receive()
     }
 
     override suspend fun saveItem(item: ShoppingItemDomain): AppResult<ShoppingItemDomain> =

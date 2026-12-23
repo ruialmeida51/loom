@@ -5,7 +5,9 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.domain.errors.FeedError
 import com.eyther.lumbridge.features.feed.domain.model.FeedQueryDomain
 import com.eyther.lumbridge.features.feed.domain.model.StarterFeedDomain
@@ -28,6 +30,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "FeedScreenViewModel"
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedScreenViewModel(
     private val getFeedPageUseCase: GetFeedPageUseCase,
@@ -36,6 +40,7 @@ class FeedScreenViewModel(
     private val followFeedUseCase: FollowFeedUseCase,
     private val refreshFeedsUseCase: RefreshFeedsUseCase,
     timeZone: String = "UTC",
+    private val logManager: LogManager,
 ) : FeedScreenViewModelContract() {
 
     private data class InnerInputState(val url: String = "")
@@ -44,78 +49,101 @@ class FeedScreenViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
     private var requestGeneration = 0
 
-    /** The in-flight next-page read; touched on the main thread only. */
+    // The in-flight next-page read; touched on the main thread only.
     private var loadMoreJob: Job? = null
 
-    private val mutableState =
-        MutableStateFlow(
-                FeedState(
-                    timeZone = timeZone,
-                    suggestions = getStarterFeedsUseCase().toImmutableList(),
-                ),
+    private val mutableState = MutableStateFlow(
+        FeedState(
+            timeZone = timeZone,
+            suggestions = getStarterFeedsUseCase().toImmutableList(),
+        ),
+    )
+        .launchWith(viewModelScope) { state ->
+            val generation = ++requestGeneration
+            loadFirstPage(
+                state = state,
+                query = state.value.query,
+                generation = generation,
+                minimumDelay = true,
             )
-            .launchWith(viewModelScope) { state ->
-                val generation = ++requestGeneration
-                loadFirstPage(
-                    state = state,
-                    query = state.value.query,
-                    generation = generation,
-                    minimumDelay = true,
+        }
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    url = input.url,
                 )
             }
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input -> copy(url = input.url) }
-            }
-            .observeWith(viewModelScope) { state ->
-                sourcesRefreshRequests
-                    .flatMapLatest { getFeedSubscriptionsStreamUseCase() }
-                    .updateState(state) { result ->
-                        when (result) {
-                            is AppResult.Success ->
-                                copy(sources = result.value.toImmutableList(), sourcesError = null)
-                            is AppResult.Failure ->
-                                copy(sourcesError = result.error.toFeedTextResource())
-                        }
+        }
+        .observeWith(viewModelScope) { state ->
+            sourcesRefreshRequests
+                .flatMapLatest { getFeedSubscriptionsStreamUseCase() }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success ->
+                            copy(
+                                sources = result.value.toImmutableList(),
+                                sourcesError = null,
+                            )
+                        is AppResult.Failure ->
+                            copy(
+                                sourcesError = result.error.toFeedTextResource(),
+                            )
                     }
-                    .onEach { result ->
-                        if (result is AppResult.Success) {
-                            val available = result.value.map { it.id }.toSet()
-                            val selected = state.value.selectedSourceIds
-                            if (!available.containsAll(selected)) {
-                                state.update { oldState ->
-                                    oldState.copy(
-                                        selectedSourceIds =
-                                            oldState.selectedSourceIds
-                                                .intersect(available)
-                                                .toPersistentSet(),
-                                    )
-                                }
-                                requestFirstPage(clearItems = true)
+                }
+                .onEach { result ->
+                    if (result is AppResult.Success) {
+                        val available = result.value.map { it.id }.toSet()
+                        val selected = state.value.selectedSourceIds
+                        if (!available.containsAll(selected)) {
+                            state.update { oldState ->
+                                oldState.copy(
+                                    selectedSourceIds = oldState.selectedSourceIds
+                                        .intersect(available)
+                                        .toPersistentSet(),
+                                )
                             }
+                            requestFirstPage(clearItems = true)
                         }
                     }
-            }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
 
     override fun onSourceSelected(id: String) {
+        logManager.debug(TAG, "📝 onSourceSelected(id($id))")
+
         mutableState.update { oldState ->
             oldState.copy(
-                selectedSourceIds =
-                    if (id in oldState.selectedSourceIds) oldState.selectedSourceIds.remove(id)
-                    else oldState.selectedSourceIds.add(id),
+                selectedSourceIds = if (id in oldState.selectedSourceIds) {
+                    oldState.selectedSourceIds.remove(id)
+                } else {
+                    oldState.selectedSourceIds.add(id)
+                },
             )
         }
         requestFirstPage(clearItems = true)
     }
 
     override fun onAllSourcesSelected() {
+        logManager.debug(TAG, "📝 onAllSourcesSelected()")
+
         if (state.value.selectedSourceIds.isEmpty()) return
-        mutableState.update { oldState -> oldState.copy(selectedSourceIds = persistentSetOf()) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedSourceIds = persistentSetOf(),
+            )
+        }
         requestFirstPage(clearItems = true)
     }
 
     override fun onSourcesChanged() {
+        logManager.debug(TAG, "📝 onSourcesChanged()")
+
+        reloadSources()
+    }
+
+    private fun reloadSources() {
         sourcesRefreshRequests.update { oldState -> oldState + 1 }
         requestFirstPage(clearItems = false)
     }
@@ -152,9 +180,11 @@ class FeedScreenViewModel(
         generation: Int,
         minimumDelay: Boolean,
     ) {
-        val result =
-            if (minimumDelay) delayAtLeast { getFeedPageUseCase(query = query) }
-            else getFeedPageUseCase(query = query)
+        val result = if (minimumDelay) {
+            delayAtLeast { getFeedPageUseCase(query = query) }
+        } else {
+            getFeedPageUseCase(query = query)
+        }
         if (generation != requestGeneration) return
         state.update { oldState ->
             when (result) {
@@ -181,6 +211,12 @@ class FeedScreenViewModel(
     }
 
     override fun onLoadMore() {
+        logManager.debug(TAG, "📝 onLoadMore()")
+
+        loadMore()
+    }
+
+    private fun loadMore() {
         // The job, not a state flag, stops a second read of the same page.
         if (loadMoreJob?.isActive == true) return
         val current = state.value
@@ -188,7 +224,12 @@ class FeedScreenViewModel(
         if (!current.pagination.canLoadMore) return
         val generation = requestGeneration
         val query = current.query
-        mutableState.update { oldState -> oldState.copy(loadingMore = true, loadMoreError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadingMore = true,
+                loadMoreError = null,
+            )
+        }
         loadMoreJob = launch {
             val result = getFeedPageUseCase(query = query, after = cursor)
             if (generation != requestGeneration) return@launch
@@ -211,17 +252,27 @@ class FeedScreenViewModel(
     }
 
     override fun onRetryLoadMore() {
-        mutableState.update { oldState -> oldState.copy(loadMoreError = null) }
-        onLoadMore()
+        logManager.debug(TAG, "📝 onRetryLoadMore()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                loadMoreError = null,
+            )
+        }
+        loadMore()
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.refreshing) return
         loadMoreJob?.cancel()
         val generation = ++requestGeneration
         val query = state.value.query
+        val today = today(timeZone = state.value.timeZone)
         mutableState.update { oldState ->
             oldState.copy(
+                today = today,
                 refreshing = true,
                 loadingMore = false,
                 loadMoreError = null,
@@ -232,9 +283,11 @@ class FeedScreenViewModel(
             if (generation != requestGeneration) return@launch
             mutableState.update { oldState ->
                 oldState.copy(
-                    error =
-                        if (result is AppResult.Failure) result.error.toFeedTextResource()
-                        else null,
+                    error = if (result is AppResult.Failure) {
+                        result.error.toFeedTextResource()
+                    } else {
+                        null
+                    },
                 )
             }
             sourcesRefreshRequests.update { oldState -> oldState + 1 }
@@ -248,22 +301,44 @@ class FeedScreenViewModel(
     }
 
     override fun onStarterFeedSelected(feed: StarterFeedDomain) {
+        logManager.debug(TAG, "📝 onStarterFeedSelected()")
+
         if (state.value.busy) return
         inputState.value = InnerInputState(url = feed.url)
-        mutableState.update { oldState -> oldState.copy(showFollow = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showFollow = true,
+                formError = null,
+            )
+        }
     }
 
     override fun onUrlChanged(value: String) {
-        inputState.update { oldState -> oldState.copy(url = value) }
+        logManager.debug(TAG, "📝 onUrlChanged()")
+
+        inputState.update { oldState ->
+            oldState.copy(
+                url = value,
+            )
+        }
     }
 
     override fun onFollowSheetVisibilityChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onFollowSheetVisibilityChanged(value($value))")
+
         if (!value && state.value.busy) return
         if (value) inputState.value = InnerInputState()
-        mutableState.update { oldState -> oldState.copy(showFollow = value, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                showFollow = value,
+                formError = null,
+            )
+        }
     }
 
     override fun onDismissError() {
+        logManager.debug(TAG, "📝 onDismissError()")
+
         mutableState.update { oldState ->
             oldState.copy(
                 error = null,
@@ -276,17 +351,27 @@ class FeedScreenViewModel(
     }
 
     override fun onFollowFeed() {
+        logManager.debug(TAG, "📝 onFollowFeed()")
+
         if (state.value.busy) return
         val url = inputState.value.url
-        mutableState.update { oldState -> oldState.copy(busy = true, formError = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                formError = null,
+            )
+        }
         launch {
             when (val result = followFeedUseCase(url)) {
                 is AppResult.Success -> {
                     inputState.value = InnerInputState()
                     mutableState.update { oldState ->
-                        oldState.copy(showFollow = false, busy = false)
+                        oldState.copy(
+                            showFollow = false,
+                            busy = false,
+                        )
                     }
-                    onSourcesChanged()
+                    reloadSources()
                 }
                 is AppResult.Failure ->
                     if (result.error is FeedError.RefreshFailed) {
@@ -298,7 +383,7 @@ class FeedScreenViewModel(
                                 error = result.error.toFeedTextResource(),
                             )
                         }
-                        onSourcesChanged()
+                        reloadSources()
                     } else
                         mutableState.update { oldState ->
                             oldState.copy(

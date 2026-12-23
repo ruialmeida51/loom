@@ -29,27 +29,32 @@ data class MonthlyStatementDomain(
     fun csv(
         currency: String,
         userId: String,
-        summaryHeader: String =
-            "month,currency,household_total_minor,you_paid_minor,your_share_minor,opening_balance_minor,closing_balance_minor",
+        summaryHeader: String = "month,currency,household_total_minor,you_paid_minor," +
+            "your_share_minor,opening_balance_minor,closing_balance_minor",
         expenseHeader: String = "date,description,category,amount_minor,your_share_minor",
     ): String {
         fun quote(value: String): String {
-            val safe =
-                if (value.firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'" + value
-                else value
+            val safe = if (value.firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) {
+                "'" + value
+            } else {
+                value
+            }
             return "\"" + safe.replace("\"", "\"\"") + "\""
         }
-        val lines =
-            mutableListOf(
-                summaryHeader,
-            )
-        lines +=
-            "$month,$currency,$totalMinor,$paidMinor,$shareMinor,$openingBalanceMinor,$closingBalanceMinor"
+        val lines = mutableListOf(
+            summaryHeader,
+        )
+        lines += "$month,$currency,$totalMinor,$paidMinor,$shareMinor," +
+            "$openingBalanceMinor,$closingBalanceMinor"
         lines += ""
         lines += expenseHeader
         expenses.forEach { expense ->
             lines +=
-                "${expense.occurredOn},${quote(expense.title)},${quote(expense.category.key)},${expense.amountMinor},${expense.shares[userId]?:0}"
+                "${expense.occurredOn},${quote(
+                    expense.title,
+                )},${quote(
+                    expense.category.key,
+                )},${expense.amountMinor},${expense.shares[userId]?:0}"
         }
         return lines.joinToString("\r\n")
     }
@@ -61,13 +66,12 @@ data class MonthlyStatementDomain(
             expenses: List<ExpenseDomain>,
             settlements: List<SettlementDomain>,
         ): MonthlyStatementDomain {
-            val start =
-                try {
-                    if (!Regex("[0-9]{4}-[0-9]{2}").matches(month)) throw InsightsError.InvalidMonth()
-                    LocalDate.parse("$month-01")
-                } catch (error: IllegalArgumentException) {
-                    throw InsightsError.InvalidMonth(cause = error)
-                }
+            val start = try {
+                if (!Regex("[0-9]{4}-[0-9]{2}").matches(month)) throw InsightsError.InvalidMonth()
+                LocalDate.parse("$month-01")
+            } catch (error: IllegalArgumentException) {
+                throw InsightsError.InvalidMonth(cause = error)
+            }
             val next = start.plus(1, DateTimeUnit.MONTH)
             val selected = expenses.filter { it.occurredOn >= start && it.occurredOn < next }
             val beforeExpenses = expenses.filter { it.occurredOn < start }
@@ -79,17 +83,21 @@ data class MonthlyStatementDomain(
                 totalMinor = selected.sumOf { it.amountMinor },
                 paidMinor = selected.filter { it.paidBy == userId }.sumOf { it.amountMinor },
                 shareMinor = selected.sumOf { it.shares[userId] ?: 0 },
-                openingBalanceMinor =
-                    HouseholdLedgerDomain.balances(beforeExpenses, beforeSettlements)[userId] ?: 0,
-                closingBalanceMinor =
-                    HouseholdLedgerDomain.balances(throughExpenses, throughSettlements)[userId]
-                        ?: 0,
-                categories =
-                    selected
-                        .groupBy { it.category }
-                        .mapValues { (_, values) ->
-                            values.sumOf { it.amountMinor }
-                        },
+                openingBalanceMinor = HouseholdLedgerDomain.balances(
+                    beforeExpenses,
+                    beforeSettlements,
+                )[userId]
+                    ?: 0,
+                closingBalanceMinor = HouseholdLedgerDomain.balances(
+                    throughExpenses,
+                    throughSettlements,
+                )[userId]
+                    ?: 0,
+                categories = selected
+                    .groupBy { it.category }
+                    .mapValues { (_, values) ->
+                        values.sumOf { it.amountMinor }
+                    },
                 expenses = selected,
             )
         }

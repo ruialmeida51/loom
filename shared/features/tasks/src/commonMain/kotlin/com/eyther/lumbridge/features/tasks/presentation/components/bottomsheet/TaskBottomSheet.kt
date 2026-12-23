@@ -1,22 +1,28 @@
 package com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_title
-import com.eyther.lumbridge.features.tasks.generated.resources.ui_a_little_task
+import com.eyther.lumbridge.features.tasks.generated.resources.task_new_title
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_me
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_person
+import com.eyther.lumbridge.features.tasks.generated.resources.task_remind_turn
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_what_needs_doing
-import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleFields
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskPeopleChips
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskReminderFields
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskScheduleFields
+import com.eyther.lumbridge.features.tasks.presentation.components.TaskTurnsRow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -25,6 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TaskBottomSheet(
     title: String,
+    today: LocalDate,
     date: LocalDate,
     time: LocalTime,
     hasDueDate: Boolean,
@@ -33,13 +40,13 @@ fun TaskBottomSheet(
     busy: Boolean,
     formError: TextResource?,
     timeZone: String,
-    onShowAdd: (Boolean) -> Unit,
-    onTitle: (String) -> Unit,
-    onDate: (LocalDate) -> Unit,
-    onTime: (LocalTime) -> Unit,
-    onDueDateEnabled: (Boolean) -> Unit,
-    onNotificationEnabled: (Boolean) -> Unit,
-    onRecurrence: (TaskRecurrenceDomain) -> Unit,
+    onShowAdd: (show: Boolean) -> Unit,
+    onTitle: (title: String) -> Unit,
+    onDate: (date: LocalDate) -> Unit,
+    onTime: (time: LocalTime) -> Unit,
+    onDueDateEnabled: (enabled: Boolean) -> Unit,
+    onNotificationEnabled: (enabled: Boolean) -> Unit,
+    onRecurrence: (recurrence: TaskRecurrenceDomain) -> Unit,
     onDismiss: () -> Unit,
     onAdd: () -> Unit,
     members: List<MemberDomain> = emptyList(),
@@ -47,51 +54,84 @@ fun TaskBottomSheet(
     assigneeId: String? = null,
     takesTurns: Boolean = false,
     canTakeTurns: Boolean = false,
-    onAssignee: (String?) -> Unit = {},
-    onTakesTurns: (Boolean) -> Unit = {},
+    onAssignee: (memberId: String?) -> Unit = {},
+    onTakesTurns: (enabled: Boolean) -> Unit = {},
     editing: Boolean = false,
 ) {
+    val showsPeople = members.size > 1
     FormBottomSheet(
-        title = stringResource(if (editing) Res.string.task_edit_title else Res.string.ui_a_little_task),
+        title = stringResource(
+            if (editing) Res.string.task_edit_title else Res.string.task_new_title,
+        ),
         onAction = onAdd,
         onDismiss = { onShowAdd(false) },
         busy = busy,
         actionModifier = Modifier.testTag("save_task"),
     ) {
-        OutlinedTextField(
+        LabelledTextField(
+            modifier = Modifier.testTag("task_title"),
             value = title,
             onValueChange = onTitle,
-            label = { Text(stringResource(Res.string.ui_what_needs_doing)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("task_title"),
+            label = stringResource(Res.string.ui_what_needs_doing),
             enabled = !busy,
         )
         TaskScheduleFields(
+            today = today,
             date = date,
-            time = time,
             hasDueDate = hasDueDate,
-            notificationEnabled = notificationEnabled,
             recurrence = recurrence,
-            busy = busy,
-            timeZone = timeZone,
+            enabled = !busy,
             onDate = onDate,
-            onTime = onTime,
             onDueDateEnabled = onDueDateEnabled,
-            onNotificationEnabled = onNotificationEnabled,
             onRecurrence = onRecurrence,
         )
-        if (members.size > 1)
-            TaskPeopleFields(
+        if (showsPeople)
+            TaskPeopleChips(
                 members = members,
                 userId = userId,
                 assigneeId = assigneeId,
-                takesTurns = takesTurns,
-                canTakeTurns = canTakeTurns,
-                repeats = recurrence != TaskRecurrenceDomain.NONE,
                 enabled = !busy,
                 onAssignee = onAssignee,
-                onTakesTurns = onTakesTurns,
             )
+        if (showsPeople || hasDueDate)
+            GroupedSurface {
+                if (showsPeople)
+                    TaskTurnsRow(
+                        members = members,
+                        userId = userId,
+                        assigneeId = assigneeId,
+                        takesTurns = takesTurns,
+                        canTakeTurns = canTakeTurns,
+                        repeats = recurrence != TaskRecurrenceDomain.NONE,
+                        enabled = !busy,
+                        onTakesTurns = onTakesTurns,
+                    )
+                if (showsPeople && hasDueDate) LoomDivider()
+                if (hasDueDate)
+                    TaskReminderFields(
+                        label = reminderLabel(
+                            assignee = members.firstOrNull { it.id == assigneeId },
+                            userId = userId,
+                            takesTurns = takesTurns && canTakeTurns,
+                        ),
+                        time = time,
+                        notificationEnabled = notificationEnabled,
+                        timeZone = timeZone,
+                        enabled = !busy,
+                        onTime = onTime,
+                        onNotificationEnabled = onNotificationEnabled,
+                    )
+            }
         formError?.let { message -> ErrorNotice(message = message, onDismiss = onDismiss) }
     }
 }
+
+/** The server reminds whoever the chore is for, or the whole household when it is anyone's. */
+@Composable
+private fun reminderLabel(assignee: MemberDomain?, userId: String, takesTurns: Boolean): String =
+    when {
+        assignee == null -> stringResource(Res.string.task_remind)
+        takesTurns -> stringResource(Res.string.task_remind_turn)
+        assignee.id == userId -> stringResource(Res.string.task_remind_me)
+        else -> stringResource(Res.string.task_remind_person, assignee.name)
+    }

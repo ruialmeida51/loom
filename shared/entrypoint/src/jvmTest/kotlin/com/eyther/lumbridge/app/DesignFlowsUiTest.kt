@@ -14,7 +14,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -81,10 +80,11 @@ class DesignFlowsUiTest {
                 rows.indexOf("edit_Limes"),
                 "The new line sits directly below the edited row: $rows",
             )
+            onNodeWithTag("edit_Limes").performClick()
             onNodeWithTag("actions_Limes").performClick()
             onNodeWithText("Move to another list").assertDoesNotExist()
             onNodeWithText("Group under previous item").assertDoesNotExist()
-            onNodeWithText("Remove").assertIsDisplayed()
+            onNodeWithText("Delete").assertIsDisplayed()
         }
 
     @Test
@@ -113,10 +113,10 @@ class DesignFlowsUiTest {
             onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            onNodeWithTag("balances_view_balances").performClick()
-            onNodeWithTag("member_balances_toggle").performScrollTo().performClick()
-            onNodeWithTag("expenses_content").performScrollToNode(hasText("Rui"))
+            onNodeWithTag("see_balances").performClick()
+            onNodeWithTag("balances_content").performScrollToNode(hasText("Rui"))
             onNodeWithText("Rui").assertExists()
+            onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_home").performClick()
             onNodeWithTag("open_my_account").performClick()
             onNodeWithTag("edit_nickname").performScrollTo().performClick()
@@ -138,23 +138,25 @@ class DesignFlowsUiTest {
                         HomeScreen(
                             viewModel = EmptyHomeViewModel(),
                             onAddExpense = { openedExpense = true },
-                            onTasks = {},
+                            onPlan = {},
                             onShopping = {},
-                            onAddTask = {},
-                            onBalances = {},
+                            onInvite = {},
+                            onAddChore = {},
+                            onMoney = {},
+                            onDinner = {},
+                            onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
                         )
                     }
                 }
             }
-            onNodeWithTag("home_tasks_empty").assertExists()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_preview"))
-            onNodeWithTag("home_shopping_preview").assertExists()
-            onNodeWithText("Nothing to pick up. You’re all stocked up.").assertExists()
+            onNodeWithText("Welcome home").assertExists()
+            onNodeWithText("Invite your people").assertExists()
+            onNodeWithText("Write the first list").assertExists()
+            onNodeWithTag("home_balance_card").assertDoesNotExist()
             capture(name = "home-empty-light", tag = "empty_home")
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_expense"))
-            onNodeWithTag("home_add_expense").performClick()
+            onNodeWithText("Add an expense").performClick()
             assertTrue(openedExpense)
         }
 
@@ -169,10 +171,13 @@ class DesignFlowsUiTest {
                         HomeScreen(
                             viewModel = viewModel,
                             onAddExpense = {},
-                            onTasks = {},
+                            onPlan = {},
                             onShopping = {},
-                            onAddTask = {},
-                            onBalances = {},
+                            onInvite = {},
+                            onAddChore = {},
+                            onMoney = {},
+                            onDinner = {},
+                            onAddItem = {},
                             onFeed = {},
                             onOpenStory = {},
                         )
@@ -182,10 +187,9 @@ class DesignFlowsUiTest {
                     onAllNodesWithText("Try again").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithText("Check your connection and try again.").assertExists()
-                onNodeWithTag("home_tasks_empty").assertDoesNotExist()
-                onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_shopping_preview"))
-                onNodeWithTag("home_shopping_preview").assertExists()
-                onNodeWithText("All settled up").assertDoesNotExist()
+                onNodeWithText("Welcome home").assertDoesNotExist()
+                onNodeWithText("Nothing left to do today").assertDoesNotExist()
+                onNodeWithText("All settled").assertDoesNotExist()
                 onNodeWithText("Try again").performClick()
                 waitUntil(timeoutMillis = 5000) { viewModel.state.value.taskItems != null }
                 onNodeWithText("Check your connection and try again.").assertDoesNotExist()
@@ -223,7 +227,6 @@ class DesignFlowsUiTest {
                 onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
     }
-
 
     private fun hasTestTagPrefix(prefix: String): SemanticsMatcher =
         SemanticsMatcher("TestTag starts with $prefix") { node ->

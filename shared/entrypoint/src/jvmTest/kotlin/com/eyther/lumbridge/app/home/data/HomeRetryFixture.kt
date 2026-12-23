@@ -1,15 +1,22 @@
 package com.eyther.lumbridge.app.home.data
 
+import com.eyther.lumbridge.app.demo.data.DemoDinnerDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
+import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedDataSource
 import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -93,8 +100,22 @@ internal class HomeRetryFixture(
                         GetAccountBalancesStreamUseCase(expenseDataSource = expenses),
                     context = context,
                 ),
+            getNextBillStreamUseCase =
+                GetNextBillStreamUseCase(
+                    getActiveBillsStreamUseCase =
+                        GetActiveBillsStreamUseCase(
+                            recurringExpenseDataSource =
+                                DemoRecurringExpenseDataSource(store = store),
+                        ),
+                ),
+            getDinnerBookStreamUseCase =
+                GetDinnerBookStreamUseCase(
+                    dinnerDataSource = DemoDinnerDataSource(store = store),
+                    starterMealsDataSource = DemoStarterMealsDataSource(),
+                ),
             getMembersStreamUseCase =
                 GetMembersStreamUseCase(householdDataSource = DemoHouseholdDataSource(store = store)),
             context = context,
+            logManager = LogManager(),
         )
 }

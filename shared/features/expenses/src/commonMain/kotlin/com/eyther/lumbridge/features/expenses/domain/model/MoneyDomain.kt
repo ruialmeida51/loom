@@ -24,27 +24,53 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
     /**
      * Uses the decimal representation instead of negation, which would overflow for Long.MIN_VALUE.
      */
-    fun formattedMagnitude(): String {
-        val digits = minorUnits.toString().removePrefix("-").padStart(3, '0')
-        val symbol =
-            when (currency) {
-                "EUR" -> "€"
-                "GBP" -> "£"
-                "USD" -> "$"
-                else -> "$currency "
-            }
-        val portuguese = deviceLanguageTag().startsWith("pt")
-        return if (portuguese) {
-            // Portuguese writes the amount first, with a decimal comma: 26,33 €.
-            digits.dropLast(2) + "," + digits.takeLast(2) + NO_BREAK_SPACE + symbol.trim()
-        } else {
-            symbol + digits.dropLast(2) + "." + digits.takeLast(2)
+    fun formattedMagnitude(): String =
+        withSymbol(number = digits.dropLast(2) + decimalSeparator() + digits.takeLast(2))
+
+    /** For large round sums, such as a savings goal: €4,000 rather than €4000.00. */
+    fun formattedShort(): String {
+        val sign = if (minorUnits < 0) "−" else ""
+        val cents = digits.takeLast(2)
+        val decimals = if (cents == "00") "" else decimalSeparator() + cents
+        return sign + withSymbol(number = groupedThousands() + decimals)
+    }
+
+    private val digits: String
+        get() = minorUnits.toString().removePrefix("-").padStart(3, '0')
+
+    private fun groupedThousands(): String {
+        val separator = if (symbolFollowsAmount()) NO_BREAK_SPACE else ","
+        // Grouped from the end, where the thousands start.
+        return digits.dropLast(2).reversed().chunked(3).joinToString(separator).reversed()
+    }
+
+    private fun decimalSeparator(): String = if (symbolFollowsAmount()) "," else "."
+
+    // Portuguese writes the amount first, with a decimal comma: 26,33 €.
+    private fun withSymbol(number: String): String {
+        val symbol = symbol(currency)
+        return when {
+            symbolFollowsAmount() -> number + NO_BREAK_SPACE + symbol
+            symbol == currency -> "$symbol $number"
+            else -> symbol + number
         }
     }
 
     companion object {
         const val MAX_MINOR_UNITS = 100_000_000_000L
         private const val NO_BREAK_SPACE = "\u00A0"
+
+        /** The sign people know a currency by, or its code when it has no sign of its own. */
+        fun symbol(currency: String): String =
+            when (currency) {
+                "EUR" -> "€"
+                "GBP" -> "£"
+                "USD" -> "$"
+                else -> currency
+            }
+
+        /** Whether this device's language writes the amount before the currency. */
+        fun symbolFollowsAmount(): Boolean = deviceLanguageTag().startsWith("pt")
 
         fun parseShare(text: String, currency: String): MoneyDomain {
             if (Regex("0+(?:[.,]0{1,2})?").matches(text.trim())) {

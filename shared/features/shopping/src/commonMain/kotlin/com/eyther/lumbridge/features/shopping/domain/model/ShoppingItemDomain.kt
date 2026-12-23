@@ -41,7 +41,7 @@ data class ShoppingItemDomain(
         }
 
     companion object {
-        /** Long enough for a pasted product page; matches the server's limit. */
+        // Long enough for a pasted product page; matches the server's limit.
         const val MAXIMUM_NAME_LENGTH = 500
     }
 }

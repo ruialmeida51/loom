@@ -15,7 +15,7 @@ This document records the agreed direction. Planned capabilities below are not y
 
 ## Existing foundation
 
-The app already supports multiple households, creating and joining households, invitations, household switching, multiple named shared shopping lists with editing, undo, favorites, and reuse, tasks with optional dates/notifications and daily/weekly repeats, expense splitting and repayments, monthly recurring expense schedules with pause/resume/cancel controls, current account balances and settlements, manageable RSS subscriptions, and light/dark/system themes.
+The app already supports multiple households, creating and joining households, invitations, household switching, multiple named shared shopping lists with editing, undo, favorites, and reuse, tasks with optional dates/notifications and daily/weekly/monthly/yearly repeats, expense splitting and repayments, monthly recurring expense schedules with pause/resume/cancel controls, current account balances and settlements, manageable RSS subscriptions, and light/dark/system themes.
 
 The live app currently requires a connection. Sample-household changes are held in memory. Real push delivery still requires Firebase/APNs configuration as described in [backend setup](backend.md).
 
@@ -34,7 +34,7 @@ Monthly recurring-expense management was delivered alongside shopping: payment d
 
 ## Delivered: focused navigation and spending accounts
 
-Home, Shopping, Money, Tasks and More are the root tabs. Home has square Add expense/Add task shortcuts and a short task preview. Tasks owns the full list; More opens Feed and household details. Shopping starts with inline checklist entry and collapsed completed items. Plannot-style portal navigation keeps global My account outside households and preserves the underlying flow.
+Home, Shopping, Plan, Money and House are the root tabs. Home shows what is next, what to buy and who owes what, with one-tap adding, and opens the feed. Plan owns chores and bills by day; House owns the people, invitations and household details. Shopping starts with inline checklist entry and collapsed completed items. Plannot-style portal navigation keeps You outside households and preserves the underlying flow.
 
 Each household has an Everyday account plus independent trip/event accounts for household members. Accounts use one currency each. Dedicated expense/detail screens and a split sheet support equal shares, weighted shares, exact amounts and percentages. Expenses can be edited or deleted with version checks; saved statement revisions remain intact. Repayment suggestions and recurring bills use the selected account. The 17 November decision removes monthly statement navigation in favor of current position; existing statement records remain intact.
 
@@ -60,12 +60,15 @@ These capabilities extend the current monthly recurring expense schedules with p
 
 Member departures must preserve historical expenses and outstanding balances. Switching or leaving a household must not mix its information with another household.
 
+## Delivered: what the home keeps together
+
+House holds four tiles: Dinner (tonight, the week and the home's own meals), Savings (shared goals),
+Wishlists (secret claims, chipping in, gift ideas and birthdays) and Notes, with What's new below.
+
 ## Further improvements
 
 - Widgets and shortcuts for groceries and reminders.
-- Household notes for important contacts, instructions, and announcements.
 - RSS subscription management, folders, search, and saved articles.
-- Meal planning that can add ingredients to a shopping list.
 - Deeper spending forecasts and category budgets, guided by regular household use.
 
 Receipt scanning/OCR, pantry inventory, banking integrations, and full chat remain later candidates. Receipt attachments precede automated scanning.

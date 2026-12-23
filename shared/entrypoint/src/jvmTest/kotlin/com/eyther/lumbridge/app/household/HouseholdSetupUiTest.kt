@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -46,13 +45,13 @@ class HouseholdSetupUiTest {
         try {
             runComposeUiTest {
                 setContent { TestContent(graph = graph, onSelect = { selected = it }) }
-                onNodeWithText("Household name").assertDoesNotExist()
-                onNodeWithText("Invitation code").assertDoesNotExist()
+                onNodeWithTag("household_name").assertDoesNotExist()
+                onNodeWithTag("invitation_code").assertDoesNotExist()
                 awaitLoadedDestination(tag = "households_content")
-                onNodeWithTag("open_create_household").performClick()
-                onNodeWithText("Invitation code").assertDoesNotExist()
-                onNodeWithText("Household name").performTextInput("Little home")
-                onNodeWithTag("create_household_submit").performScrollTo().performClick()
+                onNodeWithTag("open_create_household").performScrollTo().performClick()
+                onNodeWithTag("invitation_code").assertDoesNotExist()
+                onNodeWithTag("household_name").performTextInput("Little home")
+                onNodeWithTag("create_household_submit").performClick()
                 waitUntil(timeoutMillis = 5000) { selected != null }
                 assertEquals("Little home", selected?.name)
                 assertEquals("EUR", selected?.currency)
@@ -69,14 +68,14 @@ class HouseholdSetupUiTest {
             runComposeUiTest {
                 setContent { TestContent(graph = graph, onSelect = {}) }
                 awaitLoadedDestination(tag = "households_content")
-                onNodeWithTag("open_join_household").performClick()
-                onNodeWithText("Household name").assertDoesNotExist()
-                onNodeWithText("Invitation code").performTextInput("ABC234")
+                onNodeWithTag("open_join_household").performScrollTo().performClick()
+                onNodeWithTag("household_name").assertDoesNotExist()
+                onNodeWithTag("invitation_code").performTextInput("abc 234")
                 onNodeWithTag("join_household_submit").performClick()
                 waitUntil(timeoutMillis = 5000) {
                     onAllNodesWithText("Joined home").fetchSemanticsNodes().isNotEmpty()
                 }
-                onNodeWithText("Invitation code").assertDoesNotExist()
+                onNodeWithTag("invitation_code").assertDoesNotExist()
                 onNodeWithContentDescription("Back").assertDoesNotExist()
             }
         } finally {
@@ -100,12 +99,12 @@ class HouseholdSetupUiTest {
                     }
                 }
                 awaitLoadedDestination(tag = "households_content")
-                onNodeWithTag("open_create_household").performClick()
-                onNodeWithText("Household name").performTextInput("Our little home")
+                onNodeWithTag("open_create_household").performScrollTo().performClick()
+                onNodeWithTag("household_name").performTextInput("Our little home")
                 runOnIdle { owner.lifecycle.currentState = Lifecycle.State.CREATED }
                 waitForIdle()
                 runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
-                onNodeWithText("Household name").assertTextContains("Our little home")
+                onNodeWithTag("household_name").assertTextContains("Our little home")
                 onNodeWithTag("open_create_household").assertDoesNotExist()
             }
         } finally {
@@ -121,15 +120,15 @@ class HouseholdSetupUiTest {
             runComposeUiTest {
                 setContent { TestContent(graph = graph, onSelect = {}) }
                 awaitLoadedDestination(tag = "households_content")
-                onNodeWithTag("open_create_household").performClick()
+                onNodeWithTag("open_create_household").performScrollTo().performClick()
                 waitForIdle()
                 val finalLeft =
-                    onNodeWithText("Household name").fetchSemanticsNode().positionInRoot.x
+                    onNodeWithTag("household_name").fetchSemanticsNode().positionInRoot.x
                 mainClock.autoAdvance = false
                 onNodeWithContentDescription("Back").performClick()
                 mainClock.advanceTimeBy(96)
                 val departingLeft =
-                    onNodeWithText("Household name").fetchSemanticsNode().positionInRoot.x
+                    onNodeWithTag("household_name").fetchSemanticsNode().positionInRoot.x
                 assertTrue(
                     departingLeft > finalLeft,
                     "The form should leave towards the right on back",
@@ -137,7 +136,7 @@ class HouseholdSetupUiTest {
                 mainClock.advanceTimeBy(400)
                 mainClock.autoAdvance = true
                 onNodeWithTag("open_create_household").assertExists()
-                onNodeWithText("Household name").assertDoesNotExist()
+                onNodeWithTag("household_name").assertDoesNotExist()
             }
         } finally {
             graph.close()

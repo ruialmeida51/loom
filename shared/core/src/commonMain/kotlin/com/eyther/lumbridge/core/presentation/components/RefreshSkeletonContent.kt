@@ -29,16 +29,18 @@ fun RefreshSkeletonContent(
 ) {
     Box(modifier = modifier.clipToBounds()) {
         Box(
-            modifier =
-                Modifier.graphicsLayer { alpha = if (isRefreshing) 0f else 1f }
-                    .then(if (isRefreshing) Modifier.clearAndSetSemantics {} else Modifier),
+            modifier = Modifier
+                .graphicsLayer { alpha = if (isRefreshing) 0f else 1f }
+                .then(if (isRefreshing) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
             content()
         }
         if (isRefreshing) {
             Surface(
-                modifier =
-                    Modifier.matchParentSize().testTag("refresh_skeleton").pointerInput(Unit) {
+                modifier = Modifier
+                    .matchParentSize()
+                    .testTag("refresh_skeleton")
+                    .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) awaitPointerEvent().changes.forEach { it.consume() }
                         }

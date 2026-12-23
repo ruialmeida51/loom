@@ -12,6 +12,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
@@ -40,7 +41,10 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
             safeCall {
                 HouseholdLedgerDomain.balances(
                     expenses = accountExpenses(expenses = expenses, accountId = accountId),
-                    settlements = accountSettlements(settlements = settlements, accountId = accountId),
+                    settlements = accountSettlements(
+                        settlements = settlements,
+                        accountId = accountId,
+                    ),
                 )
             }
         }
@@ -49,9 +53,29 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         safeCall {
             val expenses = accountExpenses(expenses = store.expenses.value, accountId = accountId)
             AccountSpendingDomain(
-                paidByPerson =
-                    expenses.groupBy { it.paidBy }.mapValues { (_, paid) -> paid.sumOf { it.amountMinor } },
+                paidByPerson = expenses
+                    .groupBy { it.paidBy }
+                    .mapValues { (_, paid) -> paid.sumOf { it.amountMinor } },
                 expenseCount = expenses.size.toLong(),
+            )
+        }
+
+    override fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>> =
+        store.expenses.map { expenses ->
+            val shares = accountExpenses(expenses = expenses, accountId = accountId)
+                .filter {
+                    it.occurredOn.year == month.year && it.occurredOn.month == month.month
+                }
+                .flatMap { it.shares.entries }
+            AppResult.Success(
+                MonthSpendingDomain(
+                    shares = shares
+                        .groupBy { it.key }
+                        .mapValues { (_, share) -> share.sumOf { it.value } },
+                ),
             )
         }
 
@@ -63,7 +87,10 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
             AppResult.Success(
                 LedgerPageDomain.merge(
                     expenses = accountExpenses(expenses = expenses, accountId = accountId),
-                    settlements = accountSettlements(settlements = settlements, accountId = accountId),
+                    settlements = accountSettlements(
+                        settlements = settlements,
+                        accountId = accountId,
+                    ),
                     limit = limit,
                 ),
             )
@@ -75,18 +102,23 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         limit: Int,
     ): AppResult<LedgerPageDomain> = safeCall {
         LedgerPageDomain.merge(
-            expenses =
-                accountExpenses(expenses = store.expenses.value, accountId = accountId).filter {
+            expenses = accountExpenses(expenses = store.expenses.value, accountId = accountId)
+                .filter {
                     LedgerRecordDomain.Purchase(expense = it).isAfter(cursor = after)
                 },
-            settlements =
-                accountSettlements(settlements = store.settlements.value, accountId = accountId)
-                    .filter { LedgerRecordDomain.Repayment(settlement = it).isAfter(cursor = after) },
+            settlements = accountSettlements(
+                settlements = store.settlements.value,
+                accountId = accountId,
+            )
+                .filter { LedgerRecordDomain.Repayment(settlement = it).isAfter(cursor = after) },
             limit = limit,
         )
     }
 
-    private fun accountExpenses(expenses: List<ExpenseDomain>, accountId: String): List<ExpenseDomain> {
+    private fun accountExpenses(
+        expenses: List<ExpenseDomain>,
+        accountId: String,
+    ): List<ExpenseDomain> {
         val account = accountId.ifBlank { store.context.id }
         return expenses
             .filter { it.accountId.ifBlank { store.context.id } == account }
@@ -95,6 +127,7 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
                     accountId = account,
                     version = maxOf(1, it.version),
                     createdBy = it.createdBy.ifBlank { store.context.userId },
+                    hasReceipt = store.expenseReceipts[it.id]?.objectPath != null,
                 )
             }
     }
@@ -174,12 +207,11 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
     override suspend fun saveSettlement(settlement: SettlementDomain) = safeCall {
         val before = store.settlements.value.first { it.id == settlement.id }
         requireDomain(before.version == settlement.version) { SettlementError.Changed() }
-        val saved =
-            settlement.copy(
-                version = before.version + 1,
-                createdBy = before.createdBy,
-                createdAt = before.createdAt,
-            )
+        val saved = settlement.copy(
+            version = before.version + 1,
+            createdBy = before.createdBy,
+            createdAt = before.createdAt,
+        )
         store.settlements.update { values -> values.map { if (it.id == saved.id) saved else it } }
         saved
     }

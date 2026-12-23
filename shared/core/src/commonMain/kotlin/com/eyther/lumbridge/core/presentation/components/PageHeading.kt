@@ -21,8 +21,8 @@ fun PageHeading(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = title,
                 modifier = Modifier.weight(1f),
+                text = title,
                 style = MaterialTheme.typography.headlineSmall,
             )
             action?.invoke()

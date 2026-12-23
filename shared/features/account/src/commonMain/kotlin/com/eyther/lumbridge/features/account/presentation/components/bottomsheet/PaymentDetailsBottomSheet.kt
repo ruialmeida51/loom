@@ -1,15 +1,14 @@
 package com.eyther.lumbridge.features.account.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.generated.resources.Res
@@ -31,9 +30,9 @@ fun PaymentDetailsBottomSheet(
     paypalUsername: String,
     error: TextResource?,
     busy: Boolean,
-    onMbwayPhone: (String) -> Unit,
-    onRevolutUsername: (String) -> Unit,
-    onPaypalUsername: (String) -> Unit,
+    onMbwayPhone: (phone: String) -> Unit,
+    onRevolutUsername: (username: String) -> Unit,
+    onPaypalUsername: (username: String) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -86,17 +85,16 @@ private fun PaymentField(
     hint: String,
     keyboardType: KeyboardType,
     enabled: Boolean,
-    onValue: (String) -> Unit,
+    onValue: (value: String) -> Unit,
     tag: String,
 ) {
-    OutlinedTextField(
+    LabelledTextField(
+        modifier = Modifier.testTag(tag),
         value = value,
         onValueChange = onValue,
-        label = { Text(label) },
-        supportingText = { Text(hint) },
-        singleLine = true,
+        label = label,
+        supportingText = hint,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        modifier = Modifier.fillMaxWidth().testTag(tag),
     )
 }

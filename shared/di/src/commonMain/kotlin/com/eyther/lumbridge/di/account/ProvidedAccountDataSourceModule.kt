@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.account
 
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.ProfileDataSource
+import com.eyther.lumbridge.features.admin.domain.datasource.AdminDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
@@ -17,8 +18,12 @@ class ProvidedAccountDataSourceModule(
     private val diagnosticsDataSource: DiagnosticsDataSource,
     private val settingsDataSource: SettingsDataSource,
     private val paymentHandlesDataSource: PaymentHandlesDataSource,
+    private val adminDataSource: AdminDataSource,
 ) {
-    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource = paymentHandlesDataSource
+    @Single fun providePaymentHandlesDataSource(): PaymentHandlesDataSource =
+        paymentHandlesDataSource
+
+    @Single fun provideAdminDataSource(): AdminDataSource = adminDataSource
 
     @Single fun provideHouseholdDataSource(): HouseholdDataSource = householdDataSource
 

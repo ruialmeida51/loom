@@ -8,5 +8,6 @@ class GetGoogleSignInResultsStreamUseCase(
     private val authenticationDataSource: AuthenticationDataSource,
 ) {
 
-    operator fun invoke(): Flow<AppResult<Unit>> = authenticationDataSource.streamGoogleSignInResults()
+    operator fun invoke(): Flow<AppResult<Unit>> =
+        authenticationDataSource.streamGoogleSignInResults()
 }

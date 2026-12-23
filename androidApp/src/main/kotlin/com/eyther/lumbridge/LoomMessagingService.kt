@@ -23,35 +23,33 @@ class LoomMessagingService : FirebaseMessagingService() {
                     PackageManager.PERMISSION_GRANTED
         )
             return
-        val id =
-            (message.data["notification_id"] ?: message.messageId ?: message.sentTime.toString())
-                .hashCode()
-        val intent =
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("household_id", message.data["household_id"])
-                putExtra("route", message.data["route"])
-                putExtra("account_id", message.data["account_id"])
-            }
-        val pending =
-            PendingIntent.getActivity(
-                this,
-                id,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        val id = (message.data["notification_id"]
+            ?: message.messageId
+            ?: message.sentTime.toString())
+            .hashCode()
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("household_id", message.data["household_id"])
+            putExtra("route", message.data["route"])
+            putExtra("account_id", message.data["account_id"])
+        }
+        val pending = PendingIntent.getActivity(
+            this,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(this, "loom_household")
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(
+                message.notification?.title ?: getString(R.string.notification_fallback_title),
             )
-        val notification =
-            NotificationCompat.Builder(this, "loom_household")
-                .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(
-                    message.notification?.title ?: getString(R.string.notification_fallback_title),
-                )
-                .setContentText(
-                    message.notification?.body ?: getString(R.string.notification_fallback_body),
-                )
-                .setContentIntent(pending)
-                .setAutoCancel(true)
-                .build()
+            .setContentText(
+                message.notification?.body ?: getString(R.string.notification_fallback_body),
+            )
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .build()
         getSystemService(NotificationManager::class.java).notify(id, notification)
     }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedSubscriptionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.feed.data.local.CommonFeedCatalogDataSource
 import com.eyther.lumbridge.features.feed.domain.usecase.FollowFeedUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedPageUseCase
@@ -53,6 +54,7 @@ internal class FeedReaderFixture {
                 refreshFeedsUseCase =
                     RefreshFeedsUseCase(feedSubscriptionDataSource = subscriptions),
                 timeZone = store.context.timeZone,
+                logManager = LogManager(),
             )
             .also { viewModels.put("reader", it) }
 

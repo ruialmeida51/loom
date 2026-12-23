@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.settings.presentation
 
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.settings.data.fixtures.NotificationFixtureDataSource
 import com.eyther.lumbridge.features.settings.domain.errors.SettingsError
 import com.eyther.lumbridge.features.settings.domain.model.NotificationPermissionDomain
@@ -34,6 +35,7 @@ class NotificationsPrimeTest {
             markAnswered = MarkNotificationPrimeAnsweredUseCase(source),
             openSettings = OpenNotificationSettingsUseCase(source),
             setNotifications = SetNotificationsUseCase(source),
+            logManager = LogManager(),
         )
 
     @Test

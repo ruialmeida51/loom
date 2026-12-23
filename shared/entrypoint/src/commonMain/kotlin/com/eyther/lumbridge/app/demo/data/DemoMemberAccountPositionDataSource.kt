@@ -13,12 +13,10 @@ class DemoMemberAccountPositionDataSource(private val store: DemoHouseholdStore)
             store.expenseAccounts.value
                 .filter { memberId in it.memberIds }
                 .map { account ->
-                    val balances =
-                        HouseholdLedgerDomain.balances(
-                            expenses = store.expenses.value.filter { it.accountId == account.id },
-                            settlements =
-                                store.settlements.value.filter { it.accountId == account.id },
-                        )
+                    val balances = HouseholdLedgerDomain.balances(
+                        expenses = store.expenses.value.filter { it.accountId == account.id },
+                        settlements = store.settlements.value.filter { it.accountId == account.id },
+                    )
                     MemberAccountPositionDomain(
                         accountId = account.id,
                         accountName = account.name,

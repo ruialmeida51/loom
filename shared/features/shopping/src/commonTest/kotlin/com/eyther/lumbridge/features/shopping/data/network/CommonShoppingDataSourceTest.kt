@@ -30,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
@@ -87,6 +88,43 @@ class CommonShoppingDataSourceTest {
             assertEquals("home", body?.get("p_household_id")?.jsonPrimitive?.content)
             assertEquals("food", body?.get("p_list_id")?.jsonPrimitive?.content)
             assertEquals(7L, (body?.get("p_versions") as JsonObject)["milk"]?.jsonPrimitive?.long)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun reorderingSendsTheListAndItsWholeOrder() = runTest {
+        var path: String? = null
+        var body: JsonObject? = null
+        val client =
+            createSupabaseClient("https://loom.test", "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { request ->
+                    path = request.url.encodedPath
+                    body =
+                        Json.decodeFromString<JsonObject>(
+                            request.body.toByteArray().decodeToString(),
+                        )
+                    respond(
+                        content = "[]",
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            }
+        try {
+            val source =
+                CommonShoppingDataSource(access = SupabaseAccess(client), context = context)
+            source
+                .reorderItems(listId = "food", itemIds = listOf("milk", "bread"))
+                .getOrThrow()
+            assertEquals("/rest/v1/rpc/reorder_shopping_items", path)
+            assertEquals("home", body?.get("p_household_id")?.jsonPrimitive?.content)
+            assertEquals("food", body?.get("p_list_id")?.jsonPrimitive?.content)
+            assertEquals(
+                listOf("milk", "bread"),
+                body?.get("p_ids")?.jsonArray?.map { it.jsonPrimitive.content },
+            )
         } finally {
             client.close()
         }

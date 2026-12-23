@@ -114,9 +114,11 @@ class HouseholdPolishUiTest {
                     }
                 }
                 awaitLoadedDestination("home_content")
-                onNodeWithTag("navigation_household").performClick()
-                onNodeWithTag("household_details_content").assertIsDisplayed()
+                onNodeWithTag("navigation_house").performClick()
+                onNodeWithTag("house_content").assertIsDisplayed()
                 capture("more-icons-dark")
+                onNodeWithTag("navigation_home").performClick()
+                awaitLoadedDestination("home_content")
                 onNodeWithTag("open_my_account").performClick()
                 awaitLoadedDestination("account_content")
                 onNodeWithTag("account_content")
@@ -129,7 +131,7 @@ class HouseholdPolishUiTest {
                 onNodeWithTag("consent_save").assertIsDisplayed()
                 val allow = onNodeWithTag("consent_allow_all").fetchSemanticsNode().boundsInWindow
                 val save = onNodeWithTag("consent_save").fetchSemanticsNode().boundsInWindow
-                assertTrue(save.top >= allow.bottom, "Consent actions must stack vertically")
+                assertTrue(allow.top >= save.bottom, "Consent actions must stack vertically")
                 capture("privacy-choices-dark-large-text")
                 onNodeWithTag("consent_save").performClick()
                 waitUntil(timeoutMillis = 5_000) {

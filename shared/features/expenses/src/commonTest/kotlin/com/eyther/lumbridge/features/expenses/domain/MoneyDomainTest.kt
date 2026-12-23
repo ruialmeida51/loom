@@ -9,6 +9,13 @@ import kotlin.test.assertFailsWith
 class MoneyDomainTest {
 
     @Test
+    fun roundSumsAreShortAndKeepTheirSign() {
+        assertEquals("€4,000", MoneyDomain(4_000_00, "EUR").formattedShort())
+        assertEquals("€12.50", MoneyDomain(12_50, "EUR").formattedShort())
+        assertEquals("−€30", MoneyDomain(-30_00, "EUR").formattedShort())
+    }
+
+    @Test
     fun parsesWithoutFloatingPoint() {
         assertEquals(123, MoneyDomain.parse("1.23", "EUR").minorUnits)
         assertEquals(123, MoneyDomain.parse("1,23", "EUR").minorUnits)

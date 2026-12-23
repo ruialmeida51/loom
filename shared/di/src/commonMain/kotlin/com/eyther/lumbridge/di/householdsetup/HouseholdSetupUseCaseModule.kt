@@ -2,6 +2,7 @@ package com.eyther.lumbridge.di.householdsetup
 
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.usecase.CreateHouseholdUseCase
+import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdPeopleUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.JoinHouseholdUseCase
@@ -15,6 +16,12 @@ class HouseholdSetupUseCaseModule {
         householdDataSource: HouseholdDataSource,
     ): GetHouseholdsStreamUseCase =
         GetHouseholdsStreamUseCase(householdDataSource = householdDataSource)
+
+    @Single
+    fun provideGetHouseholdPeopleUseCase(
+        householdDataSource: HouseholdDataSource,
+    ): GetHouseholdPeopleUseCase =
+        GetHouseholdPeopleUseCase(householdDataSource = householdDataSource)
 
     @Single
     fun provideCreateHouseholdUseCase(

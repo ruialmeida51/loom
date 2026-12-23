@@ -43,7 +43,7 @@ suspend fun shoppingListShareText(
         if (item.id in nestedIds) append(Indent)
         append("☐ ")
         append(item.name.trim())
-        item.quantity.trim().takeIf { it.isNotEmpty() }?.let { append(" · $it") }
+        if (item.quantity.isNotBlank()) append(" · ${item.quantity.trim()}")
         appendLine()
     }
     appendLine()

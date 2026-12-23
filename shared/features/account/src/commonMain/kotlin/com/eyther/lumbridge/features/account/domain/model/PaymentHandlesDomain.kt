@@ -18,34 +18,31 @@ data class PaymentHandlesDomain(
      */
     fun normalized(): PaymentHandlesDomain =
         copy(
-            mbwayPhone =
-                mbwayPhone
-                    ?.filter { it.isDigit() || it == '+' }
-                    ?.let { digits ->
-                        when {
-                            digits.isEmpty() -> null
-                            digits.startsWith("00") -> "+" + digits.drop(2)
-                            digits.startsWith("+") -> digits
-                            digits.length == PORTUGUESE_DIGITS && digits.first() == '9' ->
-                                "+351$digits"
-                            else -> digits
-                        }
-                    },
-            revolutUsername =
-                revolutUsername
-                    ?.trim()
-                    ?.substringAfter("revolut.me/")
-                    ?.removePrefix("@")
-                    ?.trimEnd('/')
-                    ?.lowercase()
-                    ?.ifEmpty { null },
-            paypalUsername =
-                paypalUsername
-                    ?.trim()
-                    ?.substringAfter("paypal.me/")
-                    ?.removePrefix("@")
-                    ?.substringBefore('/')
-                    ?.ifEmpty { null },
+            mbwayPhone = mbwayPhone
+                ?.filter { it.isDigit() || it == '+' }
+                ?.let { digits ->
+                    when {
+                        digits.isEmpty() -> null
+                        digits.startsWith("00") -> "+" + digits.drop(2)
+                        digits.startsWith("+") -> digits
+                        digits.length == PORTUGUESE_DIGITS && digits.first() == '9' ->
+                            "+351$digits"
+                        else -> digits
+                    }
+                },
+            revolutUsername = revolutUsername
+                ?.trim()
+                ?.substringAfter("revolut.me/")
+                ?.removePrefix("@")
+                ?.trimEnd('/')
+                ?.lowercase()
+                ?.ifEmpty { null },
+            paypalUsername = paypalUsername
+                ?.trim()
+                ?.substringAfter("paypal.me/")
+                ?.removePrefix("@")
+                ?.substringBefore('/')
+                ?.ifEmpty { null },
         )
 
     /** Whether each set value has the shape the server accepts. */

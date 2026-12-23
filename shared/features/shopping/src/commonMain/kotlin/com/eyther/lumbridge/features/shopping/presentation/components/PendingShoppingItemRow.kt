@@ -3,8 +3,11 @@ package com.eyther.lumbridge.features.shopping.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,27 +34,35 @@ fun PendingShoppingItemRow(
     onDiscard: () -> Unit,
 ) {
     Column(Modifier.padding(start = if (indented) ShoppingIndentation else 0.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.heightIn(min = ShoppingRowHeight),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Spacer(Modifier.width(ShoppingHandleWidth))
             CheckCircle(
+                modifier = Modifier.size(ShoppingCheckboxWidth),
                 checked = false,
                 onCheckedChange = null,
-                modifier = Modifier.size(48.dp),
             )
-            Text(name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                modifier = Modifier.weight(1f),
+                text = name,
+                style = MaterialTheme.typography.bodyLarge,
+            )
             if (error == null)
                 ActionProgress(size = 18.dp)
         }
         error?.let { message ->
             Column(
-                modifier = Modifier.padding(start = 48.dp),
+                modifier = Modifier.padding(start = ShoppingHandleWidth + ShoppingCheckboxWidth),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(message.getString(), color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     LoomSecondaryButton(
+                        modifier = Modifier.testTag("retry_entry_$name"),
                         text = stringResource(Res.string.entry_retry),
                         onClick = onRetry,
-                        modifier = Modifier.testTag("retry_entry_$name"),
                     )
                     DestructiveIconButton(
                         description = stringResource(Res.string.entry_discard_description, name),

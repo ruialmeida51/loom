@@ -16,8 +16,12 @@ class RequestEmailCodeUseCase(
         }
 
         return when (purpose) {
-            EmailCodePurposeDomain.REGISTRATION -> authenticationDataSource.resendVerificationEmail(email = email.trim())
-            EmailCodePurposeDomain.SIGN_IN -> authenticationDataSource.sendSignInCode(email = email.trim())
+            EmailCodePurposeDomain.REGISTRATION -> authenticationDataSource.resendVerificationEmail(
+                email = email.trim(),
+            )
+            EmailCodePurposeDomain.SIGN_IN -> authenticationDataSource.sendSignInCode(
+                email = email.trim(),
+            )
         }
     }
 }

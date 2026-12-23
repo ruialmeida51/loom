@@ -42,9 +42,9 @@ fun SelectorButton(
 ) {
     val caretColor = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
+        modifier = modifier.heightIn(min = 48.dp),
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
         color = Color.Transparent,
     ) {
@@ -54,11 +54,11 @@ fun SelectorButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
+                modifier = Modifier.weight(1f, fill = false),
                 text = text,
                 style = textStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             Box {
                 Canvas(Modifier.size(18.dp).rotate(if (expanded) 180f else 0f)) {

@@ -22,6 +22,8 @@ data class HouseholdDetailsState(
     val refreshing: Boolean = false,
     val busy: Boolean = false,
     val invitation: HouseholdInvitationDomain? = null,
+    val showInvitation: Boolean = false,
+    val invitationCopied: Boolean = false,
     val confirmation: HouseholdManagementActionUi? = null,
     val confirmationName: String = "",
     val error: TextResource? = null,
@@ -39,48 +41,56 @@ data class HouseholdDetailsState(
     val canChangePicture: Boolean = !busy && !savingPicture
     val canLeave: Boolean = management.canLeave(userId = userId)
     val confirmationContent = confirmation?.toConfirmation()
-    private val confirmationAllowed: Boolean =
-        when (val action = confirmation) {
-            is HouseholdManagementActionUi.MemberChange ->
-                if (action.action == HouseholdMemberActionDomain.LEAVE) canLeave else isOwner
-            is HouseholdManagementActionUi.InvitationChange,
-            is HouseholdManagementActionUi.Delete -> isOwner
-            null -> false
-        }
-    val confirmationError: TextResource? =
-        error
-            ?: if (confirmation != null && !confirmationAllowed) {
-                if (
-                    confirmation is HouseholdManagementActionUi.MemberChange &&
-                        confirmation.action == HouseholdMemberActionDomain.LEAVE
-                )
-                    HouseholdError.LastOwner().toHouseholdTextResource()
-                else HouseholdError.OwnerRequired().toHouseholdTextResource()
-            } else null
-    val canConfirm: Boolean =
-        !busy &&
-            confirmationAllowed &&
-            confirmation != null &&
-            (confirmation !is HouseholdManagementActionUi.Delete ||
-                confirmationName == householdName)
-    val displayError: TextResource? = if (confirmation == null) error ?: loadError else loadError
-    val memberRows: ImmutableList<HouseholdMemberUi> =
-        members
-            .filter { it.active }
-            .map { member ->
-                HouseholdMemberUi(
-                    id = member.id,
-                    name = member.name,
-                    isOwner = member.isOwner,
-                    isCurrentUser = member.id == userId,
-                    canManage = management.canManageMember(actorId = userId, memberId = member.id),
-                    avatarPath = member.avatarPath,
-                )
-            }
-            .sortedWith(
-                compareByDescending<HouseholdMemberUi> { it.isOwner }
-                    .thenBy { it.name.lowercase() }
-                    .thenBy { it.id },
+    private val confirmationAllowed: Boolean = when (val action = confirmation) {
+        is HouseholdManagementActionUi.MemberChange ->
+            if (action.action == HouseholdMemberActionDomain.LEAVE) canLeave else isOwner
+        is HouseholdManagementActionUi.InvitationChange,
+        is HouseholdManagementActionUi.Delete -> isOwner
+        null -> false
+    }
+    val confirmationError: TextResource? = error
+        ?: if (confirmation != null && !confirmationAllowed) {
+            if (
+                confirmation is HouseholdManagementActionUi.MemberChange &&
+                    confirmation.action == HouseholdMemberActionDomain.LEAVE
             )
-            .toImmutableList()
+                HouseholdError.LastOwner().toHouseholdTextResource()
+            else HouseholdError.OwnerRequired().toHouseholdTextResource()
+        } else null
+    val canConfirm: Boolean = !busy &&
+        confirmationAllowed &&
+        confirmation != null &&
+        (confirmation !is HouseholdManagementActionUi.Delete ||
+            confirmationName == householdName)
+    val invitationLoading: Boolean = invitation == null && (loading || refreshing)
+    val invitationCreating: Boolean = invitation == null && busy
+    val invitationError: TextResource? = when {
+        confirmation != null -> null
+        // Without the details there is no code to show, so their failure belongs in the sheet.
+        invitation == null -> error ?: loadError
+        else -> error
+    }
+    val displayError: TextResource? = if (confirmation == null && !showInvitation) {
+        error ?: loadError
+    } else {
+        loadError
+    }
+    val memberRows: ImmutableList<HouseholdMemberUi> = members
+        .filter { it.active }
+        .map { member ->
+            HouseholdMemberUi(
+                id = member.id,
+                name = member.name,
+                isOwner = member.isOwner,
+                isCurrentUser = member.id == userId,
+                canManage = management.canManageMember(actorId = userId, memberId = member.id),
+                avatarPath = member.avatarPath,
+            )
+        }
+        .sortedWith(
+            compareByDescending<HouseholdMemberUi> { it.isOwner }
+                .thenBy { it.name.lowercase() }
+                .thenBy { it.id },
+        )
+        .toImmutableList()
 }

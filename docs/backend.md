@@ -96,6 +96,12 @@ The default allowlist includes BBC, The Guardian, Hacker News, Ars Technica, Fee
 
 Recurring schedules are readable by household members and manageable by their payer, creator, or the household owner. Pause/cancel stop future entries, resuming schedules the next future monthly occurrence, and cancellation retains expense history. Recorded-payment dates use the household timezone and cannot be in the future. Schedule changes increment a version only when values change, preserving compatibility with the minute worker.
 
+## Spending this month
+
+`public.account_month_spending` is a security-invoker view: each person's share of an account's
+expenses per calendar month. Row access follows `expenses`, so it shows nothing a member could not
+already read.
+
 ## Tasks and existing reminder clients
 
 Apply the household-tasks migration before distributing a build with the Tasks tab. The migration
@@ -110,7 +116,16 @@ locked/expected-date `complete_task` RPC. Keep both compatibility endpoints unti
 retired. The local SQL suite tests old/new completion, membership isolation, daylight saving and
 notification queue cancellation using disposable fixtures, never hosted household records.
 
+`20261222230000_monthly_and_yearly_tasks.sql` adds `repeat_months` (1 or 12) and `repeat_day` to
+tasks. Apply it before distributing a build that offers monthly chores. Older builds fail on a
+recurrence they do not know, so those chores keep `recurrence = 'weekly'` for them; completing one
+from any build still moves it by its real interval.
+
 ## Shopping groups and receipts
+
+`reorder_shopping_items` takes the order a client shows and swaps the positions those rows already
+hold. It never changes versions or groups, ignores rows it cannot find, and leaves rows the client
+did not list where they are.
 
 `shopping_items.parent_id` supports one same-household/list nesting level. The group RPC freezes all
 affected versions before applying parent/child changes; legacy single-item writes are reconciled by
@@ -130,6 +145,26 @@ Storage API. Replaced/deleted photos are queued immediately; unattached uploads 
 not cover network I/O. Failed deletions remain retryable. Preserve the existing worker authentication
 and schedule when deploying this update. Storage metadata deletion alone does not remove a blob.
 
+## Administrators and system monitoring
+
+`loom_private.app_admins` lists the accounts that can open the admin screen. No API role can read or
+change it, and it starts empty. Add someone from the Supabase SQL editor, with the email they sign in
+with; never put that email in this repository:
+
+```sql
+insert into loom_private.app_admins(user_id)
+select id from auth.users where email = '<their sign-in email>';
+```
+
+The screen opens from You, as Loom admin, once the account is on the list. Remove access by deleting the row. `is_app_admin` only decides whether the app shows the screen.
+`admin_statistics` and `admin_health` check the list themselves and return totals only: no names,
+identifiers or household content. Keep it that way when adding a number.
+
+Both scheduled functions call `record_job_run` when they finish, so a job that stops is visible.
+The feed job also refreshes `website_milestones`, which the website build reads without signing in.
+It holds rounded-down totals and stays empty below ten households. Deploy both functions together
+with the `admin_statistics_and_milestones` migration.
+
 ## Account guests and household features
 
 Trip and event accounts can hold guests (`expense_account_guests`): named people without a Loom
@@ -143,3 +178,21 @@ rules that include them. See [docs/plans/account-guests.md](plans/account-guests
 `household_features(household_id, feature, enabled)` switches features off per household; no row
 means on. The server reads it with `loom_private.feature_enabled`, the client through
 `FeatureGate`. `account_guests` is the first feature: off blocks new guests only.
+
+## Dinner, savings, wishlists and notes
+
+House notes (`house_notes`), savings (`savings_goals`, `savings_entries`, `savings_schedules`) and
+dinners (`dinner_meals`, `dinner_days`) are readable by the household and written only through their
+functions. `starter_meals` holds the meals every home starts with, once per language and readable by
+anyone signed in; new ones come in a migration. Apply it before distributing a build with Dinner,
+which cannot open without that table. A row in `dinner_meals` exists once somebody adds or changes a
+meal.
+
+Nobody can read the wishlist tables directly. `household_wishlists` is the only way in: it leaves out
+who took an owner's wish, and that anyone did, until the givers choose to show it after the birthday.
+Anything new that touches `wish_claims` must keep that true for errors, notifications and activity as
+well.
+
+`household_activity` gathers What's new from records the household can already read, and never from
+wishlists. The household worker also books monthly savings and sends savings and birthday reminders,
+which open the app with the routes `savings` and `wishlists`.

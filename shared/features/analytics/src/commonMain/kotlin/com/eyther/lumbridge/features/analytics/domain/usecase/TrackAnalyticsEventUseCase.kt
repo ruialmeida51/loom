@@ -8,5 +8,6 @@ class TrackAnalyticsEventUseCase(
     private val analyticsDataSource: AnalyticsDataSource,
 ) {
 
-    suspend operator fun invoke(event: AnalyticsEventDomain): AppResult<Unit> = analyticsDataSource.track(event = event)
+    suspend operator fun invoke(event: AnalyticsEventDomain): AppResult<Unit> =
+        analyticsDataSource.track(event = event)
 }

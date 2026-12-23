@@ -7,7 +7,7 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 
 @Composable
 internal actual fun rememberReceiptCameraLauncher(
-    onResult: (PlatformFile?) -> Unit,
+    onResult: (file: PlatformFile?) -> Unit,
     onError: () -> Unit,
 ): ReceiptCameraLauncher {
     val launcher = rememberCameraPickerLauncher(onError = { onError() }, onResult = onResult)

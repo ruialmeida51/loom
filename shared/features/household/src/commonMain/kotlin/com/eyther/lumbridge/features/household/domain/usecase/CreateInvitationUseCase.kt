@@ -7,5 +7,6 @@ class CreateInvitationUseCase(
     private val householdDataSource: HouseholdDataSource,
 ) {
 
-    suspend operator fun invoke(id: String): AppResult<String> = householdDataSource.createInvitation(id)
+    suspend operator fun invoke(id: String): AppResult<String> =
+        householdDataSource.createInvitation(id)
 }

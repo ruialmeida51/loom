@@ -1,5 +1,7 @@
 package com.eyther.lumbridge.di.common
 
+import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.logger.PlatformLogger
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
 import com.eyther.lumbridge.features.analytics.domain.usecase.GetAnalyticsPreferencesStreamUseCase
 import com.eyther.lumbridge.features.analytics.domain.usecase.InitializeAnalyticsUseCase
@@ -16,6 +18,9 @@ import org.koin.core.annotation.Single
 
 @Module
 class CommonModule {
+    @Single
+    fun provideLogManager(): LogManager = LogManager(loggers = setOf(PlatformLogger()))
+
     @Single
     fun provideFeedCatalogDataSource(): FeedCatalogDataSource = CommonFeedCatalogDataSource()
 

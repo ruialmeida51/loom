@@ -14,9 +14,9 @@ import com.eyther.lumbridge.features.expenses.generated.resources.token_pets
 import com.eyther.lumbridge.features.expenses.generated.resources.token_travel
 import org.jetbrains.compose.resources.stringResource
 
-/** The category's name in the app's language. Public so Insights labels its breakdown the same way. */
+/** The category's name in the app's language. */
 @Composable
-fun ExpenseCategoryDomain.label(): String =
+internal fun ExpenseCategoryDomain.label(): String =
     stringResource(
         when (this) {
             ExpenseCategoryDomain.GROCERIES -> Res.string.token_groceries

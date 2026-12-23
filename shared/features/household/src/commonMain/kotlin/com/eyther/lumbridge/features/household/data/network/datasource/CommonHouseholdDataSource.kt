@@ -88,16 +88,14 @@ class CommonHouseholdDataSource(
         return safeApiCall(
             mapError = Exception::toHouseholdError,
         ) {
-            val request =
-                CreateHouseholdRequest(
-                    name = name,
-                    currency = currency,
-                    timeZone = timeZone,
-                )
-            val id =
-                access.write { client ->
-                    client.postgrest.rpc("create_household", request).decodeAs<String>()
-                }
+            val request = CreateHouseholdRequest(
+                name = name,
+                currency = currency,
+                timeZone = timeZone,
+            )
+            val id = access.write { client ->
+                client.postgrest.rpc("create_household", request).decodeAs<String>()
+            }
 
             HouseholdDomain(
                 id = id,
@@ -163,7 +161,9 @@ class CommonHouseholdDataSource(
 
     override suspend fun setPicture(householdId: String, bytes: ByteArray?): AppResult<Unit> =
         safeApiCall(mapError = Exception::toHouseholdError) {
-            val path = bytes?.let { pictures.upload(folder = "households/$householdId", bytes = it) }
+            val path = bytes?.let {
+                pictures.upload(folder = "households/$householdId", bytes = it)
+            }
             try {
                 // The server links the new picture and queues the previous one for deletion.
                 access.write { client ->

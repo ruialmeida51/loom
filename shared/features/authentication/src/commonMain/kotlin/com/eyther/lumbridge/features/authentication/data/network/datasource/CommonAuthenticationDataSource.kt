@@ -44,11 +44,10 @@ class CommonAuthenticationDataSource(
     callbackEvents: Flow<AppResult<String>> = emptyFlow(),
 ) : AuthenticationDataSource {
 
-    private val mutableSession =
-        MutableStateFlow<AuthenticationStateDomain>(
-            if (access.configured) AuthenticationStateDomain.Restoring()
-            else AuthenticationStateDomain.SignedOut,
-        )
+    private val mutableSession = MutableStateFlow<AuthenticationStateDomain>(
+        if (access.configured) AuthenticationStateDomain.Restoring()
+        else AuthenticationStateDomain.SignedOut,
+    )
     private val googleSignInResult = MutableStateFlow<AppResult<Unit>?>(null)
     private var pushRegistration: Job? = null
     private val recoveryMutex = Mutex()
@@ -97,19 +96,23 @@ class CommonAuthenticationDataSource(
                 }
                 // A background callback may have cancelled the SDK job. An active job already
                 // owns refresh-token rotation and must never race a manual refresh.
-                if (auth.isAutoRefreshRunning) {
-                    // Deep sleep pauses the job's monotonic delay, so a resumed device can hold a
-                    // token past its refresh point. Re-importing replaces the job, never races it.
-                    val session = auth.currentSessionOrNull()
-                    if (
-                        auth.sessionStatus.value is SessionStatus.Authenticated &&
-                            session != null &&
-                            session.refreshDue()
-                    )
-                        auth.startAutoRefreshForCurrentSession()
-                } else if (!auth.loadFromStorage()) {
-                    auth.clearSession()
-                    throw CommonError.NotAuthenticated()
+                when {
+                    auth.isAutoRefreshRunning -> {
+                        // Deep sleep pauses the job's monotonic delay, so a resumed device can hold
+                        // a token past its refresh point. Re-importing replaces the job, never
+                        // races it.
+                        val session = auth.currentSessionOrNull()
+                        if (
+                            auth.sessionStatus.value is SessionStatus.Authenticated &&
+                                session != null &&
+                                session.refreshDue()
+                        )
+                            auth.startAutoRefreshForCurrentSession()
+                    }
+                    !auth.loadFromStorage() -> {
+                        auth.clearSession()
+                        throw CommonError.NotAuthenticated()
+                    }
                 }
                 access.read { Unit }
             }
@@ -154,15 +157,14 @@ class CommonAuthenticationDataSource(
 
     override suspend fun verifyEmail(email: String, code: String): AppResult<Unit> {
         return safeApiCall(mapError = Exception::toAuthenticationError) {
-            val result =
-                access
-                    .requireClient()
-                    .auth
-                    .verifyEmailOtp(
-                        type = OtpType.Email.EMAIL,
-                        email = email,
-                        token = code,
-                    )
+            val result = access
+                .requireClient()
+                .auth
+                .verifyEmailOtp(
+                    type = OtpType.Email.EMAIL,
+                    email = email,
+                    token = code,
+                )
             if (result !is OtpVerifyResult.Authenticated) {
                 throw AuthenticationError.VerificationFailed()
             }
@@ -196,7 +198,7 @@ class CommonAuthenticationDataSource(
     }
 }
 
-/** The SDK refreshes once 80% of a token's lifetime has passed. */
+// The SDK refreshes once 80% of a token's lifetime has passed.
 private const val SDK_REFRESH_THRESHOLD = 0.8
 
 private fun UserSession.refreshDue(): Boolean =

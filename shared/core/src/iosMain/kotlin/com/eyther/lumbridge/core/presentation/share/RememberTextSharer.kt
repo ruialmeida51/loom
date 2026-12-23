@@ -15,11 +15,10 @@ actual fun rememberTextSharer(): (String) -> Boolean = remember {
                 var root = UIApplication.sharedApplication.keyWindow?.rootViewController
                 while (root?.presentedViewController != null) root = root?.presentedViewController
                 val presenter = root ?: return@runCatching false
-                val controller =
-                    UIActivityViewController(
-                        activityItems = listOf(text),
-                        applicationActivities = null,
-                    )
+                val controller = UIActivityViewController(
+                    activityItems = listOf(text),
+                    applicationActivities = null,
+                )
                 controller.popoverPresentationController?.sourceView = presenter.view
                 presenter.presentViewController(controller, animated = true, completion = null)
                 true

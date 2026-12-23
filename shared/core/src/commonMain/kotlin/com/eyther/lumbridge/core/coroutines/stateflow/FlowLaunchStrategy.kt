@@ -2,10 +2,8 @@ package com.eyther.lumbridge.core.coroutines.stateflow
 
 sealed interface FlowLaunchStrategy {
     companion object {
-        /**
-         * Default timeout used by [FlowLaunchStrategy.WhileSubscribed]. Indicates how long to keep
-         * active collectors alive after the last subscriber is gone.
-         */
+        // Default timeout used by [FlowLaunchStrategy.WhileSubscribed]. Indicates how long to keep
+        // active collectors alive after the last subscriber is gone.
         const val DEFAULT_TIME_OUT_MILLIS = 5_000L
     }
 

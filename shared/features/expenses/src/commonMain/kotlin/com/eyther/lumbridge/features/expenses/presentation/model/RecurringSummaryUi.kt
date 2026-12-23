@@ -15,6 +15,8 @@ data class RecurringSummaryUi(
     val nextAmount: String?,
     val nextOn: LocalDate?,
 ) {
+    val billCount: Int = activeCount + pausedCount
+
     companion object {
         fun from(rules: List<RecurringExpenseDomain>, currency: String): RecurringSummaryUi {
             val active = rules.filter { it.status == RecurringExpenseStatusDomain.ACTIVE }
@@ -23,9 +25,9 @@ data class RecurringSummaryUi(
                 activeCount = active.size,
                 pausedCount = rules.count { it.status == RecurringExpenseStatusDomain.PAUSED },
                 nextTitle = next?.title,
-                nextAmount =
-                    next?.let { MoneyDomain(minorUnits = it.amountMinor, currency = currency) }
-                        ?.formatted(),
+                nextAmount = next
+                    ?.let { MoneyDomain(minorUnits = it.amountMinor, currency = currency) }
+                    ?.formatted(),
                 nextOn = next?.nextOn,
             )
         }

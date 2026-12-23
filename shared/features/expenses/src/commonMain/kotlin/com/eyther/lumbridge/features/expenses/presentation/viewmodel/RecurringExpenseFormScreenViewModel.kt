@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
@@ -20,11 +21,13 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.R
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import kotlinx.datetime.LocalDate
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+
+private const val TAG = "RecurringExpenseFormScreenViewModel"
 
 /** A schedule draft is independent of generated expenses and transient split/date pickers. */
 class RecurringExpenseFormScreenViewModel(
@@ -32,6 +35,7 @@ class RecurringExpenseFormScreenViewModel(
     private val getRecurringExpenseFormUseCase: GetRecurringExpenseFormUseCase,
     private val saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
     private val context: HouseholdContextDomain,
+    private val logManager: LogManager,
 ) : RecurringExpenseFormScreenViewModelContract() {
     private data class InnerInputState(
         val title: String = "",
@@ -44,92 +48,145 @@ class RecurringExpenseFormScreenViewModel(
 
     private var initialized: Boolean = false
     private val inputState = MutableStateFlow(InnerInputState())
-    private val mutableState =
-        MutableStateFlow(RecurringExpenseFormState(userId = context.userId))
-            .observeWith(viewModelScope) { state ->
-                inputState.updateState(state) { input ->
-                    copy(
-                        title = input.title,
-                        amount = input.amount,
-                        paidBy = input.paidBy,
-                        nextOn = input.nextOn,
-                        split = input.split,
-                    )
-                }
+    private val mutableState = MutableStateFlow(RecurringExpenseFormState(userId = context.userId))
+        .observeWith(viewModelScope) { state ->
+            inputState.updateState(state) { input ->
+                copy(
+                    title = input.title,
+                    amount = input.amount,
+                    paidBy = input.paidBy,
+                    nextOn = input.nextOn,
+                    split = input.split,
+                )
             }
-            .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        }
+        .launchWith(viewModelScope) { state -> loadForm(state = state) }
     override val state = mutableState.asStateFlow()
 
     override fun onTitleChanged(value: String) {
+        logManager.debug(TAG, "📝 onTitleChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(title = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                title = value,
+            )
+        }
     }
 
     override fun onAmountChanged(value: String) {
+        logManager.debug(TAG, "📝 onAmountChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(amount = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                amount = value,
+            )
+        }
     }
 
     override fun onPayerChanged(value: String) {
+        logManager.debug(TAG, "📝 onPayerChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(paidBy = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                paidBy = value,
+            )
+        }
     }
 
     override fun onDateChanged(value: LocalDate) {
+        logManager.debug(TAG, "📝 onDateChanged()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(nextOn = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                nextOn = value,
+            )
+        }
     }
 
     override fun onSplitConfirmed(value: ExpenseSplitSelectionDomain) {
+        logManager.debug(TAG, "📝 onSplitConfirmed()")
+
         if (state.value.busy) return
-        inputState.update { oldState -> oldState.copy(split = value) }
+        inputState.update { oldState ->
+            oldState.copy(
+                split = value,
+            )
+        }
     }
 
     override fun onSave() {
+        logManager.debug(TAG, "📝 onSave()")
+
         if (!state.value.canSave) return
         val rule = state.value.rule ?: return
         val currency = state.value.currency
         val input = inputState.value
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val result = safeCall {
                 val amount = MoneyDomain.parse(text = input.amount, currency = currency).minorUnits
                 saveRecurringExpenseUseCase(
-                        rule =
-                            rule.copy(
-                                title = input.title,
+                        rule = rule.copy(
+                            title = input.title,
+                            amountMinor = amount,
+                            paidBy = input.paidBy,
+                            nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
+                            shares = ExpenseSplitDomain.resolve(
                                 amountMinor = amount,
-                                paidBy = input.paidBy,
-                                nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
-                                shares =
-                                    ExpenseSplitDomain.resolve(
-                                        amountMinor = amount,
-                                        selection = input.split,
-                                    ),
-                                splitMethod = input.split.method,
-                                splitValues = input.split.values,
+                                selection = input.split,
                             ),
+                            splitMethod = input.split.method,
+                            splitValues = input.split.values,
+                        ),
                     )
                     .getOrThrow()
             }
             mutableState.update { oldState ->
                 when (result) {
-                    is AppResult.Success -> oldState.copy(busy = false, redirectTo = RedirectTo.Saved)
+                    is AppResult.Success -> oldState.copy(
+                        busy = false,
+                        redirectTo = RedirectTo.Saved,
+                    )
                     is AppResult.Failure ->
-                        oldState.copy(busy = false, error = result.error.toExpensesTextResource())
+                        oldState.copy(
+                            busy = false,
+                            error = result.error.toExpensesTextResource(),
+                        )
                 }
             }
         }
     }
 
     override fun onRetry() {
+        logManager.debug(TAG, "📝 onRetry()")
+
         if (state.value.loading || state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(loading = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                loading = true,
+                error = null,
+            )
+        }
         launch { loadForm(state = mutableState) }
     }
 
     override fun onDismissError() {
-        mutableState.update { oldState -> oldState.copy(error = null) }
+        logManager.debug(TAG, "📝 onDismissError()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                error = null,
+            )
+        }
     }
 
     private suspend fun loadForm(state: MutableStateFlow<RecurringExpenseFormState>) {
@@ -144,12 +201,11 @@ class RecurringExpenseFormScreenViewModel(
                     inputState.value =
                         InnerInputState(
                             title = data.rule.title,
-                            amount =
-                                MoneyDomain(
-                                        minorUnits = data.rule.amountMinor,
-                                        currency = data.account.currency,
-                                    )
-                                    .inputText(),
+                            amount = MoneyDomain(
+                                minorUnits = data.rule.amountMinor,
+                                currency = data.account.currency,
+                            )
+                                .inputText(),
                             paidBy = data.rule.paidBy,
                             nextOn = data.rule.nextOn,
                             split = data.rule.split,
@@ -169,12 +225,21 @@ class RecurringExpenseFormScreenViewModel(
             }
             is AppResult.Failure ->
                 state.update { oldState ->
-                    oldState.copy(loading = false, error = result.error.toExpensesTextResource())
+                    oldState.copy(
+                        loading = false,
+                        error = result.error.toExpensesTextResource(),
+                    )
                 }
         }
     }
 
     override fun onNavigationHandled() {
-        mutableState.update { oldState -> oldState.copy(redirectTo = null) }
+        logManager.debug(TAG, "📝 onNavigationHandled()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
     }
 }

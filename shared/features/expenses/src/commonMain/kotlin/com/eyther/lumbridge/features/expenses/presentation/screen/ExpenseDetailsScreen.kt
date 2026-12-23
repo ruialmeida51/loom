@@ -3,47 +3,46 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.InfoRow
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_everyday
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_date
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_paid_by
-import com.eyther.lumbridge.features.expenses.generated.resources.form_split
-import com.eyther.lumbridge.features.expenses.generated.resources.former_member
+import com.eyther.lumbridge.features.expenses.presentation.components.DetailRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseDetailsLoading
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseDetailsSummaryCard
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseShareRow
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
-import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodLabel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.recordDayText
+import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import org.jetbrains.compose.resources.stringResource
+
+private val AccountTileSize = 40.dp
 
 @Composable
 fun ExpenseDetailsScreen(
@@ -52,11 +51,10 @@ fun ExpenseDetailsScreen(
     onViewReceipt: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val pickers =
-        rememberReceiptPickers(
-            onPicked = viewModel::onReceiptPicked,
-            onError = viewModel::onReceiptPickFailed,
-        )
+    val pickers = rememberReceiptPickers(
+        onPicked = viewModel::onReceiptPicked,
+        onError = viewModel::onReceiptPickFailed,
+    )
     LaunchedEffect(state.redirectTo) {
         when (state.redirectTo) {
             ExpenseDetailsScreenViewModelContract.RedirectTo.Deleted -> {
@@ -85,7 +83,7 @@ fun ExpenseDetailsScreen(
             receiptPreparing = state.receiptPreparing || pickers.reading,
             receiptCanManage = state.canEdit && state.receiptReady,
             receiptBusy = state.busy,
-            receiptError = state.receiptError.takeUnless { state.showReceiptDeletion },
+            receiptError = if (state.showReceiptDeletion) null else state.receiptError,
             cameraSupported = pickers.camera.supported,
             onReceiptGallery = pickers.gallery,
             onReceiptCamera = pickers.camera.launch,
@@ -148,7 +146,7 @@ private fun InnerExpenseDetailsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("expense_details_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
         error?.let { message ->
             item(key = "error") {
@@ -164,26 +162,6 @@ private fun InnerExpenseDetailsScreen(
         else
             details?.let { expense ->
                 item(key = "summary") { ExpenseDetailsSummaryCard(details = expense) }
-                item(key = "context") {
-                    GroupedSurface {
-                        InfoRow(
-                            label = stringResource(Res.string.detail_paid_by),
-                            value = expense.payerName ?: stringResource(Res.string.former_member),
-                        )
-                        LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_date),
-                            value = calendarDateText(expense.occurredOn),
-                        )
-                        LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_account),
-                            value =
-                                if (expense.isEveryday) stringResource(Res.string.account_everyday)
-                                else expense.accountName,
-                        )
-                    }
-                }
                 item(key = "receipt") {
                     ExpenseReceiptSection(
                         photo = receiptPhoto,
@@ -206,19 +184,14 @@ private fun InnerExpenseDetailsScreen(
                         onDelete = onReceiptDelete,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
+                        header = { PayerAndAccountRows(expense = expense) },
                     )
                 }
                 item(key = "split_header") {
-                    SectionTitle(title = stringResource(Res.string.form_split))
+                    GroupLabel(text = splitMethodTitle(expense.splitMethod))
                 }
                 item(key = "shares") {
                     GroupedSurface {
-                        Text(
-                            text = splitMethodLabel(expense.splitMethod),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(LoomSpacing.content),
-                        )
                         expense.shares.forEachIndexed { index, share ->
                             key(share.id) {
                                 if (index > 0)
@@ -230,4 +203,38 @@ private fun InnerExpenseDetailsScreen(
                 }
             }
     }
+}
+
+/** Who paid and from which account, above the receipt in the same card. */
+@Composable
+private fun PayerAndAccountRows(expense: ExpenseDetailsUi) {
+    DetailRow(
+        title = paidText(
+            name = expense.payerName,
+            isYou = expense.isPayerCurrentUser,
+        ),
+        description = recordDayText(expense.occurredOn),
+        leading = {
+            MemberAvatar(
+                memberId = expense.payerId,
+                name = expense.payerName.orEmpty(),
+                picturePath = expense.payerAvatarPath,
+            )
+        },
+    )
+    LoomDivider()
+    DetailRow(
+        title = if (expense.isEveryday) {
+            stringResource(Res.string.account_everyday)
+        } else {
+            expense.accountName
+        },
+        description = stringResource(Res.string.detail_account),
+        leading = {
+            IconTile(
+                glyph = expense.accountGlyph,
+                size = AccountTileSize,
+            )
+        },
+    )
 }

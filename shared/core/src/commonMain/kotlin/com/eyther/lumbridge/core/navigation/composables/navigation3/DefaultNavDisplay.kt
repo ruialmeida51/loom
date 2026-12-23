@@ -36,7 +36,7 @@ fun DefaultNavDisplay(
     },
     predictivePopTransitionSpec:
         AnimatedContentTransitionScope<Scene<NavKey>>.(
-            @NavigationEvent.SwipeEdge Int,
+            swipeEdge: @NavigationEvent.SwipeEdge Int,
         ) -> ContentTransform =
         {
             fadePopInTransitionSpec

@@ -27,7 +27,7 @@ import com.eyther.lumbridge.features.settings.presentation.screen.UsageDataConse
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.NotificationsPrimeScreenViewModelContract
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.UsageDataConsentScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.portal_my_account
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_you
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -35,19 +35,23 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun AccountHost(
     viewModel: AccountScreenViewModelContract,
+    email: String,
     onBack: () -> Unit,
     onSignOut: () -> Unit,
+    onAdmin: () -> Unit,
     signingOut: Boolean = false,
     signOutError: TextResource? = null,
     onSignOutDismissed: () -> Unit = {},
 ) {
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val consentViewModel: UsageDataConsentScreenViewModelContract =
-        koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val consentViewModel: UsageDataConsentScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val consentState by consentViewModel.state.platformCollectAsStateOnStart()
-    val notificationViewModel: NotificationsPrimeScreenViewModelContract =
-        koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val notificationState by notificationViewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationViewModel.onResume() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.ACCOUNT)
@@ -64,11 +68,13 @@ internal fun AccountHost(
         notificationState.busy,
         notificationState.error,
     ) {
-        if (consentState.visible) controller.showBottomSheet(AccountSheets.UsageData)
-        else if (notificationState.visible) controller.showBottomSheet(AccountSheets.Notifications)
-        else if (state.showNickname) controller.showBottomSheet(AccountSheets.Nickname)
-        else if (state.showPaymentDetails) controller.showBottomSheet(AccountSheets.PaymentDetails)
-        else controller.hideBottomSheet()
+        when {
+            consentState.visible -> controller.showBottomSheet(AccountSheets.UsageData)
+            notificationState.visible -> controller.showBottomSheet(AccountSheets.Notifications)
+            state.showNickname -> controller.showBottomSheet(AccountSheets.Nickname)
+            state.showPaymentDetails -> controller.showBottomSheet(AccountSheets.PaymentDetails)
+            else -> controller.hideBottomSheet()
+        }
     }
     controller.registerBottomSheet<AccountSheets.Nickname> {
         NicknameBottomSheet(
@@ -103,30 +109,36 @@ internal fun AccountHost(
     }
     BottomSheetLayout(
         controller = controller,
-        dismissEnabled =
-            !state.busy && !signingOut && !consentState.busy && !notificationState.busy,
+        dismissEnabled = !state.busy &&
+            !signingOut &&
+            !consentState.busy &&
+            !notificationState.busy,
         onDismissed = {
-            if (consentState.visible) consentViewModel.onDismiss()
-            else if (notificationState.visible) notificationViewModel.onNotNow()
-            else if (state.showPaymentDetails) viewModel.onClosePaymentDetails()
-            else viewModel.onCloseNickname()
+            when {
+                consentState.visible -> consentViewModel.onDismiss()
+                notificationState.visible -> notificationViewModel.onNotNow()
+                state.showPaymentDetails -> viewModel.onClosePaymentDetails()
+                else -> viewModel.onCloseNickname()
+            }
         },
     ) {
         FlowScaffold(
-            title = stringResource(Res.string.portal_my_account),
+            title = stringResource(Res.string.flow_you),
             onBack = onBack,
             backEnabled = !signingOut,
         ) {
             AccountScreen(
                 viewModel = viewModel,
+                email = email,
                 onSignOut = onSignOut,
                 signingOut = signingOut,
                 signOutError = signOutError,
                 onSignOutDismissed = onSignOutDismissed,
                 onUsageData = consentViewModel::onOpen,
+                onAdmin = onAdmin,
                 onAllowNotifications = notificationViewModel::onOpen,
-                notificationsBlocked =
-                    notificationState.permission == NotificationPermissionDomain.DENIED,
+                notificationsBlocked = notificationState.permission ==
+                    NotificationPermissionDomain.DENIED,
                 onOpenLegalDocument = { document ->
                     uriHandler.openUri(legalDocuments().url(document = document))
                 },

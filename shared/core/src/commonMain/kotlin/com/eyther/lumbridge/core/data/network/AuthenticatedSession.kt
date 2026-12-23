@@ -16,15 +16,14 @@ import kotlinx.coroutines.withTimeoutOrNull
  * owns refresh rotation and retry; a confirmed sign-out still fails immediately.
  */
 internal suspend fun SupabaseClient.awaitAuthenticatedSession() {
-    val status =
-        withTimeoutOrNull(15_000L) {
-            auth.awaitInitialization()
-            auth.sessionStatus.first { status ->
-                status is SessionStatus.NotAuthenticated ||
-                    (status is SessionStatus.Authenticated &&
-                        status.session.expiresAt > Clock.System.now() + 5.seconds)
-            }
-        } ?: throw CommonError.NoConnection()
+    val status = withTimeoutOrNull(15_000L) {
+        auth.awaitInitialization()
+        auth.sessionStatus.first { status ->
+            status is SessionStatus.NotAuthenticated ||
+                (status is SessionStatus.Authenticated &&
+                    status.session.expiresAt > Clock.System.now() + 5.seconds)
+        }
+    } ?: throw CommonError.NoConnection()
     if (status is SessionStatus.NotAuthenticated) throw CommonError.NotAuthenticated()
 }
 
@@ -39,8 +38,8 @@ internal suspend fun <T> SupabaseClient.readAuthenticated(action: suspend () -> 
     } catch (cause: Exception) {
         val status = auth.sessionStatus.value
         val error = cause.toAppError()
-        val recovering =
-            status is SessionStatus.RefreshFailure || status is SessionStatus.Initializing
+        val recovering = status is SessionStatus.RefreshFailure ||
+            status is SessionStatus.Initializing
         if (
             !recovering ||
                 (error !is CommonError.NotAuthenticated && error !is CommonError.AccessDenied)

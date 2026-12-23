@@ -7,5 +7,6 @@ class SetNotificationsUseCase(
     private val settingsDataSource: SettingsDataSource,
 ) {
 
-    suspend operator fun invoke(enabled: Boolean): AppResult<Unit> = settingsDataSource.setNotifications(enabled)
+    suspend operator fun invoke(enabled: Boolean): AppResult<Unit> =
+        settingsDataSource.setNotifications(enabled)
 }

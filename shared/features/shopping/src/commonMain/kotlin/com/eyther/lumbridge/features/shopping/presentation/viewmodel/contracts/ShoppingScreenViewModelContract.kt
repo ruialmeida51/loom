@@ -10,17 +10,14 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
 
     abstract val state: StateFlow<ShoppingState>
 
-    abstract fun onCompletedSelectionChanged(selecting: Boolean)
+    abstract fun onClearBasketRequested()
 
-    abstract fun onCompletedItemSelected(id: String)
+    abstract fun onClearBasketCancelled()
 
-    abstract fun onSelectAllCompleted()
+    abstract fun onClearBasketConfirmed()
 
-    abstract fun onDeleteCompletedRequested()
-
-    abstract fun onDeleteCompletedCancelled()
-
-    abstract fun onDeleteCompletedConfirmed()
+    /** The ids of every row still to pick up, in the order the user dragged them into. */
+    abstract fun onReorderItems(itemIds: List<String>)
 
     abstract fun onInlineNameChanged(value: String)
 
@@ -49,6 +46,9 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
     /** Keyboard action: keeps the edit and opens a new line directly below, as in Google Keep. */
     abstract fun onEditingNext()
 
+    /** Opens a new line directly below [item], keeping whatever was being edited. */
+    abstract fun onAddBelow(item: ShoppingItemDomain)
+
     /** [itemId] is the row whose field lost focus; a newer edit elsewhere is left open. */
     abstract fun onEditingFinished(itemId: String)
 
@@ -73,8 +73,6 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
     abstract fun onQuantityChanged(value: String)
 
     abstract fun onCategoryChanged(value: String)
-
-    abstract fun onCheckedItemsVisibilityChanged(value: Boolean)
 
     abstract fun onSaveItem()
 

@@ -2,6 +2,11 @@ package com.eyther.lumbridge.features.expenses.domain.model
 
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param createdAt ISO-8601 instant the record was entered; empty until the server stores it.
+ * @param original Set when the expense was paid in another currency; [amountMinor] is then its
+ *   conversion.
+ */
 data class ExpenseDomain(
     val id: String,
     val title: String,
@@ -16,10 +21,9 @@ data class ExpenseDomain(
     val createdBy: String = "",
     val splitMethod: ExpenseSplitMethodDomain = ExpenseSplitMethodDomain.AMOUNTS,
     val splitValues: Map<String, Long> = emptyMap(),
-    /** ISO-8601 instant the record was entered; empty until the server stores it. */
     val createdAt: String = "",
-    /** Set when the expense was paid in another currency; [amountMinor] is then its conversion. */
     val original: OriginalAmountDomain? = null,
+    val hasReceipt: Boolean = false,
 ) {
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         userId == createdBy || userId == paidBy || isOwner

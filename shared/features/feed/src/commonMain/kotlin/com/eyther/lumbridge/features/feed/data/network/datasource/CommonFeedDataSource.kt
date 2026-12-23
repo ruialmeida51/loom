@@ -81,13 +81,12 @@ class CommonFeedDataSource(
         ) {
             val address = parseFeedUrl(value = url)
             val id = newId()
-            val request =
-                FollowFeedRequest(
-                    id = id,
-                    householdId = context.id,
-                    url = address,
-                    createdBy = context.userId,
-                )
+            val request = FollowFeedRequest(
+                id = id,
+                householdId = context.id,
+                url = address,
+                createdBy = context.userId,
+            )
 
             access.write { client ->
                 client.from("feed_subscriptions").insert(request)

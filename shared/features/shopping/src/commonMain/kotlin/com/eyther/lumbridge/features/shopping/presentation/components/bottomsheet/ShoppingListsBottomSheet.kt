@@ -2,6 +2,8 @@ package com.eyther.lumbridge.features.shopping.presentation.components.bottomshe
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -9,37 +11,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.all_bought_title
+import com.eyther.lumbridge.features.shopping.generated.resources.list_archived
 import com.eyther.lumbridge.features.shopping.generated.resources.list_delete
+import com.eyther.lumbridge.features.shopping.generated.resources.list_edit
+import com.eyther.lumbridge.features.shopping.generated.resources.to_buy
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_archive
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_new_list
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_rename
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_restore
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_shopping_lists
 import com.eyther.lumbridge.features.shopping.presentation.mapper.toGlyph
+import com.eyther.lumbridge.features.shopping.presentation.mapper.toTone
+import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingManagedListUi
+import kotlinx.collections.immutable.ImmutableList
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ShoppingListsBottomSheet(
-    lists: List<ShoppingListDomain>,
-    activeLists: List<ShoppingListDomain>,
-    selectedListId: String,
-    onSelect: (String) -> Unit,
+    lists: ImmutableList<ShoppingManagedListUi>,
+    canArchive: Boolean,
+    onSelect: (listId: String) -> Unit,
     busy: Boolean,
     formError: TextResource?,
-    onListForm: (ShoppingListDomain?) -> Unit,
-    onArchive: (ShoppingListDomain) -> Unit,
-    onDelete: (ShoppingListDomain) -> Unit,
+    onListForm: (list: ShoppingListDomain?) -> Unit,
+    onArchive: (list: ShoppingListDomain) -> Unit,
+    onDelete: (list: ShoppingListDomain) -> Unit,
     onDismiss: () -> Unit,
 ) {
     FormBottomSheet(
@@ -49,7 +59,8 @@ fun ShoppingListsBottomSheet(
         busy = busy,
     ) {
         GroupedSurface {
-            lists.forEachIndexed { index, list ->
+            lists.forEachIndexed { index, managed ->
+                val list = managed.list
                 key(list.id) {
                     if (index > 0)
                         LoomDivider()
@@ -58,44 +69,52 @@ fun ShoppingListsBottomSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         NavigationRow(
+                            modifier = Modifier.weight(1f).testTag("list_${list.name}").semantics {
+                                selected = managed.selected
+                            },
                             title = list.name,
                             glyph = list.icon.toGlyph(),
-                            trailingGlyph =
-                                if (list.id == selectedListId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
-                            description =
-                                if (list.archived) stringResource(Res.string.ui_archive) else null,
+                            glyphTone = list.icon.toTone(),
+                            trailingContent = {
+                                if (managed.selected)
+                                    LoomIcon(
+                                        modifier = Modifier.size(20.dp),
+                                        glyph = Glyph.CHECK,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        decorative = true,
+                                    )
+                            },
+                            description = if (list.archived) {
+                                stringResource(Res.string.list_archived)
+                            } else {
+                                toBuyText(managed.toBuyCount)
+                            },
                             onClick = { onSelect(list.id) },
                             enabled = !busy && !list.archived,
-                            modifier =
-                                Modifier.weight(1f).testTag("list_${list.name}").semantics {
-                                    selected = list.id == selectedListId
-                                },
                         )
                         ActionMenu(
                             modifier = Modifier.testTag("list_actions_${list.name}"),
-                            items =
-                                listOf(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.ui_rename),
-                                        onClick = { onListForm(list) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (list.archived) Res.string.ui_restore
-                                                else Res.string.ui_archive,
-                                            ),
-                                        onClick = { onArchive(list) },
-                                        enabled = !busy && (list.archived || activeLists.size > 1),
-                                    ),
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.list_delete),
-                                        onClick = { onDelete(list) },
-                                        enabled = !busy,
-                                        destructive = true,
-                                    ),
+                            items = listOf(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.list_edit),
+                                    onClick = { onListForm(list) },
+                                    enabled = !busy,
                                 ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (list.archived) Res.string.ui_restore
+                                        else Res.string.ui_archive,
+                                    ),
+                                    onClick = { onArchive(list) },
+                                    enabled = !busy && (list.archived || canArchive),
+                                ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.list_delete),
+                                    onClick = { onDelete(list) },
+                                    enabled = !busy,
+                                    destructive = true,
+                                ),
+                            ),
                         )
                     }
                 }
@@ -106,3 +125,8 @@ fun ShoppingListsBottomSheet(
         }
     }
 }
+
+@Composable
+private fun toBuyText(count: Int): String =
+    if (count == 0) stringResource(Res.string.all_bought_title)
+    else pluralStringResource(Res.plurals.to_buy, count, count)

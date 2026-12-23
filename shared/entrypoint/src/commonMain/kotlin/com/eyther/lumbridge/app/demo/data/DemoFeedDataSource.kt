@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.app.demo.data
 
 import com.eyther.lumbridge.core.domain.newId
-import com.eyther.lumbridge.core.domain.nowIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.feed.data.network.validation.parseFeedUrl
@@ -35,45 +34,40 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
         query: FeedQueryDomain,
         after: FeedCursorDomain?,
     ): AppResult<FeedPageDomain> = safeCall {
-        val rows =
-            store.articles.value
-                .filter { article ->
-                    (query.subscriptionIds.isEmpty() ||
-                        article.subscriptionId in query.subscriptionIds) &&
-                        (after == null ||
-                            article.publishedAt < after.publishedAt ||
-                            article.publishedAt == after.publishedAt && article.id < after.id)
-                }
-                .sortedWith(
-                    compareByDescending<ArticleDomain> { it.publishedAt }
-                        .thenByDescending { it.id },
-                )
+        val rows = store.articles.value
+            .filter { article ->
+                (query.subscriptionIds.isEmpty() ||
+                    article.subscriptionId in query.subscriptionIds) &&
+                    (after == null ||
+                        article.publishedAt < after.publishedAt ||
+                        article.publishedAt == after.publishedAt && article.id < after.id)
+            }
+            .sortedWith(
+                compareByDescending<ArticleDomain> { it.publishedAt }
+                    .thenByDescending { it.id },
+            )
         val page = rows.take(query.pageSize)
+        val lastArticle = if (rows.size > query.pageSize) page.lastOrNull() else null
         FeedPageDomain(
             items = page,
-            nextCursor =
-                page
-                    .lastOrNull()
-                    ?.takeIf { rows.size > query.pageSize }
-                    ?.let {
-                        FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
-                    },
+            nextCursor = lastArticle?.let {
+                FeedCursorDomain(publishedAt = it.publishedAt, id = it.id)
+            },
         )
     }
 
     override suspend fun followFeed(url: String) = safeCall {
         val address = parseFeedUrl(value = url)
         val subscriptionId = newId()
-        val article =
-            ArticleDomain(
-                id = newId(),
-                title = "Preview subscription",
-                summary = "A preview of your new feed.",
-                url = address,
-                source = Url(address).host,
-                publishedAt = Clock.System.now(),
-                subscriptionId = subscriptionId,
-            )
+        val article = ArticleDomain(
+            id = newId(),
+            title = "Preview subscription",
+            summary = "A preview of your new feed.",
+            url = address,
+            source = Url(address).host,
+            publishedAt = Clock.System.now(),
+            subscriptionId = subscriptionId,
+        )
         store.articles.update { articles ->
             articles + article
         }
@@ -83,7 +77,7 @@ class DemoFeedDataSource(private val store: DemoHouseholdStore) : FeedDataSource
                     id = subscriptionId,
                     url = address,
                     publisher = Url(address).host,
-                    lastFetchedAt = nowIso(),
+                    lastLoadedAt = Clock.System.now(),
                     status = FeedSubscriptionStatusDomain.READY,
                 )
         }

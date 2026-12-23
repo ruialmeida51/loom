@@ -23,6 +23,7 @@ import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.N
 import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskAssignBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
+import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -36,8 +37,9 @@ internal fun TasksSheetHost(
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val state by viewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    val notificationViewModel: NotificationsPrimeScreenViewModelContract =
-        koinViewModel(viewModelStoreOwner = sheetViewModelOwner)
+    val notificationViewModel: NotificationsPrimeScreenViewModelContract = koinViewModel(
+        viewModelStoreOwner = sheetViewModelOwner,
+    )
     val notificationState by notificationViewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationViewModel.onResume() }
     LaunchedEffect(primeOnOpen, state.loading, state.notificationPrimeRequest) {
@@ -50,13 +52,12 @@ internal fun TasksSheetHost(
         )
             notificationViewModel.onContextRequested()
     }
-    val requestedSheet =
-        when {
-            state.showAdd -> TasksSheets.Task
-            state.assigningTask != null -> TasksSheets.Assign
-            notificationState.visible -> TasksSheets.Notifications
-            else -> null
-        }
+    val requestedSheet = when {
+        state.showAdd -> TasksSheets.Task
+        state.assigningTask != null -> TasksSheets.Assign
+        notificationState.visible -> TasksSheets.Notifications
+        else -> null
+    }
     LaunchedEffect(requestedSheet, notificationState.busy, notificationState.error) {
         if (requestedSheet == null) controller.hideBottomSheet()
         else controller.showBottomSheet(requestedSheet)
@@ -64,6 +65,7 @@ internal fun TasksSheetHost(
     controller.registerBottomSheet<TasksSheets.Task> {
         TaskBottomSheet(
             title = state.title,
+            today = LocalDate.parse(state.today),
             date = state.date,
             time = state.time,
             hasDueDate = state.hasDueDate,
@@ -126,10 +128,10 @@ internal fun TasksSheetHost(
             Box(Modifier.fillMaxSize()) {
                 content()
                 SuccessSnackbar(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = snackbarBottomPadding),
                     message = state.successMessage,
-                    modifier =
-                        Modifier.align(Alignment.BottomCenter)
-                            .padding(bottom = snackbarBottomPadding),
                 )
             }
         },

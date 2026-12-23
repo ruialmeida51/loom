@@ -9,10 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 
 abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
+    /**
+     * @param recurring Opens a new expense with "Repeat every month" already on.
+     */
     data class Params(
         val accountId: String,
         val expenseId: String? = null,
-        /** Opens a new expense with "Repeat every month" already on. */
         val recurring: Boolean = false,
     )
 
@@ -47,7 +49,9 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRecurringChanged(value: Boolean)
 
-    /** The currency the amount was paid in; today's rate is fetched when it is not the account's. */
+    /**
+     * The currency the amount was paid in; today's rate is fetched when it is not the account's.
+     */
     abstract fun onEntryCurrencyChanged(code: String)
 
     /** A rate the person typed, which then sticks over the fetched one. */

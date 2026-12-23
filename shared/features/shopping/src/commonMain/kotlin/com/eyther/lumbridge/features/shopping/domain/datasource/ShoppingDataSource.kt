@@ -17,6 +17,12 @@ interface ShoppingDataSource {
         afterId: String,
     ): AppResult<List<ShoppingItemDomain>>
 
+    /** Puts the listed rows of [listId] in this order; returns only the rows that moved. */
+    suspend fun reorderItems(
+        listId: String,
+        itemIds: List<String>,
+    ): AppResult<List<ShoppingItemDomain>>
+
     suspend fun saveItem(item: ShoppingItemDomain): AppResult<ShoppingItemDomain>
 
     suspend fun saveGroup(items: List<ShoppingItemDomain>): AppResult<List<ShoppingItemDomain>>

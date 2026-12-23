@@ -9,7 +9,6 @@ import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
 import com.eyther.lumbridge.features.expenses.domain.errors.SettlementError
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
-import kotlinx.datetime.LocalDate
 
 class SaveSettlementUseCase(private val expenseDataSource: ExpenseDataSource) {
     suspend operator fun invoke(settlement: SettlementDomain): AppResult<SettlementDomain> =

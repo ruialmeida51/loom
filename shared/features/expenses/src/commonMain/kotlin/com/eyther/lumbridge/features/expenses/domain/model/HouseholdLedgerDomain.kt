@@ -33,14 +33,25 @@ object HouseholdLedgerDomain {
         return balances.entries.sortedBy { it.key }.associate { it.key to it.value }
     }
 
+    /** The balances once [settlement] is counted too. */
+    fun balancesAfter(
+        balances: Map<String, Long>,
+        settlement: SettlementDomain,
+    ): Map<String, Long> =
+        balances +
+            (settlement.from to (balances[settlement.from] ?: 0L) + settlement.amountMinor) +
+            (settlement.to to (balances[settlement.to] ?: 0L) - settlement.amountMinor)
+
     fun suggestions(balances: Map<String, Long>): List<SuggestedSettlementDomain> {
         requireDomain(balances.values.sum() == 0L) {
             ExpenseError.UnbalancedLedger()
         }
         val ordered = balances.entries.sortedBy { it.key }
         val debtors = ordered.filter { it.value < 0 }
-        val creditors =
-            ordered.filter { it.value > 0 }.associate { it.key to it.value }.toMutableMap()
+        val creditors = ordered
+            .filter { it.value > 0 }
+            .associate { it.key to it.value }
+            .toMutableMap()
         val result = mutableListOf<SuggestedSettlementDomain>()
         for ((debtor, originalDebt) in debtors) {
             var debt = -originalDebt
@@ -49,7 +60,11 @@ object HouseholdLedgerDomain {
                 val credit = creditors.getValue(creditor)
                 val amount = minOf(debt, credit)
                 if (amount > 0) {
-                    result += SuggestedSettlementDomain(from = debtor, to = creditor, amountMinor = amount)
+                    result += SuggestedSettlementDomain(
+                        from = debtor,
+                        to = creditor,
+                        amountMinor = amount,
+                    )
                     debt -= amount
                     creditors[creditor] = credit - amount
                 }

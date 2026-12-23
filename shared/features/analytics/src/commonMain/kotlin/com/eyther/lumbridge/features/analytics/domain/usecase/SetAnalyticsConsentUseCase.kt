@@ -7,5 +7,6 @@ class SetAnalyticsConsentUseCase(
     private val analyticsDataSource: AnalyticsDataSource,
 ) {
 
-    suspend operator fun invoke(enabled: Boolean): AppResult<Unit> = analyticsDataSource.setConsent(enabled = enabled)
+    suspend operator fun invoke(enabled: Boolean): AppResult<Unit> =
+        analyticsDataSource.setConsent(enabled = enabled)
 }

@@ -9,9 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
-import com.eyther.lumbridge.app.navigation.push.PendingPush
+import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -29,8 +30,11 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateData
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
+import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseholdScreen
+import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -41,6 +45,7 @@ import org.koin.dsl.koinApplication
 @Composable
 internal fun PortalHost(
     userId: String,
+    email: String,
     context: HouseholdContextDomain?,
     access: SupabaseAccess,
     householdDataSource: HouseholdDataSource,
@@ -48,62 +53,67 @@ internal fun PortalHost(
     analyticsDataSource: AnalyticsDataSource,
     diagnosticsDataSource: DiagnosticsDataSource,
     exchangeRateDataSource: ExchangeRateDataSource,
-    onSelect: (HouseholdDomain) -> Unit,
+    onSelect: (household: HouseholdDomain) -> Unit,
     onSignOut: () -> Unit,
-    onHouseholdExited: (String, Boolean) -> Unit,
+    onHouseholdExited: (householdId: String, explicit: Boolean) -> Unit,
     signingOut: Boolean = false,
     signOutError: TextResource? = null,
     onSignOutDismissed: () -> Unit = {},
 ) {
-    val accountGraph =
-        remember(userId) {
+    val accountGraph = remember(userId) {
+        koinApplication {
+            modules(
+                accountModules(
+                    userId = userId,
+                    access = access,
+                    profileDataSource = profileDataSource,
+                    householdDataSource = householdDataSource,
+                    analyticsDataSource = analyticsDataSource,
+                    diagnosticsDataSource = diagnosticsDataSource,
+                ),
+            )
+        }
+    }
+    DisposableEffect(accountGraph) { onDispose { accountGraph.close() } }
+    val householdGraph = remember(context) {
+        context?.let { selected ->
             koinApplication {
                 modules(
-                    accountModules(
-                        userId = userId,
+                    householdModules(
+                        context = selected,
                         access = access,
-                        profileDataSource = profileDataSource,
                         householdDataSource = householdDataSource,
                         analyticsDataSource = analyticsDataSource,
-                        diagnosticsDataSource = diagnosticsDataSource,
+                        settingsDataSource = accountGraph.koin.get<SettingsDataSource>(),
+                        exchangeRateDataSource = exchangeRateDataSource,
                     ),
                 )
             }
         }
-    DisposableEffect(accountGraph) { onDispose { accountGraph.close() } }
-    val householdGraph =
-        remember(context) {
-            context?.let { selected ->
-                koinApplication {
-                    modules(
-                        householdModules(
-                            context = selected,
-                            access = access,
-                            householdDataSource = householdDataSource,
-                            analyticsDataSource = analyticsDataSource,
-                            settingsDataSource = accountGraph.koin.get<SettingsDataSource>(),
-                            exchangeRateDataSource = exchangeRateDataSource,
-                        ),
-                    )
-                }
-            }
-        }
+    }
     DisposableEffect(householdGraph) { onDispose { householdGraph?.close() } }
     val accountViewModelScope = rememberHostViewModelStoreOwner()
     KoinIsolatedContext(context = accountGraph) {
-        val accountViewModel: AccountScreenViewModelContract =
-            koinViewModel(key = "account-$userId", viewModelStoreOwner = accountViewModelScope) {
-                parametersOf(AccountScreenViewModelContract.Params(userId = userId))
-            }
+        val accountViewModel: AccountScreenViewModelContract = koinViewModel(
+            key = "account-$userId",
+            viewModelStoreOwner = accountViewModelScope,
+        ) {
+            parametersOf(AccountScreenViewModelContract.Params(userId = userId))
+        }
         // The toolbar renders inside the household graph, so its household list is resolved here.
-        val householdsViewModel: HouseholdScreenViewModelContract =
-            koinViewModel(key = "toolbar-households-$userId", viewModelStoreOwner = accountViewModelScope)
-        val state =
-            rememberNavigationState(startRoot = PortalDestination.Household) {
-                subclass(PortalDestination.Household::class)
-                subclass(PortalDestination.Households::class)
-                subclass(PortalDestination.Account::class)
-            }
+        val householdsViewModel: HouseholdScreenViewModelContract = koinViewModel(
+            key = "toolbar-households-$userId",
+            viewModelStoreOwner = accountViewModelScope,
+        ) {
+            parametersOf(HouseholdScreenViewModelContract.Params(userId = userId))
+        }
+        val state = rememberNavigationState(startRoot = PortalDestination.Household) {
+            subclass(PortalDestination.Household::class)
+            subclass(PortalDestination.CreateHousehold::class)
+            subclass(PortalDestination.JoinHousehold::class)
+            subclass(PortalDestination.Account::class)
+            subclass(PortalDestination.Admin::class)
+        }
         val navigator = remember(state) { Navigator(state = state) }
         val pendingPush by PendingPush.destination.collectAsState()
         LaunchedEffect(pendingPush, context?.id) {
@@ -111,71 +121,115 @@ internal fun PortalHost(
                 navigator.navigateAndPopTo(PortalDestination.Household)
             }
         }
-        val portalToolbar: @Composable () -> Unit = {
+        val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
-            val householdsState by householdsViewModel.state.collectAsState()
-            PortalToolbar(
-                householdId = context?.id,
-                householdPicturePath =
-                    householdsState.items.firstOrNull { it.id == context?.id }?.imagePath,
+            AccountAvatarButton(
                 userId = userId,
                 avatarPath = accountState.profile?.avatarPath,
-                householdName = context?.name,
                 nickname = accountState.profile?.nickname.orEmpty(),
                 loadingProfile = accountState.loading,
-                onHousehold = { navigator.navigateTo(PortalDestination.Households) },
                 onAccount = { navigator.navigateTo(PortalDestination.Account) },
             )
         }
-        DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
-            when (destination) {
-                PortalDestination.Household -> {
-                    if (context == null || householdGraph == null) {
-                        HouseholdSetupHost(
-                            userId = userId,
-                            onSelect = onSelect,
-                            onAccount = { navigator.navigateTo(PortalDestination.Account) },
-                        )
-                    } else {
-                        // A new graph (another household, or this one's details changed) starts
-                        // every screen afresh with its own ViewModels, so no screen keeps reading
-                        // the previous graph while the ones opened next read the new one.
-                        key(householdGraph) {
-                            CompositionLocalProvider(
-                                LocalViewModelStoreOwner provides
-                                    rememberScopedViewModelStoreOwner(scope = householdGraph),
-                            ) {
-                                KoinIsolatedContext(context = householdGraph) {
-                                    HouseholdHost(
-                                        context = context,
-                                        portalToolbar = portalToolbar,
-                                        onHouseholdExited = onHouseholdExited,
-                                    )
+        val openChooser = householdsViewModel::onChooserOpened
+        val portalToolbar: @Composable () -> Unit = {
+            val householdsState by householdsViewModel.state.collectAsState()
+            PortalToolbar(
+                householdId = context?.id,
+                householdPicturePath = householdsState.items.firstOrNull {
+                    it.id == context?.id
+                }?.imagePath,
+                householdName = context?.name,
+                onHousehold = openChooser,
+                accountAction = accountAction,
+            )
+        }
+        val chooserState by householdsViewModel.state.collectAsState()
+        HouseholdsSheetHost(
+            visible = chooserState.showChooser,
+            choices = chooserState.choices,
+            currentHouseholdId = context?.id,
+            loading = chooserState.loading || chooserState.refreshing,
+            error = chooserState.error,
+            onSelect = { household ->
+                householdsViewModel.onChooserClosed()
+                onSelect(household)
+            },
+            onCreate = {
+                householdsViewModel.onChooserClosed()
+                navigator.navigateTo(PortalDestination.CreateHousehold)
+            },
+            onJoin = {
+                householdsViewModel.onChooserClosed()
+                navigator.navigateTo(PortalDestination.JoinHousehold)
+            },
+            onRetry = householdsViewModel::onRefresh,
+            onDismissError = householdsViewModel::onDismissError,
+            onDismiss = householdsViewModel::onChooserClosed,
+        ) {
+            DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
+                when (destination) {
+                    PortalDestination.Household -> {
+                        if (context == null || householdGraph == null) {
+                            HouseholdSetupHost(
+                                userId = userId,
+                                onSelect = onSelect,
+                                accountAction = accountAction,
+                            )
+                        } else {
+                            // A new graph (another household, or this one's details changed) starts
+                            // every screen afresh with its own ViewModels, so no screen keeps
+                            // reading the previous graph while the ones opened next read the new.
+                            key(householdGraph) {
+                                CompositionLocalProvider(
+                                    LocalViewModelStoreOwner provides
+                                        rememberScopedViewModelStoreOwner(scope = householdGraph),
+                                ) {
+                                    KoinIsolatedContext(context = householdGraph) {
+                                        HouseholdHost(
+                                            context = context,
+                                            portalToolbar = portalToolbar,
+                                            onSwitchHousehold = openChooser,
+                                            onHouseholdExited = onHouseholdExited,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+                    PortalDestination.CreateHousehold ->
+                        CreateHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onCreated = { household ->
+                                onSelect(household)
+                                navigator.goBack()
+                            },
+                            onBack = navigator::goBack,
+                        )
+                    PortalDestination.JoinHousehold ->
+                        JoinHouseholdScreen(
+                            viewModel = koinViewModel(),
+                            onJoined = {
+                                householdsViewModel.onRefresh()
+                                navigator.goBack()
+                                // The new home is one tap away, next to the one they came from.
+                                openChooser()
+                            },
+                            onBack = navigator::goBack,
+                        )
+                    PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
+                    PortalDestination.Account ->
+                        AccountHost(
+                            viewModel = accountViewModel,
+                            email = email,
+                            onBack = navigator::goBack,
+                            onSignOut = onSignOut,
+                            onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
+                            signingOut = signingOut,
+                            signOutError = signOutError,
+                            onSignOutDismissed = onSignOutDismissed,
+                        )
                 }
-                PortalDestination.Households ->
-                    HouseholdSetupHost(
-                        userId = userId,
-                        onSelect = { household ->
-                            onSelect(household)
-                            navigator.goBack()
-                        },
-                        onBack = navigator::goBack,
-                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
-                        currentHouseholdId = context?.id,
-                    )
-                PortalDestination.Account ->
-                    AccountHost(
-                        viewModel = accountViewModel,
-                        onBack = navigator::goBack,
-                        onSignOut = onSignOut,
-                        signingOut = signingOut,
-                        signOutError = signOutError,
-                        onSignOutDismissed = onSignOutDismissed,
-                    )
             }
         }
     }

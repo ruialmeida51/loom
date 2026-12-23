@@ -15,12 +15,12 @@ internal fun ArticleResponse.toDomain(): ArticleDomain =
         source = source,
         publishedAt = Instant.parse(publishedAt),
         subscriptionId = subscriptionId,
-        imageUrl = imageUrl?.takeIf { it.startsWith("https://") },
+        imageUrl = if (imageUrl?.startsWith("https://") == true) imageUrl else null,
     )
 
 internal fun List<ArticleResponse>.toPage(pageSize: Int): FeedPageDomain {
     val items = take(pageSize).map { it.toDomain() }
-    val next = items.lastOrNull()?.takeIf { size > pageSize }
+    val next = if (size > pageSize) items.lastOrNull() else null
     return FeedPageDomain(
         items = items,
         nextCursor = next?.let { FeedCursorDomain(publishedAt = it.publishedAt, id = it.id) },

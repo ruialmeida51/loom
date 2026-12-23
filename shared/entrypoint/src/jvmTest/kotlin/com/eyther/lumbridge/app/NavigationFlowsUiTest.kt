@@ -18,8 +18,8 @@ import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
-import com.eyther.lumbridge.app.navigation.push.PendingPush
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -70,8 +70,8 @@ class NavigationFlowsUiTest {
             runOnIdle { input.back() }
             onNodeWithTag("home_content").assertIsDisplayed()
             assertEquals(0, exits)
-            onNodeWithTag("navigation_household").performClick()
-            awaitLoadedDestination(tag = "household_details_content")
+            onNodeWithTag("navigation_house").performClick()
+            awaitLoadedDestination(tag = "house_content")
             runOnIdle { input.back() }
             onNodeWithTag("home_content").assertIsDisplayed()
             assertEquals(0, exits)
@@ -91,7 +91,7 @@ class NavigationFlowsUiTest {
                         onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
                 }
                 onNodeWithTag("open_my_account").performClick()
-                onNodeWithText("Profile").assertIsDisplayed()
+                onNodeWithTag("account_content").assertIsDisplayed()
                 runOnIdle {
                     PendingPush.open(
                         householdId = DemoHouseholdStore.households.first().id,
@@ -105,6 +105,26 @@ class NavigationFlowsUiTest {
                 onNodeWithTag("expenses_content").assertIsDisplayed()
                 onNodeWithText("Profile").assertDoesNotExist()
                 onNodeWithContentDescription("Back").assertDoesNotExist()
+                assertNull(PendingPush.destination.value)
+            } finally {
+                PendingPush.clear()
+            }
+        }
+
+    @Test
+    fun tappingAChoreReminderOpensPlan() =
+        runSkikoComposeUiTest(size = Size(440f, 760f)) {
+            PendingPush.clear()
+            try {
+                setContent { LoomDemoApp() }
+                awaitLoadedDestination("home_content")
+                runOnIdle {
+                    PendingPush.open(
+                        householdId = DemoHouseholdStore.households.first().id,
+                        route = "reminders",
+                    )
+                }
+                awaitLoadedDestination("tasks_content")
                 assertNull(PendingPush.destination.value)
             } finally {
                 PendingPush.clear()

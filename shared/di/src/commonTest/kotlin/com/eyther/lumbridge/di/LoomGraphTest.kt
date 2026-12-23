@@ -10,10 +10,10 @@ import com.eyther.lumbridge.features.authentication.domain.datasource.Authentica
 import com.eyther.lumbridge.features.authentication.domain.model.AuthenticationStateDomain
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.EmailVerificationScreenViewModel
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.LoginScreenViewModel
-import com.eyther.lumbridge.features.authentication.presentation.viewmodel.RegisterScreenViewModel
+import com.eyther.lumbridge.features.authentication.presentation.viewmodel.PasswordScreenViewModel
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.EmailVerificationScreenViewModelContract
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.LoginScreenViewModelContract
-import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.RegisterScreenViewModelContract
+import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.PasswordScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -127,7 +127,9 @@ class LoomGraphTest {
         }
         try {
             val authentication = graph.koin.get<LoginScreenViewModelContract>()
-            val registration = graph.koin.get<RegisterScreenViewModelContract>()
+            val registration = graph.koin.get<PasswordScreenViewModelContract> {
+                parametersOf(PasswordScreenViewModelContract.Params(email = ""))
+            }
             val verification =
                 graph.koin.get<EmailVerificationScreenViewModelContract> {
                     parametersOf(
@@ -137,12 +139,14 @@ class LoomGraphTest {
                         ),
                     )
                 }
-            val household = graph.koin.get<HouseholdScreenViewModelContract>()
+            val household = graph.koin.get<HouseholdScreenViewModelContract> {
+                parametersOf(HouseholdScreenViewModelContract.Params(userId = "member"))
+            }
             val createHousehold = graph.koin.get<CreateHouseholdScreenViewModelContract>()
             val joinHousehold = graph.koin.get<JoinHouseholdScreenViewModelContract>()
             try {
                 assertIs<LoginScreenViewModel>(authentication)
-                assertIs<RegisterScreenViewModel>(registration)
+                assertIs<PasswordScreenViewModel>(registration)
                 assertIs<EmailVerificationScreenViewModel>(verification)
                 assertIs<HouseholdScreenViewModel>(household)
                 assertIs<CreateHouseholdScreenViewModel>(createHousehold)

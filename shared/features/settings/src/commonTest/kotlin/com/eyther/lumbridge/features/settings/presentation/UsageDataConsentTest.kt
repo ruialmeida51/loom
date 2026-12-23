@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.settings.presentation
 
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.errors.AnalyticsError
 import com.eyther.lumbridge.features.settings.data.fixtures.UsageConsentFixture
 import com.eyther.lumbridge.features.settings.domain.usecase.GetUsageDataPreferencesStreamUseCase
@@ -32,6 +33,7 @@ class UsageDataConsentTest {
             getPreferences = GetUsageDataPreferencesStreamUseCase(fixture.source),
             initializeConsent = InitializeUsageDataConsentUseCase(fixture.source),
             saveConsent = SaveUsageDataConsentUseCase(fixture.source),
+            logManager = LogManager(),
         )
 
     @Test

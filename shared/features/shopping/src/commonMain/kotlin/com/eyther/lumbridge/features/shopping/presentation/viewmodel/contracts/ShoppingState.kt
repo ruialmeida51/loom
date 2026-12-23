@@ -7,6 +7,9 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear_message
+import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear_title
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_confirm
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_message
 import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_title
@@ -16,6 +19,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.list_delete_ti
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingEntryUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingFavoriteUi
+import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingManagedListUi
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingRowUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -35,11 +39,8 @@ data class ShoppingState(
     val savingItemIds: PersistentSet<String> = persistentSetOf(),
     val pendingEntries: List<ShoppingEntryUi> = emptyList(),
     val entryRevision: Long = 0,
-    val selectingCompleted: Boolean = false,
-    val selectedCompletedIds: PersistentSet<String> = persistentSetOf(),
-    val pendingCompletedDeletion: ImmutableList<ShoppingItemDomain> = persistentListOf(),
-    val confirmingCompletedDeletion: Boolean = false,
-    val deletingCompleted: Boolean = false,
+    val basketToClear: ImmutableList<ShoppingItemDomain> = persistentListOf(),
+    val clearingBasket: Boolean = false,
     val successMessage: TextResource? = null,
     val deletingList: ShoppingListDomain? = null,
     val deletingItem: ShoppingItemDomain? = null,
@@ -55,35 +56,52 @@ data class ShoppingState(
     val draftAfterId: String? = null,
     val draftName: String = "",
     val movingItem: ShoppingItemDomain? = null,
-    val showChecked: Boolean = false,
     val showLists: Boolean = false,
     val showFavorites: Boolean = false,
     val showListForm: Boolean = false,
+    val editsList: Boolean = false,
     val listName: String = "",
     val listIcon: ShoppingListIconDomain = ShoppingListIconDomain.BAG,
     val busy: Boolean = false,
     val error: TextResource? = null,
     val loadError: TextResource? = null,
     val formError: TextResource? = null,
+    val clearBasketError: TextResource? = null,
     val undoMessage: TextResource? = null,
 ) {
 
     val itemDeleteConfirmation: DestructiveConfirmationUi? = deletingItem?.let { item ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.item_delete_title),
-            message =
-                TextResource.Resource(Res.string.item_delete_message, args = listOf(item.displayName())),
+            message = TextResource.Resource(
+                Res.string.item_delete_message,
+                args = listOf(item.displayName()),
+            ),
             confirmText = TextResource.Resource(Res.string.item_delete_confirm),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     }
+    val clearBasketConfirmation: DestructiveConfirmationUi? = if (basketToClear.isEmpty()) {
+        null
+    } else {
+        DestructiveConfirmationUi(
+            title = TextResource.Resource(Res.string.basket_clear_title),
+            message = TextResource.Resource(Res.string.basket_clear_message),
+            confirmText = TextResource.Resource(Res.string.basket_clear),
+            cancelText = TextResource.Resource(Res.string.ui_cancel),
+        )
+    }
+    // The items to clear are matched by version, so none may be on its way to the server.
+    val canClearBasket: Boolean = !busy && savingItemIds.isEmpty()
     val deletingSingleItem: Boolean = deletingItem?.id in savingItemIds
 
     val deleteConfirmation: DestructiveConfirmationUi? = deletingList?.let { target ->
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.list_delete_title),
-            message =
-                TextResource.Resource(Res.string.list_delete_message, args = listOf(target.name)),
+            message = TextResource.Resource(
+                Res.string.list_delete_message,
+                args = listOf(target.name),
+            ),
             confirmText = TextResource.Resource(Res.string.list_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
@@ -91,47 +109,49 @@ data class ShoppingState(
     val displayError: TextResource? = error ?: loadError
 
     val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists.toImmutableList()
-    val orderedLists: ImmutableList<ShoppingListDomain> =
-        snapshot.lists.sortedBy { it.name.lowercase() }.toImmutableList()
     val selectedList: ShoppingListDomain? = activeLists.firstOrNull { it.id == selectedListId }
-    val favorites: ImmutableList<ShoppingFavoriteUi> =
-        snapshot
-            .favorites(selectedListId)
-            .map { item ->
-                ShoppingFavoriteUi(
-                    item = item,
-                    alreadyOnList =
-                        snapshot.containsUncheckedItem(listId = selectedListId, name = item.name),
-                )
-            }
-            .toImmutableList()
-    val items: ImmutableList<ShoppingItemDomain> =
-        snapshot.activeItems.filter { it.listId == selectedListId }.toImmutableList()
+    val favorites: ImmutableList<ShoppingFavoriteUi> = snapshot
+        .favorites(selectedListId)
+        .map { item ->
+            ShoppingFavoriteUi(
+                item = item,
+                alreadyOnList = snapshot.containsUncheckedItem(
+                    listId = selectedListId,
+                    name = item.name,
+                ),
+            )
+        }
+        .toImmutableList()
+    val items: ImmutableList<ShoppingItemDomain> = snapshot.activeItems
+        .filter { it.listId == selectedListId }
+        .toImmutableList()
     private val itemById = items.associateBy { it.id }
 
     private fun groupCompleted(item: ShoppingItemDomain): Boolean =
         itemById[item.parentId]?.checked ?: item.checked
 
-    val uncheckedItems: ImmutableList<ShoppingItemDomain> =
-        items.filterNot(::groupCompleted).toImmutableList()
-    val completedItems: ImmutableList<ShoppingItemDomain> =
-        items.filter(::groupCompleted).toImmutableList()
-    val indentedItemIds: ImmutableSet<String> =
-        items.filter { it.parentId in itemById }.map { it.id }.toPersistentSet()
-    val nestingParentIds: ImmutableMap<String, String> =
-        snapshot.nestingParents(selectedListId).toImmutableMap()
+    val uncheckedItems: ImmutableList<ShoppingItemDomain> = items
+        .filterNot(::groupCompleted)
+        .toImmutableList()
+    val completedItems: ImmutableList<ShoppingItemDomain> = items
+        .filter(::groupCompleted)
+        .toImmutableList()
+    val indentedItemIds: ImmutableSet<String> = items
+        .filter { it.parentId in itemById }
+        .map { it.id }
+        .toPersistentSet()
+    val nestingParentIds: ImmutableMap<String, String> = snapshot
+        .nestingParents(selectedListId)
+        .toImmutableMap()
     val addingInline: Boolean = pendingEntries.any { it.saving }
-    val visiblePendingEntries: ImmutableList<ShoppingEntryUi> =
-        pendingEntries
-            .filter { entry ->
-                entry.item.listId == selectedListId &&
-                    snapshot.items.none { it.id == entry.item.id }
-            }
-            .toImmutableList()
-    /**
-     * Unchecked rows in display order. The newest line below a row is closest to it, matching the
-     * server, which always inserts directly below the anchor.
-     */
+    val visiblePendingEntries: ImmutableList<ShoppingEntryUi> = pendingEntries
+        .filter { entry ->
+            entry.item.listId == selectedListId &&
+                snapshot.items.none { it.id == entry.item.id }
+        }
+        .toImmutableList()
+    // Unchecked rows in display order. The newest line below a row is closest to it, matching the
+    // server, which always inserts directly below the anchor.
     val uncheckedRows: ImmutableList<ShoppingRowUi> = buildList {
         val anchored = visiblePendingEntries.filter { it.afterId != null }.groupBy { it.afterId }
         val placed = mutableSetOf<String>()
@@ -148,7 +168,10 @@ data class ShoppingState(
             add(ShoppingRowUi.Item(item = item, indented = item.id in indentedItemIds))
             addBelow(
                 id = item.id,
-                indented = snapshot.placeBelow(item = item, afterId = item.id).first().parentId != null,
+                indented = snapshot
+                    .placeBelow(item = item, afterId = item.id)
+                    .first()
+                    .parentId != null,
             )
         }
         visiblePendingEntries
@@ -157,13 +180,31 @@ data class ShoppingState(
         if (draftAfterId != null && none { it is ShoppingRowUi.Draft })
             add(ShoppingRowUi.Draft(indented = false))
     }.toImmutableList()
-    val canAddInline: Boolean =
-        inlineName.isNotBlank() && selectedList != null && !busy && !refreshing
-    val selectedCompletedItems: ImmutableList<ShoppingItemDomain> =
-        completedItems.filter { it.id in selectedCompletedIds }.toImmutableList()
-    val allCompletedSelected: Boolean =
-        completedItems.isNotEmpty() && selectedCompletedItems.size == completedItems.size
+    // Counts lines that are still being saved.
+    val toBuyCount: Int = items.count { !it.checked } + visiblePendingEntries.size
+    // Counts ticked items whose group is still open, although they stay among the rows above.
+    val basketCount: Int = items.count { it.checked }
+    private val toBuyByList: Map<String, Int> = snapshot.activeItems
+        .filterNot { it.checked }
+        .groupingBy { it.listId }
+        .eachCount()
+    val managedLists: ImmutableList<ShoppingManagedListUi> = snapshot.lists
+        .sortedBy { it.name.lowercase() }
+        .map { list ->
+            ShoppingManagedListUi(
+                list = list,
+                toBuyCount = toBuyByList[list.id] ?: 0,
+                selected = list.id == selectedListId,
+            )
+        }
+        .toImmutableList()
+    val canArchive: Boolean = activeLists.size > 1 // The household always keeps one to write on.
+    val canAddInline: Boolean = inlineName.isNotBlank() &&
+        selectedList != null &&
+        !busy &&
+        !refreshing
 
-    val moveTargets: ImmutableList<ShoppingListDomain> =
-        activeLists.filterNot { it.id == (movingItem?.listId ?: selectedListId) }.toImmutableList()
+    val moveTargets: ImmutableList<ShoppingListDomain> = activeLists
+        .filterNot { it.id == (movingItem?.listId ?: selectedListId) }
+        .toImmutableList()
 }

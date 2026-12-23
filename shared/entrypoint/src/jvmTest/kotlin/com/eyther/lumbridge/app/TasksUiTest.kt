@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -32,7 +33,6 @@ class TasksUiTest {
     fun titleOnlyQuickAddStaysOnHomeAndTasksCanBeCompletedAndReopened() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_add_task"))
             onNodeWithTag("home_add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Fix hallway lamp")
             onNodeWithTag("task_notification").assertDoesNotExist()
@@ -41,9 +41,9 @@ class TasksUiTest {
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
             onNodeWithTag("home_content").assertIsDisplayed()
-            onNodeWithText("Task added").assertExists()
+            onNodeWithText("Chore added").assertExists()
             onNodeWithContentDescription("Back").assertDoesNotExist()
-            onNodeWithText("All tasks").performScrollTo().performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
@@ -53,7 +53,8 @@ class TasksUiTest {
             waitUntil(timeoutMillis = 6_000) {
                 onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("tasks_completed").performScrollTo().performClick()
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
+            onNodeWithTag("tasks_completed").performClick()
             // Completed rows are lazy: scroll the list until the reopened task is composed.
             onNodeWithTag("tasks_content")
                 .performScrollToNode(hasContentDescription("Fix hallway lamp"))
@@ -69,7 +70,7 @@ class TasksUiTest {
     fun dateRepeatAndNotificationAreOptionalAndCanBeRemovedBeforeSaving() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Water balcony plants")
@@ -80,15 +81,15 @@ class TasksUiTest {
             capture("task-calendar-equal-actions")
             onNodeWithTag("confirm_task_date").performClick()
             onNodeWithTag("task_notification").assertIsOff()
-            onNodeWithText("Daily").performScrollTo().performClick()
+            onNodeWithTag("task_repeat_daily").performScrollTo().performClick()
             onNodeWithTag("task_notification").performScrollTo().performClick()
             onNodeWithTag("task_time").performScrollTo().performClick()
             onNodeWithTag("confirm_task_time").performClick()
             capture("task-schedule-light")
-            onNodeWithContentDescription("Remove due date").performScrollTo().performClick()
+            onNodeWithTag("task_anytime").performScrollTo().performClick()
             onNodeWithTag("task_notification").assertDoesNotExist()
             onNodeWithTag("task_time").assertDoesNotExist()
-            onNodeWithText("Daily").assertDoesNotExist()
+            onNodeWithTag("task_repeat_none").assertIsSelected()
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Water balcony plants"))
@@ -99,10 +100,10 @@ class TasksUiTest {
     fun taskActionsAndFiveTabsFitANarrowViewportWithLargeText() =
         runSkikoComposeUiTest(size = Size(360f, 640f), density = Density(1f, 1.3f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("navigation_money").assertIsDisplayed()
-            onNodeWithTag("navigation_household").assertIsDisplayed()
+            onNodeWithTag("navigation_house").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
             capture("tasks-dark-narrow")
             onNodeWithTag("add_task").performClick()
@@ -113,6 +114,27 @@ class TasksUiTest {
             awaitSheetDismissed()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Book a boiler service"))
             onNodeWithContentDescription("Book a boiler service").assertIsDisplayed()
+        }
+
+    @Test
+    fun theWeekOpensIntoAMonthAndTheWayBackToTodayIsOneTap() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            startApp()
+            onNodeWithTag("navigation_plan").performClick()
+            awaitLoadedDestination("tasks_content")
+            onNodeWithTag("calendar_today").assertDoesNotExist()
+            onNodeWithTag("calendar_toggle").performClick()
+            onNodeWithText("Show week").assertExists()
+            capture("plan-month")
+            onNodeWithTag("calendar_next").performClick()
+            onNodeWithTag("calendar_today").performClick()
+            onNodeWithTag("calendar_today").assertDoesNotExist()
+            onNodeWithTag("plan_kind_bills").performClick()
+            onNodeWithText("Water the plants").assertDoesNotExist()
+            onNodeWithTag("tasks_content").performScrollToNode(hasText("Internet"))
+            capture("plan-bills")
+            onNodeWithText("Internet").performClick()
+            awaitLoadedDestination("expenses_content")
         }
 
     private fun SkikoComposeUiTest.startApp(theme: String = "LIGHT") {

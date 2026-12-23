@@ -11,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.InfoRow
+import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
@@ -23,13 +25,15 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_everyday
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_date
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_money_sent_by
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_received_by
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_when
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_got
+import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_paid
+import com.eyther.lumbridge.features.expenses.presentation.components.DetailRow
 import com.eyther.lumbridge.features.expenses.presentation.components.PaymentDetailsLoading
 import com.eyther.lumbridge.features.expenses.presentation.components.PaymentDetailsSummaryCard
 import com.eyther.lumbridge.features.expenses.presentation.model.PaymentDetailsUi
+import com.eyther.lumbridge.features.expenses.presentation.model.PaymentPersonUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentDetailsScreenViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,29 +103,44 @@ private fun InnerPaymentDetailsScreen(
                 item(key = "summary") { PaymentDetailsSummaryCard(details = payment) }
                 item(key = "context") {
                     GroupedSurface {
-                        InfoRow(
-                            label = stringResource(Res.string.ui_money_sent_by),
-                            value = payment.fromName ?: stringResource(Res.string.former_member),
+                        DetailRow(
+                            title = payment.from.name ?: stringResource(Res.string.former_member),
+                            description = stringResource(Res.string.payment_who_paid),
+                            leading = { PersonMark(person = payment.from) },
                         )
                         LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.ui_received_by),
-                            value = payment.toName ?: stringResource(Res.string.former_member),
+                        DetailRow(
+                            title = payment.to.name ?: stringResource(Res.string.former_member),
+                            description = stringResource(Res.string.payment_who_got),
+                            leading = { PersonMark(person = payment.to) },
                         )
                         LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_date),
-                            value = calendarDateText(payment.occurredOn),
+                        DetailRow(
+                            title = calendarDateText(payment.occurredOn),
+                            description = stringResource(Res.string.payment_when),
+                            leading = { IconTile(glyph = Glyph.CALENDAR) },
                         )
                         LoomDivider()
-                        InfoRow(
-                            label = stringResource(Res.string.detail_account),
-                            value =
-                                if (payment.isEveryday) stringResource(Res.string.account_everyday)
-                                else payment.accountName,
+                        DetailRow(
+                            title = if (payment.isEveryday) {
+                                stringResource(Res.string.account_everyday)
+                            } else {
+                                payment.accountName
+                            },
+                            description = stringResource(Res.string.detail_account),
+                            leading = { IconTile(glyph = payment.accountGlyph) },
                         )
                     }
                 }
             }
     }
+}
+
+@Composable
+private fun PersonMark(person: PaymentPersonUi) {
+    MemberAvatar(
+        memberId = person.id,
+        name = person.name.orEmpty(),
+        picturePath = person.avatarPath,
+    )
 }

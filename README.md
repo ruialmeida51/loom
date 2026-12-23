@@ -30,10 +30,10 @@ Nested shopping and receipts: [Shopping groups](docs/screenshots/shopping-nested
 
 - Google sign-in, separate email login/registration/verification screens, password visibility controls, and code resend with a cooldown. Existing accounts can also request an email sign-in code.
 - Separate household selection, creation and invitation-joining screens, each with its own ViewModel.
-- Home, Shopping, Money, Tasks and More tabs, with compact Home quick actions, a full Tasks list and secondary News under More and on Home. Household selection and global My account follow Plannot’s portal pattern.
-- Multiple households, owner invitations, quick switching, and restoring the last accessible household. My account is available before the first household exists.
+- Home, Shopping, Plan, Money and House tabs, with one-tap adding on Home, chores and bills by day in Plan, everyone at home in House and News from Home. Household selection and the You page follow Plannot’s portal pattern.
+- Multiple households, owner invitations, quick switching, and restoring the last accessible household. You is available before the first household exists.
 - Named shared shopping lists with aligned Enter-to-add, completed-item selection and bulk deletion, Keep-style swipe nesting, optional editing, undo, favorites, moving items, and list rename/archive/restore/delete.
-- Household tasks with optional dates/notifications, daily/weekly repeats and completion feedback.
+- Household tasks with optional dates/notifications, daily/weekly/monthly/yearly repeats and completion feedback.
 - Short skeleton transitions for first loads and pull-to-refresh, preserving drafts and scroll underneath, compact Home shopping previews and six-character household invitations.
 - Independent Everyday and trip/event accounts with one currency each and household-member participants.
 - Dedicated expense entry/detail/editing, equal/weighted-share/exact-amount/percentage splits with steppers, who-pays-whom balances and repayments. Attach one private receipt photo from the camera/gallery, retry an upload without repeating the expense, and zoom to read or confirm deletion.
@@ -45,7 +45,7 @@ Nested shopping and receipts: [Shopping groups](docs/screenshots/shopping-nested
 - A dedicated desktop preview with isolated demo data sources and sample households. Production screens and data sources contain no demo branches.
 - Feature-owned string/plural resources, localized validation messages, accessibility labels, and named Gradle project references.
 - Optional Android Firebase Analytics with explicit consent, no household content in events, and advertising identifiers disabled.
-- Public privacy, terms and account-deletion pages linked from authentication and My account, plus signed Firebase builds and explicit Play internal-draft releases with GitHub release tags.
+- Public privacy, terms and account-deletion pages linked from authentication and You, plus signed Firebase builds and explicit Play internal-draft releases with GitHub release tags.
 
 Recurring schedules generate monthly expense records; repayments record money you have already sent or received. Pausing skips future entries, resuming skips paused months, and cancellation preserves recorded expense history.
 
@@ -69,6 +69,7 @@ shared/
   core/                      Generic utilities, encrypted storage, transport, theme, navigation
   entrypoint/                App entry points, navigation Hosts, iOS framework
     .../app/demo/            Dedicated preview entry point, fixtures, and demo port implementations
+  navigation/                Notification destinations and Host ViewModels no feature owns
   di/                        Central annotated application/household providers and graph assembly
   features/
     authentication/          domain/ · data/ · presentation/
@@ -79,8 +80,9 @@ shared/
     tasks/                   domain/ · data/ · presentation/
     expenses/                domain/ · data/ · presentation/
     feed/                    domain/ · data/ · presentation/
-    insights/                domain/ · data/ · presentation/
+    insights/                domain/ · data/
     settings/                domain/ · data/ · presentation/
+    admin/                   domain/ · data/ · presentation/
     analytics/               domain/ · data/ · presentation/
     legal/                   domain/ · data/ · presentation/
 supabase/                    Versioned schema, functions, schedules, database integration tests
@@ -126,11 +128,12 @@ For the desktop development preview, `desktopApp` starts the dedicated `LoomDemo
 ./gradlew :shared:di:jvmTest :shared:core:jvmTest \
   :shared:features:authentication:jvmTest :shared:features:analytics:jvmTest \
   :shared:features:account:jvmTest :shared:features:home:jvmTest \
-  :shared:features:settings:jvmTest \
+  :shared:features:settings:jvmTest :shared:features:admin:jvmTest \
   :shared:features:household:jvmTest :shared:features:shopping:jvmTest \
   :shared:features:expenses:jvmTest :shared:features:feed:jvmTest \
   :shared:features:insights:jvmTest :shared:features:tasks:jvmTest \
   :shared:entrypoint:jvmTest :androidApp:assembleDebug
+./gradlew detekt :tools:detekt-rules:test
 python3 tools/audit_project.py
 python3 -m unittest discover -s tools/tests -p 'test_*.py'
 node --test tools/tests/*.mjs
@@ -139,6 +142,8 @@ cd supabase/functions
 deno task check
 deno task test
 ```
+
+CI runs once for a pull request into `main`: fast checks first, then only the jobs `tools/plan_ci.py` picks for the changed files. Pull requests stacked on another branch wait until they point at `main`. After a merge, `main` repeats only what the pull request did not already pass with the same files, plus the iOS release archive, which pull requests build only when they touch iOS or Gradle files.
 
 The database test starts a disposable PostgreSQL container, applies the migrations, tests authorization and finance invariants, and removes the container. It never touches the hosted project. Compose tests exercise multi-list creation/rename/archive/restore, item editing and undo, household switching, creating and controlling recurring expenses, navigation, and theme switching; screenshots are saved under `build/screenshots`.
 

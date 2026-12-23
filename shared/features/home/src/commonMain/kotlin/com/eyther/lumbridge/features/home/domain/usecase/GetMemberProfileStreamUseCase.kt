@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.home.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
@@ -45,9 +46,11 @@ class GetMemberProfileStreamUseCase(
             }
         }
 
-    private suspend fun loadHandles(memberId: String): PaymentHandlesDomain? =
-        (getPaymentHandlesUseCase(userIds = listOf(memberId)) as? AppResult.Success)
-            ?.value
+    private suspend fun loadHandles(memberId: String): PaymentHandlesDomain? {
+        val handles = getPaymentHandlesUseCase(userIds = listOf(memberId))
+            .getOrNull()
             ?.firstOrNull()
-            ?.takeUnless { it.isEmpty }
+
+        return if (handles?.isEmpty == true) null else handles
+    }
 }

@@ -84,7 +84,7 @@ class StoreScreenshotsCapture {
             awaitLoadedDestination(tag = "shopping_content")
             save("shopping")
 
-            onNodeWithTag("navigation_tasks").tap()
+            onNodeWithTag("navigation_plan").tap()
             awaitLoadedDestination(tag = "tasks_content")
             save("tasks")
 

@@ -55,7 +55,7 @@ class SafetyAndDetailsUiTest {
             onNodeWithTag("sign_out").performClick()
             onNodeWithTag("confirm_sign_out").assertIsDisplayed()
             capture("sign-out-confirmation-dark")
-            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Stay").performClick()
             onNodeWithTag("account_content").assertIsDisplayed()
             onNodeWithTag("confirm_sign_out").assertDoesNotExist()
             onNodeWithTag("sign_out").performClick()
@@ -68,50 +68,50 @@ class SafetyAndDetailsUiTest {
     fun deletingARecurringTaskIsExplicitAndCancelKeepsTheTask() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, 1.3f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_tasks").performClick()
+            onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
-            onNodeWithContentDescription("Task options: Water the plants")
+            onNodeWithContentDescription("Chore options: Water the plants")
                 .performScrollTo()
                 .performClick()
             onNodeWithText("Delete").performClick()
-            onNodeWithText("Delete task?").assertIsDisplayed()
+            onNodeWithText("Delete chore?").assertIsDisplayed()
             onNodeWithText("Future repetitions will also stop.", substring = true).assertExists()
             capture("task-delete-confirmation-dark-narrow")
             onNodeWithText("Cancel").performClick()
             onNodeWithContentDescription("Water the plants").assertExists()
-            onNodeWithContentDescription("Task options: Water the plants")
+            onNodeWithContentDescription("Chore options: Water the plants")
                 .performScrollTo()
                 .performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_task").performClick()
             onNodeWithTag("confirm_delete_task").assertDoesNotExist()
             onNodeWithContentDescription("Water the plants").assertDoesNotExist()
-            onNodeWithText("Task deleted").assertExists()
+            onNodeWithText("Chore deleted").assertExists()
         }
 
     @Test
     fun householdDetailsAndInvitationRevocationKeepTheCodeUntilConfirmed() =
         runSkikoComposeUiTest(size = Size(440f, 800f)) {
             startApp()
-            onNodeWithTag("navigation_household").performClick()
+            onNodeWithTag("navigation_house").performClick()
+            awaitLoadedDestination("house_content")
+            onNodeWithTag("house_menu").performClick()
+            onNodeWithText("Household details").performClick()
             awaitLoadedDestination("household_details_content")
-            onNodeWithText("Currency").assertIsDisplayed()
-            onNodeWithText("Time zone").assertIsDisplayed()
+            onNodeWithText("EUR, Lisbon time").assertIsDisplayed()
             onNodeWithText("Owner").assertExists()
             capture("household-details-light")
             onNodeWithTag("create_invitation").performScrollTo().performClick()
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("active_invitation_code").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("ABC234").assertExists()
+            onNodeWithText("ABC 234").assertExists()
             capture("household-invitation-light")
-            onNodeWithTag("invitation_actions").performScrollTo().performClick()
-            onNodeWithText("Revoke").performClick()
+            onNodeWithTag("revoke_invitation").performScrollTo().performClick()
             onNodeWithTag("confirm_household_action").assertIsDisplayed()
-            onNodeWithText("Cancel").performClick()
-            onNodeWithText("ABC234").assertExists()
-            onNodeWithTag("invitation_actions").performClick()
-            onNodeWithText("Revoke").performClick()
+            onNodeWithText("Keep code").performClick()
+            onNodeWithText("ABC 234").assertExists()
+            onNodeWithTag("revoke_invitation").performScrollTo().performClick()
             onNodeWithTag("confirm_household_action").performClick()
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty() &&
@@ -124,9 +124,9 @@ class SafetyAndDetailsUiTest {
     fun tappingAHousemateOpensTheirProfileWithPaymentDetailsBalanceAndTasks() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp()
-            onNodeWithTag("navigation_household").performClick()
-            awaitLoadedDestination("household_details_content")
-            onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
+            onNodeWithTag("navigation_house").performClick()
+            awaitLoadedDestination("house_content")
+            onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").performClick()
             awaitLoadedDestination("member_profile")
             onNodeWithTag("member_profile_picture").assertIsDisplayed()
             onNodeWithTag("member_balance").assertExists()
@@ -134,7 +134,7 @@ class SafetyAndDetailsUiTest {
                 .performScrollToNode(hasTestTag("member_payment"))
             onNodeWithTag("pay_mbway").assertExists()
             onNodeWithTag("pay_paypal").assertExists()
-            onNodeWithText("Tasks").assertExists()
+            onNodeWithText("Alex’s chores").assertExists()
             capture("member-profile-light")
         }
 
@@ -142,9 +142,9 @@ class SafetyAndDetailsUiTest {
     fun aHousematesProfileReadsInTheDarkTheme() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp(theme = "DARK")
-            onNodeWithTag("navigation_household").performClick()
-            awaitLoadedDestination("household_details_content")
-            onNodeWithTag("member_${DemoHouseholdStore.ALEX}").performScrollTo().performClick()
+            onNodeWithTag("navigation_house").performClick()
+            awaitLoadedDestination("house_content")
+            onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").performClick()
             awaitLoadedDestination("member_profile")
             capture("member-profile-dark")
         }
@@ -153,7 +153,10 @@ class SafetyAndDetailsUiTest {
     fun splitUsesStackedFullWidthActionsAndAMenuBesideTheMethod() =
         runSkikoComposeUiTest(size = Size(360f, 740f), density = Density(1f, 1.3f)) {
             startApp()
+            // Clear of the floating button, which covers the tiles on a screen this small.
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
             onNodeWithTag("home_add_expense").performClick()
+            awaitLoadedDestination("expense_title")
             onNodeWithTag("expense_title").performTextInput("Dinner together")
             onNodeWithTag("expense_amount").performTextInput("30.00")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()
@@ -189,20 +192,24 @@ class SafetyAndDetailsUiTest {
                 startApp()
                 onNodeWithTag("open_my_account").performClick()
                 awaitLoadedDestination("account_content")
-                onNodeWithText("Preferences").assertExists()
+                onNodeWithText("Loom on this phone").assertExists()
                 onNodeWithTag("language_preference").performScrollTo().performClick()
                 onNodeWithText("Português", useUnmergedTree = true).performClick()
                 // The same screen, now in Portuguese: the switch keeps navigation where it was.
                 waitUntil(timeoutMillis = 5_000) {
-                    onAllNodesWithText("Preferências").fetchSemanticsNodes().isNotEmpty()
+                    onAllNodesWithText("O Loom neste telemóvel").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithTag("account_content").assertIsDisplayed()
-                onNodeWithText("Preferences").assertDoesNotExist()
+                onNodeWithText("Loom on this phone").assertDoesNotExist()
                 capture("language-portuguese")
                 onNodeWithTag("language_preference").performScrollTo().performClick()
-                onNodeWithText("Sistema", useUnmergedTree = true).performClick()
+                onNode(
+                    hasText("Como o telemóvel") and hasAnyAncestor(hasTestTag("language_menu")),
+                    useUnmergedTree = true,
+                )
+                    .performClick()
                 waitUntil(timeoutMillis = 5_000) {
-                    onAllNodesWithText("Preferences").fetchSemanticsNodes().isNotEmpty()
+                    onAllNodesWithText("Loom on this phone").fetchSemanticsNodes().isNotEmpty()
                 }
                 onNodeWithTag("account_content").assertIsDisplayed()
             } finally {

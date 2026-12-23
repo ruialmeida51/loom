@@ -1,22 +1,19 @@
 package com.eyther.lumbridge.features.household.presentation.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.member_selector_choose
@@ -26,52 +23,55 @@ import org.jetbrains.compose.resources.stringResource
 /** Compact picker row with ID-based selection, even when two members share a nickname. */
 @Composable
 fun MemberPickerRow(
-    label: String,
+    label: String?,
     members: List<MemberDomain>,
     selectedId: String,
-    onSelected: (String) -> Unit,
+    onSelected: (memberId: String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     currentUserId: String? = null,
-    emphasisColor: Color = Color.Unspecified,
+    /** Says more than the name, such as "Alex paid". */
+    title: String? = null,
     /** A short qualifier shown after a name, such as "Guest" for people outside the household. */
-    qualifier: (MemberDomain) -> String? = { null },
+    qualifier: (member: MemberDomain) -> String? = { null },
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedMember = members.firstOrNull { it.id == selectedId }
     val you = stringResource(Res.string.member_selector_you)
+    fun nameOf(member: MemberDomain): String {
+        val name = if (member.id == currentUserId) you else member.name
+        return qualifier(member)?.let { "$name · $it" } ?: name
+    }
     NavigationRow(
-        title =
-            if (selectedMember != null && selectedMember.id == currentUserId) you
-            else
-                selectedMember?.let { member ->
-                    qualifier(member)?.let { "${member.name} · $it" } ?: member.name
-                } ?: stringResource(Res.string.member_selector_choose),
+        modifier = modifier,
+        title = title
+            ?: selectedMember?.let { nameOf(it) }
+            ?: stringResource(Res.string.member_selector_choose),
         description = label,
-        glyph = Glyph.PERSON,
+        glyph = if (selectedMember == null) Glyph.PERSON else null,
+        leading = selectedMember?.let { member ->
+            {
+                MemberAvatar(
+                    memberId = member.id,
+                    name = member.name,
+                    picturePath = member.avatarPath,
+                )
+            }
+        },
         onClick = { expanded = true },
         enabled = enabled,
-        emphasisColor = emphasisColor,
-        modifier = modifier,
         trailingContent = {
             Box(modifier = Modifier.testTag("member_menu_anchor")) {
                 LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
-                DropdownMenu(
-                    expanded = expanded && enabled,
-                    onDismissRequest = { expanded = false },
+                LoomMenu(
                     modifier = Modifier.testTag("member_menu"),
+                    expanded = expanded && enabled,
+                    onDismiss = { expanded = false },
                 ) {
                     members.forEach { member ->
-                        DropdownMenuItem(
-                            modifier = Modifier.semantics { selected = member.id == selectedId },
-                            text = {
-                                val name = if (member.id == currentUserId) you else member.name
-                                Text(qualifier(member)?.let { "$name · $it" } ?: name)
-                            },
-                            trailingIcon = {
-                                if (member.id == selectedId)
-                                    LoomIcon(glyph = Glyph.CHECK, decorative = true)
-                            },
+                        LoomMenuItem(
+                            text = nameOf(member),
+                            selected = member.id == selectedId,
                             onClick = {
                                 expanded = false
                                 onSelected(member.id)

@@ -2,8 +2,15 @@
 
 Adapted from Plannot `ai/PATTERNS_NAVIGATION.md`.
 
-Hosts own serializable typed routes, back stacks and shared ViewModels. Each distinct navigable
-workflow owns its Screen/contract/VM. Ordinary filters and create/edit variants can share a form.
+A Host owns a Navigator, its serializable typed routes and, per route, the ViewModel and the sheet
+controller. Something without a navigator is a Screen or a component, not a Host. Each page owns its
+Screen/contract/VM and loads its own data; ordinary filters and create/edit variants can share a form.
+An `…HostViewModel` holds only what crosses pages, such as a sheet opened from two of them or what a
+closed form reports. `Register…BottomSheets` in `navigation/bottomsheet` registers a page's sheets, and
+`HandleBottomSheet` opens the one its state asks for; a plain date or month picker is opened directly.
+A page that saves without a sheet over it sets `backEnabled` and `BusyNavigationGuard`, because leaving
+it ends its ViewModel and the write with it. Redirects (a notification, another tab) are a
+typed `RedirectTo` in VM state: a private `HandleRedirects` navigates and reports it as handled.
 Use HorizontalSlideNavDisplay within feature flows and DefaultNavDisplay for peer roots.
 System/predictive Back and toolbar Back use the same direction. Back on peer roots returns Home;
 only Home exits. Sheet cancel/Back never commits a draft or removes the parent form.

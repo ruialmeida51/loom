@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
@@ -9,7 +10,7 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSo
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 class GetExpenseFormUseCase(
     private val expenseAccountDataSource: ExpenseAccountDataSource,
@@ -29,11 +30,19 @@ class GetExpenseFormUseCase(
                 else expenseAccountDataSource.getReferenceAccount(id = accountId).getOrThrow()
             }
             val membersRequest = async {
-                if (expenseId != null)
-                    householdDataSource.getMemberHistory(householdId = context.id).getOrThrow()
-                else if (refreshReferences)
-                    householdDataSource.getMembers(householdId = context.id).getOrThrow()
-                else householdDataSource.getMemberReferences(householdId = context.id).getOrThrow()
+                when {
+                    expenseId != null -> {
+                        householdDataSource.getMemberHistory(householdId = context.id).getOrThrow()
+                    }
+                    refreshReferences -> {
+                        householdDataSource.getMembers(householdId = context.id).getOrThrow()
+                    }
+                    else -> {
+                        householdDataSource
+                            .getMemberReferences(householdId = context.id)
+                            .getOrThrow()
+                    }
+                }
             }
             val expenseRequest = async {
                 expenseId?.let { getExpenseUseCase(id = it, accountId = accountId).getOrThrow() }
@@ -42,9 +51,8 @@ class GetExpenseFormUseCase(
                 if (expenseId != null) emptyList()
                 else
                     // A missing list only hides the choice; the expense still goes to its account.
-                    (runCatching { expenseAccountDataSource.stream().first() }.getOrNull()
-                            as? AppResult.Success)
-                        ?.value
+                    expenseAccountDataSource.stream().firstOrNull()
+                        ?.getOrNull()
                         ?.filter { it.canAddExpense(userId = context.userId) }
                         .orEmpty()
             }
@@ -52,18 +60,16 @@ class GetExpenseFormUseCase(
             val expense = expenseRequest.await()
             ExpenseFormDomain(
                 account = account,
-                members =
-                    account.withGuests(membersRequest.await()).filter {
-                        it.id in account.participantIds &&
-                            (it.active ||
-                                it.id == expense?.paidBy ||
-                                it.id in expense?.shares.orEmpty())
-                    },
+                members = account.withGuests(membersRequest.await()).filter {
+                    it.id in account.participantIds &&
+                        (it.active ||
+                            it.id == expense?.paidBy ||
+                            it.id in expense?.shares.orEmpty())
+                },
                 expense = expense,
-                accounts =
-                    accountsRequest.await().ifEmpty {
-                        if (expenseId == null) listOf(account) else emptyList()
-                    },
+                accounts = accountsRequest.await().ifEmpty {
+                    if (expenseId == null) listOf(account) else emptyList()
+                },
             )
         }
     }

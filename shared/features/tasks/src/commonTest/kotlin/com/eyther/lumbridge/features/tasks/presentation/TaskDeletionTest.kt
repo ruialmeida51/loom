@@ -3,7 +3,9 @@ package com.eyther.lumbridge.features.tasks.presentation
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.tasks.data.fixtures.BillFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCompletionFixtureDataSource
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -57,6 +59,8 @@ class TaskDeletionTest {
                     removeTaskUseCase = RemoveTaskUseCase(source),
                     assignTaskUseCase = AssignTaskUseCase(source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                    getActiveBillsStreamUseCase = BillFixtureDataSource().useCase,
+                    logManager = LogManager(),
                 )
                 .also { store.put("tasks", it) }
         try {

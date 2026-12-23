@@ -48,40 +48,38 @@ class DemoExpenseAccountDataSource(private val store: DemoHouseholdStore) :
         val account = accounts.value.first { it.id == accountId }
         requireDomain(account.acceptsGuests) { ExpenseAccountError.GuestsNotOnEveryday() }
         val saved = guest.copy(version = guest.version + 1)
-        val guests =
-            if (account.guests.any { it.id == guest.id })
-                account.guests.map { if (it.id == guest.id) saved else it }
-            else account.guests + saved
+        val guests = if (account.guests.any { it.id == guest.id }) {
+            account.guests.map { if (it.id == guest.id) saved else it }
+        } else {
+            account.guests + saved
+        }
         replace(account.copy(guests = guests))
     }
 
     override suspend fun removeGuest(accountId: String, guest: ExpenseGuestDomain) = safeCall {
         val account = accounts.value.first { it.id == accountId }
-        val spent =
-            store.expenses.value
-                .filter { it.accountId == accountId }
-                .sumOf { expense ->
-                    (if (expense.paidBy == guest.id) expense.amountMinor else 0L) -
-                        (expense.shares[guest.id] ?: 0L)
+        val spent = store.expenses.value
+            .filter { it.accountId == accountId }
+            .sumOf { expense ->
+                (if (expense.paidBy == guest.id) expense.amountMinor else 0L) -
+                    (expense.shares[guest.id] ?: 0L)
+            }
+        val settled = store.settlements.value
+            .filter { it.accountId == accountId }
+            .sumOf { settlement ->
+                when (guest.id) {
+                    settlement.from -> settlement.amountMinor
+                    settlement.to -> -settlement.amountMinor
+                    else -> 0L
                 }
-        val settled =
-            store.settlements.value
-                .filter { it.accountId == accountId }
-                .sumOf { settlement ->
-                    when (guest.id) {
-                        settlement.from -> settlement.amountMinor
-                        settlement.to -> -settlement.amountMinor
-                        else -> 0L
-                    }
-                }
+            }
         requireDomain(spent + settled == 0L) { ExpenseAccountError.GuestHasBalance() }
         replace(
             account.copy(
-                guests =
-                    account.guests.map {
-                        if (it.id == guest.id) it.copy(removed = true, version = it.version + 1)
-                        else it
-                    },
+                guests = account.guests.map {
+                    if (it.id == guest.id) it.copy(removed = true, version = it.version + 1)
+                    else it
+                },
             ),
         )
     }

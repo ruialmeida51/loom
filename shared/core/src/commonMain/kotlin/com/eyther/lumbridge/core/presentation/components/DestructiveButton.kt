@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.core.presentation.components.button.DefaultLoomButton
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
 
 /** Destructive secondary action with a visible boundary and request progress. */
 @Composable
@@ -17,14 +18,17 @@ fun DestructiveButton(
     filled: Boolean = false,
 ) {
     DefaultLoomButton(
+        modifier = modifier,
         text = text,
         onClick = onClick,
-        modifier = modifier,
         enabled = enabled,
         loading = loading,
-        containerColor = if (filled) MaterialTheme.colorScheme.error else Color.Transparent,
-        contentColor =
-            if (filled) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
+        containerColor = if (filled) LoomColors.destructiveAction else Color.Transparent,
+        contentColor = if (filled) {
+            LoomColors.onAction
+        } else {
+            MaterialTheme.colorScheme.error
+        },
         outlineColor = if (filled) null else MaterialTheme.colorScheme.error,
     )
 }

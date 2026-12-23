@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -42,7 +43,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Lisbon weekend")
+            onNodeWithTag("account_name").performTextInput("Lisbon weekend")
             onNodeWithText("GBP").performClick()
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -65,7 +66,7 @@ class FinancialFlowsUiTest {
             onNodeWithText("Beach groceries").assertDoesNotExist()
             selectAccount("Lisbon weekend")
             onNodeWithText("Beach groceries").assertExists()
-            onNodeWithTag("balances_view_balances").performClick()
+            onNodeWithTag("see_balances").performClick()
             capture("trip-balances-light")
             onAllNodesWithTag("record_payment").onFirst().performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -77,6 +78,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("record_repayment_submit").fetchSemanticsNodes().isEmpty()
             }
+            onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             capture("trip-accounts-light")
@@ -86,7 +88,7 @@ class FinancialFlowsUiTest {
     fun expenseDetailsEditAndDeleteReturnToTheSameAccount() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Electrician")
             onNodeWithTag("expense_amount").performTextInput("12.00")
             onNodeWithTag("save_expense").performClick()
@@ -108,7 +110,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("expense_amount").performTextReplacement("18.00")
             onNodeWithTag("save_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Expense details").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("expense_details_content").fetchSemanticsNodes().isNotEmpty()
             }
             awaitLoadedDestination(tag = "expense_details_content")
             onNodeWithText("Electrician final").assertExists()
@@ -118,7 +120,7 @@ class FinancialFlowsUiTest {
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Expense details").fetchSemanticsNodes().isEmpty()
+                onAllNodesWithTag("expense_details_content").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithTag("expenses_content").assertIsDisplayed()
             onNodeWithText("Electrician final").assertDoesNotExist()
@@ -129,7 +131,7 @@ class FinancialFlowsUiTest {
     fun percentagesAndExactAmountsHaveFocusedEditorsAndPreserveTheDraft() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
-            onNodeWithText("Add expense").performScrollTo().performClick()
+            onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_title").performTextInput("Shared dinner")
             onNodeWithTag("expense_amount").performTextInput("12.00")
             onNodeWithTag("split_method_pill").performScrollTo().performClick()
@@ -138,8 +140,8 @@ class FinancialFlowsUiTest {
             onNodeWithContentDescription("Share for Alex").performTextReplacement("40")
             onNodeWithContentDescription("Share for Sam").performTextReplacement("0")
             onNodeWithTag("confirm_expense_split").performClick()
-            onNodeWithText("Percentages", substring = true).assertExists()
-            onNodeWithText("Split").performClick()
+            onNodeWithText("Split by percentages").assertExists()
+            onNodeWithTag("split_method_pill").performScrollTo().performClick()
             onNodeWithText("€7.20").assertExists()
             onNodeWithContentDescription("Share for You").assertTextContains("60")
             onNodeWithTag("split_method_amounts").performClick()
@@ -148,8 +150,8 @@ class FinancialFlowsUiTest {
             onNodeWithContentDescription("Share for Sam").performTextReplacement("0.00")
             onNodeWithTag("confirm_expense_split").performClick()
             onNodeWithTag("expense_title").assertTextContains("Shared dinner")
-            onNodeWithText("Category").assertExists()
-            onNodeWithText("Date").performScrollTo().performClick()
+            onNodeWithTag("expense_category_picker").assertExists()
+            onNodeWithTag("expense_date").performScrollTo().performClick()
             onNodeWithTag("form_sheet").assertIsDisplayed()
             capture("expense-date-light")
             onNodeWithTag("confirm_expense_date").performClick()
@@ -160,6 +162,8 @@ class FinancialFlowsUiTest {
     fun splitControlsAndFooterStayReachableOnANarrowScreenWithLargerText() =
         runSkikoComposeUiTest(size = Size(360f, 640f), density = Density(1f, 1.4f)) {
             startApp()
+            // Reading on to the news lifts the tiles clear of the floating button.
+            onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_feed_preview"))
             onNodeWithTag("home_add_expense").performScrollTo().performClick()
             onNodeWithTag("expense_amount").performTextInput("30.00")
             onNodeWithTag("expense_title").performTextInput("Weekend food")
@@ -184,7 +188,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("All accounts").performClick()
             onNodeWithText("New trip or event").performClick()
-            onNodeWithText("Account name").performTextInput("Summer rental")
+            onNodeWithTag("account_name").performTextInput("Summer rental")
             onNodeWithText("GBP").performClick()
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -194,7 +198,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("add_expense").performClick()
             onNodeWithTag("expense_title").performTextInput("Cottage rent")
             onNodeWithTag("expense_amount").performTextInput("90.00")
-            onNodeWithText("Category").assertExists()
+            onNodeWithTag("expense_category_picker").assertExists()
             onNodeWithTag("expense_recurring").performScrollTo().performClick()
             onNodeWithTag("save_expense").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -204,7 +208,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("£90.00", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("£90.00", substring = true).assertExists()
+            onNodeWithTag("bills_monthly_total").assertTextEquals("£90.00 a month")
             onNodeWithTag("recurring_actions_Cottage rent").performScrollTo().performClick()
             onNodeWithText("Pause").performClick()
             onNodeWithText("Paused").assertExists()
@@ -222,7 +226,7 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Paused").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithText("Next on", substring = true).assertExists()
+            onNodeWithTag("recurring_next_Cottage rent", useUnmergedTree = true).assertExists()
             capture("trip-recurring-light")
             onNodeWithTag("recurring_actions_Cottage rent").performClick()
             onNodeWithText("Delete").performClick()

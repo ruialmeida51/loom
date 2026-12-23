@@ -20,10 +20,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_summary_title
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_title
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut
-import com.eyther.lumbridge.features.expenses.presentation.components.formatPhone
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
@@ -62,7 +58,8 @@ suspend fun balanceShareText(
     fun name(id: String): String = names[id]?.ifBlank { null } ?: former
     fun money(minor: Long): String = MoneyDomain(minor, account.currency).formattedMagnitude()
     return buildString {
-        val summary = spending?.takeIf { !account.isDefault && it.totalMinor > 0 }
+        val hasSpending = !account.isDefault && spending != null && spending.totalMinor > 0
+        val summary = if (hasSpending) spending else null
         appendLine(
             "${account.displayIcon.shareEmoji()} " +
                 getString(
@@ -90,33 +87,27 @@ suspend fun balanceShareText(
         if (suggestions.isEmpty()) appendLine(getString(Res.string.balance_share_settled))
         else {
             appendLine(getString(Res.string.balance_share_settle_up))
-            suggestions.forEach { appendLine("• ${name(it.from)} → ${name(it.to)}: ${money(it.amountMinor)}") }
+            suggestions.forEach {
+                appendLine("• ${name(it.from)} → ${name(it.to)}: ${money(it.amountMinor)}")
+            }
             appendLine()
             appendLine(getString(Res.string.balance_share_everyone))
             balances.forEach { (id, minor) ->
-                val line =
-                    when {
-                        minor > 0 -> getString(Res.string.balance_share_owed, name(id), money(minor))
-                        minor < 0 -> getString(Res.string.balance_share_owes, name(id), money(minor))
-                        else -> getString(Res.string.balance_share_even, name(id))
-                    }
+                val line = when {
+                    minor > 0 -> getString(Res.string.balance_share_owed, name(id), money(minor))
+                    minor < 0 -> getString(Res.string.balance_share_owes, name(id), money(minor))
+                    else -> getString(Res.string.balance_share_even, name(id))
+                }
                 appendLine("• $line")
             }
         }
         // Only worth saying when the readers have someone to pay: you.
-        ownHandles
-            ?.takeIf { !it.isEmpty && suggestions.any { s -> s.to == userId } }
-            ?.let { handles ->
-                appendLine()
-                appendLine(getString(Res.string.balance_share_pay_me))
-                handles.mbwayPhone?.let { appendLine("${getString(Res.string.pay_mbway)}: ${formatPhone(it)}") }
-                handles.revolutLink()?.let {
-                    appendLine("${getString(Res.string.pay_revolut)}: ${it.removePrefix("https://")}")
-                }
-                handles.paypalProfileLink()?.let {
-                    appendLine("${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}")
-                }
-            }
+        val isOwed = suggestions.any { it.to == userId }
+        if (ownHandles != null && !ownHandles.isEmpty && isOwed) {
+            appendLine()
+            appendLine(getString(Res.string.balance_share_pay_me))
+            ownHandles.payMeLines().forEach { appendLine(it) }
+        }
         appendLine()
         append(getString(Res.string.balance_share_footer))
     }

@@ -14,7 +14,9 @@ internal fun ShoppingItemDomain.toAddRequest(): ShoppingItemRequest = ShoppingIt
     listId = listId,
 )
 
-internal fun ShoppingItemDomain.toRequest(householdId: String): SaveShoppingItemRequest = SaveShoppingItemRequest(
+internal fun ShoppingItemDomain.toRequest(
+    householdId: String,
+): SaveShoppingItemRequest = SaveShoppingItemRequest(
     householdId = householdId,
     id = id,
     name = name,
@@ -27,7 +29,9 @@ internal fun ShoppingItemDomain.toRequest(householdId: String): SaveShoppingItem
     favorite = favorite,
 )
 
-internal fun ShoppingListDomain.toRequest(householdId: String): SaveShoppingListRequest = SaveShoppingListRequest(
+internal fun ShoppingListDomain.toRequest(
+    householdId: String,
+): SaveShoppingListRequest = SaveShoppingListRequest(
     householdId = householdId,
     id = id,
     name = name,

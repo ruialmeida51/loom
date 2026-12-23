@@ -55,8 +55,8 @@ fun LoomCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = if (LoomColors.cardShadow) CardShadowElevation else 0.dp,

@@ -21,9 +21,9 @@ internal fun GoogleSignInButton(onClick: () -> Unit, loading: Boolean, enabled: 
         loading = loading,
         leadingContent = {
             Image(
+                modifier = Modifier.size(20.dp),
                 painter = painterResource(Res.drawable.google_mark),
                 contentDescription = null,
-                modifier = Modifier.size(20.dp),
             )
         },
     )

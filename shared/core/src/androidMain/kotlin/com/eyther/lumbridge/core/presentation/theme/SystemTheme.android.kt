@@ -10,11 +10,12 @@ import androidx.core.view.WindowCompat
 actual fun ApplySystemTheme(dark: Boolean) {
     val view = LocalView.current
     SideEffect {
-        val window = (view.context as? Activity)?.window
-        if (window != null)
-            WindowCompat.getInsetsController(window, view).apply {
+        val context = view.context
+        if (context is Activity) {
+            WindowCompat.getInsetsController(context.window, view).apply {
                 isAppearanceLightStatusBars = !dark
                 isAppearanceLightNavigationBars = !dark
             }
+        }
     }
 }

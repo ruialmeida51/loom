@@ -12,7 +12,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersUseCase
-import kotlinx.datetime.LocalDate
 
 class RecordSettlementUseCase(
     private val expenseDataSource: ExpenseDataSource,
@@ -39,8 +38,8 @@ class RecordSettlementUseCase(
         ) {
             ExpenseError.SettlementNotPermitted()
         }
-        val people =
-            members(id = context.id, includeInactive = true).getOrThrow().map { it.id } + guestIds
+        val people = members(id = context.id, includeInactive = true).getOrThrow().map { it.id } +
+            guestIds
         requireDomain(settlement.from in people && settlement.to in people) {
             ExpenseError.InvalidSettlementMembers()
         }

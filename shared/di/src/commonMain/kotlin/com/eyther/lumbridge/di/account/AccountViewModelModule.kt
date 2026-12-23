@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.account
 
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.SavePaymentHandlesUseCase
@@ -7,6 +8,7 @@ import com.eyther.lumbridge.features.account.domain.usecase.SetProfilePictureUse
 import com.eyther.lumbridge.features.account.domain.usecase.UpdateNicknameUseCase
 import com.eyther.lumbridge.features.account.presentation.viewmodel.AccountScreenViewModel
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
+import com.eyther.lumbridge.features.admin.domain.usecase.GetAdminAccessUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetAppLanguageStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SetLanguageUseCase
@@ -31,6 +33,8 @@ class AccountViewModelModule {
         setProfilePictureUseCase: SetProfilePictureUseCase,
         getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
         savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
+        getAdminAccessUseCase: GetAdminAccessUseCase,
+        logManager: LogManager,
     ): AccountScreenViewModelContract =
         AccountScreenViewModel(
             params = params,
@@ -44,5 +48,7 @@ class AccountViewModelModule {
             setProfilePictureUseCase = setProfilePictureUseCase,
             getPaymentHandlesUseCase = getPaymentHandlesUseCase,
             savePaymentHandlesUseCase = savePaymentHandlesUseCase,
+            getAdminAccessUseCase = getAdminAccessUseCase,
+            logManager = logManager,
         )
 }

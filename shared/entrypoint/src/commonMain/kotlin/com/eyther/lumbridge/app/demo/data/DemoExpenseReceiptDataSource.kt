@@ -19,21 +19,26 @@ class DemoExpenseReceiptDataSource(private val store: DemoHouseholdStore) :
     override suspend fun getReceipt(
         expenseId: String,
         accountId: String,
-    ): AppResult<ExpenseReceiptDomain> =
-        AppResult.Success(
-            receipts[expenseId]?.takeIf { it.accountId == accountId }
-                ?: ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
+    ): AppResult<ExpenseReceiptDomain> {
+        val receipt = receipts[expenseId]
+
+        return AppResult.Success(
+            if (receipt?.accountId == accountId) {
+                receipt
+            } else {
+                ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId)
+            },
         )
+    }
 
     override suspend fun downloadPhoto(
         receipt: ExpenseReceiptDomain,
     ): AppResult<ReceiptPhotoDomain> {
         val path = receipt.objectPath ?: return AppResult.Failure(ReceiptError.NotFound())
-        val photo =
-            photos[receipt.expenseId]
-                ?: if (path.startsWith("demo/"))
-                    ReceiptPhotoDomain(data = ByteString(loadDemoReceiptBytes()), id = path)
-                else null
+        val photo = photos[receipt.expenseId]
+            ?: if (path.startsWith("demo/"))
+                ReceiptPhotoDomain(data = ByteString(loadDemoReceiptBytes()), id = path)
+            else null
         return photo?.let { AppResult.Success(it) }
             ?: AppResult.Failure(ReceiptError.PhotoUnavailable())
     }

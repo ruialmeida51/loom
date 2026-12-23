@@ -32,10 +32,9 @@ internal constructor(
 
     private val consentMutex = Mutex()
     private var initialized = false
-    private val mutablePreferences =
-        MutableStateFlow(
-            AnalyticsPreferencesDomain(available = platform.available),
-        )
+    private val mutablePreferences = MutableStateFlow(
+        AnalyticsPreferencesDomain(available = platform.available),
+    )
 
     override fun stream(): StateFlow<AnalyticsPreferencesDomain> = mutablePreferences.asStateFlow()
 
@@ -45,13 +44,12 @@ internal constructor(
         ) {
             consentMutex.withLock {
                 if (initialized) return@withLock
-                val enabled =
-                    try {
-                        platform.available && storage.get()
-                    } catch (cause: Exception) {
-                        platform.setConsent(enabled = false)
-                        throw cause
-                    }
+                val enabled = try {
+                    platform.available && storage.get()
+                } catch (cause: Exception) {
+                    platform.setConsent(enabled = false)
+                    throw cause
+                }
                 platform.setConsent(enabled = enabled)
                 mutablePreferences.value =
                     AnalyticsPreferencesDomain(

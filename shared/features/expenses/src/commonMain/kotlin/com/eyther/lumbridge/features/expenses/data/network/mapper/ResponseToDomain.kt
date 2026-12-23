@@ -26,14 +26,20 @@ internal fun ExpenseResponse.toDomain(): ExpenseDomain =
         splitMethod = splitMethod.toSplitMethod(),
         splitValues = splitValues,
         createdAt = createdAt,
-        original =
-            if (originalCurrency != null && originalAmountMinor != null && exchangeRate != null)
-                OriginalAmountDomain(
-                    currency = originalCurrency,
-                    amountMinor = originalAmountMinor,
-                    rate = OriginalAmountDomain.normalizeRate(exchangeRate.content) ?: "1",
-                )
-            else null,
+        hasReceipt = hasReceipt,
+        original = if (
+            originalCurrency != null &&
+            originalAmountMinor != null &&
+            exchangeRate != null
+        ) {
+            OriginalAmountDomain(
+                currency = originalCurrency,
+                amountMinor = originalAmountMinor,
+                rate = OriginalAmountDomain.normalizeRate(exchangeRate.content) ?: "1",
+            )
+        } else {
+            null
+        },
     )
 
 internal fun SettlementResponse.toDomain(): SettlementDomain =

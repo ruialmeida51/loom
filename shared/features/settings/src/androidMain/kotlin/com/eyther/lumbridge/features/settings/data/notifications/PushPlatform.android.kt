@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.settings.data.notifications
 
 import android.Manifest
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -21,7 +20,7 @@ import kotlinx.coroutines.withContext
 
 actual object PushPlatform {
     private var permissionOwner: Any? = null
-    private var permissionRequester: (((Boolean) -> Unit) -> Unit)? = null
+    private var permissionRequester: ((onResult: (granted: Boolean) -> Unit) -> Unit)? = null
     private var canAskAgain: (() -> Boolean)? = null
 
     /**
@@ -32,7 +31,7 @@ actual object PushPlatform {
     fun attachPermissionRequester(
         owner: Any,
         canAskAgainAfterDenial: () -> Boolean = { false },
-        requester: ((Boolean) -> Unit) -> Unit,
+        requester: (onResult: (granted: Boolean) -> Unit) -> Unit,
     ) {
         permissionOwner = owner
         permissionRequester = requester
@@ -49,13 +48,11 @@ actual object PushPlatform {
     actual suspend fun getPermission(): NotificationPermissionDomain {
         val context = PlatformStorage.applicationContext
         if (FirebaseApp.getApps(context).isEmpty()) return NotificationPermissionDomain.UNAVAILABLE
-        val permissionGranted =
-            Build.VERSION.SDK_INT < 33 ||
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-        val notificationsEnabled =
-            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                .areNotificationsEnabled()
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
+        val notificationsEnabled = notificationManager.areNotificationsEnabled()
         val requestedBefore = PlatformStorage.get("notification-os-requested") == "true"
         return when {
             permissionGranted && notificationsEnabled -> NotificationPermissionDomain.GRANTED
@@ -92,18 +89,17 @@ actual object PushPlatform {
             requireDomain(granted) {
                 SettingsError.PermissionDenied()
             }
-            val token =
-                suspendCancellableCoroutine<String> { continuation ->
-                    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                        if (continuation.isActive) {
-                            if (task.isSuccessful) continuation.resume(task.result)
-                            else
-                                continuation.resumeWithException(
-                                    SettingsError.RegistrationFailed(cause = task.exception),
-                                )
-                        }
+            val token = suspendCancellableCoroutine<String> { continuation ->
+                FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                    if (continuation.isActive) {
+                        if (task.isSuccessful) continuation.resume(task.result)
+                        else
+                            continuation.resumeWithException(
+                                SettingsError.RegistrationFailed(cause = task.exception),
+                            )
                     }
                 }
+            }
             NativePushBridge.setToken(token, "fcm")
             token to "fcm"
         }

@@ -26,15 +26,15 @@ class CommonSettingsDataSource(
     private val userId: String,
 ) : SettingsDataSource {
 
-    private val mutablePreferences =
-        MutableStateFlow(
-            SettingsDomain(
-                theme = ThemePreferences.mode.value,
-                notifications = PlatformStorage.get("notifications-${userId}") == "true",
-                notificationPrimeAnswered =
-                    PlatformStorage.get("notification-prime-${userId}") == "true",
-            ),
-        )
+    private val mutablePreferences = MutableStateFlow(
+        SettingsDomain(
+            theme = ThemePreferences.mode.value,
+            notifications = PlatformStorage.get("notifications-${userId}") == "true",
+            notificationPrimeAnswered = PlatformStorage.get(
+                "notification-prime-${userId}",
+            ) == "true",
+        ),
+    )
 
     override fun stream(): StateFlow<SettingsDomain> = mutablePreferences.asStateFlow()
 
@@ -59,12 +59,11 @@ class CommonSettingsDataSource(
 
             if (enabled) {
                 val (token, platform) = PushPlatform.requestToken()
-                val request =
-                    RegisterPushDeviceRequest(
-                        deviceId = deviceId,
-                        token = token,
-                        platform = platform,
-                    )
+                val request = RegisterPushDeviceRequest(
+                    deviceId = deviceId,
+                    token = token,
+                    platform = platform,
+                )
 
                 access.requireClient().postgrest.rpc("register_push_device", request)
             } else {

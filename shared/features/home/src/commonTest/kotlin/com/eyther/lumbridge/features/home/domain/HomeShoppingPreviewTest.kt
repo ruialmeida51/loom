@@ -79,6 +79,11 @@ class HomeShoppingPreviewTest {
                     afterId: String,
                 ): AppResult<List<ShoppingItemDomain>> = error("Read-only test")
 
+                override suspend fun reorderItems(
+                    listId: String,
+                    itemIds: List<String>,
+                ): AppResult<List<ShoppingItemDomain>> = error("Read-only test")
+
                 override suspend fun saveItem(
                     item: ShoppingItemDomain,
                 ): AppResult<ShoppingItemDomain> = error("Read-only test")

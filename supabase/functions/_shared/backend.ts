@@ -10,6 +10,22 @@ export function serviceClient() {
   });
 }
 
+/**
+ * Lets the admin screen show when a scheduled job last ran, and with the feeds also refreshes the
+ * website's rounded totals. Never fails the job itself.
+ */
+export async function recordJobRun(
+  database: ReturnType<typeof serviceClient>,
+  job: "household" | "feeds",
+  succeeded: boolean,
+): Promise<void> {
+  const { error } = await database.rpc("record_job_run", {
+    p_job: job,
+    p_succeeded: succeeded,
+  });
+  if (error) console.error("Could not record the job run", job);
+}
+
 export function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,

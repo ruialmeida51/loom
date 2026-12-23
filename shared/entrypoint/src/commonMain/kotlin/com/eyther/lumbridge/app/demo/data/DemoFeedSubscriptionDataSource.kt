@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.app.demo.data
 
 import com.eyther.lumbridge.core.domain.newId
-import com.eyther.lumbridge.core.domain.nowIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.feed.data.network.validation.parseFeedUrl
@@ -9,6 +8,7 @@ import com.eyther.lumbridge.features.feed.domain.datasource.FeedSubscriptionData
 import com.eyther.lumbridge.features.feed.domain.model.FeedSubscriptionDomain
 import com.eyther.lumbridge.features.feed.domain.model.FeedSubscriptionStatusDomain
 import io.ktor.http.Url
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -20,7 +20,10 @@ class DemoFeedSubscriptionDataSource(private val store: DemoHouseholdStore) :
         store.feedSubscriptions.update { subscriptions ->
             subscriptions.map {
                 if (it.id == id)
-                    it.copy(lastFetchedAt = nowIso(), status = FeedSubscriptionStatusDomain.READY)
+                    it.copy(
+                        lastLoadedAt = Clock.System.now(),
+                        status = FeedSubscriptionStatusDomain.READY,
+                    )
                 else it
             }
         }
@@ -37,7 +40,7 @@ class DemoFeedSubscriptionDataSource(private val store: DemoHouseholdStore) :
                         id = id,
                         url = address,
                         publisher = Url(address).host,
-                        lastFetchedAt = null,
+                        lastLoadedAt = null,
                         status = FeedSubscriptionStatusDomain.PENDING,
                     )
                 else it

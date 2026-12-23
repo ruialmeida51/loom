@@ -25,9 +25,13 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 fun SessionScreen(
     viewModel: SessionScreenViewModelContract,
     signedOutContent: @Composable () -> Unit,
-    authenticatedContent:
-        @Composable
-        (String, HouseholdContextDomain?, Boolean, TextResource?) -> Unit,
+    authenticatedContent: @Composable (
+        userId: String,
+        email: String,
+        context: HouseholdContextDomain?,
+        signingOut: Boolean,
+        signOutError: TextResource?,
+    ) -> Unit,
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPause() }
@@ -35,6 +39,7 @@ fun SessionScreen(
     InnerSessionScreen(
         stage = state.stage,
         userId = state.userId,
+        email = state.email,
         context = state.context,
         reconnecting = state.reconnecting,
         sessionRecoveryAvailable = state.sessionRecoveryAvailable,
@@ -58,6 +63,7 @@ fun SessionScreen(
 private fun InnerSessionScreen(
     stage: SessionStageUi,
     userId: String?,
+    email: String,
     context: HouseholdContextDomain?,
     reconnecting: Boolean,
     sessionRecoveryAvailable: Boolean,
@@ -73,9 +79,13 @@ private fun InnerSessionScreen(
     onChooseHousehold: () -> Unit,
     onDismissSelectionError: () -> Unit,
     signedOutContent: @Composable () -> Unit,
-    authenticatedContent:
-        @Composable
-        (String, HouseholdContextDomain?, Boolean, TextResource?) -> Unit,
+    authenticatedContent: @Composable (
+        userId: String,
+        email: String,
+        context: HouseholdContextDomain?,
+        signingOut: Boolean,
+        signOutError: TextResource?,
+    ) -> Unit,
 ) {
     when (stage) {
         SessionStageUi.RESTORING ->
@@ -83,7 +93,7 @@ private fun InnerSessionScreen(
                 reconnecting = reconnecting,
                 error = sessionRecoveryError,
                 retrying = recoveringSession,
-                onRetry = onRetrySession.takeIf { sessionRecoveryAvailable },
+                onRetry = if (sessionRecoveryAvailable) onRetrySession else null,
             )
         SessionStageUi.HOUSEHOLD_RESTORE_FAILED ->
             SessionStartup(
@@ -96,10 +106,10 @@ private fun InnerSessionScreen(
         SessionStageUi.READY ->
             userId?.let { id ->
                 Box(Modifier.fillMaxSize()) {
-                    authenticatedContent(id, context, signingOut, signOutError)
+                    authenticatedContent(id, email, context, signingOut, signOutError)
                     SuccessSnackbar(
-                        message = selectionMessage,
                         modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
+                        message = selectionMessage,
                     )
                     selectionError?.let { message ->
                         Box(

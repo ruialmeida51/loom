@@ -5,6 +5,12 @@ import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.data.network.datasource.CommonPaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.analytics.domain.datasource.AnalyticsDataSource
+import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
+import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonStarterMealsDataSource
+import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonDinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseReceiptDataSource
@@ -29,6 +35,12 @@ import com.eyther.lumbridge.features.insights.data.export.CommonStatementExportD
 import com.eyther.lumbridge.features.insights.data.network.datasource.CommonStatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
+import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseActivityDataSource
+import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseNotesDataSource
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
+import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.savings.data.network.datasource.CommonSavingsDataSource
+import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.data.local.datasource.CommonShoppingSelectionDataSource
 import com.eyther.lumbridge.features.shopping.data.network.datasource.CommonShoppingDataSource
@@ -36,6 +48,8 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSour
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.data.network.datasource.CommonTaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
+import com.eyther.lumbridge.features.wishlists.data.network.datasource.CommonWishlistsDataSource
+import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 
@@ -100,7 +114,10 @@ class HouseholdDataSourceModule(
     fun providePaymentHandlesDataSource(
         access: SupabaseAccess,
         context: HouseholdContextDomain,
-    ): PaymentHandlesDataSource = CommonPaymentHandlesDataSource(access = access, userId = context.userId)
+    ): PaymentHandlesDataSource = CommonPaymentHandlesDataSource(
+        access = access,
+        userId = context.userId,
+    )
 
     @Single
     fun provideExchangeRateDataSource(): ExchangeRateDataSource = exchangeRateDataSource
@@ -167,4 +184,42 @@ class HouseholdDataSourceModule(
         CommonStatementExportDataSource()
 
     @Single fun provideSettingsDataSource(): SettingsDataSource = settingsDataSource
+
+    @Single
+    fun provideHouseNotesDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): HouseNotesDataSource = CommonHouseNotesDataSource(access = access, context = context)
+
+    @Single
+    fun provideHouseActivityDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): HouseActivityDataSource = CommonHouseActivityDataSource(access = access, context = context)
+
+    @Single
+    fun provideSavingsDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): SavingsDataSource = CommonSavingsDataSource(access = access, context = context)
+
+    @Single
+    fun provideDinnerDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): DinnerDataSource = CommonDinnerDataSource(access = access, context = context)
+
+    @Single
+    fun provideWishlistsDataSource(
+        access: SupabaseAccess,
+        context: HouseholdContextDomain,
+    ): WishlistsDataSource = CommonWishlistsDataSource(access = access, context = context)
+
+    @Single
+    fun provideStarterMealsDataSource(): StarterMealsDataSource =
+        CommonStarterMealsDataSource(access = access)
+
+    @Single
+    fun provideKitchenChoicesDataSource(): KitchenChoicesDataSource =
+        CommonKitchenChoicesDataSource(context = context)
 }

@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
@@ -66,6 +67,7 @@ class PaymentWorkflowFixture {
                 ),
             saveSettlementUseCase = SaveSettlementUseCase(expenseDataSource = source),
             context = references.context,
+            logManager = LogManager(),
         )
 
     fun details(): PaymentDetailsScreenViewModel =
@@ -78,5 +80,6 @@ class PaymentWorkflowFixture {
             getSettlementFormUseCase = getSettlementFormUseCase,
             removeSettlementUseCase = RemoveSettlementUseCase(expenseDataSource = source),
             context = references.context,
+            logManager = LogManager(),
         )
 }

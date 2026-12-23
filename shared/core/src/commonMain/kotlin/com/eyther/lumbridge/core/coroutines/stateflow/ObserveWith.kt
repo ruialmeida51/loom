@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  */
 private fun <T> MutableStateFlow<T>.collectEagerly(
     scope: CoroutineScope,
-    block: suspend (MutableStateFlow<T>) -> Flow<*>,
+    block: suspend (state: MutableStateFlow<T>) -> Flow<*>,
 ) {
     scope.launch { block(this@collectEagerly).collect() }
 }
@@ -39,7 +39,7 @@ private fun <T> MutableStateFlow<T>.collectEagerly(
  */
 private fun <T> MutableStateFlow<T>.collectLazily(
     scope: CoroutineScope,
-    block: suspend (MutableStateFlow<T>) -> Flow<*>,
+    block: suspend (state: MutableStateFlow<T>) -> Flow<*>,
 ) {
     scope.launch {
         waitForFirstSubscriber()
@@ -60,7 +60,7 @@ private fun <T> MutableStateFlow<T>.collectLazily(
  */
 private fun <T> MutableStateFlow<T>.collectWhileSubscribed(
     scope: CoroutineScope,
-    block: suspend (MutableStateFlow<T>) -> Flow<*>,
+    block: suspend (state: MutableStateFlow<T>) -> Flow<*>,
     stopTimeoutMillis: Long,
 ) {
     var job: Job? = null
@@ -116,7 +116,7 @@ private fun <T> MutableStateFlow<T>.collectWhileSubscribed(
 fun <T> MutableStateFlow<T>.observeWith(
     scope: CoroutineScope,
     launchStrategy: FlowLaunchStrategy = FlowLaunchStrategy.WhileSubscribed(),
-    block: suspend (MutableStateFlow<T>) -> Flow<*>,
+    block: suspend (state: MutableStateFlow<T>) -> Flow<*>,
 ): MutableStateFlow<T> {
 
     when (launchStrategy) {
@@ -154,9 +154,9 @@ fun <T> MutableStateFlow<T>.observeWith(
  */
 inline fun <T, State> Flow<T>.updateState(
     state: MutableStateFlow<State>,
-    crossinline updateBlock: suspend State.(T) -> State,
+    crossinline updateBlock: suspend State.(value: T) -> State,
 ): Flow<T> {
     return this.onEach { value ->
-        state.update { it.updateBlock(value) }
+        state.update { oldState -> oldState.updateBlock(value) }
     }
 }

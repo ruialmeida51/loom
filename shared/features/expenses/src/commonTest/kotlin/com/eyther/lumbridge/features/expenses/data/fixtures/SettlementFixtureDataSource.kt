@@ -8,9 +8,11 @@ import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 class SettlementFixtureDataSource : ExpenseDataSource {
     var saves = 0
@@ -33,6 +35,11 @@ class SettlementFixtureDataSource : ExpenseDataSource {
 
     override suspend fun getSpending(accountId: String): AppResult<AccountSpendingDomain> =
         error("Not used")
+
+    override fun streamMonthSpending(
+        accountId: String,
+        month: LocalDate,
+    ): Flow<AppResult<MonthSpendingDomain>> = error("Not used")
 
     override fun streamLedgerPage(
         accountId: String,

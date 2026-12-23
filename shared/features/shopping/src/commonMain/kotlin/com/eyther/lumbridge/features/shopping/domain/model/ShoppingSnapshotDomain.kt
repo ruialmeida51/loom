@@ -1,19 +1,23 @@
 package com.eyther.lumbridge.features.shopping.domain.model
 
+/**
+ * @param items Live items (not removed) of every list.
+ * @param history The most recently removed items, read only to suggest what to add again.
+ */
 data class ShoppingSnapshotDomain(
     val lists: List<ShoppingListDomain> = emptyList(),
-    /** Live items (not removed) of every list. */
     val items: List<ShoppingItemDomain> = emptyList(),
-    /** The most recently removed items, read only to suggest what to add again. */
     val history: List<ShoppingItemDomain> = emptyList(),
 ) {
 
-    val activeLists: List<ShoppingListDomain> =
-        lists.filterNot { it.archived }.sortedBy { it.name.lowercase() }
+    val activeLists: List<ShoppingListDomain> = lists
+        .filterNot { it.archived }
+        .sortedBy { it.name.lowercase() }
     private val activeListIds: Set<String> = activeLists.map { it.id }.toSet()
     val activeItems: List<ShoppingItemDomain> = run {
-        val active =
-            items.filter { !it.removed && it.listId in activeListIds }.sortedBy { it.position }
+        val active = items
+            .filter { !it.removed && it.listId in activeListIds }
+            .sortedBy { it.position }
         val ids = active.map { it.id }.toSet()
         val children = active.groupBy { it.parentId }
         active.filter { it.parentId !in ids }.flatMap { listOf(it) + children[it.id].orEmpty() }
@@ -55,12 +59,11 @@ data class ShoppingSnapshotDomain(
     /** Preserve the complete family so the server can validate every version before changing it. */
     fun changeGroup(item: ShoppingItemDomain): List<ShoppingItemDomain> {
         val before = items.first { it.id == item.id }
-        val affected =
-            (groupFor(before) +
-                    item.parentId
-                        ?.let { id -> items.firstOrNull { it.id == id }?.let(::groupFor) }
-                        .orEmpty())
-                .distinctBy { it.id }
+        val affected = (groupFor(before) +
+                item.parentId
+                    ?.let { id -> items.firstOrNull { it.id == id }?.let(::groupFor) }
+                    .orEmpty())
+            .distinctBy { it.id }
         var changed = affected.map { row ->
             when {
                 row.id == item.id -> item
@@ -96,18 +99,39 @@ data class ShoppingSnapshotDomain(
      * anchor in the same list the item is returned unchanged and is appended.
      */
     fun placeBelow(item: ShoppingItemDomain, afterId: String): List<ShoppingItemDomain> {
-        val anchor =
-            items.firstOrNull { it.id == afterId && it.listId == item.listId && !it.removed }
-                ?: return listOf(item)
-        val parentId =
-            anchor.parentId
-                ?: anchor.id.takeIf { id -> items.any { it.parentId == id && !it.removed } }
-        val moved =
-            items
-                .filter { it.listId == item.listId && it.position > anchor.position }
-                .map { it.copy(position = it.position + 1) }
+        val anchor = items.firstOrNull {
+            it.id == afterId && it.listId == item.listId && !it.removed
+        }
+            ?: return listOf(item)
+        val anchorHasChildren = items.any { it.parentId == anchor.id && !it.removed }
+        val parentId = anchor.parentId ?: if (anchorHasChildren) anchor.id else null
+        val moved = items
+            .filter { it.listId == item.listId && it.position > anchor.position }
+            .map { it.copy(position = it.position + 1) }
         return listOf(item.copy(parentId = parentId, position = anchor.position + 1)) + moved
     }
+
+    /**
+     * Mirrors the server's reorder rule: the listed rows trade the positions they already hold, and
+     * every other row stays where it is. Returns the rows that moved.
+     */
+    fun reorder(listId: String, itemIds: List<String>): List<ShoppingItemDomain> {
+        val rows = items.filter { it.listId == listId && !it.removed }.associateBy { it.id }
+        val wanted = itemIds.distinct().mapNotNull { rows[it] }
+        val positions = wanted.map { it.position }.sorted()
+        return wanted
+            .zip(positions) { item, position -> item.copy(position = position) }
+            .filter { it.position != rows.getValue(it.id).position }
+    }
+
+    fun withPositions(positions: Map<String, Long>): ShoppingSnapshotDomain =
+        if (positions.isEmpty()) this
+        else
+            copy(
+                items = items.map { item ->
+                    positions[item.id]?.let { item.copy(position = it) } ?: item
+                },
+            )
 
     fun resolveActiveListId(preferredId: String): String =
         activeLists.firstOrNull { it.id == preferredId }?.id
@@ -145,7 +169,7 @@ data class ShoppingSnapshotDomain(
             .take(8)
 
     companion object {
-        /** Removed items kept for suggestions; older history stays on the server only. */
+        // Removed items kept for suggestions; older history stays on the server only.
         const val HISTORY_SIZE = 100
     }
 }

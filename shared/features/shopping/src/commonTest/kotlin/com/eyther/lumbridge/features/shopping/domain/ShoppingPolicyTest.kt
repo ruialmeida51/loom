@@ -53,6 +53,24 @@ class ShoppingPolicyTest {
         assertEquals("Milk", item("a", " Milk ", "food").validated().name)
     }
 
+    @Test
+    fun reorderingTradesPositionsAndLeavesUnlistedRowsAlone() {
+        val rows = listOf("a" to 2L, "b" to 5L, "new" to 6L, "c" to 9L)
+            .map { (id, position) -> item(id, id, "food").copy(position = position) }
+        val snapshot = ShoppingSnapshotDomain(
+            lists = listOf(ShoppingListDomain("food", "Groceries")),
+            items = rows + item("other", "other", "old").copy(position = 1),
+        )
+        val moved = snapshot.reorder(listId = "food", itemIds = listOf("c", "a", "b", "other"))
+        assertEquals(
+            mapOf("c" to 2L, "a" to 5L, "b" to 9L),
+            moved.associate { it.id to it.position },
+        )
+        val saved = snapshot.withPositions(positions = moved.associate { it.id to it.position })
+        assertEquals(listOf("c", "a", "new", "b"), saved.activeItems.map { it.id })
+        assertEquals(emptyList(), saved.reorder(listId = "food", itemIds = listOf("c", "a", "b")))
+    }
+
     private fun item(id: String, name: String, list: String) =
         ShoppingItemDomain(id, name, "", "Pantry", false, list)
 }

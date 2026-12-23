@@ -38,12 +38,11 @@ class GetRecurringExpenseFormUseCase(
                 rule = rule,
                 account = account,
                 actorIsOwner = members.any { it.id == context.userId && it.isOwner },
-                members =
-                    account.withGuests(members).filter {
-                        (it.active && it.id in account.participantIds) ||
-                            it.id == rule.paidBy ||
-                            it.id in rule.shares
-                    },
+                members = account.withGuests(members).filter {
+                    (it.active && it.id in account.participantIds) ||
+                        it.id == rule.paidBy ||
+                        it.id in rule.shares
+                },
             )
         }
     }

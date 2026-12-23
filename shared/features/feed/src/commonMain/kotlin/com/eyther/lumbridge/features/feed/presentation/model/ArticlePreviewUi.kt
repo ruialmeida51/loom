@@ -7,7 +7,8 @@ data class ArticlePreviewUi(
     val title: String,
     val url: String,
     val source: String,
-    val publishedOn: LocalDate?,
+    val publishedOn: LocalDate,
+    val today: LocalDate,
     val summary: String = "",
     val imageUrl: String? = null,
 )

@@ -28,26 +28,26 @@ fun FinancialRecordActions(
     onShare: (() -> Unit)? = null,
 ) {
     onShare?.let { share ->
-        IconButton(onClick = share, modifier = Modifier.testTag("${testTag}_share")) {
+        IconButton(modifier = Modifier.testTag("${testTag}_share"), onClick = share) {
             LoomIcon(glyph = Glyph.SHARE)
         }
     }
     if (canEdit)
         ActionMenu(
             modifier = Modifier.testTag(testTag),
-            items =
-                listOf(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.history_edit),
-                        onClick = onEdit,
-                        enabled = !busy,
-                    ),
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.detail_delete),
-                        onClick = onDelete,
-                        enabled = !busy,
-                        destructive = true,
-                    ),
+            heading = true,
+            items = listOf(
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.history_edit),
+                    onClick = onEdit,
+                    enabled = !busy,
                 ),
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.detail_delete),
+                    onClick = onDelete,
+                    enabled = !busy,
+                    destructive = true,
+                ),
+            ),
         )
 }

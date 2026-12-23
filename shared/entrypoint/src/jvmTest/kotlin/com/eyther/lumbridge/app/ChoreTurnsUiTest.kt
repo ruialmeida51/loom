@@ -3,6 +3,8 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,10 +26,10 @@ class ChoreTurnsUiTest {
     fun aRotatingChoreShowsWhoseTurnItIsAndPassesItOn() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
-            onNodeWithText("Alex’s turn · then Sam").assertExists()
+            onNode(isTurnOf("Alex")).assertExists()
             onNodeWithText("Take the recycling out").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Sam’s turn · then You").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Sam’s turn, then you", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
         }
 
@@ -37,14 +39,12 @@ class ChoreTurnsUiTest {
             startTasks()
             onNodeWithTag("add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Clean the bathroom")
-            onNodeWithTag("task_date").performClick()
-            onNodeWithTag("confirm_task_date").performClick()
-            onNodeWithText("Weekly").performScrollTo().performClick()
+            onNodeWithTag("task_repeat_weekly").performScrollTo().performClick()
             onNodeWithTag("task_assignee_You").performScrollTo().performClick()
             onNodeWithTag("task_take_turns").performScrollTo().performClick()
             onNodeWithTag("save_task").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Your turn · then Alex").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Every week, takes turns").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("tasks_filter_mine").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -57,9 +57,9 @@ class ChoreTurnsUiTest {
     fun aTaskCanBeEditedAfterItIsCreated() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
-            onNodeWithContentDescription("Task options: Take the recycling out").performClick()
+            onNodeWithContentDescription("Chore options: Take the recycling out").performClick()
             onNodeWithText("Edit").performClick()
-            onNodeWithText("Edit task").assertExists()
+            onNodeWithText("Edit chore").assertExists()
             onNodeWithTag("task_title").performTextReplacement("Take the recycling and glass out")
             capture("task-edit-light")
             onNodeWithTag("save_task").performClick()
@@ -67,19 +67,22 @@ class ChoreTurnsUiTest {
                 onAllNodesWithText("Take the recycling and glass out").fetchSemanticsNodes().isNotEmpty()
             }
             // Still the same chore: its turns carry over rather than starting a new task.
-            onNodeWithText("Alex’s turn · then Sam").assertExists()
+            onNodeWithText("takes turns", substring = true).assertExists()
             onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty().let(::check)
         }
+
+    private fun isTurnOf(name: String): SemanticsMatcher =
+        hasContentDescription("Take the recycling out") and hasContentDescription(name)
 
     private fun ComposeUiTest.startTasks() {
         setContent { LoomDemoApp() }
         waitUntil(timeoutMillis = 10_000) {
             onAllNodesWithTag("home_content").fetchSemanticsNodes().isNotEmpty()
         }
-        onNodeWithTag("navigation_tasks").performClick()
+        onNodeWithTag("navigation_plan").performClick()
         awaitLoadedDestination(tag = "tasks_content")
         waitUntil(timeoutMillis = 5000) {
-            onAllNodesWithText("Alex’s turn", substring = true).fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText("takes turns", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 }

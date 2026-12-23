@@ -4,15 +4,11 @@ import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
-import com.eyther.lumbridge.features.expenses.presentation.model.ExpensesViewUi
+import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class ExpensesScreenViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<ExpensesState>
-
-    abstract fun onViewChanged(view: ExpensesViewUi)
-
-    abstract fun onMemberBalancesVisibilityChanged(value: Boolean)
 
     abstract fun onAccountsVisibilityChanged(value: Boolean)
 
@@ -49,4 +45,11 @@ abstract class ExpensesScreenViewModelContract : LoomViewModel() {
     abstract fun onShareBalances()
 
     abstract fun onShareHandled()
+
+    /** Records the whole of a suggested repayment, dated today. */
+    abstract fun onSettle(suggestion: SuggestedSettlementDomain)
+
+    abstract fun onUndoSettle()
+
+    abstract fun onDismissFeedback()
 }

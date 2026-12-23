@@ -19,10 +19,9 @@ class GetExpenseAccountFormUseCase(
         val account = id?.let { getExpenseAccountUseCase(id = it).getOrThrow() }
         ExpenseAccountFormDomain(
             account = account,
-            members =
-                getMembersUseCase(id = context.id, includeInactive = id != null)
-                    .getOrThrow()
-                    .filter { it.active || it.id in account?.memberIds.orEmpty() },
+            members = getMembersUseCase(id = context.id, includeInactive = id != null)
+                .getOrThrow()
+                .filter { it.active || it.id in account?.memberIds.orEmpty() },
             guestsEnabled = featureGate.isEnabled(Feature.ACCOUNT_GUESTS),
         )
     }

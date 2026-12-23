@@ -13,9 +13,15 @@ import com.eyther.lumbridge.features.settings.generated.resources.error_unsuppor
 
 fun AppError.toSettingsTextResource(): TextResource = when (this) {
     is SettingsError.InvalidTheme -> TextResource.Resource(Res.string.error_invalid_theme)
-    is SettingsError.UnsupportedPlatform -> TextResource.Resource(Res.string.error_unsupported_platform)
-    is SettingsError.ProviderUnavailable -> TextResource.Resource(Res.string.error_provider_unavailable)
+    is SettingsError.UnsupportedPlatform -> TextResource.Resource(
+        Res.string.error_unsupported_platform,
+    )
+    is SettingsError.ProviderUnavailable -> TextResource.Resource(
+        Res.string.error_provider_unavailable,
+    )
     is SettingsError.PermissionDenied -> TextResource.Resource(Res.string.error_permission_denied)
-    is SettingsError.RegistrationFailed -> TextResource.Resource(Res.string.error_registration_failed)
+    is SettingsError.RegistrationFailed -> TextResource.Resource(
+        Res.string.error_registration_failed,
+    )
     else -> toTextResource()
 }

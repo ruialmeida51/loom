@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,11 +39,11 @@ class NestingAndReceiptsUiTest {
             waitUntil(timeoutMillis = 5_000) { indent("Cherry tomatoes", "Avocados") > 20f }
             capture("shopping-nested-light")
             onNodeWithTag("check_Avocados").performClick()
-            onNodeWithTag("check_Cherry tomatoes").assertDoesNotExist()
-            onNodeWithText("Completed", substring = true).performClick()
-            onNodeWithTag("check_Cherry tomatoes").assertExists()
-            onNodeWithTag("actions_Avocados").performScrollTo().performClick()
-            onNodeWithText("Remove").performClick()
+            onNodeWithText("In the basket").assertExists()
+            onNodeWithTag("check_Cherry tomatoes").assertIsOn()
+            onNodeWithTag("edit_Avocados").performScrollTo().performClick()
+            onNodeWithTag("actions_Avocados").performClick()
+            onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()
             waitUntil(timeoutMillis = 5_000) { abs(indentFromComposer("Cherry tomatoes")) < 2f }
             onNodeWithTag("check_Avocados").assertDoesNotExist()
@@ -83,7 +84,7 @@ class NestingAndReceiptsUiTest {
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_receipt").assertIsDisplayed()
             onNodeWithText("Cancel").performClick()
-            onNodeWithText("View photo").assertExists()
+            onNodeWithText("Tap to see the photo").assertExists()
             onNodeWithTag("receipt_options").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_receipt").performClick()
@@ -103,12 +104,12 @@ class NestingAndReceiptsUiTest {
             onNodeWithTag("actions_Avocados").performClick()
             onNodeWithText("Add to favourites").performClick()
             onNodeWithTag("actions_Avocados").performClick()
-            onNodeWithText("Remove").performClick()
+            onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()
             onNodeWithText("Undo").assertExists()
             onNodeWithTag("shopping_favorites").performScrollTo().performClick()
             onNodeWithTag("favorite_Avocados").performClick()
-            onNodeWithTag("favorite_Avocados").assertTextContains("Already on this list")
+            onNodeWithTag("favorite_Avocados").assertTextContains("Already on the list")
             capture("shopping-favourites-light")
         }
 

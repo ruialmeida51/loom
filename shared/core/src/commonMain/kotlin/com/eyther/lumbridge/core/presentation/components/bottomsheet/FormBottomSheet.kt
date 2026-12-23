@@ -7,13 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.action_cancel
 import com.eyther.lumbridge.core.generated.resources.action_save
@@ -22,6 +23,9 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import org.jetbrains.compose.resources.stringResource
+
+private val SheetSpacing = 14.dp
+private val FooterGap = 6.dp
 
 /**
  * Scroll fields above full-width, stacked actions: primary first, optional Cancel below. Omit
@@ -38,54 +42,67 @@ fun FormBottomSheet(
     busy: Boolean = false,
     destructiveAction: Boolean = false,
     actionModifier: Modifier = Modifier,
-    contentSpacing: Dp = LoomSpacing.content,
+    contentSpacing: Dp = SheetSpacing,
+    titleAlign: TextAlign = TextAlign.Start,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().testTag("form_sheet")) {
         Text(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = LoomSpacing.content),
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier =
-                Modifier.padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            textAlign = titleAlign,
+            style = MaterialTheme.typography.headlineSmall,
         )
         Column(
-            modifier =
-                Modifier.weight(1f, fill = false)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = LoomSpacing.content,
+                    end = LoomSpacing.content,
+                    top = SheetSpacing,
+                    bottom = LoomSpacing.small,
+                ),
             verticalArrangement = Arrangement.spacedBy(contentSpacing),
             content = content,
         )
         if (onAction != null || onDismiss != null) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column(
-                modifier = Modifier.fillMaxWidth().padding(LoomSpacing.content),
-                verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = LoomSpacing.content,
+                    end = LoomSpacing.content,
+                    top = FooterGap,
+                    bottom = LoomSpacing.content,
+                ),
+                verticalArrangement = Arrangement.spacedBy(SheetSpacing),
             ) {
-                if (onAction != null && destructiveAction) {
-                    DestructiveButton(
-                        text = actionLabel,
-                        onClick = onAction,
-                        loading = busy,
-                        enabled = actionEnabled,
-                        modifier = actionModifier.fillMaxWidth(),
-                    )
-                } else if (onAction != null) {
-                    LoomButton(
-                        text = actionLabel,
-                        onClick = onAction,
-                        loading = busy,
-                        enabled = actionEnabled,
-                        modifier = actionModifier.fillMaxWidth(),
-                    )
+                when {
+                    onAction != null && destructiveAction -> {
+                        DestructiveButton(
+                            modifier = actionModifier.fillMaxWidth(),
+                            text = actionLabel,
+                            onClick = onAction,
+                            loading = busy,
+                            enabled = actionEnabled,
+                        )
+                    }
+                    onAction != null -> {
+                        LoomButton(
+                            modifier = actionModifier.fillMaxWidth(),
+                            text = actionLabel,
+                            onClick = onAction,
+                            loading = busy,
+                            enabled = actionEnabled,
+                        )
+                    }
                 }
                 onDismiss?.let { dismiss ->
                     LoomSecondaryButton(
+                        modifier = Modifier.fillMaxWidth(),
                         text = dismissLabel,
                         onClick = dismiss,
                         enabled = !busy,
-                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

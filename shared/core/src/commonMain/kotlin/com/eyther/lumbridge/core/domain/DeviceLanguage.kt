@@ -7,10 +7,8 @@ package com.eyther.lumbridge.core.domain
  */
 fun deviceLanguageTag(): String = appLanguageOverride ?: platformLanguageTag()
 
-/**
- * The language a platform that cannot switch a running app reports late (iOS keeps its launch
- * localisation), set while `ProvideAppLanguage` switches in place; null follows the platform.
- */
+// The language a platform that cannot switch a running app reports late (iOS keeps its launch
+// localisation), set while `ProvideAppLanguage` switches in place; null follows the platform.
 internal var appLanguageOverride: String? = null
 
 internal expect fun platformLanguageTag(): String

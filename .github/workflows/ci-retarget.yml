@@ -1,0 +1,16 @@
+name: Loom CI after retargeting
+# Pointing a stacked pull request at main is an edit, and so is changing its title. This is a
+# workflow of its own so that a title edit does not hide a failed Loom CI run behind skipped jobs.
+on:
+  pull_request:
+    branches: [main]
+    types: [edited]
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+jobs:
+  retargeted:
+    if: github.event.changes.base
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit

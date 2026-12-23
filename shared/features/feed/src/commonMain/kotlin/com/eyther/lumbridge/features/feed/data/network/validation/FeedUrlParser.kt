@@ -16,7 +16,10 @@ private val hostLabel = Regex("[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")
  */
 fun parseFeedUrl(value: String): String {
     val input = value.trim()
-    requireDomain(input.length <= MAX_FEED_URL_LENGTH && input.none { it.isWhitespace() || it.isISOControl() }) {
+    requireDomain(
+        input.length <= MAX_FEED_URL_LENGTH &&
+            input.none { it.isWhitespace() || it.isISOControl() },
+    ) {
         FeedError.InvalidUrl()
     }
 

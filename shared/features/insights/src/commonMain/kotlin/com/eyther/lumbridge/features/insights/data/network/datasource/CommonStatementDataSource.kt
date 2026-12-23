@@ -16,12 +16,11 @@ class CommonStatementDataSource(
 
     override suspend fun saveStatement(month: String, accountId: String): AppResult<Unit> {
         return safeApiCall {
-            val request =
-                SaveStatementRequest(
-                    householdId = context.id,
-                    accountId = accountId,
-                    month = "$month-01",
-                )
+            val request = SaveStatementRequest(
+                householdId = context.id,
+                accountId = accountId,
+                month = "$month-01",
+            )
 
             access.write { client ->
                 client.postgrest.rpc("save_account_statement", request)

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -16,7 +17,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class NewsPicturesUiTest {
     @Test
-    fun todaysReadsSitUnderTheBalanceWithTheirPictures() =
+    fun todaysReadsCloseTheHouseOverviewWithTheirPictures() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             ThemePreferences.set("LIGHT")
             setContent { LoomDemoApp() }
@@ -29,16 +30,16 @@ class NewsPicturesUiTest {
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            val reads = onAllNodesWithText("Today’s reads").fetchSemanticsNodes().single()
-            val today = onAllNodesWithText("Today").fetchSemanticsNodes().single()
+            val reads = onAllNodesWithText("News").fetchSemanticsNodes().single()
+            val today = onNodeWithTag("home_next").fetchSemanticsNode()
             assertTrue(
-                reads.boundsInRoot.top < today.boundsInRoot.top,
-                "The news comes before the day's tasks",
+                today.boundsInRoot.top < reads.boundsInRoot.top,
+                "The day's tasks come before the news",
             )
             capture("home-todays-reads")
             onNodeWithText("All news").performClick()
             waitUntil(timeoutMillis = 5_000) {
-                onAllNodesWithText("The reading corner").fetchSemanticsNodes().isNotEmpty() &&
+                onAllNodesWithTag("manage_feeds").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("article_picture", useUnmergedTree = true)
                         .fetchSemanticsNodes()
                         .isNotEmpty()

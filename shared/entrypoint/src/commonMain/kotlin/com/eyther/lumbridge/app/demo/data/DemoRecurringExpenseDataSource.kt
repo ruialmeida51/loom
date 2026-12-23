@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActio
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.datetime.LocalDate
 
 class DemoRecurringExpenseDataSource(private val store: DemoHouseholdStore) :
     RecurringExpenseDataSource {
@@ -31,9 +30,8 @@ class DemoRecurringExpenseDataSource(private val store: DemoHouseholdStore) :
 
     override suspend fun save(rule: RecurringExpenseDomain): AppResult<RecurringExpenseDomain> =
         safeCall {
-            val current =
-                store.recurring.value.firstOrNull { it.id == rule.id }
-                    ?: throw RecurringExpenseError.NotFound()
+            val current = store.recurring.value.firstOrNull { it.id == rule.id }
+                ?: throw RecurringExpenseError.NotFound()
             if (current.version != rule.version) throw RecurringExpenseError.Changed()
             if (current.cancelled) throw RecurringExpenseError.Cancelled()
             val saved = rule.copy(active = current.active, version = current.version + 1)
@@ -51,25 +49,24 @@ class DemoRecurringExpenseDataSource(private val store: DemoHouseholdStore) :
         rule: RecurringExpenseDomain,
         action: RecurringExpenseActionDomain,
     ) = safeCall {
-        val current =
-            store.recurring.value.firstOrNull { it.id == rule.id }
-                ?: throw RecurringExpenseError.NotFound()
+        val current = store.recurring.value.firstOrNull { it.id == rule.id }
+            ?: throw RecurringExpenseError.NotFound()
         if (current.cancelled) throw RecurringExpenseError.Cancelled()
         if (current.version != rule.version) throw RecurringExpenseError.Changed()
-        val saved =
-            current.copy(
-                active = action == RecurringExpenseActionDomain.RESUME,
-                cancelled = action == RecurringExpenseActionDomain.CANCEL,
-                version = current.version + 1,
-                nextOn =
-                    if (action == RecurringExpenseActionDomain.RESUME)
-                        MonthlyRecurrenceDomain.resumeOn(
-                                current.nextOn,
-                                today(store.context.timeZone),
-                                current.anchorDay,
-                            )
-                    else current.nextOn,
-            )
+        val saved = current.copy(
+            active = action == RecurringExpenseActionDomain.RESUME,
+            cancelled = action == RecurringExpenseActionDomain.CANCEL,
+            version = current.version + 1,
+            nextOn = if (action == RecurringExpenseActionDomain.RESUME) {
+                MonthlyRecurrenceDomain.resumeOn(
+                        current.nextOn,
+                        today(store.context.timeZone),
+                        current.anchorDay,
+                    )
+            } else {
+                current.nextOn
+            },
+        )
         store.recurring.update { it.map { old -> if (old.id == saved.id) saved else old } }
         saved
     }

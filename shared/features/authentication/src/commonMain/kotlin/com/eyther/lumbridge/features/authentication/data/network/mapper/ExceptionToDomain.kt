@@ -14,6 +14,7 @@ internal fun Exception.toAuthenticationError(): AppError {
         AuthErrorCode.InvalidCredentials -> AuthenticationError.InvalidCredentials(cause = this)
         AuthErrorCode.EmailNotConfirmed -> AuthenticationError.EmailNotConfirmed(cause = this)
         AuthErrorCode.EmailAddressInvalid -> AuthenticationError.InvalidEmail(cause = this)
+        AuthErrorCode.OtpDisabled -> AuthenticationError.NoAccountForEmail(cause = this)
         AuthErrorCode.OtpExpired -> AuthenticationError.VerificationCodeExpired(cause = this)
         AuthErrorCode.EmailAddressNotAuthorized, AuthErrorCode.EmailProviderDisabled ->
             AuthenticationError.EmailDeliveryUnavailable(cause = this)
@@ -26,7 +27,8 @@ internal fun Exception.toAuthenticationError(): AppError {
     }
 }
 
-internal fun Exception.toGoogleSignInError(): AppError = when (val failure = toAuthenticationError()) {
-    is CommonError.Unknown -> AuthenticationError.GoogleSignInFailed(cause = this)
-    else -> failure
-}
+internal fun Exception.toGoogleSignInError(): AppError =
+    when (val failure = toAuthenticationError()) {
+        is CommonError.Unknown -> AuthenticationError.GoogleSignInFailed(cause = this)
+        else -> failure
+    }

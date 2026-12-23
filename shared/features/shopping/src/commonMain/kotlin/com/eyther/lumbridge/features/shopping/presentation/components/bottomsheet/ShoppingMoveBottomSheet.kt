@@ -10,11 +10,12 @@ import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.move_description
 import com.eyther.lumbridge.features.shopping.generated.resources.move_title
+import com.eyther.lumbridge.features.shopping.presentation.mapper.toGlyph
+import com.eyther.lumbridge.features.shopping.presentation.mapper.toTone
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
@@ -24,7 +25,7 @@ fun ShoppingMoveBottomSheet(
     itemName: String,
     targets: ImmutableList<ShoppingListDomain>,
     busy: Boolean,
-    onMove: (String) -> Unit,
+    onMove: (listId: String) -> Unit,
 ) {
     FormBottomSheet(title = stringResource(Res.string.move_title)) {
         Text(
@@ -36,11 +37,12 @@ fun ShoppingMoveBottomSheet(
                 key(target.id) {
                     if (index > 0) LoomDivider()
                     NavigationRow(
+                        modifier = Modifier.testTag("move_to_${target.name}"),
                         title = target.name,
-                        glyph = Glyph.SHOPPING,
+                        glyph = target.icon.toGlyph(),
+                        glyphTone = target.icon.toTone(),
                         enabled = !busy,
                         onClick = { onMove(target.id) },
-                        modifier = Modifier.testTag("move_to_${target.name}"),
                     )
                 }
             }

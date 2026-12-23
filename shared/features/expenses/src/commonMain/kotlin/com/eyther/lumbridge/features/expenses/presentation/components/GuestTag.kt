@@ -23,15 +23,15 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun GuestTag(modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        modifier = modifier,
     ) {
         Text(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             text = stringResource(Res.string.guest_tag),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }
@@ -50,11 +50,11 @@ fun NameWithGuestTag(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = name,
             style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
         )
         if (isGuest) GuestTag()
     }

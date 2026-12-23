@@ -43,11 +43,11 @@ fun ExpenseAccountsBottomSheet(
     selectedId: String?,
     busy: Boolean,
     error: TextResource?,
-    onSelect: (String) -> Unit,
+    onSelect: (accountId: String) -> Unit,
     onCreate: () -> Unit,
-    onEdit: (ExpenseAccountDomain) -> Unit,
-    onArchive: (ExpenseAccountDomain) -> Unit,
-    onDelete: (ExpenseAccountDomain) -> Unit,
+    onEdit: (account: ExpenseAccountDomain) -> Unit,
+    onArchive: (account: ExpenseAccountDomain) -> Unit,
+    onDelete: (account: ExpenseAccountDomain) -> Unit,
     onDismissError: () -> Unit,
 ) {
     FormBottomSheet(
@@ -93,10 +93,10 @@ private fun AccountSelectionGroup(
     manageableAccountIds: ImmutableSet<String>,
     selectedId: String?,
     busy: Boolean,
-    onSelect: (String) -> Unit,
-    onEdit: (ExpenseAccountDomain) -> Unit,
-    onArchive: (ExpenseAccountDomain) -> Unit,
-    onDelete: (ExpenseAccountDomain) -> Unit,
+    onSelect: (accountId: String) -> Unit,
+    onEdit: (account: ExpenseAccountDomain) -> Unit,
+    onArchive: (account: ExpenseAccountDomain) -> Unit,
+    onDelete: (account: ExpenseAccountDomain) -> Unit,
 ) {
     GroupedSurface {
         accounts.forEachIndexed { index, account ->
@@ -104,43 +104,47 @@ private fun AccountSelectionGroup(
                 if (index > 0) LoomDivider()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NavigationRow(
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("manage_account_${account.id}")
+                            .semantics {
+                                selected = account.id == selectedId
+                            },
                         title = accountLabel(account),
                         glyph = account.glyph(),
                         description = account.currency,
-                        trailingGlyph = if (account.id == selectedId) Glyph.CHECK else Glyph.CHEVRON_RIGHT,
+                        trailingGlyph = if (account.id == selectedId) {
+                            Glyph.CHECK
+                        } else {
+                            Glyph.CHEVRON_RIGHT
+                        },
                         onClick = { onSelect(account.id) },
                         enabled = !busy && !account.archived,
-                        modifier =
-                            Modifier.weight(1f).testTag("manage_account_${account.id}").semantics {
-                                selected = account.id == selectedId
-                            },
                     )
                     if (account.id in manageableAccountIds)
                         ActionMenu(
                             modifier = Modifier.testTag("account_actions_${account.name}"),
-                            items =
-                                listOf(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_rename),
-                                        onClick = { onEdit(account) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text =
-                                            TextResource.Resource(
-                                                if (account.archived) Res.string.account_restore
-                                                else Res.string.account_archive,
-                                            ),
-                                        onClick = { onArchive(account) },
-                                        enabled = !busy,
-                                    ),
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(Res.string.account_delete),
-                                        onClick = { onDelete(account) },
-                                        enabled = !busy,
-                                        destructive = true,
-                                    ),
+                            items = listOf(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_rename),
+                                    onClick = { onEdit(account) },
+                                    enabled = !busy,
                                 ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        if (account.archived) Res.string.account_restore
+                                        else Res.string.account_archive,
+                                    ),
+                                    onClick = { onArchive(account) },
+                                    enabled = !busy,
+                                ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.account_delete),
+                                    onClick = { onDelete(account) },
+                                    enabled = !busy,
+                                    destructive = true,
+                                ),
+                            ),
                         )
                 }
             }

@@ -54,8 +54,8 @@ fun PullToRefreshContentContainer(
             },
             content = {
                 RefreshSkeletonContent(
-                    isRefreshing = isRefreshing && coverContentOnRefresh,
                     modifier = Modifier.fillMaxSize(),
+                    isRefreshing = isRefreshing && coverContentOnRefresh,
                 ) {
                     content()
                 }

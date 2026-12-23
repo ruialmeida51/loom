@@ -16,15 +16,16 @@ class ResolveExpenseSplitUseCase {
         participants: Set<String>,
         custom: Map<String, String>,
     ): AppResult<ExpenseSplitSelectionDomain> = safeCall {
-        val values =
-            if (method == ExpenseSplitMethodDomain.EQUAL) emptyMap()
-            else
-                participants.associateWith { id ->
-                    val value = custom[id].orEmpty()
-                    if (method == ExpenseSplitMethodDomain.AMOUNTS)
-                        MoneyDomain.parseShare(text = value, currency = currency).minorUnits
-                    else value.trim().toLongOrNull() ?: throw ExpenseError.InvalidShare()
-                }
+        val values = if (method == ExpenseSplitMethodDomain.EQUAL) {
+            emptyMap()
+        } else {
+            participants.associateWith { id ->
+                val value = custom[id].orEmpty()
+                if (method == ExpenseSplitMethodDomain.AMOUNTS)
+                    MoneyDomain.parseShare(text = value, currency = currency).minorUnits
+                else value.trim().toLongOrNull() ?: throw ExpenseError.InvalidShare()
+            }
+        }
         ExpenseSplitSelectionDomain(method = method, participants = participants, values = values)
             .also {
                 ExpenseSplitDomain.resolve(amountMinor = amountMinor, selection = it)

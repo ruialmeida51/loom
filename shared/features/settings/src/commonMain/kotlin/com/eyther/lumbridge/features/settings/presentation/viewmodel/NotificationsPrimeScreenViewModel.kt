@@ -1,6 +1,9 @@
 package com.eyther.lumbridge.features.settings.presentation.viewmodel
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.settings.domain.errors.SettingsError
 import com.eyther.lumbridge.features.settings.domain.model.NotificationPermissionDomain
 import com.eyther.lumbridge.features.settings.domain.usecase.GetNotificationPermissionUseCase
@@ -15,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private const val TAG = "NotificationsPrimeScreenViewModel"
+
 /** Context can show an explanation; only an explicit Enable action reaches the system prompt. */
 class NotificationsPrimeScreenViewModel(
     private val getSettings: GetSettingsStreamUseCase,
@@ -22,14 +27,23 @@ class NotificationsPrimeScreenViewModel(
     private val markAnswered: MarkNotificationPrimeAnsweredUseCase,
     private val openSettings: OpenNotificationSettingsUseCase,
     private val setNotifications: SetNotificationsUseCase,
+    private val logManager: LogManager,
 ) : NotificationsPrimeScreenViewModelContract() {
     private val mutableState = MutableStateFlow(NotificationsPrimeState())
     override val state = mutableState.asStateFlow()
     private var checking = false
 
-    override fun onContextRequested() = open(explicit = false)
+    override fun onContextRequested() {
+        logManager.debug(TAG, "📝 onContextRequested()")
 
-    override fun onOpen() = open(explicit = true)
+        open(explicit = false)
+    }
+
+    override fun onOpen() {
+        logManager.debug(TAG, "📝 onOpen()")
+
+        open(explicit = true)
+    }
 
     private fun open(explicit: Boolean) {
         val preferences = getSettings().value
@@ -41,8 +55,8 @@ class NotificationsPrimeScreenViewModel(
             when (val result = getPermission()) {
                 is AppResult.Success -> {
                     val permission = result.value
-                    val shouldShow =
-                        explicit || permission == NotificationPermissionDomain.NOT_REQUESTED
+                    val shouldShow = explicit ||
+                        permission == NotificationPermissionDomain.NOT_REQUESTED
                     if (shouldShow)
                         mutableState.update { oldState ->
                             oldState.copy(
@@ -66,16 +80,23 @@ class NotificationsPrimeScreenViewModel(
     }
 
     override fun onEnable() {
+        logManager.debug(TAG, "📝 onEnable()")
+
         if (state.value.busy) return
         if (state.value.permission == NotificationPermissionDomain.DENIED) {
-            mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    busy = true,
+                    error = null,
+                )
+            }
             launch {
                 val result = openSettings()
                 mutableState.update { oldState ->
                     oldState.copy(
                         busy = false,
                         waitingForSettings = result is AppResult.Success,
-                        error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                        error = result.errorOrNull()?.toSettingsTextResource(),
                     )
                 }
             }
@@ -83,30 +104,47 @@ class NotificationsPrimeScreenViewModel(
     }
 
     private fun register() {
-        mutableState.update { oldState -> oldState.copy(busy = true, error = null) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+                error = null,
+            )
+        }
         launch {
             val registrationResult = setNotifications(enabled = true)
-            val result =
-                if (registrationResult is AppResult.Success) markAnswered() else registrationResult
+            val result = if (registrationResult is AppResult.Success) {
+                markAnswered()
+            } else {
+                registrationResult
+            }
             val permission = getPermission()
-            val error = (result as? AppResult.Failure)?.error
+            val error = result.errorOrNull()
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,
                     visible = result !is AppResult.Success,
                     waitingForSettings = false,
-                    permission = (permission as? AppResult.Success)?.value ?: oldState.permission,
+                    permission = permission.getOrNull() ?: oldState.permission,
                     // A refusal is explained by the sheet itself, which now offers settings.
-                    error = error?.takeUnless { it is SettingsError.PermissionDenied }
-                        ?.toSettingsTextResource(),
+                    error = if (error is SettingsError.PermissionDenied) {
+                        null
+                    } else {
+                        error?.toSettingsTextResource()
+                    },
                 )
             }
         }
     }
 
     override fun onNotNow() {
+        logManager.debug(TAG, "📝 onNotNow()")
+
         if (state.value.busy) return
-        mutableState.update { oldState -> oldState.copy(busy = true) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                busy = true,
+            )
+        }
         launch {
             val result = markAnswered()
             mutableState.update { oldState ->
@@ -114,32 +152,40 @@ class NotificationsPrimeScreenViewModel(
                     busy = false,
                     visible = result !is AppResult.Success,
                     waitingForSettings = false,
-                    error = (result as? AppResult.Failure)?.error?.toSettingsTextResource(),
+                    error = result.errorOrNull()?.toSettingsTextResource(),
                 )
             }
         }
     }
 
     override fun onResume() {
+        logManager.debug(TAG, "📝 onResume()")
+
         if (state.value.busy || checking) return
         checking = true
         launch {
             val result = getPermission()
             checking = false
-            // Keep the phone's current answer, so My account can show when it blocks reminders.
+            // Keep the phone's current answer, so You can show when it blocks reminders.
             if (result is AppResult.Success)
-                mutableState.update { oldState -> oldState.copy(permission = result.value) }
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        permission = result.value,
+                    )
+                }
             if (!state.value.waitingForSettings && !getSettings().value.notifications) return@launch
-            if (
+            when {
                 result is AppResult.Success &&
                     result.value == NotificationPermissionDomain.GRANTED &&
-                    state.value.waitingForSettings
-            )
-                register()
-            else if (result is AppResult.Failure && state.value.visible)
-                mutableState.update { oldState ->
-                    oldState.copy(error = result.error.toSettingsTextResource())
+                    state.value.waitingForSettings -> register()
+                result is AppResult.Failure && state.value.visible -> {
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            error = result.error.toSettingsTextResource(),
+                        )
+                    }
                 }
+            }
         }
     }
 }
