@@ -87,7 +87,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :shared:di:jvmTest :shared:features:analytics:jvmTest :shared:features:diagnostics:jvmTest :shared:core:jvmTest :shared:features:authentication:jvmTest :shared:features:settings:jvmTest :shared:features:account:jvmTest :shared:features:admin:jvmTest :shared:features:home:jvmTest :shared:features:household:jvmTest :shared:features:shopping:jvmTest :shared:features:expenses:jvmTest :shared:features:feed:jvmTest :shared:features:insights:jvmTest :shared:features:tasks:jvmTest :shared:entrypoint:jvmTest :androidApp:assembleDebug
+      - run: ./gradlew :shared:di:jvmTest :shared:features:analytics:jvmTest :shared:features:diagnostics:jvmTest :shared:core:jvmTest :shared:features:authentication:jvmTest :shared:features:settings:jvmTest :shared:features:account:jvmTest :shared:features:admin:jvmTest :shared:features:home:jvmTest :shared:features:household:jvmTest :shared:features:shopping:jvmTest :shared:features:expenses:jvmTest :shared:features:feed:jvmTest :shared:features:insights:jvmTest :shared:features:tasks:jvmTest :shared:games:quietcolours:jvmTest :shared:entrypoint:jvmTest :androidApp:assembleDebug
       - name: Build a minified validation APK without uploading symbols
         if: hashFiles('androidApp/google-services.json') != ''
         run: >-
@@ -177,6 +177,8 @@ jobs:
           distribution: temurin
           java-version: '23'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Give the native linker room
+        run: echo 'org.gradle.jvmargs=-Xmx9g -Dfile.encoding=UTF-8' >> "$HOME/.gradle/gradle.properties"
       - run: ./gradlew :shared:entrypoint:compileKotlinIosSimulatorArm64
       - run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme Loom -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
   ios-release:
@@ -208,6 +210,8 @@ jobs:
           distribution: temurin
           java-version: '23'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Give the native linker room
+        run: echo 'org.gradle.jvmargs=-Xmx9g -Dfile.encoding=UTF-8' >> "$HOME/.gradle/gradle.properties"
       - name: Validate iOS release archive and Crashlytics symbols
         if: steps.firebase.outputs.configured == 'true'
         run: >-
