@@ -6,20 +6,25 @@ from scipy import ndimage
 from scipy.cluster.vq import kmeans2
 from skimage import color, measure
 
-from easel import SCALE
+from easel import SCALE, rgb
 
 # A piece narrower than this, from its middle to its edge, is lost under a finger.
 NARROWEST = 2.3
 
 
 def cut(image, colours, count):
-    """Gives (labels from 1, a colour for each label, the palette)."""
+    """Gives (labels from 1, a colour for each label, the palette). [colours] is how many to find,
+    or the colours themselves for a picture painted from a box of them."""
     soft = np.stack([ndimage.median_filter(image[..., c], 5) for c in range(3)], -1) / 255
     lab = color.rgb2lab(soft)
     flat = lab.reshape(-1, 3).astype(np.float32)
-    random = np.random.default_rng(1)
-    some = flat[random.choice(len(flat), 30_000, False)]
-    palette, _ = kmeans2(some, colours, seed=2, minit="++", iter=40)
+    if isinstance(colours, int):
+        random = np.random.default_rng(1)
+        some = flat[random.choice(len(flat), 30_000, False)]
+        palette, _ = kmeans2(some, colours, seed=2, minit="++", iter=40)
+    else:
+        palette = color.rgb2lab(np.array([rgb(colour) for colour in colours]) / 255).astype(np.float32)
+        colours = len(palette)
     nearest = np.concatenate([
         ((part[:, None] - palette[None]) ** 2).sum(-1).argmin(1) for part in np.array_split(flat, 40)
     ]).reshape(lab.shape[:2])
