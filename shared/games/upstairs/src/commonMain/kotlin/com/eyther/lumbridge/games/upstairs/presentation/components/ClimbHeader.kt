@@ -51,7 +51,13 @@ internal fun ClimbHeader(
             )
         }
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                softWrap = false,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,

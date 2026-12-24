@@ -45,7 +45,7 @@
     <string name="deck_tab">As tuas cartas</string>
     <string name="deck_text">%1$d de %2$d ainda estão no monte. As apagadas não.</string>
     <string name="deck_spoken">%1$s, ainda no monte: %2$s</string>
-    <string name="level_played">Nível %1$d, jogada %2$d vezes</string>
+    <string name="level_played">Nível %1$d, %2$d vezes</string>
     <string name="secret_hand">Ainda não está na lista</string>
     <string name="secret_hand_text">O baralho não o permite. Os baralhos mudam</string>
     <string name="quick">Contar mais depressa</string>
@@ -92,7 +92,7 @@
     <string name="pay_charms">Dos teus amuletos</string>
     <string name="teddy_fell">O urso velho caiu por ti. Foi muito corajoso.</string>
     <string name="collect">Levar %1$d botões</string>
-    <string name="shop">A mesa do fantasma</string>
+    <string name="shop">Mesa fantasma</string>
     <string name="shop_1">Já foi tudo de alguém.</string>
     <string name="shop_2">Sem devoluções. Sem sol.</string>
     <string name="shop_3">Só botões. Tenho razões.</string>

@@ -107,7 +107,7 @@ private fun HandRow(climb: ClimbDomain, kind: HandKindDomain, sprites: SpriteShe
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ExampleHand(kind = kind, sprites = sprites, width = 27.dp)
+        ExampleHand(kind = kind, sprites = sprites, width = 25.dp)
         Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(kind.nameText),

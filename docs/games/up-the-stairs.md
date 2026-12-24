@@ -22,4 +22,4 @@ Name it in `CharmDomain`, say what it does in `CharmCatalogue`, give it words in
 A first climb shows which cards go together and says one thing at a time. Holding a card says what it is, a tap on a charm or a treat does too. The hands page is always one tap away, with the deck and what is left of it. A tap skips the counting. A screen reader hears every card, whether it is picked, what the hand is worth, and what it came to.
 
 ## What the bots do
-BOTS
+The careless one plays the best hand it sees and buys at random. Half its climbs get past stair 7 or 8, and it practically never reaches the top. A sensible one swaps for something better and buys what adds up: 33% of climbs won. A strong one tries every charm on a few hands before buying it, and keeps enough buttons for the interest: 61%. A won climb takes 43 to 50 hands, which is 10 to 15 minutes. The charm most often in a won climb, Silver polish, is in just over half of them.
