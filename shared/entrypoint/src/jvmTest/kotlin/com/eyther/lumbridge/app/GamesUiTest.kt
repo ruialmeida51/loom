@@ -123,15 +123,15 @@ class GamesUiTest {
     fun aFinishedPictureCanBeWatchedAgainAndLeadsToTheNext() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(
-                key = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.tea",
-                value = (0 until PIECES_OF_TEATIME).joinToString(","),
+                key = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.island",
+                value = (0 until PIECES_OF_ISLAND).joinToString(","),
             )
             openGames(theme = "LIGHT")
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("quiet_colours_gallery")
             waitForPictures()
-            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_tea"))
-            onNodeWithTag("picture_tea").performClick()
+            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_island"))
+            onNodeWithTag("picture_island").performClick()
             awaitTag("next_picture")
             waitForPictures()
             capture("games-finished")
@@ -148,11 +148,11 @@ class GamesUiTest {
     @Test
     fun aPhoneOnItsSideShowsTheFinishedPictureAndScreenReadersCanColour() =
         runSkikoComposeUiTest(size = Size(1480f, 680f), density = Density(2f)) {
-            val saved = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.tea"
-            PlatformStorage.put(key = saved, value = (1 until PIECES_OF_TEATIME).joinToString(","))
+            val saved = "game.${DemoHouseholdStore.USER}.quiet-colours.painted.island"
+            PlatformStorage.put(key = saved, value = (1 until PIECES_OF_ISLAND).joinToString(","))
             PlatformStorage.put(
                 key = "game.${DemoHouseholdStore.USER}.quiet-colours.last",
-                value = "tea",
+                value = "island",
             )
             openGames(theme = "LIGHT")
             onNodeWithTag("open_quiet_colours").performClick()
@@ -724,7 +724,7 @@ class GamesUiTest {
             "loot":{"VASE":22,"GERANIUM":31,"GNOME":19,"URN":7,"PUMPKIN":9,"ROBOT":1}}
         """.trimIndent()
         const val LONGEST_RUN = 60
-        const val PIECES_OF_TEATIME = 52
+        const val PIECES_OF_ISLAND = 193
         const val DRAWING_ROUNDS = 6
         const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"
         const val SHEDS_KEY = "game.${DemoHouseholdStore.USER}.war-of-the-sheds"

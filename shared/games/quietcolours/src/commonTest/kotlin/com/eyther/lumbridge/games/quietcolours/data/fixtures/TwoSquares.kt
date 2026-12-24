@@ -25,7 +25,7 @@ internal object TwoSquares : PictureDataSource, PieceMapDataSource {
 
     private fun picture(id: String) = PictureDomain(
         id = id,
-        title = PictureTitleDomain.STREET,
+        title = PictureTitleDomain.TRAM,
         palette = listOf(0xFF000000, 0xFFFFFFFF),
         pieces = listOf(1, 1, 2).map { PieceDomain(colour = it, outline = "M0 0H1V1Z") },
     )

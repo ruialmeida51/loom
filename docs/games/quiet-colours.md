@@ -1,6 +1,7 @@
 # Quiet Colours (Everyone)
-**Pictures come first** (user, 23 Dec: fewer random patterns, more interesting and cute pictures; one need not be both). Drawn scenes, cute and busy ones alternating. The patterns are the last card, for when the pictures run out.
-- A picture is 40 to 400 pieces to colour, 10 to 22 colours, and has a small joke or story in it. New ones go in `files/pictures` and `DrawnPicture.kt`.
+**Paintings come first** (user, 24 Dec: no simple kid pictures; landscapes, houses and rooms, 100 to 300 pieces, small enough to need zooming). `tools/paintings` paints them: a scene in `scenes.py`, cut into pieces by `pieces.py`, the dull ones joined until the count is right. The patterns are the last card, for when the pictures run out.
+- A picture is 100 to 300 pieces and 20 to 26 colours, close shades on purpose. New ones go in `scenes.py`, `files/pictures` and `DrawnPicture.kt`.
+- A tap has to land on its piece, give or take 2.5 dp.
 
 New: **never-ending patterns**. A number makes a picture, always the same one, so only the number and your progress are saved.
 - Five kinds (bloom, tiles, scales, garden, buttons), 8 palettes of 10 colours, six shown at a time.
