@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.eyther.lumbridge.games.common.presentation.board.StillPicture
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestMap
 import com.eyther.lumbridge.games.nestguard.domain.model.RoomDomain
 import kotlin.math.floor
@@ -14,23 +15,23 @@ private const val TILE = 48.75f
 private const val PLANK = 34f
 private const val PLANK_LENGTH = 190f
 
-/** One room with its path. The floor is worked out once for each size of the screen. */
+/** One room with its path. */
 internal class RoomDrawing(private val room: RoomDomain, map: NestMap, view: BoardView) {
     private val colours = room.colours
     private val road = RoadDrawing(map = map, view = view, colours = colours)
-    private var floorArea: Rect? = null
-    private var pattern = Path()
+    private val picture = StillPicture()
 
-    fun DrawScope.draw(area: Rect) {
-        if (area != floorArea) {
-            floorArea = area
-            pattern = if (room == RoomDomain.KITCHEN) tiles(area) else planks(area)
-        }
+    /** @param margin how far the board can shake. */
+    fun DrawScope.draw(area: Rect, margin: Float) = with(picture) {
+        draw(area = area, key = null, margin = margin) { paint(area.inflate(margin)) }
+    }
+
+    private fun DrawScope.paint(area: Rect) {
         drawRect(color = colours.floor, topLeft = area.topLeft, size = area.size)
         if (room == RoomDomain.KITCHEN) {
-            drawPath(path = pattern, color = colours.pattern)
+            drawPath(path = tiles(area), color = colours.pattern)
         } else {
-            drawPath(path = pattern, color = colours.pattern, style = Stroke(width = 2.5f))
+            drawPath(path = planks(area), color = colours.pattern, style = Stroke(width = 2.5f))
         }
         with(road) { draw() }
     }

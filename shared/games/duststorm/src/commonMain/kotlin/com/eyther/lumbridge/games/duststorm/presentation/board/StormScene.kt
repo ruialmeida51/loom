@@ -126,20 +126,19 @@ internal class StormScene(
     }
 
     private fun DrawScope.drawFlashes(area: Rect) {
-        val flashes = listOf(
-            Color(0xFFC22832) to ouch * 0.9f,
-            Color(0xFFFFF0D2) to whoosh * 1.6f,
-            Color(0xFFFFBE78) to night.sunrise * 0.6f,
+        drawFlash(area = area, colour = Color(0xFFC22832), alpha = ouch * 0.9f)
+        drawFlash(area = area, colour = Color(0xFFFFF0D2), alpha = whoosh * 1.6f)
+        drawFlash(area = area, colour = Color(0xFFFFBE78), alpha = night.sunrise * 0.6f)
+    }
+
+    private fun DrawScope.drawFlash(area: Rect, colour: Color, alpha: Float) {
+        if (alpha <= 0) return
+        drawRect(
+            color = colour,
+            topLeft = area.topLeft,
+            size = area.size,
+            alpha = alpha.coerceAtMost(1f),
         )
-        for ((colour, alpha) in flashes) {
-            if (alpha <= 0) continue
-            drawRect(
-                color = colour,
-                topLeft = area.topLeft,
-                size = area.size,
-                alpha = alpha.coerceAtMost(1f),
-            )
-        }
     }
 
     private fun DrawScope.drawStick() {

@@ -6,7 +6,6 @@ import com.pandulapeter.kubriko.actor.traits.Dynamic
 import com.pandulapeter.kubriko.actor.traits.Overlay
 
 private const val MILLIS = 1000f
-private const val LONGEST_FRAME = 0.05f
 
 /** Plays a scene inside the engine. */
 internal class SceneActor(
@@ -15,7 +14,7 @@ internal class SceneActor(
 ) : Dynamic, Overlay {
 
     override fun update(deltaTimeInMilliseconds: Int) {
-        scene().onFrame((deltaTimeInMilliseconds / MILLIS).coerceAtMost(LONGEST_FRAME))
+        scene().onFrame(deltaTimeInMilliseconds / MILLIS)
     }
 
     override fun DrawScope.drawToViewport() {

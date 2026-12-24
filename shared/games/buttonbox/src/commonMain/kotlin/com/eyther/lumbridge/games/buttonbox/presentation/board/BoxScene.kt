@@ -1,5 +1,8 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -22,6 +25,8 @@ import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import kotlin.math.sin
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.map
 
 private const val HINT_AFTER = 6f
@@ -56,7 +61,8 @@ internal class BoxScene(
     private var board = start.board
     private var theme = start.theme
     private var step: BoxStep? = null
-    private var motion: BoxMotion? = null
+    // Compose state, because a move made for somebody comes without a finger on the board.
+    private var motion by mutableStateOf<BoxMotion?>(null)
     private var passed = 0f
     private var idle = 0f
     private var hint = emptySet<BoxCellDomain>()
@@ -68,6 +74,14 @@ internal class BoxScene(
     fun playForMe() {
         bestMove()?.let(::play)
     }
+
+    override val restsFor: Duration
+        get() = when {
+            motion != null || !confetti.settled || !words.settled -> Duration.ZERO
+            hint.isNotEmpty() -> GameScene.DRIFT
+            idle < HINT_AFTER -> (HINT_AFTER - idle).toDouble().seconds
+            else -> Duration.INFINITE
+        }
 
     override fun onFrame(seconds: Float) {
         confetti.onFrame(seconds)

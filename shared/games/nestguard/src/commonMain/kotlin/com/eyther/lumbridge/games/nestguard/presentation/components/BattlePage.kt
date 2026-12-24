@@ -65,6 +65,7 @@ internal fun BattlePage(
     note: NestNote?,
     speed: Int,
     paused: Boolean,
+    finished: Boolean,
     sprites: SpriteSheet,
     actions: BattleActions,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -86,6 +87,8 @@ internal fun BattlePage(
             armed = armed,
             note = note,
         ),
+        // Two pictures to choose from cover the room, and so does how it ended.
+        held = paused || finished || choice is SpotChoice.PickWay,
         actions = actions,
     )
     var boardAt by remember { mutableStateOf(Rect.Zero) }
@@ -198,11 +201,13 @@ private fun rememberNestScene(
     view: BoardView,
     sprites: SpriteSheet,
     look: BoardLook,
+    held: Boolean,
     actions: BattleActions,
 ): NestScene {
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val currentLook by rememberUpdatedState(look)
+    val currentHeld by rememberUpdatedState(held)
     val currentActions by rememberUpdatedState(actions)
     return remember(battle, view, sprites, letters, sounds) {
         NestScene(
@@ -212,6 +217,7 @@ private fun rememberNestScene(
             letters = letters,
             sounds = sounds,
             look = { currentLook },
+            held = { currentHeld },
             onPlayed = { seconds -> currentActions.onPlayed(seconds) },
             onTapped = { at -> currentActions.onBoardTapped(at) },
         )

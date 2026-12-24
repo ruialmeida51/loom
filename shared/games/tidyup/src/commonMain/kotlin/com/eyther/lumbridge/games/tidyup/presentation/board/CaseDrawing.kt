@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.eyther.lumbridge.games.common.presentation.board.StillPicture
 import com.eyther.lumbridge.games.tidyup.presentation.theme.InkColour
 import com.eyther.lumbridge.games.tidyup.presentation.theme.RoomColours
 
@@ -22,16 +23,16 @@ internal class CaseDrawing(
     private val places: ShelfPlaces,
     private val shelves: Int,
 ) {
-    private var papered = Rect.Zero
-    private var pattern = Path()
+    private val picture = StillPicture()
 
-    fun DrawScope.draw(area: Rect) {
+    fun DrawScope.draw(area: Rect) = with(picture) {
+        draw(area = area, key = null) { paint(area) }
+    }
+
+    /** Draws it afresh, for a cupboard that is on its way in. */
+    fun DrawScope.paint(area: Rect) {
         drawRect(color = colours.wall, topLeft = area.topLeft, size = area.size)
-        if (papered != area) {
-            papered = area
-            pattern = wallpaper(area)
-        }
-        drawPath(path = pattern, color = colours.pattern)
+        drawPath(path = wallpaper(area), color = colours.pattern)
         drawRect(
             color = colours.inside,
             topLeft = Offset(x = area.left, y = FLOOR_LINE),

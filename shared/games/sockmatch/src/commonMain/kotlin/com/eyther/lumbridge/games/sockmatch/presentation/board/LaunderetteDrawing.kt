@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import com.eyther.lumbridge.games.common.presentation.board.StillPicture
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
@@ -59,11 +60,21 @@ internal class LaunderetteDrawing(
     private val sprites: SpriteSheet,
     private val things: Set<LaunderetteThingDomain>,
 ) {
+    private val room = StillPicture()
     private val porthole = Path().apply {
         addOval(Rect(center = Offset.Zero, radius = 26f))
     }
 
-    fun DrawScope.draw(area: Rect, seconds: Float) {
+    /** @param margin how far the board can shake. */
+    fun DrawScope.draw(area: Rect, margin: Float, seconds: Float) {
+        val wide = area.inflate(margin)
+        with(room) { draw(area = area, key = null, margin = margin) { drawRoom(wide) } }
+        drawWashing(area = wide, seconds = seconds)
+        for (thing in things) drawThing(thing = thing, seconds = seconds)
+        drawCounter(wide)
+    }
+
+    private fun DrawScope.drawRoom(area: Rect) {
         drawRect(
             brush = Brush.verticalGradient(*Wall, startY = 0f, endY = WALL_BOTTOM),
             topLeft = area.topLeft,
@@ -75,8 +86,17 @@ internal class LaunderetteDrawing(
             topLeft = area.topLeft,
             size = Size(width = area.width, height = MACHINES_BOTTOM + 8 - area.top),
         )
-        drawMachines(area = area, seconds = seconds)
-        for (thing in things) drawThing(thing = thing, seconds = seconds)
+        forEachMachine(area) { index, middle ->
+            drawSprite(sprite = sprites["machine"], at = Offset(x = middle, y = MACHINE_MIDDLE))
+            drawCircle(
+                color = Lamps[index.mod(Lamps.size)],
+                radius = 4f,
+                center = Offset(x = middle - 31, y = 72f),
+            )
+        }
+    }
+
+    private fun DrawScope.drawCounter(area: Rect) {
         drawRect(
             color = Counter,
             topLeft = Offset(x = area.left, y = COUNTER_TOP),
@@ -105,17 +125,14 @@ internal class LaunderetteDrawing(
         }
     }
 
-    private fun DrawScope.drawMachines(area: Rect, seconds: Float) {
+    private inline fun forEachMachine(area: Rect, act: (index: Int, middle: Float) -> Unit) {
         val first = floor((area.left - FIRST_MACHINE) / MACHINE_APART).toInt()
         val last = ceil((area.right - FIRST_MACHINE) / MACHINE_APART).toInt()
-        for (index in first..last) {
-            val middle = FIRST_MACHINE + index * MACHINE_APART
-            drawSprite(sprite = sprites["machine"], at = Offset(x = middle, y = MACHINE_MIDDLE))
-            drawCircle(
-                color = Lamps[index.mod(Lamps.size)],
-                radius = 4f,
-                center = Offset(x = middle - 31, y = 72f),
-            )
+        for (index in first..last) act(index, FIRST_MACHINE + index * MACHINE_APART)
+    }
+
+    private fun DrawScope.drawWashing(area: Rect, seconds: Float) =
+        forEachMachine(area) { index, middle ->
             translate(left = middle, top = DRUM_MIDDLE) {
                 clipPath(porthole) { drawDrum(index = index, seconds = seconds) }
             }
@@ -124,7 +141,6 @@ internal class LaunderetteDrawing(
                 at = Offset(x = middle, y = MACHINE_MIDDLE),
             )
         }
-    }
 
     private fun DrawScope.drawDrum(index: Int, seconds: Float) {
         val pace = (1.6f + index.mod(Lamps.size) * 0.3f) * if (index % 2 == 0) 1 else -1

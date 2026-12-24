@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.toSize
 @Composable
 internal fun Modifier.boardTouch(
     touch: BoardTouch?,
+    onTouched: () -> Unit,
     frame: Density.(screen: Size) -> BoardFrame,
 ): Modifier {
     val current by rememberUpdatedState(touch)
@@ -28,13 +29,18 @@ internal fun Modifier.boardTouch(
             down.consume()
             val placed = frame(size.toSize())
             current?.onDown(placed.toBoard(down.position))
+            onTouched()
             val lifted = follow(
                 finger = down.id,
                 frame = placed,
-                onMove = { at -> current?.onMove(at) },
+                onMove = { at ->
+                    current?.onMove(at)
+                    onTouched()
+                },
                 onUp = { at -> current?.onUp(at) },
             )
             if (!lifted) current?.onCancel()
+            onTouched()
         }
     }
 }

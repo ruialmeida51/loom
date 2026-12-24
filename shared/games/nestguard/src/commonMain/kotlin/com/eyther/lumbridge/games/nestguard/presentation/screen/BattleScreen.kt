@@ -86,6 +86,7 @@ private fun InnerBattleScreen(
         note = note,
         speed = speed,
         paused = paused,
+        finished = result != null,
         sprites = sprites,
         actions = actions,
     )

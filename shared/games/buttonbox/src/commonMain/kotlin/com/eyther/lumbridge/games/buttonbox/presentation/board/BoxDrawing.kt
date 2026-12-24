@@ -10,9 +10,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBoard
+import com.eyther.lumbridge.games.buttonbox.presentation.components.drawPatch
+import com.eyther.lumbridge.games.common.presentation.board.StillPicture
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
-import com.eyther.lumbridge.games.buttonbox.presentation.components.drawPatch
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.coroutines.flow.first
@@ -38,7 +39,29 @@ private val BoxThemeDomain.lining: Color
 
 /** The open box: its lining, the drawer with a place for each button, and a shelf below. */
 internal class BoxDrawing(private val sprites: SpriteSheet) {
+    private val picture = StillPicture()
+    private var shown: BoxBoard? = null
+    private var patches = emptySet<BoxCellDomain>()
+
     fun DrawScope.drawBox(area: Rect, board: BoxBoard, theme: BoxThemeDomain) {
+        // Buttons move all the time, and the box only changes when a patch comes off.
+        if (board !== shown) {
+            shown = board
+            patches = board.shape.cells.filter { board.patch(it) > 0 }.toSet()
+        }
+        val look = Triple(theme, board.shape, patches)
+        with(picture) {
+            draw(area = area, key = look) {
+                paintBox(area = area, cells = board.shape.cells, theme = theme)
+            }
+        }
+    }
+
+    private fun DrawScope.paintBox(
+        area: Rect,
+        cells: Collection<BoxCellDomain>,
+        theme: BoxThemeDomain,
+    ) {
         drawLining(area = area, theme = theme)
         drawShelf(area)
         drawRoundRect(
@@ -60,7 +83,7 @@ internal class BoxDrawing(private val sprites: SpriteSheet) {
             cornerRadius = CornerRadius(16f),
             style = Stroke(width = 2.4f),
         )
-        for (cell in board.shape.cells) drawPlace(cell = cell, patched = board.patch(cell) > 0)
+        for (cell in cells) drawPlace(cell = cell, patched = cell in patches)
     }
 
     private fun DrawScope.drawPlace(cell: BoxCellDomain, patched: Boolean) {

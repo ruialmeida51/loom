@@ -37,6 +37,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
+import kotlin.time.Duration
 
 private const val CATCH_UP = 12.4f
 private const val TAP_ACROSS = 30f
@@ -45,6 +46,7 @@ private const val CAT_ACROSS = 60f
 private const val CAT_DOWN = 32f
 private const val WHIRL_SECONDS = 0.6f
 private const val POKED_SECONDS = 1.5f
+private const val STRONGEST_SHAKE = 7f
 private const val SHAKE_FADES = 26f
 private const val HIGHEST_START = 320f
 private const val LOWEST_START = 60f
@@ -82,6 +84,17 @@ internal class SockScene(
     private var shake = 0f
     private var leaving: SleepingCatDomain? = null
     private var left = 0f
+    private var gliding = true
+    private var shown: WashDomain? = null
+
+    // The drums, the sign and the washing on the line never stand still.
+    override val restsFor: Duration
+        get() {
+            val changed = wash() !== shown
+            val busy = changed || gliding || folds.isNotEmpty() || leaving != null
+            val showy = !confetti.settled || !words.settled || shake > 0 || whirl > 0
+            return if (busy || showy) Duration.ZERO else GameScene.DRIFT
+        }
 
     override fun onFrame(seconds: Float) {
         this.seconds += seconds
@@ -104,7 +117,7 @@ internal class SockScene(
             y = cos(seconds * 77) * shake / 2,
         )
         translate(left = jolt.x, top = jolt.y) {
-            with(room) { draw(area = area.inflate(shake), seconds = seconds) }
+            with(room) { draw(area = area, margin = STRONGEST_SHAKE, seconds = seconds) }
             drawMultiplier()
             drawPile()
             drawCats()
@@ -160,7 +173,7 @@ internal class SockScene(
     private fun celebrate(fold: SockNewsDomain.Folded) {
         sounds.hear(fold = fold, streak = wash().streak)
         val middle = Offset(x = 195f, y = 640f)
-        shake = if (fold.gold || fold.emptied) 7f else 2f
+        shake = if (fold.gold || fold.emptied) STRONGEST_SHAKE else 2f
         confetti.burst(
             at = middle,
             count = if (fold.gold) 70 else 22,
@@ -190,6 +203,8 @@ internal class SockScene(
 
     private fun glide(seconds: Float) {
         val current = wash()
+        shown = current
+        gliding = false
         val part = 1 - exp(-CATCH_UP * seconds)
         for (sock in current.pile) glide(sock.id, SockPlace.inPile(sock), part)
         current.line.forEachIndexed { peg, sock -> glide(sock.id, SockPlace.onLine(peg), part) }
@@ -199,14 +214,17 @@ internal class SockScene(
     }
 
     // New washing falls in from above.
-    private fun glide(id: Int, goal: SockPlace, part: Float) = places.getOrPut(id) {
-        SockPlace(
-            x = goal.x,
-            y = -luck.between(from = LOWEST_START, to = HIGHEST_START),
-            scale = goal.scale,
-            turn = goal.turn,
-        )
-    }.glideTo(goal = goal, part = part)
+    private fun glide(id: Int, goal: SockPlace, part: Float) {
+        val place = places.getOrPut(id) {
+            SockPlace(
+                x = goal.x,
+                y = -luck.between(from = LOWEST_START, to = HIGHEST_START),
+                scale = goal.scale,
+                turn = goal.turn,
+            )
+        }
+        if (place.glideTo(goal = goal, part = part)) gliding = true
+    }
 
     private fun DrawScope.drawHung(sock: SockDomain, wobble: Float = 0f) {
         val place = places[sock.id] ?: return

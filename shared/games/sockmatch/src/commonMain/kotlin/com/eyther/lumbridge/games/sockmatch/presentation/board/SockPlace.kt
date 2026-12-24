@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.sockmatch.presentation.board
 
 import androidx.compose.ui.geometry.Offset
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
+import kotlin.math.abs
 import kotlin.math.sin
 
 private const val FIRST_PEG = 48f
@@ -12,16 +13,19 @@ private const val CHAIR_X = 96f
 private const val CHAIR_Y = 741f
 private const val CHAIR_WIDTH = 204f
 private const val CHAIR_APART = 36f
+private const val NEAR_ENOUGH = 0.1f
 
 /** Where a sock is on the board. It glides to where it should be instead of jumping there. */
 internal class SockPlace(var x: Float, var y: Float, var scale: Float, var turn: Float) {
     val at: Offset get() = Offset(x = x, y = y)
 
-    fun glideTo(goal: SockPlace, part: Float) {
+    /** @return whether it still has some way to go that can be seen. */
+    fun glideTo(goal: SockPlace, part: Float): Boolean {
         x += (goal.x - x) * part
         y += (goal.y - y) * part
         scale += (goal.scale - scale) * part
         turn += (goal.turn - turn) * part
+        return maxOf(abs(goal.x - x), abs(goal.y - y), abs(goal.turn - turn)) > NEAR_ENOUGH
     }
 
     companion object {

@@ -37,6 +37,10 @@ internal class EffectDrawing(
     private val words = FloatingWords(letters)
     private var shake = 0f
 
+    // Nothing flies about and nothing shakes.
+    val settled: Boolean
+        get() = shown.isEmpty() && shake == 0f && dust.settled && words.settled
+
     fun add(effect: NestEffect) {
         when (effect) {
             is NestEffect.Spine -> show(effect = effect, life = if (effect.big) 0.3f else 0.15f)
