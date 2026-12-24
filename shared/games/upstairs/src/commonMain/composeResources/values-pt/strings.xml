@@ -220,7 +220,7 @@
     <string name="rule_charms_nap">O último fantasma à esquerda</string>
     <string name="rule_charms_nap_does">Dois dos teus amuletos adormecem antes de cada mão</string>
     <string name="rule_double_points">O próprio último degrau</string>
-    <string name="rule_double_points_does">Quer o dobro. Já esperou que chegasse</string>
+    <string name="rule_double_points_does">Quer quase metade a mais. Já esperou que chegasse</string>
     <string name="trim_starched">Engomada</string>
     <string name="trim_starched_does">+%1$s pontos quando conta</string>
     <string name="trim_spiced">Picante</string>
@@ -421,7 +421,7 @@
     <string name="charm_jumble_sale_does">Ganha ×%1$s de multiplicador por cada amuleto que vendes</string>
     <string name="charm_jumble_sale_tag">Vendas +%1$s×</string>
     <string name="charm_whale">Baleia da banheira</string>
-    <string name="charm_whale_does">Ganha +%1$s no multiplicador com cada mão sem figuras. À primeira figura, amua e volta ao zero</string>
+    <string name="charm_whale_does">Ganha +%1$s no multiplicador com cada mão em que nenhuma figura conta. Se alguma contar, amua e volta ao zero</string>
     <string name="charm_whale_tag">Sem figuras +%1$s</string>
     <string name="charm_ladder">Escadote curto</string>
     <string name="charm_ladder_does">Quatro cartas chegam para uma sequência ou uma cor</string>
@@ -456,7 +456,7 @@
     <string name="charm_shoebox">Caixão de sapatos</string>
     <string name="charm_shoebox_does">+%1$s no multiplicador por cada carta que o baralho perdeu. Houve uma pequena cerimónia</string>
     <string name="charm_shoebox_tag">Perdidas +%1$s</string>
-    <string name="charm_looking_glass">Lupa</string>
+    <string name="charm_looking_glass">Espelho mágico</string>
     <string name="charm_looking_glass_does">Faz o mesmo que o amuleto à sua direita</string>
     <string name="charm_looking_glass_tag">Copia o próximo</string>
     <string name="charm_crown">Coroa de papel</string>

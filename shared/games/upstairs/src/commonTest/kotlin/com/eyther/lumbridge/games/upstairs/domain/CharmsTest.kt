@@ -205,15 +205,27 @@ class CharmsTest {
     }
 
     @Test
+    fun theShieldAlsoKeepsAwayWhatARuleAsksFor() {
+        val climb = climbWith("7M 7P").under(RuleDomain.MORE_POINTS)
+        val without = climb.with(CharmDomain.SHIELD).here
+
+        assertEquals(climb.here.target * 2, without.target * 3)
+        assertTrue(without.isBig)
+    }
+
+    @Test
     fun theTeddyFallsOnceWhenItWasClose() {
-        fun last(part: Int) = climbWith("7M 7P").with(CharmDomain.TEDDY).let { climb ->
-            climb.copy(hands = 1, score = climb.here.target * part / 100).playedFirst(1).first
-        }
+        fun last(part: Int, vararg charms: CharmDomain = arrayOf(CharmDomain.TEDDY)) =
+            climbWith("7M 7P").with(*charms).let { climb ->
+                climb.copy(hands = 1, score = climb.here.target * part / 100).playedFirst(1).first
+            }
 
         val saved = last(30)
         assertIs<StairsPageDomain.Paid>(saved.page)
         assertTrue(saved.charms.isEmpty())
         assertIs<StairsPageDomain.Over>(last(10).page)
+        val copied = last(30, CharmDomain.LOOKING_GLASS, CharmDomain.TEDDY)
+        assertIs<StairsPageDomain.Paid>(copied.page, "A copy does not get in its way")
     }
 
     @Test

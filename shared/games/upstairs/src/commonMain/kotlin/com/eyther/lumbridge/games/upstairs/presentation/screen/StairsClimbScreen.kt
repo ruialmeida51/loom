@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.presentation.screen
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,14 @@ fun StairsClimbScreen(
     onLeave: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose to carry on.
+    LaunchedEffect(state.loading) {
+        when {
+            state.loading || state.climb != null -> Unit
+            state.saved != null -> viewModel.onCarriedOn()
+            else -> onLeave()
+        }
+    }
     StairsClimbInnerScreen(
         climb = state.climb,
         record = state.record,

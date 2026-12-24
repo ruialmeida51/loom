@@ -14,28 +14,35 @@ import com.eyther.lumbridge.games.upstairs.domain.number.wholeNumber
 /** The lowest floor is 0. */
 fun floorOf(stair: Int): Int = (stair - 1) / StairsTuning.STAIRS_PER_FLOOR
 
-/** What waits on stair [number] of the climb with this [seed]. */
-fun stairAt(seed: Int, number: Int): StairDomain {
+/** What waits on stair [number] of the climb with this [seed], where [rules] may count or not. */
+fun stairAt(seed: Int, number: Int, rules: Boolean = true): StairDomain {
     val step = (number - 1) % StairsTuning.STAIRS_PER_FLOOR
     val big = step == StairsTuning.STAIRS_PER_FLOOR - 1
     val rule = if (big) ruleOf(seed = seed, floor = floorOf(number)) else null
+    val part = if (rule != null && rules) StairsTuning.targetPart(rule) else WHOLE
     val target = floorTarget(floorOf(number)) * StairsTuning.StepParts[step] / WHOLE
     return StairDomain(
         number = number,
         guard = GuardDomain.entries[(number - 1) % GuardDomain.entries.size],
         rule = rule,
-        target = if (rule == null) target else target * StairsTuning.targetPart(rule) / WHOLE,
+        target = target * part / WHOLE,
         pay = StairsTuning.StairPay[step],
     )
 }
 
-val ClimbDomain.here: StairDomain get() = stairAt(seed = seed, number = stair)
+val ClimbDomain.here: StairDomain get() = stairOf(number = stair)
 
 // The one after this.
-val ClimbDomain.ahead: StairDomain get() = stairAt(seed = seed, number = stair + 1)
+val ClimbDomain.ahead: StairDomain get() = stairOf(number = stair + 1)
+
+private fun ClimbDomain.stairOf(number: Int): StairDomain =
+    stairAt(seed = seed, number = number, rules = !hasNoRules)
+
+// Whether a charm keeps every rule away, and with it what the rule asks for.
+val ClimbDomain.hasNoRules: Boolean get() = bends(BendDomain.NO_RULES)
 
 // Null on an ordinary stair, and when a charm keeps rules away.
-val ClimbDomain.rule: RuleDomain? get() = if (bends(BendDomain.NO_RULES)) null else here.rule
+val ClimbDomain.rule: RuleDomain? get() = if (hasNoRules) null else here.rule
 
 /** Null for a big stair, which nobody gets past. */
 fun ClimbDomain.shortcut(ahead: StairDomain): ShortcutDomain? = if (ahead.isBig) {

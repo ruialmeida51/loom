@@ -122,6 +122,12 @@ class StairsScreenViewModel(
         state.value.saved?.let(::climb)
     }
 
+    override fun onLeft() {
+        logManager.debug(TAG, "📝 onLeft()")
+
+        if (state.value.counting != null) publish()
+    }
+
     override fun onCardPicked(id: Int) {
         logManager.debug(TAG, "📝 onCardPicked(id($id))")
 

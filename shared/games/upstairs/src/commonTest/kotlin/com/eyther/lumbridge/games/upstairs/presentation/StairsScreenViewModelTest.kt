@@ -76,6 +76,19 @@ class StairsScreenViewModelTest {
     }
 
     @Test
+    fun aHandIsNotTakenBackByLeavingWhileItIsCounted() = climbing { viewModel ->
+        viewModel.onCardPicked(checkNotNull(viewModel.state.value.climb).hand.first())
+        viewModel.onPlayed()
+        viewModel.onLeft()
+        viewModel.onCarriedOn()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.counting)
+        assertEquals(4, viewModel.state.value.climb?.hands)
+        assertEquals(4, dataSource.getSave()?.climb?.hands)
+    }
+
+    @Test
     fun nothingElseHappensWhileAHandIsCounted() = climbing { viewModel ->
         viewModel.onCardPicked(checkNotNull(viewModel.state.value.climb).hand.first())
         viewModel.onPlayed()

@@ -56,7 +56,7 @@ internal fun OverPage(
     )
     val stair = climb.here
     // Whoever went to bed was not stopped by anybody.
-    val stopped = climb.score < stair.target
+    val stopped = climb.climbed < climb.stair
     HousePage(
         modifier = Modifier.testTag("stairs_over"),
         actions = {

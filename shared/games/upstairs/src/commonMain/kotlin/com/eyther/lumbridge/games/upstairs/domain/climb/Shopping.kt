@@ -102,6 +102,13 @@ internal fun ClimbDomain.moved(charm: CharmDomain, places: Int): ClimbDomain {
     return copy(charms = others)
 }
 
+/** Whether there is a place for what lies on the way of [shortcut]. */
+fun ClimbDomain.hasRoom(shortcut: ShortcutDomain): Boolean = when (shortcut) {
+    ShortcutDomain.CHARM -> charms.size < places
+    ShortcutDomain.TREATS -> treats.size < StairsTuning.TREAT_PLACES
+    ShortcutDomain.BUTTONS, ShortcutDomain.PRACTICE -> true
+}
+
 /** Goes past the stair ahead without beating it, and picks up what lies there. */
 internal fun ClimbDomain.sneakedPast(): ClimbDomain {
     val found = shortcut(ahead) ?: return this
@@ -160,26 +167,29 @@ private fun ClimbDomain.stock(looks: Int): ShopDomain {
     repeat(StairsTuning.CHARMS_FOR_SALE) {
         anyCharm(dice = dice, taken = offered)?.let(offered::add)
     }
-    val lessons = HandKindDomain.entries.filter { !it.secret || it in played }
     return ShopDomain(
         charms = offered.toList(),
         treats = dice.shuffle(TreatDomain.entries).take(StairsTuning.TREATS_FOR_SALE),
-        lessons = dice.shuffle(lessons).take(StairsTuning.LESSONS_FOR_SALE),
+        lessons = dice.shuffle(HandKindDomain.entries)
+            .filter { !it.secret || it in played }
+            .take(StairsTuning.LESSONS_FOR_SALE),
         looks = looks,
     )
 }
 
-/** Any charm that was found before and is not here yet, the common ones more often. */
+/**
+ * Any charm that was found before and is not here yet, the common ones more often. The dice put all
+ * of them in line first, so that what somebody owns changes only its own place on the table.
+ */
 private fun ClimbDomain.anyCharm(dice: Dice, taken: Set<CharmDomain>): CharmDomain? {
     val roll = dice.roll()
-    val pick = dice.roll()
-    val free = CharmDomain.entries.filter { it !in taken && it !in locked && !has(it) }
-    val rarities = free.map { it.rules.rarity }.distinct().sorted()
+    val line = dice.shuffle(CharmDomain.entries).filter { it !in locked }
+    val free = line.filter { it !in taken && !has(it) }
+    val rarities = line.map { it.rules.rarity }.distinct().sorted()
     var left = roll * rarities.sumOf(StairsTuning::weight)
     val rarity = rarities.firstOrNull { rarity ->
         left -= StairsTuning.weight(rarity)
         left < 0
-    } ?: return null
-    val ofRarity = free.filter { it.rules.rarity == rarity }
-    return ofRarity[(pick * ofRarity.size).toInt()]
+    }
+    return free.firstOrNull { it.rules.rarity == rarity } ?: free.firstOrNull()
 }

@@ -33,10 +33,11 @@ class StairsBalanceTest {
     }
 
     @Test
-    fun somebodySensibleReachesTheTopAboutOnceInFour() = runTest {
+    fun somebodySensibleReachesTheTopAboutOnceInThree() = runTest {
         val climbs = climbs(skill = Skill.SENSIBLE, each = 40)
 
-        assertWins(climbs = climbs, percent = 20..38)
+        // Over 640 climbs it was 36, and this few can be ten off by luck alone.
+        assertWins(climbs = climbs, percent = 24..46)
     }
 
     @Test

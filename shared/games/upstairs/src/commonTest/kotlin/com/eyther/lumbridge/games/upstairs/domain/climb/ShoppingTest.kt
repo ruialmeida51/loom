@@ -32,6 +32,19 @@ class ShoppingTest {
         }
     }
 
+    // Those at home who climb the same stairs find the same things, whatever each has bought.
+    @Test
+    fun whatSomebodyOwnsOnlyChangesItsOwnPlaceOnTheTable() {
+        for (seed in 1..200) {
+            val climb = newClimb(hero = HeroDomain.MOSS, seed = seed)
+            val table = checkNotNull(climb.opened().shop).charms
+            val other = CharmDomain.entries.first { it !in table }
+
+            val owner = climb.with(other)
+            assertEquals(table, checkNotNull(owner.opened().shop).charms)
+        }
+    }
+
     @Test
     fun aNewLookCostsMoreEachTime() {
         val stairs = shopping(buttons = 20)

@@ -129,8 +129,12 @@ private fun ClimbDomain.settled(): ClimbDomain {
 }
 
 private fun ClimbDomain.isSaved(): Boolean {
-    val enough = amount(BendDomain.SECOND_CHANCE)
-    return enough > 0 && score * WHOLE >= here.target * enough
+    // A second one beside it helps no more, and it does not get in the way either.
+    val enough = working().map { it.effect }
+        .filterIsInstance<CharmEffectDomain.Bends>()
+        .filter { it.bend == BendDomain.SECOND_CHANCE }
+        .minOfOrNull { it.amount }
+    return enough != null && score * WHOLE >= here.target * enough
 }
 
 // Some guards take cards out of the hand between two of them.

@@ -21,6 +21,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
+import com.eyther.lumbridge.games.upstairs.domain.climb.hasNoRules
+import com.eyther.lumbridge.games.upstairs.domain.climb.hasRoom
 import com.eyther.lumbridge.games.upstairs.domain.climb.shortcut
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ShortcutDomain
@@ -81,7 +83,7 @@ internal fun NextStair(
                     text = stringResource(Res.string.needs_points, bigNumber(stair.target)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                if (rule != null) {
+                if (rule != null && !climb.hasNoRules) {
                     Text(
                         text = ruleAhead(rule),
                         style = MaterialTheme.typography.bodyMedium,
@@ -97,6 +99,7 @@ internal fun NextStair(
                     .padding(top = LoomSpacing.small)
                     .testTag("stairs_sneak"),
                 text = stringResource(shortcut.text),
+                enabled = climb.hasRoom(shortcut),
                 onClick = onSneak,
             )
         }

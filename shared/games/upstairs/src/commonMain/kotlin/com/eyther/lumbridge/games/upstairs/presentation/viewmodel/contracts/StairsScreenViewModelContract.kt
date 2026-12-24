@@ -25,6 +25,9 @@ abstract class StairsScreenViewModelContract : LoomViewModel() {
 
     abstract fun onCarriedOn()
 
+    /** Goes back to the menu. A hand that is still being counted is played all the same. */
+    abstract fun onLeft()
+
     abstract fun onCardPicked(id: Int)
 
     abstract fun onPlayed()

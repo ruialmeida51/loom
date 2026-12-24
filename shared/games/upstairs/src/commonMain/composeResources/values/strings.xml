@@ -220,7 +220,7 @@
     <string name="rule_charms_nap">The last ghost on the left</string>
     <string name="rule_charms_nap_does">Two of your charms doze off before every hand</string>
     <string name="rule_double_points">The top stair itself</string>
-    <string name="rule_double_points_does">It wants twice as much. It has waited long enough</string>
+    <string name="rule_double_points_does">It wants almost half as much again. It has waited long enough</string>
     <string name="trim_starched">Starched</string>
     <string name="trim_starched_does">+%1$s points when it counts</string>
     <string name="trim_spiced">Spiced</string>
@@ -421,7 +421,7 @@
     <string name="charm_jumble_sale_does">Gains ×%1$s multiplier for every charm you sell</string>
     <string name="charm_jumble_sale_tag">Sales +%1$s×</string>
     <string name="charm_whale">Bath whale</string>
-    <string name="charm_whale_does">Gains +%1$s multiplier with every hand without a jack, queen or king. One face and it sulks back to nothing</string>
+    <string name="charm_whale_does">Gains +%1$s multiplier with every hand where no jack, queen or king counts. If one does, it sulks back to nothing</string>
     <string name="charm_whale_tag">No faces +%1$s</string>
     <string name="charm_ladder">Short ladder</string>
     <string name="charm_ladder_does">Four cards are enough for a straight or a flush</string>
