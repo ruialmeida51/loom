@@ -1,5 +1,8 @@
 package com.eyther.lumbridge.games.nestguard.presentation.board
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -20,11 +23,13 @@ import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestFoe
 import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
+import kotlin.time.Duration
 
 /**
  * The room as it is played. Fingers on it are told to [onTapped], in the units of the game.
  *
  * @param look what the player is busy with right now.
+ * @param held whether the battle waits, because it is paused or something covers the room.
  * @param onPlayed moves the battle on and says what happened. The scene only shows it.
  */
 internal class NestScene(
@@ -34,6 +39,7 @@ internal class NestScene(
     letters: BoardLetters,
     private val sounds: GameSounds,
     private val look: () -> BoardLook,
+    private val held: () -> Boolean,
     private val onPlayed: (seconds: Float) -> List<NestEffect>,
     private val onTapped: (at: BoardSpot) -> Unit,
 ) : GameScene, BoardTouch {
@@ -56,9 +62,26 @@ internal class NestScene(
     private var area = view.room
 
     // Where a power is about to land, while it is dragged.
-    private var aim: Aim? = null
+    private var aim by mutableStateOf<Aim?>(null)
+    private var shownLook: BoardLook? = null
+    private var shownAim: Aim? = null
+
+    override val restsFor: Duration
+        get() {
+            val waiting = held()
+            // Whatever the player does while the battle waits changes one of these.
+            val changed = look() != shownLook || aim != shownAim
+            return when {
+                changed || !effects.settled || !spots.settled -> Duration.ZERO
+                waiting -> Duration.INFINITE
+                battle.foes.isEmpty() -> GameScene.DRIFT
+                else -> Duration.ZERO
+            }
+        }
 
     override fun onFrame(seconds: Float) {
+        shownLook = look()
+        shownAim = aim
         this.seconds += seconds
         for (effect in onPlayed(seconds)) {
             effects.add(effect)
@@ -79,7 +102,7 @@ internal class NestScene(
         val look = look()
         val shaken = effects.shaken(seconds)
         translate(left = shaken.x, top = shaken.y) {
-            with(floor) { draw(area.inflate(SHAKE_MARGIN)) }
+            with(floor) { draw(area = area, margin = SHAKE_MARGIN) }
             with(ground) { drawUnder(battle = battle, seconds = seconds) }
             drawFreeSpots(look)
             drawPrize(

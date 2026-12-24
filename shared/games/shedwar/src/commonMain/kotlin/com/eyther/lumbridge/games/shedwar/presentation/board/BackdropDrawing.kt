@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.shedwar.domain.model.AgeDomain
@@ -24,16 +25,22 @@ private const val SUN = 62f
 
 /** Paints one age: its sky, what is far away and the ground with what lies under it. */
 internal class BackdropDrawing(private val sprites: SpriteSheet) {
+    // Skies and hills are kept, because making them again for every frame is slow.
+    private val skies = mutableMapOf<Pair<AgeDomain, Float>, Brush>()
+    private val hills = mutableMapOf<Float, Path>()
+
 
     /** @param look what is in the middle of the board. Things far away move with it. */
     fun DrawScope.draw(age: AgeDomain, area: Rect, look: Float, seconds: Float) {
         val colours = age.colours
         drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(colours.skyTop, colours.skyBottom),
-                startY = area.top.coerceAtMost(0f),
-                endY = GROUND,
-            ),
+            brush = skies.getOrPut(age to area.top) {
+                Brush.verticalGradient(
+                    colors = listOf(colours.skyTop, colours.skyBottom),
+                    startY = area.top.coerceAtMost(0f),
+                    endY = GROUND,
+                )
+            },
             topLeft = area.topLeft,
             size = area.size,
         )
@@ -226,23 +233,25 @@ internal class BackdropDrawing(private val sprites: SpriteSheet) {
         drawSprite(sprite = sprites["stars_big"], at = saucer, scale = 0.8f)
     }
 
-    private fun DrawScope.drawHills(at: Offset, colour: Color) {
-        val hills = Path().apply {
-            moveTo(x = at.x - 320, y = GROUND)
-            for (hill in 0 until 8) {
-                val x = at.x - 320 + hill * 150
-                quadraticTo(
-                    x1 = x + 75,
-                    y1 = GROUND + at.y - 70 - hill * 31 % 40,
-                    x2 = x + 150,
-                    y2 = GROUND + at.y.coerceAtMost(0f) * 0.3f,
-                )
-            }
-            lineTo(x = at.x + 880, y = GROUND + 4)
-            lineTo(x = at.x - 320, y = GROUND + 4)
-            close()
+    private fun DrawScope.drawHills(at: Offset, colour: Color) =
+        translate(left = at.x, top = 0f) {
+            drawPath(path = hills.getOrPut(at.y) { hills(at.y) }, color = colour)
         }
-        drawPath(path = hills, color = colour)
+
+    private fun hills(up: Float) = Path().apply {
+        moveTo(x = -320f, y = GROUND)
+        for (hill in 0 until 8) {
+            val x = -320f + hill * 150
+            quadraticTo(
+                x1 = x + 75,
+                y1 = GROUND + up - 70 - hill * 31 % 40,
+                x2 = x + 150,
+                y2 = GROUND + up.coerceAtMost(0f) * 0.3f,
+            )
+        }
+        lineTo(x = 880f, y = GROUND + 4)
+        lineTo(x = -320f, y = GROUND + 4)
+        close()
     }
 
     private fun DrawScope.drawGround(area: Rect, colours: AgeColours) {

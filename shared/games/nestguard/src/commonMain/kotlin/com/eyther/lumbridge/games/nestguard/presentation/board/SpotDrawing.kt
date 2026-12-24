@@ -32,6 +32,9 @@ internal class SpotDrawing(
     private val changed = mutableMapOf<BoardSpot, Float>()
     private val dashes = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))
 
+    // Nobody is bouncing.
+    val settled: Boolean get() = changed.isEmpty()
+
     fun onChanged(at: BoardSpot) {
         changed[at] = 0f
     }
