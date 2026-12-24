@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.33] - 2026-12-23
+
 - A brighter Loom: new Home, Shopping, Plan, Money and House.
 - Plan: your week or month, with chores and bills on their days.
 - Shopping: drag items into any order.
