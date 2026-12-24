@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
@@ -92,14 +93,28 @@ class RecurringExpensesViewModelTest {
         assertEquals(2, viewModel.state.value.rows.size)
     }
 
+    @Test
+    fun tryingAgainWithoutAnAccountLeavesNothingLoading() = shown(account = null) { viewModel ->
+        viewModel.onRetry()
+        settle()
+        assertFalse(viewModel.state.value.showsRefresh)
+
+        viewModel.onPageShown(account = home, section = MoneySectionUi.BILLS)
+        settle()
+        assertEquals(2, viewModel.state.value.rows.size)
+    }
+
     private fun TestScope.settle() = advanceTimeBy(1_000)
 
-    private fun shown(block: suspend TestScope.(RecurringExpensesViewModel) -> Unit) = runTest {
+    private fun shown(
+        account: ExpenseAccountDomain? = home,
+        block: suspend TestScope.(RecurringExpensesViewModel) -> Unit,
+    ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val viewModel = viewModel()
         try {
             backgroundScope.launch { viewModel.state.collect {} }
-            viewModel.onPageShown(account = home, section = MoneySectionUi.BILLS)
+            viewModel.onPageShown(account = account, section = MoneySectionUi.BILLS)
             settle()
             block(viewModel)
         } finally {

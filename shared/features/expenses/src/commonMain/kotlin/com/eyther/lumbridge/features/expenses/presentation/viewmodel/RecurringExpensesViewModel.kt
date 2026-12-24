@@ -259,8 +259,8 @@ class RecurringExpensesViewModel(
     override fun onRetry() {
         logManager.debug(TAG, "📝 onRetry()")
 
-        // Money asks both its lists; the one that is not open has nothing to do.
-        if (state.value.refreshing || !state.value.isOpen) return
+        // Money asks both its lists; one not open, or without an account yet, has nothing to load.
+        if (state.value.refreshing || !state.value.isOpen || state.value.account == null) return
         mutableState.update { oldState ->
             oldState.copy(
                 refreshing = true,
