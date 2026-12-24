@@ -26,7 +26,6 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStr
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
@@ -38,6 +37,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.payment_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_saved
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -66,7 +66,6 @@ class ExpensesScreenViewModel(
     private val deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
     private val removeSettlementUseCase: RemoveSettlementUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
-    private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
     private val getAccountSpendingUseCase: GetAccountSpendingUseCase,
     private val getMonthSpendingStreamUseCase: GetMonthSpendingStreamUseCase,
@@ -166,19 +165,6 @@ class ExpensesScreenViewModel(
                             copy(
                                 error = result.error.toHouseholdTextResource(),
                             )
-                    }
-                }
-        }
-        .observeWith(viewModelScope) { state ->
-            // The regular bills summary is a shortcut; failing to load it hides it quietly.
-            refreshRequests
-                .flatMapLatest { getRecurringExpensesStreamUseCase() }
-                .updateState(state) { result ->
-                    when (result) {
-                        is AppResult.Success -> copy(
-                            recurring = result.value.rules,
-                        )
-                        is AppResult.Failure -> this
                     }
                 }
         }
@@ -312,6 +298,16 @@ class ExpensesScreenViewModel(
                         )
                     }
             }
+        }
+    }
+
+    override fun onSectionSelected(section: MoneySectionUi) {
+        logManager.debug(TAG, "📝 onSectionSelected(section($section))")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                section = section,
+            )
         }
     }
 

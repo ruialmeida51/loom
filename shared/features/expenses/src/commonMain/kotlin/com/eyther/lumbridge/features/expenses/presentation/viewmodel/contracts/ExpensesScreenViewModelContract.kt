@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class ExpensesScreenViewModelContract : LoomViewModel() {
@@ -11,6 +12,8 @@ abstract class ExpensesScreenViewModelContract : LoomViewModel() {
     abstract fun onAccountsVisibilityChanged(value: Boolean)
 
     abstract fun onAccountSelected(id: String)
+
+    abstract fun onSectionSelected(section: MoneySectionUi)
 
     abstract fun onArchiveAccount(account: ExpenseAccountDomain)
 

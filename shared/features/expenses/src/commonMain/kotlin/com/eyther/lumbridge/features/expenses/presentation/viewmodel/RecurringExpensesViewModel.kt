@@ -15,8 +15,8 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExp
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.household.presentation.mapper.toHouseholdTextResource
@@ -27,10 +27,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
-private const val TAG = "RecurringExpensesScreenViewModel"
+private const val TAG = "RecurringExpensesViewModel"
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class RecurringExpensesScreenViewModel(
+class RecurringExpensesViewModel(
     private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
     private val controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
@@ -38,7 +38,7 @@ class RecurringExpensesScreenViewModel(
     private val context: HouseholdContextDomain,
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
     private val logManager: LogManager,
-) : RecurringExpensesScreenViewModelContract() {
+) : RecurringExpensesViewModelContract() {
 
     private val refreshRequests = MutableStateFlow(0)
 
@@ -60,7 +60,9 @@ class RecurringExpensesScreenViewModel(
                                 loading = false,
                                 refreshing = false,
                                 rules = result.value.rules.sortedWith(
+                                    // A paused one has no next day yet, so it waits below.
                                     compareBy<RecurringExpenseDomain> { it.cancelled }
+                                        .thenBy { !it.active }
                                         .thenBy { it.nextOn },
                                 ),
                                 loadError = null,

@@ -40,13 +40,11 @@ import com.eyther.lumbridge.features.expenses.generated.resources.settle_for_sha
 import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.MemberBalanceRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
-import com.eyther.lumbridge.features.expenses.presentation.components.RecurringBillsRow
 import com.eyther.lumbridge.features.expenses.presentation.components.SettlementSuggestionCard
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
-import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
@@ -57,7 +55,6 @@ import org.jetbrains.compose.resources.stringResource
 fun BalancesScreen(
     viewModel: ExpensesScreenViewModelContract,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
-    onRecurringExpenses: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
@@ -80,12 +77,10 @@ fun BalancesScreen(
             repayments = state.suggestedRepayments,
             members = state.memberBalances,
             month = state.monthSummary,
-            bills = state.recurringSummary,
             loading = state.loading,
             error = state.displayError,
             onSettle = viewModel::onSettle,
             onOpen = onOpen,
-            onRecurringExpenses = onRecurringExpenses,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
         )
@@ -99,12 +94,10 @@ private fun InnerBalancesScreen(
     repayments: ImmutableList<SuggestedRepaymentUi>,
     members: ImmutableList<MemberBalanceUi>,
     month: MonthSpendingUi?,
-    bills: RecurringSummaryUi?,
     loading: Boolean,
     error: TextResource?,
     onSettle: (suggestion: SuggestedSettlementDomain) -> Unit,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
-    onRecurringExpenses: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -177,11 +170,6 @@ private fun InnerBalancesScreen(
                         if (index > 0) LoomDivider()
                         MemberBalanceRow(member = member)
                     }
-                }
-            }
-            bills?.let { summary ->
-                item(key = "recurring_bills") {
-                    RecurringBillsRow(summary = summary, onClick = onRecurringExpenses)
                 }
             }
         }

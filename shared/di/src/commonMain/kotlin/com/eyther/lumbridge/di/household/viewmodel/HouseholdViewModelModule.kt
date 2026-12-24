@@ -6,8 +6,8 @@ import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUse
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
@@ -64,7 +64,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.PaymentDeta
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.PaymentFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ReceiptViewerScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpenseFormScreenViewModel
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesScreenViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
@@ -75,7 +75,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.P
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ReceiptViewerScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import com.eyther.lumbridge.features.feed.domain.usecase.FollowFeedUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedPageUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -208,7 +208,6 @@ class HouseholdViewModelModule {
         deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
         removeSettlementUseCase: RemoveSettlementUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
-        getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
         paymentHandlesDataSource: PaymentHandlesDataSource,
         getAccountSpendingUseCase: GetAccountSpendingUseCase,
         getMonthSpendingStreamUseCase: GetMonthSpendingStreamUseCase,
@@ -225,7 +224,6 @@ class HouseholdViewModelModule {
             getPaymentHandlesUseCase = GetPaymentHandlesUseCase(
                 paymentHandlesDataSource = paymentHandlesDataSource,
             ),
-            getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
             getAccountLedgerStreamUseCase = getAccountLedgerStreamUseCase,
             getExpenseAccountsStreamUseCase = getExpenseAccountsStreamUseCase,
             selectExpenseAccountUseCase = selectExpenseAccountUseCase,
@@ -237,8 +235,8 @@ class HouseholdViewModelModule {
             logManager = logManager,
         )
 
-    @KoinViewModel(binds = [RecurringExpensesScreenViewModelContract::class])
-    fun provideRecurringExpensesScreenViewModel(
+    @KoinViewModel(binds = [RecurringExpensesViewModelContract::class])
+    fun provideRecurringExpensesViewModel(
         getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
         controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
         deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
@@ -246,8 +244,8 @@ class HouseholdViewModelModule {
         context: HouseholdContextDomain,
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         logManager: LogManager,
-    ): RecurringExpensesScreenViewModelContract =
-        RecurringExpensesScreenViewModel(
+    ): RecurringExpensesViewModelContract =
+        RecurringExpensesViewModel(
             getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
             controlRecurringExpenseUseCase = controlRecurringExpenseUseCase,
             deleteRecurringExpenseUseCase = deleteRecurringExpenseUseCase,

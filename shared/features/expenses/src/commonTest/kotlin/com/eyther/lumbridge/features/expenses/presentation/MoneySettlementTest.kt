@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.expenses.data.fixtures.MoneyOverviewFixture
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +25,15 @@ import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MoneySettlementTest {
+
+    @Test
+    fun theOpenListStaysWhenAnotherAccountIsChosen() = settling { _, viewModel ->
+        assertEquals(MoneySectionUi.EXPENSES, viewModel.state.value.section)
+        viewModel.onSectionSelected(MoneySectionUi.BILLS)
+        viewModel.onAccountSelected("trip")
+        runCurrent()
+        assertEquals(MoneySectionUi.BILLS, viewModel.state.value.section)
+    }
 
     @Test
     fun aRepaymentCountsOnceWhenTheReloadBeatsTheReply() = settling { fixture, viewModel ->

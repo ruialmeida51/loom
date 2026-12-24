@@ -51,17 +51,15 @@ data class RecurringExpensesState(
     val currency: String = account?.currency ?: "EUR"
     val displayError: TextResource? = error ?: loadError
 
-    // What the bills still running add up to; paused ones cost nothing until they resume.
-    val monthlyTotal: String? = rules
-        .filter { it.active }
-        .sumOf { it.amountMinor }
-        .let { total ->
-            if (total == 0L) {
-                null
-            } else {
-                MoneyDomain(minorUnits = total, currency = currency).formatted()
-            }
-        }
+    // What the bills still running add up to; paused ones cost nothing until they resume. Every
+    // bill is monthly and in the account's own currency, so they can be added as they are.
+    private val running: List<RecurringExpenseDomain> = rules.filter { it.active }
+    val monthlyTotal: String? = if (running.isEmpty()) {
+        null
+    } else {
+        money(running.sumOf { it.amountMinor })
+    }
+    val monthlyPart: String = money(running.sumOf { it.shares[userId] ?: 0L })
 
     val isOwner: Boolean = role == "owner"
     val rows: ImmutableList<RecurringExpenseUi> = rules
@@ -75,4 +73,22 @@ data class RecurringExpensesState(
             )
         }
         .toImmutableList()
+
+    /**
+     * The state to show for [accountId]. Right after a switch it still holds the bills of the
+     * account before, which count as loading.
+     */
+    fun forAccount(accountId: String?): RecurringExpensesState =
+        if (loading || account?.id == accountId) {
+            this
+        } else {
+            copy(
+                account = null,
+                rules = emptyList(),
+                loading = loadError == null,
+            )
+        }
+
+    private fun money(minorUnits: Long): String =
+        MoneyDomain(minorUnits = minorUnits, currency = currency).formatted()
 }

@@ -87,7 +87,7 @@ Home informs; it never ticks anything off. It leads with `HomeHero`, the little 
 follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
 sit up to four dated things in one card, chores and bills together (a bill only in its last week),
 two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
-one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens the regular bills. Adding
+one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens Bills on Money. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the labelled Chore FAB. A household with
 nothing in it yet gets three first steps instead of empty blocks.
 `LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills,
@@ -131,18 +131,21 @@ an All bought picture, with the add row still below it, when nothing is left. Fa
 Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
-The Money tab reads top to bottom: account pills, one compact mint card, then history. The card holds
-the reader's own balance and Settle up; anywhere else on it opens Balances. Share and Regular bills
-are in the overflow menu. Settle up lists only the reader's own repayments; Balances shows everyone's,
-with the month's spending under the headline and a Regular bills row at the end. Both are full screens
-over the same ViewModel. The button on a repayment records all of it, dated today, with Undo;
-tapping the person opens the payment form for part of it or another day. A reminder is a message the
-reader sends themselves through the share sheet; Loom never sends one.
+The Money tab reads top to bottom: account pills, one compact mint card, then `SegmentedTabs` for
+Expenses and Bills, which stay as they are when another account is chosen. The card holds the
+reader's own balance and Settle up; anywhere else on it opens Balances. Share is in the overflow
+menu. Settle up lists only the reader's own repayments; Balances shows everyone's, with the month's
+spending under the headline. Both are full screens over the same ViewModel. The button on a
+repayment records all of it, dated today, with Undo; tapping the person opens the payment form for
+part of it or another day. Bills lists what comes back every month: a quiet line with the month's
+total and the reader's part, then the next bill first, each with its day in a sky tile and
+Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
+A due bill on Home opens this list, and the floating button adds to whichever list is open. A
+reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
-household owner; Everyday remains the built-in account. Contextual actions expose recurring bills
-and current balances. History is grouped under the day each record was
+household owner; Everyday remains the built-in account. Contextual actions expose current balances. History is grouped under the day each record was
 added. A row has the title over who paid and the whole price, and at the end what it means for the
 reader: "you lent" or "you owe" above that amount, in green or peach, with quiet words and no amount
 when it was just for them or not theirs. A payment shows its amount plainly. A row shows its own date

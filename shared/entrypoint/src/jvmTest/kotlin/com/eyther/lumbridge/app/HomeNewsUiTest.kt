@@ -7,8 +7,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,10 +23,10 @@ import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.demo.data.DemoPictures
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
+import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.presentation.components.picture.LocalPictureLoader
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
-import com.eyther.lumbridge.core.domain.todayIso
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -88,8 +88,10 @@ class HomeNewsUiTest {
             onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_next_bill"))
             capture("home-bill")
             onNodeWithTag("home_next_bill").performClick()
-            awaitLoadedDestination("recurring_content")
-            onNodeWithTag("recurring_content").performScrollToNode(hasText("Internet"))
+            awaitLoadedDestination("expenses_content")
+            onNodeWithTag("money_bills").assertIsSelected()
+            onNodeWithTag("expenses_content")
+                .performScrollToNode(hasTestTag("recurring_bill_Internet"))
             capture("home-bill-opened")
         }
 

@@ -28,22 +28,21 @@ import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomai
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
 import com.eyther.lumbridge.features.expenses.presentation.components.rememberShareExpense
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.screen.BalancesScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseAccountFormScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpensesScreen
-import com.eyther.lumbridge.features.expenses.presentation.screen.RecurringExpensesScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.SettleUpScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_new_account
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_balances
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_recurring_expenses
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_settle_up
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_share
 import kotlinx.serialization.modules.subclass
@@ -74,10 +73,16 @@ internal fun BalancesHost(
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     var contentRevision by remember { mutableIntStateOf(0) }
+    val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
+    val billsViewModel: RecurringExpensesViewModelContract = koinViewModel()
+    val overviewState by overviewViewModel.state.platformCollectAsStateOnStart()
     ScreenAnalyticsEffect(
         screen = when (destination) {
-            BalancesDestination.Overview -> AnalyticsScreenDomain.EXPENSES
-            BalancesDestination.Recurring -> AnalyticsScreenDomain.RECURRING_EXPENSES
+            BalancesDestination.Overview ->
+                when (overviewState.section) {
+                    MoneySectionUi.EXPENSES -> AnalyticsScreenDomain.EXPENSES
+                    MoneySectionUi.BILLS -> AnalyticsScreenDomain.RECURRING_EXPENSES
+                }
             BalancesDestination.Insights -> AnalyticsScreenDomain.INSIGHTS
             is BalancesDestination.Expense -> AnalyticsScreenDomain.EXPENSE_DETAILS
             is BalancesDestination.AccountForm -> AnalyticsScreenDomain.EXPENSE_ACCOUNT_FORM
@@ -85,11 +90,11 @@ internal fun BalancesHost(
         },
     )
     LaunchedEffect(destination) { onRootChanged(destination == BalancesDestination.Overview) }
-    val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
     HandleRedirects(
         redirectTo = redirectTo,
         navigator = navigator,
         onAccountSelected = overviewViewModel::onAccountSelected,
+        onSectionSelected = overviewViewModel::onSectionSelected,
         onRedirectHandled = onRedirectHandled,
     )
     // A suggested repayment opened as a payment, for part of it or for another day.
@@ -108,6 +113,10 @@ internal fun BalancesHost(
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             BalancesDestination.Overview -> {
+                val billsState by billsViewModel.state.platformCollectAsStateOnStart()
+                LaunchedEffect(destination, contentRevision) {
+                    if (destination == key) billsViewModel.onContentChanged()
+                }
                 Scaffold { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
                         ExpensesSheetHost(
@@ -123,6 +132,7 @@ internal fun BalancesHost(
                         ) {
                             ExpensesScreen(
                                 viewModel = overviewViewModel,
+                                billsViewModel = billsViewModel,
                                 onCreateAccount = {
                                     navigator.navigateTo(BalancesDestination.AccountForm())
                                 },
@@ -160,13 +170,27 @@ internal fun BalancesHost(
                                 onBalances = {
                                     navigator.navigateTo(BalancesDestination.Balances)
                                 },
-                                onRecurringExpenses = {
-                                    navigator.navigateTo(BalancesDestination.Recurring)
+                                onAddBill = { accountId ->
+                                    navigator.navigateTo(
+                                        BalancesDestination.Form(
+                                            accountId = accountId,
+                                            recurring = true,
+                                        ),
+                                    )
+                                },
+                                onEditBill = { bill ->
+                                    navigator.navigateTo(
+                                        BalancesDestination.RecurringForm(
+                                            accountId = bill.accountId,
+                                            ruleId = bill.id,
+                                        ),
+                                    )
                                 },
                             )
                         }
                     }
                 }
+                BusyNavigationGuard(busy = billsState.busy)
             }
             is BalancesDestination.Receipt ->
                 ReceiptViewerHost(
@@ -319,36 +343,6 @@ internal fun BalancesHost(
                 }
                 BusyNavigationGuard(busy = accountState.busy)
             }
-            BalancesDestination.Recurring -> {
-                val viewModel: RecurringExpensesScreenViewModelContract = koinViewModel()
-                val recurringState by viewModel.state.platformCollectAsStateOnStart()
-                LaunchedEffect(destination, contentRevision) {
-                    if (destination == key) viewModel.onContentChanged()
-                }
-                FlowScaffold(
-                    title = stringResource(Res.string.toolbar_recurring_expenses),
-                    onBack = navigator::goBack,
-                    backEnabled = !recurringState.busy,
-                ) {
-                    RecurringExpensesScreen(
-                        viewModel = viewModel,
-                        onEdit = { rule ->
-                            navigator.navigateTo(
-                                BalancesDestination.RecurringForm(
-                                    accountId = rule.accountId,
-                                    ruleId = rule.id,
-                                ),
-                            )
-                        },
-                        onCreate = { accountId ->
-                            navigator.navigateTo(
-                                BalancesDestination.Form(accountId = accountId, recurring = true),
-                            )
-                        },
-                    )
-                }
-                BusyNavigationGuard(busy = recurringState.busy)
-            }
             is BalancesDestination.RecurringForm ->
                 RecurringExpenseFormHost(
                     accountId = key.accountId,
@@ -372,13 +366,14 @@ internal fun BalancesHost(
                 viewModel = overviewViewModel,
                 onBack = navigator::goBack,
             ) {
-                BalancesScreen(
-                    viewModel = overviewViewModel,
-                    onOpen = onOpenSuggestion,
-                    onRecurringExpenses = { navigator.navigateTo(BalancesDestination.Recurring) },
-                )
+                BalancesScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
             }
-            // Old saved routes open the balances they used to lead to.
+            // Old saved routes open what they used to lead to.
+            BalancesDestination.Recurring ->
+                LaunchedEffect(Unit) {
+                    overviewViewModel.onSectionSelected(MoneySectionUi.BILLS)
+                    navigator.resetTo(BalancesDestination.Overview)
+                }
             BalancesDestination.Insights ->
                 LaunchedEffect(Unit) {
                     navigator.resetTo(BalancesDestination.Overview)
@@ -422,12 +417,14 @@ private fun HandleRedirects(
     redirectTo: RedirectTo?,
     navigator: Navigator,
     onAccountSelected: (accountId: String) -> Unit,
+    onSectionSelected: (section: MoneySectionUi) -> Unit,
     onRedirectHandled: () -> Unit,
 ) {
     LaunchedEffect(redirectTo) {
         when (redirectTo) {
             is RedirectTo.Money -> {
                 onAccountSelected(redirectTo.accountId)
+                onSectionSelected(MoneySectionUi.EXPENSES)
                 navigator.resetTo(BalancesDestination.Overview)
                 onRedirectHandled()
             }
@@ -439,8 +436,8 @@ private fun HandleRedirects(
             }
             is RedirectTo.Bills -> {
                 onAccountSelected(redirectTo.accountId)
+                onSectionSelected(MoneySectionUi.BILLS)
                 navigator.resetTo(BalancesDestination.Overview)
-                navigator.navigateTo(BalancesDestination.Recurring)
                 onRedirectHandled()
             }
             is RedirectTo.Tasks,
