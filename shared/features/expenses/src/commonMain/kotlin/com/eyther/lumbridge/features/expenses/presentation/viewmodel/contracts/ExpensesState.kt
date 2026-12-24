@@ -17,12 +17,8 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.account_delete_message
 import com.eyther.lumbridge.features.expenses.generated.resources.account_delete_title
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete_title
-import com.eyther.lumbridge.features.expenses.generated.resources.history_delete_message
-import com.eyther.lumbridge.features.expenses.generated.resources.payment_delete_message
-import com.eyther.lumbridge.features.expenses.generated.resources.payment_delete_title
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toUi
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
@@ -71,9 +67,6 @@ data class ExpensesState(
     val undoPayment: SettlementDomain? = null,
     val showAccounts: Boolean = false,
     val deletingAccount: ExpenseAccountDomain? = null,
-    val deletingExpense: ExpenseDomain? = null,
-    val deletingSettlement: SettlementDomain? = null,
-    val entryDeleteError: TextResource? = null,
     val successMessage: TextResource? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
@@ -106,32 +99,6 @@ data class ExpensesState(
             confirmText = TextResource.Resource(Res.string.account_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
-    }
-    val entryDeleteConfirmation: DestructiveConfirmationUi? = when {
-        deletingExpense != null ->
-            DestructiveConfirmationUi(
-                title = TextResource.Resource(Res.string.detail_delete_title),
-                message = TextResource.Resource(
-                    Res.string.history_delete_message,
-                    args = listOf(deletingExpense.title),
-                ),
-                confirmText = TextResource.Resource(Res.string.detail_delete),
-                cancelText = TextResource.Resource(Res.string.ui_cancel),
-            )
-        deletingSettlement != null ->
-            DestructiveConfirmationUi(
-                title = TextResource.Resource(Res.string.payment_delete_title),
-                message = TextResource.Resource(
-                    Res.string.payment_delete_message,
-                    args = listOf(
-                        MoneyDomain(deletingSettlement.amountMinor, currency)
-                            .formatted(),
-                    ),
-                ),
-                confirmText = TextResource.Resource(Res.string.detail_delete),
-                cancelText = TextResource.Resource(Res.string.ui_cancel),
-            )
-        else -> null
     }
     val displayError: TextResource? = error ?: loadError
 
@@ -204,10 +171,11 @@ data class ExpensesState(
             ownShare = MoneyDomain(monthSpending.shares[userId] ?: 0L, currency).formatted(),
         )
     }
-    // The shortcut above the ledger: how many bills repeat here and which comes next.
-    val recurringSummary: RecurringSummaryUi? = account?.let {
-        RecurringSummaryUi.from(rules = recurring, currency = currency)
-    }
+    // How many bills repeat here and which comes next; an archived account without any has nothing
+    // to open.
+    val recurringSummary: RecurringSummaryUi? = account
+        ?.let { RecurringSummaryUi.from(rules = recurring, currency = currency) }
+        ?.let { bills -> if (account.archived && bills.billCount == 0) null else bills }
 
     // Everyone in the account, then anyone who left with something still owed.
     private val balanceIds: Set<String> = account?.memberIds.orEmpty() +
@@ -241,12 +209,10 @@ data class ExpensesState(
                         payerName = memberNames[record.expense.paidBy],
                         isPayerCurrentUser = record.expense.paidBy == userId,
                         enteredOn = record.enteredOn(timeZone = timeZone),
-                        canManage = account?.canAddExpense(userId = userId) == true &&
-                            record.expense.canManage(userId = userId, isOwner = isOwner),
                         amount = MoneyDomain(record.expense.amountMinor, currency).formatted(),
-                        payerAvatarPath = participants
-                            .firstOrNull { member -> member.id == record.expense.paidBy }
-                            ?.avatarPath,
+                        standing = record.expense
+                            .standing(userId = userId)
+                            .toUi(currency = currency),
                         originalAmount = record.expense.original?.let { original ->
                             MoneyDomain(original.amountMinor, original.currency).formatted()
                         },
@@ -257,8 +223,6 @@ data class ExpensesState(
                         fromName = memberNames[record.settlement.from],
                         toName = memberNames[record.settlement.to],
                         enteredOn = record.enteredOn(timeZone = timeZone),
-                        canManage = account?.archived == false &&
-                            record.settlement.canManage(userId = userId, isOwner = isOwner),
                         isUserSender = record.settlement.from == userId,
                         isUserRecipient = record.settlement.to == userId,
                         amount = MoneyDomain(record.settlement.amountMinor, currency).formatted(),

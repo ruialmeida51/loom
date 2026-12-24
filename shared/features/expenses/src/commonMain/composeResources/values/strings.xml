@@ -177,13 +177,12 @@
     <string name="payment_deleted">Payment deleted</string>
     <string name="payment_personal_title">%1$s paid %2$s</string>
     <string name="history_edit">Edit</string>
-    <string name="history_delete_message">“%1$s” will be removed from balances for everyone. Upcoming regular bills remain scheduled.</string>
   <string name="bill_future_only">Changes start with the next one. Past expenses stay as they are.</string>
   <string name="bill_error_date">Choose a future date for the next entry.</string>
   <string name="bill_delete_title">Delete regular bill?</string>
   <string name="bill_delete_message">Future entries for %1$s will stop. Expenses already recorded will stay.</string>
   <string name="departure_balances">Current balances by account</string>
-    <string name="balance_share_action">Share</string>
+    <string name="balance_share_action">Share balances</string>
     <string name="balance_share_title">%1$s · Balances</string>
     <string name="balance_share_settle_up">To settle up</string>
     <string name="balance_share_everyone">Where everyone stands</string>
@@ -211,8 +210,6 @@
   <string name="money_month_spent">%1$s spent in %2$s, your share %3$s</string>
   <string name="settle_up">Settle up</string>
   <string name="see_balances">See balances</string>
-  <string name="people_two">%1$s and %2$s</string>
-  <string name="people_more">%1$s, %2$s and %3$d more</string>
   <string name="bills_next">Next: %1$s, %2$s</string>
   <string name="settle_for_account">For %1$s</string>
   <string name="settle_for_shared">For shared expenses</string>
@@ -266,4 +263,10 @@
   <string name="bill_day_first">%1$dst of each month</string>
   <string name="bill_day_second">%1$dnd of each month</string>
   <string name="bill_day_third">%1$drd of each month</string>
+  <string name="payer_you_paid_amount">You paid %1$s</string>
+  <string name="payer_paid_amount">%1$s paid %2$s</string>
+  <string name="standing_lent">you lent</string>
+  <string name="standing_owe">you owe</string>
+  <string name="standing_only_yours">just for you</string>
+  <string name="standing_not_involved">not yours</string>
 </resources>

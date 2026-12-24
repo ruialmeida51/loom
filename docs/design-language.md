@@ -129,9 +129,10 @@ an All bought picture, with the add row still below it, when nothing is left. Fa
 Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
-The Money tab reads top to bottom: account pills, one mint card with the reader's own balance, the
-month's spending and the ways on (Settle up, See balances), the regular bills row, then history.
-Settle up lists only the reader's own repayments; Balances shows everyone's. Both are full screens
+The Money tab reads top to bottom: account pills, one compact mint card, then history. The card holds
+the reader's own balance and Settle up; anywhere else on it opens Balances. Share and Regular bills
+are in the overflow menu. Settle up lists only the reader's own repayments; Balances shows everyone's,
+with the month's spending under the headline and a Regular bills row at the end. Both are full screens
 over the same ViewModel. The button on a repayment records all of it, dated today, with Undo;
 tapping the person opens the payment form for part of it or another day. A reminder is a message the
 reader sends themselves through the share sheet; Loom never sends one.
@@ -140,8 +141,10 @@ or debts across accounts. One account sheet combines immediate selection, a sepa
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
 household owner; Everyday remains the built-in account. Contextual actions expose recurring bills
 and current balances. History is grouped under the day each record was
-added. Rows prioritize title and total, then payer; a row shows its own date only when it differs
-from the heading.
+added. A row has the title over who paid and the whole price, and at the end what it means for the
+reader: "you lent" or "you owe" above that amount, in green or peach, with quiet words and no amount
+when it was just for them or not theirs. A payment shows its amount plainly. A row shows its own date
+only when it differs from the heading.
 Expense details expose Edit/Delete in their Host toolbar menu. Prioritize total/title and personal
 share, then grouped payer/date/account metadata and named participant shares. An expense allocation
 is not an outstanding debt. Confirmations pair outlined Cancel
@@ -227,8 +230,8 @@ Notification priming is contextual to creating or viewing a dated notification t
 notifications in You. Only Allow opens the OS prompt; Not now persists. Denied permissions
 lead to system settings, with registration checked on return from that explicit action.
 
-Expense and reimbursement history share compact card geometry and anchored Edit/Delete overflow
-menus. Reimbursements can be corrected or deleted by the original sender, recipient, creator or
+Expense and reimbursement history share compact card geometry. Their rows only open the record, whose
+toolbar menu has Edit and Delete. Reimbursements can be corrected or deleted by the original sender, recipient, creator or
 household owner. Deletion is confirmed and uses the frozen version; failures retain the target.
 
 Shopping grouping uses one draw offset through drag, acknowledgement and rollback. Never reset the

@@ -39,7 +39,7 @@ class TripCurrencyUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("£48.00", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("€55.42").assertExists()
+            onNodeWithText("You paid €55.42", substring = true).assertExists()
         }
 
     private fun ComposeUiTest.startApp() {
