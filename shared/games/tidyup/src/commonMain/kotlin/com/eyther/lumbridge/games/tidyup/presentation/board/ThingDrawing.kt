@@ -27,6 +27,7 @@ private const val BOOK_LOOKS = 3
 private const val FILLINGS = 3
 private const val FRAMES = 3
 private const val ART = 4
+private const val BURNS_FROM = 0.3f
 
 private val Paper = Color(0xBFFFF0C8)
 private val Fillings = listOf(
@@ -42,6 +43,14 @@ private val Inside = Offset(x = -40f, y = 0f)
 
 /** Draws things with their feet at a point. What changes along a shelf is drawn to measure. */
 internal class ThingDrawing(private val sprites: SpriteSheet) {
+
+    /** Eyes that look about, bubbles and flames, which move for as long as they are seen. */
+    fun isAlive(thing: StoodThingDomain, lit: Float): Boolean = when (thing.kind) {
+        ThingDomain.BOTTLE -> hasEye(thing) || thing.look > 4
+        ThingDomain.POTION -> hasEye(thing) || thing.look % FILLINGS == 2
+        ThingDomain.CANDLE -> lit > BURNS_FROM
+        else -> false
+    }
 
     /**
      * @param lit from 0 to 1, once the shelf is tidy.
@@ -161,10 +170,22 @@ internal class ThingDrawing(private val sprites: SpriteSheet) {
         drawSprite(sprite = sprites["rocket_nose"], at = Offset(x = 0f, y = top))
     }
 
+    private fun level(thing: StoodThingDomain): Float = 5 + thing.way * 43
+
+    // An eye needs something to swim in.
+    private fun hasEye(thing: StoodThingDomain): Boolean {
+        val meant = if (thing.kind == ThingDomain.BOTTLE) {
+            thing.look < 3
+        } else {
+            thing.look % FILLINGS == 1
+        }
+        return meant && level(thing) > 20
+    }
+
     private fun DrawScope.drawBottle(thing: StoodThingDomain, seconds: Float) {
-        val level = 5 + thing.way * 43
+        val level = level(thing)
         drawFilled(glass = "bottle", level = level, colour = Fillings[thing.home])
-        if (thing.look < 3 && level > 20) {
+        if (hasEye(thing)) {
             drawEye(at = Offset(x = 3f, y = -16f), seconds = seconds + thing.id)
         }
         if (thing.look > 4) drawBubbles(thing = thing, level = level, seconds = seconds)
@@ -172,11 +193,11 @@ internal class ThingDrawing(private val sprites: SpriteSheet) {
     }
 
     private fun DrawScope.drawPotion(thing: StoodThingDomain, seconds: Float) {
-        val level = 5 + thing.way * 43
+        val level = level(thing)
         drawFilled(glass = "potion", level = level, colour = Fillings[thing.home + 1])
         when (thing.look % FILLINGS) {
             0 -> drawPart("potion_skull")
-            1 -> if (level > 20) {
+            1 -> if (hasEye(thing)) {
                 drawEye(at = Offset(x = 4f, y = -14f), seconds = seconds + thing.id)
             }
             else -> drawBubbles(thing = thing, level = level, seconds = seconds)
@@ -274,7 +295,7 @@ internal class ThingDrawing(private val sprites: SpriteSheet) {
             end = Offset(x = 0f, y = top - 6),
             strokeWidth = LINE,
         )
-        if (lit > 0.3f) {
+        if (lit > BURNS_FROM) {
             drawSprite(
                 sprite = sprites["flame"],
                 at = Offset(x = 0f, y = top - 10),
