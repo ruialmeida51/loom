@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
@@ -46,8 +48,13 @@ class AccountGuestsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            // Share sits first in the header's actions, as on Shopping, and stays there on Balances.
-            onNodeWithTag("share_balances").assertIsDisplayed()
+            // The overview keeps Share in its menu; Balances has it in the toolbar.
+            onNodeWithTag("share_balances").assertDoesNotExist()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("Share balances").assertIsDisplayed()
+            capture("money-menu-light")
+            // Tapping outside closes the menu without choosing anything.
+            onNodeWithTag("expenses_content").performTouchInput { click(bottomLeft) }
             onNodeWithTag("see_balances").performClick()
             onNodeWithTag("share_balances").assertIsDisplayed()
             capture("share-balances-light")

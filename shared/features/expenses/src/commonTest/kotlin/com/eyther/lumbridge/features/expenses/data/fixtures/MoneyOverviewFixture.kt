@@ -8,7 +8,6 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSourc
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
@@ -94,7 +93,6 @@ class MoneyOverviewFixture {
             ),
             deleteExpenseAccountUseCase = DeleteExpenseAccountUseCase(accounts),
             removeSettlementUseCase = RemoveSettlementUseCase(expenses),
-            deleteExpenseUseCase = DeleteExpenseUseCase(expenses),
             getMembersStreamUseCase = GetMembersStreamUseCase(household),
             getRecurringExpensesStreamUseCase = GetRecurringExpensesStreamUseCase(
                 recurringExpenseDataSource = RecurringExpenseFixtureDataSource(),

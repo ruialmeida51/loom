@@ -122,6 +122,18 @@ class MoneySettlementTest {
         assertEquals(0, fixture.payments.removals)
     }
 
+    @Test
+    fun aPaymentDeletedOnItsOwnScreenIsConfirmedForAMomentWithoutUndo() =
+        settling { _, viewModel ->
+            viewModel.onPaymentDeleted()
+            runCurrent()
+            assertNotNull(viewModel.state.value.successMessage)
+            assertNull(viewModel.state.value.undoPayment)
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertNull(viewModel.state.value.successMessage)
+        }
+
     private fun TestScope.loseTheReply(
         fixture: MoneyOverviewFixture,
         viewModel: ExpensesScreenViewModel,

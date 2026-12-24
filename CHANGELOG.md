@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Money is easier to read: your balance, then what you lent or owe on each expense.
+
 ## [4.0.33] - 2026-12-23
 
 - A brighter Loom: new Home, Shopping, Plan, Money and House.

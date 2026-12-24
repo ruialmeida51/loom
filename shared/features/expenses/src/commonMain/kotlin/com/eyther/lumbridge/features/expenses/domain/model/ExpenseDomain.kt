@@ -27,4 +27,16 @@ data class ExpenseDomain(
 ) {
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         userId == createdBy || userId == paidBy || isOwner
+
+    /** What this expense means for [userId]; the payer lent whatever was not their own share. */
+    fun standing(userId: String): ExpenseStandingDomain {
+        val ownShare = shares[userId] ?: 0L
+        val lent = amountMinor - ownShare
+        return when {
+            userId == paidBy && lent > 0 -> ExpenseStandingDomain.Lent(amountMinor = lent)
+            userId == paidBy -> ExpenseStandingDomain.OnlyTheirs
+            ownShare > 0 -> ExpenseStandingDomain.Owes(amountMinor = ownShare)
+            else -> ExpenseStandingDomain.NotInvolved
+        }
+    }
 }

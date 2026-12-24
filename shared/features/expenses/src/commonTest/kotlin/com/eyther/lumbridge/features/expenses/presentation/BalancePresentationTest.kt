@@ -5,6 +5,8 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
+import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
+import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseStandingUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +118,53 @@ class BalancePresentationTest {
         assertTrue(state.ownRepayments.isEmpty())
         assertTrue(state.ownBalance.isSettled)
         assertFalse(state.suggestedRepayments.single().canRecord)
+    }
+
+    @Test
+    fun eachExpenseSaysWhatItMeansForTheReader() {
+        val fixture = ExpenseFormFixture()
+        fun expense(id: String, paidBy: String, shares: Map<String, Long>) =
+            ExpenseDomain(
+                id = id,
+                title = id,
+                amountMinor = shares.values.sum(),
+                paidBy = paidBy,
+                category = ExpenseCategoryDomain.OTHER,
+                occurredOn = LocalDate.parse("2026-11-20"),
+                shares = shares,
+            )
+        val state = ExpensesState(
+            userId = "you",
+            account = fixture.account,
+            members = fixture.members,
+            expenses = listOf(
+                expense(id = "lent", paidBy = "you", shares = mapOf("you" to 334L, "alex" to 666L)),
+                expense(id = "owed", paidBy = "alex", shares = mapOf("you" to 1L, "alex" to 999L)),
+                expense(id = "own", paidBy = "you", shares = mapOf("you" to 500L)),
+                expense(id = "theirs", paidBy = "alex", shares = mapOf("sam" to 500L)),
+            ),
+        )
+        val standings = state.history
+            .filterIsInstance<ExpenseHistoryItemUi.Purchase>()
+            .associate { it.expense.id to it.standing }
+
+        assertEquals(
+            mapOf(
+                "lent" to ExpenseStandingUi.Lent(amount = "€6.66"),
+                "owed" to ExpenseStandingUi.Owes(amount = "€0.01"),
+                "own" to ExpenseStandingUi.OnlyYours,
+                "theirs" to ExpenseStandingUi.NotInvolved,
+            ),
+            standings,
+        )
+    }
+
+    @Test
+    fun anArchivedAccountWithoutBillsOffersNone() {
+        val account = ExpenseFormFixture().account
+
+        assertNotNull(ExpensesState(account = account).recurringSummary)
+        assertNull(ExpensesState(account = account.copy(archived = true)).recurringSummary)
     }
 
     @Test

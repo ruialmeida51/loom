@@ -20,14 +20,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
-import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.cardSegmentShape
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
-import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.calendarShortDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -35,16 +31,19 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
-import com.eyther.lumbridge.features.expenses.generated.resources.history_edit
 import com.eyther.lumbridge.features.expenses.generated.resources.history_receipt
 import com.eyther.lumbridge.features.expenses.generated.resources.history_recurring
 import com.eyther.lumbridge.features.expenses.generated.resources.history_settled_up
 import com.eyther.lumbridge.features.expenses.generated.resources.history_with_detail
-import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
+import com.eyther.lumbridge.features.expenses.generated.resources.standing_lent
+import com.eyther.lumbridge.features.expenses.generated.resources.standing_not_involved
+import com.eyther.lumbridge.features.expenses.generated.resources.standing_only_yours
+import com.eyther.lumbridge.features.expenses.generated.resources.standing_owe
+import com.eyther.lumbridge.features.expenses.presentation.mapper.paidAmountText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
+import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseStandingUi
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -65,10 +64,6 @@ internal fun ExpenseHistoryRow(
     day: LocalDate,
     onOpen: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
-    onEditExpense: (expense: ExpenseDomain) -> Unit,
-    onDeleteExpense: (expense: ExpenseDomain) -> Unit,
-    onEditSettlement: (settlement: SettlementDomain) -> Unit,
-    onDeleteSettlement: (settlement: SettlementDomain) -> Unit,
 ) {
     val currentYear = remember {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
@@ -82,7 +77,11 @@ internal fun ExpenseHistoryRow(
     when (item) {
         is ExpenseHistoryItemUi.Purchase -> {
             val details = listOfNotNull(
-                paidText(name = item.payerName, isYou = item.isPayerCurrentUser),
+                paidAmountText(
+                    name = item.payerName,
+                    isYou = item.isPayerCurrentUser,
+                    amount = item.amount,
+                ),
                 item.originalAmount,
                 if (item.expense.hasReceipt) stringResource(Res.string.history_receipt) else null,
                 date,
@@ -90,33 +89,18 @@ internal fun ExpenseHistoryRow(
             HistoryCard(
                 title = item.expense.title,
                 subtitle = listed(details),
-                amount = item.amount,
                 glyph = item.expense.category.toGlyph(),
-                recurring = item.expense.recurring,
-                person = HistoryPerson(
-                    id = item.expense.paidBy,
-                    name = item.payerName.orEmpty(),
-                    avatarPath = item.payerAvatarPath,
-                ),
                 tone = item.expense.category.toTone(),
-                amountColor = MaterialTheme.colorScheme.onSurface,
-                canManage = item.canManage,
+                recurring = item.expense.recurring,
                 enabled = enabled,
                 first = first,
                 last = last,
-                tag = "expense_actions_${item.expense.id}",
                 cardTag = "expense_card_${item.expense.id}",
                 onOpen = { onOpen(item.expense) },
-                onEdit = { onEditExpense(item.expense) },
-                onDelete = { onDeleteExpense(item.expense) },
+                trailing = { StandingText(standing = item.standing) },
             )
         }
-        is ExpenseHistoryItemUi.Repayment -> {
-            val direction = when {
-                item.isUserSender -> LoomColors.tone(LoomTone.PEACH).content
-                item.isUserRecipient -> LoomColors.positive
-                else -> MaterialTheme.colorScheme.onSurface
-            }
+        is ExpenseHistoryItemUi.Repayment ->
             HistoryCard(
                 title = paymentTitle(
                     fromName = item.fromName,
@@ -127,25 +111,21 @@ internal fun ExpenseHistoryRow(
                 subtitle = listed(
                     listOfNotNull(stringResource(Res.string.history_settled_up), date),
                 ),
-                amount = item.amount,
                 glyph = Glyph.CHECK,
                 tone = LoomTone.MINT,
-                amountColor = direction,
-                canManage = item.canManage,
                 enabled = enabled,
                 first = first,
                 last = last,
-                tag = "payment_actions_${item.settlement.id}",
                 cardTag = "payment_card_${item.settlement.id}",
                 onOpen = { onOpenPayment(item.settlement) },
-                onEdit = { onEditSettlement(item.settlement) },
-                onDelete = { onDeleteSettlement(item.settlement) },
+                trailing = {
+                    Text(text = item.amount, style = MaterialTheme.typography.titleMedium)
+                },
             )
-        }
     }
 }
 
-/** Short facts on one line, such as "You paid, receipt". */
+/** Short facts on one line, such as "You paid €15.00, receipt". */
 @Composable
 private fun listed(details: List<String>): String {
     var line = details.first()
@@ -153,31 +133,62 @@ private fun listed(details: List<String>): String {
     return line
 }
 
-/** Who a record is about, shown as a small photo before its subtitle. */
-private data class HistoryPerson(val id: String, val name: String, val avatarPath: String?)
+/** What an expense means for the reader. The words say it; the colour only helps to scan. */
+@Composable
+private fun StandingText(standing: ExpenseStandingUi) {
+    when (standing) {
+        is ExpenseStandingUi.Lent ->
+            StandingAmount(
+                label = stringResource(Res.string.standing_lent),
+                amount = standing.amount,
+                color = LoomColors.positive,
+            )
+        is ExpenseStandingUi.Owes ->
+            StandingAmount(
+                label = stringResource(Res.string.standing_owe),
+                amount = standing.amount,
+                color = LoomColors.tone(LoomTone.PEACH).content,
+            )
+        is ExpenseStandingUi.OnlyYours ->
+            QuietStanding(text = stringResource(Res.string.standing_only_yours))
+        is ExpenseStandingUi.NotInvolved ->
+            QuietStanding(text = stringResource(Res.string.standing_not_involved))
+    }
+}
+
+@Composable
+private fun StandingAmount(label: String, amount: String, color: Color) {
+    Column(horizontalAlignment = Alignment.End) {
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = color)
+        Text(text = amount, style = MaterialTheme.typography.titleMedium, color = color)
+    }
+}
+
+@Composable
+private fun QuietStanding(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
 
 /**
- * One compact geometry and anchored overflow for both kinds of ledger record: what and who on the
- * left and how much on the right, so amounts read down as a column.
+ * One compact geometry for both kinds of ledger record: what and who on the left and, in
+ * [trailing], what it comes to on the right. Edit and Delete live on the record's own screen.
  */
 @Composable
 private fun HistoryCard(
     title: String,
     subtitle: String,
-    amount: String,
     glyph: Glyph,
     tone: LoomTone,
-    amountColor: Color,
-    canManage: Boolean,
     enabled: Boolean,
     first: Boolean,
     last: Boolean,
-    tag: String,
     cardTag: String,
     onOpen: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    person: HistoryPerson? = null,
+    trailing: @Composable () -> Unit,
     recurring: Boolean = false,
 ) {
     val recurringLabel = stringResource(Res.string.history_recurring)
@@ -223,45 +234,13 @@ private fun HistoryCard(
                             decorative = true,
                         )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    person?.let {
-                        MemberAvatar(
-                            memberId = it.id,
-                            name = it.name,
-                            picturePath = it.avatarPath,
-                            size = 18.dp,
-                        )
-                    }
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Text(text = amount, style = MaterialTheme.typography.titleMedium, color = amountColor)
-            if (canManage)
-                ActionMenu(
-                    modifier = Modifier.testTag(tag),
-                    items = listOf(
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.history_edit),
-                            onClick = onEdit,
-                            enabled = enabled,
-                        ),
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.detail_delete),
-                            onClick = onDelete,
-                            enabled = enabled,
-                            destructive = true,
-                        ),
-                    ),
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            trailing()
         }
     }
 }

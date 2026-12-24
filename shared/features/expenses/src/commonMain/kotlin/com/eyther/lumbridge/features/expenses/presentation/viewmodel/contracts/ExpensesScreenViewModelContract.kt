@@ -2,8 +2,6 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
-import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import kotlinx.coroutines.flow.StateFlow
 
@@ -22,13 +20,11 @@ abstract class ExpensesScreenViewModelContract : LoomViewModel() {
 
     abstract fun onConfirmDeleteAccount()
 
-    abstract fun onDeleteExpenseRequested(expense: ExpenseDomain)
+    /** An expense was deleted on its own screen: says so and reloads. */
+    abstract fun onExpenseDeleted()
 
-    abstract fun onDeleteSettlementRequested(settlement: SettlementDomain)
-
-    abstract fun onEntryDeleteCancelled()
-
-    abstract fun onEntryDeleteConfirmed()
+    /** A payment was deleted on its own screen: says so and reloads. */
+    abstract fun onPaymentDeleted()
 
     /** The reader scrolled near the end of the loaded ledger. */
     abstract fun onLoadMoreHistory()

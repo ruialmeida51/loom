@@ -4,12 +4,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -48,11 +50,15 @@ class RecurringBillsUiTest {
         }
 
     @Test
-    fun recurringBillsAreOneTapFromTheLedgerAndNewOnesStartRepeating() =
+    fun recurringBillsOpenFromBalancesAndNewOnesStartRepeating() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
+            onNodeWithTag("see_balances").performClick()
+            awaitLoadedDestination(tag = "balances_content")
+            onNodeWithTag("balances_content")
+                .performScrollToNode(hasTestTag("recurring_bills_row"))
             onNodeWithText("Next: Internet", substring = true).assertExists()
             onNodeWithTag("recurring_bills_row").performClick()
             awaitLoadedDestination(tag = "recurring_content")
