@@ -596,21 +596,70 @@ class GamesUiTest {
         }
 
     @Test
-    fun theCatSpendsItsFishOnDisguises() =
+    fun theCatSpendsItsFishInTheShop() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = CAT_KEY, value = CAT_UNDER_WAY)
             openGames(theme = "DARK")
-            openGame(card = "open_cat_runner", page = "cat_disguises")
-            onNodeWithTag("cat_disguises").performScrollTo().performClick()
-            awaitTag("cat_disguises_page")
-            onNodeWithTag("disguise_WITCH").performClick()
+            openGame(card = "open_cat_runner", page = "cat_shop")
+            capture("games-cat-front-dark")
+            onNodeWithTag("cat_shop").performScrollTo().performClick()
+            awaitTag("cat_shop_page")
+            onNodeWithTag("upgrade_MAGNET").performClick()
+            capture("games-cat-shop")
+            onNodeWithTag("cat_runners").performClick()
+            onNodeWithTag("runner_GRANNY").performClick()
+            capture("games-cat-runners")
+            onNodeWithTag("cat_disguises").performClick()
+            onNodeWithTag("disguise_BOW").performClick()
             capture("games-cat-disguises")
             onNodeWithContentDescription("Back").performClick()
+            awaitTag("cat_run")
+            onNodeWithTag("cat_run").performClick()
+            awaitTag("cat_board")
+            mainClock.advanceTimeBy(1_800)
+            capture("games-cat-granny")
+            onNodeWithTag("game_leave").performClick()
             awaitTag("cat_charges")
-            capture("games-cat-front-dark")
             onNodeWithTag("cat_charges").performScrollTo().performClick()
             awaitTag("cat_charges_page")
             capture("games-cat-charges")
+        }
+
+    @Test
+    fun theCatShopKeepsItsWordsWithLargeText() =
+        runSkikoComposeUiTest(
+            size = Size(640f, 1136f),
+            density = Density(density = 2f, fontScale = 2f),
+        ) {
+            PlatformStorage.put(key = CAT_KEY, value = CAT_UNDER_WAY)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_cat_runner", page = "cat_run")
+            capture("games-cat-front-large-text")
+            onNodeWithTag("cat_shop").performScrollTo().performClick()
+            awaitTag("cat_shop_page")
+            onNodeWithTag("upgrade_MAGNET").performScrollTo().performClick()
+            capture("games-cat-shop-large-text")
+            onNodeWithTag("cat_runners").performScrollTo().performClick()
+            onNodeWithTag("runner_GRANNY").performScrollTo()
+            capture("games-cat-runners-large-text")
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("cat_run")
+            onNodeWithTag("cat_run").performClick()
+            awaitTag("cat_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-cat-run-small")
+        }
+
+    @Test
+    fun theCatRunsAcrossAWideScreen() =
+        runSkikoComposeUiTest(size = Size(1720f, 824f), density = Density(2f)) {
+            PlatformStorage.put(key = CAT_KEY, value = CAT_UNDER_WAY)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_cat_runner", page = "cat_run")
+            onNodeWithTag("cat_run").performClick()
+            awaitTag("cat_board")
+            mainClock.advanceTimeBy(1_500)
+            capture("games-cat-run-wide")
         }
 
     private fun SkikoComposeUiTest.openGame(card: String, page: String) {
@@ -718,7 +767,7 @@ class GamesUiTest {
         const val MOST_HELP_FROM_BRAM = 20
         const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
         val CAT_UNDER_WAY = """
-            {"fish":386,"best":1204,"runs":41,"pigeons":17,"missions":[
+            {"fish":3386,"best":1204,"runs":41,"pigeons":17,"missions":[
             {"kind":"FAR","level":3},{"kind":"CLOSE","level":1},{"kind":"COMBO","level":1}],
             "nextMission":"PIGEONS","missionsDone":9,"disguises":["BOW","COSY"],"worn":"COSY",
             "loot":{"VASE":22,"GERANIUM":31,"GNOME":19,"URN":7,"PUMPKIN":9,"ROBOT":1}}

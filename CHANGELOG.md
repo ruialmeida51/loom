@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The Cat Did It: five places that each play differently, chases, bigger power-ups and a shop.
+
 ## [4.0.33] - 2026-12-23
 
 - A brighter Loom: new Home, Shopping, Plan, Money and House.

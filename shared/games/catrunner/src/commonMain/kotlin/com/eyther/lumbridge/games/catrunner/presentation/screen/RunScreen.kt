@@ -43,6 +43,7 @@ fun RunScreen(
     viewModel: CatRunnerScreenViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
+    onShop: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPaused() }
@@ -57,6 +58,7 @@ fun RunScreen(
             viewModel.onLeft()
             onLeave()
         },
+        onShop = onShop,
     )
 }
 
@@ -69,6 +71,7 @@ private fun RunInnerScreen(
     onRelease: () -> Unit,
     onAgain: () -> Unit,
     onLeave: () -> Unit,
+    onShop: () -> Unit,
 ) {
     val run = state.run
     if (run == null || sprites == null) return
@@ -80,6 +83,7 @@ private fun RunInnerScreen(
                     run = run,
                     sprites = sprites,
                     margins = margins,
+                    runner = state.progress.runner,
                     worn = state.progress.worn,
                     best = state.progress.best,
                     paused = state.paused,
@@ -91,7 +95,13 @@ private fun RunInnerScreen(
             hud = { if (outcome == null) RunHud(state = state, onLeave = onLeave) },
         ) {}
         if (outcome != null) {
-            RunResults(outcome = outcome, onLeave = onLeave, onAgain = onAgain)
+            RunResults(
+                outcome = outcome,
+                canBuy = state.progress.canBuy,
+                onLeave = onLeave,
+                onAgain = onAgain,
+                onShop = onShop,
+            )
         }
     }
 }

@@ -3,6 +3,8 @@ package com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class CatRunnerScreenViewModelContract : LoomViewModel() {
@@ -22,6 +24,12 @@ abstract class CatRunnerScreenViewModelContract : LoomViewModel() {
 
     /** Goes home. What the cat has so far counts. */
     abstract fun onLeft()
+
+    /** Buys the next level. */
+    abstract fun onUpgrade(upgrade: UpgradeDomain)
+
+    /** Buys them, or sends them out next. */
+    abstract fun onRunner(runner: RunnerDomain)
 
     /** Buys it, or puts it on or takes it off. */
     abstract fun onDisguise(disguise: DisguiseDomain)

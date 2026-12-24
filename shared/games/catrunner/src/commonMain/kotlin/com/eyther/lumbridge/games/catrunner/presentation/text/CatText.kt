@@ -5,6 +5,8 @@ import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.disguise_bow
 import com.eyther.lumbridge.games.catrunner.generated.resources.disguise_bow_text
@@ -26,15 +28,34 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.disguise_witch
 import com.eyther.lumbridge.games.catrunner.generated.resources.disguise_witch_text
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_close
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_combo
+import com.eyther.lumbridge.games.catrunner.generated.resources.mission_escape
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_far
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_fish
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_pigeons
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_smash
 import com.eyther.lumbridge.games.catrunner.generated.resources.note_done
 import com.eyther.lumbridge.games.catrunner.generated.resources.note_first
-import com.eyther.lumbridge.games.catrunner.generated.resources.power_catnip
-import com.eyther.lumbridge.games.catrunner.generated.resources.power_tuna
-import com.eyther.lumbridge.games.catrunner.generated.resources.power_umbrella
+import com.eyther.lumbridge.games.catrunner.generated.resources.power_dash
+import com.eyther.lumbridge.games.catrunner.generated.resources.power_magnet
+import com.eyther.lumbridge.games.catrunner.generated.resources.power_shield
+import com.eyther.lumbridge.games.catrunner.generated.resources.power_springs
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_baron
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_baron_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_black_cat
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_black_cat_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_grandad
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_grandad_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_granny
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_granny_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_marmalade
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_marmalade_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_sausage
+import com.eyther.lumbridge.games.catrunner.generated.resources.runner_sausage_text
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_dash
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_head_start
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_magnet
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_shield
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_springs
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.RunNotice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -47,6 +68,7 @@ internal fun MissionDomain.text(): String = when (kind) {
     MissionKindDomain.CLOSE -> stringResource(Res.string.mission_close, goal)
     MissionKindDomain.PIGEONS -> stringResource(Res.string.mission_pigeons, goal)
     MissionKindDomain.COMBO -> stringResource(Res.string.mission_combo, goal)
+    MissionKindDomain.ESCAPE -> stringResource(Res.string.mission_escape, goal)
 }
 
 internal val DisguiseDomain.nameText: StringResource
@@ -80,10 +102,40 @@ internal fun RunNotice.text(): String = when (this) {
     is RunNotice.HowTo -> stringResource(Res.string.note_first)
     is RunNotice.Power -> stringResource(
         when (power) {
-            PowerDomain.TUNA -> Res.string.power_tuna
-            PowerDomain.CATNIP -> Res.string.power_catnip
-            PowerDomain.UMBRELLA -> Res.string.power_umbrella
+            PowerDomain.MAGNET -> Res.string.power_magnet
+            PowerDomain.SHIELD -> Res.string.power_shield
+            PowerDomain.SPRINGS -> Res.string.power_springs
+            PowerDomain.DASH -> Res.string.power_dash
         },
     )
     is RunNotice.MissionDone -> stringResource(Res.string.note_done, mission.text())
 }
+
+internal val UpgradeDomain.nameText: StringResource
+    get() = when (this) {
+        UpgradeDomain.MAGNET -> Res.string.upgrade_magnet
+        UpgradeDomain.SHIELD -> Res.string.upgrade_shield
+        UpgradeDomain.SPRINGS -> Res.string.upgrade_springs
+        UpgradeDomain.DASH -> Res.string.upgrade_dash
+        UpgradeDomain.HEAD_START -> Res.string.upgrade_head_start
+    }
+
+internal val RunnerDomain.nameText: StringResource
+    get() = when (this) {
+        RunnerDomain.BLACK_CAT -> Res.string.runner_black_cat
+        RunnerDomain.MARMALADE -> Res.string.runner_marmalade
+        RunnerDomain.GRANNY -> Res.string.runner_granny
+        RunnerDomain.SAUSAGE -> Res.string.runner_sausage
+        RunnerDomain.BARON -> Res.string.runner_baron
+        RunnerDomain.GRANDAD -> Res.string.runner_grandad
+    }
+
+internal val RunnerDomain.isText: StringResource
+    get() = when (this) {
+        RunnerDomain.BLACK_CAT -> Res.string.runner_black_cat_text
+        RunnerDomain.MARMALADE -> Res.string.runner_marmalade_text
+        RunnerDomain.GRANNY -> Res.string.runner_granny_text
+        RunnerDomain.SAUSAGE -> Res.string.runner_sausage_text
+        RunnerDomain.BARON -> Res.string.runner_baron_text
+        RunnerDomain.GRANDAD -> Res.string.runner_grandad_text
+    }
