@@ -32,6 +32,8 @@ import com.eyther.lumbridge.games.hub.generated.resources.games
 import com.eyther.lumbridge.games.hub.generated.resources.games_description
 import com.eyther.lumbridge.games.hub.generated.resources.games_engine
 import com.eyther.lumbridge.games.hub.generated.resources.high_scores
+import com.eyther.lumbridge.games.hub.generated.resources.turn_music_off
+import com.eyther.lumbridge.games.hub.generated.resources.turn_music_on
 import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_off
 import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_on
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
@@ -58,7 +60,10 @@ internal fun GamesPage(
     GameScaffold(
         title = stringResource(Res.string.games),
         onBack = onBack,
-        actions = { SoundSwitch(on = state.soundOn, onTurned = viewModel::onSoundTurned) },
+        actions = {
+            MusicSwitch(on = state.musicOn, onTurned = viewModel::onMusicTurned)
+            SoundSwitch(on = state.soundOn, onTurned = viewModel::onSoundTurned)
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).testTag("games_content"),
@@ -162,5 +167,16 @@ private fun SoundSwitch(on: Boolean, onTurned: () -> Unit) {
         onClick = onTurned,
     ) {
         LoomIcon(glyph = if (on) Glyph.SOUND else Glyph.SOUND_OFF, decorative = true)
+    }
+}
+
+@Composable
+private fun MusicSwitch(on: Boolean, onTurned: () -> Unit) {
+    val label = stringResource(if (on) Res.string.turn_music_off else Res.string.turn_music_on)
+    IconButton(
+        modifier = Modifier.testTag("games_music").semantics { contentDescription = label },
+        onClick = onTurned,
+    ) {
+        LoomIcon(glyph = if (on) Glyph.MUSIC else Glyph.MUSIC_OFF, decorative = true)
     }
 }

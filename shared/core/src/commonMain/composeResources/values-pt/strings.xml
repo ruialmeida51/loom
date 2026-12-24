@@ -104,5 +104,6 @@
     <string name="icon_hide">Esconder</string>
     <string name="icon_trophy">Recorde</string>
     <string name="icon_close">Fechar</string>
+    <string name="icon_music">Música</string>
     <string name="icon_sound">Som</string>
 </resources>

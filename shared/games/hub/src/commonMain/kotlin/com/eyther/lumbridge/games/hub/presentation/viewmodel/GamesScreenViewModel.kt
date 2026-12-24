@@ -7,11 +7,15 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.mapper.toTextResource
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
+import com.eyther.lumbridge.games.common.domain.usecase.GetMusicOnStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
@@ -31,6 +35,9 @@ class GamesScreenViewModel(
     private val getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
     private val turnSoundUseCase: TurnSoundUseCase,
     private val playSoundUseCase: PlaySoundUseCase,
+    private val getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
+    private val turnMusicUseCase: TurnMusicUseCase,
+    private val playMusicUseCase: PlayMusicUseCase,
     private val runSoundsUseCase: RunSoundsUseCase,
     private val sendBestsUseCase: SendBestsUseCase,
     private val logManager: LogManager,
@@ -42,6 +49,14 @@ class GamesScreenViewModel(
                 .updateState(state) { on ->
                     copy(
                         soundOn = on,
+                    )
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            getMusicOnStreamUseCase()
+                .updateState(state) { on ->
+                    copy(
+                        musicOn = on,
                     )
                 }
         }
@@ -94,6 +109,18 @@ class GamesScreenViewModel(
         logManager.debug(TAG, "📝 onSoundTurned()")
 
         launch { turnSoundUseCase(on = !state.value.soundOn) }
+    }
+
+    override fun onMusicTurned() {
+        logManager.debug(TAG, "📝 onMusicTurned()")
+
+        launch { turnMusicUseCase(on = !state.value.musicOn) }
+    }
+
+    override fun onMusicChanged(music: GameMusicDomain?) {
+        logManager.debug(TAG, "📝 onMusicChanged($music)")
+
+        playMusicUseCase(music = music)
     }
 
     override fun play(sound: GameSoundDomain, step: Int, volume: Float) =

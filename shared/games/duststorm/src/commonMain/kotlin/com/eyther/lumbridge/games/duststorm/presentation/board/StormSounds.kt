@@ -9,6 +9,7 @@ import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
 private const val CROWD = 0.14f
 private const val LUCKY = 0.3f
 private const val NEARBY = 0.35f
+private const val FELT = 0.5f
 
 /** The noise of what just happened. There is a lot of it at once, so most of it is quiet. */
 internal fun GameSounds.hear(effect: StormEffect) = when (effect) {
@@ -23,7 +24,7 @@ internal fun GameSounds.hear(effect: StormEffect) = when (effect) {
     }
     is StormEffect.Healed -> play(sound = GameSoundDomain.CHIME, volume = NEARBY)
     is StormEffect.FoundButton -> play(sound = GameSoundDomain.COIN, volume = NEARBY)
-    is StormEffect.Ouch -> play(sound = GameSoundDomain.OUCH, volume = NEARBY)
+    is StormEffect.Ouch -> play(sound = GameSoundDomain.OUCH, volume = FELT)
     is StormEffect.Whoosh -> play(GameSoundDomain.SWISH)
 }
 
