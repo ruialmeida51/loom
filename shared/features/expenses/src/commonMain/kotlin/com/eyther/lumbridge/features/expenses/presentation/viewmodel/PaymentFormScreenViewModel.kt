@@ -6,7 +6,6 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
@@ -16,9 +15,12 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
+import com.eyther.lumbridge.features.expenses.domain.model.SettlementFormDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.people_left
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract.RedirectTo
@@ -51,21 +53,24 @@ class PaymentFormScreenViewModel(
         val occurredOn: LocalDate,
     )
 
-    private var initialized: Boolean = false
     private val inputState = MutableStateFlow(
         InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
     )
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        linkedFields = listOf(
+            setOf(InnerInputState::from, InnerInputState::to, InnerInputState::amount),
+        ),
         currentInput = { inputState.value },
     )
-    private val paymentId: String = params.paymentId ?: savedDraft.restoredRecordId ?: newId()
+    private val paymentId: String = params.paymentId ?: savedDraft.newRecordId()
+    private val lookUpId: String? = if (savedDraft.mayBeOnServer) paymentId else params.paymentId
     private val mutableState = MutableStateFlow(
         PaymentFormState(
             userId = context.userId,
             today = today(context.timeZone),
-            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+            redirectTo = if (savedDraft.wasSaved) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -153,10 +158,11 @@ class PaymentFormScreenViewModel(
                     version = before?.version ?: 0,
                     createdBy = before?.createdBy ?: context.userId,
                 )
+                savedDraft.markSaving(record = payment.toInput(currency = account.currency))
                 if (before == null) recordSettlementUseCase(settlement = payment).getOrThrow()
                 else saveSettlementUseCase(settlement = payment).getOrThrow()
             }
-            if (result is AppResult.Success) savedDraft.finish()
+            if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
@@ -203,44 +209,15 @@ class PaymentFormScreenViewModel(
         val result = delayAtLeast {
             getSettlementFormUseCase(
                 accountId = params.accountId,
-                settlementId = params.paymentId,
+                settlementId = lookUpId,
                 refreshReferences = refreshReferences,
+                mayBeMissing = params.paymentId == null,
             )
         }
         when (result) {
             is AppResult.Success -> {
                 val data = result.value
-                var notice: TextResource? = null
-                if (!initialized) {
-                    val payment = data.settlement
-                    val suggestion = params.suggestion
-                    val draft = savedDraft.open(
-                        recordId = paymentId,
-                        isNew = payment == null,
-                        initial = inputState.value.copy(
-                            from = payment?.from ?: suggestion?.from ?: context.userId,
-                            to = payment?.to
-                                ?: suggestion?.to
-                                ?: data.members
-                                    .firstOrNull { it.id != context.userId }
-                                    ?.id
-                                    .orEmpty(),
-                            amount = (payment?.amountMinor ?: suggestion?.amountMinor)
-                                ?.let {
-                                    MoneyDomain(
-                                            minorUnits = it,
-                                            currency = data.account.currency,
-                                        )
-                                        .inputText()
-                                }
-                                .orEmpty(),
-                            occurredOn = payment?.occurredOn ?: inputState.value.occurredOn,
-                        ),
-                    )
-                    inputState.value = draft.input
-                    notice = draft.notice
-                    initialized = true
-                }
+                openForm(data = data, state = state)
                 state.update { oldState ->
                     oldState.copy(
                         account = data.account,
@@ -248,7 +225,7 @@ class PaymentFormScreenViewModel(
                         members = data.members.toImmutableList(),
                         paymentHandles = data.paymentHandles,
                         loading = false,
-                        error = notice,
+                        error = null,
                     )
                 }
             }
@@ -261,6 +238,53 @@ class PaymentFormScreenViewModel(
                 }
         }
     }
+
+    private fun openForm(data: SettlementFormDomain, state: MutableStateFlow<PaymentFormState>) {
+        val payment = data.settlement
+        val initial = payment?.toInput(currency = data.account.currency) ?: newInput(data = data)
+        val draft = savedDraft
+            .openOnce(recordId = paymentId, isNew = payment == null, initial = initial)
+            ?: return
+        val memberIds = data.members.map { it.id }.toSet()
+        val from = if (draft.input.from in memberIds) draft.input.from else initial.from
+        val to = if (draft.input.to in memberIds) draft.input.to else initial.to
+        val somebodyLeft = from != draft.input.from || to != draft.input.to
+        inputState.value = draft.input.copy(from = from, to = to)
+        state.update { oldState ->
+            oldState.copy(
+                notice = if (somebodyLeft) {
+                    TextResource.Resource(Res.string.people_left)
+                } else {
+                    draft.notice
+                },
+                redirectTo = if (draft.isSaved) RedirectTo.Saved else oldState.redirectTo,
+            )
+        }
+    }
+
+    private fun newInput(data: SettlementFormDomain): InnerInputState {
+        val suggestion = params.suggestion
+        val somebodyElse = data.members.firstOrNull { it.id != context.userId }?.id
+        return InnerInputState(
+            from = suggestion?.from ?: context.userId,
+            to = suggestion?.to ?: somebodyElse.orEmpty(),
+            amount = suggestion
+                ?.let {
+                    MoneyDomain(minorUnits = it.amountMinor, currency = data.account.currency)
+                        .inputText()
+                }
+                .orEmpty(),
+            occurredOn = today(context.timeZone),
+        )
+    }
+
+    private fun SettlementDomain.toInput(currency: String): InnerInputState =
+        InnerInputState(
+            from = from,
+            to = to,
+            amount = MoneyDomain(minorUnits = amountMinor, currency = currency).inputText(),
+            occurredOn = occurredOn,
+        )
 
     override fun onNavigationHandled() {
         logManager.debug(TAG, "📝 onNavigationHandled()")

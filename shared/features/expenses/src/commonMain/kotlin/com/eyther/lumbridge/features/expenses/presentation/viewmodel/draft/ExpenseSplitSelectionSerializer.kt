@@ -8,7 +8,10 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-/** Lets a form's saved draft hold a split without the domain knowing about it. */
+/**
+ * Lets a form's saved draft hold a split without the domain knowing about it. People are in a
+ * fixed order, so the same split always reads the same.
+ */
 internal object ExpenseSplitSelectionSerializer : KSerializer<ExpenseSplitSelectionDomain> {
     private val draftSerializer = SplitDraft.serializer()
     override val descriptor: SerialDescriptor = draftSerializer.descriptor
@@ -16,8 +19,8 @@ internal object ExpenseSplitSelectionSerializer : KSerializer<ExpenseSplitSelect
     override fun serialize(encoder: Encoder, value: ExpenseSplitSelectionDomain) {
         val draft = SplitDraft(
             method = value.method,
-            participants = value.participants,
-            values = value.values,
+            participants = value.participants.sorted().toSet(),
+            values = value.values.toList().sortedBy { (id, _) -> id }.toMap(),
         )
         encoder.encodeSerializableValue(draftSerializer, draft)
     }

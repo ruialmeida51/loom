@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -77,6 +78,7 @@ fun ExpenseAccountFormScreen(
         busy = state.busy,
         canSave = state.canSave,
         error = state.error,
+        notice = state.notice,
         onName = viewModel::onNameChanged,
         onCurrency = viewModel::onCurrencyChanged,
         onParticipant = viewModel::onParticipantToggled,
@@ -107,6 +109,7 @@ private fun InnerExpenseAccountFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onName: (name: String) -> Unit,
     onCurrency: (currency: String) -> Unit,
     onParticipant: (memberId: String) -> Unit,
@@ -123,6 +126,7 @@ private fun InnerExpenseAccountFormScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (loading) LoadingForm()
+            notice?.let { DraftNotice(message = it) }
             error?.let {
                 RetryNotice(
                     message = it,

@@ -6,9 +6,9 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
@@ -52,24 +52,32 @@ class SavingsEntryFormScreenViewModel(
         val note: String = "",
     )
 
-    private val inputState = MutableStateFlow(
-        InnerInputState(memberId = context.userId, happenedOn = today(context.timeZone)),
-    )
+    private val inputState = MutableStateFlow(newInput())
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        // An entry is only ever added, so trying again sends all of it as it was typed.
+        linkedFields = listOf(
+            setOf(
+                InnerInputState::memberId,
+                InnerInputState::happenedOn,
+                InnerInputState::amount,
+                InnerInputState::monthly,
+                InnerInputState::note,
+            ),
+        ),
         currentInput = { inputState.value },
     )
 
     // The same id on every try, so a lost answer never counts the money twice.
-    private val entryId = savedDraft.restoredRecordId ?: newId()
+    private val entryId = savedDraft.newRecordId()
     private val mutableState = MutableStateFlow(
         SavingsEntryFormState(
             userId = context.userId,
             currency = context.currency,
             today = today(context.timeZone),
             takingOut = params.takingOut,
-            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+            redirectTo = if (savedDraft.wasSaved) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -128,6 +136,7 @@ class SavingsEntryFormScreenViewModel(
         val current = state.value
         val amount = current.signedMinor ?: return
         if (!current.canSave) return
+        val input = inputState.value
         mutableState.update { oldState ->
             oldState.copy(
                 busy = true,
@@ -135,6 +144,7 @@ class SavingsEntryFormScreenViewModel(
             )
         }
         launch {
+            savedDraft.markSaving(record = input)
             val result = addSavingsEntryUseCase(
                 entry = SavingsEntryDomain(
                     id = entryId,
@@ -146,7 +156,7 @@ class SavingsEntryFormScreenViewModel(
                 ),
                 monthly = current.canRepeat && current.monthly,
             )
-            if (result is AppResult.Success) savedDraft.finish()
+            if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -201,6 +211,9 @@ class SavingsEntryFormScreenViewModel(
         if (!state.value.busy) inputState.update(change)
     }
 
+    private fun newInput(): InnerInputState =
+        InnerInputState(memberId = context.userId, happenedOn = today(context.timeZone))
+
     private suspend fun loadForm(state: MutableStateFlow<SavingsEntryFormState>) {
         val result = safeCall {
             delayAtLeast {
@@ -213,10 +226,14 @@ class SavingsEntryFormScreenViewModel(
                 goal to members
             }
         }
-        if (result is AppResult.Success)
-            inputState.value = savedDraft
-                .open(recordId = entryId, isNew = true, initial = inputState.value)
-                .input
+        val draft = result.getOrNull()?.let { (goal, _) ->
+            savedDraft.openOnce(
+                recordId = entryId,
+                isNew = goal.entries.none { it.id == entryId },
+                initial = newInput(),
+            )
+        }
+        if (draft != null) inputState.value = draft.input
         state.update { oldState ->
             when (result) {
                 is AppResult.Success -> {
@@ -226,6 +243,11 @@ class SavingsEntryFormScreenViewModel(
                         members = members.toImmutableList(),
                         loading = false,
                         error = null,
+                        redirectTo = if (draft?.isSaved == true) {
+                            RedirectTo.Saved
+                        } else {
+                            oldState.redirectTo
+                        },
                     )
                 }
                 is AppResult.Failure ->

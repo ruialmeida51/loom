@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.app.demo.data
 
 import com.eyther.lumbridge.core.domain.errors.requireDomain
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
@@ -21,7 +22,9 @@ class DemoExpenseAccountDataSource(private val store: DemoHouseholdStore) :
 
     override fun streamSelection() = selected.asStateFlow()
 
-    override suspend fun getAccount(id: String) = safeCall { accounts.value.first { it.id == id } }
+    override suspend fun getAccount(id: String) = safeCall {
+        accounts.value.firstOrNull { it.id == id } ?: throw CommonError.NotFound()
+    }
 
     override suspend fun selectAccount(id: String): AppResult<Unit> = safeCall {
         selected.value = id

@@ -105,7 +105,8 @@ for source in (ROOT / 'shared').rglob('*.kt'):
             if re.search(r'\.(?:csv|canManage)\s*\(', text):
                 issues.append(f'Export generation and domain permissions do not belong in screens: {path}')
         # A form's saved draft (core's SavedDraft) stays in the app's own saved state, never on a wire.
-        saved_draft = '/presentation/viewmodel/' in str(source) or source.name == 'SavedDraft.kt'
+        saved_draft = source.name == 'SavedDraft.kt' or '/presentation/viewmodel/draft/' in str(source) or (
+            '/presentation/viewmodel/' in str(source) and 'com.eyther.lumbridge.core.viewmodel.SavedDraft' in imports)
         navigation = any(imp.endswith('.NavDestination') for imp in imports)
         if '@Serializable' in text and not navigation and not saved_draft:
             transport_count += 1

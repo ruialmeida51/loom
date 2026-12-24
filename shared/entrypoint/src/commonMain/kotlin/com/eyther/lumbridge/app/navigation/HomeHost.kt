@@ -84,9 +84,7 @@ internal fun HomeHost(
                                         HomeDestination.ExpenseForm(accountId = context.id),
                                     )
                                 },
-                                onAddChore = {
-                                    quickTaskViewModel.onAddSheetVisibilityChanged(true)
-                                },
+                                onAddChore = quickTaskViewModel::onAddRequested,
                                 onAddItem = {
                                     hostsItemSheet = true
                                     itemRequests.trySend(Unit)
@@ -101,7 +99,7 @@ internal fun HomeHost(
             is HomeDestination.LegacyReminders ->
                 LaunchedEffect(key) {
                     navigator.resetTo(HomeDestination.Home)
-                    if (key.compose) quickTaskViewModel.onAddSheetVisibilityChanged(true)
+                    if (key.compose) quickTaskViewModel.onAddRequested()
                     else onPlan()
                 }
             is HomeDestination.ExpenseForm ->

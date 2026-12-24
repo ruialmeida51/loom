@@ -218,6 +218,7 @@ class HouseholdViewModelModule {
         recordSettlementUseCase: RecordSettlementUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): ExpensesScreenViewModelContract =
         ExpensesScreenViewModel(
             getMonthSpendingStreamUseCase = getMonthSpendingStreamUseCase,
@@ -236,6 +237,7 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [RecurringExpensesViewModelContract::class])

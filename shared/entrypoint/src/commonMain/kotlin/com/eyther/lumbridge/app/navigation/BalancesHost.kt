@@ -9,9 +9,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -78,16 +76,16 @@ internal fun BalancesHost(
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
     val billsViewModel: RecurringExpensesViewModelContract = koinViewModel()
     val overviewState by overviewViewModel.state.platformCollectAsStateOnStart()
-    // Outlives the app being closed in the background, as the pages over it do.
-    var section by rememberSaveable { mutableStateOf(MoneySectionUi.EXPENSES) }
-    LaunchedEffect(overviewViewModel, section) { overviewViewModel.onSectionSelected(section) }
-    LaunchedEffect(billsViewModel, overviewState.account, section) {
-        billsViewModel.onPageShown(account = overviewState.account, section = section)
+    LaunchedEffect(billsViewModel, overviewState.account, overviewState.section) {
+        billsViewModel.onPageShown(
+            account = overviewState.account,
+            section = overviewState.section,
+        )
     }
     ScreenAnalyticsEffect(
         screen = when (destination) {
             BalancesDestination.Overview ->
-                when (section) {
+                when (overviewState.section) {
                     MoneySectionUi.EXPENSES -> AnalyticsScreenDomain.EXPENSES
                     MoneySectionUi.BILLS -> AnalyticsScreenDomain.RECURRING_EXPENSES
                 }
@@ -102,7 +100,7 @@ internal fun BalancesHost(
         redirectTo = redirectTo,
         navigator = navigator,
         onAccountSelected = overviewViewModel::onAccountSelected,
-        onSectionSelected = { section = it },
+        onSectionSelected = overviewViewModel::onSectionSelected,
         onRedirectHandled = onRedirectHandled,
     )
     // A suggested repayment opened as a payment, for part of it or for another day.
@@ -141,7 +139,6 @@ internal fun BalancesHost(
                             ExpensesScreen(
                                 viewModel = overviewViewModel,
                                 billsViewModel = billsViewModel,
-                                onSection = { section = it },
                                 onCreateAccount = {
                                     navigator.navigateTo(BalancesDestination.AccountForm())
                                 },
@@ -380,7 +377,7 @@ internal fun BalancesHost(
             // Old saved routes open what they used to lead to.
             BalancesDestination.Recurring ->
                 LaunchedEffect(Unit) {
-                    section = MoneySectionUi.BILLS
+                    overviewViewModel.onSectionSelected(MoneySectionUi.BILLS)
                     navigator.resetTo(BalancesDestination.Overview)
                 }
             BalancesDestination.Insights ->

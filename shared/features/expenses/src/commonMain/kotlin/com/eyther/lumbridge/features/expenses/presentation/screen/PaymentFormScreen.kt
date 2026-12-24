@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -85,6 +86,7 @@ fun PaymentFormScreen(
         busy = state.busy,
         canSave = state.canSave,
         error = state.error,
+        notice = state.notice,
         onFrom = viewModel::onFromChanged,
         onTo = viewModel::onToChanged,
         onAmount = viewModel::onAmountChanged,
@@ -111,6 +113,7 @@ private fun InnerPaymentFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onFrom: (memberId: String) -> Unit,
     onTo: (memberId: String) -> Unit,
     onAmount: (amount: String) -> Unit,
@@ -196,6 +199,7 @@ private fun InnerPaymentFormScreen(
                     )
                 }
             }
+            notice?.let { DraftNotice(message = it) }
             error?.let { message ->
                 ErrorNotice(
                     message = message,

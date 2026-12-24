@@ -46,10 +46,11 @@ class MainActivity : AppCompatActivity() {
                 notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        // An activity that comes back still holds the notification that once opened it; a new one
-        // arrives through onNewIntent.
-        if (savedInstanceState == null) handlePush(intent)
-        intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+        // An activity that comes back still holds what once opened it, and new things arrive
+        // through onNewIntent. A sign-in link works once; a notification counts until it is shown.
+        val isNew = savedInstanceState == null
+        if (isNew || savedInstanceState.getBoolean(PUSH_IS_WAITING)) handlePush(intent)
+        if (isNew) intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
         enableEdgeToEdge()
         setContent { LoomApp() }
     }
@@ -59,6 +60,11 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         handlePush(intent)
         intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(PUSH_IS_WAITING, PendingPush.destination.value != null)
     }
 
     private fun handlePush(intent: Intent) {
@@ -74,5 +80,9 @@ class MainActivity : AppCompatActivity() {
         permissionCallback?.invoke(false)
         permissionCallback = null
         super.onDestroy()
+    }
+
+    private companion object {
+        const val PUSH_IS_WAITING = "push_is_waiting"
     }
 }

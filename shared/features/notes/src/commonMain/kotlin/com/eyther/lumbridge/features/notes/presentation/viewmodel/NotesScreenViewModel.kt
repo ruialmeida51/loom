@@ -24,6 +24,7 @@ import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
 import com.eyther.lumbridge.features.notes.generated.resources.Res
 import com.eyther.lumbridge.features.notes.generated.resources.notes_copied
 import com.eyther.lumbridge.features.notes.generated.resources.notes_deleted
+import com.eyther.lumbridge.features.notes.generated.resources.notes_password_not_kept
 import com.eyther.lumbridge.features.notes.generated.resources.notes_saved
 import com.eyther.lumbridge.features.notes.presentation.mapper.toNotesTextResource
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
@@ -54,18 +55,29 @@ class NotesScreenViewModel(
     private val logManager: LogManager,
     savedStateHandle: SavedStateHandle,
 ) : NotesScreenViewModelContract() {
+    /** @param passwordTyped A new Wi-Fi password was typed. The password itself is never kept. */
     @Serializable
     private data class NoteDraft(
         val kind: HouseNoteKindDomain,
         val title: String,
         val body: String,
         val value: String,
+        val passwordTyped: Boolean,
     )
 
     private val inputState = MutableStateFlow<HouseNoteDomain?>(null)
+    private var openedNote: HouseNoteDomain? = null
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = NoteDraft.serializer(),
+        linkedFields = listOf(
+            setOf(
+                NoteDraft::kind,
+                NoteDraft::title,
+                NoteDraft::value,
+                NoteDraft::passwordTyped,
+            ),
+        ),
         currentInput = { inputState.value?.toDraft() },
     )
     private val refreshRequests = MutableStateFlow(0)
@@ -94,7 +106,7 @@ class NotesScreenViewModel(
                 }
                 .onEach { result ->
                     showToday(state = state)
-                    result.getOrNull()?.let(::restoreEditedNote)
+                    result.getOrNull()?.let(::restoreForm)
                 }
                 .updateState(state) { result ->
                     when (result) {
@@ -150,12 +162,6 @@ class NotesScreenViewModel(
 
     override val state = mutableState.asStateFlow()
 
-    init {
-        val restoredId = savedDraft.restoredRecordId
-        if (restoredId != null && savedDraft.restoresNewRecord)
-            openForm(note = blankNote(id = restoredId))
-    }
-
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
 
@@ -175,14 +181,7 @@ class NotesScreenViewModel(
         logManager.debug(TAG, "📝 onAddNote()")
 
         if (state.value.busy) return
-        // The first note is nearly always the one everybody asks for.
-        val hasWifi = state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI }
-        openForm(
-            note = blankNote(
-                id = newId(),
-                kind = if (hasWifi) HouseNoteKindDomain.CONTACT else HouseNoteKindDomain.WIFI,
-            ),
-        )
+        openForm(note = newNote(id = newId()))
     }
 
     override fun onEditNote(note: HouseNoteDomain) {
@@ -226,6 +225,7 @@ class NotesScreenViewModel(
                 formError = null,
             )
         }
+        savedDraft.markSaving(record = note.toDraft().copy(passwordTyped = false))
         launch {
             val result = saveHouseNoteUseCase(note = note)
             mutableState.update { oldState ->
@@ -346,38 +346,60 @@ class NotesScreenViewModel(
 
     /** Opens the form on [note], with what was typed before the app was closed over it. */
     private fun openForm(note: HouseNoteDomain) {
+        openedNote = note
         val draft = savedDraft.open(
             recordId = note.id,
             isNew = note.isNew,
             initial = note.toDraft(),
         )
+        if (draft.isSaved) return
         mutableState.update { oldState ->
             oldState.copy(
-                formError = draft.notice,
+                formError = null,
+                formNotice = if (draft.input.passwordTyped) {
+                    TextResource.Resource(Res.string.notes_password_not_kept)
+                } else {
+                    draft.notice
+                },
             )
         }
+        val isPassword = draft.input.kind == HouseNoteKindDomain.WIFI
+        val password = if (note.kind == HouseNoteKindDomain.WIFI) note.value else ""
         inputState.value = note.copy(
             kind = draft.input.kind,
             title = draft.input.title,
             body = draft.input.body,
-            value = draft.input.value,
+            value = if (isPassword) password else draft.input.value,
         )
     }
 
     /** A note deleted in the meantime leaves just the page. */
-    private fun restoreEditedNote(notes: List<HouseNoteDomain>) {
-        val note = notes.firstOrNull { it.id == savedDraft.restoredRecordId }
-        if (note != null) openForm(note = note)
-        savedDraft.discardRestored()
+    private fun restoreForm(notes: List<HouseNoteDomain>) {
+        val waiting = savedDraft.takeWaitingRecord() ?: return
+        val note = notes.firstOrNull { it.id == waiting.id }
+        when {
+            note != null -> openForm(note = note)
+            waiting.isNew -> openForm(note = newNote(id = waiting.id))
+        }
     }
 
-    private fun blankNote(
-        id: String,
-        kind: HouseNoteKindDomain = HouseNoteKindDomain.WIFI,
-    ): HouseNoteDomain = HouseNoteDomain(id = id, kind = kind, title = "")
+    /** The first note is nearly always the one everybody asks for. */
+    private fun newNote(id: String): HouseNoteDomain {
+        val hasWifi = state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI }
+        val kind = if (hasWifi) HouseNoteKindDomain.CONTACT else HouseNoteKindDomain.WIFI
+        return HouseNoteDomain(id = id, kind = kind, title = "")
+    }
 
-    private fun HouseNoteDomain.toDraft(): NoteDraft =
-        NoteDraft(kind = kind, title = title, body = body, value = value)
+    private fun HouseNoteDomain.toDraft(): NoteDraft {
+        val isPassword = kind == HouseNoteKindDomain.WIFI
+        return NoteDraft(
+            kind = kind,
+            title = title.trim(),
+            body = body.trim(),
+            value = if (isPassword) "" else value.trim(),
+            passwordTyped = isPassword && value.isNotEmpty() && value != openedNote?.value,
+        )
+    }
 
     private fun clearFormError() {
         mutableState.update { oldState ->

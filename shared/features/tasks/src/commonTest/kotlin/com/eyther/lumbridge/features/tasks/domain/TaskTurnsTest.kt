@@ -62,6 +62,7 @@ class TaskTurnsTest {
         val add = AddTaskUseCase(taskDataSource = source, context = context)
         val once =
             add(
+                id = "chore",
                 title = "Fix shelf",
                 date = LocalDate(2026, 11, 26),
                 time = LocalTime(18, 0),
@@ -73,6 +74,7 @@ class TaskTurnsTest {
         assertIs<TaskError.InvalidAssignee>(assertIs<AppResult.Failure>(once).error)
         val weekly =
             add(
+                id = "chore",
                 title = "Bins out",
                 date = LocalDate(2026, 11, 26),
                 time = LocalTime(18, 0),

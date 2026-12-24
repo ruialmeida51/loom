@@ -23,6 +23,7 @@ internal fun RegisterNotesBottomSheets(
                 busy = state.busy,
                 canSave = state.canSave,
                 error = state.formError,
+                notice = state.formNotice,
                 onKind = viewModel::onKindChanged,
                 onTitle = viewModel::onTitleChanged,
                 onBody = viewModel::onBodyChanged,

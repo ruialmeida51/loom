@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -109,6 +110,7 @@ fun SavingsGoalFormScreen(
         busy = state.busy,
         canSave = state.canSave,
         error = state.error,
+        notice = state.notice,
         onName = viewModel::onNameChanged,
         onAmount = viewModel::onAmountChanged,
         onIcon = viewModel::onIconChanged,
@@ -136,6 +138,7 @@ private fun InnerSavingsGoalFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onName: (value: String) -> Unit,
     onAmount: (value: String) -> Unit,
     onIcon: (value: SavingsIconDomain) -> Unit,
@@ -219,6 +222,7 @@ private fun InnerSavingsGoalFormScreen(
                     )
                 }
             }
+            notice?.let { DraftNotice(message = it) }
             error?.let { message ->
                 if (ready) ErrorNotice(message = message, onDismiss = onDismissError)
                 else

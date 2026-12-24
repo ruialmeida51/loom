@@ -50,6 +50,7 @@ class PaymentWorkflowFixture {
     fun form(
         editing: Boolean = true,
         suggestion: SuggestedSettlementDomain? = null,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): PaymentFormScreenViewModel =
         PaymentFormScreenViewModel(
             params =
@@ -69,7 +70,7 @@ class PaymentWorkflowFixture {
             saveSettlementUseCase = SaveSettlementUseCase(expenseDataSource = source),
             context = references.context,
             logManager = LogManager(),
-            savedStateHandle = SavedStateHandle(),
+            savedStateHandle = savedStateHandle,
         )
 
     fun details(): PaymentDetailsScreenViewModel =

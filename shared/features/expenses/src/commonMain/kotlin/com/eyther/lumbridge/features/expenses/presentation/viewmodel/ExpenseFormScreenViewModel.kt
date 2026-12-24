@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
@@ -22,6 +21,7 @@ import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.EnteredAmountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseFormDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
@@ -35,7 +35,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.PrepareReceiptPhoto
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_kept
+import com.eyther.lumbridge.features.expenses.generated.resources.people_left
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
@@ -63,13 +63,12 @@ class ExpenseFormScreenViewModel(
     savedStateHandle: SavedStateHandle,
 ) : ExpenseFormScreenViewModelContract() {
     /**
-     * @param accountId The chosen account; null until the form has loaded.
      * @param hasPhoto A receipt photo is chosen. The photo itself is too big to keep.
      * @param entryCurrency The currency the amount is typed in; null means the account's own.
      */
     @Serializable
     private data class InnerInputState(
-        val accountId: String? = null,
+        val accountId: String,
         val hasPhoto: Boolean = false,
         val title: String = "",
         val amount: String = "",
@@ -87,6 +86,7 @@ class ExpenseFormScreenViewModel(
 
     private val inputState = MutableStateFlow(
         InnerInputState(
+            accountId = params.accountId,
             paidBy = context.userId,
             occurredOn = today(context.timeZone),
             recurring = params.recurring && params.expenseId == null,
@@ -95,21 +95,35 @@ class ExpenseFormScreenViewModel(
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        linkedFields = listOf(
+            setOf(
+                InnerInputState::accountId,
+                InnerInputState::amount,
+                InnerInputState::entryCurrency,
+                InnerInputState::rate,
+                InnerInputState::rateIsCustom,
+                InnerInputState::split,
+            ),
+        ),
         currentInput = { inputState.value },
     )
-    private var accountId: String = savedDraft.restoredInput?.accountId ?: params.accountId
-    private val expenseId: String = params.expenseId ?: savedDraft.restoredRecordId ?: newId()
+
+    // Until the form has opened, the account it was left on counts.
+    private val accountId: String
+        get() = (savedDraft.restoredInput ?: inputState.value).accountId
+    private val expenseId: String = params.expenseId ?: savedDraft.newRecordId()
+    private val lookUpId: String? = if (savedDraft.mayBeOnServer) expenseId else params.expenseId
+    private val lostPhoto: Boolean = savedDraft.restoredInput?.hasPhoto == true
     private var receiptAtDraft: ExpenseReceiptDomain? = null
-    private var initialized: Boolean = false
     private val mutableState = MutableStateFlow(
         ExpenseFormState(
             userId = context.userId,
             today = today(context.timeZone),
             editing = params.expenseId != null,
             receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
-            receiptLoading = params.expenseId != null,
-            receiptReady = params.expenseId == null,
-            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+            receiptLoading = lookUpId != null,
+            receiptReady = lookUpId == null,
+            redirectTo = if (savedDraft.wasSaved && !lostPhoto) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -146,6 +160,7 @@ class ExpenseFormScreenViewModel(
             oldState.copy(
                 receiptPreparing = true,
                 receiptError = null,
+                photoNotKept = false,
             )
         }
         launch {
@@ -213,6 +228,7 @@ class ExpenseFormScreenViewModel(
         logManager.debug(TAG, "📝 onKeepExpense()")
 
         if (!state.value.receiptPending || state.value.busy) return
+        rememberPhoto(chosen = false)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPending = false,
@@ -404,7 +420,7 @@ class ExpenseFormScreenViewModel(
             val result = getExpenseFormUseCase(accountId = id, expenseId = null)
             if (result is AppResult.Success) {
                 val data = result.value
-                accountId = data.account.id
+                savedDraft.startFrom(initial = newInput(data = data))
                 // A foreign amount converts into the new account's currency instead.
                 val entryCurrency = inputState.value.entryCurrency
                 when {
@@ -434,9 +450,8 @@ class ExpenseFormScreenViewModel(
                         } else {
                             context.userId
                         },
-                        split = ExpenseSplitSelectionDomain(
-                            method = ExpenseSplitMethodDomain.EQUAL,
-                            participants = data.members.map { it.id }.toSet(),
+                        split = ExpenseSplitSelectionDomain.equal(
+                            memberIds = data.members.map { it.id }.toSet(),
                         ),
                     )
                 }
@@ -563,8 +578,9 @@ class ExpenseFormScreenViewModel(
                         splitMethod = input.split.method,
                         splitValues = input.split.values,
                     )
+                    savedDraft.markSaving(record = expense.toInput(currency = account.currency))
                     saveExpenseUseCase(expense = expense).getOrThrow()
-                    savedDraft.finish()
+                    savedDraft.markSaved()
                     if (photo != null)
                         mutableState.update { oldState ->
                             oldState.copy(
@@ -575,6 +591,7 @@ class ExpenseFormScreenViewModel(
                 if (photo != null && receipt != null)
                     savedReceipt =
                         saveExpenseReceiptUseCase(receipt = receipt, photo = photo).getOrThrow()
+                rememberPhoto(chosen = false)
             }
             if (result is AppResult.Success) {
                 trackExpenseSaved()
@@ -660,79 +677,32 @@ class ExpenseFormScreenViewModel(
         when (
             val result = getExpenseFormUseCase(
                 accountId = accountId,
-                expenseId = params.expenseId,
+                expenseId = lookUpId,
                 refreshReferences = refreshReferences,
+                mayBeMissing = params.expenseId == null,
             )
         ) {
             is AppResult.Success -> {
                 val data = result.value
-                var notice: TextResource? = null
-                var photoNotKept = false
-                if (!initialized) {
-                    val expense = data.expense
-                    val split = if (expense == null) {
-                        ExpenseSplitSelectionDomain(
-                            method = ExpenseSplitMethodDomain.EQUAL,
-                            participants = data.members.map { it.id }.toSet(),
-                        )
-                    } else {
-                        ExpenseSplitSelectionDomain(
-                            method = expense.splitMethod,
-                            participants = expense.shares.keys,
-                            values = expense.splitValues.ifEmpty { expense.shares },
-                        )
-                    }
-                    val loaded = if (expense == null) {
-                        inputState.value.copy(accountId = data.account.id, split = split)
-                    } else {
-                        InnerInputState(
-                            accountId = data.account.id,
-                            title = expense.title,
-                            amount = expense.original?.let {
-                                MoneyDomain(it.amountMinor, it.currency).inputText()
-                            }
-                                ?: MoneyDomain(expense.amountMinor, data.account.currency)
-                                    .inputText(),
-                            entryCurrency = expense.original?.currency,
-                            rate = expense.original?.rate,
-                            rateIsCustom = expense.original != null,
-                            paidBy = expense.paidBy,
-                            occurredOn = expense.occurredOn,
-                            category = expense.category,
-                            recurring = expense.recurring,
-                            split = split,
-                        )
-                    }
-                    val draft = savedDraft.open(
-                        recordId = expenseId,
-                        isNew = expense == null,
-                        initial = loaded,
-                    )
-                    inputState.value = draft.input.copy(hasPhoto = false)
-                    notice = draft.notice
-                    val foreign = draft.input.entryCurrency
-                    if (foreign != null && draft.input.rate == null)
-                        loadRate(from = foreign, to = data.account.currency)
-                    photoNotKept = draft.input.hasPhoto
-                    initialized = true
-                }
+                val isSaved = openForm(data = data, state = state)
                 state.update { oldState ->
                     oldState.copy(
                         account = data.account,
                         accounts = data.accounts,
                         members = data.members,
-                        expense = if (oldState.expense == null) data.expense else oldState.expense,
+                        expense = oldState.expense ?: data.expense,
+                        editing = oldState.editing || data.expense != null,
+                        receipt = oldState.receipt?.copy(
+                            accountId = data.account.id,
+                        ),
+                        receiptLoading = oldState.receiptLoading && data.expense != null,
+                        receiptReady = oldState.receiptReady || data.expense == null,
                         loading = false,
-                        error = notice,
+                        error = null,
                     )
                 }
-                if (params.expenseId != null && !state.value.receiptReady) loadReceipt()
-                if (photoNotKept)
-                    state.update { oldState ->
-                        oldState.copy(
-                            receiptError = TextResource.Resource(Res.string.receipt_not_kept),
-                        )
-                    }
+                if (!state.value.receiptReady) loadReceipt()
+                if (isSaved) leaveUnlessPhotoIsMissing(state = state)
             }
             is AppResult.Failure ->
                 state.update { oldState ->
@@ -743,4 +713,89 @@ class ExpenseFormScreenViewModel(
                 }
         }
     }
+
+    /** Fills the form once, and says whether its expense turned out to be saved already. */
+    private fun openForm(
+        data: ExpenseFormDomain,
+        state: MutableStateFlow<ExpenseFormState>,
+    ): Boolean {
+        val expense = data.expense
+        val initial = expense?.toInput(currency = data.account.currency) ?: newInput(data = data)
+        val draft = savedDraft
+            .openOnce(recordId = expenseId, isNew = expense == null, initial = initial)
+            ?: return false
+        // A new expense can be typed while its people load.
+        val input = if (expense == null && draft.input == initial) {
+            inputState.value.copy(accountId = initial.accountId, split = initial.split)
+        } else {
+            draft.input
+        }
+        val memberIds = data.members.map { it.id }.toSet() + initial.split.participants
+        val split = input.split.among(memberIds = memberIds)
+        val paidBy = if (input.paidBy in memberIds) input.paidBy else initial.paidBy
+        val somebodyLeft = split != input.split || paidBy != input.paidBy
+        inputState.value = input.copy(
+            hasPhoto = false,
+            paidBy = paidBy,
+            split = if (split.participants.isEmpty()) initial.split else split,
+        )
+        state.update { oldState ->
+            oldState.copy(
+                notice = if (somebodyLeft) {
+                    TextResource.Resource(Res.string.people_left)
+                } else {
+                    draft.notice
+                },
+                photoNotKept = lostPhoto,
+            )
+        }
+        if (input.entryCurrency != null && input.rate == null)
+            loadRate(from = input.entryCurrency, to = data.account.currency)
+        return draft.isSaved
+    }
+
+    private fun leaveUnlessPhotoIsMissing(state: MutableStateFlow<ExpenseFormState>) {
+        // An expense that was new has this photo or none; an edited one may still show the old one.
+        val photoArrived = params.expenseId == null && state.value.receipt?.objectPath != null
+        if (lostPhoto && !photoArrived) return
+        state.update { oldState ->
+            oldState.copy(
+                redirectTo = RedirectTo.Saved,
+            )
+        }
+    }
+
+    private fun newInput(data: ExpenseFormDomain): InnerInputState =
+        InnerInputState(
+            accountId = data.account.id,
+            paidBy = context.userId,
+            occurredOn = today(context.timeZone),
+            recurring = params.recurring,
+            split = ExpenseSplitSelectionDomain.equal(
+                memberIds = data.members.map { it.id }.toSet(),
+            ),
+        )
+
+    private fun ExpenseDomain.toInput(currency: String): InnerInputState =
+        InnerInputState(
+            accountId = accountId,
+            title = title.trim(),
+            amount = MoneyDomain(
+                minorUnits = original?.amountMinor ?: amountMinor,
+                currency = original?.currency ?: currency,
+            )
+                .inputText(),
+            entryCurrency = original?.currency,
+            rate = original?.rate,
+            rateIsCustom = original != null,
+            paidBy = paidBy,
+            occurredOn = occurredOn,
+            category = category,
+            recurring = recurring,
+            split = ExpenseSplitSelectionDomain(
+                method = splitMethod,
+                participants = shares.keys,
+                values = splitValues.ifEmpty { shares },
+            ),
+        )
 }

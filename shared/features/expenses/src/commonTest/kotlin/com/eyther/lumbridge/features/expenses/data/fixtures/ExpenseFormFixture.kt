@@ -242,6 +242,7 @@ class ExpenseFormFixture {
 
     fun viewModel(
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        expenseId: String? = null,
     ): ExpenseFormScreenViewModel =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase =
@@ -250,7 +251,10 @@ class ExpenseFormFixture {
                 PrepareReceiptPhotoUseCase(expenseReceiptDataSource = receipts),
             saveExpenseReceiptUseCase =
                 SaveExpenseReceiptUseCase(expenseReceiptDataSource = receipts),
-            params = ExpenseFormScreenViewModelContract.Params(accountId = account.id),
+            params = ExpenseFormScreenViewModelContract.Params(
+                accountId = account.id,
+                expenseId = expenseId,
+            ),
             getExpenseFormUseCase =
                 GetExpenseFormUseCase(
                     expenseAccountDataSource = accounts,

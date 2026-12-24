@@ -13,7 +13,9 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRefresh()
 
-    abstract fun onAddSheetVisibilityChanged(value: Boolean)
+    abstract fun onAddRequested()
+
+    abstract fun onFormClosed()
 
     abstract fun onTitleChanged(value: String)
 

@@ -73,7 +73,7 @@ data class TasksState(
     val successMessage: TextResource? = null,
     val loading: Boolean = true,
     val title: String = "",
-    val date: LocalDate = LocalDate.parse(todayIso()),
+    val chosenDate: LocalDate? = null,
     val time: LocalTime = LocalTime(hour = 18, minute = 0),
     val recurrence: TaskRecurrenceDomain = TaskRecurrenceDomain.NONE,
     val hasDueDate: Boolean = false,
@@ -84,7 +84,10 @@ data class TasksState(
     val error: TextResource? = null,
     val loadError: TextResource? = null,
     val formError: TextResource? = null,
+    val formNotice: TextResource? = null,
 ) {
+    // The day the form is on: the chosen one, or today.
+    val date: LocalDate = chosenDate ?: LocalDate.parse(today)
 
     val deleteConfirmation: DestructiveConfirmationUi? = if (deletingTasks.isEmpty()) {
         null

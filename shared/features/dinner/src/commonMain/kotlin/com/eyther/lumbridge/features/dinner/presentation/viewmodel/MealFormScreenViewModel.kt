@@ -18,9 +18,9 @@ import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.presentation.mapper.toDinnerTextResource
-import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.IngredientDraft
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormState
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.draft.IngredientDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import kotlinx.collections.immutable.toImmutableList
@@ -57,15 +57,18 @@ class MealFormScreenViewModel(
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        linkedFields = listOf(
+            setOf(InnerInputState::serves, InnerInputState::ingredients),
+        ),
         currentInput = { inputState.value },
     )
 
     // One id for every try, so a lost answer never saves the meal twice.
-    private val newMealId = restoredNewId() ?: newId()
+    private val newMealId = if (params.mealKey == null) savedDraft.newRecordId() else newId()
     private val mutableState = MutableStateFlow(
         MealFormState(
             userId = context.userId,
-            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+            redirectTo = if (savedDraft.wasSaved) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -177,21 +180,21 @@ class MealFormScreenViewModel(
             )
         }
         launch {
-            val result = saveMealUseCase(
-                meal = meal.copy(
-                    // The home's version of a starter meal is a new record under the same key.
-                    id = if (meal.isNew) newMealId else meal.id,
-                    name = input.name,
-                    minutes = input.minutes,
-                    serves = input.serves,
-                    ingredients = input.ingredients.map {
-                        IngredientDomain(name = it.name, amount = it.amount)
-                    },
-                    lovedBy = input.lovedBy,
-                    notes = input.notes,
-                ),
+            val changed = meal.copy(
+                // The home's version of a starter meal is a new record under the same key.
+                id = if (meal.isNew) newMealId else meal.id,
+                name = input.name,
+                minutes = input.minutes,
+                serves = input.serves,
+                ingredients = input.ingredients.map {
+                    IngredientDomain(name = it.name, amount = it.amount)
+                },
+                lovedBy = input.lovedBy,
+                notes = input.notes,
             )
-            if (result is AppResult.Success) savedDraft.finish()
+            savedDraft.markSaving(record = changed.toInput())
+            val result = saveMealUseCase(meal = changed)
+            if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -246,34 +249,45 @@ class MealFormScreenViewModel(
         if (!state.value.busy) inputState.update(change)
     }
 
-    private fun restoredNewId(): String? =
-        if (params.mealKey == null) savedDraft.restoredRecordId else null
-
     private suspend fun loadForm(state: MutableStateFlow<MealFormState>) {
         val mealKey = params.mealKey
         val result = safeCall {
             delayAtLeast {
                 val members = getMembersStreamUseCase(householdId = context.id).first().getOrThrow()
-                val meal = if (mealKey == null) MealDomain(id = newMealId, name = "")
-                else getDinnerBookStreamUseCase().first().getOrThrow().meal(key = mealKey)
-                (meal ?: throw DinnerError.NotFound()) to members
+                val saved = if (mealKey != null || savedDraft.mayBeOnServer) {
+                    getDinnerBookStreamUseCase()
+                        .first()
+                        .getOrThrow()
+                        .meal(key = mealKey ?: newMealId)
+                } else {
+                    null
+                }
+                if (saved == null && mealKey != null) throw DinnerError.NotFound()
+                (saved ?: MealDomain(id = newMealId, name = "")) to members
             }
         }
         when (result) {
             is AppResult.Success -> {
                 val (meal, members) = result.value
-                val draft = savedDraft.open(
+                val isNew = mealKey == null && meal.isNew
+                val draft = savedDraft.openOnce(
                     recordId = mealKey ?: newMealId,
-                    isNew = mealKey == null,
-                    initial = if (mealKey == null) inputState.value else meal.toInput(),
+                    isNew = isNew,
+                    initial = if (isNew) InnerInputState() else meal.toInput(),
                 )
-                inputState.value = draft.input
+                if (draft != null) inputState.value = draft.input
                 state.update { oldState ->
                     oldState.copy(
                         meal = meal,
                         members = members.filter { it.active }.toImmutableList(),
                         loading = false,
-                        error = draft.notice,
+                        error = null,
+                        notice = if (draft == null) oldState.notice else draft.notice,
+                        redirectTo = if (draft?.isSaved == true) {
+                            RedirectTo.Saved
+                        } else {
+                            oldState.redirectTo
+                        },
                     )
                 }
             }
@@ -287,15 +301,22 @@ class MealFormScreenViewModel(
         }
     }
 
+    // What the server keeps: without spaces around it or empty lines, and people in a fixed order.
     private fun MealDomain.toInput(): InnerInputState =
         InnerInputState(
-            name = name,
+            name = name.trim(),
             minutes = minutes,
             serves = serves,
-            ingredients = ingredients.mapIndexed { index, ingredient ->
-                IngredientDraft(id = index, name = ingredient.name, amount = ingredient.amount)
-            },
-            lovedBy = lovedBy,
-            notes = notes,
+            ingredients = ingredients
+                .filter { it.name.isNotBlank() }
+                .mapIndexed { index, ingredient ->
+                    IngredientDraft(
+                        id = index,
+                        name = ingredient.name.trim(),
+                        amount = ingredient.amount.trim(),
+                    )
+                },
+            lovedBy = lovedBy.sorted().toSet(),
+            notes = notes.trim(),
         )
 }

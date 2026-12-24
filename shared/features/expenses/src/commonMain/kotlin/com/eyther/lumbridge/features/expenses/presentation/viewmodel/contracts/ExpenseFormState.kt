@@ -40,6 +40,7 @@ data class ExpenseFormState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
     val receipt: ExpenseReceiptDomain? = null,
     val receiptPhoto: ReceiptPhotoDomain? = null,
     val receiptLoading: Boolean = false,
@@ -47,6 +48,7 @@ data class ExpenseFormState(
     val receiptPreparing: Boolean = false,
     val receiptError: TextResource? = null,
     val receiptPending: Boolean = false,
+    val photoNotKept: Boolean = false,
     val redirectTo: ExpenseFormScreenViewModelContract.RedirectTo? = null,
 ) {
     val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {

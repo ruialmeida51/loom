@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts
+package com.eyther.lumbridge.features.dinner.presentation.viewmodel.draft
 
 import kotlinx.serialization.Serializable
 

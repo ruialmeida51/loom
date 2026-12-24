@@ -14,7 +14,8 @@ typed `RedirectTo` in VM state: a private `HandleRedirects` navigates and report
 Use HorizontalSlideNavDisplay within feature flows and DefaultNavDisplay for peer roots.
 The place survives the system closing the app, so nothing above a Host may be keyed by an object that is new in every
 process (a graph, a ViewModel): key by the values it was built from, as PortalHost does with the household's details.
-A choice of view inside a page, such as a tab, is `rememberSaveable`. RestoredPlaceUiTest shows how to test it.
+A choice of view inside a page, such as a tab, is `rememberSaveable`; one that its ViewModel also needs lives only
+in that ViewModel, through `SavedStateHandle`. RestoredPlaceUiTest shows how to test it.
 System/predictive Back and toolbar Back use the same direction. Back on peer roots returns Home;
 only Home exits. Sheet cancel/Back never commits a draft or removes the parent form.
 Close a sheet before navigating. Insets belong to the host toolbar/scaffold and are consumed once.

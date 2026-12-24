@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.expenses.data.fixtures.MoneyOverviewFixture
@@ -144,6 +145,22 @@ class MoneySettlementTest {
             assertNull(viewModel.state.value.successMessage)
         }
 
+    @Test
+    fun theChosenListOutlivesTheApp() {
+        val phone = SavedStateHandle()
+        settling(savedStateHandle = phone) { _, viewModel ->
+            assertEquals(MoneySectionUi.EXPENSES, viewModel.state.value.section)
+            viewModel.onSectionSelected(MoneySectionUi.BILLS)
+        }
+        val saved = SavedStateHandle.createHandle(
+            restoredState = phone.savedStateProvider().saveState(),
+            defaultState = null,
+        )
+        settling(savedStateHandle = saved) { _, viewModel ->
+            assertEquals(MoneySectionUi.BILLS, viewModel.state.value.section)
+        }
+    }
+
     private fun TestScope.loseTheReply(
         fixture: MoneyOverviewFixture,
         viewModel: ExpensesScreenViewModel,
@@ -168,12 +185,13 @@ class MoneySettlementTest {
     }
 
     private fun settling(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
         block: suspend TestScope.(MoneyOverviewFixture, ExpensesScreenViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val fixture = MoneyOverviewFixture()
         fixture.ledger.balances = mapOf("you" to 1250L, "alex" to -1250L)
-        val viewModel = fixture.viewModel()
+        val viewModel = fixture.viewModel(savedStateHandle = savedStateHandle)
         try {
             backgroundScope.launch { viewModel.state.collect {} }
             advanceTimeBy(350)

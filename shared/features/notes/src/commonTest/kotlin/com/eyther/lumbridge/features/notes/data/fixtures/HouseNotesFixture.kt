@@ -5,7 +5,7 @@ import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSourc
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteDomain
 import kotlinx.coroutines.flow.flowOf
 
-class HouseNotesFixture(private val notes: List<HouseNoteDomain>) : HouseNotesDataSource {
+class HouseNotesFixture(var notes: List<HouseNoteDomain>) : HouseNotesDataSource {
     var result: AppResult<Unit> = AppResult.Success(Unit)
 
     override fun stream() = flowOf(AppResult.Success(notes))

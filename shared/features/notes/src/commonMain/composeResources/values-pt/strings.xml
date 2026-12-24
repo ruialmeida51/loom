@@ -52,4 +52,5 @@
         <item quantity="one">%3$s adicionou %2$s às compras</item>
         <item quantity="other">%3$s adicionou %1$d coisas para comprar</item>
     </plurals>
+    <string name="notes_password_not_kept">A palavra-passe não ficou guardada enquanto estiveste fora. Escreve-a de novo.</string>
 </resources>

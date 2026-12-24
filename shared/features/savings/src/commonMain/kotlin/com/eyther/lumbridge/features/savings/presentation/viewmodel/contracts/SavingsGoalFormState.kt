@@ -22,6 +22,7 @@ data class SavingsGoalFormState(
     val busy: Boolean = false,
     val redirectTo: SavingsGoalFormScreenViewModelContract.RedirectTo? = null,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
 ) {
     val isNew: Boolean = goal?.isNew == true
     val targetMinor: Long? = safeCall {

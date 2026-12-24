@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -75,7 +76,9 @@ class MoneyOverviewFixture {
         }
     }
 
-    fun viewModel(): ExpensesScreenViewModel {
+    fun viewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): ExpensesScreenViewModel {
         val getSelectedAccount = GetSelectedExpenseAccountStreamUseCase(accounts)
         val getMembers = GetMembersUseCase(household)
         return ExpensesScreenViewModel(
@@ -110,6 +113,7 @@ class MoneyOverviewFixture {
             ),
             context = references.context,
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
     }
 

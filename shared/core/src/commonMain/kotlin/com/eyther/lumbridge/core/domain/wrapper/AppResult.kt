@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.core.domain.wrapper
 
 import com.eyther.lumbridge.core.domain.errors.AppError
+import com.eyther.lumbridge.core.domain.errors.CommonError
 
 sealed interface AppResult<out T> {
 
@@ -27,6 +28,10 @@ fun <T> AppResult<T>.getOrNull(): T? =
         is AppResult.Success -> value
         is AppResult.Failure -> null
     }
+
+/** The value, or null for a record that isn't there. Any other failure is thrown. */
+fun <T : Any> AppResult<T>.orNullWhenMissing(): T? =
+    if (errorOrNull() is CommonError.NotFound) null else getOrThrow()
 
 fun AppResult<*>.errorOrNull(): AppError? =
     when (this) {

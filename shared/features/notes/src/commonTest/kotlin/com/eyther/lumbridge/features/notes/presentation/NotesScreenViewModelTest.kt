@@ -72,7 +72,54 @@ class NotesScreenViewModelTest {
         }
     }
 
+    @Test
+    fun aTypedPasswordIsNeverKeptAndThePersonIsTold() = runTest {
+        val phone = SavedStateHandle()
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = WIFI)
+            viewModel.onTitleChanged("Home and garden")
+            viewModel.onValueChanged("new secret")
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals("Home and garden", form.title)
+            assertEquals("secret", form.value)
+            assertNotNull(viewModel.state.value.formNotice)
+        }
+    }
+
+    @Test
+    fun aNoteWhoseAnswerNeverCameIsDoneOnceItIsFound() = runTest {
+        val phone = SavedStateHandle()
+        var id = ""
+        notes.result = AppResult.Failure(CommonError.NoConnection())
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onAddNote()
+            viewModel.onTitleChanged("Boiler")
+            runCurrent()
+            viewModel.onSaveNote()
+            runCurrent()
+            id = viewModel.state.value.form?.id.orEmpty()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertEquals("Boiler", viewModel.state.value.form?.title)
+            assertEquals(id, viewModel.state.value.form?.id)
+        }
+        notes.notes = listOf(WIFI.copy(id = id, title = "Boiler", version = 1))
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertNull(viewModel.state.value.form)
+        }
+    }
+
+    private fun closeApp(phone: SavedStateHandle): SavedStateHandle =
+        SavedStateHandle.createHandle(
+            restoredState = phone.savedStateProvider().saveState(),
+            defaultState = null,
+        )
+
     private suspend fun TestScope.withViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
         block: suspend TestScope.(viewModel: NotesScreenViewModel) -> Unit,
     ) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -85,7 +132,7 @@ class NotesScreenViewModelTest {
             deleteHouseNoteUseCase = DeleteHouseNoteUseCase(notes),
             context = context,
             logManager = LogManager(),
-            savedStateHandle = SavedStateHandle(),
+            savedStateHandle = savedStateHandle,
         )
         store.put("notes", viewModel)
         try {
@@ -116,6 +163,7 @@ class NotesScreenViewModelTest {
             kind = HouseNoteKindDomain.WIFI,
             title = "Home",
             value = "secret",
+            version = 1,
         )
     }
 }

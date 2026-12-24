@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
@@ -58,9 +59,6 @@ import kotlinx.serialization.Serializable
 
 private const val TAG = "TasksScreenViewModel"
 
-// Stands for the chore being added, which has no id yet.
-private const val NEW_TASK_DRAFT = "new"
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksScreenViewModel(
     private val context: HouseholdContextDomain,
@@ -75,10 +73,11 @@ class TasksScreenViewModel(
     savedStateHandle: SavedStateHandle,
 ) : TasksScreenViewModelContract() {
 
+    /** @param date The chosen day; null until there is one, when the form offers today. */
     @Serializable
     private data class InnerInputState(
         val title: String = "",
-        val date: LocalDate = LocalDate.parse(todayIso()),
+        val date: LocalDate? = null,
         val time: LocalTime = LocalTime(hour = 18, minute = 0),
         val recurrence: TaskRecurrenceDomain = TaskRecurrenceDomain.NONE,
         val hasDueDate: Boolean = false,
@@ -91,10 +90,22 @@ class TasksScreenViewModel(
     private var feedbackJob: Job? = null
     private var undoExpiryJob: Job? = null
 
+    // One id for every try, so a lost answer never adds the chore twice.
+    private var formTaskId: String = newId()
     private val inputState = MutableStateFlow(InnerInputState())
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        linkedFields = listOf(
+            setOf(
+                InnerInputState::hasDueDate,
+                InnerInputState::date,
+                InnerInputState::time,
+                InnerInputState::recurrence,
+                InnerInputState::notificationEnabled,
+            ),
+            setOf(InnerInputState::assigneeId, InnerInputState::takesTurns),
+        ),
         currentInput = { if (state.value.showAdd) inputState.value else null },
     )
 
@@ -109,7 +120,7 @@ class TasksScreenViewModel(
             inputState.updateState(state) { input ->
                 copy(
                     title = input.title,
-                    date = input.date,
+                    chosenDate = input.date,
                     time = input.time,
                     recurrence = input.recurrence,
                     hasDueDate = input.hasDueDate,
@@ -140,7 +151,7 @@ class TasksScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
-                .onEach { result -> result.getOrNull()?.let(::restoreEditedTask) }
+                .onEach { result -> result.getOrNull()?.let(::restoreForm) }
                 .map { it to todayIso(context.timeZone) }
                 .updateState(state) { (result, currentDate) ->
                     val current = withToday(currentDate)
@@ -164,34 +175,24 @@ class TasksScreenViewModel(
 
     override val state = mutableState.asStateFlow()
 
-    init {
-        if (savedDraft.restoresNewRecord) openForm(task = null, initial = InnerInputState())
+    override fun onAddRequested() {
+        logManager.debug(TAG, "📝 onAddRequested()")
+
+        showCurrentDay()
+        // Adding while a later day is open means adding to that day.
+        val planned = state.value.selectedDay > LocalDate.parse(todayIso(context.timeZone))
+        addTask(id = newId(), date = if (planned) state.value.selectedDay else null)
     }
 
-    override fun onAddSheetVisibilityChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
+    override fun onFormClosed() {
+        logManager.debug(TAG, "📝 onFormClosed()")
 
-        if (!value && state.value.busy) return
-
-        if (value) {
-            showCurrentDay()
-            val today = LocalDate.parse(todayIso(context.timeZone))
-            // Adding while a later day is open means adding to that day.
-            val planned = state.value.selectedDay > today
-            openForm(
-                task = null,
-                initial = InnerInputState(
-                    date = if (planned) state.value.selectedDay else today,
-                    hasDueDate = planned,
-                ),
-            )
-            return
-        }
-
+        if (state.value.busy) return
         mutableState.update { oldState ->
             oldState.copy(
                 showAdd = false,
                 formError = null,
+                formNotice = null,
                 editingTask = null,
             )
         }
@@ -204,49 +205,72 @@ class TasksScreenViewModel(
         editTask(task = task)
     }
 
-    private fun editTask(task: TaskDomain) {
-        showCurrentDay()
-        val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
+    private fun addTask(id: String, date: LocalDate?) {
         openForm(
-            task = task,
-            initial = InnerInputState(
-                title = task.title,
-                date = due?.date ?: LocalDate.parse(todayIso(context.timeZone)),
-                // The form picks hours and minutes; a stored due time can carry seconds.
-                time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) }
-                    ?: InnerInputState().time,
-                recurrence = task.recurrence,
-                hasDueDate = due != null,
-                notificationEnabled = task.notificationEnabled,
-                assigneeId = task.assigneeId,
-                takesTurns = task.takesTurns,
-            ),
+            id = id,
+            task = null,
+            initial = InnerInputState(date = date, hasDueDate = date != null),
         )
     }
 
+    private fun editTask(task: TaskDomain) {
+        showCurrentDay()
+        openForm(id = task.id, task = task, initial = task.toInput())
+    }
+
     /** Opens the form with [initial], or with what was typed before the app was closed. */
-    private fun openForm(task: TaskDomain?, initial: InnerInputState) {
-        val draft = savedDraft.open(
-            recordId = task?.id ?: NEW_TASK_DRAFT,
-            isNew = task == null,
-            initial = initial,
-        )
+    private fun openForm(id: String, task: TaskDomain?, initial: InnerInputState) {
+        val draft = savedDraft.open(recordId = id, isNew = task == null, initial = initial)
+        if (draft.isSaved) return
+        formTaskId = id
         inputState.value = draft.input
         mutableState.update { oldState ->
             oldState.copy(
                 showAdd = true,
-                formError = draft.notice,
+                formError = null,
+                formNotice = draft.notice,
                 editingTask = task,
             )
         }
     }
 
     /** A chore deleted in the meantime leaves just the page. */
-    private fun restoreEditedTask(items: List<TaskDomain>) {
-        val task = items.firstOrNull { it.id == savedDraft.restoredRecordId }
-        if (task != null) editTask(task = task)
-        savedDraft.discardRestored()
+    private fun restoreForm(items: List<TaskDomain>) {
+        val kept = savedDraft.restoredInput
+        val waiting = savedDraft.takeWaitingRecord() ?: return
+        val task = items.firstOrNull { it.id == waiting.id }
+        when {
+            task != null -> editTask(task = task)
+            // The day it was being added to stays the one the form starts from.
+            waiting.isNew ->
+                addTask(id = waiting.id, date = if (kept?.hasDueDate == true) kept.date else null)
+        }
     }
+
+    private fun TaskDomain.toInput(): InnerInputState {
+        val due = dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
+        return InnerInputState(
+            title = title,
+            date = due?.date,
+            // The form picks hours and minutes; a stored due time can carry seconds.
+            time = due?.time?.let { LocalTime(hour = it.hour, minute = it.minute) }
+                ?: InnerInputState().time,
+            recurrence = recurrence,
+            hasDueDate = due != null,
+            notificationEnabled = notificationEnabled,
+            assigneeId = assigneeId,
+            takesTurns = takesTurns,
+        )
+    }
+
+    /** What the server will have, in the words of [toInput]. */
+    private fun InnerInputState.asSaved(takesTurns: Boolean): InnerInputState =
+        copy(
+            title = title.trim(),
+            date = if (hasDueDate) date else null,
+            time = if (hasDueDate) time else InnerInputState().time,
+            takesTurns = takesTurns,
+        )
 
     override fun onTitleChanged(value: String) {
         logManager.debug(TAG, "📝 onTitleChanged()")
@@ -522,7 +546,8 @@ class TasksScreenViewModel(
             val editing = state.value.editingTask
             val takesTurns = input.takesTurns && state.value.canTakeTurns
             val memberIds = state.value.members.map { it.id }
-            val date = if (input.hasDueDate) input.date else null
+            val date = if (input.hasDueDate) state.value.date else null
+            savedDraft.markSaving(record = input.copy(date = date).asSaved(takesTurns = takesTurns))
             when (
                 val result = if (editing != null) {
                     updateTaskUseCase(
@@ -538,6 +563,7 @@ class TasksScreenViewModel(
                     )
                 } else {
                     addTaskUseCase(
+                        id = formTaskId,
                         title = input.title,
                         date = date,
                         time = input.time,

@@ -32,6 +32,7 @@ class TaskCreationTest {
         val source = TaskCreationFixtureDataSource()
         val result =
             AddTaskUseCase(taskDataSource = source, context = context)(
+                id = "chore",
                 title = "  Fix the kitchen shelf  ",
                 date = null,
                 time = LocalTime(18, 0),
@@ -48,6 +49,7 @@ class TaskCreationTest {
     fun aDueDateDoesNotImplyANotification() = runTest {
         val source = TaskCreationFixtureDataSource()
         AddTaskUseCase(taskDataSource = source, context = context)(
+            id = "chore",
             title = "Parcel",
             date = LocalDate(2026, 3, 29),
             time = LocalTime(9, 0),
@@ -64,6 +66,7 @@ class TaskCreationTest {
         val add = AddTaskUseCase(taskDataSource = source, context = context)
         val notification =
             add(
+                id = "chore",
                 title = "Shelf",
                 date = null,
                 time = LocalTime(18, 0),
@@ -72,6 +75,7 @@ class TaskCreationTest {
             )
         val repeating =
             add(
+                id = "chore",
                 title = "Shelf",
                 date = null,
                 time = LocalTime(18, 0),

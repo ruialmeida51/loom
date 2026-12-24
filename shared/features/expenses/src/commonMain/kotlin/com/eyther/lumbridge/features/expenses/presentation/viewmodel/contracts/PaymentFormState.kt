@@ -24,6 +24,7 @@ data class PaymentFormState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
     val redirectTo: PaymentFormScreenViewModelContract.RedirectTo? = null,
     val paymentHandles: Map<String, PaymentHandlesDomain> = emptyMap(),
 ) {

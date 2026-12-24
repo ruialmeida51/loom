@@ -16,3 +16,7 @@ internal fun Exception.toTaskError(): AppError {
         else -> toAppError()
     }
 }
+
+/** The chore being added is already there, under its own id. */
+internal fun PostgrestRestException.isDuplicateTask(): Boolean =
+    code == "23505" && error.contains("\"tasks_pkey\"")

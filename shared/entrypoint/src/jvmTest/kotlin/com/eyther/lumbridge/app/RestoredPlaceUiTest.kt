@@ -6,15 +6,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,6 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.app.authentication.data.SessionRecoveryFixtureViewModel
@@ -29,11 +33,13 @@ import com.eyther.lumbridge.app.demo.DemoPortalHost
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.testutil.AppRestart
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.authentication.presentation.model.SessionStageUi
 import com.eyther.lumbridge.features.authentication.presentation.screen.SessionScreen
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.SessionState
+import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
 import kotlinx.coroutines.cancel
@@ -82,6 +88,20 @@ class RestoredPlaceUiTest {
     }
 
     @Test
+    fun theFormAfterARestoredOneStartsEmpty() = appTest {
+        openMoney()
+        startExpense(title = "Fish market")
+        app.restart(test = this)
+        awaitTag("expense_title")
+        onNodeWithText("Fish market").assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("expenses_content")
+        startExpense(title = "")
+        onNodeWithText("Fish market").assertDoesNotExist()
+        onNodeWithText("12.50").assertDoesNotExist()
+    }
+
+    @Test
     fun aNewExpenseStaysOnTheChosenAccount() = appTest {
         openMoney()
         startExpense(title = "Port tasting")
@@ -103,6 +123,32 @@ class RestoredPlaceUiTest {
 
     @Test
     fun anEditedPaymentComesBack() = appTest {
+        nest.settlements.value = listOf(
+            SettlementDomain(
+                id = "payment",
+                from = DemoHouseholdStore.ALEX,
+                to = DemoHouseholdStore.USER,
+                amountMinor = 1250,
+                occurredOn = today(nest.context.timeZone),
+                accountId = nest.context.id,
+                createdBy = DemoHouseholdStore.ALEX,
+                version = 1,
+            ),
+        )
+        openMoney()
+        onNodeWithTag("expenses_content")
+            .performScrollToNode(hasTestTag("payment_card_payment"))
+        onNodeWithTag("payment_card_payment").performTouchInput {
+            click(Offset(x = 24f, y = height / 2f))
+        }
+        awaitLoadedDestination("payment_details_content")
+        onNodeWithTag("payment_details_actions").performClick()
+        onNodeWithText("Edit").performClick()
+        keeps(field = "repayment_amount", text = "4.20")
+    }
+
+    @Test
+    fun aNewPaymentComesBack() = appTest {
         openMoney()
         onNodeWithTag("settle_up").performClick()
         awaitLoadedDestination("settle_up_content")
