@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -261,18 +263,21 @@ private fun InnerShoppingScreen(
     LaunchedEffect(uncheckedRows) { reorder.onRowsChanged(rows = uncheckedRows) }
     val entryVisibility = remember { BringIntoViewRequester() }
     var entryFocused by remember { mutableStateOf(false) }
-    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
-    // The header and the summary are the one item before the rows.
-    val entryIndex = 1 +
-        (if (error != null) 1 else 0) +
-        (if (loading) 1 else uncheckedRows.size)
-    LaunchedEffect(entryRevision, keyboardHeight, entryFocused) {
-        if (entryFocused && !loading && hasList) {
-            listState.animateScrollToItem(entryIndex)
-            withFrameNanos {}
-            entryVisibility.bringIntoView()
-        }
-    }
+    KeepEntryInView(
+        listState = listState,
+        visibility = entryVisibility,
+        // The header and the summary are the one item before the rows.
+        entryIndex = 1 +
+            (if (error != null) 1 else 0) +
+            (if (loading) 1 else uncheckedRows.size),
+        entryRevision = entryRevision,
+        focused = entryFocused,
+        reachable = !loading && hasList,
+    )
+    // Read by the row being typed in only, so a letter leaves the rest of the list alone.
+    val typedInline by rememberUpdatedState(inlineName)
+    val typedEdit by rememberUpdatedState(editingName)
+    val typedDraft by rememberUpdatedState(draftName)
     LazyColumn(
         modifier = Modifier.fillMaxSize().imePadding().testTag("shopping_content"),
         state = listState,
@@ -356,7 +361,7 @@ private fun InnerShoppingScreen(
                                 onFavorite = onFavorite,
                                 onMove = onMove,
                                 editing = row.item.id == editingItemId,
-                                editingName = editingName,
+                                editingName = if (row.item.id == editingItemId) typedEdit else "",
                                 onEditingName = onEditingName,
                                 onEditingNext = onEditingNext,
                                 onEditingFinished = onEditingFinished,
@@ -397,7 +402,7 @@ private fun InnerShoppingScreen(
                             )
                         is ShoppingRowUi.Draft ->
                             ShoppingDraftRow(
-                                value = draftName,
+                                value = typedDraft,
                                 indented = row.indented,
                                 onValue = onDraftName,
                                 onNext = onSubmitDraft,
@@ -417,7 +422,7 @@ private fun InnerShoppingScreen(
                         modifier = Modifier.bringIntoViewRequester(entryVisibility).onFocusChanged {
                             entryFocused = it.hasFocus
                         },
-                        value = inlineName,
+                        value = typedInline,
                         enabled = !busy,
                         canSubmit = canAddInline,
                         onValue = onName,
@@ -467,7 +472,7 @@ private fun InnerShoppingScreen(
                         onFavorite = onFavorite,
                         onMove = onMove,
                         editing = item.id == editingItemId,
-                        editingName = editingName,
+                        editingName = if (item.id == editingItemId) typedEdit else "",
                         onEditingName = onEditingName,
                         onEditingNext = onEditingNext,
                         onEditingFinished = onEditingFinished,
@@ -480,6 +485,29 @@ private fun InnerShoppingScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Follows the add line above the keyboard. On its own, so that each frame of the keyboard opening
+ * composes this alone and not the list.
+ */
+@Composable
+private fun KeepEntryInView(
+    listState: LazyListState,
+    visibility: BringIntoViewRequester,
+    entryIndex: Int,
+    entryRevision: Long,
+    focused: Boolean,
+    reachable: Boolean,
+) {
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(entryRevision, keyboardHeight, focused) {
+        if (focused && reachable) {
+            listState.animateScrollToItem(entryIndex)
+            withFrameNanos {}
+            visibility.bringIntoView()
         }
     }
 }

@@ -156,7 +156,7 @@ fun CalendarActions(
                 if (expanded) Res.string.calendar_show_week else Res.string.calendar_show_month,
             ),
             glyph = Glyph.CHEVRON_DOWN,
-            glyphRotation = turn,
+            glyphRotation = { turn },
             onClick = onToggle,
         )
     }
