@@ -35,6 +35,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.account_curren
 import com.eyther.lumbridge.features.expenses.generated.resources.account_name
 import com.eyther.lumbridge.features.expenses.generated.resources.account_participants
 import com.eyther.lumbridge.features.expenses.generated.resources.account_save
+import com.eyther.lumbridge.features.expenses.generated.resources.already_saved
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountGuestsSection
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountIconPicker
@@ -50,6 +51,8 @@ private val CurrencyHeight = 44.dp
 fun ExpenseAccountFormScreen(
     viewModel: ExpenseAccountFormScreenViewModelContract,
     onSaved: (accountId: String) -> Unit,
+    onAlreadySaved: (accountId: String) -> Unit,
+    savedWhileAway: Boolean = false,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
@@ -57,6 +60,10 @@ fun ExpenseAccountFormScreen(
             is ExpenseAccountFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved(redirect.accountId)
+            }
+            is ExpenseAccountFormScreenViewModelContract.RedirectTo.AlreadySaved -> {
+                viewModel.onNavigationHandled()
+                onAlreadySaved(redirect.accountId)
             }
             null -> Unit
         }
@@ -79,6 +86,7 @@ fun ExpenseAccountFormScreen(
         canSave = state.canSave,
         error = state.error,
         notice = state.notice,
+        savedWhileAway = savedWhileAway,
         onName = viewModel::onNameChanged,
         onCurrency = viewModel::onCurrencyChanged,
         onParticipant = viewModel::onParticipantToggled,
@@ -110,6 +118,7 @@ private fun InnerExpenseAccountFormScreen(
     canSave: Boolean,
     error: TextResource?,
     notice: TextResource?,
+    savedWhileAway: Boolean,
     onName: (name: String) -> Unit,
     onCurrency: (currency: String) -> Unit,
     onParticipant: (memberId: String) -> Unit,
@@ -126,6 +135,8 @@ private fun InnerExpenseAccountFormScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (loading) LoadingForm()
+            if (savedWhileAway)
+                DraftNotice(message = TextResource.Resource(Res.string.already_saved))
             notice?.let { DraftNotice(message = it) }
             error?.let {
                 RetryNotice(

@@ -264,4 +264,6 @@
     <string name="money_section_bills">Bills</string>
     <string name="bill_monthly_you_pay">Every month, you pay</string>
     <string name="bill_monthly_pays">Every month, %1$s pays</string>
+    <string name="already_saved">This was already saved before Loom closed. Check it, as later changes may be missing.</string>
+    <string name="already_saved_photo">This was already saved before Loom closed. Check it, as later changes and the photo may be missing.</string>
 </resources>

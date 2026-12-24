@@ -11,6 +11,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUs
 import com.eyther.lumbridge.features.savings.data.fixtures.MembersFixture
 import com.eyther.lumbridge.features.savings.data.fixtures.SavingsFixture
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
+import com.eyther.lumbridge.features.savings.domain.model.SavingsScheduleDomain
 import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.GetSavingsGoalsStreamUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.SaveSavingsGoalUseCase
@@ -22,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 /** What the savings forms keep when the system closes the app in the background. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,7 +48,7 @@ class SavingsDraftRestoreTest {
     private val phone = SavedStateHandle()
 
     @Test
-    fun aGoalWhoseAnswerNeverCameIsDoneOnceItIsFound() = draftTest {
+    fun aGoalThatHadBeenSavedIsCorrected() = draftTest {
         val before = goalForm(phone)
         before.onNameChanged("Kayak ")
         runCurrent()
@@ -57,37 +60,51 @@ class SavingsDraftRestoreTest {
         assertNull(stillNew.state.value.redirectTo)
         assertEquals("Kayak ", stillNew.state.value.name)
 
-        source.goals = listOf(japan, sent.copy(version = 1))
-        assertEquals(
-            SavingsGoalFormScreenViewModelContract.RedirectTo.Saved,
-            goalForm(closeApp()).state.value.redirectTo,
-        )
+        source.goals = listOf(japan, sent.copy(name = "Boat", version = 2))
+        val after = goalForm(closeApp())
+        assertNull(after.state.value.redirectTo)
+        assertNotNull(after.state.value.notice)
+        after.onSave()
+        runCurrent()
+        assertEquals("Kayak", source.sentGoal?.name?.trim())
+        assertEquals(sent.id, source.sentGoal?.id)
+        assertEquals(2, source.sentGoal?.version)
     }
 
     @Test
-    fun moneyWhoseAnswerNeverCameIsDoneOnceItIsFound() = draftTest {
+    fun moneyThatHadBeenSavedKeepsItsMonthlyAmount() = draftTest {
         val before = entryForm(phone)
         before.onAmountChanged("50")
+        before.onMonthlyChanged(true)
         runCurrent()
         before.onSave()
         runCurrent()
         val (sent, _) = source.added.single()
 
-        val stillNew = entryForm(closeApp())
-        assertNull(stillNew.state.value.redirectTo)
-        assertEquals("50", stillNew.state.value.amount)
-
-        source.goals = listOf(japan.copy(entries = listOf(sent)))
-        assertEquals(
-            SavingsEntryFormScreenViewModelContract.RedirectTo.Saved,
-            entryForm(closeApp()).state.value.redirectTo,
+        val schedule = SavingsScheduleDomain(
+            goalId = "japan",
+            memberId = "you",
+            amountMinor = 5000,
+            nextOn = LocalDate(2030, 1, 1),
         )
-        // A correction typed after the answer was lost still has to be sent, all of it.
-        before.onAmountChanged("60")
+        source.goals = listOf(
+            japan.copy(entries = listOf(sent), schedules = listOf(schedule)),
+        )
+        val after = entryForm(closeApp())
+        assertNull(after.state.value.redirectTo)
+        after.onMonthlyChanged(false)
         runCurrent()
-        val corrected = entryForm(closeApp())
-        assertNull(corrected.state.value.redirectTo)
-        assertEquals("60", corrected.state.value.amount)
+        assertTrue(after.state.value.canRepeat, "It can be turned on again")
+        after.onMonthlyChanged(true)
+        after.onAmountChanged("60")
+        runCurrent()
+        assertEquals(6000, after.state.value.savedAfterMinor, "It replaces the first try")
+        after.onSave()
+        runCurrent()
+        val (corrected, monthly) = source.added.last()
+        assertEquals(sent.id, corrected.id)
+        assertEquals(6000, corrected.amountMinor)
+        assertTrue(monthly, "Leaving it out would stop the amount the first try started")
     }
 
     private fun TestScope.goalForm(

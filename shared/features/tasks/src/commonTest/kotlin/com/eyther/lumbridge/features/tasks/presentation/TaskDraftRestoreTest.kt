@@ -52,7 +52,7 @@ class TaskDraftRestoreTest {
     }
 
     @Test
-    fun aNewChoreWhoseAnswerNeverCameIsDoneOnceItIsFound() {
+    fun aNewChoreIsNeverAddedTwice() {
         val source = TaskBatchFixtureDataSource()
         source.writesFail = true
         runTasksTest(source = source, savedStateHandle = phone) { model, _ ->
@@ -73,7 +73,13 @@ class TaskDraftRestoreTest {
         }
         source.items.value = AppResult.Success(listOf(sent))
         runTasksTest(source = source, savedStateHandle = closeApp()) { model, _ ->
-            assertFalse(model.state.value.showAdd)
+            assertEquals("Descale the kettle", model.state.value.title)
+            assertEquals(sent, model.state.value.editingTask)
+            model.onTitleChanged("Descale the big kettle")
+            model.onSaveTask()
+            runCurrent()
+            assertEquals(sent.id, source.updatedTasks.single().id)
+            assertEquals(2, source.addedTasks.size)
         }
     }
 

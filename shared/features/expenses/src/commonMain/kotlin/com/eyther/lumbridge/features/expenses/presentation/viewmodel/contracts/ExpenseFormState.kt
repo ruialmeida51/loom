@@ -15,6 +15,10 @@ import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param opensAtOnce The first fields can be typed in while the rest loads. What was kept from
+ * before the app was closed has to load first, or it would replace what is typed.
+ */
 data class ExpenseFormState(
     val userId: String,
     val today: LocalDate? = null,
@@ -22,6 +26,7 @@ data class ExpenseFormState(
     val accounts: List<ExpenseAccountDomain> = emptyList(),
     val switchingAccount: Boolean = false,
     val editing: Boolean = false,
+    val opensAtOnce: Boolean = true,
     val expense: ExpenseDomain? = null,
     val members: List<MemberDomain> = emptyList(),
     val title: String = "",
@@ -51,6 +56,8 @@ data class ExpenseFormState(
     val photoNotKept: Boolean = false,
     val redirectTo: ExpenseFormScreenViewModelContract.RedirectTo? = null,
 ) {
+    val readyForInput: Boolean = opensAtOnce || account != null
+
     val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {
         ReceiptPhotoUi(id = it.id, data = it.data)
     }

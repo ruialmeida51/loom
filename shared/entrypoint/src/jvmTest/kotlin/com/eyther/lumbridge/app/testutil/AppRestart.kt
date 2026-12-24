@@ -24,6 +24,7 @@ internal class AppRestart {
     private var registry by mutableStateOf(newRegistry(saved = null))
     private var owner by mutableStateOf(NewOwner())
     private var running by mutableStateOf(true)
+    private var kept: Map<String, List<Any?>>? = null
 
     @Composable
     fun App(content: @Composable () -> Unit) {
@@ -35,10 +36,26 @@ internal class AppRestart {
             )
     }
 
+    /** The phone keeps its state now, while what is under way goes on until [restart]. */
+    @OptIn(ExperimentalTestApi::class)
+    fun background(test: ComposeUiTest) {
+        test.runOnIdle { kept = registry.performSave().mapValues { (_, values) -> values.map(::written) } }
+    }
+
+    /** A copy of its own, as what the phone wrote down doesn't change with the app. */
+    private fun written(value: Any?): Any? =
+        when (value) {
+            is MutableState<*> -> mutableStateOf(written(value.value))
+            is List<*> -> value.map(::written)
+            is Map<*, *> -> value.mapValues { (_, item) -> written(item) }
+            else -> value
+        }
+
     @OptIn(ExperimentalTestApi::class)
     fun restart(test: ComposeUiTest, whileClosed: () -> Unit = {}) {
         test.runOnIdle {
-            val saved = registry.performSave()
+            val saved = kept ?: registry.performSave()
+            kept = null
             running = false
             registry = newRegistry(saved = saved)
         }

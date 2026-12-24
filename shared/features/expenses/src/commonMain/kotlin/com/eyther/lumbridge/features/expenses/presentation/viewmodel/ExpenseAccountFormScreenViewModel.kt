@@ -69,7 +69,7 @@ class ExpenseAccountFormScreenViewModel(
         currentInput = { inputState.value },
     )
     private val accountId = params.accountId ?: savedDraft.newRecordId()
-    private val lookUpId: String? = if (savedDraft.mayBeOnServer) accountId else params.accountId
+    private val lookUpId: String? = if (savedDraft.isRestored) accountId else params.accountId
     private val mutableState = MutableStateFlow(
         ExpenseAccountFormState(
             userId = context.userId,
@@ -88,7 +88,9 @@ class ExpenseAccountFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadInitialData(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
@@ -249,7 +251,6 @@ class ExpenseAccountFormScreenViewModel(
                         createdBy = context.userId,
                         icon = input.icon,
                     )
-                savedDraft.markSaving(record = account.toInput())
                 val saved = saveExpenseAccountUseCase(
                     account = account,
                     newGuests = if (before == null) input.guests else emptyList(),
@@ -299,6 +300,16 @@ class ExpenseAccountFormScreenViewModel(
         )) {
             is AppResult.Success -> {
                 val data = result.value
+                // An earlier save did arrive. What it can't change any more, such as who is in
+                // it, is shown on the account itself.
+                if (params.accountId == null && data.account != null) {
+                    state.update { oldState ->
+                        oldState.copy(
+                            redirectTo = RedirectTo.AlreadySaved(accountId = data.account.id),
+                        )
+                    }
+                    return
+                }
                 openForm(data = data, state = state)
                 state.update { oldState ->
                     oldState.copy(
@@ -327,12 +338,9 @@ class ExpenseAccountFormScreenViewModel(
     ) {
         val account = data.account
         val initial = account?.toInput() ?: newInput(data = data)
-        // Guests are added one by one after the account, so some may not have made it.
-        val guestCount = savedDraft.restoredInput?.draftGuests.orEmpty().size
         val draft = savedDraft
             .openOnce(recordId = accountId, isNew = account == null, initial = initial)
             ?: return
-        val isSaved = draft.isSaved && (account?.activeGuests.orEmpty().size >= guestCount)
         val memberIds = data.members.map { it.id }.toSet() + initial.selected
         val selected = draft.input.selected.filter { it in memberIds }.toSet()
         inputState.value = draft.input.copy(selected = selected)
@@ -343,7 +351,6 @@ class ExpenseAccountFormScreenViewModel(
                 } else {
                     draft.notice
                 },
-                redirectTo = if (isSaved) RedirectTo.Saved(accountId) else oldState.redirectTo,
             )
         }
     }

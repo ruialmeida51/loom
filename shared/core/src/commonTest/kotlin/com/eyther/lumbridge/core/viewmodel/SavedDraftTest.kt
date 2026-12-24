@@ -136,62 +136,50 @@ class SavedDraftTest {
         assertTrue(draftOf(closeApp(phone)).wasSaved)
     }
 
+    /**
+     * What somebody finds when they come back, whatever became of their save. "5" is what the
+     * record or a new form started with, "6" and "7" were typed and "9" is from somebody else. A
+     * record that was deleted is not here: a new one is still new, and an edited one has no form.
+     */
     @Test
-    fun aNewRecordWhoseAnswerNeverCameIsDoneOnceItIsFound() {
-        saveInTheBackground(isNew = true, before = Form(), typed = Form(title = "Mine "))
+    fun whateverBecameOfTheSaveWhatWasTypedIsThere() {
+        val cases = listOf(
+            Case("new, never sent", isNew = true, typed = "6", onServer = null),
+            Case("new, sent and failed", isNew = true, typed = "6", onServer = null),
+            Case("new, sent and arrived", isNew = true, typed = "6", onServer = "6", notice = true),
+            Case("new, arrived, corrected", isNew = true, typed = "7", onServer = "6", notice = true),
+            Case("new, changed by others", isNew = true, typed = "6", onServer = "9", notice = true),
+            Case("edit, never sent", isNew = false, typed = "6", onServer = "5"),
+            Case("edit, sent and failed", isNew = false, typed = "6", onServer = "5"),
+            Case("edit, sent and arrived", isNew = false, typed = "6", onServer = "6", notice = true),
+            Case("edit, arrived, corrected", isNew = false, typed = "7", onServer = "6", notice = true),
+            Case("edit, changed by others", isNew = false, typed = "6", onServer = "9", notice = true),
+        )
+        for (case in cases) {
+            val handle = SavedStateHandle()
+            val before = if (case.isNew) Form(currency = "EUR") else Form(amount = "5")
+            draftOf(handle).open(recordId = "a", isNew = case.isNew, initial = before)
+            input = before.copy(title = "Mine", amount = case.typed)
 
-        val restored = draftOf(closeApp(phone))
-        assertTrue(restored.mayBeOnServer)
-        val opened = restored.open(recordId = "a", isNew = false, initial = Form(title = "Mine"))
-        assertTrue(opened.isSaved)
-        assertNull(opened.notice)
+            val now = case.onServer?.let { Form(amount = it) } ?: before
+            val restored = draftOf(closeApp(handle))
+            assertTrue(restored.isRestored, case.name)
+            val opened = restored
+                .open(recordId = "a", isNew = case.onServer == null, initial = now)
+            assertEquals(input, opened.input, case.name)
+            assertEquals(case.notice, opened.notice != null, case.name)
+        }
     }
 
-    @Test
-    fun aNewRecordThatNeverArrivedIsStillNew() {
-        saveInTheBackground(isNew = true, before = Form(), typed = Form(title = "Mine"))
-
-        val opened = draftOf(closeApp(phone))
-            .open(recordId = "a", isNew = true, initial = Form())
-        assertFalse(opened.isSaved)
-        assertEquals(Form(title = "Mine"), opened.input)
-    }
-
-    @Test
-    fun whatWasCorrectedAfterALostAnswerBecomesAnEdit() {
-        saveInTheBackground(isNew = true, before = Form(), typed = Form(title = "Mine"))
-        input = Form(title = "Mine, corrected")
-
-        val opened = draftOf(closeApp(phone))
-            .open(recordId = "a", isNew = false, initial = Form(title = "Mine"))
-        assertFalse(opened.isSaved)
-        assertEquals(Form(title = "Mine, corrected"), opened.input)
-        assertNull(opened.notice)
-    }
-
-    @Test
-    fun anEditIsDoneOnlyWhenTheNewestVersionSaysTheSame() {
-        val before = Form(title = "Old")
-        saveInTheBackground(isNew = false, before = before, typed = Form(title = "Mine "))
-
-        val arrived = draftOf(closeApp(phone))
-            .open(recordId = "a", isNew = false, initial = Form(title = "Mine"))
-        assertEquals(OpenedDraft(input = Form(title = "Mine"), isSaved = true), arrived)
-        val lost = draftOf(closeApp(phone)).open(recordId = "a", isNew = false, initial = before)
-        assertFalse(lost.isSaved)
-        assertEquals(Form(title = "Mine "), lost.input)
-        assertNull(lost.notice)
-    }
+    private data class Case(
+        val name: String,
+        val isNew: Boolean,
+        val typed: String,
+        val onServer: String?,
+        val notice: Boolean = false,
+    )
 
     private val phone = SavedStateHandle()
-
-    /** The app is closed before the answer to a save is in. */
-    private fun saveInTheBackground(isNew: Boolean, before: Form, typed: Form) {
-        val draft = draftOf(phone)
-        draft.open(recordId = "a", isNew = isNew, initial = before)
-        input = typed
-        draft.markSaving(record = typed.copy(title = typed.title.trim()))
-    }
 
     private fun draftOf(savedStateHandle: SavedStateHandle): SavedDraft<Form> =
         SavedDraft(

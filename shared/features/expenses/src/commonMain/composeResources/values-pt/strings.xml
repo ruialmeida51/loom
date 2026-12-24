@@ -264,4 +264,6 @@
     <string name="money_section_bills">Fixas</string>
     <string name="bill_monthly_you_pay">Todos os meses, pagas tu</string>
     <string name="bill_monthly_pays">Todos os meses, paga %1$s</string>
+    <string name="already_saved">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações podem faltar.</string>
+    <string name="already_saved_photo">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações e a foto podem faltar.</string>
 </resources>

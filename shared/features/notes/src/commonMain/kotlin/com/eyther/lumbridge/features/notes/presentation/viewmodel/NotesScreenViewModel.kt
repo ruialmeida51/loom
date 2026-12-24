@@ -231,7 +231,6 @@ class NotesScreenViewModel(
                 formError = null,
             )
         }
-        savedDraft.markSaving(record = note.toDraft().copy(passwordTyped = false))
         launch {
             val result = saveHouseNoteUseCase(note = note)
             mutableState.update { oldState ->
@@ -358,7 +357,6 @@ class NotesScreenViewModel(
             isNew = note.isNew,
             initial = note.toDraft(),
         )
-        if (draft.isSaved) return
         mutableState.update { oldState ->
             oldState.copy(
                 formError = null,

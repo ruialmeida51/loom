@@ -56,16 +56,6 @@ class SavingsEntryFormScreenViewModel(
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
-        // An entry is only ever added, so trying again sends all of it as it was typed.
-        linkedFields = listOf(
-            setOf(
-                InnerInputState::memberId,
-                InnerInputState::happenedOn,
-                InnerInputState::amount,
-                InnerInputState::monthly,
-                InnerInputState::note,
-            ),
-        ),
         currentInput = { inputState.value },
     )
 
@@ -91,7 +81,9 @@ class SavingsEntryFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onAmountChanged(value: String) {
@@ -136,7 +128,6 @@ class SavingsEntryFormScreenViewModel(
         val current = state.value
         val amount = current.signedMinor ?: return
         if (!current.canSave) return
-        val input = inputState.value
         mutableState.update { oldState ->
             oldState.copy(
                 busy = true,
@@ -144,7 +135,6 @@ class SavingsEntryFormScreenViewModel(
             )
         }
         launch {
-            savedDraft.markSaving(record = input)
             val result = addSavingsEntryUseCase(
                 entry = SavingsEntryDomain(
                     id = entryId,
@@ -226,12 +216,9 @@ class SavingsEntryFormScreenViewModel(
                 goal to members
             }
         }
-        val draft = result.getOrNull()?.let { (goal, _) ->
-            savedDraft.openOnce(
-                recordId = entryId,
-                isNew = goal.entries.none { it.id == entryId },
-                initial = newInput(),
-            )
+        // An entry is only ever added: adding it again under its id corrects it.
+        val draft = result.getOrNull()?.let {
+            savedDraft.openOnce(recordId = entryId, isNew = true, initial = newInput())
         }
         if (draft != null) inputState.value = draft.input
         state.update { oldState ->
@@ -240,14 +227,15 @@ class SavingsEntryFormScreenViewModel(
                     val (goal, members) = result.value
                     oldState.copy(
                         goal = goal,
+                        earlierTry = goal.entries.firstOrNull { it.id == entryId },
+                        earlierTryRepeats = if (draft == null) {
+                            oldState.earlierTryRepeats
+                        } else {
+                            draft.input.monthly && goal.entries.any { it.id == entryId }
+                        },
                         members = members.toImmutableList(),
                         loading = false,
                         error = null,
-                        redirectTo = if (draft?.isSaved == true) {
-                            RedirectTo.Saved
-                        } else {
-                            oldState.redirectTo
-                        },
                     )
                 }
                 is AppResult.Failure ->

@@ -22,6 +22,14 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
         @Stable data object Saved : RedirectTo
 
+        /** It had been saved before the app was closed, perhaps without the last changes. */
+        @Stable
+        data class AlreadySaved(
+            val accountId: String,
+            val expenseId: String,
+            val photoMayBeMissing: Boolean,
+        ) : RedirectTo
+
         @Stable data class EditSplit(val amountMinor: Long) : RedirectTo
     }
 

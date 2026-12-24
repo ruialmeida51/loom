@@ -90,7 +90,7 @@ class NotesScreenViewModelTest {
     }
 
     @Test
-    fun aNoteWhoseAnswerNeverCameIsDoneOnceItIsFound() = runTest {
+    fun aNoteThatHadBeenSavedIsCorrected() = runTest {
         val phone = SavedStateHandle()
         var id = ""
         notes.result = AppResult.Failure(CommonError.NoConnection())
@@ -106,9 +106,12 @@ class NotesScreenViewModelTest {
             assertEquals("Boiler", viewModel.state.value.form?.title)
             assertEquals(id, viewModel.state.value.form?.id)
         }
-        notes.notes = listOf(WIFI.copy(id = id, title = "Boiler", version = 1))
+        // A housemate has changed it since, so only its newest version can be saved over.
+        notes.notes = listOf(WIFI.copy(id = id, title = "Heating", version = 2))
         withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
-            assertNull(viewModel.state.value.form)
+            assertEquals("Boiler", viewModel.state.value.form?.title)
+            assertEquals(2, viewModel.state.value.form?.version)
+            assertNotNull(viewModel.state.value.formNotice)
         }
     }
 

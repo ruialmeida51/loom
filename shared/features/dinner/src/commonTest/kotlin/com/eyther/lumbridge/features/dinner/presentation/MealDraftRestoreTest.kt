@@ -13,7 +13,6 @@ import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUs
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.MealFormScreenViewModel
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract
-import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.dinner.testutil.TestHousehold
 import com.eyther.lumbridge.features.dinner.testutil.withViewModel
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -33,7 +32,7 @@ class MealDraftRestoreTest {
     private var sent: MealDomain? = null
 
     @Test
-    fun aMealWhoseAnswerNeverCameIsDoneOnceItIsFound() = runTest {
+    fun aMealThatHadBeenSavedIsCorrected() = runTest {
         withForm(meals = emptyList(), savedStateHandle = phone) { viewModel ->
             viewModel.onNameChanged("Fish stew ")
             viewModel.onIngredientChanged(
@@ -50,9 +49,16 @@ class MealDraftRestoreTest {
             assertEquals("Fish stew ", viewModel.state.value.name)
             assertEquals("Hake", viewModel.state.value.ingredients.first().name)
         }
-        val arrived = meal.copy(name = "Fish stew", version = 1)
+        val arrived = meal.copy(name = "Stew", ingredients = emptyList(), version = 2)
         withForm(meals = listOf(arrived), savedStateHandle = closeApp()) { viewModel ->
-            assertEquals(RedirectTo.Saved, viewModel.state.value.redirectTo)
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(viewModel.state.value.notice)
+            viewModel.onSave()
+            runCurrent()
+            assertEquals(meal.id, sent?.id)
+            assertEquals(2, sent?.version)
+            assertEquals(meal.name, sent?.name)
+            assertEquals(meal.ingredients, sent?.ingredients)
         }
     }
 

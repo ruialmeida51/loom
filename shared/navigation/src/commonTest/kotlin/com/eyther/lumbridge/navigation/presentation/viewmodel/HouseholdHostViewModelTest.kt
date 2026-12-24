@@ -82,6 +82,31 @@ class HouseholdHostViewModelTest {
     }
 
     @Test
+    fun anExpenseSavedFromHomeLeavesANotificationWaiting() = runTest {
+        withHost { viewModel ->
+            PendingPush.open(householdId = OTHER_HOME, route = "savings")
+            viewModel.onOpenSavedExpense(
+                accountId = HOME,
+                expenseId = "fish",
+                photoMayBeMissing = true,
+            )
+            runCurrent()
+            assertEquals(
+                RedirectTo.SavedExpense(
+                    accountId = HOME,
+                    expenseId = "fish",
+                    photoMayBeMissing = true,
+                ),
+                viewModel.state.value.redirectTo,
+            )
+            viewModel.onNavigationHandled()
+            runCurrent()
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(PendingPush.destination.value)
+        }
+    }
+
+    @Test
     fun aNotificationNotShownYetOutlivesTheApp() {
         PendingPush.open(householdId = HOME, route = "money", accountId = OTHER_HOME)
         val waiting = PendingPush.destination.value

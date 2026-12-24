@@ -166,6 +166,7 @@ fun HouseholdHost(
                             onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
                             onBills = hostViewModel::onOpenBills,
                             onDinner = hostViewModel::onOpenDinner,
+                            onSavedExpense = hostViewModel::onOpenSavedExpense,
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
@@ -218,6 +219,7 @@ private fun HandleRedirects(
             is RedirectTo.Money,
             is RedirectTo.Balances,
             is RedirectTo.Bills,
+            is RedirectTo.SavedExpense,
             -> onOpenTab(HouseholdDestination.Balances)
             is RedirectTo.Dinner,
             is RedirectTo.Savings,

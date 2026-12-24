@@ -83,7 +83,9 @@ class MealFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
@@ -192,7 +194,6 @@ class MealFormScreenViewModel(
                 lovedBy = input.lovedBy,
                 notes = input.notes,
             )
-            savedDraft.markSaving(record = changed.toInput())
             val result = saveMealUseCase(meal = changed)
             if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
@@ -254,7 +255,7 @@ class MealFormScreenViewModel(
         val result = safeCall {
             delayAtLeast {
                 val members = getMembersStreamUseCase(householdId = context.id).first().getOrThrow()
-                val saved = if (mealKey != null || savedDraft.mayBeOnServer) {
+                val saved = if (mealKey != null || savedDraft.isRestored) {
                     getDinnerBookStreamUseCase()
                         .first()
                         .getOrThrow()
@@ -283,11 +284,6 @@ class MealFormScreenViewModel(
                         loading = false,
                         error = null,
                         notice = if (draft == null) oldState.notice else draft.notice,
-                        redirectTo = if (draft?.isSaved == true) {
-                            RedirectTo.Saved
-                        } else {
-                            oldState.redirectTo
-                        },
                     )
                 }
             }

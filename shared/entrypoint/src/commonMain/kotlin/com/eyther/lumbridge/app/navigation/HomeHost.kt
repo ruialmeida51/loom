@@ -44,6 +44,7 @@ internal fun HomeHost(
     onMoney: () -> Unit,
     onBills: () -> Unit,
     onDinner: () -> Unit,
+    onSavedExpense: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onInvite: () -> Unit,
 ) {
     val state = rememberNavigationState(startRoot = HomeDestination.Home) {
@@ -108,6 +109,10 @@ internal fun HomeHost(
                     expenseId = null,
                     onBack = navigator::goBack,
                     onSaved = navigator::goBack,
+                    onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
+                        navigator.goBack()
+                        onSavedExpense(accountId, expenseId, photoMayBeMissing)
+                    },
                 )
         }
     }

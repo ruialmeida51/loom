@@ -77,7 +77,9 @@ class SavingsGoalFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onNameChanged(value: String) {
@@ -131,7 +133,6 @@ class SavingsGoalFormScreenViewModel(
                 targetMonth = input.targetMonth,
                 remindMonthly = input.remindMonthly,
             )
-            savedDraft.markSaving(record = changed.toInput())
             val result = saveSavingsGoalUseCase(goal = changed)
             if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
@@ -205,7 +206,7 @@ class SavingsGoalFormScreenViewModel(
             .getOrNull()
             ?.count { it.active }
             ?: 1
-        val result = if (params.goalId == null && !savedDraft.mayBeOnServer) {
+        val result = if (params.goalId == null && !savedDraft.isRestored) {
             AppResult.Success(blank)
         } else {
             safeCall {
@@ -230,11 +231,6 @@ class SavingsGoalFormScreenViewModel(
                         loading = false,
                         error = null,
                         notice = if (draft == null) oldState.notice else draft.notice,
-                        redirectTo = if (draft?.isSaved == true) {
-                            RedirectTo.Saved
-                        } else {
-                            oldState.redirectTo
-                        },
                     )
                 }
             }

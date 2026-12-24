@@ -59,7 +59,7 @@ class BillDraftRestoreTest {
     }
 
     @Test
-    fun anEditThatDidArriveIsDone() = draftTest {
+    fun anEditComesBackEvenIfItDidArrive() = draftTest {
         source.saveResult = AppResult.Failure(CommonError.NoConnection())
         val before = open(phone)
         before.onAmountChanged("40")
@@ -70,8 +70,13 @@ class BillDraftRestoreTest {
 
         source.rule = source.saves.single().copy(version = 8)
         val after = open(closeApp())
+        assertNull(after.state.value.redirectTo)
+        assertEquals("40", after.state.value.amount)
+        source.saveResult = null
+        after.onSave()
+        runCurrent()
+        assertEquals(8, source.saves.last().version)
         assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
-        assertNull(after.state.value.notice)
     }
 
     private fun closeApp(): SavedStateHandle =

@@ -27,9 +27,8 @@ private const val MAX_LENGTH = 60_000
 /**
  * Keeps what somebody typed when the system closes the app in the background, so the form they
  * come back to is the one they left. A page calls [openOnce], and a sheet [open], with what the
- * form would show. Saving calls [markSaving], and a page [markSaved] once it is done, as it is
- * still there until it has been left; a sheet just closes. Photos, passwords and codes never
- * belong in [T].
+ * form would show. A page calls [markSaved] once it is done, as it is still there until it has
+ * been left; a sheet just closes. Photos, passwords and codes never belong in [T].
  *
  * @param linkedFields Fields that only mean something together, such as an amount and its
  * currency. Changing one of an existing record keeps the whole group as the person left it.
@@ -59,18 +58,16 @@ class SavedDraft<T : Any>(
         }
     private var handedOver: Boolean = false
     private var opened: OpenedForm? = null
-    private var saving: SavingContent? = null
     private var saved: Boolean = false
 
     val restoredInput: T?
         get() = restored?.let { decodeOrNull(strategy = serializer, element = it.input) }
 
-    // The app was closed after saving, before the form had left the screen.
-    val wasSaved: Boolean = restored?.saved == true
+    // The app was closed over a form, so a record that was new then may have been saved since.
+    val isRestored: Boolean = restored != null
 
-    // The server may have the record, even one that was new: its answer never came. Look it up
-    // before opening the form.
-    val mayBeOnServer: Boolean = restored?.let { !it.isNew || it.saving != null } == true
+    // The app was closed after saving, before the form had left the screen: it only has to close.
+    val wasSaved: Boolean = restored?.saved == true
 
     init {
         savedStateHandle.setSavedStateProvider(STATE_KEY) {
@@ -99,33 +96,27 @@ class SavedDraft<T : Any>(
         if (opened == null) open(recordId = recordId, isNew = isNew, initial = initial) else null
 
     /**
-     * What the form of [recordId] starts with: [initial], with the person's own changes from
-     * before the app was closed over it.
+     * What the form of [recordId] starts with: [initial], with what the person left before the
+     * app was closed over it. A record that was new keeps all of it, even when it turns out to be
+     * on the server by now; one that was being edited keeps only their own changes.
      *
-     * @param isNew The server doesn't have the record.
+     * @param isNew The form adds the record, rather than changing the one on the server.
      */
     fun open(recordId: String, isNew: Boolean, initial: T): OpenedDraft<T> {
         val kept = restored
         val start = initial.toJson()
         restored = null
-        saving = null
         saved = false
         opened = OpenedForm(recordId = recordId, isNew = isNew, start = start)
-        if (kept == null || kept.recordId != recordId) return OpenedDraft(input = initial)
-        if (kept.saved) return OpenedDraft(input = initial, isSaved = true)
+        val isUntouched = kept == null || kept.recordId != recordId || kept.input == kept.start
+        if (isUntouched) return OpenedDraft(input = initial)
 
-        val arrived = kept.savingThatArrived(isNew = isNew, newest = start)
-        val typed = if (isNew) kept.newRecordFields() else changedFields(
-            from = arrived?.input ?: kept.start,
-            to = kept.input,
-        )
-        if (typed.isEmpty()) return OpenedDraft(input = initial, isSaved = arrived != null)
+        val typed = if (kept.isNew) kept.newRecordFields() else kept.changedFields()
         val input = decodeOrNull(strategy = serializer, element = JsonObject(start + typed))
             ?: return OpenedDraft(input = initial)
-        val changedByOthers = !isNew && (arrived?.record ?: kept.start) != start
         return OpenedDraft(
             input = input,
-            notice = if (changedByOthers) {
+            notice = if (!isNew && kept.start != start) {
                 TextResource.Resource(Res.string.ui_changed_while_away)
             } else {
                 null
@@ -138,38 +129,20 @@ class SavedDraft<T : Any>(
         opened = opened?.copy(start = initial.toJson())
     }
 
-    /** [record] is on its way to the server, in the words the form would show it with. */
-    fun markSaving(record: T) {
-        val input = currentInput() ?: return
-        saving = SavingContent(record = record.toJson(), input = input.toJson())
-    }
-
     fun markSaved() {
         saved = true
     }
 
     private fun T.toJson(): JsonObject = json.encodeToJsonElement(serializer, this).jsonObject
 
-    /** Counts once a new record is there, or when an edited one says what was sent. */
-    private fun SavedDraftContent.savingThatArrived(
-        isNew: Boolean,
-        newest: JsonObject,
-    ): SavingContent? {
-        val sent = saving
-        if (sent == null || isNew) return null
-        val showsEdit = sent.record != start && sent.record == newest
-        return if (this.isNew || showsEdit) sent else null
-    }
-
     /** All of a new record, as today's defaults may no longer be the ones it was typed over. */
     private fun SavedDraftContent.newRecordFields(): Map<String, JsonElement> =
-        if (input == start) emptyMap()
-        else input.filterNot { (field, value) -> field in followingNames && start[field] == value }
+        input.filterNot { (field, value) -> field in followingNames && start[field] == value }
 
-    private fun changedFields(from: JsonObject, to: JsonObject): Map<String, JsonElement> {
-        val changed = to.filter { (field, value) -> from[field] != value }.keys
+    private fun SavedDraftContent.changedFields(): Map<String, JsonElement> {
+        val changed = input.filter { (field, value) -> start[field] != value }.keys
         val groups = linkedNames.filter { group -> group.any { it in changed } }
-        return to.filterKeys { field -> field in changed || groups.any { field in it } }
+        return input.filterKeys { field -> field in changed || groups.any { field in it } }
     }
 
     private fun content(): String? {
@@ -182,7 +155,6 @@ class SavedDraft<T : Any>(
                         isNew = form.isNew,
                         start = form.start,
                         input = input.toJson(),
-                        saving = saving,
                         saved = saved,
                     )
                 }
@@ -207,15 +179,8 @@ class SavedDraft<T : Any>(
     }
 }
 
-/**
- * @param notice Shown over the form, which then holds somebody else's changes too.
- * @param isSaved The record was saved after all, just as it was typed: the form is done.
- */
-data class OpenedDraft<T : Any>(
-    val input: T,
-    val notice: TextResource? = null,
-    val isSaved: Boolean = false,
-)
+/** @param notice Shown over the form, which then holds somebody else's changes too. */
+data class OpenedDraft<T : Any>(val input: T, val notice: TextResource? = null)
 
 data class WaitingRecord(val id: String, val isNew: Boolean)
 
@@ -228,10 +193,5 @@ private data class SavedDraftContent(
     val isNew: Boolean,
     val start: JsonObject,
     val input: JsonObject,
-    val saving: SavingContent? = null,
     val saved: Boolean = false,
 )
-
-/** [record] is what was sent, as the form would show it, and [input] what was typed then. */
-@Serializable
-private data class SavingContent(val record: JsonObject, val input: JsonObject)

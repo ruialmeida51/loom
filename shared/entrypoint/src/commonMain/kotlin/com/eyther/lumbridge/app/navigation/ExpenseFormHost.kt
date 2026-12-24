@@ -32,6 +32,7 @@ internal fun ExpenseFormHost(
     recurring: Boolean = false,
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onViewReceipt: () -> Unit = {},
 ) {
     val viewModel: ExpenseFormScreenViewModelContract = koinViewModel {
@@ -92,6 +93,7 @@ internal fun ExpenseFormHost(
             ExpenseFormScreen(
                 viewModel = viewModel,
                 onSaved = onSaved,
+                onAlreadySaved = onAlreadySaved,
                 onViewReceipt = onViewReceipt,
                 onEditSplit = { amount ->
                     sheets.showBottomSheet(ExpenseFormSheets.Split(amountMinor = amount))

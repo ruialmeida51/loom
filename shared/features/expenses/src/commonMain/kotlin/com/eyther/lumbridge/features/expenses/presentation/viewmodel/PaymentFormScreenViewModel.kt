@@ -65,7 +65,7 @@ class PaymentFormScreenViewModel(
         currentInput = { inputState.value },
     )
     private val paymentId: String = params.paymentId ?: savedDraft.newRecordId()
-    private val lookUpId: String? = if (savedDraft.mayBeOnServer) paymentId else params.paymentId
+    private val lookUpId: String? = if (savedDraft.isRestored) paymentId else params.paymentId
     private val mutableState = MutableStateFlow(
         PaymentFormState(
             userId = context.userId,
@@ -83,7 +83,9 @@ class PaymentFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onFromChanged(value: String) {
@@ -158,7 +160,6 @@ class PaymentFormScreenViewModel(
                     version = before?.version ?: 0,
                     createdBy = before?.createdBy ?: context.userId,
                 )
-                savedDraft.markSaving(record = payment.toInput(currency = account.currency))
                 if (before == null) recordSettlementUseCase(settlement = payment).getOrThrow()
                 else saveSettlementUseCase(settlement = payment).getOrThrow()
             }
@@ -217,6 +218,10 @@ class PaymentFormScreenViewModel(
         when (result) {
             is AppResult.Success -> {
                 val data = result.value
+                if (params.paymentId == null && data.settlement != null) {
+                    openSavedPayment(payment = data.settlement, state = state)
+                    return
+                }
                 openForm(data = data, state = state)
                 state.update { oldState ->
                     oldState.copy(
@@ -239,6 +244,21 @@ class PaymentFormScreenViewModel(
         }
     }
 
+    /** An earlier save did arrive, and the server takes no second one that says something else. */
+    private fun openSavedPayment(
+        payment: SettlementDomain,
+        state: MutableStateFlow<PaymentFormState>,
+    ) {
+        state.update { oldState ->
+            oldState.copy(
+                redirectTo = RedirectTo.AlreadySaved(
+                    accountId = payment.accountId,
+                    paymentId = payment.id,
+                ),
+            )
+        }
+    }
+
     private fun openForm(data: SettlementFormDomain, state: MutableStateFlow<PaymentFormState>) {
         val payment = data.settlement
         val initial = payment?.toInput(currency = data.account.currency) ?: newInput(data = data)
@@ -257,7 +277,6 @@ class PaymentFormScreenViewModel(
                 } else {
                     draft.notice
                 },
-                redirectTo = if (draft.isSaved) RedirectTo.Saved else oldState.redirectTo,
             )
         }
     }

@@ -59,14 +59,19 @@ import org.jetbrains.compose.resources.stringResource
 fun PaymentFormScreen(
     viewModel: PaymentFormScreenViewModelContract,
     onSaved: () -> Unit,
+    onAlreadySaved: (accountId: String, paymentId: String) -> Unit,
     onChooseDate: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
-        when (state.redirectTo) {
+        when (val redirect = state.redirectTo) {
             PaymentFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved()
+            }
+            is PaymentFormScreenViewModelContract.RedirectTo.AlreadySaved -> {
+                viewModel.onNavigationHandled()
+                onAlreadySaved(redirect.accountId, redirect.paymentId)
             }
             null -> Unit
         }

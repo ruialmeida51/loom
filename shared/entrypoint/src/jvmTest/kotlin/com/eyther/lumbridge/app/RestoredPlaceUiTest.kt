@@ -42,6 +42,7 @@ import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contr
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.cancel
 
 /** Coming back after the system closed the app in the background. */
@@ -85,6 +86,61 @@ class RestoredPlaceUiTest {
         onNodeWithTag("save_expense").performClick()
         awaitLoadedDestination("expenses_content")
         waitUntil(timeoutMillis = 5_000) { nest.expenses.value.any { it.title == "Fish market" } }
+    }
+
+    @Test
+    fun anExpenseSavedInTheBackgroundOpensItself() = appTest {
+        openMoney()
+        startExpense(title = "Fish market")
+        savesInTheBackground(button = "save_expense")
+        awaitLoadedDestination("expense_details_content")
+        onNodeWithText("Fish market").assertExists()
+        onNodeWithText(ALREADY_SAVED).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("expenses_content")
+        assertEquals(1, nest.expenses.value.count { it.title == "Fish market" })
+    }
+
+    @Test
+    fun anExpenseAddedOnHomeAndSavedInTheBackgroundOpensItselfInMoney() = appTest {
+        startExpense(title = "Fish market", button = "home_add_expense")
+        savesInTheBackground(button = "save_expense")
+        awaitLoadedDestination("expense_details_content")
+        onNodeWithText(ALREADY_SAVED).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("expenses_content")
+        onNodeWithTag("navigation_home").performClick()
+        awaitLoadedDestination("home_content")
+    }
+
+    @Test
+    fun aPaymentSavedInTheBackgroundOpensItself() = appTest {
+        openMoney()
+        onNodeWithTag("settle_up").performClick()
+        awaitLoadedDestination("settle_up_content")
+        onAllNodesWithTag("record_payment").onFirst().performClick()
+        awaitTag("repayment_amount")
+        onNodeWithTag("repayment_amount").performTextReplacement("4.20")
+        savesInTheBackground(button = "record_repayment_submit")
+        awaitLoadedDestination("payment_details_content")
+        onNodeWithText(ALREADY_SAVED).assertExists()
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("settle_up_content")
+    }
+
+    @Test
+    fun anAccountSavedInTheBackgroundOpensItself() = appTest {
+        openMoney()
+        onNodeWithTag("balances_actions").performClick()
+        onNodeWithText("All accounts").performClick()
+        onNodeWithText("New trip or event").performClick()
+        awaitTag("account_name")
+        onNodeWithTag("account_name").performTextReplacement("Ski trip")
+        savesInTheBackground(button = "save_expense_account")
+        awaitTag("account_name")
+        onNodeWithTag("account_name").assertTextContains("Ski trip")
+        onNodeWithText(ALREADY_SAVED).assertExists()
+        onNodeWithText("Edit account").assertExists()
     }
 
     @Test
@@ -361,14 +417,23 @@ class RestoredPlaceUiTest {
         onNodeWithTag(field).assertTextContains(text)
     }
 
+    /** The phone keeps the form as it is, and the save that was tapped still finishes. */
+    private fun ComposeUiTest.savesInTheBackground(button: String) {
+        waitForIdle()
+        app.background(test = this)
+        onNodeWithTag(button).performClick()
+        waitForIdle()
+        app.restart(test = this)
+    }
+
     private fun ComposeUiTest.openMoney() {
         awaitTag("navigation_money")
         onNodeWithTag("navigation_money").performClick()
         awaitLoadedDestination("expenses_content")
     }
 
-    private fun ComposeUiTest.startExpense(title: String) {
-        onNodeWithTag("add_expense").performClick()
+    private fun ComposeUiTest.startExpense(title: String, button: String = "add_expense") {
+        onNodeWithTag(button).performClick()
         awaitTag("expense_title")
         if (title.isEmpty()) return
         onNodeWithTag("expense_title").performTextInput(title)
@@ -383,6 +448,8 @@ class RestoredPlaceUiTest {
     }
 
     private companion object {
+        const val ALREADY_SAVED =
+            "This was already saved before Loom closed. Check it, as later changes may be missing."
         const val CHANGED = "This changed while you were away. Check it before you save."
     }
 }

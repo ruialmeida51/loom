@@ -46,7 +46,7 @@ class AccountDraftRestoreTest {
     private var stored: ExpenseAccountDomain? = null
 
     @Test
-    fun anAccountWhoseAnswerNeverCameIsDoneOnceItIsFound() = draftTest {
+    fun anAccountThatHadBeenSavedOpensInsteadOfItsForm() = draftTest {
         val before = open(phone)
         before.onNameChanged("Ski trip ")
         runCurrent()
@@ -60,7 +60,10 @@ class AccountDraftRestoreTest {
 
         stored = account.copy(version = 1)
         val after = open(closeApp())
-        assertEquals(RedirectTo.Saved(accountId = account.id), after.state.value.redirectTo)
+        assertEquals(
+            RedirectTo.AlreadySaved(accountId = account.id),
+            after.state.value.redirectTo,
+        )
     }
 
     @Test

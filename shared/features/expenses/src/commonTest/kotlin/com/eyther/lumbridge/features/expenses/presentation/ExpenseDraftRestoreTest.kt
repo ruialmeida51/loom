@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -50,7 +51,15 @@ class ExpenseDraftRestoreTest {
         // The app closes before the rate is in.
         before.onEntryCurrencyChanged("GBP")
 
-        val after = open(closeApp())
+        val restored = closeApp()
+        assertTrue(open(restored).state.value.photoNotKept)
+        // Closed a second time without having added it again.
+        val after = open(
+            SavedStateHandle.createHandle(
+                restoredState = restored.savedStateProvider().saveState(),
+                defaultState = null,
+            ),
+        )
         assertEquals("Fish market", after.state.value.title)
         assertEquals("1.1546", after.state.value.rate)
         assertNull(after.state.value.receiptPhoto)
@@ -63,20 +72,7 @@ class ExpenseDraftRestoreTest {
     }
 
     @Test
-    fun anExpenseThatWasSavedLeavesTheFormInsteadOfStartingAnother() = draftTest {
-        val before = open(phone)
-        before.onTitleChanged("Fish market")
-        before.onAmountChanged("48.00")
-        runCurrent()
-        before.onSave()
-        runCurrent()
-        assertNotNull(fixture.saved)
-
-        assertEquals(RedirectTo.Saved, open(closeApp()).state.value.redirectTo)
-    }
-
-    @Test
-    fun anExpenseWhoseAnswerNeverCameIsDoneOnceItIsFound() = draftTest {
+    fun anExpenseThatHadBeenSavedOpensInsteadOfItsForm() = draftTest {
         val before = open(phone)
         before.onTitleChanged("Fish market ")
         before.onAmountChanged("48")
@@ -93,11 +89,19 @@ class ExpenseDraftRestoreTest {
         assertFalse(stillNew.state.value.editing)
 
         fixture.loadedExpense = fixture.saved?.copy(title = "Fish market", version = 1)
-        assertEquals(RedirectTo.Saved, open(closeApp()).state.value.redirectTo)
+        val after = open(closeApp())
+        val id = fixture.saved?.id.orEmpty()
+        assertEquals(
+            RedirectTo.AlreadySaved(accountId = "home", expenseId = id, photoMayBeMissing = false),
+            after.state.value.redirectTo,
+        )
+        after.onNavigationHandled()
+        runCurrent()
+        assertNull(after.state.value.redirectTo)
     }
 
     @Test
-    fun anExpenseSavedWithoutItsPhotoComesBackToSaySo() = draftTest {
+    fun anExpenseSavedWithoutItsPhotoSaysSo() = draftTest {
         val before = open(phone)
         before.onTitleChanged("Fish market")
         before.onAmountChanged("48.00")
@@ -109,19 +113,67 @@ class ExpenseDraftRestoreTest {
         assertTrue(before.state.value.receiptPending)
 
         fixture.loadedExpense = fixture.saved?.copy(version = 1)
-        val after = open(closeApp())
-        assertNull(after.state.value.redirectTo)
-        assertTrue(after.state.value.photoNotKept)
-        assertTrue(after.state.value.receiptReady)
-        fixture.receipts.saveError = null
-        after.onReceiptPicked(byteArrayOf(1, 2, 3))
+        val redirect = open(closeApp()).state.value.redirectTo
+        assertTrue(assertIs<RedirectTo.AlreadySaved>(redirect).photoMayBeMissing)
+    }
+
+    @Test
+    fun aSavedExpenseClosesItsFormOnce() = draftTest {
+        val before = open(phone)
+        before.onTitleChanged("Fish market")
+        before.onAmountChanged("48.00")
         runCurrent()
-        assertFalse(after.state.value.photoNotKept)
-        after.onSave()
+        before.onSave()
         runCurrent()
-        assertEquals(1, fixture.saved?.version, "It corrects the saved expense")
-        assertEquals(fixture.saved?.id, fixture.receipts.receipt?.expenseId)
+
+        fixture.loadedExpense = fixture.saved?.copy(version = 1)
+        val after = fixture.viewModel(savedStateHandle = closeApp())
+        store.put("after", after)
         assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+        after.onNavigationHandled()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { after.state.collect() }
+        runCurrent()
+        assertNull(after.state.value.redirectTo)
+    }
+
+    @Test
+    fun aKeptExpenseWaitsForItsPeopleBeforeItCanBeChanged() = draftTest {
+        open(phone).onTitleChanged("Fish market")
+        runCurrent()
+
+        fixture.accountResult =
+            CompletableDeferred(AppResult.Failure(CommonError.NoConnection()))
+        val waiting = closeApp()
+        val offline = open(waiting)
+        assertFalse(offline.state.value.readyForInput)
+        assertNotNull(offline.state.value.error)
+        // Closed again before it could load: it is still there.
+        val closedAgain = SavedStateHandle.createHandle(
+            restoredState = waiting.savedStateProvider().saveState(),
+            defaultState = null,
+        )
+        fixture.accountResult = CompletableDeferred(AppResult.Success(fixture.account))
+        val after = open(closedAgain)
+        assertTrue(after.state.value.readyForInput)
+        assertEquals("Fish market", after.state.value.title)
+    }
+
+    @Test
+    fun whatIsTypedWhileThePeopleLoadIsKeptToo() = draftTest {
+        fixture.accountResult = CompletableDeferred()
+        val before = open(phone)
+        assertTrue(before.state.value.readyForInput)
+        before.onTitleChanged("Fish market")
+        runCurrent()
+        val saved = closeApp()
+        fixture.accountResult.complete(AppResult.Success(fixture.account))
+        runCurrent()
+        assertEquals("Fish market", before.state.value.title)
+        assertEquals(setOf("you", "alex"), before.state.value.split.participants)
+
+        val after = open(saved)
+        assertEquals("Fish market", after.state.value.title)
+        assertEquals(setOf("you", "alex"), after.state.value.split.participants)
     }
 
     @Test
@@ -150,7 +202,7 @@ class ExpenseDraftRestoreTest {
     }
 
     @Test
-    fun anEditThatDidArriveIsDoneWithoutANotice() = draftTest {
+    fun anEditComesBackEvenIfItDidArrive() = draftTest {
         fixture.loadedExpense = dinner
         val before = open(phone, expenseId = dinner.id)
         before.onTitleChanged("Dinner out")
@@ -161,8 +213,12 @@ class ExpenseDraftRestoreTest {
 
         fixture.loadedExpense = fixture.saved?.copy(version = 2)
         val after = open(closeApp(), expenseId = dinner.id)
-        assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
-        assertNull(after.state.value.notice)
+        assertNull(after.state.value.redirectTo)
+        assertEquals("Dinner out", after.state.value.title)
+        fixture.saveResult = AppResult.Success(Unit)
+        after.onSave()
+        runCurrent()
+        assertEquals(2, fixture.saved?.version)
     }
 
     @Test

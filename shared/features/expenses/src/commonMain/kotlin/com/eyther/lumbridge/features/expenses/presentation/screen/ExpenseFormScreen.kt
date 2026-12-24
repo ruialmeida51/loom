@@ -60,6 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ExpenseFormScreen(
     viewModel: ExpenseFormScreenViewModelContract,
     onSaved: () -> Unit,
+    onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onEditSplit: (amountMinor: Long) -> Unit,
     onChooseDate: () -> Unit,
     onViewReceipt: () -> Unit = {},
@@ -74,6 +75,14 @@ fun ExpenseFormScreen(
             ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved()
+            }
+            is ExpenseFormScreenViewModelContract.RedirectTo.AlreadySaved -> {
+                viewModel.onNavigationHandled()
+                onAlreadySaved(
+                    redirect.accountId,
+                    redirect.expenseId,
+                    redirect.photoMayBeMissing,
+                )
             }
             is ExpenseFormScreenViewModelContract.RedirectTo.EditSplit -> {
                 viewModel.onNavigationHandled()
@@ -116,7 +125,7 @@ fun ExpenseFormScreen(
         equalShare = state.equalShare,
         onSplitParticipant = viewModel::onSplitParticipantToggled,
         editing = state.editing,
-        readyForInput = !state.editing || state.expense != null,
+        readyForInput = state.readyForInput,
         loading = state.loading,
         busy = state.busy,
         canSave = state.canSave && !pickers.reading,

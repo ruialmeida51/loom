@@ -31,7 +31,7 @@ class PaymentDraftRestoreTest {
     private val phone = SavedStateHandle()
 
     @Test
-    fun aNewPaymentWhoseAnswerNeverCameIsDoneOnceItIsFound() = draftTest {
+    fun aPaymentThatHadBeenSavedOpensInsteadOfItsForm() = draftTest {
         fixture.source.payment = null
         fixture.source.mutationError = CommonError.NoConnection()
         val before = open(phone, editing = false)
@@ -45,11 +45,31 @@ class PaymentDraftRestoreTest {
         assertNull(stillNew.state.value.redirectTo)
         assertEquals("4.2", stillNew.state.value.amount)
 
-        fixture.source.payment = fixture.source.savedPayments.single().copy(version = 1)
+        val sent = fixture.source.savedPayments.single()
+        fixture.source.payment = sent.copy(version = 1)
         assertEquals(
-            RedirectTo.Saved,
+            RedirectTo.AlreadySaved(accountId = sent.accountId, paymentId = sent.id),
             open(closeApp(), editing = false).state.value.redirectTo,
         )
+    }
+
+    @Test
+    fun aSavedPaymentClosesItsFormOnce() = draftTest {
+        fixture.source.payment = null
+        val before = open(phone, editing = false)
+        before.onAmountChanged("4.20")
+        runCurrent()
+        before.onSave()
+        runCurrent()
+
+        val after = fixture.form(editing = false, savedStateHandle = closeApp())
+        store.put("after", after)
+        assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+        after.onNavigationHandled()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { after.state.collect() }
+        advanceTimeBy(FIRST_LOAD)
+        runCurrent()
+        assertNull(after.state.value.redirectTo)
     }
 
     @Test

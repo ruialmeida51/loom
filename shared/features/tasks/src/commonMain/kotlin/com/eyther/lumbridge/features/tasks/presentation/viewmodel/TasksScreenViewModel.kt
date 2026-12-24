@@ -236,7 +236,6 @@ class TasksScreenViewModel(
     /** Opens the form with [initial], or with what was typed before the app was closed. */
     private fun openForm(id: String, task: TaskDomain?, initial: InnerInputState) {
         val draft = savedDraft.open(recordId = id, isNew = task == null, initial = initial)
-        if (draft.isSaved) return
         formTaskId = id
         inputState.value = draft.input
         mutableState.update { oldState ->
@@ -277,15 +276,6 @@ class TasksScreenViewModel(
             takesTurns = takesTurns,
         )
     }
-
-    /** What the server will have, in the words of [toInput]. */
-    private fun InnerInputState.asSaved(takesTurns: Boolean): InnerInputState =
-        copy(
-            title = title.trim(),
-            date = if (hasDueDate) date else null,
-            time = if (hasDueDate) time else InnerInputState().time,
-            takesTurns = takesTurns,
-        )
 
     override fun onTitleChanged(value: String) {
         logManager.debug(TAG, "📝 onTitleChanged()")
@@ -562,7 +552,6 @@ class TasksScreenViewModel(
             val takesTurns = input.takesTurns && state.value.canTakeTurns
             val memberIds = state.value.members.map { it.id }
             val date = if (input.hasDueDate) state.value.date else null
-            savedDraft.markSaving(record = input.copy(date = date).asSaved(takesTurns = takesTurns))
             when (
                 val result = if (editing != null) {
                     updateTaskUseCase(

@@ -83,7 +83,9 @@ class RecurringExpenseFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onTitleChanged(value: String) {
@@ -169,7 +171,6 @@ class RecurringExpenseFormScreenViewModel(
                     splitMethod = input.split.method,
                     splitValues = input.split.values,
                 )
-                savedDraft.markSaving(record = changed.toInput(currency = currency))
                 saveRecurringExpenseUseCase(rule = changed).getOrThrow()
             }
             if (result is AppResult.Success) savedDraft.markSaved()
@@ -266,7 +267,6 @@ class RecurringExpenseFormScreenViewModel(
                 } else {
                     draft.notice
                 },
-                redirectTo = if (draft.isSaved) RedirectTo.Saved else oldState.redirectTo,
             )
         }
     }
