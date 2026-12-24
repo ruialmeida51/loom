@@ -59,6 +59,13 @@ class ShedBattleTest {
     }
 
     @Test
+    fun twoWhoMeetCanAlwaysReachEachOther() {
+        for (role in RoleDomain.entries) {
+            assertTrue(ShedTuning.role(role).range > ShedTuning.GAP)
+        }
+    }
+
+    @Test
     fun theShelfTakesTheNewestTurretInsteadOfTheOldest() {
         val start = StreetDomain(
             age = AgeDomain.HAUNT,
