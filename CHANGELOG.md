@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.34] - 2026-12-24
+
 - Money is easier to read: your balance, then what you lent or owe on each expense.
 - Plan: swipe a chore left to delete it, or hold one to pick several.
 - Quiet Colours: twelve new paintings with smaller pieces.
