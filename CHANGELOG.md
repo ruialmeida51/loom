@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Money: regular bills sit beside expenses, with what they cost a month and your part.
+- Home: swipe sideways through the news.
+- Plan: only chores. Home still tells you when a bill is due.
+- Games: a grown-up cast with new jokes, and a sound button inside every game.
+- Games use less battery when nothing moves or while paused.
+- Quiet Colours: 12 new pictures, from Kyoto to the Douro.
+
 ## [4.0.34] - 2026-12-24
 
 - Money is easier to read: your balance, then what you lent or owe on each expense.
