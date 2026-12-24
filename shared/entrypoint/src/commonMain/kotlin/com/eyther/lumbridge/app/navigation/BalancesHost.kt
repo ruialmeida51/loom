@@ -437,6 +437,12 @@ private fun HandleRedirects(
                 navigator.navigateTo(BalancesDestination.Balances)
                 onRedirectHandled()
             }
+            is RedirectTo.Bills -> {
+                onAccountSelected(redirectTo.accountId)
+                navigator.resetTo(BalancesDestination.Overview)
+                navigator.navigateTo(BalancesDestination.Recurring)
+                onRedirectHandled()
+            }
             is RedirectTo.Tasks,
             is RedirectTo.Dinner,
             is RedirectTo.Savings,

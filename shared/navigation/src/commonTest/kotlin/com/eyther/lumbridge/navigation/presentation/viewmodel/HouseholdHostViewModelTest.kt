@@ -67,6 +67,21 @@ class HouseholdHostViewModelTest {
     }
 
     @Test
+    fun aBillOnHomeOpensTheEverydayAccountsBills() = runTest {
+        withHost { viewModel ->
+            PendingPush.open(householdId = OTHER_HOME, route = "savings")
+            viewModel.onOpenBills()
+            runCurrent()
+            assertEquals(RedirectTo.Bills(accountId = HOME), viewModel.state.value.redirectTo)
+
+            viewModel.onNavigationHandled()
+            runCurrent()
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(PendingPush.destination.value)
+        }
+    }
+
+    @Test
     fun whatLoomCannotOpenIsIgnored() = runTest {
         PendingPush.open(householdId = HOME, route = "calendar")
         assertNull(PendingPush.destination.value)

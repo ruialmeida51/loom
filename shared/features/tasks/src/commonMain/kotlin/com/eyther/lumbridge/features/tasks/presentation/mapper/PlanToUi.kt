@@ -3,8 +3,6 @@ package com.eyther.lumbridge.features.tasks.presentation.mapper
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarUi
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
-import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
-import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanDayUi
@@ -16,17 +14,14 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 /**
- * Lays open [chores] and [bills] out around the [selected] day. Both arrive soonest first. With
- * [onlyMine], a chore that goes round shows on the days it is this person's turn, and a bill shows
- * when they pay it.
+ * Lays open [chores] out around the [selected] day. They arrive soonest first. With [onlyMine], a
+ * chore that goes round shows on the days it is this person's turn.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
-    bills: List<RecurringExpenseDomain>,
     onlyMine: Boolean,
     members: List<MemberDomain>,
     userId: String,
-    currency: String,
     timeZone: String,
     today: LocalDate,
     selected: LocalDate,
@@ -48,23 +43,9 @@ internal fun planUi(
             )
         }
         .filter { !onlyMine || it.isMine }
-    val shownBills = bills.filter { !onlyMine || it.paidBy == userId }
-    val billDays = shownBills.flatMap { bill ->
-        // The next one is always known, however far away it is.
-        bill.datesUntil(maxOf(horizon, bill.nextOn)).map { date ->
-            PlanItemUi.Bill(
-                id = bill.id,
-                title = bill.title,
-                amount = MoneyDomain(bill.amountMinor, currency).formattedMagnitude(),
-                payer = members.firstOrNull { it.id == bill.paidBy },
-                paidByYou = bill.paidBy == userId,
-                day = PlanDayUi(date = date, daysFromToday = today.daysUntil(date)),
-            )
-        }
-    }
-    val dated = (open + repeats + billDays).filter { it.day != null }
+    val dated = (open + repeats).filter { it.day != null }
     // Each thing once: a repeat only shows on its own day.
-    val otherDays = (open + billDays.distinctBy { it.id })
+    val otherDays = open
         .filter { it.day?.date != selected }
         .sortedBy { it.day?.date }
 

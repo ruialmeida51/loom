@@ -86,16 +86,17 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
 follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
 sit up to four dated things in one card, chores and bills together (a bill only in its last week),
-two `ToneCard` tiles for Shopping and Money, and one News story. Tapping a block opens its tab. Adding
+two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
+one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens the regular bills. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the labelled Chore FAB. A household with
 nothing in it yet gets three first steps instead of empty blocks.
 `LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills,
 butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
-Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say what kind of thing it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Kind filters appear only when there is more than one kind to show. A tab with nothing on it uses `DrawnEmptyState`.
+Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say what kind of thing it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Bills belong to Money and never appear here; Home tells when one is due. A tab with nothing on it uses `DrawnEmptyState`.
 A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
-Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar, filters and add button step aside, and Mark done and Delete sit below the list. Bills and later repeats fade and cannot be chosen.
+Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar and add button step aside, and Mark done and Delete sit below the list. Later repeats fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
 Home, Plan and Money share one labelled add FAB outside the skeleton overlay, with matching list clearance.
 News is manually scrolled, never auto-advances, and does not gate household content.
@@ -103,7 +104,7 @@ News is manually scrolled, never auto-advances, and does not gate household cont
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
 Read 20 articles per page with an explicit Load more action; append failures retain existing rows
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
-until refresh or returning from Manage feeds, while Home shows the newest story.
+until refresh or returning from Manage feeds, while Home shows the newest six.
 Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
 pending or failed subscriptions remain visible even without articles.
 

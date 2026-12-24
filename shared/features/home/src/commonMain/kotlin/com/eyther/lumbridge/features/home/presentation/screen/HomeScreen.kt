@@ -15,6 +15,7 @@ import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
+import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
@@ -22,8 +23,8 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
-import com.eyther.lumbridge.features.feed.presentation.components.ArticleRow
-import com.eyther.lumbridge.features.feed.presentation.components.ArticleRowLoading
+import com.eyther.lumbridge.features.feed.presentation.components.FeedPreview
+import com.eyther.lumbridge.features.feed.presentation.components.FeedPreviewLoading
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.home_add_chore
@@ -55,6 +56,7 @@ fun HomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onBills: () -> Unit,
     onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddChore: () -> Unit,
@@ -93,7 +95,7 @@ fun HomeScreen(
             balance = state.balance,
             balanceLoading = state.balanceLoading || state.balanceRefreshing,
             balanceError = state.balanceError,
-            article = state.article,
+            articles = state.articles,
             feedLoading = state.feedLoading,
             feedRefreshing = state.feedRefreshing,
             feedError = state.feedError,
@@ -106,6 +108,7 @@ fun HomeScreen(
             onPlan = onPlan,
             onShopping = onShopping,
             onMoney = onMoney,
+            onBills = onBills,
             onDinner = onDinner,
             onInvite = onInvite,
             onAddItem = onAddItem,
@@ -134,7 +137,7 @@ private fun InnerHomeScreen(
     balance: HomeBalanceUi?,
     balanceLoading: Boolean,
     balanceError: TextResource?,
-    article: ArticlePreviewUi?,
+    articles: ImmutableList<ArticlePreviewUi>,
     feedLoading: Boolean,
     feedRefreshing: Boolean,
     feedError: TextResource?,
@@ -147,6 +150,7 @@ private fun InnerHomeScreen(
     onPlan: () -> Unit,
     onShopping: () -> Unit,
     onMoney: () -> Unit,
+    onBills: () -> Unit,
     onDinner: () -> Unit,
     onInvite: () -> Unit,
     onAddItem: () -> Unit,
@@ -189,7 +193,7 @@ private fun InnerHomeScreen(
                         HomeNextCard(
                             next = next,
                             onPlan = onPlan,
-                            onMoney = onMoney,
+                            onBills = onBills,
                             onDinner = onDinner,
                         )
                     }
@@ -238,7 +242,7 @@ private fun InnerHomeScreen(
         }
         item(key = "news") {
             HomeNews(
-                article = article,
+                articles = articles,
                 loading = feedLoading,
                 refreshing = feedRefreshing,
                 error = feedError,
@@ -252,10 +256,10 @@ private fun InnerHomeScreen(
     }
 }
 
-/** One story and the way to the rest; a household without sources is offered some. */
+/** The newest stories and the way to the rest; a household without sources is offered some. */
 @Composable
 private fun HomeNews(
-    article: ArticlePreviewUi?,
+    articles: ImmutableList<ArticlePreviewUi>,
     loading: Boolean,
     refreshing: Boolean,
     error: TextResource?,
@@ -266,7 +270,7 @@ private fun HomeNews(
     onOpenStory: (url: String) -> Unit,
 ) {
     val busy = loading || refreshing
-    val hasNoStories = feedLoaded && article == null
+    val hasNoStories = feedLoaded && articles.isEmpty()
     if (hasNoStories && error == null && !busy) {
         ToneNavigationCard(
             modifier = Modifier.testTag("home_pick_news"),
@@ -285,18 +289,24 @@ private fun HomeNews(
             onAction = onFeed,
         )
         when {
-            article != null ->
+            articles.isNotEmpty() ->
                 RefreshSkeletonContent(
+                    modifier = Modifier.bleedHorizontally(LoomSpacing.content),
                     isRefreshing = refreshing,
-                    skeleton = { ArticleRowLoading(Modifier.fillMaxSize()) },
+                    skeleton = {
+                        FeedPreviewLoading(
+                            modifier = Modifier.fillMaxSize(),
+                            alone = articles.size == 1,
+                        )
+                    },
                 ) {
-                    ArticleRow(
+                    FeedPreview(
                         modifier = Modifier.testTag("home_feed_preview"),
-                        article = article,
-                        onOpen = { onOpenStory(article.url) },
+                        articles = articles,
+                        onOpen = { article -> onOpenStory(article.url) },
                     )
                 }
-            busy -> ArticleRowLoading()
+            busy -> FeedPreviewLoading(Modifier.bleedHorizontally(LoomSpacing.content))
         }
         error?.let {
             HomeSectionError(

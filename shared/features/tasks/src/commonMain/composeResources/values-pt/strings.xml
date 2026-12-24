@@ -52,17 +52,12 @@
     <string name="plan_title">Plano</string>
     <string name="plan_only_mine">Só o meu</string>
     <string name="plan_add_chore">Adicionar tarefa</string>
-    <string name="plan_kind_all">Tudo</string>
-    <string name="plan_kind_chores">Tarefas</string>
-    <string name="plan_kind_bills">Contas</string>
     <string name="plan_overdue">Em atraso</string>
     <string name="plan_coming_up">A seguir</string>
     <string name="plan_any_time">Quando calhar</string>
     <string name="plan_day_empty">Nada planeado.</string>
     <string name="plan_empty_title">Nada para fazer</string>
     <string name="plan_empty_message">Aproveita, ou adiciona algo com +.</string>
-    <string name="plan_bill_you_pay">pagas tu</string>
-    <string name="plan_bill_pays">paga %1$s</string>
     <string name="task_every_day">todos os dias</string>
     <string name="task_every_week">todas as semanas</string>
     <string name="task_every_month">todos os meses</string>

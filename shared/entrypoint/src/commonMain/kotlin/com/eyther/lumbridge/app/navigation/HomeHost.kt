@@ -42,6 +42,7 @@ internal fun HomeHost(
     onShopping: () -> Unit,
     onPlan: () -> Unit,
     onMoney: () -> Unit,
+    onBills: () -> Unit,
     onDinner: () -> Unit,
     onInvite: () -> Unit,
 ) {
@@ -76,6 +77,7 @@ internal fun HomeHost(
                                 onPlan = onPlan,
                                 onInvite = onInvite,
                                 onMoney = onMoney,
+                                onBills = onBills,
                                 onDinner = onDinner,
                                 onAddExpense = {
                                     navigator.navigateTo(

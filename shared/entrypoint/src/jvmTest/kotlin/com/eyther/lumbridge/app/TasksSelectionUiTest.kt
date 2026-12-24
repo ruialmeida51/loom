@@ -84,7 +84,6 @@ class TasksSelectionUiTest {
             onNodeWithContentDescription("Take the recycling out").assertIsOn()
             onNodeWithTag("add_task").assertDoesNotExist()
             onNodeWithTag("calendar_toggle").assertDoesNotExist()
-            onNodeWithTag("plan_kind_all").assertDoesNotExist()
             onNodeWithContentDescription("Water the plants").assertIsOff().performClick()
             onNodeWithText("2 selected").assertIsDisplayed()
             capture("tasks-selection")

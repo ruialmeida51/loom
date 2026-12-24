@@ -43,12 +43,12 @@ import org.jetbrains.compose.resources.stringResource
 private val NextRowHeight = 56.dp
 private val NextAvatarSize = 28.dp
 
-/** What is coming up, to read rather than tick: each row opens the tab it lives in. */
+/** What is coming up, to read rather than tick: each row opens where it lives. */
 @Composable
 internal fun HomeNextCard(
     next: ImmutableList<HomeNextUi>,
     onPlan: () -> Unit,
-    onMoney: () -> Unit,
+    onBills: () -> Unit,
     onDinner: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +58,7 @@ internal fun HomeNextCard(
             when (item) {
                 is HomeNextUi.Chore -> ChoreRow(chore = item, onClick = onPlan)
                 is HomeNextUi.Dinner -> DinnerRow(dinner = item, onClick = onDinner)
-                is HomeNextUi.Bill -> BillRow(bill = item, onClick = onMoney)
+                is HomeNextUi.Bill -> BillRow(bill = item, onClick = onBills)
             }
         }
     }
