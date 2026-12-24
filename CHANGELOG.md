@@ -5,7 +5,7 @@
 - Money is easier to read: your balance, then what you lent or owe on each expense.
 - Plan: swipe a chore left to delete it, or hold one to select several.
 - Quiet Colours: twelve new paintings with smaller pieces.
-- War of the Sheds no longer freezes.
+- War of the Sheds no longer freezes, and hits land harder.
 - Games: real sounds, music and vibration.
 - The Cat Did It: five places that each play differently, chases, bigger power-ups and a shop.
 

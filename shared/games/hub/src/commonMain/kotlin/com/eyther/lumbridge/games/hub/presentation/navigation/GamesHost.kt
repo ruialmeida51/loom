@@ -49,7 +49,7 @@ fun GamesHost(onBack: () -> Unit) {
     val viewModel: GamesScreenViewModelContract = koinViewModel()
     val haptics = LocalHapticFeedback.current
     val sounds = remember(viewModel, haptics) {
-        GameSounds(onPlay = viewModel::play, buzzer = GameBuzzer(haptics = haptics))
+        GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = viewModel::play)
     }
     val music = state.getActiveBackStack()?.lastOrNull().music()
     LifecycleResumeEffect(music) {

@@ -8,8 +8,8 @@ private const val FAINT = 0.4f
 
 /** What a board uses to be heard, and felt. */
 class GameSounds(
-    private val onPlay: (sound: GameSoundDomain, step: Int, volume: Float) -> Unit,
     private val buzzer: GameBuzzer? = null,
+    private val onPlay: (sound: GameSoundDomain, step: Int, volume: Float) -> Unit,
 ) {
     // The step is how far up the scale, from 0. Something that keeps going climbs.
     fun play(sound: GameSoundDomain, step: Int = 0, volume: Float = USUAL) {
@@ -20,4 +20,4 @@ class GameSounds(
 }
 
 // Silent unless somebody around the game provides it.
-val LocalGameSounds = staticCompositionLocalOf { GameSounds(onPlay = { _, _, _ -> }) }
+val LocalGameSounds = staticCompositionLocalOf { GameSounds { _, _, _ -> } }

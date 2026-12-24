@@ -13,6 +13,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.shedwar.domain.battle.ShedBattle
+import kotlin.math.sin
 
 /**
  * The garden while two sheds fight over it.
@@ -44,7 +45,7 @@ internal class ShedScene(
         camera.keepWithin(area.width)
         val left = camera.at - area.center.x
         val view = area.translate(Offset(x = left, y = 0f))
-        translate(left = -left) {
+        translate(left = -left, top = sin(seconds * 70) * effects.quake * QUAKE) {
             drawAge(view)
             drawFightersAndSheds()
             for (leaver in effects.leavers) drawLeaver(leaver)
@@ -107,7 +108,7 @@ internal class ShedScene(
     private fun DrawScope.drawLeaver(leaver: Leaver) {
         val fighter = leaver.fighter
         val at = Offset(
-            x = fighter.at - fighter.ahead * leaver.back,
+            x = leaver.from - fighter.ahead * leaver.back,
             y = Garden.GROUND - 26 + leaver.depth - leaver.lift,
         )
         if (leaver.taken) {
@@ -117,7 +118,7 @@ internal class ShedScene(
                     startY = -80f,
                     endY = Garden.GROUND,
                 ),
-                topLeft = Offset(x = fighter.at - 24, y = -80f),
+                topLeft = Offset(x = leaver.from - 24, y = -80f),
                 size = Size(width = 48f, height = Garden.GROUND + 80),
                 alpha = leaver.fade,
             )
@@ -149,5 +150,6 @@ internal class ShedScene(
 
     private companion object {
         const val FAR_APART = 330f
+        const val QUAKE = 5f
     }
 }
