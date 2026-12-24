@@ -15,6 +15,7 @@ import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
@@ -37,6 +38,7 @@ class GamesScreenViewModel(
     private val playSoundUseCase: PlaySoundUseCase,
     private val getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
     private val turnMusicUseCase: TurnMusicUseCase,
+    private val turnAllSoundUseCase: TurnAllSoundUseCase,
     private val playMusicUseCase: PlayMusicUseCase,
     private val runSoundsUseCase: RunSoundsUseCase,
     private val sendBestsUseCase: SendBestsUseCase,
@@ -115,6 +117,12 @@ class GamesScreenViewModel(
         logManager.debug(TAG, "📝 onMusicTurned()")
 
         launch { turnMusicUseCase(on = !state.value.musicOn) }
+    }
+
+    override fun onAllSoundTurned() {
+        logManager.debug(TAG, "📝 onAllSoundTurned()")
+
+        launch { turnAllSoundUseCase() }
     }
 
     override fun onMusicChanged(music: GameMusicDomain?) {

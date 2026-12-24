@@ -14,6 +14,9 @@ abstract class GamesScreenViewModelContract : LoomViewModel() {
 
     abstract fun onMusicTurned()
 
+    /** The noises and the music together, from inside a game. */
+    abstract fun onAllSoundTurned()
+
     /** @param music nothing stops the tune. */
     abstract fun onMusicChanged(music: GameMusicDomain?)
 

@@ -11,4 +11,6 @@ data class GamesState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val loadError: TextResource? = null,
-)
+) {
+    val anythingHeard: Boolean = soundOn || musicOn
+}

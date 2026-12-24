@@ -31,7 +31,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HighScoresScreen(viewModel: GamesScreenViewModelContract, onBack: () -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    GameScaffold(title = stringResource(Res.string.high_scores), onBack = onBack) { padding ->
+    GameScaffold(
+        title = stringResource(Res.string.high_scores),
+        onBack = onBack,
+        hasSound = false,
+    ) { padding ->
         PullToRefreshContentContainer(
             modifier = Modifier.padding(padding),
             isRefreshing = state.refreshing,

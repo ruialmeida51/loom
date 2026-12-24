@@ -69,6 +69,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_time
 import com.eyther.lumbridge.core.generated.resources.icon_tip
 import com.eyther.lumbridge.core.generated.resources.icon_travel
 import com.eyther.lumbridge.core.generated.resources.icon_trophy
+import com.eyther.lumbridge.core.generated.resources.icon_undo
 import com.eyther.lumbridge.core.generated.resources.icon_visible
 import com.eyther.lumbridge.core.generated.resources.icon_wifi
 import org.jetbrains.compose.resources.stringResource
@@ -137,6 +138,7 @@ fun LoomIcon(
             Glyph.SOUND, Glyph.SOUND_OFF -> Res.string.icon_sound
             Glyph.MUSIC, Glyph.MUSIC_OFF -> Res.string.icon_music
             Glyph.CLOSE -> Res.string.icon_close
+            Glyph.UNDO -> Res.string.icon_undo
         },
     )
     Canvas(
@@ -795,6 +797,17 @@ fun LoomIcon(
                         )
                     }
                 }
+            }
+            Glyph.UNDO -> {
+                val back = Path().apply {
+                    moveTo(4 * s, 9 * s)
+                    lineTo(14.5f * s, 9 * s)
+                    cubicTo(21.5f * s, 9 * s, 21.5f * s, 19.5f * s, 14.5f * s, 19.5f * s)
+                    lineTo(9 * s, 19.5f * s)
+                }
+                drawPath(back, tint, style = Stroke(1.7f * s, cap = StrokeCap.Round))
+                line(4f, 9f, 8.5f, 4.5f)
+                line(4f, 9f, 8.5f, 13.5f)
             }
             Glyph.HEART -> {
                 val heart = Path().apply {

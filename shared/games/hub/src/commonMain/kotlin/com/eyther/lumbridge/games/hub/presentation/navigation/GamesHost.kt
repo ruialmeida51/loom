@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.hub.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -9,11 +10,14 @@ import androidx.navigation3.runtime.NavKey
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
 import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
 import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.presentation.sound.GameBuzzer
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
+import com.eyther.lumbridge.games.common.presentation.sound.GameSoundSwitch
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSoundSwitch
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
@@ -56,7 +60,14 @@ fun GamesHost(onBack: () -> Unit) {
         viewModel.onMusicChanged(music)
         onPauseOrDispose { viewModel.onMusicChanged(null) }
     }
-    CompositionLocalProvider(LocalGameSounds provides sounds) {
+    val games by viewModel.state.platformCollectAsStateOnStart()
+    CompositionLocalProvider(
+        LocalGameSounds provides sounds,
+        LocalGameSoundSwitch provides GameSoundSwitch(
+            on = games.anythingHeard,
+            onTurned = viewModel::onAllSoundTurned,
+        ),
+    ) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
                 GamesDestination.Overview -> {

@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -29,7 +28,9 @@ import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
+import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.text.fittingSize
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +64,7 @@ internal fun BoxStatus(
             }
             FloatingSurface(Modifier.weight(1f).height(FloatingControlSize)) {
                 Row(
-                    modifier = Modifier.padding(horizontal = LoomSpacing.content),
+                    modifier = Modifier.padding(horizontal = LoomSpacing.medium),
                     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -79,11 +80,13 @@ internal fun BoxStatus(
                                 round.swaps,
                                 drawer.par,
                             ),
-                        )
-                        Spools(count = round.spools, sprites = sprites, size = 24.dp)
+                        ) {
+                            Spools(count = round.spools, sprites = sprites, size = 18.dp)
+                        }
                     }
                 }
             }
+            SoundControl()
         }
         if (drawer == null) {
             JarPill(buttons = round.buttons, sprites = sprites)
@@ -112,15 +115,31 @@ private fun RowScope.BottomlessLine(round: BoxRoundDomain, best: Int) {
 }
 
 @Composable
-private fun StatusText(title: String, text: String, modifier: Modifier = Modifier) {
+private fun StatusText(
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    beside: @Composable () -> Unit = {},
+) {
     Column(modifier) {
-        Text(text = title, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        val titleStyle = MaterialTheme.typography.labelLarge
+        val textStyle = MaterialTheme.typography.bodySmall
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                style = titleStyle,
+                autoSize = titleStyle.fittingSize(),
+                maxLines = 1,
+            )
+            beside()
+        }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodySmall,
+            style = textStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            autoSize = textStyle.fittingSize(),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

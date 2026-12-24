@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
+import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.nestguard.presentation.text.text
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGlance
@@ -56,16 +57,17 @@ internal fun BoxScope.UprightControls(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
             LeaveControl(actions.onLeave)
-            ButtonsPill(modifier = Modifier.weight(1.15f), glance = glance, sprites = sprites)
+            ButtonsPill(modifier = Modifier.weight(1.3f), glance = glance, sprites = sprites)
             LivesPill(
-                modifier = Modifier.weight(0.9f),
+                modifier = Modifier.weight(1f),
                 lives = glance.lives,
                 sprites = sprites,
             )
-            WavePill(modifier = Modifier.weight(1.5f), glance = glance)
+            WavePill(modifier = Modifier.weight(1.4f), glance = glance)
+            SoundControl()
         }
         if (note != null) GameNote(note.text())
     }
@@ -138,7 +140,10 @@ internal fun BoxScope.SidewaysControls(
             sprites = sprites,
         )
         WavePill(modifier = Modifier.fillMaxWidth(), glance = glance)
-        SpeedControl(speed = speed, onSpeed = actions.onSpeed)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SpeedControl(speed = speed, onSpeed = actions.onSpeed)
+            SoundControl()
+        }
     }
     Rail(Modifier.align(Alignment.CenterEnd)) {
         powers()

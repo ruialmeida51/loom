@@ -19,7 +19,9 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
+import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.text.fittingSize
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.leave
 import org.jetbrains.compose.resources.stringResource
@@ -36,7 +38,7 @@ internal fun ClimbHeader(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FloatingControl(
@@ -51,12 +53,12 @@ internal fun ClimbHeader(
             )
         }
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
+            val titleStyle = MaterialTheme.typography.titleLarge
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                softWrap = false,
+                style = titleStyle,
+                autoSize = titleStyle.fittingSize(),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = text,
@@ -67,5 +69,6 @@ internal fun ClimbHeader(
             )
         }
         Purse(buttons = buttons, sprites = sprites)
+        SoundControl()
     }
 }
