@@ -82,6 +82,25 @@ class HouseholdHostViewModelTest {
     }
 
     @Test
+    fun aNotificationNotShownYetOutlivesTheApp() {
+        PendingPush.open(householdId = HOME, route = "money", accountId = OTHER_HOME)
+        val waiting = PendingPush.destination.value
+        val saved = PendingPush.saved()
+        PendingPush.clear()
+        assertEquals(emptyList(), PendingPush.saved(), "One that was shown never comes back")
+
+        PendingPush.restore(saved = saved)
+        assertEquals(waiting, PendingPush.destination.value)
+        PendingPush.open(householdId = HOME, route = "tasks")
+        val newer = PendingPush.destination.value
+        PendingPush.restore(saved = saved)
+        assertEquals(newer, PendingPush.destination.value)
+        PendingPush.clear()
+        PendingPush.restore(saved = emptyList())
+        assertNull(PendingPush.destination.value)
+    }
+
+    @Test
     fun whatLoomCannotOpenIsIgnored() = runTest {
         PendingPush.open(householdId = HOME, route = "calendar")
         assertNull(PendingPush.destination.value)

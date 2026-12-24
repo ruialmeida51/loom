@@ -179,9 +179,24 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onAddRequested()")
 
         showCurrentDay()
-        // Adding while a later day is open means adding to that day.
-        val planned = state.value.selectedDay > LocalDate.parse(todayIso(context.timeZone))
-        addTask(id = newId(), date = if (planned) state.value.selectedDay else null)
+        val waiting = savedDraft.waitingRecord
+        when {
+            waiting == null -> addTask(id = newId(), date = plannedDay())
+            // What was typed before the app was closed comes first.
+            waiting.isNew -> restoreForm(items = state.value.items)
+            else -> loadWaitingRecord()
+        }
+    }
+
+    /** Adding while a later day is open means adding to that day. */
+    private fun plannedDay(): LocalDate? {
+        val today = LocalDate.parse(todayIso(context.timeZone))
+        return if (state.value.selectedDay > today) state.value.selectedDay else null
+    }
+
+    /** The form opens by itself with the list, so a list that failed is asked for again. */
+    private fun loadWaitingRecord() {
+        if (!state.value.loading) onRefresh()
     }
 
     override fun onFormClosed() {

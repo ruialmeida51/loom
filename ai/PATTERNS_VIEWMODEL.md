@@ -13,7 +13,8 @@ Reference style: authentication/presentation/viewmodel/LoginScreenViewModel.kt a
     When `mayBeOnServer`, look a new record up first, as an earlier save may have arrived.
   - Call `markSaving` with the input as the server will have it, then `markSaved`. `OpenedDraft.isSaved` means that the
     save did arrive: leave the form. Show `notice` with core's `DraftNotice`.
-  - Name the fields that only mean something together (amount, currency and split) in `linkedFields`.
+  - Name the fields that only mean something together (amount, currency and split) in `linkedFields`,
+    and those a new record only follows, such as everybody in the split, in `followingFields`.
   - A form in a sheet has null as `currentInput` while closed. Once its page's records are there, the ViewModel asks
     `takeWaitingRecord()` and opens the form on that record; one that is gone leaves just the page.
 - Read destination: launchWith for initial one-shot reads; observeWith for subscriptions. No UI startup effects.

@@ -73,9 +73,10 @@ class GetExpenseFormUseCase(
                             it.id in expense?.shares.orEmpty())
                 },
                 expense = expense,
-                accounts = when {
-                    expense != null -> emptyList()
-                    else -> accountsRequest.await().ifEmpty { listOf(account) }
+                accounts = if (expense != null) {
+                    emptyList()
+                } else {
+                    accountsRequest.await().ifEmpty { listOf(account) }
                 },
             )
         }

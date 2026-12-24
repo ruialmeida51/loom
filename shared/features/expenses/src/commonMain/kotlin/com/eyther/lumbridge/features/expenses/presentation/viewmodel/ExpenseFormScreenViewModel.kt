@@ -40,6 +40,7 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesText
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -105,6 +106,7 @@ class ExpenseFormScreenViewModel(
                 InnerInputState::split,
             ),
         ),
+        followingFields = setOf(InnerInputState::split),
         currentInput = { inputState.value },
     )
 
@@ -730,18 +732,19 @@ class ExpenseFormScreenViewModel(
         } else {
             draft.input
         }
-        val memberIds = data.members.map { it.id }.toSet() + initial.split.participants
-        val split = input.split.among(memberIds = memberIds)
-        val paidBy = if (input.paidBy in memberIds) input.paidBy else initial.paidBy
-        val somebodyLeft = split != input.split || paidBy != input.paidBy
+        val typed = PayingDraft(paidBy = input.paidBy, split = input.split)
+        val people = typed.among(
+            memberIds = data.members.map { it.id }.toSet(),
+            initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
+        )
         inputState.value = input.copy(
             hasPhoto = false,
-            paidBy = paidBy,
-            split = if (split.participants.isEmpty()) initial.split else split,
+            paidBy = people.paidBy,
+            split = people.split,
         )
         state.update { oldState ->
             oldState.copy(
-                notice = if (somebodyLeft) {
+                notice = if (people != typed) {
                     TextResource.Resource(Res.string.people_left)
                 } else {
                     draft.notice

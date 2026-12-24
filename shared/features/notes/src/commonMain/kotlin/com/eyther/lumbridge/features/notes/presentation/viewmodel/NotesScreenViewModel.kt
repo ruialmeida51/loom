@@ -181,7 +181,13 @@ class NotesScreenViewModel(
         logManager.debug(TAG, "📝 onAddNote()")
 
         if (state.value.busy) return
-        openForm(note = newNote(id = newId()))
+        val waiting = savedDraft.waitingRecord
+        when {
+            waiting == null -> openForm(note = newNote(id = newId(), notes = state.value.notes))
+            // What was typed before the app was closed comes first.
+            waiting.isNew -> restoreForm(notes = state.value.notes)
+            else -> loadWaitingRecord()
+        }
     }
 
     override fun onEditNote(note: HouseNoteDomain) {
@@ -373,19 +379,24 @@ class NotesScreenViewModel(
         )
     }
 
+    /** The form opens by itself with the list, so a list that failed is asked for again. */
+    private fun loadWaitingRecord() {
+        if (!state.value.loading) onRefresh()
+    }
+
     /** A note deleted in the meantime leaves just the page. */
     private fun restoreForm(notes: List<HouseNoteDomain>) {
         val waiting = savedDraft.takeWaitingRecord() ?: return
         val note = notes.firstOrNull { it.id == waiting.id }
         when {
             note != null -> openForm(note = note)
-            waiting.isNew -> openForm(note = newNote(id = waiting.id))
+            waiting.isNew -> openForm(note = newNote(id = waiting.id, notes = notes))
         }
     }
 
     /** The first note is nearly always the one everybody asks for. */
-    private fun newNote(id: String): HouseNoteDomain {
-        val hasWifi = state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI }
+    private fun newNote(id: String, notes: List<HouseNoteDomain>): HouseNoteDomain {
+        val hasWifi = notes.any { it.kind == HouseNoteKindDomain.WIFI }
         val kind = if (hasWifi) HouseNoteKindDomain.CONTACT else HouseNoteKindDomain.WIFI
         return HouseNoteDomain(id = id, kind = kind, title = "")
     }

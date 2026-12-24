@@ -35,6 +35,16 @@ class SavedDraftTest {
     }
 
     @Test
+    fun aNewRecordKeepsWhatItWasTypedOverWhenTheDefaultsChange() {
+        draftOf(phone).open(recordId = "a", isNew = true, initial = Form(currency = "EUR"))
+        input = Form(title = "Fish", currency = "EUR", people = setOf("alex"))
+
+        val fresh = Form(currency = "GBP", people = setOf("you", "alex"))
+        val opened = draftOf(closeApp(phone)).open(recordId = "a", isNew = true, initial = fresh)
+        assertEquals(input, opened.input)
+    }
+
+    @Test
     fun anEditedRecordKeepsWhatOthersChangedAndSaysSo() {
         val before = Form(title = "Old", amount = "5")
         draftOf(phone).open(recordId = "a", isNew = false, initial = before)
@@ -109,6 +119,7 @@ class SavedDraftTest {
 
         val reopened = closeApp(phone)
         val restored = draftOf(reopened)
+        assertEquals(WaitingRecord(id = "a", isNew = true), restored.waitingRecord)
         assertEquals(WaitingRecord(id = "a", isNew = true), restored.takeWaitingRecord())
         assertNull(restored.takeWaitingRecord())
         // Its page found nothing to open, so nothing waits any longer.
@@ -187,6 +198,7 @@ class SavedDraftTest {
             savedStateHandle = savedStateHandle,
             serializer = Form.serializer(),
             linkedFields = listOf(setOf(Form::amount, Form::currency)),
+            followingFields = setOf(Form::people),
             currentInput = { input },
         )
 

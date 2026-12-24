@@ -112,6 +112,25 @@ class NotesScreenViewModelTest {
         }
     }
 
+    @Test
+    fun aNewContactKeepsItsNumberWhateverANewNoteStartsAsNow() = runTest {
+        val phone = SavedStateHandle()
+        notes.notes = listOf(WIFI)
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onAddNote()
+            viewModel.onTitleChanged("Plumber")
+            viewModel.onValueChanged("912 000 000")
+            runCurrent()
+        }
+        // Without a Wi-Fi note, a new one would start as that.
+        notes.notes = emptyList()
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals(HouseNoteKindDomain.CONTACT, form.kind)
+            assertEquals("912 000 000", form.value)
+        }
+    }
+
     private fun closeApp(phone: SavedStateHandle): SavedStateHandle =
         SavedStateHandle.createHandle(
             restoredState = phone.savedStateProvider().saveState(),

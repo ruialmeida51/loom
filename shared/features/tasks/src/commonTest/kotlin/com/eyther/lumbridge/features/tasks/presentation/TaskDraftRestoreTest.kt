@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskBatchFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.choreFixture
@@ -14,6 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -126,6 +128,49 @@ class TaskDraftRestoreTest {
         runTasksTest(source = source, savedStateHandle = closeApp()) { model, _ ->
             assertTrue(model.state.value.hasDueDate)
             assertEquals(day, model.state.value.date)
+        }
+    }
+
+    @Test
+    fun addingBeforeTheListIsThereOpensWhatWaits() {
+        val chore = choreFixture(id = "shelf")
+        val source = TaskBatchFixtureDataSource(chore)
+        runTasksTest(source = source, savedStateHandle = phone) { model, _ ->
+            model.onAddRequested()
+            model.onTitleChanged("Descale the kettle")
+            runCurrent()
+        }
+        source.items.value = AppResult.Failure(CommonError.NoConnection())
+        runTasksTest(source = source, savedStateHandle = closeApp()) { model, _ ->
+            model.onAddRequested()
+            runCurrent()
+            assertEquals("Descale the kettle", model.state.value.title)
+            source.items.value = AppResult.Success(listOf(chore))
+            model.onTitleChanged("Descale the big kettle")
+            runCurrent()
+            assertEquals("Descale the big kettle", model.state.value.title)
+        }
+    }
+
+    @Test
+    fun addingBeforeTheListIsThereKeepsAnEditWaiting() {
+        val chore = choreFixture(id = "shelf")
+        val source = TaskBatchFixtureDataSource(chore)
+        runTasksTest(source = source, savedStateHandle = phone) { model, _ ->
+            model.onEditRequested(chore)
+            model.onTitleChanged("Fix the shelf")
+            runCurrent()
+        }
+        source.items.value = AppResult.Failure(CommonError.NoConnection())
+        runTasksTest(source = source, savedStateHandle = closeApp()) { model, _ ->
+            model.onAddRequested()
+            runCurrent()
+            assertFalse(model.state.value.showAdd)
+            source.items.value = AppResult.Success(listOf(chore))
+            advanceTimeBy(301)
+            runCurrent()
+            assertEquals("Fix the shelf", model.state.value.title)
+            assertEquals(chore, model.state.value.editingTask)
         }
     }
 

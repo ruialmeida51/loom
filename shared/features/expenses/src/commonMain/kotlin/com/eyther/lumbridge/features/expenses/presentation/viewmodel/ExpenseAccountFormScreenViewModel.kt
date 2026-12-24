@@ -65,6 +65,7 @@ class ExpenseAccountFormScreenViewModel(
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = InnerInputState.serializer(),
+        followingFields = setOf(InnerInputState::selected),
         currentInput = { inputState.value },
     )
     private val accountId = params.accountId ?: savedDraft.newRecordId()

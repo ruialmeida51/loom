@@ -27,22 +27,27 @@ private const val MAX_LENGTH = 60_000
 /**
  * Keeps what somebody typed when the system closes the app in the background, so the form they
  * come back to is the one they left. A page calls [openOnce], and a sheet [open], with what the
- * form would show; saving calls [markSaving] and then [markSaved]. Photos, passwords and codes
- * never belong in [T].
+ * form would show. Saving calls [markSaving], and a page [markSaved] once it is done, as it is
+ * still there until it has been left; a sheet just closes. Photos, passwords and codes never
+ * belong in [T].
  *
  * @param linkedFields Fields that only mean something together, such as an amount and its
  * currency. Changing one of an existing record keeps the whole group as the person left it.
+ * @param followingFields Fields of a new record that nobody has to choose, such as everybody in
+ * the split. Untouched, they take what the form would show today; the rest stays as it was left.
  * @param currentInput Read only while the app goes to the background; null while no form is open.
  */
 class SavedDraft<T : Any>(
     savedStateHandle: SavedStateHandle,
     private val serializer: KSerializer<T>,
     linkedFields: List<Set<KProperty1<T, *>>> = emptyList(),
+    followingFields: Set<KProperty1<T, *>> = emptySet(),
     private val currentInput: () -> T?,
 ) {
     private val linkedNames: List<Set<String>> = linkedFields.map { group ->
         group.map { it.name }.toSet()
     }
+    private val followingNames: Set<String> = followingFields.map { it.name }.toSet()
     private var restored: SavedDraftContent? = savedStateHandle
         .get<SavedState>(STATE_KEY)
         ?.read { getStringOrNull(CONTENT_KEY) }
@@ -76,11 +81,17 @@ class SavedDraft<T : Any>(
     /** The id a page gives the record it adds: the same one again after the app was closed. */
     fun newRecordId(): String = restored?.recordId ?: newId()
 
-    /** The record whose sheet was open when the app was closed, for its page to open. Once. */
+    // The record whose sheet was open when the app was closed, until its page has taken it.
+    val waitingRecord: WaitingRecord?
+        get() =
+            if (handedOver) null
+            else restored?.let { WaitingRecord(id = it.recordId, isNew = it.isNew) }
+
+    /** [waitingRecord], for its page to open. Once. */
     fun takeWaitingRecord(): WaitingRecord? {
-        if (handedOver) return null
+        val waiting = waitingRecord
         handedOver = true
-        return restored?.let { WaitingRecord(id = it.recordId, isNew = it.isNew) }
+        return waiting
     }
 
     /** [open] for a page's one form: null when it is open already, so typing is left alone. */
@@ -104,10 +115,9 @@ class SavedDraft<T : Any>(
         if (kept.saved) return OpenedDraft(input = initial, isSaved = true)
 
         val arrived = kept.savingThatArrived(isNew = isNew, newest = start)
-        val typed = changedFields(
+        val typed = if (isNew) kept.newRecordFields() else changedFields(
             from = arrived?.input ?: kept.start,
             to = kept.input,
-            linked = !isNew,
         )
         if (typed.isEmpty()) return OpenedDraft(input = initial, isSaved = arrived != null)
         val input = decodeOrNull(strategy = serializer, element = JsonObject(start + typed))
@@ -151,17 +161,14 @@ class SavedDraft<T : Any>(
         return if (this.isNew || showsEdit) sent else null
     }
 
-    private fun changedFields(
-        from: JsonObject,
-        to: JsonObject,
-        linked: Boolean,
-    ): Map<String, JsonElement> {
+    /** All of a new record, as today's defaults may no longer be the ones it was typed over. */
+    private fun SavedDraftContent.newRecordFields(): Map<String, JsonElement> =
+        if (input == start) emptyMap()
+        else input.filterNot { (field, value) -> field in followingNames && start[field] == value }
+
+    private fun changedFields(from: JsonObject, to: JsonObject): Map<String, JsonElement> {
         val changed = to.filter { (field, value) -> from[field] != value }.keys
-        val groups = if (linked) {
-            linkedNames.filter { group -> group.any { it in changed } }
-        } else {
-            emptyList()
-        }
+        val groups = linkedNames.filter { group -> group.any { it in changed } }
         return to.filterKeys { field -> field in changed || groups.any { field in it } }
     }
 

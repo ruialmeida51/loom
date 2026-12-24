@@ -28,6 +28,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.R
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -249,17 +250,18 @@ class RecurringExpenseFormScreenViewModel(
         val draft = savedDraft
             .openOnce(recordId = data.rule.id, isNew = false, initial = initial)
             ?: return
-        val memberIds = data.members.map { it.id }.toSet() + initial.split.participants
-        val split = draft.input.split.among(memberIds = memberIds)
-        val paidBy = if (draft.input.paidBy in memberIds) draft.input.paidBy else initial.paidBy
-        val somebodyLeft = split != draft.input.split || paidBy != draft.input.paidBy
+        val typed = PayingDraft(paidBy = draft.input.paidBy, split = draft.input.split)
+        val people = typed.among(
+            memberIds = data.members.map { it.id }.toSet(),
+            initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
+        )
         inputState.value = draft.input.copy(
-            paidBy = paidBy,
-            split = if (split.participants.isEmpty()) initial.split else split,
+            paidBy = people.paidBy,
+            split = people.split,
         )
         state.update { oldState ->
             oldState.copy(
-                notice = if (somebodyLeft) {
+                notice = if (people != typed) {
                     TextResource.Resource(Res.string.people_left)
                 } else {
                     draft.notice
