@@ -11,7 +11,7 @@ class CompleteTaskUseCase(
     suspend operator fun invoke(task: TaskDomain): AppResult<Unit> =
         taskDataSource.completeTask(task)
 
-    /** Completes or reopens several at once; the answer says by id how each went. */
+    /** Completes several open chores at once; the answer says by id how each went. */
     suspend fun completeAll(tasks: List<TaskDomain>): Map<String, AppResult<Unit>> =
         taskDataSource.completeTasks(tasks)
 }

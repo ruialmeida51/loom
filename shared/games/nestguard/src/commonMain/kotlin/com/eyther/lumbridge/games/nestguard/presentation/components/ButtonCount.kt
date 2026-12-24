@@ -19,7 +19,7 @@ import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.buttons_label
-import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
 
 /** Buttons are the money here. */
 @Composable
@@ -30,7 +30,7 @@ internal fun ButtonCount(
     size: Dp = 20.dp,
     style: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
-    val label = stringResource(Res.string.buttons_label, buttons)
+    val label = pluralStringResource(Res.plurals.buttons_label, buttons, buttons)
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),

@@ -17,7 +17,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.fish_count
 import com.eyther.lumbridge.games.catrunner.generated.resources.leave
@@ -27,7 +31,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.components.RunBoard
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunResults
 import com.eyther.lumbridge.games.catrunner.presentation.text.text
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerState
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.RunNotice
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
@@ -48,23 +52,40 @@ fun RunScreen(
     val state by viewModel.state.platformCollectAsStateOnStart()
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPaused() }
     RunInnerScreen(
-        state = state,
+        run = state.run,
+        outcome = state.outcome,
+        metres = state.metres,
+        points = state.points,
+        fish = state.fish,
+        best = state.progress.best,
+        runner = state.progress.runner,
+        worn = state.progress.worn,
+        canBuy = state.progress.canBuy,
+        paused = state.paused,
+        notice = state.notice,
         sprites = sprites,
         onAdvance = viewModel::advance,
         onPress = viewModel::onPress,
         onRelease = viewModel::onRelease,
         onAgain = viewModel::onStarted,
-        onLeave = {
-            viewModel.onLeft()
-            onLeave()
-        },
+        onLeave = onLeave,
         onShop = onShop,
     )
 }
 
 @Composable
 private fun RunInnerScreen(
-    state: CatRunnerState,
+    run: RoofRun?,
+    outcome: RunOutcomeDomain?,
+    metres: Int,
+    points: Int,
+    fish: Int,
+    best: Int,
+    runner: RunnerDomain,
+    worn: DisguiseDomain?,
+    canBuy: Boolean,
+    paused: Boolean,
+    notice: RunNotice?,
     sprites: SpriteSheet?,
     onAdvance: (seconds: Float) -> List<RunNewsDomain>,
     onPress: () -> Unit,
@@ -73,9 +94,7 @@ private fun RunInnerScreen(
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {
-    val run = state.run
     if (run == null || sprites == null) return
-    val outcome = state.outcome
     Box {
         GameTable(
             board = { margins ->
@@ -83,21 +102,32 @@ private fun RunInnerScreen(
                     run = run,
                     sprites = sprites,
                     margins = margins,
-                    runner = state.progress.runner,
-                    worn = state.progress.worn,
-                    best = state.progress.best,
-                    paused = state.paused,
+                    runner = runner,
+                    worn = worn,
+                    best = best,
+                    paused = paused,
                     onAdvance = onAdvance,
                     onPress = onPress,
                     onRelease = onRelease,
                 )
             },
-            hud = { if (outcome == null) RunHud(state = state, onLeave = onLeave) },
+            hud = {
+                if (outcome == null) {
+                    RunHud(
+                        metres = metres,
+                        points = points,
+                        fish = fish,
+                        best = best,
+                        notice = notice,
+                        onLeave = onLeave,
+                    )
+                }
+            },
         ) {}
         if (outcome != null) {
             RunResults(
                 outcome = outcome,
-                canBuy = state.progress.canBuy,
+                canBuy = canBuy,
                 onLeave = onLeave,
                 onAgain = onAgain,
                 onShop = onShop,
@@ -107,23 +137,29 @@ private fun RunInnerScreen(
 }
 
 @Composable
-private fun RunHud(state: CatRunnerState, onLeave: () -> Unit) = Column(
+private fun RunHud(
+    metres: Int,
+    points: Int,
+    fish: Int,
+    best: Int,
+    notice: RunNotice?,
+    onLeave: () -> Unit,
+) = Column(
     // Below the lives and the combo, which the board draws.
     verticalArrangement = Arrangement.spacedBy(112.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-    val best = state.progress.best
     GameHud(
-        title = stringResource(Res.string.metres_short, state.metres),
-        detail = stringResource(Res.string.points_short, gameNumber(state.points.toDouble())),
-        part = if (state.metres < best) state.metres / best.toFloat() else 1f,
+        title = stringResource(Res.string.metres_short, metres),
+        detail = stringResource(Res.string.points_short, gameNumber(points.toDouble())),
+        part = if (metres < best) metres / best.toFloat() else 1f,
         leaveLabel = stringResource(Res.string.leave),
         onLeave = onLeave,
         extra = {
-            FishCount(state.fish)
+            FishCount(fish)
         },
     )
-    state.notice?.let { notice -> GameNote(notice.text()) }
+    notice?.let { GameNote(it.text()) }
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.catrunner.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -30,6 +31,11 @@ fun CatRunnerHost(onBack: () -> Unit) {
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: CatRunnerScreenViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = CAT_SPRITES, read = Res::readBytes)
+    val current = state.getActiveBackStack()?.lastOrNull()
+    // However somebody got back here, the run they left counts.
+    LaunchedEffect(current) {
+        if (current == CatRunnerDestination.Front) viewModel.onLeft()
+    }
     GameTheme(light = Noir, dark = Noir) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {

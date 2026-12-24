@@ -128,6 +128,10 @@ class NestBattle(
         return true
     }
 
+    /** Whether [helper] is ready for one of its two ways and there are buttons for it. */
+    fun canPickWay(helper: NestHelper): Boolean = helper.choosing &&
+        WayDomain.of(helper.helper).any { way -> HelperTuning.wayPrice(way) <= buttons }
+
     fun onLevelUp(spot: Int): Boolean {
         val helper = helperOn(spot)
         val price = helper?.levelPrice
@@ -281,8 +285,8 @@ class NestBattle(
     private fun letIn(early: Int) {
         if (board.foes.isEmpty() && coming.isEmpty()) keep()
         val wave = plan.wave(wavesCome)
-        wave.groups.forEachIndexed { group, dust ->
-            coming += arrivals(wave = wave, group = group, dust = dust)
+        wave.groups.forEachIndexed { groupIndex, group ->
+            coming += arrivals(wave = wave, groupIndex = groupIndex, group = group)
         }
         if (wavesCome > 0) {
             buttons += NestTuning.WAVE_BUTTONS + wavesCome * NestTuning.MORE_WAVE_BUTTONS
@@ -292,20 +296,25 @@ class NestBattle(
         board.effects += NestEffect.WaveCame(number = wavesCome, early = early)
     }
 
-    // Groups take turns at the entrances, and everybody in one takes turns at the ways to go.
-    private fun arrivals(wave: NestWave, group: Int, dust: WaveGroup): List<Coming> {
-        val ways = map.entrances[(group + wavesCome) % map.entrances.size]
-        return List(dust.count) { index ->
+    // Groups take turns at the entrances, and everybody in one takes turns at its routes.
+    private fun arrivals(
+        wave: NestWave,
+        groupIndex: Int,
+        group: WaveGroup,
+    ): List<Coming> {
+        val routes = map.entrances[(groupIndex + wavesCome) % map.entrances.size]
+        return List(group.count) { index ->
             Coming(
-                after = group * WaveTuning.GROUPS_APART + index * WaveTuning.apart(dust.dust),
+                after = groupIndex * WaveTuning.GROUPS_APART +
+                    index * WaveTuning.apart(group.dust),
                 wave = wavesCome,
                 foe = NestFoe(
-                    dust = dust.dust,
-                    stats = DustTuning.stats(dust.dust),
-                    route = ways[index % ways.size],
+                    dust = group.dust,
+                    stats = DustTuning.stats(group.dust),
+                    route = routes[index % routes.size],
                     wave = wavesCome,
                     toughness = wave.toughness,
-                    side = side(dust.dust),
+                    side = side(group.dust),
                 ),
             )
         }

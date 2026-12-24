@@ -13,16 +13,13 @@ import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
-import com.eyther.lumbridge.games.nestguard.domain.HelperTuning
 import com.eyther.lumbridge.games.nestguard.domain.NestTuning
 import com.eyther.lumbridge.games.nestguard.domain.PowerTuning
 import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestFoe
-import com.eyther.lumbridge.games.nestguard.domain.battle.NestHelper
 import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 
 /**
  * The room as it is played. Fingers on it are told to [onTapped], in the units of the game.
@@ -97,7 +94,7 @@ internal class NestScene(
             drawDust { foe -> foe.dust.boss }
             for (helper in battle.helpers) with(spots) { drawTaken(helper, seconds) }
             for (helper in battle.helpers) {
-                if (canChoose(helper)) with(spots) { drawChoice(helper, seconds) }
+                if (battle.canPickWay(helper)) with(spots) { drawChoice(helper, seconds) }
             }
             drawDust { foe -> foe.dust.flying }
             with(ground) { drawOver(battle = battle, seconds = seconds) }
@@ -144,9 +141,6 @@ internal class NestScene(
     fun stopAiming() {
         aim = null
     }
-
-    private fun canChoose(helper: NestHelper): Boolean = helper.choosing &&
-        WayDomain.of(helper.helper).any { HelperTuning.wayPrice(it) <= battle.buttons }
 
     private fun DrawScope.drawDust(which: (foe: NestFoe) -> Boolean) {
         for (foe in battle.foes) {

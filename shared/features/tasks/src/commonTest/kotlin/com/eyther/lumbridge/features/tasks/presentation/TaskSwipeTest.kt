@@ -79,6 +79,17 @@ class TaskSwipeTest {
     }
 
     @Test
+    fun tickingAnotherChoreSettlesTheSwipedOneSoItsMessageShows() =
+        runTasksTest(source) { model, _ ->
+            model.onTaskSwiped("oven")
+            model.onCompleteTask(model.state.value.items.first { it.id == "sheets" })
+            runCurrent()
+            assertEquals(listOf("oven"), source.removedIds)
+            assertNull(model.state.value.undoMessage)
+            assertNotNull(model.state.value.successMessage)
+        }
+
+    @Test
     fun aConfirmedDeletionSettlesTheSwipedOneToo() = runTasksTest(source) { model, _ ->
         model.onTaskSwiped("oven")
         model.onRemoveTask("sheets")

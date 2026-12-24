@@ -1,9 +1,11 @@
 package com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts
 
+import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.model.BuiltDomain
 
 /** What can be done with the spot that was tapped. */
+@Stable
 sealed interface SpotChoice {
     val spot: Int
     val at: BoardSpot

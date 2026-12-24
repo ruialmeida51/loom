@@ -6,7 +6,6 @@ import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
-import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
@@ -38,7 +37,6 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -583,6 +581,7 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onCompleteTask(item(${item.id}))")
 
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
+        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 completingIds = oldState.completingIds.add(item.id),
@@ -762,6 +761,7 @@ class TasksScreenViewModel(
         }
         if (tasks.isEmpty() || state.value.selectionBusy) return
 
+        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 completingSelection = true,
@@ -790,7 +790,9 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onSelectionRemoved()")
 
         if (state.value.selectionBusy) return
-        confirmDeletion(tasks = state.value.selectedTasks)
+        confirmDeletion(
+            tasks = state.value.selectedTasks.filter { it.id !in state.value.completingIds },
+        )
     }
 
     private fun confirmDeletion(tasks: List<TaskDomain>) {
@@ -861,64 +863,4 @@ class TasksScreenViewModel(
             }
         }
     }
-}
-
-/** Moves on to a new day, taking the calendar along unless the user is looking at another one. */
-private fun TasksState.withToday(value: String): TasksState {
-    val old = LocalDate.parse(today)
-    val new = LocalDate.parse(value)
-    return copy(
-        today = value,
-        selectedDay = if (selectedDay == old) new else selectedDay,
-        anchorDay = if (anchorDay == old) new else anchorDay,
-    )
-}
-
-private fun Map<String, AppResult<Unit>>.failedIds(): Set<String> =
-    filterValues { it is AppResult.Failure }.keys
-
-private fun Map<String, AppResult<Unit>>.firstError(): TextResource? =
-    values.firstNotNullOfOrNull { it.errorOrNull() }?.toTasksTextResource()
-
-/** A repeating chore moves on to its next day instead of staying completed. */
-private fun List<TaskDomain>.withCompletion(
-    ids: Set<String>,
-    completed: Boolean,
-): List<TaskDomain> =
-    map { task ->
-        if (task.id in ids && task.recurrence == TaskRecurrenceDomain.NONE)
-            task.copy(
-                completed = completed,
-            )
-        else task
-    }
-
-/** Keeps only [ids] chosen, and stops choosing when none are left. */
-private fun TasksState.withSelection(ids: Set<String>): TasksState =
-    copy(
-        selecting = selecting && ids.isNotEmpty(),
-        selectedIds = ids.toPersistentSet(),
-        selectionError = null,
-    )
-
-/** The confirmation closes once everything is gone; what failed stays in it to try again. */
-private fun TasksState.withDeleted(results: Map<String, AppResult<Unit>>): TasksState {
-    val failed = results.failedIds()
-    val deleted = results.keys - failed
-    return withSelection(ids = failed).copy(
-        items = items.filterNot { it.id in deleted },
-        removingIds = removingIds.removeAll(results.keys),
-        deletingTasks = deletingTasks.filter { it.id in failed },
-        deleteError = results.firstError(),
-    )
-}
-
-private fun TasksState.withCompleted(results: Map<String, AppResult<Unit>>): TasksState {
-    val failed = results.failedIds()
-    return withSelection(ids = failed).copy(
-        items = items.withCompletion(ids = results.keys - failed, completed = true),
-        completingIds = completingIds.removeAll(results.keys),
-        completingSelection = false,
-        selectionError = results.firstError(),
-    )
 }

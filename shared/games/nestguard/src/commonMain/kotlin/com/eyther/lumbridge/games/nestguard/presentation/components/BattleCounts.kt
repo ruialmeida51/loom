@@ -26,6 +26,7 @@ import com.eyther.lumbridge.games.nestguard.generated.resources.wave
 import com.eyther.lumbridge.games.nestguard.generated.resources.wave_of
 import com.eyther.lumbridge.games.nestguard.presentation.board.HeartColour
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGlance
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -37,7 +38,7 @@ internal fun ButtonsPill(glance: NestGlance, sprites: SpriteSheet, modifier: Mod
 
 @Composable
 internal fun LivesPill(lives: Int, sprites: SpriteSheet, modifier: Modifier = Modifier) {
-    val label = stringResource(Res.string.lives_label, lives)
+    val label = pluralStringResource(Res.plurals.lives_label, lives, lives)
     CountPill(modifier.clearAndSetSemantics { contentDescription = label }) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),

@@ -11,7 +11,7 @@ interface TaskDataSource {
 
     suspend fun completeTask(task: TaskDomain): AppResult<Unit>
 
-    /** Ticks or unticks each of [tasks] as one batch, and says by id how each went. */
+    /** Completes each of [tasks], all still open, as one batch, and says by id how each went. */
     suspend fun completeTasks(tasks: List<TaskDomain>): Map<String, AppResult<Unit>>
 
     suspend fun removeTask(id: String): AppResult<Unit>

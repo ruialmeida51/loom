@@ -1,10 +1,12 @@
 package com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts
 
+import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.games.nestguard.domain.model.DustDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
 
 /** Something said over the board, a few words at a time. */
+@Stable
 sealed interface NestNote {
     data object Build : NestNote
     data object Start : NestNote

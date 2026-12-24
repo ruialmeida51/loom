@@ -23,7 +23,7 @@
     <string name="mission_fish">Apanha %1$d peixes numa corrida</string>
     <string name="mission_close">%1$d tangentes numa corrida</string>
     <string name="mission_pigeons">Aterra em %1$d pombos, ao todo</string>
-    <string name="mission_combo">Chega a %1$d seguidas</string>
+    <string name="mission_combo">Faz um combo de %1$d</string>
     <string name="mission_done">Feito. %1$d peixes</string>
     <string name="mission_open">Por fazer</string>
     <string name="note_first">Toca para saltar. Mantém para ir mais alto. Toca outra vez no ar</string>
@@ -35,7 +35,7 @@
     <string name="disguise_witch">Chapéu de bruxa</string>
     <string name="disguise_witch_text">A bruxa quer isso de volta. O íman dura mais 1 s</string>
     <string name="disguise_cosy">Abafador de chá</string>
-    <string name="disguise_cosy_text">Orelhas quentes, coração frio. As seguidas aguentam mais ½ s</string>
+    <string name="disguise_cosy_text">Orelhas quentes, coração frio. Os combos aguentam mais ½ s</string>
     <string name="disguise_glasses">Óculos de oito bits</string>
     <string name="disguise_glasses_text">Vê ouro em dezasseis cores. O peixe dourado vale mais 2</string>
     <string name="disguise_nightcap">Gorro de dormir roubado</string>
@@ -134,7 +134,7 @@
         <item>Gatos não</item>
         <item>A padaria</item>
         <item>Cuidado com o vão</item>
-        <item>Continua a não</item>
+        <item>Gatos, ainda não</item>
         <item>Dentista</item>
         <item>O teu telhado. Olá</item>
         <item>Procura-se: gato</item>
@@ -204,7 +204,7 @@
     <string name="runner_marmalade">Marmelada</string>
     <string name="runner_marmalade_text">Agora tem uma banca de peixe. Mais 10% de peixe</string>
     <string name="runner_granny">Avó Mitenes</string>
-    <string name="runner_granny_text">Sem pressa. As seguidas aguentam mais 1 s</string>
+    <string name="runner_granny_text">Sem pressa. Os combos aguentam mais 1 s</string>
     <string name="runner_sausage">É Mesmo um Gato</string>
     <string name="runner_sausage_text">Ão. Miau. A malagueta dura mais 1 s</string>
     <string name="runner_baron">O Barão</string>

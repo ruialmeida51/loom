@@ -17,7 +17,7 @@ import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.stars_count
-import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
 
 @Composable
 internal fun StarCount(
@@ -25,7 +25,7 @@ internal fun StarCount(
     sprites: SpriteSheet,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(Res.string.stars_count, stars)
+    val label = pluralStringResource(Res.plurals.stars_count, stars, stars)
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),

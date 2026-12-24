@@ -111,6 +111,20 @@ class NestGuardScreenViewModelTest {
     }
 
     @Test
+    fun aWinCountsAlsoWhenLeftBeforeItIsShown() = playing { viewModel ->
+        viewModel.onPlay(FirstLevel)
+        build(viewModel)
+        viewModel.onNextWave()
+        play(viewModel) { viewModel.battle.value?.over != null }
+        assertNull(viewModel.state.value.result)
+        viewModel.onLeft()
+        runCurrent()
+
+        assertEquals(LevelDomain.BEHIND_THE_FRIDGE, saved.furthest)
+        assertNull(saved.run)
+    }
+
+    @Test
     fun theStairsReportTheMostWavesHeld() {
         saved = saved.copy(stars = LevelDomain.entries.associateWith { 1 }, bestWaves = 1)
         playing { viewModel ->

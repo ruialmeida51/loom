@@ -84,7 +84,7 @@ internal val DisguiseDomain.nameText: StringResource
         DisguiseDomain.CROWN -> Res.string.disguise_crown
     }
 
-internal val DisguiseDomain.isText: StringResource
+internal val DisguiseDomain.descriptionText: StringResource
     get() = when (this) {
         DisguiseDomain.BOW -> Res.string.disguise_bow_text
         DisguiseDomain.THIMBLE -> Res.string.disguise_thimble_text
@@ -130,7 +130,7 @@ internal val RunnerDomain.nameText: StringResource
         RunnerDomain.GRANDAD -> Res.string.runner_grandad
     }
 
-internal val RunnerDomain.isText: StringResource
+internal val RunnerDomain.descriptionText: StringResource
     get() = when (this) {
         RunnerDomain.BLACK_CAT -> Res.string.runner_black_cat_text
         RunnerDomain.MARMALADE -> Res.string.runner_marmalade_text

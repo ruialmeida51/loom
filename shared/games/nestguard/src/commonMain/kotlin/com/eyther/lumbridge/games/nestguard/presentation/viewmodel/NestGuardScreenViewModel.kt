@@ -2,7 +2,6 @@ package com.eyther.lumbridge.games.nestguard.presentation.viewmodel
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.common.domain.chance.Dice
-import com.eyther.lumbridge.games.nestguard.domain.HelperTuning
 import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
@@ -129,7 +128,9 @@ class NestGuardScreenViewModel(
 
         if (!state.value.playing) return
         val current = battle.value
+        // An end that has not been shown yet still counts.
         if (current != null && current.over == null) change(progress.copy(run = current.kept))
+        if (current != null && state.value.result == null) finish(current)
         choose(null)
         stop()
     }
@@ -206,25 +207,25 @@ class NestGuardScreenViewModel(
     override fun onBuild(helper: HelperDomain) {
         logManager.debug(TAG, "📝 onBuild(helper($helper))")
 
-        onChosen { spot -> onBuild(spot = spot, helper = helper) }
+        onChosen { battle, spot -> battle.onBuild(spot = spot, helper = helper) }
     }
 
     override fun onLevelUp() {
         logManager.debug(TAG, "📝 onLevelUp()")
 
-        onChosen { spot -> onLevelUp(spot) }
+        onChosen { battle, spot -> battle.onLevelUp(spot) }
     }
 
     override fun onWay(way: WayDomain) {
         logManager.debug(TAG, "📝 onWay(way($way))")
 
-        onChosen { spot -> onWay(spot = spot, way = way) }
+        onChosen { battle, spot -> battle.onWay(spot = spot, way = way) }
     }
 
     override fun onSell() {
         logManager.debug(TAG, "📝 onSell()")
 
-        onChosen { spot -> onSell(spot) }
+        onChosen { battle, spot -> battle.onSell(spot) }
     }
 
     override fun onPowerTapped(power: PowerDomain) {
@@ -405,10 +406,10 @@ class NestGuardScreenViewModel(
         }
     }
 
-    private fun onChosen(action: NestBattle.(spot: Int) -> Boolean) {
+    private fun onChosen(action: (battle: NestBattle, spot: Int) -> Boolean) {
         val current = battle.value ?: return
         val spot = chosen ?: return
-        if (current.action(spot)) choose(null)
+        if (action(current, spot)) choose(null)
         publish()
     }
 
@@ -454,9 +455,7 @@ class NestGuardScreenViewModel(
         // Said until one of them has gone some way. After that the star over it is enough.
         val nobodyChose = current.helpers.none { it.way != null }
         val choosing = current.helpers.firstOrNull { helper ->
-            nobodyChose && helper.choosing && WayDomain.of(helper.helper).any { way ->
-                HelperTuning.wayPrice(way) <= current.buttons
-            }
+            nobodyChose && current.canPickWay(helper)
         }
         val waiting = current.wavesCome == 0
         return when {

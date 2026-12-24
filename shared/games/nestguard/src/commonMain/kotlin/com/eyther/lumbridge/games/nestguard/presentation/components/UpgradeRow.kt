@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
@@ -35,6 +34,7 @@ import com.eyther.lumbridge.games.nestguard.presentation.board.StarColour
 import com.eyther.lumbridge.games.nestguard.presentation.board.sprite
 import com.eyther.lumbridge.games.nestguard.presentation.text.doesText
 import com.eyther.lumbridge.games.nestguard.presentation.text.nameText
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val PictureSize = 48.dp
@@ -55,7 +55,7 @@ internal fun UpgradeRow(
     val label = if (price == null) {
         stringResource(Res.string.fix_done, name)
     } else {
-        stringResource(Res.string.fix_buy, name, rank, price)
+        pluralStringResource(Res.plurals.fix_buy, price, name, rank, price)
     }
     LoomCard(modifier) {
         Row(

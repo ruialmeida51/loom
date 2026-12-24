@@ -12,15 +12,15 @@ private const val REELING = 0.22f
 private const val CATCHES_UP = 16f
 
 /** How one fighter moves on the board. It means nothing to the war. */
-internal class FighterMotion(number: Int) {
+internal class FighterMotion(number: Int, at: Float) {
     private var swinging = 0f
     private var flashing = 0f
     private var reeling = 0f
     private var walked = number * 1.7f
-    private var before = Float.NaN
+    private var before = at
 
     // Where on the garden they are drawn.
-    var at = Float.NaN
+    var at = at
         private set
 
     // How long until the shot that hits them is there.
@@ -46,11 +46,8 @@ internal class FighterMotion(number: Int) {
             flashing -= seconds
             reeling -= seconds
         }
-        this.at = when {
-            this.at.isNaN() -> at
-            else -> this.at + (at - this.at) * (seconds * CATCHES_UP).coerceAtMost(1f)
-        }
-        if (!before.isNaN() && before != at) walked += seconds * 9
+        this.at += (at - this.at) * (seconds * CATCHES_UP).coerceAtMost(1f)
+        if (before != at) walked += seconds * 9
         before = at
     }
 

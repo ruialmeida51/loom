@@ -121,8 +121,14 @@
     <string name="carry_on">Carry on from wave %1$d</string>
     <string name="stairs_closed">Put the Duke to bed first</string>
     <string name="stairs_new">They never end. How long can you hold?</string>
-    <string name="stairs_best">Your best: %1$d waves held</string>
-    <string name="stars_count">%1$d stars</string>
+    <plurals name="stairs_best">
+        <item quantity="one">Your best: %1$d wave held</item>
+        <item quantity="other">Your best: %1$d waves held</item>
+    </plurals>
+    <plurals name="stars_count">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
     <string name="fixes">Mend the house</string>
     <string name="fixes_text">Stars to spend: %1$d</string>
     <string name="fix_spines">Sharper spines</string>
@@ -137,13 +143,22 @@
     <string name="fix_whistle_does">Powers are ready 7% sooner</string>
     <string name="fix_jar">A fuller button jar</string>
     <string name="fix_jar_does">Start with 15 more buttons</string>
-    <string name="fix_buy">%1$s, %2$d of 3 done. Pay %3$d stars</string>
+    <plurals name="fix_buy">
+        <item quantity="one">%1$s, %2$d of 3 done. Pay %3$d star</item>
+        <item quantity="other">%1$s, %2$d of 3 done. Pay %3$d stars</item>
+    </plurals>
     <string name="fix_done">%1$s, done</string>
     <string name="take_stars_back">Take all stars back</string>
     <string name="leave">Leave. It carries on from here</string>
     <string name="board">The room</string>
-    <string name="buttons_label">%1$d buttons</string>
-    <string name="lives_label">%1$d lives left</string>
+    <plurals name="buttons_label">
+        <item quantity="one">%1$d button</item>
+        <item quantity="other">%1$d buttons</item>
+    </plurals>
+    <plurals name="lives_label">
+        <item quantity="one">%1$d life left</item>
+        <item quantity="other">%1$d lives left</item>
+    </plurals>
     <string name="wave_of">Wave %1$d of %2$d</string>
     <string name="wave">Wave %1$d</string>
     <string name="pause">Pause</string>

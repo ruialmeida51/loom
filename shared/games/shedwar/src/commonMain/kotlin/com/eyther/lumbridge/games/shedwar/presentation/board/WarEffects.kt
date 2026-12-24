@@ -61,7 +61,9 @@ internal class WarEffects(
         private set
 
     fun motion(fighter: Fighter): FighterMotion =
-        motions.getOrPut(fighter) { FighterMotion(number = fighters++) }
+        motions.getOrPut(fighter) {
+            FighterMotion(number = fighters++, at = fighter.at)
+        }
 
     fun shaken(side: SideDomain): Float = shaken.getValue(side)
 
@@ -140,7 +142,7 @@ internal class WarEffects(
             }
             is ShedNews.TakenAway -> leavers = leavers + Leaver(
                 fighter = item.fighter,
-                from = place(item.fighter),
+                from = motion(item.fighter).at,
                 depth = motion(item.fighter).depth,
                 taken = true,
             )
@@ -189,7 +191,7 @@ internal class WarEffects(
         if (leavers.none { it.fighter == fighter }) {
             leavers = leavers + Leaver(
                 fighter = fighter,
-                from = place(fighter),
+                from = motion(fighter).at,
                 depth = motion(fighter).depth,
                 taken = false,
                 waits = motion(fighter).untilHit,
@@ -280,11 +282,5 @@ internal class WarEffects(
     )
 
     private fun middle(fighter: Fighter) =
-        Offset(x = place(fighter), y = Garden.GROUND - 26 + motion(fighter).depth)
-
-    // Somebody who has just come out has not been drawn anywhere yet.
-    private fun place(fighter: Fighter): Float {
-        val at = motion(fighter).at
-        return if (at.isNaN()) fighter.at else at
-    }
+        Offset(x = motion(fighter).at, y = Garden.GROUND - 26 + motion(fighter).depth)
 }

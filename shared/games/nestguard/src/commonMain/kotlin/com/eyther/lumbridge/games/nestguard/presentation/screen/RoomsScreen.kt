@@ -44,6 +44,7 @@ import com.eyther.lumbridge.games.nestguard.presentation.components.NewRoundDial
 import com.eyther.lumbridge.games.nestguard.presentation.components.RoomSection
 import com.eyther.lumbridge.games.nestguard.presentation.components.StarCount
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -180,7 +181,11 @@ private fun StairsRow(
     text = when {
         !progress.stairsOpen -> stringResource(Res.string.stairs_closed)
         progress.bestWaves == 0 -> stringResource(Res.string.stairs_new)
-        else -> stringResource(Res.string.stairs_best, progress.bestWaves)
+        else -> pluralStringResource(
+            Res.plurals.stairs_best,
+            progress.bestWaves,
+            progress.bestWaves,
+        )
     },
     onClick = onClick,
     enabled = progress.stairsOpen,

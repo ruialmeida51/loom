@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.send_out
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
 import com.eyther.lumbridge.games.catrunner.presentation.board.look
-import com.eyther.lumbridge.games.catrunner.presentation.text.isText
+import com.eyther.lumbridge.games.catrunner.presentation.text.descriptionText
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
@@ -35,7 +35,7 @@ internal fun RunnerRow(
     val runs = runner == progress.runner
     ShopRow(
         title = name,
-        text = stringResource(runner.isText),
+        text = stringResource(runner.descriptionText),
         marked = runs,
         picture = { modifier ->
             // The long one has to fit as well.

@@ -11,7 +11,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.wear
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
 import com.eyther.lumbridge.games.catrunner.presentation.board.look
-import com.eyther.lumbridge.games.catrunner.presentation.text.isText
+import com.eyther.lumbridge.games.catrunner.presentation.text.descriptionText
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
@@ -31,7 +31,7 @@ internal fun DisguiseRow(
     val worn = disguise == progress.worn
     ShopRow(
         title = name,
-        text = stringResource(disguise.isText),
+        text = stringResource(disguise.descriptionText),
         marked = worn,
         picture = { modifier ->
             SpriteImage(modifier = modifier, span = 76f) { middle ->

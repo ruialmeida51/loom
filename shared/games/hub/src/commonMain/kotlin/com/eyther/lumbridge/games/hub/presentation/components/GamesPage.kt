@@ -47,7 +47,7 @@ import com.eyther.lumbridge.games.tidyup.presentation.components.TidyUpCard
 import com.eyther.lumbridge.games.upstairs.presentation.components.UpTheStairsCard
 import org.jetbrains.compose.resources.stringResource
 
-/** Each game brings its own card and keeps it up to date, so the page itself has no state. */
+/** Each game brings its own card and keeps it up to date. The page adds the records. */
 @Composable
 internal fun GamesPage(
     viewModel: GamesScreenViewModelContract,
