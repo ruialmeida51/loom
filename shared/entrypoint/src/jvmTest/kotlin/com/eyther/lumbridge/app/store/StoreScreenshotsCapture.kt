@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.LoomDemoApp
+import com.eyther.lumbridge.app.testutil.awaitArticlePictures
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import java.io.File
@@ -119,7 +120,7 @@ class StoreScreenshotsCapture {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        waitForIdle()
+        awaitArticlePictures()
     }
 
     private fun SkikoComposeUiTest.save(name: String) {

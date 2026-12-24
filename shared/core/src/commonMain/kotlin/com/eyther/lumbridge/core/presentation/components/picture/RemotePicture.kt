@@ -10,6 +10,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 private const val MAX_DECODED_PICTURES = 64
@@ -46,10 +48,11 @@ fun RemotePicture(
             // The state outlives a change of [path], so start from what that path has cached.
             value = recall(path)
             if (value != null || path == null) return@produceState
-            value =
-                loader.load(path)?.let { bytes ->
-                    runCatching { bytes.decodeToImageBitmap() }.getOrNull()
-                }
+            val bytes = loader.load(path) ?: return@produceState
+            // Decoding takes longer than a frame, so it stays off the main thread.
+            value = withContext(Dispatchers.Default) {
+                runCatching { bytes.decodeToImageBitmap() }.getOrNull()
+            }
             value?.let { remember(path = path, bitmap = it) }
         }
     val image = bitmap

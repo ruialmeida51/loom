@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -154,7 +154,10 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** A small labelled action beside pills or a title, such as Today on the calendar. */
+/**
+ * A small labelled action beside pills or a title, such as Today on the calendar. [glyphRotation]
+ * is read while drawing, so a glyph that turns composes nothing again.
+ */
 @Composable
 fun PillRowAction(
     label: String,
@@ -162,7 +165,7 @@ fun PillRowAction(
     modifier: Modifier = Modifier,
     glyph: Glyph? = null,
     enabled: Boolean = true,
-    glyphRotation: Float = 0f,
+    glyphRotation: () -> Float = { 0f },
 ) {
     Surface(
         modifier = modifier.heightIn(min = 44.dp),
@@ -179,7 +182,9 @@ fun PillRowAction(
         ) {
             glyph?.let {
                 LoomIcon(
-                    modifier = Modifier.size(18.dp).rotate(glyphRotation),
+                    modifier = Modifier
+                        .size(18.dp)
+                        .graphicsLayer { rotationZ = glyphRotation() },
                     glyph = it,
                     tint = LocalContentColor.current,
                     decorative = true,
