@@ -52,6 +52,7 @@ koin-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref
 koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin" }
 kubriko-engine = { module = "io.github.pandulapeter.kubriko:engine", version.ref = "kubriko" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+compose-compiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
