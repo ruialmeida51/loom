@@ -73,4 +73,27 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
     abstract fun onRemoveTaskCancelled()
 
     abstract fun onRemoveTaskConfirmed()
+
+    /** Hides the chore at once and deletes it when Undo is no longer offered. */
+    abstract fun onTaskSwiped(id: String)
+
+    abstract fun onUndo()
+
+    /** Undo is over early: dismissed, or the screen is no longer in front. */
+    abstract fun onDismissUndo()
+
+    /** Starts choosing several chores, beginning with this one. */
+    abstract fun onSelectionStarted(id: String)
+
+    abstract fun onSelectionToggled(id: String)
+
+    /** Chooses every chore on show, or none when they all are. */
+    abstract fun onSelectAllToggled()
+
+    abstract fun onSelectionClosed()
+
+    abstract fun onSelectionCompleted()
+
+    /** Asks before deleting everything chosen. */
+    abstract fun onSelectionRemoved()
 }

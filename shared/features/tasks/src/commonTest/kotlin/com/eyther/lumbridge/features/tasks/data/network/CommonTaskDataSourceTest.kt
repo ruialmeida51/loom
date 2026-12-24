@@ -156,4 +156,39 @@ class CommonTaskDataSourceTest {
             client.close()
         }
     }
+
+    @Test
+    fun aBatchDeletesEachChoreInThisHouseholdAndReportsTheOneThatFailed() = runTest {
+        val deleted = mutableListOf<String?>()
+        val client =
+            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { request ->
+                    assertEquals(HttpMethod.Delete, request.method)
+                    assertEquals("eq.home", request.url.parameters["household_id"])
+                    val id = request.url.parameters["id"]
+                    if (id == "eq.oven")
+                        respond(
+                            content = """{"code":"P0001","message":"Task access denied."}""",
+                            status = HttpStatusCode.BadRequest,
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    else {
+                        deleted += id
+                        respond(content = "", status = HttpStatusCode.NoContent)
+                    }
+                }
+            }
+        try {
+            val results =
+                CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+                    .removeTasks(listOf("shelf", "oven", "lamp"))
+            assertEquals(setOf<String?>("eq.shelf", "eq.lamp"), deleted.toSet())
+            assertIs<AppResult.Success<Unit>>(results["shelf"])
+            assertIs<AppResult.Success<Unit>>(results["lamp"])
+            assertIs<TaskError.AccessDenied>(assertIs<AppResult.Failure>(results["oven"]).error)
+        } finally {
+            client.close()
+        }
+    }
 }

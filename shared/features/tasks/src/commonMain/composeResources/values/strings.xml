@@ -81,4 +81,28 @@
     <string name="task_remind_turn">Remind whoever’s turn it is</string>
     <string name="task_takes_turns">takes turns</string>
     <string name="task_remind_time">%1$s on the day</string>
+    <string name="task_undo">Undo</string>
+    <string name="task_select_action">Select chores</string>
+    <plurals name="tasks_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="tasks_select_all">Select all</string>
+    <string name="tasks_select_stop">Stop selecting</string>
+    <string name="tasks_mark_done">Mark done</string>
+    <string name="tasks_delete_selected">Delete %1$d</string>
+    <plurals name="tasks_delete_title">
+        <item quantity="one">Delete %1$d chore?</item>
+        <item quantity="other">Delete %1$d chores?</item>
+    </plurals>
+    <string name="tasks_delete_message">They will be deleted for everyone in this household.</string>
+    <string name="tasks_delete_recurring_message">They will be deleted for everyone in this household. The ones that repeat will stop repeating.</string>
+    <plurals name="tasks_deleted">
+        <item quantity="one">%1$d chore deleted</item>
+        <item quantity="other">%1$d chores deleted</item>
+    </plurals>
+    <plurals name="tasks_done">
+        <item quantity="one">%1$d chore completed</item>
+        <item quantity="other">%1$d chores completed</item>
+    </plurals>
 </resources>

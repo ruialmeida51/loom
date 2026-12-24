@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,16 +9,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
@@ -25,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -38,6 +41,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_edit_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_former_member
 import com.eyther.lumbridge.features.tasks.generated.resources.task_nobody_yet
 import com.eyther.lumbridge.features.tasks.generated.resources.task_options
+import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
 import com.eyther.lumbridge.features.tasks.generated.resources.task_takes_turns
 import com.eyther.lumbridge.features.tasks.generated.resources.task_turn_then
 import com.eyther.lumbridge.features.tasks.generated.resources.task_you_inline
@@ -51,8 +55,9 @@ internal enum class PlanDayPlacement { NONE, DETAIL, END }
 
 /**
  * One chore of a grouped card. The whole row toggles completion; everything else lives in its
- * overflow menu. [dayPlacement] is for groups that hold more than one day. [first], [last] and
- * [gap] join rows into one card.
+ * overflow menu. Pulling the row aside deletes it and holding it starts [selecting], when the
+ * check says whether it is [selected]. [dayPlacement] is for groups that hold more than one day.
+ * [first], [last] and [gap] join rows into one card.
  */
 @Composable
 internal fun TaskListRow(
@@ -63,6 +68,11 @@ internal fun TaskListRow(
     onRemove: (taskId: String) -> Unit,
     onAssign: (task: TaskDomain) -> Unit = {},
     onEdit: (task: TaskDomain) -> Unit = {},
+    onSwiped: (taskId: String) -> Unit = {},
+    onSelect: (taskId: String) -> Unit = {},
+    onSelectedToggled: (taskId: String) -> Unit = {},
+    selecting: Boolean = false,
+    selected: Boolean = false,
     showsPeople: Boolean = false,
     userId: String = "",
     first: Boolean = true,
@@ -72,105 +82,146 @@ internal fun TaskListRow(
 ) {
     val dayAtEnd = dayPlacement == PlanDayPlacement.END
     val task = row.task
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cardSegment(first = first, last = last, gap = gap)
-            .heightIn(min = TaskRowMinimumHeight)
-            .padding(start = LoomSpacing.extraSmall, end = LoomSpacing.extraSmall),
-        verticalAlignment = Alignment.CenterVertically,
+    val checked = if (selecting) selected else task.completed
+    val idle = !completing && !removing
+    val selectLabel = stringResource(Res.string.task_select_action)
+    TaskSwipeToDelete(
+        modifier = Modifier.testTag("swipe_${task.id}"),
+        enabled = idle && !selecting,
+        first = first,
+        last = last,
+        gap = gap,
+        onDelete = { onSwiped(task.id) },
     ) {
         Row(
             modifier = Modifier
-                .weight(1f)
-                .toggleable(
-                    value = task.completed,
-                    enabled = !completing && !removing,
-                    role = Role.Checkbox,
-                    onValueChange = { onComplete(task) },
-                )
-                .testTag("complete_${task.id}")
-                .semantics { contentDescription = task.title }
-                .padding(vertical = LoomSpacing.small),
+                .fillMaxWidth()
+                .heightIn(min = TaskRowMinimumHeight)
+                // The menu brings its own room; without it the row reaches the card's edge.
+                .padding(end = if (selecting) 0.dp else LoomSpacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
-            Box(modifier = Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
-                if (completing)
-                    ActionProgress(size = TaskProgressSize)
-                else CheckCircle(checked = task.completed, onCheckedChange = null, muted = false)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = task.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    textDecoration = if (task.completed) TextDecoration.LineThrough else null,
-                    color = if (task.completed) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                )
-                val detail = taskDetailText(
-                    row = row,
-                    userId = userId,
-                    showsPeople = showsPeople,
-                    namesAssignee = dayAtEnd,
-                    showsDay = dayPlacement == PlanDayPlacement.DETAIL,
-                )
-                if (detail.isNotEmpty())
-                    Text(
-                        modifier = Modifier.testTag("task_detail_${task.id}"),
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .combinedClickable(
+                        enabled = idle,
+                        role = Role.Checkbox,
+                        onLongClickLabel = if (selecting) null else selectLabel,
+                        onLongClick = if (selecting) {
+                            null
+                        } else {
+                            { onSelect(task.id) }
+                        },
+                        onClick = {
+                            if (selecting) onSelectedToggled(task.id) else onComplete(task)
+                        },
                     )
-            }
-            if (dayAtEnd) row.date?.let { PlanDayLabel(it.date, it.daysFromToday) }
-            if (showsPeople && !dayAtEnd)
-                row.assignee?.let {
-                    // Nothing else in the row says the name, so the picture does.
-                    MemberAvatar(
-                        modifier = Modifier.semantics { contentDescription = it.name },
-                        memberId = it.id,
-                        name = it.name,
-                        picturePath = it.avatarPath,
-                        size = TaskAvatarSize,
-                    )
+                    .testTag("complete_${task.id}")
+                    .semantics {
+                        contentDescription = task.title
+                        toggleableState = ToggleableState(checked)
+                        if (idle && !selecting)
+                            customActions = listOf(
+                                CustomAccessibilityAction(selectLabel) {
+                                    onSelect(task.id)
+                                    true
+                                },
+                            )
+                    }
+                    .padding(
+                        start = LoomSpacing.extraSmall,
+                        top = LoomSpacing.small,
+                        end = if (selecting) LoomSpacing.medium else 0.dp,
+                        bottom = LoomSpacing.small,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+            ) {
+                Box(modifier = Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
+                    if (completing)
+                        ActionProgress(size = TaskProgressSize)
+                    else CheckCircle(checked = checked, onCheckedChange = null, muted = false)
                 }
-        }
-        if (removing)
-            Box(Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
-                ActionProgress(size = TaskProgressSize)
-            }
-        else
-            ActionMenu(
-                modifier = Modifier.testTag("task_actions_${task.id}"),
-                contentDescription = stringResource(Res.string.task_options, task.title),
-                items = listOfNotNull(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.task_edit_action),
-                        onClick = { onEdit(task) },
-                        enabled = !completing,
-                    ),
-                    if (showsPeople) {
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.task_assign_action),
-                            onClick = { onAssign(task) },
-                            enabled = !completing && !task.completed,
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = task.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        textDecoration = if (task.completed) TextDecoration.LineThrough else null,
+                        color = if (task.completed) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                    val detail = taskDetailText(
+                        row = row,
+                        userId = userId,
+                        showsPeople = showsPeople,
+                        namesAssignee = dayAtEnd,
+                        showsDay = dayPlacement == PlanDayPlacement.DETAIL,
+                    )
+                    if (detail.isNotEmpty())
+                        Text(
+                            modifier = Modifier.testTag("task_detail_${task.id}"),
+                            text = detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    } else {
-                        null
-                    },
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.task_delete_action),
-                        onClick = { onRemove(task.id) },
-                        enabled = !completing,
-                        destructive = true,
-                    ),
-                ),
-            )
+                }
+                if (dayAtEnd) row.date?.let { PlanDayLabel(it.date, it.daysFromToday) }
+                if (showsPeople && !dayAtEnd)
+                    row.assignee?.let {
+                        // Nothing else in the row says the name, so the picture does.
+                        MemberAvatar(
+                            modifier = Modifier.semantics { contentDescription = it.name },
+                            memberId = it.id,
+                            name = it.name,
+                            picturePath = it.avatarPath,
+                            size = TaskAvatarSize,
+                        )
+                    }
+            }
+            when {
+                removing ->
+                    Box(Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
+                        ActionProgress(size = TaskProgressSize)
+                    }
+                !selecting ->
+                    ActionMenu(
+                        modifier = Modifier.testTag("task_actions_${task.id}"),
+                        contentDescription = stringResource(Res.string.task_options, task.title),
+                        items = listOfNotNull(
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.task_edit_action),
+                                onClick = { onEdit(task) },
+                                enabled = !completing,
+                            ),
+                            if (showsPeople) {
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.task_assign_action),
+                                    onClick = { onAssign(task) },
+                                    enabled = !completing && !task.completed,
+                                )
+                            } else {
+                                null
+                            },
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.task_select_action),
+                                onClick = { onSelect(task.id) },
+                                enabled = !completing,
+                            ),
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.task_delete_action),
+                                onClick = { onRemove(task.id) },
+                                enabled = !completing,
+                                destructive = true,
+                            ),
+                        ),
+                    )
+            }
+        }
     }
 }
 

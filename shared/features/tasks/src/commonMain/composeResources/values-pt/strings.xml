@@ -87,4 +87,28 @@
     <string name="task_remind_turn">Lembrar quem tiver a vez</string>
     <string name="task_takes_turns">à vez</string>
     <string name="task_remind_time">%1$s no dia</string>
+    <string name="task_undo">Anular</string>
+    <string name="task_select_action">Selecionar tarefas</string>
+    <plurals name="tasks_selected">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="other">%1$d selecionadas</item>
+    </plurals>
+    <string name="tasks_select_all">Selecionar tudo</string>
+    <string name="tasks_select_stop">Parar de selecionar</string>
+    <string name="tasks_mark_done">Concluir</string>
+    <string name="tasks_delete_selected">Eliminar %1$d</string>
+    <plurals name="tasks_delete_title">
+        <item quantity="one">Eliminar %1$d tarefa?</item>
+        <item quantity="other">Eliminar %1$d tarefas?</item>
+    </plurals>
+    <string name="tasks_delete_message">Vão ser eliminadas para todos nesta casa.</string>
+    <string name="tasks_delete_recurring_message">Vão ser eliminadas para todos nesta casa. As que se repetem deixam de se repetir.</string>
+    <plurals name="tasks_deleted">
+        <item quantity="one">%1$d tarefa eliminada</item>
+        <item quantity="other">%1$d tarefas eliminadas</item>
+    </plurals>
+    <plurals name="tasks_done">
+        <item quantity="one">%1$d tarefa concluída</item>
+        <item quantity="other">%1$d tarefas concluídas</item>
+    </plurals>
 </resources>

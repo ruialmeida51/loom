@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +32,7 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
 
 private val InfoRowMinimumHeight = 56.dp
+private const val DISABLED_ALPHA = 0.5f // Out of play while chores are being chosen.
 
 /** A bill in the plan. It is paid by itself, so there is nothing to tick; it opens Money. */
 @Composable
@@ -40,6 +42,7 @@ internal fun PlanBillRow(
     last: Boolean,
     gap: Dp,
     showsDay: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val payer = when {
@@ -51,11 +54,12 @@ internal fun PlanBillRow(
         modifier = Modifier
             .testTag("plan_bill_${bill.id}")
             .cardSegment(first = first, last = last, gap = gap)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         glyph = Glyph.REPEAT,
         tone = LoomTone.SKY,
         title = bill.title,
         detail = listOfNotNull(bill.amount, payer).joinToString(),
+        enabled = enabled,
     ) {
         if (showsDay) PlanDayLabel(date = bill.day.date, daysFromToday = bill.day.daysFromToday)
     }
@@ -69,6 +73,7 @@ internal fun PlanRepeatRow(
     first: Boolean,
     last: Boolean,
     gap: Dp,
+    enabled: Boolean,
 ) {
     val every = taskRepeatText(repeat.recurrence).orEmpty().replaceFirstChar { it.uppercase() }
     val whose = when (repeat.assignee?.id) {
@@ -81,6 +86,7 @@ internal fun PlanRepeatRow(
         tone = LoomTone.MINT,
         title = repeat.title,
         detail = listOfNotNull(every, whose).joinToString(),
+        enabled = enabled,
     ) {}
 }
 
@@ -90,6 +96,7 @@ private fun InfoRow(
     tone: LoomTone,
     title: String,
     detail: String,
+    enabled: Boolean,
     modifier: Modifier,
     trailing: @Composable () -> Unit,
 ) {
@@ -97,6 +104,7 @@ private fun InfoRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(modifier)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .heightIn(min = InfoRowMinimumHeight)
             .padding(horizontal = 14.dp, vertical = LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,

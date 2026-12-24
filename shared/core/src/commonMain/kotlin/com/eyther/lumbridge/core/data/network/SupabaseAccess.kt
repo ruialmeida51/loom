@@ -1,19 +1,28 @@
 package com.eyther.lumbridge.core.data.network
 
+import com.eyther.lumbridge.core.data.network.mapper.toAppError
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 private const val TAG = "SupabaseAccess"
+private const val PARALLEL_WRITES = 4 // Quick for a long list without flooding the server.
 
 /**
  * The app's way to the server. A failed [read], [write] or [watch] is logged here, so callers do
@@ -53,6 +62,33 @@ class SupabaseAccess(
         logFailure(name = "write") {
             action(requireClient()).also { localWrites.tryEmit(Unit) }
         }
+
+    /**
+     * Runs one server write per item, a few at a time, and answers how each went: one that fails
+     * does not stop the others. Every open [watch] reloads once at the end if anything was saved.
+     */
+    suspend fun <T> writeEach(
+        items: List<T>,
+        mapError: (error: Exception) -> AppError = Exception::toAppError,
+        action: suspend (client: SupabaseClient, item: T) -> Unit,
+    ): Map<T, AppResult<Unit>> = coroutineScope {
+        val turns = Semaphore(permits = PARALLEL_WRITES)
+        val results = items
+            .map { item ->
+                async {
+                    turns.withPermit {
+                        item to safeApiCall(mapError = mapError) {
+                            logFailure(name = "write") { action(requireClient(), item) }
+                        }
+                    }
+                }
+            }
+            .awaitAll()
+            .toMap()
+
+        if (results.values.any { it is AppResult.Success }) localWrites.tryEmit(Unit)
+        results
+    }
 
     /**
      * RLS authorizes rows. Loads when collection starts (a screen opening or a pull-to-refresh

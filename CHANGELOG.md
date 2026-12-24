@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Plan: swipe a chore left to delete it, or hold one to select several.
+
 ## [4.0.33] - 2026-12-23
 
 - A brighter Loom: new Home, Shopping, Plan, Money and House.
