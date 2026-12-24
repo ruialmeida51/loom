@@ -17,7 +17,6 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
-import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.buttons_label
 import org.jetbrains.compose.resources.stringResource
@@ -26,13 +25,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ButtonCount(
     sprites: SpriteSheet,
-    buttons: Double,
+    buttons: Int,
     modifier: Modifier = Modifier,
     size: Dp = 20.dp,
-    style: TextStyle = MaterialTheme.typography.titleSmall,
+    style: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
-    val count = gameNumber(buttons)
-    val label = stringResource(Res.string.buttons_label, count)
+    val label = stringResource(Res.string.buttons_label, buttons)
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
@@ -41,6 +39,6 @@ internal fun ButtonCount(
         SpriteImage(modifier = Modifier.size(size), span = 16f) { middle ->
             drawSprite(sprite = sprites["button"], at = middle)
         }
-        Text(text = count, style = style)
+        Text(text = buttons.toString(), style = style, maxLines = 1)
     }
 }

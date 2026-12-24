@@ -5,53 +5,53 @@ import com.eyther.lumbridge.games.nestguard.domain.NestTuning
 /**
  * Everything one person has done in the house so far.
  *
- * @param scene the part of the story being told, which holds everything else still.
- * @param offer the helpers to choose from, or empty.
- * @param choosingFix the room is clean and waits for one thing to be mended.
- * @param finished every room is clean. The stairs and the spring clean are what is left.
- * @param spots where heroes were put by hand, for each layout.
+ * @param stars the best of each level that was won, from 1 to 3.
+ * @param told scenes of the story are not told twice on their own.
+ * @param met what each kind of dust does is said the first time only.
+ * @param bestWaves held in one go on the stairs.
+ * @param run null when nothing was left halfway.
  */
 data class NestProgressDomain(
-    val buttons: Double = 0.0,
-    val heroes: Map<HeroDomain, HeroProgressDomain> = HeroDomain.entries.associateWith {
-        HeroProgressDomain()
-    },
-    val team: List<HeroDomain> = listOf(HeroDomain.PIP, HeroDomain.MOSS),
-    val found: Set<GearDomain> = emptySet(),
-    val room: RoomDomain = RoomDomain.KITCHEN,
-    val wave: Int = 1,
-    val helpers: List<HelperDomain> = emptyList(),
-    val offer: List<HelperDomain> = emptyList(),
-    val fixes: Set<HouseFixDomain> = emptySet(),
-    val choosingFix: Boolean = false,
-    val finished: Boolean = false,
-    val springCleans: Int = 0,
-    val twist: TwistDomain? = null,
-    val scene: StorySceneDomain? = StorySceneDomain.OPENING,
-    val spots: Map<String, Map<HeroDomain, SpotDomain>> = emptyMap(),
-    val climb: ClimbDomain? = null,
+    val stars: Map<LevelDomain, Int> = emptyMap(),
+    val upgrades: Map<UpgradeDomain, Int> = emptyMap(),
+    val told: Set<StorySceneDomain> = emptySet(),
+    val met: Set<DustDomain> = emptySet(),
+    val bestWaves: Int = 0,
+    val run: NestRunDomain? = null,
 ) {
-    val climbing: Boolean get() = climb?.climbing == true
-    val stairsOpen: Boolean get() = finished || springCleans > 0 || climb != null
+    val furthest: LevelDomain
+        get() = LevelDomain.entries.firstOrNull { it !in stars } ?: LevelDomain.entries.last()
 
-    // The story or a choice about the house waits for you. Nothing moves meanwhile.
-    val held: Boolean get() = scene != null || choosingFix || finished && !climbing
+    val stairsOpen: Boolean get() = LevelDomain.entries.last() in stars
 
-    // Over every room, spring clean and stair, so that starting over adds to it.
-    val wavesHeld: Int
-        get() {
-            val house = RoomDomain.entries.size * NestTuning.WAVES
-            val now = if (finished) house else room.ordinal * NestTuning.WAVES + wave - 1
-            return springCleans * house + now + (climb?.best ?: 0)
-        }
+    val starsWon: Int get() = stars.values.sum()
 
-    fun hero(hero: HeroDomain): HeroProgressDomain = heroes.getValue(hero)
+    val starsLeft: Int
+        get() = starsWon - upgrades.values.sumOf { rank -> NestTuning.starsFor(rank) }
 
-    fun wearer(gear: GearDomain): HeroDomain? =
-        HeroDomain.entries.firstOrNull { hero -> gear in hero(hero).gear.values }
+    // Whoever joined stays, also in the levels before.
+    val helpers: Set<HelperDomain>
+        get() = LevelDomain.entries.take(furthest.ordinal + 1).flatMap { it.helpers }.toSet()
 
-    fun withHero(
-        hero: HeroDomain,
-        change: (progress: HeroProgressDomain) -> HeroProgressDomain,
-    ): NestProgressDomain = copy(heroes = heroes + (hero to change(hero(hero))))
+    val powers: Set<PowerDomain>
+        get() = LevelDomain.entries.take(furthest.ordinal + 1).mapNotNull { it.power }.toSet()
+
+    fun isOpen(level: LevelDomain): Boolean = level <= furthest
+
+    fun rank(upgrade: UpgradeDomain): Int = upgrades[upgrade] ?: 0
+
+    /** Null when it cannot get any better. */
+    fun price(upgrade: UpgradeDomain): Int? {
+        val rank = rank(upgrade)
+        return if (rank == NestTuning.HIGHEST_RANK) null else rank + 1
+    }
+
+    fun withUpgrade(upgrade: UpgradeDomain): NestProgressDomain {
+        val price = price(upgrade)
+        if (price == null || price > starsLeft) return this
+        return copy(upgrades = upgrades + (upgrade to rank(upgrade) + 1))
+    }
+
+    fun withWon(level: LevelDomain, stars: Int): NestProgressDomain =
+        copy(stars = this.stars + (level to maxOf(stars, this.stars[level] ?: 0)))
 }

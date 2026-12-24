@@ -33,7 +33,6 @@ import com.eyther.lumbridge.core.data.local.PlatformStorage
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 @OptIn(ExperimentalTestApi::class)
 class GamesUiTest {
@@ -183,29 +182,31 @@ class GamesUiTest {
         }
 
     @Test
-    fun littleNestGuardPlaysFromTheStoryToABattle() =
+    fun littleNestGuardIsBuiltFromTheStoryOn() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = NEST_KEY, value = null)
             openGames(theme = "LIGHT")
             onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
             capture("games-list")
             onNodeWithTag("open_nest_guard").performClick()
-            awaitTag("nest_carry_on")
-            capture("games-nest-new-house")
-            onNodeWithTag("nest_carry_on").performScrollTo().performClick()
+            awaitTag("nest_play")
+            capture("games-nest-new")
+            onNodeWithTag("nest_play").performClick()
             awaitTag("nest_story")
-            repeat(2) { onNodeWithTag("nest_story").performClick() }
+            onNodeWithTag("nest_story").performClick()
             mainClock.advanceTimeBy(800)
             capture("games-nest-story")
             onNodeWithTag("nest_skip").performClick()
             awaitTag("nest_board")
-            mainClock.advanceTimeBy(5_000)
-            capture("games-nest-battle")
-            onNodeWithTag("nest_level_moss").performClick()
-            mainClock.advanceTimeBy(22_000)
-            capture("games-nest-later")
+            mainClock.advanceTimeBy(1_000)
+            capture("games-nest-start")
+            buildOnSpot(spot = 1, helper = "moss", picture = "games-nest-ring")
+            buildOnSpot(spot = 2, helper = "pip")
+            onNodeWithTag("nest_next_wave").performClick()
+            mainClock.advanceTimeBy(9_000)
+            capture("games-nest-first-wave")
             onNodeWithTag("nest_leave").performClick()
-            awaitTag("nest_carry_on")
+            awaitTag("nest_play")
         }
 
     @Test
@@ -317,34 +318,76 @@ class GamesUiTest {
     }
 
     @Test
-    fun littleNestGuardShowsAHouseWellUnderWay() =
+    fun littleNestGuardPicksAWayAndMeetsABoss() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = false))
-            openGames(theme = "LIGHT")
-            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
-            onNodeWithTag("open_nest_guard").performClick()
-            awaitTag("nest_carry_on")
-            capture("games-nest-house")
-            onNodeWithTag("nest_heroes").performScrollTo().performClick()
-            awaitTag("nest_heroes_content")
-            capture("games-nest-finds")
-            onNodeWithTag("nest_tricks").performClick()
-            capture("games-nest-tricks")
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_AT_THE_PILLOW))
+            openNestRound(theme = "LIGHT")
+            onNodeWithTag("nest_pause").performClick()
+            onNodeWithTag("nest_spot_2").performClick()
+            awaitTag("nest_ways")
+            capture("games-nest-ways")
+            onNodeWithTag("nest_way_pressure").performClick()
+            onNodeWithTag("nest_spot_1").performClick()
+            awaitTag("nest_improve_menu")
+            capture("games-nest-improve")
+            onNodeWithTag("nest_level_up").performClick()
+            onNodeWithTag("nest_next_wave").performClick()
+            mainClock.advanceTimeBy(9_000)
+            capture("games-nest-boss")
+            onNodeWithTag("nest_power_steam").performClick()
+            onNodeWithTag("nest_board").performClick()
+            mainClock.advanceTimeBy(200)
+            capture("games-nest-steam")
         }
 
     @Test
-    fun littleNestGuardClimbsTheStairsInTheDark() =
+    fun littleNestGuardEndsALevelWithStars() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(climbing = true))
-            openGames(theme = "DARK")
-            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
-            onNodeWithTag("open_nest_guard").performClick()
-            awaitTag("nest_carry_on")
-            capture("games-nest-house-dark")
-            onNodeWithTag("nest_carry_on").performScrollTo().performClick()
-            awaitTag("nest_board")
-            mainClock.advanceTimeBy(6_000)
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_ALMOST_CLEAN))
+            openNestRound(theme = "LIGHT", rooms = "games-nest-rooms")
+            repeat(2) { onNodeWithTag("nest_speed").performClick() }
+            onNodeWithTag("nest_next_wave").performClick()
+            var waits = 0
+            while (onAllNodesWithTag("nest_result").fetchSemanticsNodes().isEmpty()) {
+                assertTrue(waits++ < LONGEST_WAVE, "The wave never ends")
+                mainClock.advanceTimeBy(1_000)
+            }
+            capture("games-nest-won")
+            onNodeWithTag("nest_to_rooms").performClick()
+            awaitTag("nest_upgrades")
+            onNodeWithTag("nest_upgrades").performScrollTo()
+            capture("games-nest-rooms-end")
+            onNodeWithTag("nest_upgrades").performClick()
+            awaitTag("nest_buy_spines")
+            onNodeWithTag("nest_buy_spines").performClick()
+            mainClock.advanceTimeBy(500)
+            capture("games-nest-upgrades")
+        }
+
+    @Test
+    fun littleNestGuardHoldsTheStairsOnASmallPhoneInTheDark() =
+        runSkikoComposeUiTest(size = Size(720f, 1280f), density = Density(2f)) {
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_ON_THE_STAIRS))
+            openNestRound(theme = "DARK", rooms = "games-nest-rooms-dark")
+            onNodeWithTag("nest_next_wave").performClick()
+            mainClock.advanceTimeBy(11_000)
             capture("games-nest-stairs")
+            onNodeWithTag("nest_spot_4").performClick()
+            mainClock.advanceTimeBy(300)
+            capture("games-nest-stairs-ring")
+        }
+
+    @Test
+    fun littleNestGuardLiesDownWithThePhone() =
+        runSkikoComposeUiTest(size = Size(1720f, 824f), density = Density(2f)) {
+            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_IN_THE_ATTIC))
+            openNestRound(theme = "LIGHT")
+            onNodeWithTag("nest_next_wave").performClick()
+            mainClock.advanceTimeBy(9_000)
+            capture("games-nest-on-its-side")
+            onNodeWithTag("nest_spot_5").performClick()
+            mainClock.advanceTimeBy(300)
+            capture("games-nest-on-its-side-ring")
         }
 
     @Test
@@ -725,22 +768,72 @@ class GamesUiTest {
         """.trimIndent()
     }
 
-    private fun nestUnderWay(climbing: Boolean): String {
-        val now = Clock.System.now().epochSeconds
-        return """
-            {"buttons":268,"team":["PIP","MOSS","WICK","BRAM"],"room":"LIVING_ROOM","wave":7,
-            "heroes":{
-            "PIP":{"level":7,"tricks":["ROLLING_BOIL","SCALDING"],"gear":["COSY"]},
-            "MOSS":{"level":10,"tricks":["TWO_SPINES","GROWTH_SPURT"],"gear":["THIMBLE"]},
-            "WICK":{"level":6,"tricks":["WARM_GLOW","NIGHT_LIGHT"]},
-            "BRAM":{"level":6,"tricks":["STIFF_BRISTLES","DUSTPAN"]}},
-            "found":["THIMBLE","COSY","BELL"],"fixes":["JAR"],"helpers":["LUNCH","SPINE"],
-            "springCleans":1,"climb":{"floor":21,"best":26,"climbing":$climbing},
-            "earnedUntil":$now}
-        """.trimIndent()
+    private fun SkikoComposeUiTest.openNestRound(theme: String, rooms: String? = null) {
+        openGames(theme = theme)
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
+        onNodeWithTag("open_nest_guard").performClick()
+        awaitTag("nest_play")
+        rooms?.let { capture(it) }
+        onNodeWithTag("nest_play").performClick()
+        awaitTag("nest_board")
+        mainClock.advanceTimeBy(1_000)
+    }
+
+    private fun SkikoComposeUiTest.buildOnSpot(
+        spot: Int,
+        helper: String,
+        picture: String? = null,
+    ) {
+        onNodeWithTag("nest_spot_$spot").performClick()
+        awaitTag("nest_build_menu")
+        mainClock.advanceTimeBy(300)
+        picture?.let { capture(it) }
+        onNodeWithTag("nest_build_$helper").performClick()
+        mainClock.advanceTimeBy(600)
+    }
+
+    private fun nestUnderWay(run: String): String {
+        val levels = listOf(
+            "UNDER_THE_TABLE", "BEHIND_THE_FRIDGE", "ROUND_THE_DRAIN", "THE_PILLOW",
+            "UNDER_THE_SOFA", "BOTH_ENDS_OF_THE_RUG", "ROUND_THE_LAMP", "THE_RADIATOR",
+            "NO_BULB", "TWO_WAYS_UP", "ROUND_THE_TRUNK", "THE_PHOTO_BOX",
+        )
+        val won = when (run) {
+            NEST_ON_THE_STAIRS -> levels.size
+            NEST_IN_THE_ATTIC -> levels.indexOf("TWO_WAYS_UP")
+            else -> levels.indexOf("THE_PILLOW")
+        }
+        val stars = levels.take(won).joinToString { """"$it":${if (it.length % 2 == 0) 2 else 3}""" }
+        val told = listOf(
+            "OPENING", "KITCHEN_BOSS", "KITCHEN_CLEAN", "LIVING_ROOM_START", "LIVING_ROOM_BOSS",
+            "LIVING_ROOM_CLEAN", "ATTIC_START", "ATTIC_BOSS", "ATTIC_CLEAN", "STAIRS",
+        ).joinToString { """"$it"""" }
+        return """{"levelStars":{$stars},"told":[$told],"bestWaves":23,"run":$run}"""
     }
 
     private companion object {
+        const val LONGEST_WAVE = 90
+        const val NEST_AT_THE_PILLOW = """{"level":"THE_PILLOW","wavesCome":8,"lives":17,
+            "buttons":640,"built":[{"spot":0,"helper":"MOSS","level":2,"paid":126},
+            {"spot":1,"helper":"PIP","level":3,"paid":285},
+            {"spot":2,"helper":"BRAM","level":2,"paid":135},
+            {"spot":4,"helper":"MOSS","level":3,"way":"NEEDLE_STORM","paid":390},
+            {"spot":6,"helper":"PIP","level":1,"paid":95}]}"""
+        const val NEST_ALMOST_CLEAN = """{"level":"UNDER_THE_TABLE","wavesCome":7,"lives":20,
+            "buttons":320,"built":[{"spot":0,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"},
+            {"spot":1,"helper":"PIP","level":3,"way":"TEA_RAIN"},
+            {"spot":2,"helper":"MOSS","level":3},{"spot":3,"helper":"PIP","level":3}]}"""
+        const val NEST_ON_THE_STAIRS = """{"wavesCome":14,"lives":16,"buttons":300,"built":[
+            {"spot":0,"helper":"WICK","level":3,"way":"LIGHTHOUSE"},
+            {"spot":1,"helper":"MOSS","level":3,"way":"BIG_THORN"},
+            {"spot":2,"helper":"PIP","level":3,"way":"TEA_RAIN"},
+            {"spot":4,"helper":"BRAM","level":3,"way":"DOORSTOP"},
+            {"spot":5,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"}]}"""
+        const val NEST_IN_THE_ATTIC = """{"level":"TWO_WAYS_UP","wavesCome":6,"lives":19,
+            "buttons":300,"built":[{"spot":0,"helper":"WICK","level":3,"way":"NIGHT_LIGHT"},
+            {"spot":1,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"},
+            {"spot":2,"helper":"PIP","level":3,"way":"PRESSURE"},
+            {"spot":3,"helper":"BRAM","level":3,"way":"WHIRL"}]}"""
         const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
         const val STORM_KEY = "game.${DemoHouseholdStore.USER}.dust-storm"
         const val STORM_NIGHT = """{"hero":"MOSS","life":150,"seconds":505,"level":31,"crumbs":900,

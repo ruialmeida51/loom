@@ -1,73 +1,113 @@
 package com.eyther.lumbridge.games.nestguard.domain
 
+import com.eyther.lumbridge.games.common.domain.chance.Dice
+import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
-import com.eyther.lumbridge.games.nestguard.domain.model.HouseFixDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.NestNewsDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TrickDomain
+import com.eyther.lumbridge.games.nestguard.domain.battle.NestFoe
+import com.eyther.lumbridge.games.nestguard.domain.battle.NestHelper
+import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 
 /**
- * Plays by itself: buys the cheapest level, takes the first of every choice and never misses one.
+ * Plays like somebody who looks at the board and thinks for a moment. It never saves up for long,
+ * misses nothing on purpose and is not especially clever.
  *
- * @param secondTricks learns the other trick of each pair.
+ * @param team who it wants, one after another and then from the start again.
+ * @param ways which of the two ways each helper goes.
  */
-internal class NestBot(
-    var battle: NestBattle,
-    private val everySeconds: Float = 3f,
-    private val secondTricks: Boolean = false,
-    private val attentiveSeconds: Float = Float.MAX_VALUE,
+class NestBot(
+    private val battle: NestBattle,
+    private val team: List<HelperDomain>,
+    private val ways: Set<WayDomain>,
 ) {
-    var seconds = 0f
-        private set
-    var losses = 0
-        private set
-    private var untilNext = 0f
+    fun onLook() {
+        if (battle.nextWaveIn == null && battle.wavesCome == 0) prepare()
+        battle.helpers.firstOrNull { it.asleep }?.let { battle.onWoken(it.built.spot) }
+        usePowers()
+        spend()
+    }
 
-    fun play(minutes: Int, until: (battle: NestBattle) -> Boolean = { false }) {
-        val end = seconds + minutes * 60
-        while (seconds < end && !until(battle)) {
-            answerStory()
-            battle.onFrame(FRAME)
-            seconds += FRAME
-            untilNext -= FRAME
-            losses += battle.takeNews().count { news ->
-                news is NestNewsDomain.WaveLost || news is NestNewsDomain.FloorLost
-            }
-            battle.takeEffects()
-            if (untilNext <= 0 && seconds < attentiveSeconds) {
-                untilNext = everySeconds
-                improve()
+    private fun prepare() {
+        while (battle.helpers.size < 2 && build()) Unit
+        battle.onNextWave()
+    }
+
+    private fun usePowers() {
+        val crowd = battle.foes.filter { it.distance > 0 }
+        if (crowd.isEmpty()) return
+        val front = crowd.minBy(NestFoe::left)
+        val middle = crowd.maxBy { foe -> crowd.count { near(it.at, foe.at, 50f) } }
+        val together = crowd.count { near(it.at, middle.at, 50f) }
+        val boss = crowd.firstOrNull { it.dust.boss }
+        if (together >= 5 || front.left < 260) {
+            battle.onPower(PowerDomain.STEAM, if (front.left < 260) front.at else middle.at)
+        }
+        if (front.left < 170) battle.onPower(PowerDomain.SCARE, front.at)
+        if (together >= 5 || boss != null) {
+            battle.onPower(PowerDomain.HONEY, (boss ?: middle).at)
+        }
+    }
+
+    private fun spend() {
+        val wanted = 3 + battle.wavesCome / 2
+        val choosing = battle.helpers.firstOrNull(NestHelper::choosing)
+        if (choosing != null) {
+            battle.onWay(choosing.built.spot, ways.first { it.helper == choosing.helper })
+            return
+        }
+        val next = battle.helpers.firstOrNull { it.levelPrice != null }
+        val full = battle.helpers.size == battle.map.spots.size
+        if (full || battle.helpers.size >= wanted && next != null) {
+            next?.let { battle.onLevelUp(it.built.spot) }
+        } else {
+            build()
+        }
+    }
+
+    private fun build(): Boolean {
+        val helper = team[battle.helpers.size % team.size]
+        val spots = battle.map.spots.indices.filter { battle.helperOn(it) == null }
+        val best = spots.maxByOrNull { seen(spot = it, reach = battle.reach(helper)) }
+        return best != null && battle.onBuild(spot = best, helper = helper)
+    }
+
+    // How much of the path is in reach. What two ways share counts twice.
+    private fun seen(spot: Int, reach: Float): Int {
+        val at = battle.map.spots[spot]
+        return battle.map.routes.sumOf { route ->
+            (0..(route.length / STEP).toInt()).count { step ->
+                near(route.at(step * STEP), at, reach)
             }
         }
     }
 
-    private fun answerStory() {
-        if (battle.progress.scene != null) battle.onSceneOver()
-        if (battle.progress.choosingFix) {
-            val fixes = HouseFixDomain.entries.filter { it.room == battle.progress.room }
-            battle.onMended(if (secondTricks) fixes.last() else fixes.first())
-        }
-    }
+    private fun near(first: BoardSpot, second: BoardSpot, reach: Float): Boolean =
+        first.distanceTo(second) <= reach
 
-    private fun improve() {
-        battle.progress.offer.firstOrNull()?.let(battle::onHelper)
-        do {
-            val cheapest = battle.progress.team.minBy(battle.rules::levelCost)
-        } while (battle.onLevelUp(cheapest))
-        for (hero in battle.progress.team) {
-            val pair = battle.rules.openPair(hero) ?: continue
-            val tricks = TrickDomain.entries.filter { it.hero == hero && it.pair == pair }
-            battle.onTrick(if (secondTricks) tricks.last() else tricks.first())
-        }
-        for (gear in battle.progress.found) {
-            if (battle.progress.wearer(gear) != null) continue
-            val hero = battle.progress.team.firstOrNull { hero ->
-                gear.slot !in battle.progress.hero(hero).gear
+    companion object {
+        private const val STEP = 12f
+        private const val LOOKS_EVERY = 0.5f
+
+        /** Plays on until it is over, or for [longest] seconds. */
+        fun play(battle: NestBattle, longest: Float = 3_600f, look: () -> Unit) {
+            while (battle.over == null && battle.time < longest) {
+                look()
+                battle.onFrame(LOOKS_EVERY)
+                battle.takeEffects()
             }
-            if (hero != null) battle.onGear(hero = hero, gear = gear)
         }
     }
+}
 
-    private companion object {
-        const val FRAME = 1f / 30
+/** Puts anybody anywhere, now and then, and thinks that will do. */
+class CarelessBot(private val battle: NestBattle, private val dice: Dice) {
+    fun onLook() {
+        if (battle.wavesCome == 0) battle.onNextWave()
+        if (!dice.chance(0.06f)) return
+        battle.onBuild(
+            spot = dice.below(battle.map.spots.size),
+            helper = dice.pick(battle.allowedHelpers.toList()),
+        )
     }
 }

@@ -5,7 +5,6 @@ import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.nestguard.data.local.LocalNestSaveDataSource
 import com.eyther.lumbridge.games.nestguard.domain.datasource.NestSaveDataSource
-import com.eyther.lumbridge.games.nestguard.domain.usecase.GetAwayUseCase
 import com.eyther.lumbridge.games.nestguard.domain.usecase.GetNestSaveUseCase
 import com.eyther.lumbridge.games.nestguard.domain.usecase.SaveNestUseCase
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.NestGuardScreenViewModel
@@ -38,21 +37,15 @@ class NestGuardModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @Single
-    fun provideGetAwayUseCase(): GetAwayUseCase =
-        GetAwayUseCase()
-
     @KoinViewModel(binds = [NestGuardScreenViewModelContract::class])
     fun provideNestGuardScreenViewModel(
         getNestSaveUseCase: GetNestSaveUseCase,
         saveNestUseCase: SaveNestUseCase,
-        getAwayUseCase: GetAwayUseCase,
         logManager: LogManager,
     ): NestGuardScreenViewModelContract =
         NestGuardScreenViewModel(
             getNestSaveUseCase = getNestSaveUseCase,
             saveNestUseCase = saveNestUseCase,
-            getAwayUseCase = getAwayUseCase,
             logManager = logManager,
         )
 }

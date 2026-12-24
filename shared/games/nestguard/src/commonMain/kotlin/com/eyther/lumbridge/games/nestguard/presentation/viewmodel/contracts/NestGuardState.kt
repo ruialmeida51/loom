@@ -1,29 +1,32 @@
 package com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts
 
-import com.eyther.lumbridge.games.nestguard.domain.battle.NestRules
-import com.eyther.lumbridge.games.nestguard.domain.model.AwayDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.GoalDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroDomain
+import com.eyther.lumbridge.games.nestguard.domain.battle.NestResult
 import com.eyther.lumbridge.games.nestguard.domain.model.NestProgressDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TwistDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.StorySceneDomain
 
 /**
- * What the pages around the board show. The board itself reads the battle on every frame.
- *
- * @param rules null until the save has been read.
- * @param charges how ready each big move is, from 0 to 1.
- * @param line how far the story has been told.
- * @param offerLater the helpers wait behind a button.
+ * @param progress null until it has been read.
+ * @param playing false once the player has left, or before a round begins.
+ * @param scene the part of the story being told, which holds everything else still.
+ * @param line how far it has been told.
+ * @param glance null while nothing is played.
+ * @param choice what opened around a spot.
+ * @param armed goes off where the board is tapped next.
+ * @param result null until a round is over.
+ * @param newBest the stairs were never held for longer.
  */
 data class NestGuardState(
-    val progress: NestProgressDomain = NestProgressDomain(),
-    val rules: NestRules? = null,
-    val charges: Map<HeroDomain, Float> = emptyMap(),
-    val goal: GoalDomain? = null,
-    val away: AwayDomain? = null,
-    val notice: NestNotice? = null,
+    val progress: NestProgressDomain? = null,
+    val playing: Boolean = false,
+    val scene: StorySceneDomain? = null,
     val line: Int = 0,
-    val offerLater: Boolean = false,
-    val twist: TwistDomain = TwistDomain.WINDY,
+    val glance: NestGlance? = null,
+    val choice: SpotChoice? = null,
+    val armed: PowerDomain? = null,
+    val note: NestNote? = null,
+    val result: NestResult? = null,
+    val newBest: Boolean = false,
     val speed: Int = 1,
+    val paused: Boolean = false,
 )

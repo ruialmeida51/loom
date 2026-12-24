@@ -8,6 +8,7 @@
 - War of the Sheds no longer freezes, and hits land harder.
 - Games: real sounds, music and vibration.
 - The Cat Did It: five places that each play differently, chases, bigger power-ups and a shop.
+- Little Nest Guard is new: build, upgrade, cast powers, and hold on.
 
 ## [4.0.33] - 2026-12-23
 
