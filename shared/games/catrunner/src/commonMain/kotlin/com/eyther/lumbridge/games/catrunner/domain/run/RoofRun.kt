@@ -1,47 +1,60 @@
 package com.eyther.lumbridge.games.catrunner.domain.run
 
+import com.eyther.lumbridge.games.catrunner.domain.PlaceTuning
+import com.eyther.lumbridge.games.catrunner.domain.PowerTuning
 import com.eyther.lumbridge.games.catrunner.domain.RunTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.CatDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.ChaseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseThingDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PowerLeftDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RoofDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RoofKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunGearDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.StretchDomain
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlinx.coroutines.flow.toList
 
-private const val SEEN_AHEAD = 1_800f
-private const val KEPT_BEHIND = 500f
-private const val HALF_CAT = 15f
+private const val SEEN_AHEAD = 2_400f
+private const val KEPT_BEHIND = 1_000f
 private const val NEAR = 60f
 private const val TOO_LOW = 330f
 private const val SET_DOWN_ABOVE = 90f
-private const val STILL_ON_TOP = 5f
 private const val PIGEON_NEEDS_FALL = 60f
 private const val LOOT_WIDTH = 22f
 private const val LOOT_HEIGHT = 28f
 private const val FISH_REACH = 28f
-private const val POWER_REACH = 38f
-private const val TUNA_REACH = 150f
-private const val TUNA_PULL = 620f
+private const val POWER_REACH = 40f
 private const val WORTH_TELLING = 3
 
-/** One run over the roofs, in fixed steps, so the same presses always end the same way. */
-class RoofRun(seed: Int) {
+/**
+ * One run over the roofs, in fixed steps, so the same presses always end the same way.
+ *
+ * @param gear what it is set off with.
+ */
+class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     private val builder = RoofBuilder(seed)
+    private val powersLeft = PowersLeft(gear)
     private val ahead = mutableListOf<RoofDomain>()
     private val scattered = mutableListOf<LooseThingDomain>()
     private val news = mutableListOf<RunNewsDomain>()
+    private val headStartEnds = gear.headStart * RunTuning.METRE
     private var owed = 0f
     private var hurt = 0f
 
     val roofs: List<RoofDomain> get() = ahead
     val loose: List<LooseThingDomain> get() = scattered
+    val powers: List<PowerLeftDomain> get() = powersLeft.all
+
+    // How long it has lasted.
+    var seconds: Float = 0f
+        private set
 
     var cat: CatDomain = CatDomain()
         private set
@@ -65,23 +78,29 @@ class RoofRun(seed: Int) {
     var combo: Int = 0
         private set
 
+    // Seconds until it ends, of comboHolds.
     var comboLeft: Float = 0f
         private set
 
-    var tunaLeft: Float = 0f
+    val comboHolds: Float get() = RunTuning.COMBO_HOLDS + gear.perks.combo
+
+    // Null unless somebody is after it.
+    var chase: ChaseDomain? = null
         private set
 
-    var catnipLeft: Float = 0f
-        private set
-
-    var hasUmbrella: Boolean = false
-        private set
-
+    val stretch: StretchDomain get() = stretchAt(cat.x)
     val over: Boolean get() = lives <= 0
 
     init {
         add(builder.first())
         buildAhead()
+        if (gear.perks.shielded) powersLeft.start(PowerDomain.SHIELD)
+    }
+
+    /** Whether [power] is at work right now. */
+    fun has(power: PowerDomain): Boolean = when (power) {
+        PowerDomain.DASH -> cat.dashes
+        else -> powersLeft.has(power)
     }
 
     fun takeNews(): List<RunNewsDomain> = news.toList().also { news.clear() }
@@ -103,33 +122,38 @@ class RoofRun(seed: Int) {
     }
 
     private fun step() {
+        seconds += RunTuning.STEP
         wearOff()
-        val slowed = 1 - hurt * (1 - RunTuning.HURT_SPEED)
-        val faster = if (catnipLeft > 0) RunTuning.CATNIP_SPEED else 1f
-        speed = speedAt(cat.x) * slowed * faster
         val before = cat
-        cat = before.stepped(speed = speed, roofs = ahead)
+        speed = speedNow()
+        cat = before.stepped(speed = speed, roofs = ahead, seconds = seconds)
         points += speed * RunTuning.STEP / RunTuning.METRE
         counts = counts.copy(metres = (cat.x / RunTuning.METRE).toInt())
-        if (before.secondJump && !cat.secondJump) news += RunNewsDomain.JumpedAgain
-        if (cat.onRoof && !before.onRoof) news += RunNewsDomain.Landed
+        tellAboutJumps(before)
         catchFall()
         for (roof in ahead) {
             val near = roof.x < cat.x + NEAR && roof.end > cat.x - NEAR
             if (near) for (obstacle in roof.obstacles) meet(obstacle, roof)
         }
         scattered.removeAll(::isTaken)
+        followChase()
         buildAhead()
+    }
+
+    private fun speedNow(): Float {
+        val faster = when {
+            cat.x < headStartEnds -> PowerTuning.HEAD_START_SPEED
+            cat.dashes -> PowerTuning.DASH_SPEED
+            else -> 1f
+        }
+        return speedAt(cat.x) * (1 - hurt * (1 - RunTuning.HURT_SPEED)) * faster
     }
 
     private fun wearOff() {
         hurt = (hurt - RunTuning.STEP / RunTuning.HURT_WEARS_OFF).coerceAtLeast(0f)
         safeFor = (safeFor - RunTuning.STEP).coerceAtLeast(0f)
-        tunaLeft = (tunaLeft - RunTuning.STEP).coerceAtLeast(0f)
-        // Never in the middle of a jump, which would then fall short.
-        if (cat.onRoof || catnipLeft > RunTuning.STEP) {
-            catnipLeft = (catnipLeft - RunTuning.STEP).coerceAtLeast(0f)
-        }
+        powersLeft.wearOff(RunTuning.STEP)
+        usePowers()
         if (combo == 0) return
         comboLeft -= RunTuning.STEP
         if (comboLeft > 0) return
@@ -137,37 +161,55 @@ class RoofRun(seed: Int) {
         combo = 0
     }
 
+    private fun usePowers() {
+        val mostAirJumps = if (has(PowerDomain.SPRINGS)) PowerTuning.SPRING_JUMPS else 1
+        if (mostAirJumps != cat.mostAirJumps) {
+            cat = cat.copy(mostAirJumps = mostAirJumps, airJumps = mostAirJumps)
+        }
+        val dashes = powersLeft.has(PowerDomain.DASH) || cat.x < headStartEnds
+        if (dashes == cat.dashes) return
+        if (!dashes && !canStopDashing()) return
+        if (!dashes) safeFor = maxOf(safeFor, PowerTuning.SAFE_AFTER_DASH)
+        cat = cat.copy(dashes = dashes)
+    }
+
+    // Not in the middle of a jump, on a step or right before an edge.
+    private fun canStopDashing(): Boolean {
+        val roof = ahead.under(cat.x) ?: return false
+        val solid = roof.kind == RoofKindDomain.ROOF || roof.kind == RoofKindDomain.ICE
+        return cat.onRoof && solid && roof.end - cat.x > speedAt(cat.x) * PowerTuning.DASH_NEEDS
+    }
+
+    private fun tellAboutJumps(before: CatDomain) {
+        if (cat.airJumps < before.airJumps) news += RunNewsDomain.JumpedAgain
+        if (cat.onRoof && !before.onRoof) news += RunNewsDomain.Landed
+        if (cat.bounces > before.bounces) news += RunNewsDomain.Bounced
+    }
+
     private fun catchFall() {
         val under = ahead.under(cat.x)
         if (cat.y <= (under?.y ?: 0f) + TOO_LOW) return
-        if (hasUmbrella) {
-            hasUmbrella = false
-            safeFor = RunTuning.SAFE_AFTER
-            news += RunNewsDomain.UmbrellaOpened
-        } else {
-            hurt(fell = true)
+        hurt(fell = true)
+        val next = ahead.first { roof ->
+            roof.end > cat.x + NEAR && roof.kind != RoofKindDomain.AWNING
         }
-        val next = ahead.first { it.end > cat.x + NEAR }
         cat = cat.copy(
             x = maxOf(cat.x, next.x + 20),
-            y = next.y - SET_DOWN_ABOVE,
+            y = next.heightAt(seconds) - SET_DOWN_ABOVE,
             fall = 0f,
             airFor = 1f,
-            secondJump = true,
+            airJumps = cat.mostAirJumps,
+            slide = 0f,
         )
     }
 
     private fun meet(obstacle: ObstacleDomain, roof: RoofDomain) {
-        if (obstacle.gone) return
+        if (obstacle.gone || !obstacle.isReachedBy(cat)) return
         val top = roof.y - obstacle.kind.height
-        val reached = cat.x + HALF_CAT > obstacle.x
-        val left = cat.x - HALF_CAT >= obstacle.x + obstacle.kind.width
         when {
-            !reached -> Unit
-            left -> leaveBehind(obstacle = obstacle, top = top)
-            cat.y > top + STILL_ON_TOP && cat.y <= roof.y + 1 ->
-                hit(obstacle = obstacle, roof = roof)
-            else -> {
+            obstacle.isBehind(cat) -> leaveBehind(obstacle = obstacle, top = top)
+            obstacle.isHitBy(cat = cat, floor = roof.y) -> hit(obstacle = obstacle, roof = roof)
+            obstacle.kind.under == 0f -> {
                 val room = top - cat.y
                 obstacle.clearance = minOf(obstacle.clearance ?: room, room)
             }
@@ -187,7 +229,7 @@ class RoofRun(seed: Int) {
     private fun hit(obstacle: ObstacleDomain, roof: RoofDomain) {
         val landsOn = obstacle.kind == ObstacleKindDomain.PIGEON && cat.fall > PIGEON_NEEDS_FALL
         when {
-            catnipLeft > 0 -> {
+            cat.dashes -> {
                 obstacle.gone = true
                 smash(x = obstacle.x, y = roof.y, loot = null)
             }
@@ -198,7 +240,7 @@ class RoofRun(seed: Int) {
                     holdLeft = 0f,
                     onRoof = false,
                     airFor = 1f,
-                    secondJump = true,
+                    airJumps = cat.mostAirJumps,
                 )
                 counts = counts.copy(pigeons = counts.pigeons + 1)
                 score(RunTuning.PIGEON_POINTS)
@@ -211,52 +253,59 @@ class RoofRun(seed: Int) {
         }
     }
 
-    private fun isTaken(thing: LooseThingDomain): Boolean = when (val what = thing.what) {
-        is LooseDomain.Breakable -> {
-            val smashed = abs(thing.x - cat.x) < LOOT_WIDTH &&
-                cat.y > thing.y - LOOT_HEIGHT && cat.y < thing.y + 4
-            if (smashed) smash(x = thing.x, y = thing.y, loot = what.loot)
-            smashed || thing.x < cat.x - KEPT_BEHIND
-        }
-        is LooseDomain.Fish -> {
-            val caught = distance(thing) < FISH_REACH
-            when {
-                caught -> catchFish(thing)
-                tunaLeft > 0 -> pull(thing)
+    private fun isTaken(thing: LooseThingDomain): Boolean {
+        val taken = when (val what = thing.what) {
+            is LooseDomain.Breakable -> {
+                // A dash leaves nothing standing, whatever height it is at.
+                val height = if (cat.dashes) PowerTuning.DASH_REACH else LOOT_HEIGHT
+                val smashed = abs(thing.x - cat.x) < LOOT_WIDTH &&
+                    cat.y > thing.y - height && cat.y < thing.y + 4
+                if (smashed) smash(x = thing.x, y = thing.y, loot = what.loot)
+                smashed
             }
-            caught || thing.x < cat.x - KEPT_BEHIND
+            is LooseDomain.Fish -> isCaught(fish = thing, worth = 1)
+            is LooseDomain.GoldenFish ->
+                isCaught(fish = thing, worth = RunTuning.GOLDEN_WORTH + gear.perks.golden)
+            is LooseDomain.Power -> {
+                val reached = distance(thing) < POWER_REACH
+                if (reached) take(what.power)
+                reached
+            }
         }
-        is LooseDomain.Power -> {
-            val taken = distance(thing) < POWER_REACH
-            if (taken) take(what.power)
-            taken || thing.x < cat.x - KEPT_BEHIND
-        }
+        return taken || thing.x < cat.x - KEPT_BEHIND
     }
 
-    private fun catchFish(fish: LooseThingDomain) {
-        counts = counts.copy(fish = counts.fish + 1)
-        points += RunTuning.FISH_POINTS
-        news += RunNewsDomain.FishCaught(x = fish.x, y = fish.y)
+    private fun isCaught(fish: LooseThingDomain, worth: Int): Boolean {
+        val distance = distance(fish)
+        if (distance >= FISH_REACH) {
+            if (distance < reach()) pull(fish = fish, distance = distance)
+            return false
+        }
+        counts = counts.copy(fish = counts.fish + worth)
+        points += RunTuning.FISH_POINTS * worth
+        news += RunNewsDomain.FishCaught(x = fish.x, y = fish.y, worth = worth)
+        return true
+    }
+
+    private fun reach(): Float = when {
+        has(PowerDomain.MAGNET) -> PowerTuning.MAGNET_REACH * (1 + gear.perks.reach)
+        cat.dashes -> PowerTuning.DASH_REACH
+        else -> 0f
     }
 
     // To the middle of the cat, not its feet.
     private fun distance(thing: LooseThingDomain): Float =
         hypot(cat.x + 6 - thing.x, cat.y - 18 - thing.y)
 
-    private fun pull(thing: LooseThingDomain) {
-        val distance = distance(thing)
-        if (distance > TUNA_REACH) return
-        val part = TUNA_PULL * RunTuning.STEP / distance
-        thing.x += (cat.x + 6 - thing.x) * part
-        thing.y += (cat.y - 18 - thing.y) * part
+    private fun pull(fish: LooseThingDomain, distance: Float) {
+        // Never slower than the cat, or it would leave them behind.
+        val part = (PowerTuning.MAGNET_PULL + speed) * RunTuning.STEP / distance
+        fish.x += (cat.x + 6 - fish.x) * part.coerceAtMost(1f)
+        fish.y += (cat.y - 18 - fish.y) * part.coerceAtMost(1f)
     }
 
     private fun take(power: PowerDomain) {
-        when (power) {
-            PowerDomain.TUNA -> tunaLeft = RunTuning.TUNA_LASTS
-            PowerDomain.CATNIP -> catnipLeft = RunTuning.CATNIP_LASTS
-            PowerDomain.UMBRELLA -> hasUmbrella = true
-        }
+        powersLeft.start(power)
         news += RunNewsDomain.PowerTaken(power)
     }
 
@@ -275,16 +324,54 @@ class RoofRun(seed: Int) {
 
     private fun score(worth: Int) {
         combo++
-        comboLeft = RunTuning.COMBO_HOLDS
+        comboLeft = comboHolds
         counts = counts.copy(bestCombo = maxOf(counts.bestCombo, combo))
         points += worth * combo.coerceAtMost(RunTuning.MOST_COMBO)
     }
 
     private fun hurt(fell: Boolean) {
-        lives--
         safeFor = RunTuning.SAFE_AFTER
+        if (has(PowerDomain.SHIELD)) {
+            powersLeft.stop(PowerDomain.SHIELD)
+            news += RunNewsDomain.ShieldBurst
+            return
+        }
+        lives--
         hurt = 1f
+        chase = chase?.let { it.copy(mistakes = it.mistakes + 1) }
         news += RunNewsDomain.Hurt(fell)
+    }
+
+    private fun followChase() {
+        val here = stretch
+        val begins = cat.x >= here.chaseFrom
+        val current = chase
+        when {
+            begins && current == null -> {
+                chase = ChaseDomain(here)
+                news += RunNewsDomain.ChaseBegan(here)
+            }
+            !begins && current != null && !over -> {
+                chase = null
+                getAway(current)
+            }
+        }
+    }
+
+    private fun getAway(chase: ChaseDomain) {
+        val clean = chase.mistakes == 0
+        val pays = PlaceTuning.ESCAPE_PAYS + chase.stretch.index * PlaceTuning.ESCAPE_PAYS_MORE
+        val pay = pays.coerceAtMost(PlaceTuning.ESCAPE_PAYS_MOST) * (if (clean) 2 else 1) *
+            (1 + gear.perks.escape)
+        counts = counts.copy(
+            fish = counts.fish + pay.toInt(),
+            escapes = counts.escapes + 1,
+        )
+        news += RunNewsDomain.GotAway(
+            stretch = chase.stretch,
+            pay = pay.toInt(),
+            clean = clean,
+        )
     }
 
     private fun buildAhead() {

@@ -3,11 +3,7 @@
     <string name="card_description">One stolen fish, one long roof and a lot of vases.</string>
     <string name="front_text">One stolen fish. One long roof. Tap to jump, hold to jump higher.</string>
     <string name="run">Run</string>
-    <string name="disguises">Disguises</string>
-    <string name="disguises_text">They fool nobody. They look good.</string>
-    <string name="count_of">%1$d of %2$d</string>
     <string name="wear">Wear</string>
-    <string name="worn">On</string>
     <string name="charges">The charge sheet</string>
     <string name="charges_text">Everything you have ever knocked off.</string>
     <string name="charges_count">%1$d things, so far</string>
@@ -32,27 +28,24 @@
     <string name="mission_open">Still to do</string>
     <string name="note_first">Tap to jump. Hold to jump higher. Tap again in the air</string>
     <string name="note_done">Done: %1$s</string>
-    <string name="power_tuna">Tuna. Everything fishy comes to you</string>
-    <string name="power_catnip">Catnip. Nothing can stop you. Nothing</string>
-    <string name="power_umbrella">Umbrella. Saves you from one fall</string>
     <string name="disguise_bow">Bow tie</string>
-    <string name="disguise_bow_text">For court</string>
+    <string name="disguise_bow_text">For court. 5% more fish</string>
     <string name="disguise_thimble">Thimble helmet</string>
-    <string name="disguise_thimble_text">Safety first, morals second</string>
+    <string name="disguise_thimble_text">Safety first. The bubble lasts 2 s longer</string>
     <string name="disguise_witch">Witch’s hat</string>
-    <string name="disguise_witch_text">The witch wants it back</string>
+    <string name="disguise_witch_text">The witch wants it back. The magnet lasts 1 s longer</string>
     <string name="disguise_cosy">Tea cosy</string>
-    <string name="disguise_cosy_text">Warm ears, cold heart</string>
+    <string name="disguise_cosy_text">Warm ears, cold heart. Combos hold ½ s longer</string>
     <string name="disguise_glasses">Eight-bit glasses</string>
-    <string name="disguise_glasses_text">Sees everything in sixteen colours</string>
+    <string name="disguise_glasses_text">Sees gold in sixteen colours. Golden fish are worth 2 more</string>
     <string name="disguise_nightcap">Stolen nightcap</string>
-    <string name="disguise_nightcap_text">Somebody’s Duke is missing one</string>
+    <string name="disguise_nightcap_text">Somebody’s Duke is missing one. Springs last 1 s longer</string>
     <string name="disguise_detective">Detective’s hat</string>
-    <string name="disguise_detective_text">Investigating himself. No leads</string>
+    <string name="disguise_detective_text">Investigating himself. Escapes pay a quarter more</string>
     <string name="disguise_space">Space helmet</string>
-    <string name="disguise_space_text">In space nobody can hear you knock over a vase</string>
+    <string name="disguise_space_text">Nobody hears the vases. The chilli lasts ½ s longer</string>
     <string name="disguise_crown">Paper crown</string>
-    <string name="disguise_crown_text">King of the roofs, self appointed</string>
+    <string name="disguise_crown_text">King of the roofs, self appointed. 10% more fish</string>
     <string name="loot_vase">A vase. Inherited</string>
     <string name="loot_geranium">A geranium</string>
     <string name="loot_gnome">A gnome. It saw your face</string>
@@ -123,7 +116,6 @@
     <string name="again">Again</string>
     <string name="pigeon">Excuse me</string>
     <string name="close_shave">Close shave</string>
-    <string name="umbrella">Umbrella!</string>
     <string name="in_a_row">%1$s in a row</string>
     <string name="your_best">Your best</string>
     <string name="carry_on">Tap to carry on</string>
@@ -132,13 +124,6 @@
     <string name="bumped_1">Ow</string>
     <string name="bumped_2">Who put that there</string>
     <string name="bumped_3">That was not there before</string>
-    <string name="hour_midnight">Midnight</string>
-    <string name="hour_rain">Rain, 2 am</string>
-    <string name="hour_fog">Fog, 4 am</string>
-    <string name="hour_dawn">Dawn</string>
-    <string name="hour_noon">Noon. Too bright</string>
-    <string name="hour_golden">Golden hour</string>
-    <string name="hour_dusk">Dusk</string>
     <string name="district_old_town">The old town</string>
     <string name="district_haunted">The haunted end</string>
     <string name="district_arcade">Arcade Row</string>
@@ -181,5 +166,110 @@
         <item>The monster is on lunch</item>
         <item>Stunt cats only</item>
         <item>The end</item>
+    </string-array>
+    <string name="mission_escape">Get away from the fishmonger %1$d× in one run</string>
+    <string name="shop">The back-alley shop</string>
+    <string name="shop_text">Fish only. No receipts, no questions.</string>
+    <string name="shop_row">Longer powers, other cats and disguises</string>
+    <string name="shop_affordable">There is something you can afford</string>
+    <string name="tab_upgrades">Upgrades</string>
+    <string name="tab_runners">Cats</string>
+    <string name="tab_disguises">Disguises</string>
+    <string name="price">%1$d fish</string>
+    <string name="level_of">Level %1$d of %2$d</string>
+    <string name="lasts_now">Lasts %1$s s. Next: %2$s s</string>
+    <string name="lasts_most">Lasts %1$s s</string>
+    <string name="head_start_first">Dash through the first %1$d m</string>
+    <string name="head_start_now">Dashes for %1$d m. Next: %2$d m</string>
+    <string name="head_start_most">Dashes for %1$d m</string>
+    <string name="take_off">Take off</string>
+    <string name="send_out">Choose</string>
+    <string name="runs_now">Running</string>
+    <string name="upgrade_magnet">Magnet</string>
+    <string name="upgrade_shield">Bubble</string>
+    <string name="upgrade_springs">Springs</string>
+    <string name="upgrade_dash">Chilli</string>
+    <string name="upgrade_head_start">Head start</string>
+    <string name="power_magnet">Magnet. Every fish nearby comes to you</string>
+    <string name="power_shield">Bubble. One mistake does not count</string>
+    <string name="power_springs">Springs. Jump three times</string>
+    <string name="power_dash">Chilli. Nothing can stop you. Nothing</string>
+    <string name="shout_magnet">Magnet!</string>
+    <string name="shout_shield">Bubble!</string>
+    <string name="shout_springs">Springs!</string>
+    <string name="shout_dash">CHILLI!</string>
+    <string name="shield_burst">Pop! Saved</string>
+    <string name="runner_black_cat">The cat</string>
+    <string name="runner_black_cat_text">Did it</string>
+    <string name="runner_marmalade">Marmalade</string>
+    <string name="runner_marmalade_text">Runs a fish stall now. 10% more fish</string>
+    <string name="runner_granny">Granny Mittens</string>
+    <string name="runner_granny_text">In no hurry. Combos hold 1 s longer</string>
+    <string name="runner_sausage">Definitely a Cat</string>
+    <string name="runner_sausage_text">Woof. Meow. The chilli lasts 1 s longer</string>
+    <string name="runner_baron">The Baron</string>
+    <string name="runner_baron_text">Fish should come to him. The magnet reaches a third further</string>
+    <string name="runner_grandad">Grandad’s cat</string>
+    <string name="runner_grandad_text">Came with the urn. Starts every run in a bubble</string>
+    <string name="chased">The fishmonger!</string>
+    <string name="jump_the_crates">Jump what he throws</string>
+    <string name="escape_pays">Got away! +%1$s fish</string>
+    <string name="clean_escape">Not a scratch. Double</string>
+    <string name="escapes">Escapes</string>
+    <string name="hint_rooftops">Mind the chimneys</string>
+    <string name="hint_gardens">Washing day. Run under it</string>
+    <string name="hint_market">The awnings bounce</string>
+    <string name="hint_harbour">The crates go up and down</string>
+    <string name="hint_snow">Ice. Too late to slow down</string>
+    <string name="district_gardens">The back gardens</string>
+    <string name="district_market">The night market</string>
+    <string name="district_harbour">The harbour</string>
+    <string name="district_snow">Winter Street</string>
+    <string-array name="signs_gardens">
+        <item>Beware of the gnome</item>
+        <item>Fresh eggs. No cats</item>
+        <item>Allotment 7</item>
+        <item>Whose sock is this</item>
+        <item>Prize marrow inside</item>
+    </string-array>
+    <string-array name="signs_market">
+        <item>Noodles, all night</item>
+        <item>Fortunes told, twice</item>
+        <item>Fish. One missing</item>
+        <item>Lanterns</item>
+        <item>Hot soup, cold stares</item>
+    </string-array>
+    <string-array name="signs_harbour">
+        <item>This side up</item>
+        <item>Pier 9 and a bit</item>
+        <item>Lost and found and lost</item>
+        <item>No fishing. No cats fishing</item>
+        <item>Customs</item>
+    </string-array>
+    <string-array name="signs_snow">
+        <item>Shut. It is cold</item>
+        <item>Skates for hire</item>
+        <item>Hot chocolate</item>
+        <item>Do not lick</item>
+        <item>Snowman, do not feed</item>
+    </string-array>
+    <string-array name="chase_lines">
+        <item>That is my fish!</item>
+        <item>It was for my sister’s wedding!</item>
+        <item>The guests are waiting!</item>
+        <item>The bride is a vegetarian! It is the principle!</item>
+        <item>I followed you up here in my good shoes!</item>
+        <item>The wedding is over. I am still running!</item>
+        <item>She married the baker. We had cake!</item>
+        <item>I have a stall to run, you know!</item>
+        <item>I do not even like fish!</item>
+        <item>We could talk about this!</item>
+    </string-array>
+    <string-array name="escape_lines">
+        <item>One moment. My shoe</item>
+        <item>Who hangs out washing at night</item>
+        <item>Ooh, noodles</item>
+        <item>Wrong boat. WRONG BOAT</item>
+        <item>I will just lie here a while</item>
     </string-array>
 </resources>

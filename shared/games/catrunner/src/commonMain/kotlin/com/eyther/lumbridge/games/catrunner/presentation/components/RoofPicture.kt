@@ -9,11 +9,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
 import com.eyther.lumbridge.games.catrunner.presentation.board.TownLayer
-import com.eyther.lumbridge.games.catrunner.presentation.theme.Hour
-import com.eyther.lumbridge.games.catrunner.presentation.theme.trim
+import com.eyther.lumbridge.games.catrunner.presentation.board.look
+import com.eyther.lumbridge.games.catrunner.presentation.theme.DistrictLook
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
@@ -27,11 +28,12 @@ private const val RIGHT_ROOF_STARTS = 322f
 @Composable
 internal fun RoofPicture(
     sprites: SpriteSheet?,
+    runner: RunnerDomain,
     worn: DisguiseDomain?,
     modifier: Modifier = Modifier,
 ) {
     val town = remember { TownLayer(apart = 62f, lowest = 20f, varies = 70f, seed = 5) }
-    val night = Hour.MIDNIGHT.colours
+    val night = DistrictLook.OLD_TOWN.colours
     BoardPicture(modifier = modifier, playArea = PictureArea) { area ->
         drawRect(
             brush = Brush.verticalGradient(
@@ -50,6 +52,7 @@ internal fun RoofPicture(
         with(town) {
             draw(
                 area = area,
+                skyline = DistrictLook.OLD_TOWN.skyline,
                 ground = 176f,
                 gone = 40f,
                 colour = night.farTown,
@@ -70,6 +73,7 @@ internal fun RoofPicture(
                     stride = 0.4f,
                     inAir = true,
                     fall = -260f,
+                    look = runner.look,
                     worn = worn,
                     hasFish = true,
                 ),
@@ -79,7 +83,7 @@ internal fun RoofPicture(
 }
 
 private fun DrawScope.drawRoof(left: Float, right: Float, top: Float, bottom: Float) {
-    val night = Hour.MIDNIGHT.colours
+    val night = DistrictLook.OLD_TOWN.colours
     drawRect(
         color = night.roof,
         topLeft = Offset(x = left, y = top),

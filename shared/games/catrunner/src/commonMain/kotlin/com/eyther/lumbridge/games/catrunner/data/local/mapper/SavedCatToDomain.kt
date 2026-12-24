@@ -1,13 +1,13 @@
 package com.eyther.lumbridge.games.catrunner.data.local.mapper
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.games.catrunner.data.local.model.SavedCat
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
-import kotlinx.coroutines.flow.firstOrNull
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 
 // A name this version does not know is left out.
 internal fun SavedCat.toDomain(): CatProgressDomain {
@@ -28,9 +28,15 @@ internal fun SavedCat.toDomain(): CatProgressDomain {
         missionsDone = missionsDone,
         disguises = disguises.mapNotNull(::disguise).toSet(),
         worn = worn?.let(::disguise),
+        upgrades = UpgradeDomain.entries.filter { it.name in upgrades }
+            .associateWith { upgrades.getValue(it.name).coerceIn(0, it.prices.size) },
+        runners = fresh.runners + runners.mapNotNull(::runner),
+        runner = runner?.let(::runner) ?: fresh.runner,
         loot = LootDomain.entries.filter { it.name in loot }
             .associateWith { loot.getValue(it.name) },
     )
 }
+
+private fun runner(name: String) = RunnerDomain.entries.firstOrNull { it.name == name }
 
 private fun disguise(name: String) = DisguiseDomain.entries.firstOrNull { it.name == name }

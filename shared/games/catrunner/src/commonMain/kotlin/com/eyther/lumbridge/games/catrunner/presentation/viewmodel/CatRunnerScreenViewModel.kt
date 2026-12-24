@@ -3,6 +3,8 @@ package com.eyther.lumbridge.games.catrunner.presentation.viewmodel
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
@@ -104,6 +106,22 @@ class CatRunnerScreenViewModel(
         logManager.debug(TAG, "📝 onLeft()")
 
         if (game?.onEnded() == null) return
+        publish()
+        save()
+    }
+
+    override fun onUpgrade(upgrade: UpgradeDomain) {
+        logManager.debug(TAG, "📝 onUpgrade(upgrade($upgrade))")
+
+        if (game?.onUpgrade(upgrade) != true) return
+        publish()
+        save()
+    }
+
+    override fun onRunner(runner: RunnerDomain) {
+        logManager.debug(TAG, "📝 onRunner(runner($runner))")
+
+        if (game?.onRunner(runner) != true) return
         publish()
         save()
     }

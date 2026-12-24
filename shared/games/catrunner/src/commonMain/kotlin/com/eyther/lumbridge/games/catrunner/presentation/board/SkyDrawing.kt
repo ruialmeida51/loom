@@ -27,8 +27,22 @@ private val Craters = listOf(
     Offset(x = -6f, y = 20f) to 6f,
 )
 
+private const val FOG_FROM = 330f
+private const val FOG_THICK = 520f
+private const val FLAKES = 70
+private const val MIST_REACHES = 170f
+private const val MIST = 0.62f
+
 /** The sky with its moon or sun, and the weather in front of everything. */
 internal class SkyDrawing {
+    // One long, and stretched to wherever a ray has to reach.
+    private val beam = Path().apply {
+        moveTo(0f, 0f)
+        lineTo(1f, -0.13f)
+        lineTo(1f, 0.13f)
+        close()
+    }
+
     fun DrawScope.draw(area: Rect, light: Light, seconds: Float) {
         drawRect(
             brush = Brush.verticalGradient(
@@ -51,10 +65,15 @@ internal class SkyDrawing {
 
     fun DrawScope.drawFog(area: Rect, light: Light) {
         if (light.fog == 0f) return
+        val colour = light.colours.bottom
         drawRect(
-            color = light.colours.bottom,
-            topLeft = Offset(x = area.left, y = 380f),
-            size = Size(width = area.width, height = area.bottom - 380),
+            brush = Brush.verticalGradient(
+                colors = listOf(colour.copy(alpha = 0f), colour),
+                startY = FOG_FROM,
+                endY = FOG_THICK,
+            ),
+            topLeft = Offset(x = area.left, y = FOG_FROM),
+            size = Size(width = area.width, height = area.bottom - FOG_FROM),
             alpha = light.fog * 0.5f,
         )
     }
@@ -77,19 +96,48 @@ internal class SkyDrawing {
         }
     }
 
-    /** Beams going round something, for the sun and for catnip. */
-    fun DrawScope.drawRays(at: Offset, turn: Float, reach: Float, colour: Color) {
-        val beam = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(reach, -reach * 0.13f)
-            lineTo(reach, reach * 0.13f)
-            close()
+    /** In front of everything at the far side, which then comes out of nowhere. */
+    fun DrawScope.drawMist(area: Rect, light: Light) {
+        if (light.fog < 0.05f) return
+        val colour = light.colours.bottom
+        val from = area.right - MIST_REACHES
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(colour.copy(alpha = 0f), colour.copy(alpha = MIST * light.fog)),
+                startX = from,
+                endX = area.right,
+            ),
+            topLeft = Offset(x = from, y = area.top),
+            size = Size(width = MIST_REACHES, height = area.height),
+        )
+    }
+
+    fun DrawScope.drawSnow(area: Rect, light: Light, seconds: Float) {
+        if (light.snow < 0.05f) return
+        val columns = (area.width / BOARD).toInt() + 1
+        repeat(FLAKES * columns) { index ->
+            val across = BOARD * columns
+            val pace = 70 + index % 5 * 22
+            val x = (index * ACROSS_APART * across - seconds * pace).mod(across) + area.left
+            val y = (index * DOWN_APART * DROPS_REPEAT + seconds * pace).mod(DROPS_REPEAT) +
+                area.top - 20
+            drawCircle(
+                color = Color.White,
+                radius = 1.4f + index % 4 * 0.7f,
+                center = Offset(x = x, y = y),
+                alpha = light.snow * 0.8f,
+            )
         }
+    }
+
+    /** Beams going round something, for the sun and for a dash. */
+    fun DrawScope.drawRays(at: Offset, turn: Float, reach: Float, colour: Color) {
         repeat(RAYS) { index ->
             withTransform(
                 transformBlock = {
                     translate(left = at.x, top = at.y)
                     rotate(degrees = turn + index * 360f / RAYS, pivot = Offset.Zero)
+                    scale(scaleX = reach, scaleY = reach, pivot = Offset.Zero)
                 },
             ) {
                 drawPath(path = beam, color = colour)

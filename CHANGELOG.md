@@ -7,6 +7,7 @@
 - Quiet Colours: twelve new paintings with smaller pieces.
 - War of the Sheds no longer freezes.
 - Games: real sounds, music and vibration.
+- The Cat Did It: five places that each play differently, chases, bigger power-ups and a shop.
 
 ## [4.0.33] - 2026-12-23
 

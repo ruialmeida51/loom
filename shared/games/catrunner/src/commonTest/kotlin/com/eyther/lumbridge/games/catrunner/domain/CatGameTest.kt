@@ -1,19 +1,29 @@
 package com.eyther.lumbridge.games.catrunner.domain
 
+import com.eyther.lumbridge.games.catrunner.data.local.LocalCatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.data.local.mapper.toDomain
 import com.eyther.lumbridge.games.catrunner.data.local.mapper.toSaved
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.LooseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.LooseThingDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PerksDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunGearDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
+import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class CatGameTest {
 
@@ -73,6 +83,115 @@ class CatGameTest {
     }
 
     @Test
+    fun springsGiveAThirdJump() {
+        val run = runUntil { it.has(PowerDomain.SPRINGS) && it.cat.onRoof }
+        val jumps = List(5) {
+            run.onPress()
+            run.advance(RunTuning.STEP * 8)
+            run.onRelease()
+            run.takeNews().count { it is RunNewsDomain.JumpedAgain }
+        }
+
+        assertEquals(PowerTuning.SPRING_JUMPS, jumps.sum())
+    }
+
+    @Test
+    fun aShieldForgivesOneMistake() {
+        val run = RoofRun(seed = 3, gear = RunGearDomain(perks = PerksDomain(shielded = true)))
+        while (run.has(PowerDomain.SHIELD)) run.advance(RunTuning.STEP)
+
+        assertEquals(1, run.takeNews().count { it is RunNewsDomain.ShieldBurst })
+        assertEquals(RunTuning.LIVES, run.lives)
+        while (run.lives == RunTuning.LIVES) run.advance(RunTuning.STEP)
+        assertEquals(1, run.takeNews().count { it is RunNewsDomain.Hurt })
+    }
+
+    @Test
+    fun aHeadStartCrossesEverythingWithoutAPress() {
+        val levels = mapOf(UpgradeDomain.HEAD_START to UpgradeDomain.HEAD_START.prices.size)
+        val gear = RunGearDomain(levels = levels)
+        repeat(50) { seed ->
+            val run = RoofRun(seed = seed, gear = gear)
+            while (run.has(PowerDomain.DASH) || run.counts.metres == 0) {
+                run.advance(RunTuning.STEP)
+            }
+
+            assertEquals(RunTuning.LIVES, run.lives)
+            assertTrue(run.counts.metres >= gear.headStart)
+            assertTrue(run.cat.onRoof)
+        }
+    }
+
+    @Test
+    fun aMagnetDrawsTheFish() {
+        val run = runUntil { run ->
+            val fish = nextFish(run)
+            run.has(PowerDomain.MAGNET) && fish != null && fish.x - run.cat.x in 60f..150f
+        }
+        val fish = checkNotNull(nextFish(run))
+        val before = fish.x
+        run.advance(RunTuning.STEP)
+
+        assertTrue(fish.x < before)
+    }
+
+    @Test
+    fun gettingAwayPaysAndPaysDoubleWhenClean() {
+        val run = RoofRun(seed = 1)
+        val bot = PersonBot(run = run, seed = 1, misses = 0f, late = 0f)
+        val news = mutableListOf<RunNewsDomain>()
+        while (news.none { it is RunNewsDomain.GotAway } && !run.over) {
+            bot.step()
+            news += run.takeNews()
+        }
+        val away = news.filterIsInstance<RunNewsDomain.GotAway>().single()
+        val began = news.indexOfFirst { it is RunNewsDomain.ChaseBegan }
+        val clean = news.drop(began).none { it is RunNewsDomain.Hurt }
+
+        assertEquals(clean, away.clean)
+        assertEquals(PlaceTuning.ESCAPE_PAYS * (if (clean) 2 else 1), away.pay)
+        assertEquals(1, run.counts.escapes)
+        assertEquals(null, run.chase)
+    }
+
+    @Test
+    fun anUpgradeCostsMoreEachTimeAndMakesThePowerLast() {
+        val prices = UpgradeDomain.MAGNET.prices
+        val game = CatGame(CatProgressDomain(fish = prices[0] + prices[1]))
+        val lasted = game.progress.gear.lasts(PowerDomain.MAGNET)
+
+        assertTrue(game.onUpgrade(UpgradeDomain.MAGNET))
+        assertTrue(game.onUpgrade(UpgradeDomain.MAGNET))
+        assertFalse(game.onUpgrade(UpgradeDomain.MAGNET))
+
+        assertEquals(0, game.progress.fish)
+        assertEquals(2, game.progress.upgrades[UpgradeDomain.MAGNET])
+        assertTrue(game.progress.gear.lasts(PowerDomain.MAGNET) > lasted)
+    }
+
+    @Test
+    fun anUpgradeEnds() {
+        val game = CatGame(CatProgressDomain(fish = 1_000_000))
+        val bought = generateSequence { game.onUpgrade(UpgradeDomain.DASH) }.takeWhile { it }
+
+        assertEquals(UpgradeDomain.DASH.prices.size, bought.count())
+        assertEquals(null, game.progress.priceOf(UpgradeDomain.DASH))
+    }
+
+    @Test
+    fun aRunnerIsPaidForOnceAndSentOutForNothing() {
+        val game = CatGame(CatProgressDomain(fish = RunnerDomain.MARMALADE.price + 5))
+
+        assertTrue(game.onRunner(RunnerDomain.MARMALADE))
+        assertFalse(game.onRunner(RunnerDomain.BARON))
+        assertTrue(game.onRunner(RunnerDomain.BLACK_CAT))
+        assertTrue(game.onRunner(RunnerDomain.MARMALADE))
+
+        assertEquals(5, game.progress.fish)
+        assertEquals(RunnerDomain.MARMALADE, game.progress.runner)
+    }
+
+    @Test
     fun aDisguiseIsPaidForOnce() {
         val game = CatGame(CatProgressDomain(fish = 130))
 
@@ -95,9 +214,60 @@ class CatGameTest {
             nextMission = MissionKindDomain.COMBO,
             disguises = setOf(DisguiseDomain.WITCH),
             worn = DisguiseDomain.WITCH,
+            upgrades = mapOf(UpgradeDomain.DASH to 3),
+            runners = setOf(RunnerDomain.BLACK_CAT, RunnerDomain.SAUSAGE),
+            runner = RunnerDomain.SAUSAGE,
             loot = mapOf(LootDomain.URN to 4),
         )
 
         assertEquals(progress, progress.toSaved().toDomain())
+    }
+
+    // Written by the version before there was a shop.
+    @Test
+    fun anOldSaveKeepsEverything() = runTest {
+        val old = """
+            {"fish":386,"best":1204,"runs":41,"pigeons":17,"missions":[
+            {"kind":"FAR","level":3},{"kind":"CLOSE","level":1},{"kind":"COMBO","level":1}],
+            "nextMission":"PIGEONS","missionsDone":9,"disguises":["BOW","CROWN"],"worn":"CROWN",
+            "loot":{"VASE":22,"URN":7}}
+        """.trimIndent()
+        val progress = checkNotNull(LocalCatSaveDataSource(SavedGame(old)).getSave())
+
+        assertEquals(386, progress.fish)
+        assertEquals(1_204, progress.best)
+        assertEquals(41, progress.runs)
+        assertEquals(9, progress.missionsDone)
+        assertEquals(MissionDomain(MissionKindDomain.FAR, 3), progress.missions.first())
+        assertEquals(setOf(DisguiseDomain.BOW, DisguiseDomain.CROWN), progress.disguises)
+        assertEquals(DisguiseDomain.CROWN, progress.worn)
+        assertEquals(mapOf(LootDomain.VASE to 22, LootDomain.URN to 7), progress.loot)
+        assertEquals(setOf(RunnerDomain.BLACK_CAT), progress.runners)
+        assertEquals(RunnerDomain.BLACK_CAT, progress.runner)
+        assertEquals(emptyMap(), progress.upgrades)
+    }
+
+    private fun nextFish(run: RoofRun): LooseThingDomain? = run.loose
+        .filter { it.what is LooseDomain.Fish && it.x > run.cat.x + 60 }
+        .minByOrNull { it.x }
+
+    // Somebody who never forgets runs until it is so.
+    private fun runUntil(isSo: (run: RoofRun) -> Boolean): RoofRun {
+        for (seed in 1..100) {
+            val run = RoofRun(seed)
+            val bot = PersonBot(run = run, seed = seed, misses = 0f, late = 0f)
+            while (!run.over && run.counts.metres < 1_000) {
+                bot.step()
+                run.takeNews()
+                if (isSo(run)) return run.also { it.onRelease() }
+            }
+        }
+        error("It never happens")
+    }
+
+    private class SavedGame(private val value: String) : GameSaveDataSource {
+        override suspend fun load(key: String): String = value
+
+        override suspend fun save(key: String, value: String?) = Unit
     }
 }

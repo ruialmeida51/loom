@@ -28,7 +28,19 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.coroutines.test)
         }
+        // Drawing a run needs a real canvas.
+        jvmTest.dependencies {
+            implementation(compose.desktop.currentOs)
+        }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty("java.awt.headless", "true")
+    systemProperty(
+        "loom.screenshots.dir",
+        rootProject.layout.buildDirectory.dir("screenshots").get().asFile.absolutePath,
+    )
 }
 
 compose.resources {

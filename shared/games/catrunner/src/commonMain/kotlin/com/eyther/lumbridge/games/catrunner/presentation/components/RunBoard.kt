@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.board
@@ -32,6 +33,7 @@ internal fun RunBoard(
     run: RoofRun,
     sprites: SpriteSheet,
     margins: BoardMargins,
+    runner: RunnerDomain,
     worn: DisguiseDomain?,
     best: Int,
     paused: Boolean,
@@ -49,6 +51,7 @@ internal fun RunBoard(
             sprites = sprites,
             letters = letters,
             sounds = sounds,
+            runner = runner,
             worn = worn,
             best = best,
             paused = { currentPaused },

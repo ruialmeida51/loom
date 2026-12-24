@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -13,18 +14,20 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.charges
 import com.eyther.lumbridge.games.catrunner.generated.resources.charges_count
-import com.eyther.lumbridge.games.catrunner.generated.resources.count_of
-import com.eyther.lumbridge.games.catrunner.generated.resources.disguises
 import com.eyther.lumbridge.games.catrunner.generated.resources.fish_count
 import com.eyther.lumbridge.games.catrunner.generated.resources.front_text
 import com.eyther.lumbridge.games.catrunner.generated.resources.furthest
 import com.eyther.lumbridge.games.catrunner.generated.resources.metres_short
 import com.eyther.lumbridge.games.catrunner.generated.resources.run
+import com.eyther.lumbridge.games.catrunner.generated.resources.shop
+import com.eyther.lumbridge.games.catrunner.generated.resources.shop_affordable
+import com.eyther.lumbridge.games.catrunner.generated.resources.shop_row
 import com.eyther.lumbridge.games.catrunner.generated.resources.title
+import com.eyther.lumbridge.games.catrunner.presentation.board.PowerBadge
 import com.eyther.lumbridge.games.catrunner.presentation.components.RoofPicture
 import com.eyther.lumbridge.games.catrunner.presentation.text.text
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
@@ -42,7 +45,7 @@ fun CatFrontScreen(
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onRun: () -> Unit,
-    onDisguises: () -> Unit,
+    onShop: () -> Unit,
     onCharges: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -55,7 +58,7 @@ fun CatFrontScreen(
             viewModel.onStarted()
             onRun()
         },
-        onDisguises = onDisguises,
+        onShop = onShop,
         onCharges = onCharges,
     )
 }
@@ -66,10 +69,11 @@ private fun CatFrontInnerScreen(
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onRun: () -> Unit,
-    onDisguises: () -> Unit,
+    onShop: () -> Unit,
     onCharges: () -> Unit,
 ) {
     if (sprites == null) return
+    val badge = remember(sprites) { PowerBadge(sprites) }
     GamePage(
         modifier = Modifier.testTag("cat_front"),
         title = stringResource(Res.string.title),
@@ -77,7 +81,12 @@ private fun CatFrontInnerScreen(
         onBack = onBack,
         actions = { Purse(progress.fish) },
         picture = { modifier ->
-            RoofPicture(modifier = modifier, sprites = sprites, worn = progress.worn)
+            RoofPicture(
+                modifier = modifier,
+                sprites = sprites,
+                runner = progress.runner,
+                worn = progress.worn,
+            )
         },
         buttons = {
             LoomButton(
@@ -87,29 +96,24 @@ private fun CatFrontInnerScreen(
             )
         },
     ) {
+        GameRow(
+            modifier = Modifier.testTag("cat_shop"),
+            title = stringResource(Res.string.shop),
+            text = stringResource(
+                if (progress.canBuy) Res.string.shop_affordable else Res.string.shop_row,
+            ),
+            marked = progress.canBuy,
+            onClick = onShop,
+        ) { modifier ->
+            SpriteImage(modifier = modifier, span = 44f) { middle ->
+                with(badge) { draw(power = PowerDomain.MAGNET, at = middle, radius = 17f) }
+            }
+        }
         for (mission in progress.missions) {
             GameRow(
                 title = mission.text(),
                 text = pluralStringResource(Res.plurals.fish_count, mission.pay, mission.pay),
             )
-        }
-        GameRow(
-            modifier = Modifier.testTag("cat_disguises"),
-            title = stringResource(Res.string.disguises),
-            text = stringResource(
-                Res.string.count_of,
-                progress.disguises.size,
-                DisguiseDomain.entries.size,
-            ),
-            onClick = onDisguises,
-        ) { modifier ->
-            val shown = progress.worn ?: DisguiseDomain.COSY
-            SpriteImage(modifier = modifier, span = 44f) { middle ->
-                drawSprite(
-                    sprite = sprites["disguise_${shown.name.lowercase()}"],
-                    at = middle + Offset(x = 0f, y = 8f),
-                )
-            }
         }
         GameRow(
             modifier = Modifier.testTag("cat_charges"),

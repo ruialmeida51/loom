@@ -9,7 +9,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.presentation.board.CAT_SPRITES
 import com.eyther.lumbridge.games.catrunner.presentation.screen.CatFrontScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.ChargeSheetScreen
-import com.eyther.lumbridge.games.catrunner.presentation.screen.DisguisesScreen
+import com.eyther.lumbridge.games.catrunner.presentation.screen.ShopScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.RunScreen
 import com.eyther.lumbridge.games.catrunner.presentation.theme.Noir
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
@@ -24,7 +24,7 @@ fun CatRunnerHost(onBack: () -> Unit) {
     val state = rememberNavigationState(startRoot = CatRunnerDestination.Front) {
         subclass(CatRunnerDestination.Front::class)
         subclass(CatRunnerDestination.Run::class)
-        subclass(CatRunnerDestination.Disguises::class)
+        subclass(CatRunnerDestination.Shop::class)
         subclass(CatRunnerDestination.Charges::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
@@ -38,15 +38,16 @@ fun CatRunnerHost(onBack: () -> Unit) {
                     sprites = sprites,
                     onBack = onBack,
                     onRun = { navigator.navigateTo(CatRunnerDestination.Run) },
-                    onDisguises = { navigator.navigateTo(CatRunnerDestination.Disguises) },
+                    onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
                     onCharges = { navigator.navigateTo(CatRunnerDestination.Charges) },
                 )
                 is CatRunnerDestination.Run -> RunScreen(
                     viewModel = viewModel,
                     sprites = sprites,
                     onLeave = navigator::goBack,
+                    onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
                 )
-                is CatRunnerDestination.Disguises -> DisguisesScreen(
+                is CatRunnerDestination.Shop -> ShopScreen(
                     viewModel = viewModel,
                     sprites = sprites,
                     onBack = navigator::goBack,

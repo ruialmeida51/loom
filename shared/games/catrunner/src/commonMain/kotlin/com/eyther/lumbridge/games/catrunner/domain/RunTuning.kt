@@ -1,17 +1,17 @@
 package com.eyther.lumbridge.games.catrunner.domain
 
 /**
- * Every number that sets how hard The Cat Did It is. Lengths are in points, [METRE] to a metre,
- * and times are in seconds. `RunBalanceTest` runs with them.
+ * How the cat moves, what it is worth and how much room it gets. Lengths are in points, [METRE]
+ * to a metre, and times are in seconds. [PowerTuning] and [PlaceTuning] hold the rest of what
+ * sets how hard The Cat Did It is, and `RunBalanceTest` runs with all of them.
  */
 internal object RunTuning {
     const val STEP = 1f / 60
     const val METRE = 40f
 
-    const val FIRST_SPEED = 225f
+    const val FIRST_SPEED = 230f
     const val TOP_SPEED = 430f
     const val SPEED_GROWS_OVER = 26_000f
-    const val CATNIP_SPEED = 1.35f
     const val HURT_SPEED = 0.7f
     const val HURT_WEARS_OFF = 1.25f
 
@@ -51,10 +51,5 @@ internal object RunTuning {
     const val PIGEON_POINTS = 12
     const val CLOSE_POINTS = 10
     const val FISH_POINTS = 2
-
-    const val TUNA_LASTS = 9f
-    const val CATNIP_LASTS = 5f
-    const val FIRST_POWER = 6_000f
-    const val POWERS_APART = 7_000f
-    const val POWERS_VARY = 5_000f
+    const val GOLDEN_WORTH = 5
 }
