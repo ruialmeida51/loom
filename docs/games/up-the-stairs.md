@@ -1,14 +1,14 @@
 # Up the Stairs (Older)
-Built in `shared/games/upstairs`. Poker hands against a house that is slightly wrong. It works like Balatro, and every name, picture, text and charm in it is our own. Tone: polite horror, dry. No gore. The card fights it was before are gone.
+Built in `shared/games/upstairs`. Poker hands against a house that is slightly wrong. It works like Balatro, and every name, picture, text and charm in it is our own. Tone: a house full of bad tenants, dry. No gore. The card fights it was before are gone.
 
 - **Every number that sets the difficulty is in `domain/StairsTuning.kt`.** What a charm does is in `domain/CharmCatalogue.kt`, what a treat does in `domain/TreatCatalogue.kt`. `StairsBalanceTest` plays whole climbs with three bots and fails when they get up too often or too rarely, so run it after changing one.
 - `domain/climb/StairsClimb.kt` is a whole climb without a screen. `domain/counting/HandCounter.kt` counts one hand as a list of steps, and the screen only plays those back. All of it runs on seeded luck.
-- 52 cards. The suits are Moss, Pip, Wick and Bram, each with a colour and a picture. Hold eight, pick up to five, Play or Swap.
+- 52 cards. The suits are Spike, Brenda, Dolores and Bram, each with a colour and a picture. Hold eight, pick up to five, Play or Swap.
 - A hand is worth points times multiplier: first what the kind of hand is worth, then its cards from left to right, then cards still held, then the charms from left to right. So whatever multiplies belongs on the right, and a new charm goes there by itself.
 - Eight floors of three stairs. Every third stair is big and has a rule. The eight rules of a climb are all different, and the hardest ones wait at the top. After that comes the attic, which asks for more on every floor and never ends.
 - Beating a stair pays buttons, one for every hand left, and one for every five in the purse up to five. The ghost's table sells three charms, two treats and two lessons. A small stair can be sneaked past for a reward instead of its pay and its shop, and counts as climbed.
 - 72 charms in four rarities, 53 there from the start and the rest for doing things. 18 treats. Three hands are not on the list until somebody makes one.
-- Moss is there from the start. Pip has more swaps and buttons, Wick room for a sixth charm, Bram a deck without faces.
+- Spike is there from the start. Brenda has more swaps and buttons, Dolores room for a sixth charm, Bram a deck without faces.
 - Scores are `WholeNumber`, which has as many digits as it needs. They are written out up to 999,999, then as 1.23M, B and T, then as 1.23e15.
 - The best is the number of stairs climbed, as it was before. A whole house is 24.
 - Today's stairs use the date as seed, with the hero of the day and every charm, so everybody at home gets the same.

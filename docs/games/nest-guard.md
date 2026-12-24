@@ -8,15 +8,15 @@ Built in `shared/games/nestguard`. A tower defence you can lose. Dust walks to t
 ## Helpers
 | Who | Job | Two ways at the top |
 | --- | --- | --- |
-| Moss | One at a time, also moths, weak on armour | Needle storm (five at once), Big thorn (far, through armour) |
-| Pip | Splash, not moths | Pressure (huge blasts that stun), Tea rain (never stops, wets moths) |
-| Wick | Slows, and shows sneaks | Lighthouse (a beam that burns), Night light (slows all, hurries the others) |
+| Spike | One at a time, also moths, weak on armour | Needle storm (five at once), Big thorn (far, through armour) |
+| Brenda | Splash, not moths | Pressure (huge blasts that stun), Tea rain (never stops, wets moths) |
+| Dolores | Slows, and shows sneaks | Lighthouse (a beam that burns), Night light (slows all, hurries the others) |
 | Bram | Sweeps back, not moths | Doorstop (holds the path, pricks), Whirl (never stops sweeping) |
 
 Selling gives back 70% of everything paid. Building also works while paused.
 
 ## Dust
-Socks are fast, crumbs come in crowds, bundles fall apart, clumps are armoured, moths fly over everything on the ground, nurses patch up the others, and sneaks hide until Wick or a power shows them. The Big Bun drops crumbs, the Left Sock dashes, and the Duke yawns helpers to sleep (tap them to wake them).
+Socks are fast, crumbs come in crowds, bundles fall apart, clumps are armoured, moths fly over everything on the ground, nurses patch up the others, and sneaks hide until Dolores or a power shows them. The Big Bun drops crumbs, the Left Sock dashes, and the Duke yawns helpers to sleep (tap them to wake them).
 
 Dust that has been around for too long gets quicker, a doorstop breaks, and pushing the same dust works less each time. That is why nothing stands still for good.
 

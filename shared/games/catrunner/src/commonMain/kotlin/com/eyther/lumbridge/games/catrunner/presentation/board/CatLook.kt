@@ -11,6 +11,8 @@ import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
  *
  * @param rim the line around it. Null takes the light of where it is.
  * @param stripes null for one without.
+ * @param jumper what it wears on its back, with the [stripes] on that instead of on the fur.
+ * @param mask the band round its eyes.
  * @param longer how much longer than a cat.
  * @param floppy its ears hang, and are not a cat's.
  * @param tail how thick that is.
@@ -21,13 +23,21 @@ internal enum class CatLook(
     val rim: Color? = OutlineColour,
     val eyes: Color = EyeColour,
     val stripes: Color? = null,
+    val jumper: Color? = null,
+    val mask: Color? = null,
     val longer: Float = 0f,
     val floppy: Boolean = false,
     val tail: Float = 4.5f,
     val alpha: Float = 1f,
     val wears: String? = null,
 ) {
-    BLACK_CAT(fur = FurColour, rim = null),
+    BLACK_CAT(
+        fur = FurColour,
+        rim = null,
+        stripes = Color(0xFFF4E3C0),
+        jumper = Color(0xFFC9503C),
+        mask = Color(0xFF5B6FA8),
+    ),
     MARMALADE(fur = Color(0xFFF0913F), eyes = Color(0xFFE9FFD0), stripes = Color(0xFFC05A1C)),
     GRANNY(fur = Color(0xFFA9B0C2), stripes = Color(0xFF8289A0), wears = "granny_glasses"),
     SAUSAGE(

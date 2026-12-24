@@ -39,7 +39,7 @@ internal fun DrawScope.drawPrize(
                 )
                 drawSprite(sprite = sprites["jar_biscuit"], at = place)
             }
-            drawSprite(sprite = sprites["jar_face"], at = Offset.Zero)
+            drawSprite(sprite = sprites["jar_lock"], at = Offset.Zero)
         }
         RoomDomain.LIVING_ROOM -> drawSprite(sprite = sprites["cushion"], at = Offset.Zero)
         RoomDomain.ATTIC -> drawSprite(sprite = sprites["photo_box"], at = Offset.Zero)

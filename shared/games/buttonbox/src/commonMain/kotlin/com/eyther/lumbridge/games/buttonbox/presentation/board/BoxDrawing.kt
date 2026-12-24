@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.first
 
 private val Stud = Color(0xFFE7C070)
 private val Wood = Color(0xFFB9773F)
-private val WoodEdge = Color(0xFF2B2723)
+private val WoodEdge = Color(0xFF2A1B2E)
 private val Shelf = Color(0xFF8E5A2E)
 private val Tray = Color(0xFFF7EBD8)
 private val TrayDark = Color(0xFFF0DFC5)

@@ -1,7 +1,7 @@
 <resources>
     <string name="title">Arrumar</string>
-    <string name="card_description">A tia Odile deixou-te a casa. Não a deixou arrumada.</string>
-    <string name="front_text">A tia Odile deixou-te a casa. Não a deixou arrumada.</string>
+    <string name="card_description">A tia Odile deixou-te a casa. Arrumada, não.</string>
+    <string name="front_text">A tia Odile deixou-te a casa. Arrumada, não.</string>
     <string name="cupboard">Armário %1$d</string>
     <string name="carry_on">Continuar</string>
     <string name="wall">A parede comprida</string>
@@ -36,11 +36,11 @@
     <string name="find_duck">Um pato</string>
     <string name="find_duck_text">Já viu o armário todo</string>
     <string name="find_biscuit">Uma bolacha</string>
-    <string name="find_biscuit_text">Consumir antes de 1987</string>
+    <string name="find_biscuit_text">Consumir antes de 1987. Continua a tentar-te</string>
     <string name="find_key">Uma chave</string>
     <string name="find_key_text">Não abre nada nesta casa</string>
     <string name="find_photo">Uma fotografia</string>
-    <string name="find_photo_text">Ninguém sabe quem é</string>
+    <string name="find_photo_text">Cortada ao meio. Devia ser um casamento</string>
     <string name="find_tooth">Um dente</string>
     <string name="find_tooth_text">Não é teu. Já foste ver</string>
     <string name="find_clover">O botão bom</string>
@@ -59,10 +59,10 @@
     <string name="find_eye_text">De vidro. Provavelmente de vidro</string>
     <string name="note_first">Arrasta e ordena. Tanto faz o sentido</string>
     <string name="note_found">%1$s. %2$s</string>
-    <string name="note_bram_1">O Bram arrumou três e ficou a pensar</string>
-    <string name="note_bram_2">Três coisas. O Bram já se sente melhor</string>
+    <string name="note_bram_1">O Bram arrumou três. Dispensa agradecimentos</string>
+    <string name="note_bram_2">Três coisas. O Bram diz que lhe deves uma</string>
     <string name="note_bram_3">O Bram não aguentava ver isto</string>
-    <string name="shout_1">Ai, que bonito</string>
+    <string name="shout_1">Até parece mal</string>
     <string name="shout_2">Olha só para isto</string>
     <string name="shout_3">Vive aqui alguém</string>
     <string name="shout_4">Prateleira pronta</string>

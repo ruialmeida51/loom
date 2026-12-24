@@ -36,9 +36,9 @@ A switch on the menu for smaller players: a sunny room, no dark, no eyes. The ru
 
 | Start | Lasts (s) |
 |---|---|
-| Nothing bought, Moss | 94, 122, 210, 274, and twice past dawn |
-| A few upgrades, Moss | past dawn every time |
-| Half of the upgrades, Wick | 237, otherwise past dawn |
+| Nothing bought, Spike | 94, 122, 210, 274, and twice past dawn |
+| A few upgrades, Spike | past dawn every time |
+| Half of the upgrades, Dolores | 237, otherwise past dawn |
 | Half of the upgrades, Bram | 223, 233, otherwise past dawn |
 
 A bad first night still pays about 30 buttons, enough for the first upgrade together with the 60 everybody starts with.

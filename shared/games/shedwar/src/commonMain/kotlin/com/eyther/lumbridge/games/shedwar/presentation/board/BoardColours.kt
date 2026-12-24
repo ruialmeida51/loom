@@ -3,7 +3,7 @@ package com.eyther.lumbridge.games.shedwar.presentation.board
 import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.games.shedwar.domain.model.SideDomain
 
-internal val Ink = Color(0xFF2B2622)
+internal val Ink = Color(0xFF2A1B2E)
 internal val YourColour = Color(0xFF2F8F8C)
 internal val HisColour = Color(0xFFD9573F)
 internal val Coin = Color(0xFFE0A92E)

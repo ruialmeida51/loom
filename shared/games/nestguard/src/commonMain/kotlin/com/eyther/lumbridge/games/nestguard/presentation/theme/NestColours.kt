@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.common.presentation.theme.GameColours
 internal val NestLight = GameColours(
     paper = Color(0xFFF6EFE2),
     card = Color(0xFFFFFDF8),
-    ink = Color(0xFF2B2723),
+    ink = Color(0xFF2A1B2E),
     soft = Color(0xFF6B6257),
     main = Color(0xFF1F6B56),
     onMain = Color.White,
