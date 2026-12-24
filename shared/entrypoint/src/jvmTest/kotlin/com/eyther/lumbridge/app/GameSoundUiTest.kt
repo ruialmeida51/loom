@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.app
 
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
@@ -34,6 +36,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Everything that can be heard goes off from inside every game, on any phone. */
@@ -129,8 +132,12 @@ class GameSoundUiTest {
                 sound().assertContentDescriptionEquals(
                     if (portuguese) "Desligar todo o som" else "Turn all sound off",
                 )
+                val heard = sound().captureToImage().toPixelMap().buffer
                 sound().performClick()
                 awaitLabel(if (portuguese) "Ligar todo o som" else "Turn all sound on")
+                // The board may be resting; the picture on the button has to change all the same.
+                val muted = sound().captureToImage().toPixelMap().buffer
+                assertFalse(heard.contentEquals(muted), "$game $shape: the icon stays")
                 assertEquals("muted", PlatformStorage.get(keyOf("sound")))
                 assertEquals("muted", PlatformStorage.get(keyOf("music")))
                 sound().performClick()

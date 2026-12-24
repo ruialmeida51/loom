@@ -106,5 +106,5 @@
     <string name="icon_close">Fechar</string>
     <string name="icon_music">Música</string>
     <string name="icon_sound">Som</string>
-    <string name="icon_undo">Desfazer</string>
+    <string name="icon_undo">Anular</string>
 </resources>

@@ -256,7 +256,8 @@
   <string name="standing_owe">you owe</string>
   <string name="standing_only_yours">just for you</string>
   <string name="standing_not_involved">not yours</string>
-    <string name="bills_monthly_total">%1$s a month, your part %2$s</string>
+    <string name="bills_not_loaded">Your regular bills didn’t load.</string>
+    <string name="bills_monthly_total">%1$s a month, your share %2$s</string>
     <string name="money_section_expenses">Expenses</string>
     <string name="money_section_bills">Bills</string>
     <string name="bill_monthly_you_pay">Every month, you pay</string>

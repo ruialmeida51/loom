@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ActionFab
@@ -63,8 +61,8 @@ import com.eyther.lumbridge.features.expenses.presentation.components.billsSecti
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
+import com.eyther.lumbridge.features.expenses.presentation.model.RecurringExpenseUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
@@ -85,17 +83,15 @@ fun ExpensesScreen(
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val everyBill by billsViewModel.state.platformCollectAsStateOnStart()
-    val bills = remember(everyBill, state.account) { everyBill.forAccount(state.account?.id) }
-    val onBills = state.section == MoneySectionUi.BILLS
+    val billsState by billsViewModel.state.platformCollectAsStateOnStart()
     val onRefresh = {
         viewModel.onRefresh()
-        if (onBills) billsViewModel.onRetry()
+        billsViewModel.onRetry()
     }
     val listState = rememberLazyListState()
     HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
     PullToRefreshContentContainer(
-        isRefreshing = state.refreshing || (onBills && bills.refreshing),
+        isRefreshing = state.refreshing || billsState.showsRefresh,
         onRefresh = onRefresh,
         snackbarHost = {
             MoneySnackbar(
@@ -110,7 +106,7 @@ fun ExpensesScreen(
             MoneyFab(
                 section = state.section,
                 canAddExpense = state.canCreateExpense,
-                billAccountId = bills.newBillAccountId,
+                billAccountId = billsState.newBillAccountId,
                 onAddExpense = onAddExpense,
                 onAddBill = onAddBill,
             )
@@ -124,13 +120,20 @@ fun ExpensesScreen(
             onCreateAccount = onCreateAccount,
             section = state.section,
             onSection = viewModel::onSectionSelected,
-            bills = bills,
+            bills = billsState.rows,
+            billsLoading = billsState.loading,
+            showsNoBills = billsState.showsEmpty,
+            showsBillsFailed = billsState.showsLoadFailed,
+            monthlyTotal = billsState.monthlyTotal,
+            ownShare = billsState.ownShare,
+            hasPausedBills = billsState.hasPausedBills,
+            billsBusy = billsState.busy,
             onEditBill = onEditBill,
             onDeleteBill = billsViewModel::onDeleteRequested,
             onControlBill = billsViewModel::onControlSchedule,
             historyDays = state.historyDays,
             today = state.today,
-            historyPagination = if (onBills) PaginationUi() else state.historyPagination,
+            historyPagination = state.historyPagination,
             onLoadMoreHistory = viewModel::onLoadMoreHistory,
             onRetryLoadMoreHistory = viewModel::onRetryLoadMoreHistory,
             ownBalance = state.ownBalance,
@@ -140,7 +143,7 @@ fun ExpensesScreen(
             onShareBalances = viewModel::onShareBalances,
             preparingShare = state.preparingShare,
             loading = state.loading,
-            error = state.displayError ?: if (onBills) bills.displayError else null,
+            error = state.displayError ?: billsState.displayError,
             onOpenExpense = onOpenExpense,
             onOpenPayment = onOpenPayment,
             busy = state.busy,
@@ -151,17 +154,17 @@ fun ExpensesScreen(
             onDeleteAccount = viewModel::onDeleteAccountRequested,
             onDismiss = {
                 viewModel.onDismissError()
-                if (onBills) billsViewModel.onDismissError()
+                billsViewModel.onDismissError()
             },
             onRetry = onRefresh,
         )
     }
-    bills.deletionConfirmation?.let { confirmation ->
+    billsState.deletionConfirmation?.let { confirmation ->
         DestructiveConfirmation(
             confirmation = confirmation,
-            busy = bills.busy,
+            busy = billsState.busy,
             confirmationTag = "confirm_delete_recurring",
-            error = bills.error,
+            error = billsState.error,
             onConfirm = billsViewModel::onDeleteConfirmed,
             onDismiss = billsViewModel::onDeleteDismissed,
         )
@@ -204,7 +207,14 @@ private fun InnerExpensesScreen(
     onCreateAccount: () -> Unit,
     section: MoneySectionUi,
     onSection: (section: MoneySectionUi) -> Unit,
-    bills: RecurringExpensesState,
+    bills: ImmutableList<RecurringExpenseUi>,
+    billsLoading: Boolean,
+    showsNoBills: Boolean,
+    showsBillsFailed: Boolean,
+    monthlyTotal: String?,
+    ownShare: String,
+    hasPausedBills: Boolean,
+    billsBusy: Boolean,
     onEditBill: (bill: RecurringExpenseDomain) -> Unit,
     onDeleteBill: (bill: RecurringExpenseDomain) -> Unit,
     onControlBill: (bill: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
@@ -334,7 +344,15 @@ private fun InnerExpensesScreen(
                             )
                         MoneySectionUi.BILLS ->
                             billsSection(
-                                bills = bills,
+                                rows = bills,
+                                loading = billsLoading,
+                                showsEmpty = showsNoBills,
+                                showsLoadFailed = showsBillsFailed,
+                                monthlyTotal = monthlyTotal,
+                                ownShare = ownShare,
+                                hasPausedBills = hasPausedBills,
+                                busy = billsBusy,
+                                onRetry = onRetry,
                                 onEdit = onEditBill,
                                 onDeleteRequested = onDeleteBill,
                                 onControl = onControlBill,

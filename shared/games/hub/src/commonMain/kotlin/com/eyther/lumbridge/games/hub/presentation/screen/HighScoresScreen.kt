@@ -34,7 +34,7 @@ fun HighScoresScreen(viewModel: GamesScreenViewModelContract, onBack: () -> Unit
     GameScaffold(
         title = stringResource(Res.string.high_scores),
         onBack = onBack,
-        hasSound = false,
+        showsSoundControl = false,
     ) { padding ->
         PullToRefreshContentContainer(
             modifier = Modifier.padding(padding),

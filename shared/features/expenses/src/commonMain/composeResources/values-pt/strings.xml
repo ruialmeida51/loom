@@ -256,6 +256,7 @@
     <string name="standing_owe">deves</string>
     <string name="standing_only_yours">só para ti</string>
     <string name="standing_not_involved">não é contigo</string>
+    <string name="bills_not_loaded">As despesas fixas não carregaram.</string>
     <string name="bills_monthly_total">%1$s por mês, a tua parte %2$s</string>
     <string name="money_section_expenses">Despesas</string>
     <string name="money_section_bills">Fixas</string>

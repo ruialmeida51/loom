@@ -11,7 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
-import com.eyther.lumbridge.features.feed.presentation.components.ArticleRow
+import com.eyther.lumbridge.features.feed.presentation.components.ArticleCard
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.notes.domain.model.HouseActivityDomain
 import com.eyther.lumbridge.features.notes.domain.model.HouseActivityKindDomain
@@ -52,12 +52,12 @@ class RecompositionUiTest {
 
     @Test
     fun theSameStoriesAreNotComposedAgain() = assertComposedAgain(
-        name = "ArticleRow",
+        name = "ArticleCard",
         before = { listOf(article("One"), article("Two")) },
         after = { listOf(article("One"), article("Two")) },
         expected = 0,
     ) { article ->
-        ArticleRow(article = article, onOpen = {})
+        ArticleCard(article = article, onOpen = {})
     }
 
     private fun <T> assertComposedAgain(

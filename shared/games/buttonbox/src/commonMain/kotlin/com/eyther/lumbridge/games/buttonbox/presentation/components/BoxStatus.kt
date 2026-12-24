@@ -30,7 +30,7 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.text.fittingSize
+import com.eyther.lumbridge.games.common.presentation.text.FittingText
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -122,24 +122,18 @@ private fun StatusText(
     beside: @Composable () -> Unit = {},
 ) {
     Column(modifier) {
-        val titleStyle = MaterialTheme.typography.labelLarge
-        val textStyle = MaterialTheme.typography.bodySmall
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            FittingText(
                 modifier = Modifier.weight(1f),
                 text = title,
-                style = titleStyle,
-                autoSize = titleStyle.fittingSize(),
-                maxLines = 1,
+                style = MaterialTheme.typography.labelLarge,
             )
             beside()
         }
-        Text(
+        FittingText(
             text = text,
-            style = textStyle,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            autoSize = textStyle.fittingSize(),
-            maxLines = 1,
         )
     }
 }

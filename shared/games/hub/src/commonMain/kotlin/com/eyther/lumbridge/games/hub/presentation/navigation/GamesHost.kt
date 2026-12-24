@@ -15,13 +15,14 @@ import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHos
 import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
 import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.presentation.sound.GameBuzzer
-import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sound.GameSoundSwitch
+import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSoundSwitch
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.hub.presentation.screen.HighScoresScreen
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
@@ -50,22 +51,23 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.CatRunner::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
+    val hostViewModel: GamesHostViewModelContract = koinViewModel()
     val viewModel: GamesScreenViewModelContract = koinViewModel()
     val haptics = LocalHapticFeedback.current
-    val sounds = remember(viewModel, haptics) {
-        GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = viewModel::play)
+    val sounds = remember(hostViewModel, haptics) {
+        GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = hostViewModel::play)
     }
     val music = state.getActiveBackStack()?.lastOrNull().music()
     LifecycleResumeEffect(music) {
-        viewModel.onMusicChanged(music)
-        onPauseOrDispose { viewModel.onMusicChanged(null) }
+        hostViewModel.onMusicChanged(music)
+        onPauseOrDispose { hostViewModel.onMusicChanged(null) }
     }
-    val games by viewModel.state.platformCollectAsStateOnStart()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     CompositionLocalProvider(
         LocalGameSounds provides sounds,
         LocalGameSoundSwitch provides GameSoundSwitch(
-            on = games.anythingHeard,
-            onTurned = viewModel::onAllSoundTurned,
+            on = hostState.anythingHeard,
+            onTurned = hostViewModel::onAllSoundTurned,
         ),
     ) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->

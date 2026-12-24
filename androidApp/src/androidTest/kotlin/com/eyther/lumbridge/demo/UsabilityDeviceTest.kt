@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -177,10 +178,12 @@ class UsabilityDeviceTest {
     fun pausedRecurringBillEditRetainsDraftAboveKeyboardAndAcrossResume() {
         compose.onNodeWithTag("navigation_money").performClick()
         awaitDestination(tag = "expenses_content")
-        compose.onNodeWithTag("balances_actions").performClick()
-        compose.onNodeWithText("Regular bills").performClick()
-        awaitDestination(tag = "recurring_content")
-        compose.onNodeWithTag("recurring_actions_Internet").performScrollTo().performClick()
+        compose.onNodeWithTag("money_bills").performClick()
+        awaitDestination(tag = "expenses_content")
+        // On a small screen the row is not composed until the list scrolls to it.
+        compose.onNodeWithTag("expenses_content")
+            .performScrollToNode(hasTestTag("recurring_bill_Internet"))
+        compose.onNodeWithTag("recurring_actions_Internet").performClick()
         compose.onNodeWithText("Pause").performClick()
         compose.onNodeWithText("Paused").assertExists()
         compose.onNodeWithTag("recurring_actions_Internet").performClick()
@@ -211,12 +214,11 @@ class UsabilityDeviceTest {
         compose.onNodeWithTag("expense_amount").assertTextContains("42.00")
         hideKeyboard()
         compose.onNodeWithTag("save_recurring").performClick()
-        awaitDestination(tag = "recurring_content")
+        awaitDestination(tag = "expenses_content")
+        compose.onNodeWithTag("money_bills").assertIsSelected()
         compose.onNodeWithText("Paused").assertExists()
         compose.onNodeWithText("42.00", substring = true).assertExists()
         capture(name = "recurring-saved-paused")
-        pressSystemBack()
-        awaitDestination(tag = "expenses_content")
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }

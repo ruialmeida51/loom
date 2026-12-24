@@ -218,7 +218,7 @@ class ExpenseFormFixture {
             override suspend fun recordSettlement(settlement: SettlementDomain): AppResult<Unit> =
                 error("Not used")
         }
-    private val analytics =
+    val analytics: AnalyticsDataSource =
         object : AnalyticsDataSource {
             override fun stream(): StateFlow<AnalyticsPreferencesDomain> =
                 MutableStateFlow(AnalyticsPreferencesDomain())

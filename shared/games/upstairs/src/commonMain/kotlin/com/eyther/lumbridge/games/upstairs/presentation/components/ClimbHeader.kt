@@ -21,7 +21,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.text.fittingSize
+import com.eyther.lumbridge.games.common.presentation.text.FittingText
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.leave
 import org.jetbrains.compose.resources.stringResource
@@ -53,12 +53,9 @@ internal fun ClimbHeader(
             )
         }
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            val titleStyle = MaterialTheme.typography.titleLarge
-            Text(
+            FittingText(
                 text = title,
-                style = titleStyle,
-                autoSize = titleStyle.fittingSize(),
-                maxLines = 1,
+                style = MaterialTheme.typography.titleLarge,
             )
             Text(
                 text = text,

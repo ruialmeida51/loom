@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,16 +54,16 @@ internal fun BillRow(
     first: Boolean,
     last: Boolean,
     busy: Boolean,
-    onEdit: (recurringExpense: RecurringExpenseDomain) -> Unit,
-    onDeleteRequested: (recurringExpense: RecurringExpenseDomain) -> Unit,
+    onEdit: (bill: RecurringExpenseDomain) -> Unit,
+    onDeleteRequested: (bill: RecurringExpenseDomain) -> Unit,
     onControl: (
-        recurringExpense: RecurringExpenseDomain,
+        bill: RecurringExpenseDomain,
         action: RecurringExpenseActionDomain,
     ) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val rule = row.rule
-    val colour = if (rule.active) {
+    val bill = row.bill
+    val colour = if (bill.active) {
         MaterialTheme.colorScheme.onSurface
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -73,8 +72,8 @@ internal fun BillRow(
         modifier = modifier
             .fillMaxWidth()
             .cardSegment(first = first, last = last, gap = HistoryRowGap)
-            .testTag("recurring_bill_${rule.title}")
-            .clickable(enabled = row.canManage && !busy, onClick = { onEdit(rule) })
+            .testTag("recurring_bill_${bill.title}")
+            .clickable(enabled = row.canManage && !busy, onClick = { onEdit(bill) })
             .padding(
                 start = LoomSpacing.content,
                 end = if (row.canDelete) LoomSpacing.extraSmall else LoomSpacing.content,
@@ -84,10 +83,10 @@ internal fun BillRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        if (rule.active) {
-            DayTile(modifier = Modifier.testTag("recurring_next_${rule.title}"), day = row.nextOn)
+        if (bill.active) {
+            DayTile(modifier = Modifier.testTag("recurring_next_${bill.title}"), day = row.nextOn)
         } else {
-            IconTile(glyph = rule.category.toGlyph(), size = TileSize, tint = colour)
+            IconTile(glyph = bill.category.toGlyph(), size = TileSize, tint = colour)
         }
         // Where the words would be left with too little, the amount goes under them.
         FlowRow(
@@ -97,14 +96,14 @@ internal fun BillRow(
         ) {
             Column(modifier = Modifier.weight(1f).widthIn(min = WordsWidth)) {
                 Text(
-                    text = rule.title,
+                    text = bill.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = colour,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = when (rule.status) {
+                    text = when (bill.status) {
                         RecurringExpenseStatusDomain.ACTIVE ->
                             monthlyPayerText(name = row.payerName, isYou = row.isPayerCurrentUser)
                         RecurringExpenseStatusDomain.PAUSED -> stringResource(Res.string.ui_paused)
@@ -119,23 +118,23 @@ internal fun BillRow(
         }
         if (row.canDelete)
             ActionMenu(
-                modifier = Modifier.testTag("recurring_actions_${rule.title}"),
+                modifier = Modifier.testTag("recurring_actions_${bill.title}"),
                 items = buildList {
                     if (row.canManage) {
                         add(
                             ActionMenuItem(
                                 text = TextResource.Resource(Res.string.history_edit),
-                                onClick = { onEdit(rule) },
+                                onClick = { onEdit(bill) },
                                 enabled = !busy,
                             ),
                         )
                         add(
                             ActionMenuItem(
                                 text = TextResource.Resource(
-                                    if (rule.active) Res.string.ui_pause
+                                    if (bill.active) Res.string.ui_pause
                                     else Res.string.ui_resume,
                                 ),
-                                onClick = { onControl(rule, row.toggleAction) },
+                                onClick = { onControl(bill, row.toggleAction) },
                                 enabled = !busy,
                             ),
                         )
@@ -143,7 +142,7 @@ internal fun BillRow(
                     add(
                         ActionMenuItem(
                             text = TextResource.Resource(Res.string.detail_delete),
-                            onClick = { onDeleteRequested(rule) },
+                            onClick = { onDeleteRequested(bill) },
                             enabled = !busy,
                             destructive = true,
                         ),

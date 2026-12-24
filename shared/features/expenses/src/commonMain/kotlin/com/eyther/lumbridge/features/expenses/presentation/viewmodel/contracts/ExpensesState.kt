@@ -40,7 +40,7 @@ import kotlinx.datetime.LocalDate
  * @param shareRequest A share the screen should send now, and whether its trip summary is still
  *   loading.
  * @param balances Everyone's balance over the account's whole history, as the server adds it up.
- * @param section Stays as it is when another account is chosen.
+ * @param section The list under the balance. It stays open when another account is chosen.
  * @param settling The repayment being recorded from its card.
  * @param undoPayment The repayment just recorded from its card, while it can still be undone.
  * @param hasMoreHistory Older ledger records exist beyond the loaded pages.
@@ -103,12 +103,17 @@ data class ExpensesState(
     val displayError: TextResource? = error ?: loadError
 
     // Only the history pages; balances and suggestions come whole from the server.
-    val historyPagination: PaginationUi = PaginationUi(
-        hasMore = hasMoreHistory,
-        loadingMore = loadingMoreHistory,
-        loadMoreError = loadMoreHistoryError,
-        enabled = !loading && loadError == null,
-    )
+    val historyPagination: PaginationUi = when (section) {
+        MoneySectionUi.EXPENSES ->
+            PaginationUi(
+                hasMore = hasMoreHistory,
+                loadingMore = loadingMoreHistory,
+                loadMoreError = loadMoreHistoryError,
+                enabled = !loading && loadError == null,
+            )
+        // Bills come whole; reaching their end must not load older expenses.
+        MoneySectionUi.BILLS -> PaginationUi()
+    }
     val activeAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filterNot { it.archived }
         .sortedWith(

@@ -14,7 +14,9 @@ import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesScreenViewModel
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
@@ -40,31 +42,43 @@ class GamesModule {
     fun provideGameSaveDataSource(context: HouseholdContextDomain): GameSaveDataSource =
         LocalGameSaveDataSource(userId = context.userId)
 
+    @KoinViewModel(binds = [GamesHostViewModelContract::class])
+    fun provideGamesHostViewModel(
+        getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
+        getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
+        turnAllSoundUseCase: TurnAllSoundUseCase,
+        playSoundUseCase: PlaySoundUseCase,
+        playMusicUseCase: PlayMusicUseCase,
+        runSoundsUseCase: RunSoundsUseCase,
+        sendBestsUseCase: SendBestsUseCase,
+        logManager: LogManager,
+    ): GamesHostViewModelContract =
+        GamesHostViewModel(
+            getSoundOnStreamUseCase = getSoundOnStreamUseCase,
+            getMusicOnStreamUseCase = getMusicOnStreamUseCase,
+            turnAllSoundUseCase = turnAllSoundUseCase,
+            playSoundUseCase = playSoundUseCase,
+            playMusicUseCase = playMusicUseCase,
+            runSoundsUseCase = runSoundsUseCase,
+            sendBestsUseCase = sendBestsUseCase,
+            logManager = logManager,
+        )
+
     @KoinViewModel(binds = [GamesScreenViewModelContract::class])
     fun provideGamesScreenViewModel(
         getHighScoresStreamUseCase: GetHighScoresStreamUseCase,
         getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
         turnSoundUseCase: TurnSoundUseCase,
-        playSoundUseCase: PlaySoundUseCase,
         getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
         turnMusicUseCase: TurnMusicUseCase,
-        turnAllSoundUseCase: TurnAllSoundUseCase,
-        playMusicUseCase: PlayMusicUseCase,
-        runSoundsUseCase: RunSoundsUseCase,
-        sendBestsUseCase: SendBestsUseCase,
         logManager: LogManager,
     ): GamesScreenViewModelContract =
         GamesScreenViewModel(
             getHighScoresStreamUseCase = getHighScoresStreamUseCase,
             getSoundOnStreamUseCase = getSoundOnStreamUseCase,
             turnSoundUseCase = turnSoundUseCase,
-            playSoundUseCase = playSoundUseCase,
             getMusicOnStreamUseCase = getMusicOnStreamUseCase,
             turnMusicUseCase = turnMusicUseCase,
-            turnAllSoundUseCase = turnAllSoundUseCase,
-            playMusicUseCase = playMusicUseCase,
-            runSoundsUseCase = runSoundsUseCase,
-            sendBestsUseCase = sendBestsUseCase,
             logManager = logManager,
         )
 }

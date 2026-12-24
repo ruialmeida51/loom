@@ -69,7 +69,7 @@ class RecurringBillsUiTest {
             onNodeWithText("The weekly shop").assertDoesNotExist()
             onNodeWithText("Every month, Alex pays", useUnmergedTree = true).assertExists()
             onNodeWithTag("bills_monthly_total")
-                .assertTextEquals("€39.90 a month, your part €13.30")
+                .assertTextEquals("€39.90 a month, your share €13.30")
             capture("recurring-bills-light")
             onNodeWithTag("new_recurring_bill").performClick()
             waitUntil(timeoutMillis = 5000) {

@@ -18,8 +18,9 @@ class RecurringExpensesStateTest {
     private val state = RecurringExpensesState(
         userId = "you",
         account = account,
+        isOpen = true,
         loading = false,
-        rules = listOf(
+        bills = listOf(
             rent,
             rent.copy(
                 id = "water",
@@ -32,28 +33,26 @@ class RecurringExpensesStateTest {
     @Test
     fun theMonthAddsUpWhatRunsAndYourPartOfIt() {
         assertEquals("€40.01", state.monthlyTotal)
-        assertEquals("€18.34", state.monthlyPart)
+        assertEquals("€18.34", state.ownShare)
     }
 
     @Test
     fun pausedBillsCostNothing() {
-        val paused = state.copy(rules = state.rules.map { it.copy(active = false) })
+        val paused = state.copy(bills = state.bills.map { it.copy(active = false) })
 
         assertNull(paused.monthlyTotal)
+        assertTrue(paused.hasPausedBills)
         assertTrue(paused.rows.all { it.isPaused })
     }
 
     @Test
-    fun afterASwitchTheOtherAccountsBillsNeverShow() {
-        assertEquals(state, state.forAccount(account.id))
+    fun aListNobodySeesReportsNothing() {
+        val message = TextResource.Resource(Res.string.ui_paused)
+        val hidden = state.copy(isOpen = false, refreshing = true, loadError = message)
 
-        val switched = state.forAccount("trip")
-        assertTrue(switched.loading)
-        assertTrue(switched.rows.isEmpty())
-        assertNull(switched.newBillAccountId)
-
-        val failed = state.copy(loadError = TextResource.Resource(Res.string.ui_paused))
-        assertFalse(failed.forAccount("trip").loading)
-        assertFalse(failed.forAccount("trip").showEmpty)
+        assertNull(hidden.displayError)
+        assertFalse(hidden.showsRefresh)
+        assertEquals(message, hidden.copy(isOpen = true).displayError)
+        assertTrue(hidden.copy(isOpen = true).showsRefresh)
     }
 }

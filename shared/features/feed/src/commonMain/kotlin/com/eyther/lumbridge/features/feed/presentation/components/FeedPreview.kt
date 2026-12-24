@@ -32,7 +32,10 @@ import kotlinx.collections.immutable.ImmutableList
 // Leaves the start of the next card in sight on the narrowest phone.
 private val PreviewWidth = 264.dp
 private val PreviewPictureHeight = 124.dp
+private val WordsPadding = PaddingValues(horizontal = 14.dp, vertical = LoomSpacing.medium)
+private val WordsSpacing = 2.dp
 private const val PREVIEW_TITLE_LINES = 3
+private const val LOADING_CARDS = 3
 
 /**
  * A few stories side by side, to swipe through by hand. A single one takes the whole width.
@@ -45,26 +48,64 @@ fun FeedPreview(
     onOpen: (article: ArticlePreviewUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val alone = articles.size == 1
-    // Few enough to lay out at once, which is what lets them all be as tall as the tallest.
+    PreviewRow(
+        modifier = modifier.height(IntrinsicSize.Max),
+        cards = articles.size,
+    ) { index, cardModifier ->
+        val article = articles[index]
+        key(article.id) {
+            PreviewCard(
+                modifier = cardModifier,
+                article = article,
+                onOpen = { onOpen(article) },
+            )
+        }
+    }
+}
+
+/**
+ * Holds a [FeedPreview]'s place while the news loads.
+ *
+ * @param alone there is only one story, across the whole width.
+ */
+@Composable
+fun FeedPreviewLoading(modifier: Modifier = Modifier, alone: Boolean = false) {
+    PreviewRow(
+        modifier = modifier.testTag("loading_rows"),
+        cards = if (alone) 1 else LOADING_CARDS,
+        scrolls = false,
+    ) { _, cardModifier ->
+        LoadingPreviewCard(modifier = cardModifier)
+    }
+}
+
+/**
+ * One card fills the width and several run off its end. They are few enough to lay out at once,
+ * which is what lets them all be as tall as the tallest.
+ */
+@Composable
+private fun PreviewRow(
+    cards: Int,
+    modifier: Modifier = Modifier,
+    scrolls: Boolean = true,
+    card: @Composable (index: Int, cardModifier: Modifier) -> Unit,
+) {
+    val alone = cards == 1
+    val scroll = if (alone) {
+        Modifier
+    } else {
+        Modifier.horizontalScroll(state = rememberScrollState(), enabled = scrolls)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (alone) Modifier else Modifier.horizontalScroll(rememberScrollState()))
-            .padding(horizontal = LoomSpacing.content)
-            .height(IntrinsicSize.Max),
+            .then(scroll)
+            .padding(horizontal = LoomSpacing.content),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        articles.forEach { article ->
-            key(article.id) {
-                PreviewCard(
-                    modifier = Modifier
-                        .then(if (alone) Modifier.weight(1f) else Modifier.width(PreviewWidth))
-                        .fillMaxHeight(),
-                    article = article,
-                    onOpen = { onOpen(article) },
-                )
-            }
+        repeat(cards) { index ->
+            val width = if (alone) Modifier.weight(1f) else Modifier.width(PreviewWidth)
+            card(index, width.fillMaxHeight())
         }
     }
 }
@@ -103,56 +144,30 @@ private fun PreviewCard(
     }
 }
 
-/**
- * Holds a [FeedPreview]'s place while the news loads.
- *
- * @param alone there is only one story, across the whole width.
- */
 @Composable
-fun FeedPreviewLoading(modifier: Modifier = Modifier, alone: Boolean = false) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("loading_rows")
-            .then(
-                if (alone) {
-                    Modifier
-                } else {
-                    Modifier.horizontalScroll(state = rememberScrollState(), enabled = false)
-                },
-            )
-            .padding(horizontal = LoomSpacing.content),
-        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+private fun LoadingPreviewCard(modifier: Modifier = Modifier) {
+    LoomCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(),
+        verticalArrangement = Arrangement.Top,
     ) {
-        repeat(if (alone) 1 else LOADING_CARDS) {
-            LoomCard(
-                modifier = Modifier
-                    .then(if (alone) Modifier.weight(1f) else Modifier.width(PreviewWidth))
-                    .fillMaxHeight(),
-                contentPadding = PaddingValues(),
-                verticalArrangement = Arrangement.Top,
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(PreviewPictureHeight)
-                        .shimmer(true, RectangleShape),
-                )
-                PreviewWords {
-                    LoadingLine(widthFraction = .8f, style = MaterialTheme.typography.titleMedium)
-                    LoadingLine(widthFraction = .5f, style = MaterialTheme.typography.bodySmall)
-                }
-            }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(PreviewPictureHeight)
+                .shimmer(true, RectangleShape),
+        )
+        PreviewWords {
+            LoadingLine(widthFraction = .8f, style = MaterialTheme.typography.titleMedium)
+            LoadingLine(widthFraction = .5f, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
-private const val LOADING_CARDS = 3
-
 @Composable
 private fun PreviewWords(content: @Composable () -> Unit) {
     Column(
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = LoomSpacing.medium),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.padding(WordsPadding),
+        verticalArrangement = Arrangement.spacedBy(WordsSpacing),
     ) { content() }
 }

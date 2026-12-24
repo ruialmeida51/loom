@@ -18,7 +18,10 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "game_sound"
 
-/** All that can be heard, off and on. It is the last thing in the top bar of every game. */
+/**
+ * All that can be heard, off and on. It is the last thing in the top bar of every game, and in the
+ * side rail of one that has no top bar when the phone lies on its side.
+ */
 @Composable
 fun SoundControl(modifier: Modifier = Modifier) {
     val switch = LocalGameSoundSwitch.current

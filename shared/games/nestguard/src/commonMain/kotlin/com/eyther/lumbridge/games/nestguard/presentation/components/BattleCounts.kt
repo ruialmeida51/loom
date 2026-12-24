@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +19,7 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
-import com.eyther.lumbridge.games.common.presentation.text.fittingSize
+import com.eyther.lumbridge.games.common.presentation.text.FittingText
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.lives_label
 import com.eyther.lumbridge.games.nestguard.generated.resources.wave
@@ -48,13 +47,10 @@ internal fun LivesPill(lives: Int, sprites: SpriteSheet, modifier: Modifier = Mo
             SpriteImage(modifier = Modifier.size(20.dp), span = 22f) { middle ->
                 drawSprite(sprite = sprites["heart"], at = middle)
             }
-            val style = MaterialTheme.typography.titleMedium
-            Text(
+            FittingText(
                 text = lives.toString(),
-                style = style,
-                autoSize = style.fittingSize(),
+                style = MaterialTheme.typography.titleMedium,
                 color = HeartColour,
-                maxLines = 1,
             )
         }
     }
@@ -63,17 +59,14 @@ internal fun LivesPill(lives: Int, sprites: SpriteSheet, modifier: Modifier = Mo
 @Composable
 internal fun WavePill(glance: NestGlance, modifier: Modifier = Modifier) {
     val waves = glance.waves
-    val style = MaterialTheme.typography.titleSmall
     CountPill(modifier) {
-        Text(
+        FittingText(
             text = if (waves == null) {
                 stringResource(Res.string.wave, glance.wavesCome)
             } else {
                 stringResource(Res.string.wave_of, glance.wavesCome, waves)
             },
-            style = style,
-            autoSize = style.fittingSize(),
-            maxLines = 1,
+            style = MaterialTheme.typography.titleSmall,
         )
     }
 }

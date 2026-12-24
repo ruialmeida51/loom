@@ -76,6 +76,12 @@ internal fun BalancesHost(
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
     val billsViewModel: RecurringExpensesViewModelContract = koinViewModel()
     val overviewState by overviewViewModel.state.platformCollectAsStateOnStart()
+    LaunchedEffect(billsViewModel, overviewState.account, overviewState.section) {
+        billsViewModel.onPageShown(
+            account = overviewState.account,
+            section = overviewState.section,
+        )
+    }
     ScreenAnalyticsEffect(
         screen = when (destination) {
             BalancesDestination.Overview ->
