@@ -10,20 +10,24 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.hero_pip
 import com.eyther.lumbridge.games.upstairs.generated.resources.hero_pip_plays
 import com.eyther.lumbridge.games.upstairs.generated.resources.hero_wick
 import com.eyther.lumbridge.games.upstairs.generated.resources.hero_wick_plays
-import org.jetbrains.compose.resources.StringResource
 
-internal val HeroDomain.nameText: StringResource
+// A hero, and what is different about a climb with them.
+internal val HeroDomain.words: Words
     get() = when (this) {
-        HeroDomain.MOSS -> Res.string.hero_moss
-        HeroDomain.PIP -> Res.string.hero_pip
-        HeroDomain.WICK -> Res.string.hero_wick
-        HeroDomain.BRAM -> Res.string.hero_bram
-    }
-
-internal val HeroDomain.playsText: StringResource
-    get() = when (this) {
-        HeroDomain.MOSS -> Res.string.hero_moss_plays
-        HeroDomain.PIP -> Res.string.hero_pip_plays
-        HeroDomain.WICK -> Res.string.hero_wick_plays
-        HeroDomain.BRAM -> Res.string.hero_bram_plays
+        HeroDomain.MOSS -> Words(
+            name = Res.string.hero_moss,
+            does = Res.string.hero_moss_plays,
+        )
+        HeroDomain.PIP -> Words(
+            name = Res.string.hero_pip,
+            does = Res.string.hero_pip_plays,
+        )
+        HeroDomain.WICK -> Words(
+            name = Res.string.hero_wick,
+            does = Res.string.hero_wick_plays,
+        )
+        HeroDomain.BRAM -> Words(
+            name = Res.string.hero_bram,
+            does = Res.string.hero_bram_plays,
+        )
     }

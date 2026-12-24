@@ -1,32 +1,34 @@
 package com.eyther.lumbridge.games.upstairs.presentation.screen
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
-import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
+import com.eyther.lumbridge.games.upstairs.domain.climb.glance
+import com.eyther.lumbridge.games.upstairs.domain.climb.shop
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
-import com.eyther.lumbridge.games.upstairs.presentation.board.hear
-import com.eyther.lumbridge.games.upstairs.presentation.components.DeckPage
-import com.eyther.lumbridge.games.upstairs.presentation.components.DoorsPage
-import com.eyther.lumbridge.games.upstairs.presentation.components.FightPage
+import com.eyther.lumbridge.games.upstairs.presentation.components.ClimbActions
+import com.eyther.lumbridge.games.upstairs.presentation.components.ClimbSounds
+import com.eyther.lumbridge.games.upstairs.presentation.components.CountingClock
+import com.eyther.lumbridge.games.upstairs.presentation.components.Opened
+import com.eyther.lumbridge.games.upstairs.presentation.components.OpenedSheet
 import com.eyther.lumbridge.games.upstairs.presentation.components.OverPage
-import com.eyther.lumbridge.games.upstairs.presentation.components.PausePage
-import com.eyther.lumbridge.games.upstairs.presentation.components.RoomActions
-import com.eyther.lumbridge.games.upstairs.presentation.components.RoomPage
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.FightGlance
+import com.eyther.lumbridge.games.upstairs.presentation.components.PaidPage
+import com.eyther.lumbridge.games.upstairs.presentation.components.PlayingPage
+import com.eyther.lumbridge.games.upstairs.presentation.components.ShopPage
+import com.eyther.lumbridge.games.upstairs.presentation.components.TopPage
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
 
-/** The climb itself, whatever is behind the door that was opened last. */
+/** The climb itself: a stair, what it pays, the shop, and the end. */
 @Composable
 fun StairsClimbScreen(
     viewModel: StairsScreenViewModelContract,
@@ -34,110 +36,110 @@ fun StairsClimbScreen(
     onLeave: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val fight by viewModel.fight.platformCollectAsStateOnStart()
     StairsClimbInnerScreen(
         climb = state.climb,
-        page = state.page,
         record = state.record,
-        unlocked = state.unlocked,
+        picked = state.picked,
         glance = state.glance,
-        fight = fight,
+        suggested = state.suggested,
+        counting = state.counting,
+        unlocked = state.unlocked,
         sprites = sprites,
-        actions = RoomActions(
-            onRewardTaken = viewModel::onRewardTaken,
-            onFound = viewModel::onFound,
-            onChosen = viewModel::onChosen,
-            onTeaDrunk = viewModel::onTeaDrunk,
-            onSharpenOpened = viewModel::onSharpenOpened,
-            onLoseCardOpened = viewModel::onLoseCardOpened,
-            onSharpened = viewModel::onSharpened,
-            onCardLost = viewModel::onCardLost,
-            onNeverMind = viewModel::onNeverMind,
-            onBought = viewModel::onBought,
-            onRoomLeft = viewModel::onRoomLeft,
-            onKeptGoing = viewModel::onKeptGoing,
-            onWentToBed = viewModel::onWentToBed,
+        actions = ClimbActions(
+            onCard = viewModel::onCardPicked,
+            onPlay = viewModel::onPlayed,
+            onSwap = viewModel::onSwapped,
+            onSkip = viewModel::onCountingSkipped,
+            onSort = viewModel::onSorted,
+            onQuick = viewModel::onQuickChanged,
+            onUseTreat = viewModel::onTreatUsed,
+            onCollect = viewModel::onCollected,
+            onBuyCharm = viewModel::onCharmBought,
+            onBuyTreat = viewModel::onTreatBought,
+            onPractise = viewModel::onPractised,
+            onLookAgain = viewModel::onLookedAgain,
+            onSell = viewModel::onCharmSold,
+            onMove = viewModel::onCharmMoved,
+            onSneak = viewModel::onSneaked,
+            onGoUp = viewModel::onWentUp,
+            onKeepGoing = viewModel::onKeptGoing,
+            onBed = viewModel::onWentToBed,
+            onAgain = viewModel::onClimbStarted,
+            onLeave = onLeave,
         ),
-        onPlayed = viewModel::advance,
-        onDoor = viewModel::onDoor,
-        onCard = viewModel::onCardPlayed,
-        onTurnEnded = viewModel::onTurnEnded,
-        onAgain = viewModel::onClimbStarted,
-        onLeave = onLeave,
+        onAdvance = viewModel::advance,
     )
 }
 
 @Composable
 private fun StairsClimbInnerScreen(
     climb: ClimbDomain?,
-    page: StairsPageDomain,
     record: StairsRecordDomain,
+    picked: Set<Int>,
+    glance: HandGlanceDomain?,
+    suggested: Set<Int>,
+    counting: CountingGlance?,
     unlocked: List<UnlockDomain>,
-    glance: FightGlance?,
-    fight: StairsFight?,
     sprites: SpriteSheet?,
-    actions: RoomActions,
-    onPlayed: (seconds: Float) -> Unit,
-    onDoor: (lane: Int) -> Unit,
-    onCard: (index: Int, target: FightFoe?) -> Unit,
-    onTurnEnded: () -> Unit,
-    onAgain: () -> Unit,
-    onLeave: () -> Unit,
+    actions: ClimbActions,
+    onAdvance: (seconds: Float) -> Unit,
 ) {
-    var paused by rememberSaveable { mutableStateOf(false) }
-    var showingCards by rememberSaveable { mutableStateOf(false) }
+    var opened by remember { mutableStateOf<Opened?>(null) }
     if (climb == null || sprites == null) return
-    val sounds = LocalGameSounds.current
-    LaunchedEffect(page) { sounds.hear(page) }
-    when (page) {
-        is StairsPageDomain.Doors -> DoorsPage(
+    CountingClock(running = counting != null, onAdvance = onAdvance)
+    ClimbSounds(climb = climb, picked = picked.size, counting = counting)
+    when (val page = climb.page) {
+        is StairsPageDomain.Playing -> PlayingPage(
+            climb = climb,
+            bySuit = record.bySuit,
+            picked = picked,
+            glance = glance,
+            suggested = suggested,
+            counting = counting,
+            hints = record.hints,
+            sprites = sprites,
+            actions = actions,
+            onOpened = { opened = it },
+        )
+        is StairsPageDomain.Paid -> PaidPage(
+            climb = climb,
+            pay = page.pay,
+            sprites = sprites,
+            onCollect = actions.onCollect,
+        )
+        is StairsPageDomain.Shop -> ShopPage(
+            climb = climb,
+            shop = page.shop,
+            hinted = StairsHintDomain.SHOP !in record.hints,
+            sprites = sprites,
+            actions = actions,
+            onOpened = { opened = it },
+        )
+        is StairsPageDomain.TopOfTheStairs -> TopPage(
             climb = climb,
             sprites = sprites,
             unlocked = unlocked,
-            paused = paused || showingCards,
-            onDoor = onDoor,
-            onPause = { paused = true },
-            onCards = { showingCards = true },
+            onKeepGoing = actions.onKeepGoing,
+            onBed = actions.onBed,
         )
-        is StairsPageDomain.Fight -> if (fight != null && glance != null) {
-            FightPage(
-                climb = climb,
-                fight = fight,
-                glance = glance,
-                sprites = sprites,
-                paused = paused || showingCards,
-                onPlayed = onPlayed,
-                onCard = onCard,
-                onTurnEnded = onTurnEnded,
-                onPause = { paused = true },
-                onCards = { showingCards = true },
-            )
-        }
         is StairsPageDomain.Over -> OverPage(
             climb = climb,
             record = record,
             unlocked = unlocked,
             sprites = sprites,
-            onMenu = onLeave,
-            onAgain = onAgain,
-        )
-        else -> RoomPage(
-            page = page,
-            climb = climb,
-            record = record,
-            unlocked = unlocked,
-            sprites = sprites,
-            actions = actions,
+            onAgain = actions.onAgain,
+            onMenu = actions.onLeave,
         )
     }
-    when {
-        paused -> PausePage(
+    opened?.let { shown ->
+        OpenedSheet(
+            opened = shown,
             climb = climb,
+            record = record,
+            picked = picked.size,
             sprites = sprites,
-            onStop = onLeave,
-            onCarryOn = { paused = false },
+            actions = actions,
+            onClose = { opened = null },
         )
-        showingCards ->
-            DeckPage(climb = climb, sprites = sprites, onClose = { showingCards = false })
     }
 }

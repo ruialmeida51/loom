@@ -1,43 +1,55 @@
 package com.eyther.lumbridge.games.upstairs.presentation.board
 
-import androidx.compose.ui.geometry.Offset
-import kotlin.math.abs
+// The part of a card that is not under the next one has to be this wide for a thumb.
+private const val THUMB = 44f
+private const val GAP = 5f
+private const val TURN = 2.1f
+private const val ARC = 1.5f
 
-private const val WIDEST_GAP = 70f
-private const val WIDTH = 262f
-private const val MIDDLE_X = 195f
-private const val MIDDLE_Y = 746f
-private const val DROOP = 9f
-private const val TURN = 2.6f
-private const val FINGER = 54f
-private const val HAND_TOP = 662f
-private const val LIFTED_Y = 634f
-private const val LIFTED_FROM = 204f
-private const val LIFTED_TO = 306f
+// How high a picked card comes up.
+internal const val LIFT = 22f
 
-/** Where each card of a hand lies, fanned out along the bottom of the board. */
-internal class HandFan(private val count: Int) {
-    private val gap = minOf(WIDEST_GAP, WIDTH / (count - 1).coerceAtLeast(1))
+/**
+ * Lays [count] cards out over [width]: in one fan when a thumb fits on every card, and in two rows
+ * on a narrow phone.
+ */
+internal class HandFan(count: Int, width: Float, cardWidth: Float, cardHeight: Float) {
+    val places: List<FanPlace>
+    val height: Float
 
-    fun place(index: Int): Offset {
-        val side = side(index)
-        return Offset(
-            x = MIDDLE_X + side * gap,
-            y = MIDDLE_Y + if (count > 1) side * side * DROOP / count else 0f,
-        )
+    init {
+        val step = stepOf(count = count, width = width, cardWidth = cardWidth)
+        if (step >= THUMB) {
+            val left = (width - cardWidth - step * (count - 1)) / 2
+            places = List(count) { index ->
+                val aside = index - (count - 1) / 2f
+                FanPlace(
+                    x = left + step * index,
+                    y = LIFT + aside * aside * ARC,
+                    turn = aside * TURN,
+                )
+            }
+        } else {
+            val first = (count + 1) / 2
+            places = row(count = first, width = width, cardWidth = cardWidth, y = LIFT) +
+                row(
+                    count = count - first,
+                    width = width,
+                    cardWidth = cardWidth,
+                    y = LIFT + THUMB + GAP,
+                )
+        }
+        height = (places.maxOfOrNull { it.y } ?: LIFT) + cardHeight + GAP
     }
 
-    fun turn(index: Int): Float = side(index) * TURN
-
-    /** A lifted card stands clear of the hero, whichever one it is. */
-    fun lifted(index: Int): Offset =
-        Offset(x = place(index).x.coerceIn(LIFTED_FROM, LIFTED_TO), y = LIFTED_Y)
-
-    /** The card under a finger. The later ones lie on top. */
-    fun cardAt(at: Offset): Int? {
-        if (at.y < HAND_TOP) return null
-        return (count - 1 downTo 0).firstOrNull { abs(at.x - place(it).x) < FINGER }
+    private fun row(count: Int, width: Float, cardWidth: Float, y: Float): List<FanPlace> {
+        val step = stepOf(count = count, width = width, cardWidth = cardWidth)
+        val left = (width - cardWidth - step * (count - 1)) / 2
+        return List(count) { index -> FanPlace(x = left + step * index, y = y, turn = 0f) }
     }
 
-    private fun side(index: Int) = index - (count - 1) / 2f
+    private fun stepOf(count: Int, width: Float, cardWidth: Float): Float {
+        if (count < 2) return cardWidth
+        return ((width - cardWidth) / (count - 1)).coerceAtMost(cardWidth + GAP)
+    }
 }

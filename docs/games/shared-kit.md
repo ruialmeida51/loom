@@ -19,7 +19,7 @@ Also in common:
 - No fail, only slower: Quiet Colours, Sock Match, Tidy Up.
 - Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
 - Losable, level by level: Little Nest Guard (the first level forgives anything, later ones need a plan).
-- Losable, never wasted: Up the Stairs (about half of climbs won at the first setting, harder settings optional), Dust Storm (something permanent after every night).
+- Losable, never wasted: Up the Stairs (somebody sensible gets to the top about once in three climbs, and every loss unlocks something), Dust Storm (something permanent after every night).
 - Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
 - Never: refilling lives, near-miss tricks, countdowns, spikes.
 - Difficulty numbers live in one file per game; bots assert the ranges in tests.

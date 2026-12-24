@@ -1,25 +1,23 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
-import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
-import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
-import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.KeepsakeDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class StairsScreenViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<StairsState>
 
-    // The board draws from it directly.
-    abstract val fight: StateFlow<StairsFight?>
-
-    /** Moves a fight on by [seconds] of real time. */
+    /** Counts a played hand on by [seconds] of real time. */
     abstract fun advance(seconds: Float)
 
     abstract fun onHeroPicked(hero: HeroDomain)
 
-    abstract fun onCreaks()
+    abstract fun onQuickChanged(quick: Boolean)
+
+    abstract fun onSorted()
 
     abstract fun onClimbStarted()
 
@@ -27,33 +25,33 @@ abstract class StairsScreenViewModelContract : LoomViewModel() {
 
     abstract fun onCarriedOn()
 
-    abstract fun onDoor(lane: Int)
+    abstract fun onCardPicked(id: Int)
 
-    abstract fun onCardPlayed(index: Int, target: FightFoe?)
+    abstract fun onPlayed()
 
-    abstract fun onTurnEnded()
+    abstract fun onSwapped()
 
-    abstract fun onRewardTaken(card: CardDomain?)
+    abstract fun onCountingSkipped()
 
-    abstract fun onFound(keepsake: KeepsakeDomain)
+    abstract fun onTreatUsed(treat: TreatDomain)
 
-    abstract fun onChosen(choice: Int)
+    abstract fun onCollected()
 
-    abstract fun onTeaDrunk()
+    abstract fun onCharmBought(charm: CharmDomain)
 
-    abstract fun onSharpenOpened()
+    abstract fun onTreatBought(treat: TreatDomain)
 
-    abstract fun onLoseCardOpened()
+    abstract fun onPractised(kind: HandKindDomain)
 
-    abstract fun onSharpened(index: Int)
+    abstract fun onLookedAgain()
 
-    abstract fun onCardLost(index: Int)
+    abstract fun onCharmSold(charm: CharmDomain)
 
-    abstract fun onNeverMind()
+    abstract fun onCharmMoved(charm: CharmDomain, places: Int)
 
-    abstract fun onBought(index: Int)
+    abstract fun onSneaked()
 
-    abstract fun onRoomLeft()
+    abstract fun onWentUp()
 
     abstract fun onKeptGoing()
 

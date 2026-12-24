@@ -1,28 +1,30 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel
 
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
-import com.eyther.lumbridge.games.upstairs.domain.fight.FightFoe
-import com.eyther.lumbridge.games.upstairs.domain.fight.StairsFight
-import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
+import com.eyther.lumbridge.games.upstairs.domain.climb.bestPick
+import com.eyther.lumbridge.games.upstairs.domain.climb.glance
+import com.eyther.lumbridge.games.upstairs.domain.climb.handInOrder
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.KeepsakeDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsSaveDomain
-import com.eyther.lumbridge.games.upstairs.domain.plan
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.FightGlance
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.FoeGlance
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsState
-import kotlin.time.Clock
+import kotlin.math.pow
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,14 +32,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 
 private const val TAG = "StairsScreenViewModel"
-private const val CARD_SECONDS = 0.12f
-private const val STEP_SECONDS = 0.15f
-private const val ENDING_SECONDS = 0.9f
+private const val FIRST_STEP_SECONDS = 0.36f
+private const val SHORTEST_STEP_SECONDS = 0.09f
+private const val FASTER = 0.94f
+private const val QUICK = 0.45f
+private const val BEFORE_TOTAL_SECONDS = 0.3f
+private const val TOTAL_SECONDS = 1.5f
 
 class StairsScreenViewModel(
     private val getStairsSaveUseCase: GetStairsSaveUseCase,
@@ -50,62 +52,56 @@ class StairsScreenViewModel(
     private val saveMutex = Mutex()
     private var stairs: StairsClimb? = null
     private var untilNext = 0f
-    private var ending = false
     private val mutableState = MutableStateFlow(StairsState())
-    private val mutableFight = MutableStateFlow<StairsFight?>(null)
 
     override val state = mutableState.asStateFlow()
-    override val fight = mutableFight.asStateFlow()
 
     init {
         launch {
             val save = getStairsSaveUseCase()
+            val today = today()
+            val hero = startDailyClimbUseCase.heroOf(today)
             mutableState.update { oldState ->
                 oldState.copy(
                     loading = false,
                     record = save.record,
                     saved = save.climb,
-                    today = today(),
+                    today = today,
+                    todaysHero = hero,
                 )
             }
         }
     }
 
-    // Hits and foes take their turns one by one, slowly enough to follow.
     override fun advance(seconds: Float) {
-        val current = fight.value ?: return
+        val counting = state.value.counting ?: return
         untilNext -= seconds
         if (untilNext > 0) return
         when {
-            current.step() -> {
-                untilNext = STEP_SECONDS
-                publish()
-            }
-            current.result == null -> Unit
-            ending -> {
-                ending = false
-                change { onFightOver() }
-            }
-            else -> {
-                ending = true
-                untilNext = ENDING_SECONDS
-            }
+            counting.isTotalled -> publish()
+            counting.isCounted -> show(counting.copy(isTotalled = true))
+            else -> show(counting.copy(shown = counting.shown + 1))
         }
     }
 
     override fun onHeroPicked(hero: HeroDomain) {
         logManager.debug(TAG, "📝 onHeroPicked(hero($hero))")
 
-        if (!state.value.record.has(hero)) return
-        keep(state.value.record.copy(hero = hero))
+        val record = state.value.record
+        if (record.has(hero)) keep(record.copy(hero = hero))
     }
 
-    override fun onCreaks() {
-        logManager.debug(TAG, "📝 onCreaks()")
+    override fun onQuickChanged(quick: Boolean) {
+        logManager.debug(TAG, "📝 onQuickChanged(quick($quick))")
+
+        keep(state.value.record.copy(quick = quick))
+    }
+
+    override fun onSorted() {
+        logManager.debug(TAG, "📝 onSorted()")
 
         val record = state.value.record
-        val earned = record.wins.coerceAtMost(StairsTuning.CREAKS)
-        keep(record.copy(creaks = (record.creaks + 1) % (earned + 1)))
+        keep(record.copy(bySuit = !record.bySuit))
     }
 
     override fun onClimbStarted() {
@@ -117,104 +113,114 @@ class StairsScreenViewModel(
     override fun onDailyClimbStarted() {
         logManager.debug(TAG, "📝 onDailyClimbStarted()")
 
-        climb(startDailyClimbUseCase(record = state.value.record, day = today()))
+        climb(startDailyClimbUseCase(today()))
     }
 
     override fun onCarriedOn() {
         logManager.debug(TAG, "📝 onCarriedOn()")
 
-        val saved = state.value.saved ?: return
-        val page = stairs?.page
-        val left = page == null || page is StairsPageDomain.Over || page is StairsPageDomain.Fight
-        // A room that was open stays open. A fight starts again from its door.
-        if (left) climb(saved) else publish()
+        state.value.saved?.let(::climb)
     }
 
-    override fun onDoor(lane: Int) {
-        logManager.debug(TAG, "📝 onDoor(lane($lane))")
+    override fun onCardPicked(id: Int) {
+        logManager.debug(TAG, "📝 onCardPicked(id($id))")
 
-        change { onDoor(lane) }
+        val climb = state.value.climb ?: return
+        val picked = state.value.picked
+        val full = picked.size == StairsTuning.MOST_PICKED
+        if (state.value.counting != null || id !in climb.hand || full && id !in picked) return
+        pick(if (id in picked) picked - id else picked + id)
     }
 
-    override fun onCardPlayed(index: Int, target: FightFoe?) {
-        logManager.debug(TAG, "📝 onCardPlayed(index($index))")
+    override fun onPlayed() {
+        logManager.debug(TAG, "📝 onPlayed()")
 
-        val current = fight.value ?: return
-        if (current.onPlayed(index = index, target = target)) untilNext = CARD_SECONDS
-        publish()
+        val climb = stairs ?: return
+        if (state.value.counting != null) return
+        val counted = climb.onPlayed(pickedInOrder()) ?: return
+        save(climb)
+        untilNext = 0f
+        show(CountingGlance(counted))
     }
 
-    override fun onTurnEnded() {
-        logManager.debug(TAG, "📝 onTurnEnded()")
+    override fun onSwapped() {
+        logManager.debug(TAG, "📝 onSwapped()")
 
-        fight.value?.onTurnEnded()
-        publish()
+        val picked = pickedInOrder()
+        change { onSwapped(picked) }
     }
 
-    override fun onRewardTaken(card: CardDomain?) {
-        logManager.debug(TAG, "📝 onRewardTaken(card($card))")
+    // The first tap shows what it comes to, and the next one goes on.
+    override fun onCountingSkipped() {
+        logManager.debug(TAG, "📝 onCountingSkipped()")
 
-        change { onRewardTaken(card) }
+        val counting = state.value.counting ?: return
+        if (counting.isTotalled) {
+            publish()
+        } else {
+            show(counting.copy(shown = counting.counted.steps.size, isTotalled = true))
+        }
     }
 
-    override fun onFound(keepsake: KeepsakeDomain) {
-        logManager.debug(TAG, "📝 onFound(keepsake($keepsake))")
+    override fun onTreatUsed(treat: TreatDomain) {
+        logManager.debug(TAG, "📝 onTreatUsed(treat($treat))")
 
-        change { onFound(keepsake) }
+        val picked = pickedInOrder()
+        change { onTreatUsed(treat = treat, picked = picked) }
     }
 
-    override fun onChosen(choice: Int) {
-        logManager.debug(TAG, "📝 onChosen(choice($choice))")
+    override fun onCollected() {
+        logManager.debug(TAG, "📝 onCollected()")
 
-        change { onChosen(choice) }
+        change { onCollected() }
     }
 
-    override fun onTeaDrunk() {
-        logManager.debug(TAG, "📝 onTeaDrunk()")
+    override fun onCharmBought(charm: CharmDomain) {
+        logManager.debug(TAG, "📝 onCharmBought(charm($charm))")
 
-        change { onTeaDrunk() }
+        change { onCharmBought(charm) }
     }
 
-    override fun onSharpenOpened() {
-        logManager.debug(TAG, "📝 onSharpenOpened()")
+    override fun onTreatBought(treat: TreatDomain) {
+        logManager.debug(TAG, "📝 onTreatBought(treat($treat))")
 
-        change { onSharpenOpened() }
+        change { onTreatBought(treat) }
     }
 
-    override fun onLoseCardOpened() {
-        logManager.debug(TAG, "📝 onLoseCardOpened()")
+    override fun onPractised(kind: HandKindDomain) {
+        logManager.debug(TAG, "📝 onPractised(kind($kind))")
 
-        change { onLoseCardOpened() }
+        change { onPractised(kind) }
     }
 
-    override fun onSharpened(index: Int) {
-        logManager.debug(TAG, "📝 onSharpened(index($index))")
+    override fun onLookedAgain() {
+        logManager.debug(TAG, "📝 onLookedAgain()")
 
-        change { onSharpened(index) }
+        change { onLookedAgain() }
     }
 
-    override fun onCardLost(index: Int) {
-        logManager.debug(TAG, "📝 onCardLost(index($index))")
+    override fun onCharmSold(charm: CharmDomain) {
+        logManager.debug(TAG, "📝 onCharmSold(charm($charm))")
 
-        change { onCardLost(index) }
+        change { onCharmSold(charm) }
     }
 
-    override fun onNeverMind() {
-        logManager.debug(TAG, "📝 onNeverMind()")
+    override fun onCharmMoved(charm: CharmDomain, places: Int) {
+        logManager.debug(TAG, "📝 onCharmMoved(charm($charm), places($places))")
 
-        change { onNeverMind() }
+        change { onCharmMoved(charm = charm, places = places) }
     }
 
-    override fun onBought(index: Int) {
-        logManager.debug(TAG, "📝 onBought(index($index))")
+    override fun onSneaked() {
+        logManager.debug(TAG, "📝 onSneaked()")
 
-        change { onBought(index) }
+        change { onSneaked() }
     }
 
-    override fun onRoomLeft() {
-        logManager.debug(TAG, "📝 onRoomLeft()")
+    override fun onWentUp() {
+        logManager.debug(TAG, "📝 onWentUp()")
 
-        change { onRoomLeft() }
+        change { onWentUp() }
     }
 
     override fun onKeptGoing() {
@@ -229,68 +235,110 @@ class StairsScreenViewModel(
         change { onWentToBed() }
     }
 
-    private fun today(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
-
     private fun climb(climb: ClimbDomain) {
         stairs = StairsClimb(record = state.value.record, climb = climb)
         change { }
     }
 
     private fun change(action: StairsClimb.() -> Unit) {
-        val current = stairs ?: return
-        current.action()
-        untilNext = 0f
-        ending = false
+        val climb = stairs ?: return
+        if (state.value.counting != null) return
+        climb.action()
         publish()
-        save()
+        save(climb)
     }
 
-    private fun keep(record: StairsRecordDomain) {
+    private fun keep(settings: StairsRecordDomain) {
         mutableState.update { oldState ->
             oldState.copy(
-                record = record,
+                record = settings,
             )
         }
-        save()
+        val current = stairs
+        if (current == null) {
+            save(StairsSaveDomain(record = settings, climb = state.value.saved))
+        } else {
+            current.onSettings(settings)
+            save(current)
+        }
+    }
+
+    private fun pickedInOrder(): List<Int> {
+        val climb = state.value.climb ?: return emptyList()
+        return climb.handInOrder(state.value.record.bySuit)
+            .map { it.id }
+            .filter { it in state.value.picked }
+    }
+
+    private fun pick(picked: Set<Int>) {
+        val glance = state.value.climb?.glance(picked.toList())
+        mutableState.update { oldState ->
+            oldState.copy(
+                picked = picked,
+                glance = glance,
+            )
+        }
+    }
+
+    // Each step comes a little sooner than the one before, so that a long hand picks up speed.
+    private fun show(counting: CountingGlance) {
+        val pace = if (state.value.record.quick) QUICK else 1f
+        val step = (FIRST_STEP_SECONDS * FASTER.pow(counting.shown))
+            .coerceAtLeast(SHORTEST_STEP_SECONDS)
+        untilNext = pace * when {
+            counting.isTotalled -> TOTAL_SECONDS
+            counting.isCounted -> BEFORE_TOTAL_SECONDS
+            else -> step
+        }
+        mutableState.update { oldState ->
+            oldState.copy(
+                counting = counting,
+                picked = emptySet(),
+                glance = null,
+                suggested = emptySet(),
+            )
+        }
     }
 
     private fun publish() {
         val current = stairs ?: return
-        val over = current.page is StairsPageDomain.Over
-        val glance = current.fight?.let(::glance)
-        mutableFight.value = current.fight
+        val climb = current.climb
+        val over = climb.page is StairsPageDomain.Over
+        val playing = climb.page is StairsPageDomain.Playing
+        val isFirst = StairsHintDomain.PICK !in current.record.hints
+        val suggested = if (playing && isFirst) climb.bestPick().toSet() else emptySet()
+        val today = today()
+        val hero = startDailyClimbUseCase.heroOf(today)
         mutableState.update { oldState ->
             oldState.copy(
                 record = current.record,
-                saved = if (over) null else current.doorstep,
-                climb = current.climb,
-                page = current.page,
+                saved = if (over) null else climb,
+                climb = climb,
+                picked = emptySet(),
+                glance = null,
+                suggested = suggested,
+                counting = null,
                 unlocked = current.unlocked,
-                glance = glance,
-                today = today(),
+                today = today,
+                todaysHero = hero,
             )
         }
     }
 
-    private fun glance(fight: StairsFight) = FightGlance(
-        life = fight.life,
-        block = fight.block,
-        steam = fight.steam,
-        multiplier = fight.multiplier,
-        cards = fight.cards,
-        playable = fight.cards.indices.filter { fight.cost(fight.cards[it]) <= fight.steam },
-        foes = fight.standing.map { foe ->
-            FoeGlance(foe = foe.foe, life = foe.life, plan = fight.plan(foe))
-        },
-    )
+    private fun save(current: StairsClimb) {
+        val over = current.climb.page is StairsPageDomain.Over
+        save(
+            StairsSaveDomain(
+                record = current.record,
+                climb = if (over) null else current.climb,
+            ),
+        )
+    }
 
-    // One at a time and always the latest, and finished even when the page closes meanwhile.
-    private fun save() = launch {
+    // One at a time and in order, and finished even when the page closes meanwhile.
+    private fun save(save: StairsSaveDomain) = launch {
         withContext(NonCancellable) {
-            saveMutex.withLock {
-                val current = state.value
-                saveStairsUseCase(StairsSaveDomain(record = current.record, climb = current.saved))
-            }
+            saveMutex.withLock { saveStairsUseCase(save) }
         }
     }
 }
