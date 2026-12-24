@@ -21,6 +21,10 @@ unstable, to `build/compose-reports`. Look there before restructuring a screen f
 may ask for frames once a page is still: animate while loading or while something happens only.
 Games follow [their own rules](../docs/games/shared-kit.md#battery) for decoration.
 
+Read what changes with every letter or frame (typed text, an animation, the keyboard's height) where
+it shows: in the one row, in layout or in drawing. Read by a whole list, it composes every row again.
+`RecompositionUiTest` counts this.
+
 Checkbox/composer/pending rows reserve identical leading and text geometry. Keep one composer
 node across commits; writes are serial in entry order. Insets and focus are behavior, not decoration.
 
