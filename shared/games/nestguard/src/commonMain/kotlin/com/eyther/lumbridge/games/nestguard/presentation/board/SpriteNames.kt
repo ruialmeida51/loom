@@ -14,6 +14,9 @@ internal val HelperDomain.sprite: String
         HelperDomain.BRAM -> "bram"
     }
 
+// From head to foot, for pages that have the room.
+internal val HelperDomain.portrait: String get() = "${sprite}_full"
+
 // Goes over the helper, so that everybody sees which way it went.
 internal val WayDomain.sprite: String
     get() = when (this) {
@@ -48,6 +51,8 @@ internal val DustDomain.sprite: String
         DustDomain.LEFT_SOCK -> "left_sock"
         DustDomain.DUKE -> "duke"
     }
+
+internal const val DUKE_PORTRAIT = "duke_full"
 
 internal val DustDomain.calmSprite: String
     get() = when (this) {
