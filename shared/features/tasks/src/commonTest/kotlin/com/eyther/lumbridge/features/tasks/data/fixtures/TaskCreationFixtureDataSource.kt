@@ -30,4 +30,10 @@ internal class TaskCreationFixtureDataSource : TaskDataSource {
         updated = task
         return AppResult.Success(Unit)
     }
+
+    override suspend fun completeTasks(tasks: List<TaskDomain>): Map<String, AppResult<Unit>> =
+        tasks.associate { it.id to completeTask(it) }
+
+    override suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>> =
+        ids.associateWith { removeTask(it) }
 }

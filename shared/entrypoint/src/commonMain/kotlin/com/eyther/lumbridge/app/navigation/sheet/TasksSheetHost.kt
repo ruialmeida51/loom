@@ -131,7 +131,10 @@ internal fun TasksSheetHost(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = snackbarBottomPadding),
-                    message = state.successMessage,
+                    message = state.undoMessage ?: state.successMessage,
+                    actionText = state.undoAction?.getString(),
+                    onAction = viewModel::onUndo,
+                    onDismiss = if (state.undoMessage != null) viewModel::onDismissUndo else null,
                 )
             }
         },

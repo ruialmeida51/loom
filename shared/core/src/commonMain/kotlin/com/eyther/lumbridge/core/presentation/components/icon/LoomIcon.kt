@@ -24,6 +24,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_calendar
 import com.eyther.lumbridge.core.generated.resources.icon_call
 import com.eyther.lumbridge.core.generated.resources.icon_camera
 import com.eyther.lumbridge.core.generated.resources.icon_cart
+import com.eyther.lumbridge.core.generated.resources.icon_close
 import com.eyther.lumbridge.core.generated.resources.icon_delete
 import com.eyther.lumbridge.core.generated.resources.icon_document
 import com.eyther.lumbridge.core.generated.resources.icon_done
@@ -133,6 +134,7 @@ fun LoomIcon(
             Glyph.EYE_OFF -> Res.string.icon_hide
             Glyph.TROPHY -> Res.string.icon_trophy
             Glyph.SOUND, Glyph.SOUND_OFF -> Res.string.icon_sound
+            Glyph.CLOSE -> Res.string.icon_close
         },
     )
     Canvas(
@@ -689,6 +691,10 @@ fun LoomIcon(
                 line(10f, 20.8f, 14f, 20.8f)
             }
             Glyph.MINUS -> line(5f, 12f, 19f, 12f)
+            Glyph.CLOSE -> {
+                line(6f, 6f, 18f, 18f)
+                line(18f, 6f, 6f, 18f)
+            }
             Glyph.PHONE -> {
                 val receiver = Path().apply {
                     moveTo(5 * s, 4 * s)

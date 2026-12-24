@@ -6,6 +6,9 @@ Domain DataSources are ports. Common…DataSource adapters own transport/I/O; Us
 aggregation. Use safeApiCall/asApiResult and preserve cancellation. Typed AppError crosses upward.
 Keep DTOs in request/response files, annotate every wire field with @SerialName and map separately.
 
+Independent writes made in one go, such as deleting several chores, go through `SupabaseAccess.writeEach`:
+each item reports its own result and open lists reload once.
+
 RLS and RPCs verify current household membership and ownership. Exposed SQL wrappers are invokers;
 necessary definers stay in loom_private, with fixed search_path and explicit grants. Never embed server keys.
 Concurrent edits use versions. Bulk writes validate and lock every target before changing any target.

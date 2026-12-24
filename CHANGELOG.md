@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - Money is easier to read: your balance, then what you lent or owe on each expense.
+- Plan: swipe a chore left to delete it, or hold one to select several.
+- Quiet Colours: twelve new paintings with smaller pieces.
+- War of the Sheds no longer freezes.
 
 ## [4.0.33] - 2026-12-23
 

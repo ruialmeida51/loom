@@ -56,4 +56,5 @@ enum class Glyph {
     TROPHY,
     SOUND,
     SOUND_OFF,
+    CLOSE,
 }

@@ -8,4 +8,8 @@ class RemoveTaskUseCase(
 ) {
 
     suspend operator fun invoke(id: String): AppResult<Unit> = taskDataSource.removeTask(id)
+
+    /** Deletes several at once; the answer says by id how each went. */
+    suspend fun removeAll(ids: List<String>): Map<String, AppResult<Unit>> =
+        taskDataSource.removeTasks(ids)
 }
