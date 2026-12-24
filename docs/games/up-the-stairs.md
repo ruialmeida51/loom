@@ -1,17 +1,25 @@
 # Up the Stairs (Older)
-Built in `shared/games/upstairs`. A card climb through a house that is slightly wrong. Tone: polite horror. No gore.
+Built in `shared/games/upstairs`. Poker hands against a house that is slightly wrong. It works like Balatro, and every name, picture, text and charm in it is our own. Tone: polite horror, dry. No gore. The card fights it was before are gone.
 
-- **Every number that sets the difficulty is in `domain/StairsTuning.kt`.** Cards are in `domain/CardEffects.kt`, foes and what they plan in `domain/FoePlans.kt`. `StairsBalanceTest` plays 200 climbs for each hero with a bot and prints how they went, so run it after changing one.
-- `domain/fight/StairsFight.kt` is a whole fight without a screen, and `domain/climb/StairsClimb.kt` everything around it. All of it runs on seeded luck.
-- Life 70, 3 steam, 5 cards a turn. The multiplier starts at ×1 each turn, and cards of the same colour in a row raise it.
-- Each floor: four rows of three doors, then a boss. You may move one door left or right. Tea heals 32%, a boss win heals 35%.
-- Three floors is the story. After that the attic never ends: life × 1.4 and hits × 1.2 per floor.
-- Today's stairs use the date as seed. Leaving a fight starts that fight again, nothing else is lost.
-- Unlocks come from doing things: beat a boss (Pip), ×8 (Wick), 40 beaten (Bram), and four keepsakes. Winning opens the creaks, five harder settings.
-- The house is dark in both themes. It has its own drawings in `files/sprites`, and shares the cast from `games/common`.
+- **Every number that sets the difficulty is in `domain/StairsTuning.kt`.** What a charm does is in `domain/CharmCatalogue.kt`, what a treat does in `domain/TreatCatalogue.kt`. `StairsBalanceTest` plays whole climbs with three bots and fails when they get up too often or too rarely, so run it after changing one.
+- `domain/climb/StairsClimb.kt` is a whole climb without a screen. `domain/counting/HandCounter.kt` counts one hand as a list of steps, and the screen only plays those back. All of it runs on seeded luck.
+- 52 cards. The suits are Moss, Pip, Wick and Bram, each with a colour and a picture. Hold eight, pick up to five, Play or Swap.
+- A hand is worth points times multiplier: first what the kind of hand is worth, then its cards from left to right, then cards still held, then the charms from left to right. So whatever multiplies belongs on the right, and a new charm goes there by itself.
+- Eight floors of three stairs. Every third stair is big and has a rule. The eight rules of a climb are all different, and the hardest ones wait at the top. After that comes the attic, which asks for more on every floor and never ends.
+- Beating a stair pays buttons, one for every hand left, and one for every five in the purse up to five. The ghost's table sells three charms, two treats and two lessons. A small stair can be sneaked past for a reward instead of its pay and its shop, and counts as climbed.
+- 72 charms in four rarities, 53 there from the start and the rest for doing things. 18 treats. Three hands are not on the list until somebody makes one.
+- Moss is there from the start. Pip has more swaps and buttons, Wick room for a sixth charm, Bram a deck without faces.
+- Scores are `WholeNumber`, which has as many digits as it needs. They are written out up to 999,999, then as 1.23M, B and T, then as 1.23e15.
+- The best is the number of stairs climbed, as it was before. A whole house is 24.
+- Today's stairs use the date as seed, with the hero of the day and every charm, so everybody at home gets the same.
+- It saves after every tap that changes something. A save from the card fights keeps its heroes, and the rest is dropped.
+- The house is dark in both themes. Its drawings are in `files/sprites`, and it shares the cast from `games/common`.
+
+## Adding a charm
+Name it in `CharmDomain`, say what it does in `CharmCatalogue`, give it words in both languages, a picture, and a row in `CharmsTest`, which fails for a charm without one. Its text takes its numbers from the catalogue.
 
 ## On the board
-One tap lifts a card, a second plays it. A card can also be dragged onto whoever it is for. A screen reader hears the whole fight and can play every card from the list of actions.
+A first climb shows which cards go together and says one thing at a time. Holding a card says what it is, a tap on a charm or a treat does too. The hands page is always one tap away, with the deck and what is left of it. A tap skips the counting. A screen reader hears every card, whether it is picked, what the hand is worth, and what it came to.
 
-## What the bot does
-Wins: Moss 54%, Pip 36%, Wick 58%, Bram 42%. Median 14 to 17 stairs, best 39 to 44. Biggest hit 1,764. With one, three and five creaks Moss wins 39%, 24% and 10%.
+## What the bots do
+BOTS

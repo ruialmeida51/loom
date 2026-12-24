@@ -1,46 +1,69 @@
 package com.eyther.lumbridge.games.upstairs.data.local
 
-import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.upstairs.data.fixtures.GameSaveFixture
 import com.eyther.lumbridge.games.upstairs.domain.StairsBot
+import com.eyther.lumbridge.games.upstairs.domain.StairsBot.Skill
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
+import com.eyther.lumbridge.games.upstairs.domain.climb.newClimb
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsSaveDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
-import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
 class LocalStairsSaveDataSourceTest {
 
-    private val kept = mutableMapOf<String, String>()
-    private val dataSource = LocalStairsSaveDataSource(
-        gameSaveDataSource = object : GameSaveDataSource {
-            override suspend fun load(key: String): String? = kept[key]
+    private val saves = GameSaveFixture()
+    private val dataSource = LocalStairsSaveDataSource(gameSaveDataSource = saves)
 
-            override suspend fun save(key: String, value: String?) {
-                if (value == null) kept.remove(key) else kept[key] = value
+    // Left and taken up again after every single thing that is done, it goes the same way.
+    @Test
+    fun aClimbGoesOnExactlyWhereItWas() = runTest {
+        val day = LocalDate(year = 2026, month = 12, day = 24)
+        for (hero in HeroDomain.entries) {
+            val start = newClimb(
+                hero = hero,
+                seed = 31,
+                locked = setOf(CharmDomain.MOON),
+                day = day,
+            )
+            val straight = StairsClimb(record = StairsRecordDomain(), climb = start)
+            var broken = StairsClimb(record = StairsRecordDomain(), climb = start)
+            var things = 0
+            while (straight.climb.page !is StairsPageDomain.Over && things < 60) {
+                StairsBot(stairs = straight, skill = Skill.CARELESS).playOne()
+                StairsBot(stairs = broken, skill = Skill.CARELESS).playOne()
+                val save = StairsSaveDomain(record = broken.record, climb = broken.climb)
+                if (broken.climb.page !is StairsPageDomain.Over) {
+                    dataSource.save(save)
+                    assertEquals(save, dataSource.getSave())
+                    broken = StairsClimb(record = save.record, climb = save.climb ?: start)
+                }
+                assertEquals(straight.climb, broken.climb)
+                things++
             }
-        },
-    )
+        }
+    }
 
     @Test
-    fun aClimbComesBackAsItWas() = runTest {
-        val record = StairsRecordDomain(
-            hero = HeroDomain.WICK,
-            unlocked = setOf(UnlockDomain.WICK),
-            best = 14,
+    fun whatIsSetOnTheMenuIsKept() = runTest {
+        val save = StairsSaveDomain(
+            record = StairsRecordDomain(
+                hero = HeroDomain.WICK,
+                unlocked = setOf(UnlockDomain.WICK),
+                hints = setOf(StairsHintDomain.PICK),
+                bySuit = true,
+                quick = true,
+            ),
         )
-        val day = LocalDate(year = 2026, month = 12, day = 24)
-        val climb = StairsClimb(
-            record = record,
-            climb = StartDailyClimbUseCase()(record = record, day = day),
-        )
-        StairsBot(climb).play { it.climb.stairs == 3 }
-        val save = StairsSaveDomain(record = climb.record, climb = climb.doorstep)
 
         dataSource.save(save)
 
@@ -49,17 +72,40 @@ class LocalStairsSaveDataSourceTest {
 
     @Test
     fun aBrokenSaveStartsOver() = runTest {
-        for (broken in listOf("not a save", """{"dailyDay":"someday"}""")) {
-            kept["up-the-stairs"] = broken
+        for (broken in listOf("not a save", """{"todaysDate":"someday"}""")) {
+            saves.kept["up-the-stairs"] = broken
 
             assertNull(dataSource.getSave())
         }
     }
 
+    // Before the house had cards to play poker with, it had fights, rooms and foes.
     @Test
-    fun aClimbWithADoorNobodyKnowsKeepsTheRecords() = runTest {
-        kept["up-the-stairs"] = """{"best":9,"climb":{"hero":"MOSS","seed":1,"life":5,
-            "mostLife":70,"deck":[],"rooms":[["TRAPDOOR"]]}}"""
+    fun aSaveFromTheOldHouseKeepsItsHeroesAndNothingElse() = runTest {
+        saves.kept["up-the-stairs"] = """{"hero":"WICK","unlocked":["PIP","WICK","PAPER_CLIP"],
+            "best":21,"beaten":18,"bosses":3,"highestMultiplier":7,"hardestHit":212,
+            "keepsakesFound":9,"wins":2,"creaks":2,"climb":{"hero":"MOSS","seed":5,"life":41,
+            "mostLife":70,"deck":[{"card":"POKE","sharp":true}],"rooms":[["PLAIN","TEA"]],
+            "path":[1,1],"keepsakes":["ARCADE_TOKEN"],"buttons":140,"stairs":2}}"""
+
+        val save = assertNotNull(dataSource.getSave())
+
+        assertEquals(
+            StairsRecordDomain(
+                hero = HeroDomain.WICK,
+                unlocked = setOf(UnlockDomain.PIP, UnlockDomain.WICK),
+            ),
+            save.record,
+        )
+        assertNull(save.climb)
+    }
+
+    @Test
+    fun aClimbWithACardNobodyKnowsIsLeftOutAndTheRecordsAreKept() = runTest {
+        val climb = newClimb(hero = HeroDomain.MOSS, seed = 1)
+        dataSource.save(StairsSaveDomain(record = StairsRecordDomain(best = 9), climb = climb))
+        val known = saves.kept.getValue("up-the-stairs")
+        saves.kept["up-the-stairs"] = known.replaceFirst("KING", "BISHOP")
 
         val save = dataSource.getSave()
 

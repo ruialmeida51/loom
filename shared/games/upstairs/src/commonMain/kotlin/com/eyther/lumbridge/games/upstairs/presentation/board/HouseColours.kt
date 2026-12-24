@@ -1,74 +1,47 @@
 package com.eyther.lumbridge.games.upstairs.presentation.board
 
 import androidx.compose.ui.graphics.Color
-import com.eyther.lumbridge.games.upstairs.domain.model.DoorDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 
 internal val Night = Color(0xFF0E1B1E)
-internal val Ink = Color(0xFF0A1113)
-internal val Paper = Color(0xFFF3EBDC)
-internal val Gold = Color(0xFFEBC25A)
-internal val DarkPane = Color(0xFF1D3236)
-internal val ShieldBlue = Color(0xFF9FD8FF)
-internal val HurtRed = Color(0xFFFF7A66)
-internal val GrowGreen = Color(0xFFB4E07A)
-internal val SpellLilac = Color(0xFFC7A6E8)
-internal val BurnOrange = Color(0xFFFF9A4D)
+internal val Ink = Color(0xFF14191B)
+internal val Paper = Color(0xFFFBF3E1)
+internal val Gold = Color(0xFFFFCF5C)
+internal val DarkPane = Color(0xFF1F464B)
+internal val Track = Color(0xFF0B1A1C)
+internal val Raised = Color(0xFF26474C)
+internal val Lifted = Color(0xFFE8674A)
+internal val WallTop = Color(0xFF12343A)
+internal val WallMiddle = Color(0xFF1F2328)
+internal val WallBottom = Color(0xFF331A1B)
+internal val PointsBlue = Color(0xFF2F6DB3)
+internal val TimesRed = Color(0xFFC2503B)
+internal val PointsBright = Color(0xFF95CBFF)
+internal val TimesBright = Color(0xFFFFA08A)
 
-/** @param bright is the one that can be read on the dark. */
-internal data class SuitColours(val card: Color, val bright: Color)
-
-internal val SuitDomain.colours: SuitColours
+// What a card of this suit is painted with.
+internal val HeroDomain.colour: Color
     get() = when (this) {
-        SuitDomain.TEA -> Tea
-        SuitDomain.PRICKLE -> Prickle
-        SuitDomain.LIGHT -> Light
-        SuitDomain.SWEEP -> Sweep
-        SuitDomain.FLUFF -> Fluff
+        HeroDomain.MOSS -> Color(0xFF4F9145)
+        HeroDomain.PIP -> Color(0xFF2B8C94)
+        HeroDomain.WICK -> Color(0xFFC98716)
+        HeroDomain.BRAM -> Color(0xFFC2503B)
     }
 
-private val Tea = SuitColours(card = Color(0xFF2F8F8C), bright = Color(0xFF62C9C4))
-private val Prickle = SuitColours(card = Color(0xFF6C9E3F), bright = Color(0xFFA6D66A))
-private val Light = SuitColours(card = Color(0xFFD79B2C), bright = Color(0xFFEBC25A))
-private val Sweep = SuitColours(card = Color(0xFFC2523A), bright = Color(0xFFF08A6E))
-private val Fluff = SuitColours(card = Color(0xFF5D5868), bright = Color(0xFFB8B2C4))
-
-internal data class WallColours(val wall: Color, val pattern: Color, val floor: Color)
-
-/** Every floor has its own wallpaper. After the attic they come round again. */
-internal fun wallColours(floor: Int): WallColours = Walls[floor % Walls.size]
-
-private val Walls = listOf(
-    WallColours(
-        wall = Color(0xFF17383B),
-        pattern = Color(0xFF1D4447),
-        floor = Color(0xFF4A2A25),
-    ),
-    WallColours(
-        wall = Color(0xFF3A1D30),
-        pattern = Color(0xFF47253B),
-        floor = Color(0xFF33201F),
-    ),
-    WallColours(
-        wall = Color(0xFF1C2342),
-        pattern = Color(0xFF252D52),
-        floor = Color(0xFF2D2230),
-    ),
-    WallColours(
-        wall = Color(0xFF0E1512),
-        pattern = Color(0xFF17221C),
-        floor = Color(0xFF1F1A1E),
-    ),
-)
-
-internal val DoorDomain.colour: Color
+// The same, for letters on paper.
+internal val HeroDomain.ink: Color
     get() = when (this) {
-        DoorDomain.PLAIN -> Color(0xFF8A5A44)
-        DoorDomain.BREATHING -> Color(0xFFA33A34)
-        DoorDomain.TEA -> Color(0xFF3E8E8A)
-        DoorDomain.COFFIN -> Color(0xFFC99A35)
-        DoorDomain.WORKBENCH -> Color(0xFF7A6AA0)
-        DoorDomain.SWAP_TABLE -> Color(0xFF5B7FA8)
-        DoorDomain.AJAR -> Color(0xFF4C5A60)
-        DoorDomain.BOSS -> Color(0xFFE8674A)
+        HeroDomain.MOSS -> Color(0xFF2F6B2B)
+        HeroDomain.PIP -> Color(0xFF17666D)
+        HeroDomain.WICK -> Color(0xFF8E5B00)
+        HeroDomain.BRAM -> Color(0xFFA33A28)
+    }
+
+internal val RarityDomain.colour: Color
+    get() = when (this) {
+        RarityDomain.COMMON -> Color(0xFF9FC4C6)
+        RarityDomain.UNCOMMON -> Color(0xFF9BD67E)
+        RarityDomain.RARE -> Color(0xFFFF9A86)
+        RarityDomain.ODD -> Color(0xFFD3ADF2)
     }

@@ -2,72 +2,125 @@ package com.eyther.lumbridge.games.upstairs.data.local.mapper
 
 import com.eyther.lumbridge.games.upstairs.data.local.model.SavedCard
 import com.eyther.lumbridge.games.upstairs.data.local.model.SavedClimb
+import com.eyther.lumbridge.games.upstairs.data.local.model.SavedPay
+import com.eyther.lumbridge.games.upstairs.data.local.model.SavedShop
 import com.eyther.lumbridge.games.upstairs.data.local.model.SavedStairs
-import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.DailyClimbDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.DoorDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HeldCardDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.GoalDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.KeepsakeDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.OwnedCharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.PayDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ShopDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsSaveDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
-import com.eyther.lumbridge.games.upstairs.presentation.text.name
+import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 import kotlinx.datetime.LocalDate
 
 internal fun SavedStairs.toDomain(): StairsSaveDomain = StairsSaveDomain(
     record = StairsRecordDomain(
         hero = named<HeroDomain>(hero) ?: HeroDomain.MOSS,
-        unlocked = unlocked.mapNotNull { named<UnlockDomain>(it) }.toSet(),
-        best = best,
-        beaten = beaten,
-        bosses = bosses,
-        highestMultiplier = highestMultiplier,
-        hardestHit = hardestHit,
-        keepsakesFound = keepsakesFound,
-        highestFloor = highestFloor,
-        wins = wins,
-        creaks = creaks,
-        daily = dailyDay?.let { day ->
-            DailyClimbDomain(day = LocalDate.parse(day), stairs = dailyStairs)
+        unlocked = allNamed<UnlockDomain>(unlocked).toSet(),
+        best = highestStair,
+        bestHand = number(bestHand),
+        goals = goals.byName<GoalDomain>(),
+        secrets = allNamed<HandKindDomain>(secrets).toSet(),
+        hints = allNamed<StairsHintDomain>(hints).toSet(),
+        daily = todaysDate?.let { day ->
+            DailyClimbDomain(day = LocalDate.parse(day), stairs = todaysStairs)
         },
+        bySuit = bySuit,
+        quick = quick,
     ),
-    climb = climb?.toDomain(),
+    climb = climbNow?.toDomain(),
 )
 
 // A climb this version cannot make whole is left out. Its records are kept.
 private fun SavedClimb.toDomain(): ClimbDomain? {
     val hero = named<HeroDomain>(hero) ?: return null
-    val doors = rooms.map { row -> row.map { named<DoorDomain>(it) ?: return null } }
-    val whole = doors.size == ROWS && doors.all { it.size == StairsTuning.LANES }
-    if (!whole || path.size > ROWS || path.any { it !in 0 until StairsTuning.LANES }) return null
+    val cards = deck.mapNotNull { it.toDomain() }
+    val ids = cards.map { it.id }.toSet()
+    val whole = cards.size == deck.size && ids.size == cards.size && stair > 0
+    if (!whole || !ids.containsAll(hand + pile)) return null
     return ClimbDomain(
         hero = hero,
         seed = seed,
-        life = life,
-        mostLife = mostLife,
-        deck = deck.mapNotNull { it.toDomain() },
-        keepsakes = keepsakes.mapNotNull { named<KeepsakeDomain>(it) },
+        luck = luck,
+        deck = cards,
+        firstDeck = firstDeck,
+        stair = stair,
+        climbed = climbed,
+        score = number(score),
+        hands = hands,
+        swaps = swaps,
+        hand = hand,
+        pile = pile,
+        charms = charms.mapNotNull { saved ->
+            named<CharmDomain>(saved.charm)?.let { OwnedCharmDomain(it, saved.grown) }
+        },
+        treats = allNamed<TreatDomain>(treats),
         buttons = buttons,
-        floor = floor,
-        rooms = doors,
-        path = path,
-        stairs = stairs,
-        creaks = creaks,
-        day = day?.let(LocalDate::parse),
+        levels = levels.byName<HandKindDomain>(),
+        played = played.byName<HandKindDomain>(),
+        playedHere = allNamed<HandKindDomain>(playedHere),
+        napping = allNamed<CharmDomain>(napping),
+        ignored = named<HeroDomain>(ignored),
+        locked = allNamed<CharmDomain>(locked).toSet(),
+        swappedAway = swappedAway,
+        sneaks = sneaks,
+        bestHand = number(bestHand),
         endless = endless,
-        photographUsed = photographUsed,
+        day = day?.let(LocalDate::parse),
+        page = page(),
     )
 }
 
-private fun SavedCard.toDomain(): HeldCardDomain? {
-    val card = named<CardDomain>(card) ?: return null
-    return HeldCardDomain(card = card, sharp = sharp)
+private fun SavedClimb.page(): StairsPageDomain = when {
+    pay != null -> StairsPageDomain.Paid(pay.toDomain())
+    shop != null -> StairsPageDomain.Shop(shop.toDomain())
+    top -> StairsPageDomain.TopOfTheStairs
+    else -> StairsPageDomain.Playing
 }
+
+private fun SavedPay.toDomain() =
+    PayDomain(stair = stair, hands = hands, interest = interest, charms = charms)
+
+private fun SavedShop.toDomain() = ShopDomain(
+    charms = allNamed<CharmDomain>(charms),
+    treats = allNamed<TreatDomain>(treats),
+    lessons = allNamed<HandKindDomain>(lessons),
+    looks = looks,
+)
+
+private fun SavedCard.toDomain(): CardDomain? {
+    val rank = named<RankDomain>(rank) ?: return null
+    val suit = named<HeroDomain>(suit) ?: return null
+    return CardDomain(
+        id = id,
+        rank = rank,
+        suit = suit,
+        trim = named<TrimDomain>(trim),
+        learned = learned,
+    )
+}
+
+private fun number(text: String): WholeNumber = WholeNumber.read(text) ?: WholeNumber.Zero
 
 private inline fun <reified T : Enum<T>> named(name: String?): T? =
     enumValues<T>().firstOrNull { it.name == name }
 
-private const val ROWS = 4
+private inline fun <reified T : Enum<T>> allNamed(names: List<String>): List<T> =
+    names.mapNotNull { named<T>(it) }
+
+// Whatever this version does not know is left out.
+private inline fun <reified T : Enum<T>> Map<String, Int>.byName(): Map<T, Int> =
+    entries.mapNotNull { (name, amount) -> named<T>(name)?.let { it to amount } }.toMap()

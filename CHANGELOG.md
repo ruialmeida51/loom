@@ -6,6 +6,7 @@
 - Plan: swipe a chore left to delete it, or hold one to select several.
 - Quiet Colours: twelve new paintings with smaller pieces.
 - War of the Sheds no longer freezes.
+- Up the Stairs is a new game: poker hands, 72 odd charms and very silly scores.
 
 ## [4.0.33] - 2026-12-23
 

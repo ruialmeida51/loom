@@ -1,15 +1,48 @@
 package com.eyther.lumbridge.games.upstairs.domain.model
 
-/** Something the house gives up for good once its goal is met. It is a hero or a keepsake. */
+/**
+ * Something the house gives up for good once its goal is met. It is a hero or a charm.
+ *
+ * @param amount how much of [goal] it takes.
+ */
 enum class UnlockDomain(
+    val goal: GoalDomain,
+    val amount: Int,
     val hero: HeroDomain? = null,
-    val keepsake: KeepsakeDomain? = null,
+    val charm: CharmDomain? = null,
 ) {
-    PIP(hero = HeroDomain.PIP),
-    WICK(hero = HeroDomain.WICK),
-    BRAM(hero = HeroDomain.BRAM),
-    PAPER_CLIP(keepsake = KeepsakeDomain.PAPER_CLIP),
-    MUSIC_BOX(keepsake = KeepsakeDomain.MUSIC_BOX),
-    RUBBER_BAND(keepsake = KeepsakeDomain.RUBBER_BAND),
-    SOMEBODYS_TOOTH(keepsake = KeepsakeDomain.SOMEBODYS_TOOTH),
+    PIP(goal = GoalDomain.STAIRS_IN_ONE_CLIMB, amount = 5, hero = HeroDomain.PIP),
+    WICK(goal = GoalDomain.DIGITS_IN_ONE_HAND, amount = 5, hero = HeroDomain.WICK),
+    BRAM(goal = GoalDomain.BIG_STAIRS, amount = 12, hero = HeroDomain.BRAM),
+    MUG(goal = GoalDomain.CLIMBS, amount = 2, charm = CharmDomain.MUG),
+    CHICK(goal = GoalDomain.CLIMBS, amount = 3, charm = CharmDomain.CHICK),
+    ROCKET(goal = GoalDomain.BIG_STAIRS, amount = 3, charm = CharmDomain.ROCKET),
+    MOON(goal = GoalDomain.HANDS, amount = 60, charm = CharmDomain.MOON),
+    FROG(goal = GoalDomain.STRAIGHTS, amount = 6, charm = CharmDomain.FROG),
+    EGG_TIMER(goal = GoalDomain.STRAIGHTS, amount = 12, charm = CharmDomain.EGG_TIMER),
+    COLOUR_RUN(goal = GoalDomain.FLUSHES, amount = 10, charm = CharmDomain.COLOUR_RUN),
+    HEART(goal = GoalDomain.FLUSHES, amount = 25, charm = CharmDomain.HEART),
+    FAMILY_PORTRAIT(
+        goal = GoalDomain.FULL_HOUSES,
+        amount = 10,
+        charm = CharmDomain.FAMILY_PORTRAIT,
+    ),
+    CANDELABRA(goal = GoalDomain.FOURS_ALIKE, amount = 3, charm = CharmDomain.CANDELABRA),
+    JUMBLE_SALE(goal = GoalDomain.CHARMS_SOLD, amount = 10, charm = CharmDomain.JUMBLE_SALE),
+    SEWING_BOX(goal = GoalDomain.TREATS_USED, amount = 20, charm = CharmDomain.SEWING_BOX),
+    CARPET_BAG(goal = GoalDomain.SNEAKS, amount = 5, charm = CharmDomain.CARPET_BAG),
+    LOOKING_GLASS(
+        goal = GoalDomain.DIGITS_IN_ONE_HAND,
+        amount = 6,
+        charm = CharmDomain.LOOKING_GLASS,
+    ),
+    CROWN(goal = GoalDomain.STAIRS_IN_ONE_CLIMB, amount = 15, charm = CharmDomain.CROWN),
+    SHIELD(goal = GoalDomain.BIG_STAIRS, amount = 30, charm = CharmDomain.SHIELD),
+    SLEEPING_DUKE(goal = GoalDomain.CLIMBS_WON, amount = 1, charm = CharmDomain.SLEEPING_DUKE),
+    LODGER(goal = GoalDomain.SECRET_HANDS, amount = 1, charm = CharmDomain.LODGER),
+    LARGE_FRIEND(
+        goal = GoalDomain.STAIRS_IN_ONE_CLIMB,
+        amount = 27,
+        charm = CharmDomain.LARGE_FRIEND,
+    ),
 }
