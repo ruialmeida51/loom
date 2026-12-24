@@ -20,6 +20,9 @@ class Confetti {
     private val pieces = mutableListOf<Piece>()
     private val dice = Dice(seed = 1)
 
+    // Nothing is in the air.
+    val settled: Boolean get() = pieces.isEmpty()
+
     fun burst(at: Offset, count: Int, colours: List<Color>, speed: Float = 150f) {
         repeat(count) {
             if (pieces.size == MOST_PIECES) return

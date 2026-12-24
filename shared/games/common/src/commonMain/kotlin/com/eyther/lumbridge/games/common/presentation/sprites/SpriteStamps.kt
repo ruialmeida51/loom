@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.eyther.lumbridge.games.common.presentation.board.finish
 import kotlin.math.ceil
 
 private const val SHARPNESS = 3f
@@ -75,6 +76,7 @@ class SpriteStamps(private val sprites: SpriteSheet) {
                 }
             }
         }
+        image.finish()
         return Stamp(image = image, corner = bounds.topLeft * SHARPNESS)
     }
 

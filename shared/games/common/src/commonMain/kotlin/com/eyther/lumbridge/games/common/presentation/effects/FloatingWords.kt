@@ -20,6 +20,9 @@ class FloatingWords(
 ) {
     private val words = mutableListOf<Word>()
 
+    // Nothing is said right now.
+    val settled: Boolean get() = words.isEmpty()
+
     fun say(text: String, at: Offset, colour: Color, size: Float = 16f, life: Float = LIFE) {
         if (words.size == MOST_WORDS) words.removeAt(0)
         words += Word(

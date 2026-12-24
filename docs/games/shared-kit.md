@@ -15,6 +15,13 @@ Also in common:
 - `SpriteStamps` draws crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
 - `DarkPage` in core gives a game its own dark theme, with the phone's bars to match.
 
+## Battery
+A frame that is drawn costs battery, so a board only asks for the ones it needs. `GameBoard` draws at most sixty a second on any phone, and none while `running` is false or the app is away.
+- A scene says in `restsFor` how long nothing will move: nothing at all (`Duration.INFINITE`), a while (the hint in Button Box comes after six seconds) or only decoration (`GameScene.DRIFT`, thirty frames a second). A finger, or a change of any Compose state read there, wakes it at once. Read what comes from outside before anything else in it.
+- Decoration outside a board (a breathing guard) moves with `rememberDriftSeconds`, not with an infinite transition.
+- `StillPicture` paints a backdrop once and copies it after that. Brushes, paths and measured text are kept, never made again for every frame.
+- `GameBoardUiTest` counts the frames. A new game with a board that can be still gets a test that it is.
+
 ## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
 - No fail, only slower: Quiet Colours, Sock Match, Tidy Up.
 - Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
