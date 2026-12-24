@@ -19,6 +19,7 @@ import org.jetbrains.skia.Image
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.capture(name: String, tag: String? = null) {
     waitForIdle()
+    awaitArticlePictures()
     // Without a tag, the whole window: a sheet or popup adds its own root beside the screen's.
     val image =
         if (tag != null) onNodeWithTag(tag).assertIsDisplayed().captureToImage()

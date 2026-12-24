@@ -31,6 +31,7 @@ import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.household.data.HouseholdSetupFixtureDataSource
 import com.eyther.lumbridge.app.navigation.AuthenticationHost
 import com.eyther.lumbridge.app.navigation.HouseholdSetupHost
+import com.eyther.lumbridge.app.testutil.awaitArticlePictures
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
@@ -120,6 +121,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
                 onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
             }
         }
+        awaitArticlePictures()
         // Long enough for the tap's ripple and any selection animation to finish.
         mainClock.advanceTimeBy(SETTLE_MILLIS)
         waitForIdle()
