@@ -1,13 +1,13 @@
 package com.eyther.lumbridge.games.nestguard.presentation.text
 
-import com.eyther.lumbridge.games.nestguard.domain.model.BossDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.DustDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
 import org.jetbrains.compose.resources.StringResource
 
-/** @param hero null when one of the three troublemakers is speaking. */
+/** @param helper null when [boss] is speaking. */
 internal data class StoryLine(
     val text: StringResource,
-    val hero: HeroDomain? = null,
-    val boss: BossDomain? = null,
+    val helper: HelperDomain? = null,
+    val boss: DustDomain? = null,
     val asleep: Boolean = false,
 )

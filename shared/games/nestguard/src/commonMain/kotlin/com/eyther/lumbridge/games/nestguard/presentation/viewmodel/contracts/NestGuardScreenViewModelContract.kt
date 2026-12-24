@@ -1,57 +1,66 @@
 package com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
+import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
-import com.eyther.lumbridge.games.nestguard.domain.model.GearDomain
+import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
 import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HouseFixDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.SpotDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TrickDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TwistDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.PlaceDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.UpgradeDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class NestGuardScreenViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<NestGuardState>
 
-    // Null until the save has been read. The board draws from it directly.
+    // Null while nothing is played. The board draws from it directly.
     abstract val battle: StateFlow<NestBattle?>
 
-    /** Moves the game on by [seconds] of real time. */
-    abstract fun advance(seconds: Float)
+    /** Moves the game on by [seconds] of real time and tells what happened meanwhile. */
+    abstract fun advance(seconds: Float): List<NestEffect>
 
-    /** Works out what happened while no page of the game was open. */
-    abstract fun onShown()
+    abstract fun onPlay(place: PlaceDomain)
 
-    abstract fun onHidden()
+    abstract fun onCarryOn()
 
-    abstract fun onAwayCollected()
+    abstract fun onAgain()
+
+    abstract fun onNext()
+
+    abstract fun onLeft()
 
     abstract fun onStoryTapped(lines: Int)
 
     abstract fun onStorySkipped()
 
-    abstract fun onBigMove(hero: HeroDomain)
-
-    abstract fun onLevelUp(hero: HeroDomain)
-
-    abstract fun onHeroMoved(hero: HeroDomain, spot: SpotDomain)
-
-    abstract fun onHelper(helper: HelperDomain)
-
-    abstract fun onHelperLater(later: Boolean)
-
-    abstract fun onMended(fix: HouseFixDomain)
-
-    abstract fun onTwist(twist: TwistDomain)
-
-    abstract fun onSpringClean()
-
-    abstract fun onClimb(climbing: Boolean)
-
-    abstract fun onTrick(trick: TrickDomain)
-
-    abstract fun onGear(hero: HeroDomain, gear: GearDomain)
+    abstract fun onNextWave()
 
     abstract fun onSpeed()
+
+    abstract fun onPaused(paused: Boolean)
+
+    /** A tap on the room itself. */
+    abstract fun onBoardTapped(at: BoardSpot)
+
+    abstract fun onSpotTapped(spot: Int)
+
+    abstract fun onBuild(helper: HelperDomain)
+
+    abstract fun onLevelUp()
+
+    abstract fun onWay(way: WayDomain)
+
+    abstract fun onSell()
+
+    abstract fun onPowerTapped(power: PowerDomain)
+
+    abstract fun onPowerDropped(power: PowerDomain, at: BoardSpot)
+
+    /** For whoever cannot aim: it lands on the dust that got furthest. */
+    abstract fun onPowerAtFront(power: PowerDomain)
+
+    abstract fun onUpgrade(upgrade: UpgradeDomain)
+
+    abstract fun onStarsTakenBack()
 }
