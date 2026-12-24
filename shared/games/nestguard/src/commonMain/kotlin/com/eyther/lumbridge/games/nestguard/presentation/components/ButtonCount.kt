@@ -17,6 +17,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.text.fittingSize
+import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.buttons_label
 import org.jetbrains.compose.resources.pluralStringResource
@@ -39,6 +41,11 @@ internal fun ButtonCount(
         SpriteImage(modifier = Modifier.size(size), span = 16f) { middle ->
             drawSprite(sprite = sprites["button"], at = middle)
         }
-        Text(text = buttons.toString(), style = style, maxLines = 1)
+        Text(
+            text = gameNumber(buttons.toDouble()),
+            style = style,
+            autoSize = style.fittingSize(),
+            maxLines = 1,
+        )
     }
 }

@@ -11,14 +11,12 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
 private const val KEY = "music"
-private const val OFF = "off"
 
 // Behind the noises, which say what happened.
 private const val VOLUME = 0.35f
@@ -27,23 +25,23 @@ private const val VOLUME = 0.35f
 private val Hushed = 6.seconds
 
 class CommonGameMusicDataSource(
-    private val gameSaveDataSource: GameSaveDataSource,
+    gameSaveDataSource: GameSaveDataSource,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : GameMusicDataSource {
-    private val mutableOn = MutableStateFlow(true)
+    private val switch = SavedSwitch(key = KEY, gameSaveDataSource = gameSaveDataSource)
     private val wanted = MutableStateFlow<GameMusicDomain?>(null)
     private val hushes = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
-    override val on = mutableOn.asStateFlow()
+    override val on = switch.on
 
     override suspend fun run() = withContext(dispatcher) {
-        mutableOn.value = gameSaveDataSource.load(KEY) != OFF
+        switch.load()
         val player = MusicPlayer()
         try {
-            combine(mutableOn, wanted) { on, music -> if (on) music else null }
+            combine(switch.on, wanted) { on, music -> if (on) music else null }
                 .distinctUntilChanged()
                 .collectLatest { music ->
                     player.stop()
@@ -54,10 +52,11 @@ class CommonGameMusicDataSource(
         }
     }
 
-    override suspend fun turn(on: Boolean) {
-        mutableOn.value = on
-        gameSaveDataSource.save(key = KEY, value = if (on) null else OFF)
-    }
+    override suspend fun turn(on: Boolean) = switch.turn(on = on)
+
+    override suspend fun mute() = switch.mute()
+
+    override suspend fun unmute(): Boolean = switch.unmute()
 
     override fun play(music: GameMusicDomain?) {
         wanted.value = music

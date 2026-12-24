@@ -50,17 +50,30 @@ class HouseholdHostViewModel(
         }
     }
 
+    override fun onOpenBills() {
+        logManager.debug(TAG, "📝 onOpenBills()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = RedirectTo.Bills(accountId = context.id),
+            )
+        }
+    }
+
     override fun onNavigationHandled() {
         logManager.debug(TAG, "📝 onNavigationHandled()")
 
-        // Dinner was asked for on Home, so a notification still waits for its own home.
-        if (state.value.redirectTo !is RedirectTo.Dinner) clearPendingPushUseCase()
+        // What was asked for on Home leaves a notification waiting for its own home.
+        if (!state.value.redirectTo.isFromHome()) clearPendingPushUseCase()
         mutableState.update { oldState ->
             oldState.copy(
                 redirectTo = null,
             )
         }
     }
+
+    private fun RedirectTo?.isFromHome(): Boolean =
+        this is RedirectTo.Dinner || this is RedirectTo.Bills
 
     private fun PushDestinationDomain.toRedirect(): RedirectTo =
         when (this) {

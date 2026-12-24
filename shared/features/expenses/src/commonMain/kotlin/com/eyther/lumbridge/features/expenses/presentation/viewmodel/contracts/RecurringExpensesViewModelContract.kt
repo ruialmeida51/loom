@@ -5,7 +5,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActio
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class RecurringExpensesScreenViewModelContract : LoomViewModel() {
+abstract class RecurringExpensesViewModelContract : LoomViewModel() {
 
     abstract val state: StateFlow<RecurringExpensesState>
 

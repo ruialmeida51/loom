@@ -20,6 +20,7 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.text.fittingSize
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.lives_label
 import com.eyther.lumbridge.games.nestguard.generated.resources.wave
@@ -44,12 +45,14 @@ internal fun LivesPill(lives: Int, sprites: SpriteSheet, modifier: Modifier = Mo
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SpriteImage(modifier = Modifier.size(22.dp), span = 22f) { middle ->
+            SpriteImage(modifier = Modifier.size(20.dp), span = 22f) { middle ->
                 drawSprite(sprite = sprites["heart"], at = middle)
             }
+            val style = MaterialTheme.typography.titleMedium
             Text(
                 text = lives.toString(),
-                style = MaterialTheme.typography.titleMedium,
+                style = style,
+                autoSize = style.fittingSize(),
                 color = HeartColour,
                 maxLines = 1,
             )
@@ -60,6 +63,7 @@ internal fun LivesPill(lives: Int, sprites: SpriteSheet, modifier: Modifier = Mo
 @Composable
 internal fun WavePill(glance: NestGlance, modifier: Modifier = Modifier) {
     val waves = glance.waves
+    val style = MaterialTheme.typography.titleSmall
     CountPill(modifier) {
         Text(
             text = if (waves == null) {
@@ -67,7 +71,8 @@ internal fun WavePill(glance: NestGlance, modifier: Modifier = Modifier) {
             } else {
                 stringResource(Res.string.wave_of, glance.wavesCome, waves)
             },
-            style = MaterialTheme.typography.titleSmall,
+            style = style,
+            autoSize = style.fittingSize(),
             maxLines = 1,
         )
     }

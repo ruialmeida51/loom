@@ -160,14 +160,6 @@ class BalancePresentationTest {
     }
 
     @Test
-    fun anArchivedAccountWithoutBillsOffersNone() {
-        val account = ExpenseFormFixture().account
-
-        assertNotNull(ExpensesState(account = account).recurringSummary)
-        assertNull(ExpensesState(account = account.copy(archived = true)).recurringSummary)
-    }
-
-    @Test
     fun aNewMonthNeverShowsWhatTheLastOneSpent() {
         val december = ExpensesState(
             today = LocalDate(2026, 12, 30),

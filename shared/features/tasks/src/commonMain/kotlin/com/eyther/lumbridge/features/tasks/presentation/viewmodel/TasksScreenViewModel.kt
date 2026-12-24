@@ -13,7 +13,6 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -33,7 +32,6 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_deleted
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_done
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
-import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.collections.immutable.persistentSetOf
@@ -65,7 +63,6 @@ class TasksScreenViewModel(
     private val removeTaskUseCase: RemoveTaskUseCase,
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
-    private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
     private val logManager: LogManager,
 ) : TasksScreenViewModelContract() {
 
@@ -91,7 +88,6 @@ class TasksScreenViewModel(
             timeZone = context.timeZone,
             today = todayIso(context.timeZone),
             userId = context.userId,
-            currency = context.currency,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -118,23 +114,6 @@ class TasksScreenViewModel(
                             members = result.value,
                         )
                         is AppResult.Failure -> this
-                    }
-                }
-        }
-        .observeWith(viewModelScope) { state ->
-            // Bills belong to Money; the plan is still useful when they cannot be read.
-            refreshRequests
-                .flatMapLatest { getActiveBillsStreamUseCase(accountId = context.id) }
-                .updateState(state) { result ->
-                    when (result) {
-                        is AppResult.Success -> copy(
-                            bills = result.value,
-                            billsLoaded = true,
-                            billsError = null,
-                        )
-                        is AppResult.Failure -> copy(
-                            billsError = result.error.toTasksTextResource(),
-                        )
                     }
                 }
         }
@@ -304,7 +283,6 @@ class TasksScreenViewModel(
             oldState.copy(
                 error = null,
                 loadError = null,
-                billsError = null,
                 formError = null,
             )
         }
@@ -327,16 +305,6 @@ class TasksScreenViewModel(
         inputState.update { oldState ->
             oldState.copy(
                 takesTurns = value,
-            )
-        }
-    }
-
-    override fun onKindChanged(value: PlanKindUi) {
-        logManager.debug(TAG, "📝 onKindChanged(value($value))")
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                kind = value,
             )
         }
     }

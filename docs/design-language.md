@@ -86,16 +86,17 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
 follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
 sit up to four dated things in one card, chores and bills together (a bill only in its last week),
-two `ToneCard` tiles for Shopping and Money, and one News story. Tapping a block opens its tab. Adding
+two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
+one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens Bills on Money. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the labelled Chore FAB. A household with
 nothing in it yet gets three first steps instead of empty blocks.
 `LoomTone` holds the soft card colours: mint for chores and money, peach for shopping, sky for bills,
 butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
-Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say what kind of thing it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Kind filters appear only when there is more than one kind to show. A tab with nothing on it uses `DrawnEmptyState`.
+Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say what kind of thing it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Bills belong to Money and never appear here; Home tells when one is due. A tab with nothing on it uses `DrawnEmptyState`.
 A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
-Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar, filters and add button step aside, and Mark done and Delete sit below the list. Bills and later repeats fade and cannot be chosen.
+Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar and add button step aside, and Mark done and Delete sit below the list. Later repeats fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
 Home, Plan and Money share one labelled add FAB outside the skeleton overlay, with matching list clearance.
 News is manually scrolled, never auto-advances, and does not gate household content.
@@ -103,7 +104,7 @@ News is manually scrolled, never auto-advances, and does not gate household cont
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
 Read 20 articles per page with an explicit Load more action; append failures retain existing rows
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
-until refresh or returning from Manage feeds, while Home shows the newest story.
+until refresh or returning from Manage feeds, while Home shows the newest six.
 Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
 pending or failed subscriptions remain visible even without articles.
 
@@ -130,18 +131,21 @@ an All bought picture, with the add row still below it, when nothing is left. Fa
 Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
-The Money tab reads top to bottom: account pills, one compact mint card, then history. The card holds
-the reader's own balance and Settle up; anywhere else on it opens Balances. Share and Regular bills
-are in the overflow menu. Settle up lists only the reader's own repayments; Balances shows everyone's,
-with the month's spending under the headline and a Regular bills row at the end. Both are full screens
-over the same ViewModel. The button on a repayment records all of it, dated today, with Undo;
-tapping the person opens the payment form for part of it or another day. A reminder is a message the
-reader sends themselves through the share sheet; Loom never sends one.
+The Money tab reads top to bottom: account pills, one compact mint card, then `SegmentedTabs` for
+Expenses and Bills, which stay as they are when another account is chosen. The card holds the
+reader's own balance and Settle up; anywhere else on it opens Balances. Share is in the overflow
+menu. Settle up lists only the reader's own repayments; Balances shows everyone's, with the month's
+spending under the headline. Both are full screens over the same ViewModel. The button on a
+repayment records all of it, dated today, with Undo; tapping the person opens the payment form for
+part of it or another day. Bills lists what comes back every month: a quiet line with the month's
+total and the reader's part, then the next bill first, each with its day in a sky tile and
+Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
+A due bill on Home opens this list, and the floating button adds to whichever list is open. A
+reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
-household owner; Everyday remains the built-in account. Contextual actions expose recurring bills
-and current balances. History is grouped under the day each record was
+household owner; Everyday remains the built-in account. Contextual actions expose current balances. History is grouped under the day each record was
 added. A row has the title over who paid and the whole price, and at the end what it means for the
 reader: "you lent" or "you owe" above that amount, in green or peach, with quiet words and no amount
 when it was just for them or not theirs. A payment shows its amount plainly. A row shows its own date

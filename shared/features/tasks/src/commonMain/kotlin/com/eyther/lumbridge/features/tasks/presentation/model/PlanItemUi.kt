@@ -42,20 +42,6 @@ sealed interface PlanItemUi {
         override val key: String = "repeat-$taskId-${day.date}"
         override val mark: CalendarMarkUi = choreMark(assigneeId = assignee?.id, isMine = isMine)
     }
-
-    /** @param payer Who pays it; null once they have left the household. */
-    @Immutable
-    data class Bill(
-        val id: String,
-        val title: String,
-        val amount: String,
-        val payer: MemberDomain?,
-        val paidByYou: Boolean,
-        override val day: PlanDayUi,
-    ) : PlanItemUi {
-        override val key: String = "bill-$id-${day.date}"
-        override val mark: CalendarMarkUi = CalendarMarkUi.Kind(LoomTone.SKY)
-    }
 }
 
 /** Your chores, and those anyone can do, are the app's green; the others are their person's. */

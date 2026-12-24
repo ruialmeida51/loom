@@ -46,17 +46,12 @@
     <string name="plan_title">Plan</string>
     <string name="plan_only_mine">Only mine</string>
     <string name="plan_add_chore">Add a chore</string>
-    <string name="plan_kind_all">All</string>
-    <string name="plan_kind_chores">Chores</string>
-    <string name="plan_kind_bills">Bills</string>
     <string name="plan_overdue">Overdue</string>
     <string name="plan_coming_up">Coming up</string>
     <string name="plan_any_time">Any time</string>
     <string name="plan_day_empty">Nothing planned.</string>
     <string name="plan_empty_title">Nothing to do</string>
     <string name="plan_empty_message">Enjoy it, or add something with +.</string>
-    <string name="plan_bill_you_pay">you pay</string>
-    <string name="plan_bill_pays">%1$s pays</string>
     <string name="task_every_day">every day</string>
     <string name="task_every_week">every week</string>
     <string name="task_every_month">every month</string>

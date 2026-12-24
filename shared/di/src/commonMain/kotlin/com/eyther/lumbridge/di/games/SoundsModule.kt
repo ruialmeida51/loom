@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import org.koin.core.annotation.Module
@@ -82,6 +83,16 @@ class SoundsModule {
         gameMusicDataSource: GameMusicDataSource,
     ): TurnMusicUseCase =
         TurnMusicUseCase(
+            gameMusicDataSource = gameMusicDataSource,
+        )
+
+    @Single
+    fun provideTurnAllSoundUseCase(
+        gameSoundsDataSource: GameSoundsDataSource,
+        gameMusicDataSource: GameMusicDataSource,
+    ): TurnAllSoundUseCase =
+        TurnAllSoundUseCase(
+            gameSoundsDataSource = gameSoundsDataSource,
             gameMusicDataSource = gameMusicDataSource,
         )
 

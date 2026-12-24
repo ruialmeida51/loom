@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
@@ -47,6 +48,7 @@ class GamesModule {
         playSoundUseCase: PlaySoundUseCase,
         getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
         turnMusicUseCase: TurnMusicUseCase,
+        turnAllSoundUseCase: TurnAllSoundUseCase,
         playMusicUseCase: PlayMusicUseCase,
         runSoundsUseCase: RunSoundsUseCase,
         sendBestsUseCase: SendBestsUseCase,
@@ -59,6 +61,7 @@ class GamesModule {
             playSoundUseCase = playSoundUseCase,
             getMusicOnStreamUseCase = getMusicOnStreamUseCase,
             turnMusicUseCase = turnMusicUseCase,
+            turnAllSoundUseCase = turnAllSoundUseCase,
             playMusicUseCase = playMusicUseCase,
             runSoundsUseCase = runSoundsUseCase,
             sendBestsUseCase = sendBestsUseCase,

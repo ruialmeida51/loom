@@ -232,8 +232,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("recurring") { save ->
             open("money", "expenses_content")
-            onNodeWithTag("balances_actions").tap()
-            onNodeWithText("Regular bills").tap()
+            onNodeWithTag("money_bills").tap()
             awaitTag("recurring_bill_Internet")
             save("recurring")
             onNodeWithTag("recurring_actions_Internet").tap()

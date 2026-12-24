@@ -13,6 +13,8 @@ abstract class HouseholdHostViewModelContract : LoomViewModel() {
 
         @Stable data class Balances(val accountId: String) : RedirectTo
 
+        @Stable data class Bills(val accountId: String) : RedirectTo
+
         @Stable data object Dinner : RedirectTo
 
         @Stable data object Savings : RedirectTo
@@ -23,6 +25,9 @@ abstract class HouseholdHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<HouseholdHostState>
 
     abstract fun onOpenDinner()
+
+    /** Opens the regular bills of the everyday account, which is the one Home tells about. */
+    abstract fun onOpenBills()
 
     abstract fun onNavigationHandled()
 }

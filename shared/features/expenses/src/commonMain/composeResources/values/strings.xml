@@ -16,11 +16,9 @@
   <string name="error_no_participants">Choose who to split with.</string>
   <string name="error_invalid_share">Each share must be between zero and the total.</string>
   <string name="error_incorrect_split_total">The shares must add up to the full amount.</string>
-  <string name="ui_recurring_expenses">Regular bills</string>
   <string name="ui_you_re_owed">You’re owed</string>
   <string name="ui_you_owe">You owe</string>
   <string name="ui_cancel">Cancel</string>
-  <string name="ui_refresh_and_retry">Refresh and retry</string>
   <string name="ui_no_recurring_expenses_yet">No regular bills yet.</string>
   <string name="ui_rent_internet_and_subscriptions_can_live_here">Rent, internet and subscriptions can live here.</string>
   <string name="ui_paused">Paused</string>
@@ -95,11 +93,6 @@
     <string name="pay_mbway_copied">Number copied. In MB Way, Send money and paste it, then send %1$s</string>
     <string name="pay_mbway_number_copied">Number copied</string>
     <string name="pay_hint">After sending the money, come back and save to record the payment.</string>
-    <string name="recurring_summary_empty">Rent and subscriptions, added for you every month</string>
-    <plurals name="recurring_summary_paused">
-        <item quantity="one">%1$d paused</item>
-        <item quantity="other">%1$d paused</item>
-    </plurals>
     <string name="form_recurring_unchanged">Edits apply to this expense. Upcoming bills keep their existing schedule.</string>
     <string name="form_save">Save</string>
     <string name="detail_delete">Delete</string>
@@ -210,7 +203,6 @@
   <string name="money_month_spent">%1$s spent in %2$s, your share %3$s</string>
   <string name="settle_up">Settle up</string>
   <string name="see_balances">See balances</string>
-  <string name="bills_next">Next: %1$s, %2$s</string>
   <string name="settle_for_account">For %1$s</string>
   <string name="settle_for_shared">For shared expenses</string>
   <string name="settle_remind">Remind</string>
@@ -220,10 +212,6 @@
   <string name="settle_done_own_message">You don’t owe anyone, and nobody owes you.</string>
   <string name="everyone_title">Everyone</string>
   <string name="reminder_share_text">Hi %1$s! A little reminder: you owe me %2$s for “%3$s” on Loom.</string>
-  <plurals name="bills_regular">
-      <item quantity="one">%1$d regular bill</item>
-      <item quantity="other">%1$d regular bills</item>
-  </plurals>
   <string name="ui_undo">Undo</string>
   <string name="form_description_hint">What was it for?</string>
   <string name="form_save_amount">Save %1$s</string>
@@ -245,7 +233,6 @@
   <string name="payment_when">When</string>
   <string name="payment_record_hint">This keeps a record. It doesn’t move any money.</string>
   <string name="bill_add">Bill</string>
-  <string name="bills_monthly_total">%1$s a month</string>
   <string name="bills_explained">Loom adds each one on its day. It doesn’t pay it.</string>
   <string name="bill_day">%1$dth of each month</string>
   <string name="bill_next_on">Next on %1$s</string>
@@ -269,4 +256,9 @@
   <string name="standing_owe">you owe</string>
   <string name="standing_only_yours">just for you</string>
   <string name="standing_not_involved">not yours</string>
+    <string name="bills_monthly_total">%1$s a month, your part %2$s</string>
+    <string name="money_section_expenses">Expenses</string>
+    <string name="money_section_bills">Bills</string>
+    <string name="bill_monthly_you_pay">Every month, you pay</string>
+    <string name="bill_monthly_pays">Every month, %1$s pays</string>
 </resources>

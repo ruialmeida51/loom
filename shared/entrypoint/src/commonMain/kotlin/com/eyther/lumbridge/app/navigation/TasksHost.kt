@@ -24,7 +24,6 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun TasksHost(
     context: HouseholdContextDomain,
-    onMoney: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
@@ -44,7 +43,7 @@ internal fun TasksHost(
                 snackbarBottomPadding = FloatingActionContentPadding,
                 primeOnOpen = true,
             ) {
-                TasksScreen(viewModel = viewModel, onMoney = onMoney)
+                TasksScreen(viewModel = viewModel)
             }
         }
     }

@@ -12,6 +12,12 @@ interface GameMusicDataSource {
 
     suspend fun turn(on: Boolean)
 
+    /** Off until [unmute], unless it was off already. */
+    suspend fun mute()
+
+    /** @return whether it was [mute] that had turned it off, and it is on again. */
+    suspend fun unmute(): Boolean
+
     /** @param music nothing stops the tune. */
     fun play(music: GameMusicDomain?)
 

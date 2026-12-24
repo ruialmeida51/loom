@@ -34,7 +34,7 @@ Monthly recurring-expense management was delivered alongside shopping: payment d
 
 ## Delivered: focused navigation and spending accounts
 
-Home, Shopping, Plan, Money and House are the root tabs. Home shows what is next, what to buy and who owes what, with one-tap adding, and opens the feed. Plan owns chores and bills by day; House owns the people, invitations and household details. Shopping starts with inline checklist entry and collapsed completed items. Plannot-style portal navigation keeps You outside households and preserves the underlying flow.
+Home, Shopping, Plan, Money and House are the root tabs. Home shows what is next, what to buy and who owes what, with one-tap adding, and opens the feed. Plan owns chores by day; House owns the people, invitations and household details. Shopping starts with inline checklist entry and collapsed completed items. Plannot-style portal navigation keeps You outside households and preserves the underlying flow.
 
 Each household has an Everyday account plus independent trip/event accounts for household members. Accounts use one currency each. Dedicated expense/detail screens and a split sheet support equal shares, weighted shares, exact amounts and percentages. Expenses can be edited or deleted with version checks; saved statement revisions remain intact. Repayment suggestions and recurring bills use the selected account. The 17 November decision removes monthly statement navigation in favor of current position; existing statement records remain intact.
 

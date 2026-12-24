@@ -1,4 +1,6 @@
 <resources>
     <string name="decimal_mark">.</string>
     <string name="for_older">For older players</string>
+    <string name="all_sound_off">Turn all sound off</string>
+    <string name="all_sound_on">Turn all sound on</string>
 </resources>

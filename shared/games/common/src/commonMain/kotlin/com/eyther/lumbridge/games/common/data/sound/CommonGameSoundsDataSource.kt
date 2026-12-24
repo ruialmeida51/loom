@@ -10,30 +10,27 @@ import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 
 private const val KEY = "sound"
-private const val OFF = "off"
 private const val PER_SECOND = 22_050
 
 // A crowd hitting a crowd would otherwise be one long noise.
 private val Apart = 55.milliseconds
 
 class CommonGameSoundsDataSource(
-    private val gameSaveDataSource: GameSaveDataSource,
+    gameSaveDataSource: GameSaveDataSource,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : GameSoundsDataSource {
-    private val mutableOn = MutableStateFlow(true)
+    private val switch = SavedSwitch(key = KEY, gameSaveDataSource = gameSaveDataSource)
     private val played = mutableMapOf<GameSoundDomain, TimeSource.Monotonic.ValueTimeMark>()
     private var player: SoundPlayer? = null
 
-    override val on = mutableOn.asStateFlow()
+    override val on = switch.on
 
     override suspend fun run() = withContext(dispatcher) {
-        mutableOn.value = gameSaveDataSource.load(KEY) != OFF
+        switch.load()
         val current = SoundPlayer()
         player = current
         try {
@@ -55,10 +52,11 @@ class CommonGameSoundsDataSource(
         }
     }
 
-    override suspend fun turn(on: Boolean) {
-        mutableOn.value = on
-        gameSaveDataSource.save(key = KEY, value = if (on) null else OFF)
-    }
+    override suspend fun turn(on: Boolean) = switch.turn(on = on)
+
+    override suspend fun mute() = switch.mute()
+
+    override suspend fun unmute(): Boolean = switch.unmute()
 
     override fun play(sound: GameSoundDomain, step: Int, volume: Float) {
         if (!on.value) return

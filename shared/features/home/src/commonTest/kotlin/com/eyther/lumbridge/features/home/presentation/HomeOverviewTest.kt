@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.home.presentation
 
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
+import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceStatusUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
@@ -13,6 +14,7 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
@@ -98,6 +100,26 @@ class HomeOverviewTest {
                 .size,
         )
         assertEquals(0, home(tasks = null).firstSteps.size)
+    }
+
+    @Test
+    fun homeShowsTheSixNewestStories() {
+        val stories = List(8) { index ->
+            ArticleDomain(
+                id = "$index",
+                title = "Story $index",
+                summary = "",
+                url = "https://example.com/$index",
+                source = "Paper",
+                publishedAt = Instant.parse("2026-12-22T08:00:00Z"),
+                subscriptionId = "paper",
+            )
+        }
+
+        val home = HomeState(timeZone = "UTC", today = "2026-12-22", feedItems = stories)
+
+        assertEquals(List(6) { "$it" }, home.articles.map { it.id })
+        assertTrue(home.copy(feedItems = null).articles.isEmpty())
     }
 
     private fun home(

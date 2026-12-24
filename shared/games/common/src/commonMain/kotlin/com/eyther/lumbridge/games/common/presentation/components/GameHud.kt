@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -26,7 +24,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
  * The way out and how it is going, over the top of a board.
  *
  * @param part how far along it is, from 0 to 1.
- * @param extra goes at the end, such as a [FloatingAction].
+ * @param extra goes before the [SoundControl] at the end, such as a [FloatingAction].
  */
 @Composable
 fun GameHud(
@@ -56,28 +54,15 @@ fun GameHud(
         }
         FloatingSurface(Modifier.weight(1f).height(FloatingControlSize)) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = LoomSpacing.medium),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = title,
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
+                HudLine(title = title, detail = detail)
                 PartBar(modifier = Modifier.padding(top = 3.dp), part = part)
             }
         }
         extra()
+        SoundControl()
     }
 }
 

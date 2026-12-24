@@ -91,10 +91,11 @@ data class HomeState(
         .orEmpty()
         .take(TILE_ITEM_NAMES)
         .joinToString(separator = ", ") { it.displayName() }
-    val article: ArticlePreviewUi? = feedItems
+    val articles: ImmutableList<ArticlePreviewUi> = feedItems
         .orEmpty()
-        .firstOrNull()
-        ?.toPreviewUi(timeZone = timeZone, today = date)
+        .take(HOME_STORIES)
+        .map { it.toPreviewUi(timeZone = timeZone, today = date) }
+        .toImmutableList()
 
     private val loaded: Boolean = taskItems != null &&
         shoppingPreview != null &&
@@ -119,3 +120,4 @@ data class HomeState(
 }
 
 private const val TILE_ITEM_NAMES = 4
+private const val HOME_STORIES = 6

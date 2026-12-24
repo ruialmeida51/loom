@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,12 +13,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ActionFab
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.SegmentedTab
+import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
@@ -30,6 +35,8 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_archive
@@ -40,19 +47,25 @@ import com.eyther.lumbridge.features.expenses.generated.resources.account_rename
 import com.eyther.lumbridge.features.expenses.generated.resources.account_restore
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_action
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_add
 import com.eyther.lumbridge.features.expenses.generated.resources.history_empty
 import com.eyther.lumbridge.features.expenses.generated.resources.money_add
+import com.eyther.lumbridge.features.expenses.generated.resources.money_section_bills
+import com.eyther.lumbridge.features.expenses.generated.resources.money_section_expenses
 import com.eyther.lumbridge.features.expenses.generated.resources.money_title
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_recurring_expenses
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountChips
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseHistoryRow
 import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.HistoryDayTitle
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySummaryCard
+import com.eyther.lumbridge.features.expenses.presentation.components.billsSection
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -60,21 +73,30 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ExpensesScreen(
     viewModel: ExpensesScreenViewModelContract,
+    billsViewModel: RecurringExpensesViewModelContract,
     onAddExpense: () -> Unit,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
-    onRecurringExpenses: () -> Unit,
+    onAddBill: (accountId: String) -> Unit,
+    onEditBill: (bill: RecurringExpenseDomain) -> Unit,
     onCreateAccount: () -> Unit,
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    val everyBill by billsViewModel.state.platformCollectAsStateOnStart()
+    val bills = remember(everyBill, state.account) { everyBill.forAccount(state.account?.id) }
+    val onBills = state.section == MoneySectionUi.BILLS
+    val onRefresh = {
+        viewModel.onRefresh()
+        if (onBills) billsViewModel.onRetry()
+    }
     val listState = rememberLazyListState()
     HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
     PullToRefreshContentContainer(
-        isRefreshing = state.refreshing,
-        onRefresh = viewModel::onRefresh,
+        isRefreshing = state.refreshing || (onBills && bills.refreshing),
+        onRefresh = onRefresh,
         snackbarHost = {
             MoneySnackbar(
                 message = state.successMessage,
@@ -85,12 +107,13 @@ fun ExpensesScreen(
             )
         },
         floatingActionButton = {
-            if (state.canCreateExpense)
-                ActionFab(
-                    modifier = Modifier.testTag("add_expense"),
-                    text = stringResource(Res.string.money_add),
-                    onClick = onAddExpense,
-                )
+            MoneyFab(
+                section = state.section,
+                canAddExpense = state.canCreateExpense,
+                billAccountId = bills.newBillAccountId,
+                onAddExpense = onAddExpense,
+                onAddBill = onAddBill,
+            )
         },
     ) {
         InnerExpensesScreen(
@@ -99,9 +122,15 @@ fun ExpensesScreen(
             accounts = state.activeAccounts,
             onSelectAccount = viewModel::onAccountSelected,
             onCreateAccount = onCreateAccount,
+            section = state.section,
+            onSection = viewModel::onSectionSelected,
+            bills = bills,
+            onEditBill = onEditBill,
+            onDeleteBill = billsViewModel::onDeleteRequested,
+            onControlBill = billsViewModel::onControlSchedule,
             historyDays = state.historyDays,
             today = state.today,
-            historyPagination = state.historyPagination,
+            historyPagination = if (onBills) PaginationUi() else state.historyPagination,
             onLoadMoreHistory = viewModel::onLoadMoreHistory,
             onRetryLoadMoreHistory = viewModel::onRetryLoadMoreHistory,
             ownBalance = state.ownBalance,
@@ -111,7 +140,7 @@ fun ExpensesScreen(
             onShareBalances = viewModel::onShareBalances,
             preparingShare = state.preparingShare,
             loading = state.loading,
-            error = state.displayError,
+            error = state.displayError ?: if (onBills) bills.displayError else null,
             onOpenExpense = onOpenExpense,
             onOpenPayment = onOpenPayment,
             busy = state.busy,
@@ -120,10 +149,49 @@ fun ExpensesScreen(
             onEditAccount = onEditAccount,
             onArchiveAccount = viewModel::onArchiveAccount,
             onDeleteAccount = viewModel::onDeleteAccountRequested,
-            onRecurringExpenses = onRecurringExpenses,
-            onDismiss = viewModel::onDismissError,
-            onRetry = viewModel::onRefresh,
+            onDismiss = {
+                viewModel.onDismissError()
+                if (onBills) billsViewModel.onDismissError()
+            },
+            onRetry = onRefresh,
         )
+    }
+    bills.deletionConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = bills.busy,
+            confirmationTag = "confirm_delete_recurring",
+            error = bills.error,
+            onConfirm = billsViewModel::onDeleteConfirmed,
+            onDismiss = billsViewModel::onDeleteDismissed,
+        )
+    }
+}
+
+/** Adds to whichever of the two lists is open. */
+@Composable
+private fun MoneyFab(
+    section: MoneySectionUi,
+    canAddExpense: Boolean,
+    billAccountId: String?,
+    onAddExpense: () -> Unit,
+    onAddBill: (accountId: String) -> Unit,
+) {
+    when (section) {
+        MoneySectionUi.EXPENSES ->
+            if (canAddExpense)
+                ActionFab(
+                    modifier = Modifier.testTag("add_expense"),
+                    text = stringResource(Res.string.money_add),
+                    onClick = onAddExpense,
+                )
+        MoneySectionUi.BILLS ->
+            if (billAccountId != null)
+                ActionFab(
+                    modifier = Modifier.testTag("new_recurring_bill"),
+                    text = stringResource(Res.string.bill_add),
+                    onClick = { onAddBill(billAccountId) },
+                )
     }
 }
 
@@ -134,6 +202,12 @@ private fun InnerExpensesScreen(
     accounts: ImmutableList<ExpenseAccountDomain>,
     onSelectAccount: (accountId: String) -> Unit,
     onCreateAccount: () -> Unit,
+    section: MoneySectionUi,
+    onSection: (section: MoneySectionUi) -> Unit,
+    bills: RecurringExpensesState,
+    onEditBill: (bill: RecurringExpenseDomain) -> Unit,
+    onDeleteBill: (bill: RecurringExpenseDomain) -> Unit,
+    onControlBill: (bill: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
     historyDays: ImmutableList<HistoryDayUi>,
     today: LocalDate?,
     historyPagination: PaginationUi,
@@ -155,7 +229,6 @@ private fun InnerExpensesScreen(
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
     onArchiveAccount: (account: ExpenseAccountDomain) -> Unit,
     onDeleteAccount: (account: ExpenseAccountDomain) -> Unit,
-    onRecurringExpenses: () -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -181,10 +254,6 @@ private fun InnerExpensesScreen(
                                 text = TextResource.Resource(Res.string.balance_share_action),
                                 onClick = onShareBalances,
                                 enabled = account != null && !loading && !preparingShare,
-                            ),
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.ui_recurring_expenses),
-                                onClick = onRecurringExpenses,
                             ),
                             managedAccount?.let {
                                 ActionMenuItem(
@@ -251,36 +320,91 @@ private fun InnerExpensesScreen(
                             onBalances = onBalances,
                         )
                     }
-                    if (historyDays.isEmpty())
-                        item {
-                            Text(
-                                modifier = Modifier.padding(top = LoomSpacing.small),
-                                text = stringResource(Res.string.history_empty),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    historyDays.forEach { group ->
-                        item(key = "day-${group.day}") {
-                            HistoryDayTitle(
-                                modifier = Modifier.padding(top = LoomSpacing.small),
-                                day = group.day,
+                    item(key = "money_sections") {
+                        MoneySections(selected = section, onSelect = onSection)
+                    }
+                    when (section) {
+                        MoneySectionUi.EXPENSES ->
+                            historySection(
+                                days = historyDays,
                                 today = today,
-                            )
-                        }
-                        itemsIndexed(group.items, key = { _, item -> item.key }) { index, item ->
-                            ExpenseHistoryRow(
-                                item = item,
-                                first = index == 0,
-                                last = index == group.items.lastIndex,
-                                day = group.day,
+                                busy = busy,
                                 onOpen = onOpenExpense,
                                 onOpenPayment = onOpenPayment,
-                                enabled = !busy,
                             )
-                        }
+                        MoneySectionUi.BILLS ->
+                            billsSection(
+                                bills = bills,
+                                onEdit = onEditBill,
+                                onDeleteRequested = onDeleteBill,
+                                onControl = onControlBill,
+                            )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MoneySections(
+    selected: MoneySectionUi,
+    onSelect: (section: MoneySectionUi) -> Unit,
+) {
+    SegmentedTabs(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        tabs = MoneySectionUi.entries.map { section ->
+            when (section) {
+                MoneySectionUi.EXPENSES ->
+                    SegmentedTab(
+                        label = stringResource(Res.string.money_section_expenses),
+                        tag = "money_expenses",
+                    )
+                MoneySectionUi.BILLS ->
+                    SegmentedTab(
+                        label = stringResource(Res.string.money_section_bills),
+                        tag = "money_bills",
+                    )
+            }
+        },
+        selectedIndex = selected.ordinal,
+        onSelect = { index -> onSelect(MoneySectionUi.entries[index]) },
+    )
+}
+
+private fun LazyListScope.historySection(
+    days: ImmutableList<HistoryDayUi>,
+    today: LocalDate?,
+    busy: Boolean,
+    onOpen: (expense: ExpenseDomain) -> Unit,
+    onOpenPayment: (settlement: SettlementDomain) -> Unit,
+) {
+    if (days.isEmpty())
+        item {
+            Text(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                text = stringResource(Res.string.history_empty),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    days.forEach { group ->
+        item(key = "day-${group.day}") {
+            HistoryDayTitle(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                day = group.day,
+                today = today,
+            )
+        }
+        itemsIndexed(group.items, key = { _, item -> item.key }) { index, item ->
+            ExpenseHistoryRow(
+                item = item,
+                first = index == 0,
+                last = index == group.items.lastIndex,
+                day = group.day,
+                onOpen = onOpen,
+                onOpenPayment = onOpenPayment,
+                enabled = !busy,
+            )
         }
     }
 }
