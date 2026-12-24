@@ -1,11 +1,11 @@
 <resources>
     <string name="title">The Cat Did It</string>
-    <string name="card_description">One stolen fish, one long roof and a lot of vases.</string>
+    <string name="card_description">One stolen fish, one long roof and no remorse.</string>
     <string name="front_text">One stolen fish. One long roof. Tap to jump, hold to jump higher.</string>
     <string name="run">Run</string>
     <string name="wear">Wear</string>
     <string name="charges">The charge sheet</string>
-    <string name="charges_text">Everything you have ever knocked off.</string>
+    <string name="charges_text">Everything you have ever knocked off. On purpose.</string>
     <string name="charges_count">%1$d things, so far</string>
     <string name="charge_unknown">Still standing</string>
     <string name="not_yet">Not yet. Give it time</string>
@@ -31,7 +31,7 @@
     <string name="disguise_bow">Bow tie</string>
     <string name="disguise_bow_text">For court. 5% more fish</string>
     <string name="disguise_thimble">Thimble helmet</string>
-    <string name="disguise_thimble_text">Safety first. The bubble lasts 2 s longer</string>
+    <string name="disguise_thimble_text">Not approved by anybody. The bubble lasts 2 s longer</string>
     <string name="disguise_witch">Witch’s hat</string>
     <string name="disguise_witch_text">The witch wants it back. The magnet lasts 1 s longer</string>
     <string name="disguise_cosy">Tea cosy</string>
@@ -39,24 +39,24 @@
     <string name="disguise_glasses">Eight-bit glasses</string>
     <string name="disguise_glasses_text">Sees gold in sixteen colours. Golden fish are worth 2 more</string>
     <string name="disguise_nightcap">Stolen nightcap</string>
-    <string name="disguise_nightcap_text">Somebody’s Duke is missing one. Springs last 1 s longer</string>
+    <string name="disguise_nightcap_text">The Duke is missing one. Springs last 1 s longer</string>
     <string name="disguise_detective">Detective’s hat</string>
     <string name="disguise_detective_text">Investigating himself. Escapes pay a quarter more</string>
     <string name="disguise_space">Space helmet</string>
     <string name="disguise_space_text">Nobody hears the vases. The chilli lasts ½ s longer</string>
     <string name="disguise_crown">Paper crown</string>
-    <string name="disguise_crown_text">King of the roofs, self appointed. 10% more fish</string>
-    <string name="loot_vase">A vase. Inherited</string>
-    <string name="loot_geranium">A geranium</string>
+    <string name="disguise_crown_text">Self appointed. Nobody dared vote. 10% more fish</string>
+    <string name="loot_vase">A vase. Inherited. Ugly</string>
+    <string name="loot_geranium">A geranium. It was dead anyway</string>
     <string name="loot_gnome">A gnome. It saw your face</string>
-    <string name="loot_trophy">A bowls trophy, 1983</string>
+    <string name="loot_trophy">A bowls trophy, 1983. He peaked</string>
     <string name="loot_urn">Grandad’s urn. Sorry, Grandad</string>
-    <string name="loot_cake">A wedding cake, top tier</string>
+    <string name="loot_cake">A wedding cake. It would not have lasted either</string>
     <string name="loot_pumpkin">A pumpkin. It screamed first</string>
     <string name="loot_crystal_ball">A crystal ball. It saw you coming</string>
     <string name="loot_cartridges">Three rare games. Were</string>
-    <string name="loot_robot">A small robot. It only wanted friends</string>
-    <string name="loot_popcorn">Popcorn. Large, for sharing</string>
+    <string name="loot_robot">A small robot. It had two days left</string>
+    <string name="loot_popcorn">Popcorn. Large. They were on a bad date</string>
     <plurals name="vases">
         <item quantity="one">%1$d vase</item>
         <item quantity="other">%1$d vases</item>
@@ -108,7 +108,7 @@
     <string name="evidence">Evidence: %1$s.</string>
     <string name="evidence_none">No evidence. Suspicious.</string>
     <string name="verdict_record">A record. For shame</string>
-    <string name="verdict_1">The cat denies everything</string>
+    <string name="verdict_1">The cat wants a lawyer</string>
     <string name="verdict_2">Guilty</string>
     <string name="verdict_3">Caught. By a chimney</string>
     <string name="verdict_4">No further questions</string>
@@ -121,7 +121,7 @@
     <string name="carry_on">Tap to carry on</string>
     <string name="fell_1">Meant to do that</string>
     <string name="fell_2">Gravity. Again</string>
-    <string name="bumped_1">Ow</string>
+    <string name="bumped_1">Ow. I will sue</string>
     <string name="bumped_2">Who put that there</string>
     <string name="bumped_3">That was not there before</string>
     <string name="district_old_town">The old town</string>
@@ -135,16 +135,16 @@
         <item>The bakery</item>
         <item>Mind the gap</item>
         <item>Still no cats</item>
-        <item>Dentist</item>
-        <item>Your roof. Hello</item>
+        <item>Dentist. No refunds</item>
+        <item>Your ex lives here</item>
         <item>Wanted: cat</item>
     </string-array>
     <string-array name="signs_haunted">
         <item>To let. Haunted</item>
-        <item>Boo</item>
+        <item>Boo. Rent is due</item>
         <item>Witch, 2nd floor</item>
         <item>No cats. Not even black ones</item>
-        <item>Vampire dentist</item>
+        <item>Vampire dentist. Cash</item>
     </string-array>
     <string-array name="signs_arcade">
         <item>Insert coin</item>
@@ -156,7 +156,7 @@
     <string-array name="signs_space">
         <item>We come in peace</item>
         <item>Parking for saucers</item>
-        <item>Humans welcome</item>
+        <item>Humans, use the back</item>
         <item>Lost: one planet</item>
         <item>Earth, 3rd floor</item>
     </string-array>
@@ -167,7 +167,7 @@
         <item>Stunt cats only</item>
         <item>The end</item>
     </string-array>
-    <string name="mission_escape">Get away from the fishmonger %1$d× in one run</string>
+    <string name="mission_escape">Get away from Fátima %1$d× in one run</string>
     <string name="shop">The back-alley shop</string>
     <string name="shop_text">Fish only. No receipts, no questions.</string>
     <string name="shop_row">Longer powers, other cats and disguises</string>
@@ -202,17 +202,17 @@
     <string name="runner_black_cat">The cat</string>
     <string name="runner_black_cat_text">Did it</string>
     <string name="runner_marmalade">Marmalade</string>
-    <string name="runner_marmalade_text">Runs a fish stall now. 10% more fish</string>
+    <string name="runner_marmalade_text">Went straight. Mostly. 10% more fish</string>
     <string name="runner_granny">Granny Mittens</string>
-    <string name="runner_granny_text">In no hurry. Combos hold 1 s longer</string>
+    <string name="runner_granny_text">Three husbands, no witnesses. Combos hold 1 s longer</string>
     <string name="runner_sausage">Definitely a Cat</string>
     <string name="runner_sausage_text">Woof. Meow. The chilli lasts 1 s longer</string>
     <string name="runner_baron">The Baron</string>
-    <string name="runner_baron_text">Fish should come to him. The magnet reaches a third further</string>
+    <string name="runner_baron_text">Has people for this. The magnet reaches a third further</string>
     <string name="runner_grandad">Grandad’s cat</string>
     <string name="runner_grandad_text">Came with the urn. Starts every run in a bubble</string>
-    <string name="chased">The fishmonger!</string>
-    <string name="jump_the_crates">Jump what he throws</string>
+    <string name="chased">Fátima is coming!</string>
+    <string name="jump_the_crates">Jump what she throws</string>
     <string name="escape_pays">Got away! +%1$s fish</string>
     <string name="clean_escape">Not a scratch. Double</string>
     <string name="escapes">Escapes</string>
@@ -255,18 +255,18 @@
     </string-array>
     <string-array name="chase_lines">
         <item>That is my fish!</item>
-        <item>It was for my sister’s wedding!</item>
+        <item>That was for my sister’s wedding!</item>
         <item>The guests are waiting!</item>
         <item>The bride is a vegetarian! It is the principle!</item>
-        <item>I followed you up here in my good shoes!</item>
+        <item>I climbed up here in my good boots!</item>
         <item>The wedding is over. I am still running!</item>
         <item>She married the baker. We had cake!</item>
         <item>I have a stall to run, you know!</item>
         <item>I do not even like fish!</item>
-        <item>We could talk about this!</item>
+        <item>I know where you sleep! Everywhere!</item>
     </string-array>
     <string-array name="escape_lines">
-        <item>One moment. My shoe</item>
+        <item>One moment. My boot</item>
         <item>Who hangs out washing at night</item>
         <item>Ooh, noodles</item>
         <item>Wrong boat. WRONG BOAT</item>

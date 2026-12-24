@@ -176,7 +176,7 @@ internal class ChaseDrawing(
         }
         val body = foot - Offset(x = 0f, y = bounce)
         drawSprite(
-            sprite = sprites["net"],
+            sprite = sprites["cleaver"],
             at = body + Offset(x = 14f, y = -34f) * zoom,
             scale = zoom,
             turn = 30 + sin(seconds * 9) * 24,
@@ -188,7 +188,7 @@ internal class ChaseDrawing(
             turn = 6 + sin(stride) * 3,
         )
         drawCircle(
-            color = Color(0xFFF2C6A0),
+            color = Color(0xFFD99A78),
             radius = 5 * zoom,
             center = body + Offset(x = 15f, y = -35f) * zoom,
         )
