@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.notes.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
@@ -7,9 +8,11 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteDomain
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.Serializable
 
 private const val TAG = "NotesScreenViewModel"
 
@@ -48,8 +52,22 @@ class NotesScreenViewModel(
     private val deleteHouseNoteUseCase: DeleteHouseNoteUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : NotesScreenViewModelContract() {
+    @Serializable
+    private data class NoteDraft(
+        val kind: HouseNoteKindDomain,
+        val title: String,
+        val body: String,
+        val value: String,
+    )
+
     private val inputState = MutableStateFlow<HouseNoteDomain?>(null)
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = NoteDraft.serializer(),
+        currentInput = { inputState.value?.toDraft() },
+    )
     private val refreshRequests = MutableStateFlow(0)
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(
@@ -74,7 +92,10 @@ class NotesScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
-                .onEach { showToday(state = state) }
+                .onEach { result ->
+                    showToday(state = state)
+                    result.getOrNull()?.let(::restoreEditedNote)
+                }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
@@ -129,6 +150,12 @@ class NotesScreenViewModel(
 
     override val state = mutableState.asStateFlow()
 
+    init {
+        val restoredId = savedDraft.restoredRecordId
+        if (restoredId != null && savedDraft.restoresNewRecord)
+            openForm(note = blankNote(id = restoredId))
+    }
+
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
 
@@ -149,10 +176,13 @@ class NotesScreenViewModel(
 
         if (state.value.busy) return
         // The first note is nearly always the one everybody asks for.
-        val kind = if (state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI })
-            HouseNoteKindDomain.CONTACT
-        else HouseNoteKindDomain.WIFI
-        openForm(note = HouseNoteDomain(id = newId(), kind = kind, title = ""))
+        val hasWifi = state.value.notes.any { it.kind == HouseNoteKindDomain.WIFI }
+        openForm(
+            note = blankNote(
+                id = newId(),
+                kind = if (hasWifi) HouseNoteKindDomain.CONTACT else HouseNoteKindDomain.WIFI,
+            ),
+        )
     }
 
     override fun onEditNote(note: HouseNoteDomain) {
@@ -314,10 +344,40 @@ class NotesScreenViewModel(
         }
     }
 
+    /** Opens the form on [note], with what was typed before the app was closed over it. */
     private fun openForm(note: HouseNoteDomain) {
-        clearFormError()
-        inputState.value = note
+        val draft = savedDraft.open(
+            recordId = note.id,
+            isNew = note.isNew,
+            initial = note.toDraft(),
+        )
+        mutableState.update { oldState ->
+            oldState.copy(
+                formError = draft.notice,
+            )
+        }
+        inputState.value = note.copy(
+            kind = draft.input.kind,
+            title = draft.input.title,
+            body = draft.input.body,
+            value = draft.input.value,
+        )
     }
+
+    /** A note deleted in the meantime leaves just the page. */
+    private fun restoreEditedNote(notes: List<HouseNoteDomain>) {
+        val note = notes.firstOrNull { it.id == savedDraft.restoredRecordId }
+        if (note != null) openForm(note = note)
+        savedDraft.discardRestored()
+    }
+
+    private fun blankNote(
+        id: String,
+        kind: HouseNoteKindDomain = HouseNoteKindDomain.WIFI,
+    ): HouseNoteDomain = HouseNoteDomain(id = id, kind = kind, title = "")
+
+    private fun HouseNoteDomain.toDraft(): NoteDraft =
+        NoteDraft(kind = kind, title = title, body = body, value = value)
 
     private fun clearFormError() {
         mutableState.update { oldState ->

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.notes.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -84,6 +85,7 @@ class NotesScreenViewModelTest {
             deleteHouseNoteUseCase = DeleteHouseNoteUseCase(notes),
             context = context,
             logManager = LogManager(),
+            savedStateHandle = SavedStateHandle(),
         )
         store.put("notes", viewModel)
         try {

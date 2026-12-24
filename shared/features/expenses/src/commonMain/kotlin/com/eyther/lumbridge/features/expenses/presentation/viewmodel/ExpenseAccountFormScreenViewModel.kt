@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
@@ -9,6 +10,8 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
@@ -25,6 +28,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
 
 private const val TAG = "ExpenseAccountFormScreenViewModel"
 
@@ -37,20 +41,37 @@ class ExpenseAccountFormScreenViewModel(
     private val removeAccountGuestUseCase: RemoveAccountGuestUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : ExpenseAccountFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val name: String = "",
         val currency: String,
         val icon: ExpenseAccountIconDomain = ExpenseAccountIconDomain.TRAVEL,
         val selected: Set<String> = emptySet(),
-        val draftGuests: List<ExpenseGuestDomain> = emptyList(),
-    )
+        val draftGuests: List<GuestDraft> = emptyList(),
+    ) {
+        val guests: List<ExpenseGuestDomain>
+            get() = draftGuests.map { ExpenseGuestDomain(id = it.id, name = it.name) }
+    }
+
+    @Serializable
+    private data class GuestDraft(val id: String, val name: String)
 
     private val inputState = MutableStateFlow(InnerInputState(currency = context.currency))
-    private val accountId = params.accountId ?: newId()
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
+    private val accountId = params.accountId ?: savedDraft.restoredRecordId ?: newId()
     private var initialized = false
     private val mutableState = MutableStateFlow(
-        ExpenseAccountFormState(userId = context.userId, currency = context.currency),
+        ExpenseAccountFormState(
+            userId = context.userId,
+            currency = context.currency,
+            redirectTo = finishedRedirect(),
+        ),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
@@ -59,12 +80,15 @@ class ExpenseAccountFormScreenViewModel(
                     currency = input.currency,
                     icon = input.icon,
                     selected = input.selected,
-                    guests = account?.activeGuests ?: input.draftGuests,
+                    guests = account?.activeGuests ?: input.guests,
                 )
             }
         }
         .launchWith(viewModelScope) { state -> loadInitialData(state = state) }
     override val state = mutableState.asStateFlow()
+
+    private fun finishedRedirect(): RedirectTo? =
+        if (savedDraft.wasFinished) RedirectTo.Saved(accountId = accountId) else null
 
     override fun onNameChanged(value: String) {
         logManager.debug(TAG, "📝 onNameChanged()")
@@ -122,7 +146,8 @@ class ExpenseAccountFormScreenViewModel(
             if (!guest.hasValidName()) return
             inputState.update { oldState ->
                 oldState.copy(
-                    draftGuests = oldState.draftGuests + guest,
+                    draftGuests = oldState.draftGuests +
+                        GuestDraft(id = guest.id, name = guest.name),
                 )
             }
             return
@@ -137,14 +162,13 @@ class ExpenseAccountFormScreenViewModel(
         if (account == null) {
             inputState.update { oldState ->
                 oldState.copy(
-                    draftGuests = oldState.draftGuests.map {
-                        if (it.id == id && it.copy(
-                            name = name,
-                        ).hasValidName())
-                            it.copy(
-                                name = name.trim(),
-                            )
-                        else it
+                    draftGuests = oldState.draftGuests.map { guest ->
+                        val renamed = ExpenseGuestDomain(id = id, name = name)
+                        if (guest.id == id && renamed.hasValidName()) {
+                            GuestDraft(id = id, name = name.trim())
+                        } else {
+                            guest
+                        }
                     },
                 )
             }
@@ -226,12 +250,13 @@ class ExpenseAccountFormScreenViewModel(
                     )
                 val saved = saveExpenseAccountUseCase(
                     account = account,
-                    newGuests = if (before == null) input.draftGuests else emptyList(),
+                    newGuests = if (before == null) input.guests else emptyList(),
                 )
                     .getOrThrow()
                 selectExpenseAccountUseCase(id = saved.id).getOrThrow()
                 saved.id
             }
+            if (result is AppResult.Success) savedDraft.finish()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -269,25 +294,31 @@ class ExpenseAccountFormScreenViewModel(
         when (val result = getExpenseAccountFormUseCase(id = params.accountId)) {
             is AppResult.Success -> {
                 val data = result.value
+                var notice: TextResource? = null
                 if (!initialized) {
-                    inputState.value =
-                        InnerInputState(
+                    val draft = savedDraft.open(
+                        recordId = accountId,
+                        isNew = data.account == null,
+                        initial = InnerInputState(
                             name = data.account?.name.orEmpty(),
                             currency = data.account?.currency ?: context.currency,
                             icon = data.account?.displayIcon ?: ExpenseAccountIconDomain.TRAVEL,
                             selected = data.account?.memberIds
                                 ?: data.members.map { it.id }.toSet(),
-                        )
+                        ),
+                    )
+                    inputState.value = draft.input
+                    notice = draft.notice
                     initialized = true
                 }
                 state.update { oldState ->
                     oldState.copy(
                         account = data.account,
                         members = data.members,
-                        guests = data.account?.activeGuests ?: inputState.value.draftGuests,
+                        guests = data.account?.activeGuests ?: inputState.value.guests,
                         guestsEnabled = data.guestsEnabled,
                         loading = false,
-                        error = null,
+                        error = notice,
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
@@ -11,6 +12,8 @@ import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsActionDomain
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsEventDomain
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
@@ -31,14 +34,18 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUs
 import com.eyther.lumbridge.features.expenses.domain.usecase.PrepareReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
+import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_kept
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 private const val TAG = "ExpenseFormScreenViewModel"
 
@@ -53,11 +60,17 @@ class ExpenseFormScreenViewModel(
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
     private val getExchangeRateUseCase: GetExchangeRateUseCase,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : ExpenseFormScreenViewModelContract() {
     /**
+     * @param accountId The chosen account; null until the form has loaded.
+     * @param hasPhoto A receipt photo is chosen. The photo itself is too big to keep.
      * @param entryCurrency The currency the amount is typed in; null means the account's own.
      */
+    @Serializable
     private data class InnerInputState(
+        val accountId: String? = null,
+        val hasPhoto: Boolean = false,
         val title: String = "",
         val amount: String = "",
         val paidBy: String = "",
@@ -67,6 +80,7 @@ class ExpenseFormScreenViewModel(
         val entryCurrency: String? = null,
         val rate: String? = null,
         val rateIsCustom: Boolean = false,
+        @Serializable(with = ExpenseSplitSelectionSerializer::class)
         val split: ExpenseSplitSelectionDomain =
             ExpenseSplitSelectionDomain(ExpenseSplitMethodDomain.EQUAL, emptySet()),
     )
@@ -78,8 +92,13 @@ class ExpenseFormScreenViewModel(
             recurring = params.recurring && params.expenseId == null,
         ),
     )
-    private var accountId: String = params.accountId
-    private val expenseId: String = params.expenseId ?: newId()
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
+    private var accountId: String = savedDraft.restoredInput?.accountId ?: params.accountId
+    private val expenseId: String = params.expenseId ?: savedDraft.restoredRecordId ?: newId()
     private var receiptAtDraft: ExpenseReceiptDomain? = null
     private var initialized: Boolean = false
     private val mutableState = MutableStateFlow(
@@ -87,9 +106,10 @@ class ExpenseFormScreenViewModel(
             userId = context.userId,
             today = today(context.timeZone),
             editing = params.expenseId != null,
-            receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = params.accountId),
+            receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
             receiptLoading = params.expenseId != null,
             receiptReady = params.expenseId == null,
+            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -130,6 +150,7 @@ class ExpenseFormScreenViewModel(
         }
         launch {
             val result = prepareReceiptPhotoUseCase(bytes = bytes)
+            if (result is AppResult.Success) rememberPhoto(chosen = true)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -162,6 +183,7 @@ class ExpenseFormScreenViewModel(
 
         if (state.value.busy || state.value.receiptPending) return
         receiptAtDraft = null
+        rememberPhoto(chosen = false)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPhoto = null,
@@ -199,6 +221,14 @@ class ExpenseFormScreenViewModel(
             )
         }
         launch { trackExpenseSaved() }
+    }
+
+    private fun rememberPhoto(chosen: Boolean) {
+        inputState.update { oldState ->
+            oldState.copy(
+                hasPhoto = chosen,
+            )
+        }
     }
 
     private suspend fun loadReceipt() {
@@ -398,6 +428,7 @@ class ExpenseFormScreenViewModel(
                 }
                 inputState.update { oldState ->
                     oldState.copy(
+                        accountId = data.account.id,
                         paidBy = if (data.members.any { it.id == oldState.paidBy }) {
                             oldState.paidBy
                         } else {
@@ -533,6 +564,7 @@ class ExpenseFormScreenViewModel(
                         splitValues = input.split.values,
                     )
                     saveExpenseUseCase(expense = expense).getOrThrow()
+                    savedDraft.finish()
                     if (photo != null)
                         mutableState.update { oldState ->
                             oldState.copy(
@@ -634,6 +666,8 @@ class ExpenseFormScreenViewModel(
         ) {
             is AppResult.Success -> {
                 val data = result.value
+                var notice: TextResource? = null
+                var photoNotKept = false
                 if (!initialized) {
                     val expense = data.expense
                     val split = if (expense == null) {
@@ -648,28 +682,38 @@ class ExpenseFormScreenViewModel(
                             values = expense.splitValues.ifEmpty { expense.shares },
                         )
                     }
-                    inputState.update { oldState ->
-                        if (expense == null) oldState.copy(
+                    val loaded = if (expense == null) {
+                        inputState.value.copy(accountId = data.account.id, split = split)
+                    } else {
+                        InnerInputState(
+                            accountId = data.account.id,
+                            title = expense.title,
+                            amount = expense.original?.let {
+                                MoneyDomain(it.amountMinor, it.currency).inputText()
+                            }
+                                ?: MoneyDomain(expense.amountMinor, data.account.currency)
+                                    .inputText(),
+                            entryCurrency = expense.original?.currency,
+                            rate = expense.original?.rate,
+                            rateIsCustom = expense.original != null,
+                            paidBy = expense.paidBy,
+                            occurredOn = expense.occurredOn,
+                            category = expense.category,
+                            recurring = expense.recurring,
                             split = split,
                         )
-                        else
-                            InnerInputState(
-                                title = expense.title,
-                                amount = expense.original?.let {
-                                    MoneyDomain(it.amountMinor, it.currency).inputText()
-                                }
-                                    ?: MoneyDomain(expense.amountMinor, data.account.currency)
-                                        .inputText(),
-                                entryCurrency = expense.original?.currency,
-                                rate = expense.original?.rate,
-                                rateIsCustom = expense.original != null,
-                                paidBy = expense.paidBy,
-                                occurredOn = expense.occurredOn,
-                                category = expense.category,
-                                recurring = expense.recurring,
-                                split = split,
-                            )
                     }
+                    val draft = savedDraft.open(
+                        recordId = expenseId,
+                        isNew = expense == null,
+                        initial = loaded,
+                    )
+                    inputState.value = draft.input.copy(hasPhoto = false)
+                    notice = draft.notice
+                    val foreign = draft.input.entryCurrency
+                    if (foreign != null && draft.input.rate == null)
+                        loadRate(from = foreign, to = data.account.currency)
+                    photoNotKept = draft.input.hasPhoto
                     initialized = true
                 }
                 state.update { oldState ->
@@ -679,10 +723,16 @@ class ExpenseFormScreenViewModel(
                         members = data.members,
                         expense = if (oldState.expense == null) data.expense else oldState.expense,
                         loading = false,
-                        error = null,
+                        error = notice,
                     )
                 }
                 if (params.expenseId != null && !state.value.receiptReady) loadReceipt()
+                if (photoNotKept)
+                    state.update { oldState ->
+                        oldState.copy(
+                            receiptError = TextResource.Resource(Res.string.receipt_not_kept),
+                        )
+                    }
             }
             is AppResult.Failure ->
                 state.update { oldState ->

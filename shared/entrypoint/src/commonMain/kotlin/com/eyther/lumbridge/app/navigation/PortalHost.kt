@@ -177,10 +177,12 @@ internal fun PortalHost(
                                 accountAction = accountAction,
                             )
                         } else {
-                            // A new graph (another household, or this one's details changed) starts
-                            // every screen afresh with its own ViewModels, so no screen keeps
-                            // reading the previous graph while the ones opened next read the new.
-                            key(householdGraph) {
+                            // Another household, or this one's details changed, starts every screen
+                            // afresh with its own ViewModels, so no screen keeps reading the
+                            // previous graph while the ones opened next read the new. The details
+                            // are the key because, unlike the graph, they are the same after the
+                            // app was closed, which is how a page finds what it had saved.
+                            key(context) {
                                 CompositionLocalProvider(
                                     LocalViewModelStoreOwner provides
                                         rememberScopedViewModelStoreOwner(scope = householdGraph),

@@ -152,6 +152,7 @@
     <string name="receipt_saved">Recibo guardado</string>
     <string name="receipt_deleted">Recibo eliminado</string>
     <string name="receipt_photo_description">Fotografia do recibo</string>
+    <string name="receipt_not_kept">A foto não ficou guardada enquanto estiveste fora. Adiciona-a de novo.</string>
     <string name="receipt_pending">Despesa guardada. Tenta enviar a fotografia novamente ou mantém a despesa como está.</string>
     <string name="receipt_keep_expense">Manter despesa</string>
     <string name="receipt_error_invalid">Escolhe uma fotografia legível.</string>

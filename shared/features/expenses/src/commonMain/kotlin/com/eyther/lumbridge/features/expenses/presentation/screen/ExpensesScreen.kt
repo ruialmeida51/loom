@@ -72,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ExpensesScreen(
     viewModel: ExpensesScreenViewModelContract,
     billsViewModel: RecurringExpensesViewModelContract,
+    onSection: (section: MoneySectionUi) -> Unit,
     onAddExpense: () -> Unit,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
@@ -119,7 +120,7 @@ fun ExpensesScreen(
             onSelectAccount = viewModel::onAccountSelected,
             onCreateAccount = onCreateAccount,
             section = state.section,
-            onSection = viewModel::onSectionSelected,
+            onSection = onSection,
             bills = billsState.rows,
             billsLoading = billsState.loading,
             showsNoBills = billsState.showsEmpty,

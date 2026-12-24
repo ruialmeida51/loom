@@ -46,7 +46,9 @@ class MainActivity : AppCompatActivity() {
                 notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        handlePush(intent)
+        // An activity that comes back still holds the notification that once opened it; a new one
+        // arrives through onNewIntent.
+        if (savedInstanceState == null) handlePush(intent)
         intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
         enableEdgeToEdge()
         setContent { LoomApp() }

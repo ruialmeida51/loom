@@ -1,0 +1,342 @@
+package com.eyther.lumbridge.app
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.lifecycle.viewModelScope
+import com.eyther.lumbridge.app.authentication.data.SessionRecoveryFixtureViewModel
+import com.eyther.lumbridge.app.demo.DemoPortalHost
+import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.app.testutil.AppRestart
+import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.core.presentation.theme.LoomTheme
+import com.eyther.lumbridge.core.presentation.theme.ThemeMode
+import com.eyther.lumbridge.features.authentication.presentation.model.SessionStageUi
+import com.eyther.lumbridge.features.authentication.presentation.screen.SessionScreen
+import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.SessionState
+import com.eyther.lumbridge.navigation.push.data.PendingPush
+import kotlin.test.Test
+import kotlinx.coroutines.cancel
+
+/** Coming back after the system closed the app in the background. */
+@OptIn(ExperimentalTestApi::class)
+class RestoredPlaceUiTest {
+    private val nest = DemoHouseholdStore(DemoHouseholdStore.households.first())
+    private val flat = DemoHouseholdStore(DemoHouseholdStore.households.last())
+    private val app = AppRestart()
+    private var selected by mutableStateOf(nest.context.id)
+
+    @Test
+    fun aPageInsideATabComesBack() = appTest {
+        openMoney()
+        onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("settle_up"))
+        onNodeWithTag("settle_up").performClick()
+        awaitLoadedDestination("settle_up_content")
+        app.restart(test = this)
+        awaitLoadedDestination("settle_up_content")
+    }
+
+    @Test
+    fun billsStayChosen() = appTest {
+        openMoney()
+        onNodeWithTag("money_bills").performClick()
+        app.restart(test = this)
+        awaitLoadedDestination("expenses_content")
+        onNodeWithTag("money_bills").assertIsSelected()
+        awaitTag("recurring_bill_Internet")
+    }
+
+    @Test
+    fun aHalfTypedExpenseComesBackMoreThanOnce() = appTest {
+        openMoney()
+        startExpense(title = "Fish market")
+        repeat(2) {
+            app.restart(test = this)
+            awaitTag("expense_title")
+            onNodeWithTag("expense_title").assertTextContains("Fish market")
+            onNodeWithTag("expense_amount").assertTextContains("12.50")
+        }
+        onNodeWithTag("save_expense").performClick()
+        awaitLoadedDestination("expenses_content")
+        waitUntil(timeoutMillis = 5_000) { nest.expenses.value.any { it.title == "Fish market" } }
+    }
+
+    @Test
+    fun aNewExpenseStaysOnTheChosenAccount() = appTest {
+        openMoney()
+        startExpense(title = "Port tasting")
+        onNodeWithTag("expense_account_picker").performScrollTo().performClick()
+        onNodeWithTag("expense_account_Porto weekend").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText("Porto weekend").fetchSemanticsNodes().isNotEmpty()
+        }
+        app.restart(test = this)
+        awaitTag("expense_title")
+        onNodeWithTag("save_expense").performClick()
+        awaitLoadedDestination("expenses_content")
+        waitUntil(timeoutMillis = 5_000) {
+            nest.expenses.value.any {
+                it.title == "Port tasting" && it.accountId == DemoHouseholdStore.TRIP
+            }
+        }
+    }
+
+    @Test
+    fun anEditedPaymentComesBack() = appTest {
+        openMoney()
+        onNodeWithTag("settle_up").performClick()
+        awaitLoadedDestination("settle_up_content")
+        onAllNodesWithTag("record_payment").onFirst().performClick()
+        keeps(field = "repayment_amount", text = "4.20")
+    }
+
+    @Test
+    fun anEditedBillComesBack() = appTest {
+        openMoney()
+        onNodeWithTag("money_bills").performClick()
+        awaitTag("recurring_actions_Internet")
+        onNodeWithTag("recurring_actions_Internet").performScrollTo().performClick()
+        onNodeWithText("Edit").performClick()
+        keeps(field = "expense_title", text = "Faster internet")
+    }
+
+    @Test
+    fun aNewAccountComesBack() = appTest {
+        openMoney()
+        onNodeWithTag("balances_actions").performClick()
+        onNodeWithText("All accounts").performClick()
+        onNodeWithText("New trip or event").performClick()
+        keeps(field = "account_name", text = "Ski trip")
+    }
+
+    @Test
+    fun aNewChoreComesBack() = appTest {
+        onNodeWithTag("navigation_plan").performClick()
+        awaitLoadedDestination("tasks_content")
+        onNodeWithTag("add_task").performClick()
+        keeps(field = "task_title", text = "Descale the kettle")
+    }
+
+    @Test
+    fun aNewNoteComesBack() = tileTest(tile = "notes") {
+        onNodeWithTag("add_note").performClick()
+        keeps(field = "note_title", text = "Boiler")
+    }
+
+    @Test
+    fun aNewMealComesBack() = tileTest(tile = "dinner") {
+        onNodeWithTag("add_meal").performClick()
+        keeps(field = "meal_name", text = "Fish stew")
+    }
+
+    @Test
+    fun aNewGoalComesBack() = tileTest(tile = "savings") {
+        onNodeWithTag("add_goal").performClick()
+        keeps(field = "goal_name", text = "Kayak")
+    }
+
+    @Test
+    fun moneyForAGoalComesBack() = tileTest(tile = "savings") {
+        onNodeWithTag("goal_Japan trip").performClick()
+        awaitLoadedDestination("savings_goal_content")
+        onNodeWithTag("goal_add_money").performClick()
+        keeps(field = "savings_amount", text = "60")
+    }
+
+    @Test
+    fun anEditedChoreComesBackOverTheNewestVersion() = appTest {
+        val chore = nest.tasks.value.first { !it.completed }
+        onNodeWithTag("navigation_plan").performClick()
+        awaitLoadedDestination("tasks_content")
+        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_actions_${chore.id}"))
+        onNodeWithTag("task_actions_${chore.id}").performClick()
+        onNodeWithText("Edit").performClick()
+        awaitTag("task_title")
+        onNodeWithTag("task_title").performTextReplacement("Water the tall plants")
+        app.restart(test = this) {
+            nest.tasks.value = nest.tasks.value.map { task ->
+                if (task.id == chore.id) task.copy(assigneeId = DemoHouseholdStore.SAM) else task
+            }
+        }
+        awaitTag("task_title")
+        onNodeWithTag("task_title").assertTextContains("Water the tall plants")
+        onNodeWithText(CHANGED).assertExists()
+        onNodeWithTag("save_task").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            nest.tasks.value.any {
+                it.id == chore.id &&
+                    it.title == "Water the tall plants" &&
+                    it.assigneeId == DemoHouseholdStore.SAM
+            }
+        }
+    }
+
+    @Test
+    fun aDeletedChoreLeavesJustThePage() = appTest {
+        val chore = nest.tasks.value.first { !it.completed }
+        onNodeWithTag("navigation_plan").performClick()
+        awaitLoadedDestination("tasks_content")
+        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_actions_${chore.id}"))
+        onNodeWithTag("task_actions_${chore.id}").performClick()
+        onNodeWithText("Edit").performClick()
+        awaitTag("task_title")
+        app.restart(test = this) {
+            nest.tasks.value = nest.tasks.value.filterNot { it.id == chore.id }
+        }
+        awaitLoadedDestination("tasks_content")
+        onNodeWithTag("task_title").assertDoesNotExist()
+    }
+
+    @Test
+    fun anotherHouseholdStartsAfresh() = appTest {
+        openMoney()
+        startExpense(title = "Fish market")
+        app.restart(test = this) { selected = flat.context.id }
+        awaitLoadedDestination("home_content")
+        onNodeWithTag("expense_title").assertDoesNotExist()
+        openMoney()
+        onNodeWithTag("expense_title").assertDoesNotExist()
+        startExpense(title = "")
+        onNodeWithText("Fish market").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTappedNotificationWinsOverThePlace() = appTest {
+        openMoney()
+        startExpense(title = "Fish market")
+        try {
+            app.restart(test = this) {
+                PendingPush.open(householdId = nest.context.id, route = "tasks")
+            }
+            awaitLoadedDestination("tasks_content")
+        } finally {
+            PendingPush.clear()
+        }
+    }
+
+    @Test
+    fun onlyTheSamePersonComesBackToThePlace() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            val sessions = SessionRecoveryFixtureViewModel()
+            try {
+                setContent { app.App { SessionApp(sessions = sessions) } }
+                runOnIdle { sessions.state.value = signedIn(userId = "alex") }
+                openMoney()
+                startExpense(title = "Fish market")
+                // The page waits while the session and the household are being read.
+                app.restart(test = this) { sessions.state.value = SessionState() }
+                waitForIdle()
+                runOnIdle { sessions.state.value = signedIn(userId = "alex") }
+                awaitTag("expense_title")
+                onNodeWithTag("expense_title").assertTextContains("Fish market")
+
+                app.restart(test = this) {
+                    sessions.state.value = SessionState(stage = SessionStageUi.SIGNED_OUT)
+                }
+                waitForIdle()
+                runOnIdle { sessions.state.value = signedIn(userId = "sam") }
+                awaitLoadedDestination("home_content")
+                openMoney()
+                startExpense(title = "")
+                onNodeWithText("Fish market").assertDoesNotExist()
+            } finally {
+                sessions.viewModelScope.cancel()
+            }
+        }
+
+    /** The same nesting as LauncherHost, over the demo household. */
+    @Composable
+    private fun SessionApp(sessions: SessionRecoveryFixtureViewModel) {
+        LoomTheme(ThemeMode.LIGHT) {
+            SessionScreen(
+                viewModel = sessions,
+                signedOutContent = { Text("Login") },
+                authenticatedContent = { userId, _, _, _, _ ->
+                    key(userId) { Portal() }
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun Portal() {
+        DemoPortalHost(
+            stores = listOf(nest, flat).associateBy { it.context.id },
+            selectedId = selected,
+            onSelect = { selected = it },
+            onSignOut = {},
+        )
+    }
+
+    private fun signedIn(userId: String): SessionState =
+        SessionState(stage = SessionStageUi.READY, userId = userId, context = nest.context)
+
+    private fun appTest(test: ComposeUiTest.() -> Unit) =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            setContent { app.App { LoomTheme(ThemeMode.LIGHT) { Portal() } } }
+            awaitLoadedDestination("home_content")
+            test()
+        }
+
+    private fun tileTest(tile: String, test: ComposeUiTest.() -> Unit) = appTest {
+        onNodeWithTag("navigation_house").performClick()
+        awaitLoadedDestination("house_content")
+        onNodeWithTag("house_content").performScrollToNode(hasTestTag("house_$tile"))
+        onNodeWithTag("house_$tile").performClick()
+        awaitLoadedDestination("${tile}_content")
+        test()
+    }
+
+    private fun ComposeUiTest.keeps(field: String, text: String) {
+        awaitTag(field)
+        onNodeWithTag(field).performTextReplacement(text)
+        app.restart(test = this)
+        awaitTag(field)
+        onNodeWithTag(field).assertTextContains(text)
+    }
+
+    private fun ComposeUiTest.openMoney() {
+        awaitTag("navigation_money")
+        onNodeWithTag("navigation_money").performClick()
+        awaitLoadedDestination("expenses_content")
+    }
+
+    private fun ComposeUiTest.startExpense(title: String) {
+        onNodeWithTag("add_expense").performClick()
+        awaitTag("expense_title")
+        if (title.isEmpty()) return
+        onNodeWithTag("expense_title").performTextInput(title)
+        onNodeWithTag("expense_amount").performScrollTo().performTextInput("12.50")
+    }
+
+    private fun ComposeUiTest.awaitTag(tag: String) {
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForIdle()
+    }
+
+    private companion object {
+        const val CHANGED = "This changed while you were away. Check it before you save."
+    }
+}

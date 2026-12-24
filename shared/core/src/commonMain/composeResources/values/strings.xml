@@ -20,6 +20,7 @@
     <string name="icon_add">Add</string>
     <string name="icon_next">Next</string>
     <string name="icon_done">Done</string>
+    <string name="ui_changed_while_away">This changed while you were away. Check it before you save.</string>
     <string name="error_no_connection">Check your connection and try again.</string>
     <string name="error_not_authenticated">Please sign in again.</string>
     <string name="error_access_denied">You don’t have permission to do that.</string>

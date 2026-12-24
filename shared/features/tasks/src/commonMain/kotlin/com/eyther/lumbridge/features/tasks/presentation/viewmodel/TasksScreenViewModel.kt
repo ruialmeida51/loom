@@ -1,17 +1,20 @@
 package com.eyther.lumbridge.features.tasks.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -44,14 +47,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
 
 private const val TAG = "TasksScreenViewModel"
+
+// Stands for the chore being added, which has no id yet.
+private const val NEW_TASK_DRAFT = "new"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TasksScreenViewModel(
@@ -64,8 +72,10 @@ class TasksScreenViewModel(
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : TasksScreenViewModelContract() {
 
+    @Serializable
     private data class InnerInputState(
         val title: String = "",
         val date: LocalDate = LocalDate.parse(todayIso()),
@@ -82,6 +92,11 @@ class TasksScreenViewModel(
     private var undoExpiryJob: Job? = null
 
     private val inputState = MutableStateFlow(InnerInputState())
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { if (state.value.showAdd) inputState.value else null },
+    )
 
     private val mutableState = MutableStateFlow(
         TasksState(
@@ -125,6 +140,7 @@ class TasksScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { result -> result.getOrNull()?.let(::restoreEditedTask) }
                 .map { it to todayIso(context.timeZone) }
                 .updateState(state) { (result, currentDate) ->
                     val current = withToday(currentDate)
@@ -148,6 +164,10 @@ class TasksScreenViewModel(
 
     override val state = mutableState.asStateFlow()
 
+    init {
+        if (savedDraft.restoresNewRecord) openForm(task = null, initial = InnerInputState())
+    }
+
     override fun onAddSheetVisibilityChanged(value: Boolean) {
         logManager.debug(TAG, "📝 onAddSheetVisibilityChanged(value($value))")
 
@@ -158,15 +178,19 @@ class TasksScreenViewModel(
             val today = LocalDate.parse(todayIso(context.timeZone))
             // Adding while a later day is open means adding to that day.
             val planned = state.value.selectedDay > today
-            inputState.value = InnerInputState(
-                date = if (planned) state.value.selectedDay else today,
-                hasDueDate = planned,
+            openForm(
+                task = null,
+                initial = InnerInputState(
+                    date = if (planned) state.value.selectedDay else today,
+                    hasDueDate = planned,
+                ),
             )
+            return
         }
 
         mutableState.update { oldState ->
             oldState.copy(
-                showAdd = value,
+                showAdd = false,
                 formError = null,
                 editingTask = null,
             )
@@ -177,10 +201,15 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onEditRequested(task(${task.id}))")
 
         if (state.value.busy) return
+        editTask(task = task)
+    }
+
+    private fun editTask(task: TaskDomain) {
         showCurrentDay()
         val due = task.dueAt?.toLocalDateTime(TimeZone.of(context.timeZone))
-        inputState.value =
-            InnerInputState(
+        openForm(
+            task = task,
+            initial = InnerInputState(
                 title = task.title,
                 date = due?.date ?: LocalDate.parse(todayIso(context.timeZone)),
                 // The form picks hours and minutes; a stored due time can carry seconds.
@@ -191,14 +220,32 @@ class TasksScreenViewModel(
                 notificationEnabled = task.notificationEnabled,
                 assigneeId = task.assigneeId,
                 takesTurns = task.takesTurns,
-            )
+            ),
+        )
+    }
+
+    /** Opens the form with [initial], or with what was typed before the app was closed. */
+    private fun openForm(task: TaskDomain?, initial: InnerInputState) {
+        val draft = savedDraft.open(
+            recordId = task?.id ?: NEW_TASK_DRAFT,
+            isNew = task == null,
+            initial = initial,
+        )
+        inputState.value = draft.input
         mutableState.update { oldState ->
             oldState.copy(
                 showAdd = true,
-                formError = null,
+                formError = draft.notice,
                 editingTask = task,
             )
         }
+    }
+
+    /** A chore deleted in the meantime leaves just the page. */
+    private fun restoreEditedTask(items: List<TaskDomain>) {
+        val task = items.firstOrNull { it.id == savedDraft.restoredRecordId }
+        if (task != null) editTask(task = task)
+        savedDraft.discardRestored()
     }
 
     override fun onTitleChanged(value: String) {

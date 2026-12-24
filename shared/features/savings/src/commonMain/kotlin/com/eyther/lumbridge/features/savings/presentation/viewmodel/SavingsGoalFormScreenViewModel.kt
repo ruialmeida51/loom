@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.savings.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -12,6 +13,7 @@ import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.model.toAmountInput
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 private const val TAG = "SavingsGoalFormScreenViewModel"
 
@@ -39,7 +42,9 @@ class SavingsGoalFormScreenViewModel(
     private val saveSavingsGoalUseCase: SaveSavingsGoalUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : SavingsGoalFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val name: String = "",
         val amount: String = "",
@@ -49,8 +54,17 @@ class SavingsGoalFormScreenViewModel(
     )
 
     private val inputState = MutableStateFlow(InnerInputState())
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
     private val mutableState = MutableStateFlow(
-        SavingsGoalFormState(currency = context.currency, today = today(context.timeZone)),
+        SavingsGoalFormState(
+            currency = context.currency,
+            today = today(context.timeZone),
+            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+        ),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
@@ -119,6 +133,7 @@ class SavingsGoalFormScreenViewModel(
                     remindMonthly = input.remindMonthly,
                 ),
             )
+            if (result is AppResult.Success) savedDraft.finish()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -173,6 +188,15 @@ class SavingsGoalFormScreenViewModel(
         if (!state.value.busy) inputState.update(change)
     }
 
+    private fun SavingsGoalDomain.toInput(): InnerInputState =
+        InnerInputState(
+            name = name,
+            amount = targetMinor.toAmountInput(currency = context.currency),
+            icon = icon,
+            targetMonth = targetMonth,
+            remindMonthly = remindMonthly,
+        )
+
     private suspend fun loadForm(state: MutableStateFlow<SavingsGoalFormState>) {
         val goalId = params.goalId
         // How many people could save only fills the hint, so a new goal never waits on it.
@@ -182,7 +206,9 @@ class SavingsGoalFormScreenViewModel(
             ?.count { it.active }
             ?: 1
         val result = if (goalId == null) {
-            AppResult.Success(SavingsGoalDomain(id = newId(), name = ""))
+            AppResult.Success(
+                SavingsGoalDomain(id = savedDraft.restoredRecordId ?: newId(), name = ""),
+            )
         } else {
             safeCall {
                 delayAtLeast { getSavingsGoalsStreamUseCase().first().getOrThrow() }
@@ -193,20 +219,18 @@ class SavingsGoalFormScreenViewModel(
         when (result) {
             is AppResult.Success -> {
                 val goal = result.value
-                if (goalId != null)
-                    inputState.value = InnerInputState(
-                        name = goal.name,
-                        amount = goal.targetMinor.toAmountInput(currency = context.currency),
-                        icon = goal.icon,
-                        targetMonth = goal.targetMonth,
-                        remindMonthly = goal.remindMonthly,
-                    )
+                val draft = savedDraft.open(
+                    recordId = goal.id,
+                    isNew = goalId == null,
+                    initial = if (goalId == null) inputState.value else goal.toInput(),
+                )
+                inputState.value = draft.input
                 state.update { oldState ->
                     oldState.copy(
                         goal = goal,
                         peopleCount = peopleCount,
                         loading = false,
-                        error = null,
+                        error = draft.notice,
                     )
                 }
             }

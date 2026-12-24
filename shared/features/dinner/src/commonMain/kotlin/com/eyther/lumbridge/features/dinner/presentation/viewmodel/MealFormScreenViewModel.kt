@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.dinner.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -10,6 +11,7 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.dinner.domain.errors.DinnerError
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
 private const val TAG = "MealFormScreenViewModel"
 
@@ -38,7 +41,9 @@ class MealFormScreenViewModel(
     private val saveMealUseCase: SaveMealUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : MealFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val name: String = "",
         val minutes: Int? = null,
@@ -48,10 +53,21 @@ class MealFormScreenViewModel(
         val notes: String = "",
     )
 
-    // One id for every try, so a lost answer never saves the meal twice.
-    private val newMealId = newId()
     private val inputState = MutableStateFlow(InnerInputState())
-    private val mutableState = MutableStateFlow(MealFormState(userId = context.userId))
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
+
+    // One id for every try, so a lost answer never saves the meal twice.
+    private val newMealId = restoredNewId() ?: newId()
+    private val mutableState = MutableStateFlow(
+        MealFormState(
+            userId = context.userId,
+            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+        ),
+    )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
                 copy(
@@ -175,6 +191,7 @@ class MealFormScreenViewModel(
                     notes = input.notes,
                 ),
             )
+            if (result is AppResult.Success) savedDraft.finish()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -229,6 +246,9 @@ class MealFormScreenViewModel(
         if (!state.value.busy) inputState.update(change)
     }
 
+    private fun restoredNewId(): String? =
+        if (params.mealKey == null) savedDraft.restoredRecordId else null
+
     private suspend fun loadForm(state: MutableStateFlow<MealFormState>) {
         val mealKey = params.mealKey
         val result = safeCall {
@@ -242,13 +262,18 @@ class MealFormScreenViewModel(
         when (result) {
             is AppResult.Success -> {
                 val (meal, members) = result.value
-                if (mealKey != null) inputState.value = meal.toInput()
+                val draft = savedDraft.open(
+                    recordId = mealKey ?: newMealId,
+                    isNew = mealKey == null,
+                    initial = if (mealKey == null) inputState.value else meal.toInput(),
+                )
+                inputState.value = draft.input
                 state.update { oldState ->
                     oldState.copy(
                         meal = meal,
                         members = members.filter { it.active }.toImmutableList(),
                         loading = false,
-                        error = null,
+                        error = draft.notice,
                     )
                 }
             }

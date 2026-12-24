@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.savings.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -11,6 +12,7 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.model.toAmountInput
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 private const val TAG = "SavingsEntryFormScreenViewModel"
 
@@ -38,7 +41,9 @@ class SavingsEntryFormScreenViewModel(
     private val addSavingsEntryUseCase: AddSavingsEntryUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : SavingsEntryFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val memberId: String,
         val happenedOn: LocalDate,
@@ -47,17 +52,24 @@ class SavingsEntryFormScreenViewModel(
         val note: String = "",
     )
 
-    // The same id on every try, so a lost answer never counts the money twice.
-    private val entryId = newId()
     private val inputState = MutableStateFlow(
         InnerInputState(memberId = context.userId, happenedOn = today(context.timeZone)),
     )
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
+
+    // The same id on every try, so a lost answer never counts the money twice.
+    private val entryId = savedDraft.restoredRecordId ?: newId()
     private val mutableState = MutableStateFlow(
         SavingsEntryFormState(
             userId = context.userId,
             currency = context.currency,
             today = today(context.timeZone),
             takingOut = params.takingOut,
+            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -134,6 +146,7 @@ class SavingsEntryFormScreenViewModel(
                 ),
                 monthly = current.canRepeat && current.monthly,
             )
+            if (result is AppResult.Success) savedDraft.finish()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -200,6 +213,10 @@ class SavingsEntryFormScreenViewModel(
                 goal to members
             }
         }
+        if (result is AppResult.Success)
+            inputState.value = savedDraft
+                .open(recordId = entryId, isNew = true, initial = inputState.value)
+                .input
         state.update { oldState ->
             when (result) {
                 is AppResult.Success -> {

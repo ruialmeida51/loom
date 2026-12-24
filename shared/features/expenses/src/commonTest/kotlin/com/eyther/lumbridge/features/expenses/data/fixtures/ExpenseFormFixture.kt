@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
@@ -239,7 +240,9 @@ class ExpenseFormFixture {
             override suspend fun latestRate(from: String, to: String): AppResult<String> = rateResult
         }
 
-    fun viewModel(): ExpenseFormScreenViewModel =
+    fun viewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): ExpenseFormScreenViewModel =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase =
                 GetExpenseReceiptUseCase(expenseReceiptDataSource = receipts),
@@ -267,6 +270,7 @@ class ExpenseFormFixture {
             trackAnalyticsEventUseCase =
                 TrackAnalyticsEventUseCase(analyticsDataSource = analytics),
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
 
     fun detailsViewModel(): ExpenseDetailsScreenViewModel =

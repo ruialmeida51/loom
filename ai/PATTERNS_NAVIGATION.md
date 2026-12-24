@@ -12,6 +12,9 @@ A page that saves without a sheet over it sets `backEnabled` and `BusyNavigation
 it ends its ViewModel and the write with it. Redirects (a notification, another tab) are a
 typed `RedirectTo` in VM state: a private `HandleRedirects` navigates and reports it as handled.
 Use HorizontalSlideNavDisplay within feature flows and DefaultNavDisplay for peer roots.
+The place survives the system closing the app, so nothing above a Host may be keyed by an object that is new in every
+process (a graph, a ViewModel): key by the values it was built from, as PortalHost does with the household's details.
+A choice of view inside a page, such as a tab, is `rememberSaveable`. RestoredPlaceUiTest shows how to test it.
 System/predictive Back and toolbar Back use the same direction. Back on peer roots returns Home;
 only Home exits. Sheet cancel/Back never commits a draft or removes the parent form.
 Close a sheet before navigating. Insets belong to the host toolbar/scaffold and are consumed once.

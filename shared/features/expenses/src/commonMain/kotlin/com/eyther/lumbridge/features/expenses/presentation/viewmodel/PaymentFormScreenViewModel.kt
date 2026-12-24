@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -11,6 +12,8 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
@@ -26,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 private const val TAG = "PaymentFormScreenViewModel"
 
@@ -37,7 +41,9 @@ class PaymentFormScreenViewModel(
     private val saveSettlementUseCase: SaveSettlementUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : PaymentFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val from: String,
         val to: String = "",
@@ -45,13 +51,22 @@ class PaymentFormScreenViewModel(
         val occurredOn: LocalDate,
     )
 
-    private val paymentId: String = params.paymentId ?: newId()
     private var initialized: Boolean = false
     private val inputState = MutableStateFlow(
         InnerInputState(from = context.userId, occurredOn = today(context.timeZone)),
     )
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        currentInput = { inputState.value },
+    )
+    private val paymentId: String = params.paymentId ?: savedDraft.restoredRecordId ?: newId()
     private val mutableState = MutableStateFlow(
-        PaymentFormState(userId = context.userId, today = today(context.timeZone)),
+        PaymentFormState(
+            userId = context.userId,
+            today = today(context.timeZone),
+            redirectTo = if (savedDraft.wasFinished) RedirectTo.Saved else null,
+        ),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
@@ -141,6 +156,7 @@ class PaymentFormScreenViewModel(
                 if (before == null) recordSettlementUseCase(settlement = payment).getOrThrow()
                 else saveSettlementUseCase(settlement = payment).getOrThrow()
             }
+            if (result is AppResult.Success) savedDraft.finish()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
@@ -194,11 +210,14 @@ class PaymentFormScreenViewModel(
         when (result) {
             is AppResult.Success -> {
                 val data = result.value
+                var notice: TextResource? = null
                 if (!initialized) {
                     val payment = data.settlement
                     val suggestion = params.suggestion
-                    inputState.update { oldState ->
-                        oldState.copy(
+                    val draft = savedDraft.open(
+                        recordId = paymentId,
+                        isNew = payment == null,
+                        initial = inputState.value.copy(
                             from = payment?.from ?: suggestion?.from ?: context.userId,
                             to = payment?.to
                                 ?: suggestion?.to
@@ -215,9 +234,11 @@ class PaymentFormScreenViewModel(
                                         .inputText()
                                 }
                                 .orEmpty(),
-                            occurredOn = payment?.occurredOn ?: oldState.occurredOn,
-                        )
-                    }
+                            occurredOn = payment?.occurredOn ?: inputState.value.occurredOn,
+                        ),
+                    )
+                    inputState.value = draft.input
+                    notice = draft.notice
                     initialized = true
                 }
                 state.update { oldState ->
@@ -227,7 +248,7 @@ class PaymentFormScreenViewModel(
                         members = data.members.toImmutableList(),
                         paymentHandles = data.paymentHandles,
                         loading = false,
-                        error = null,
+                        error = notice,
                     )
                 }
             }

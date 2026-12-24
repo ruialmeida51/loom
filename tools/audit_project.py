@@ -104,7 +104,10 @@ for source in (ROOT / 'shared').rglob('*.kt'):
                 issues.append(f'Prepare filtered/grouped/ordered collections in presentation state: {path}')
             if re.search(r'\.(?:csv|canManage)\s*\(', text):
                 issues.append(f'Export generation and domain permissions do not belong in screens: {path}')
-        if '@Serializable' in text and not any(imp.endswith('.NavDestination') for imp in imports):
+        # A form's saved draft (core's SavedDraft) stays in the app's own saved state, never on a wire.
+        saved_draft = '/presentation/viewmodel/' in str(source) or source.name == 'SavedDraft.kt'
+        navigation = any(imp.endswith('.NavDestination') for imp in imports)
+        if '@Serializable' in text and not navigation and not saved_draft:
             transport_count += 1
             # What a phone keeps for itself has no server on the other side to agree names with.
             local = '/data/local/model/' in str(source)
