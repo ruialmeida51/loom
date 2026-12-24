@@ -3,7 +3,6 @@ from contextlib import contextmanager
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy import ndimage
 
 from easel import HEIGHT, SCALE, WIDTH, rgb
 
@@ -141,7 +140,7 @@ class Brush:
         shift = np.minimum(depth / 9, 1) * wave * np.sin(depth / (3.2 + depth * 0.03))
         up = np.clip(((shore - depth / squash) * SCALE).astype(int), 0, now.shape[0] - 1)
         along = np.clip(columns + (shift * SCALE).astype(int), 0, now.shape[1] - 1)
-        seen = np.where(depth / squash < shore, True, False) & thing[up, along]
+        seen = (depth / squash < shore) & thing[up, along]
         above = now[up, along]
         for real, wet in colours.items():
             now[rows[0, 0]:][seen & np.all(above == rgb(real).astype("uint8"), -1)] = rgb(wet)

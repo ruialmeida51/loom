@@ -10,13 +10,13 @@ import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
+import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleRow
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.notes.domain.model.HouseActivityDomain
 import com.eyther.lumbridge.features.notes.domain.model.HouseActivityKindDomain
 import com.eyther.lumbridge.features.notes.presentation.components.HouseActivityRow
 import com.eyther.lumbridge.features.notes.presentation.model.HouseActivityUi
-import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals

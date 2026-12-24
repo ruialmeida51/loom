@@ -194,7 +194,7 @@ There is also another staircase. Obviously.</string>
     <string name="rule_no_kind_twice">The cabinet in the hall</string>
     <string name="rule_no_kind_twice_does">Every kind of hand works only once</string>
     <string name="rule_one_kind_only">The left sock</string>
-    <string name="rule_one_kind_only_does">Your first hand decides. He has trust issues</string>
+    <string name="rule_one_kind_only_does">Your first hand decides. He walks out on any other kind</string>
     <string name="rule_five_cards_only">All the fairy lights</string>
     <string name="rule_five_cards_only_does">Five cards or nothing</string>
     <string name="rule_no_swaps">A lid, nailed shut</string>
@@ -210,7 +210,7 @@ There is also another staircase. Obviously.</string>
     <string name="rule_cards_taken">Lights over the garden</string>
     <string name="rule_cards_taken_does">They take two of your cards after every hand</string>
     <string name="rule_small_cards_asleep">Nanny</string>
-    <string name="rule_small_cards_asleep_does">2, 3, 4 and 5 are in bed. She will not discuss it</string>
+    <string name="rule_small_cards_asleep_does">2, 3, 4 and 5 are in bed and count for nothing</string>
     <string name="rule_kinds_forgotten">The eye in the wall</string>
     <string name="rule_kinds_forgotten_does">The hand you play loses a level</string>
     <string name="rule_more_points">Something very large</string>
@@ -218,7 +218,7 @@ There is also another staircase. Obviously.</string>
     <string name="rule_charm_naps">The ghost of room 6</string>
     <string name="rule_charm_naps_does">One of your charms dozes off before every hand. Tough crowd</string>
     <string name="rule_suit_changes">The landlord</string>
-    <string name="rule_suit_changes_does">A different suit is in arrears every hand. Now it is %1$s</string>
+    <string name="rule_suit_changes_does">A different suit is behind on rent every hand and does not count. Now %1$s</string>
     <string name="rule_charms_nap">The understudy</string>
     <string name="rule_charms_nap_does">Two of your charms doze off before every hand. You can see why</string>
     <string name="rule_double_points">The top stair itself</string>
@@ -366,7 +366,7 @@ There is also another staircase. Obviously.</string>
     <string name="charm_paper_clip_does">%1$s buttons for every swap you did not use on a stair</string>
     <string name="charm_paper_clip_tag">Unused %1$s</string>
     <string name="charm_mothball">Mothball</string>
-    <string name="charm_mothball_does">Sells for %1$s buttons more after every stair. Contributes nothing. Like a brother-in-law</string>
+    <string name="charm_mothball_does">Sells for %1$s buttons more after every stair. Contributes nothing. Calls it investing</string>
     <string name="charm_mothball_tag">Worth +%1$s</string>
     <string name="charm_octopus">Bath octopus</string>
     <string name="charm_octopus_does">You hold %1$s card more. Eight arms, no job</string>

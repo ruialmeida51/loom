@@ -95,7 +95,7 @@ internal class StoryDrawing(
         )
         if (boss == DustDomain.DUKE && !asleep) {
             drawPortrait(
-                name = DUKE_PORTRAIT,
+                name = DukePortrait,
                 feet = DukeFeet - Offset(x = 0f, y = hop),
                 scale = if (talking) 0.72f else 0.62f,
             )

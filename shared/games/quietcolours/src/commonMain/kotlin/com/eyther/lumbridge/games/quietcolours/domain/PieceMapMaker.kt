@@ -37,7 +37,7 @@ internal class PieceMapMaker(
             }
 
         return PieceMapDomain(
-            owners = ShortArray(owners.size) { owners[it].toShort() },
+            owners = owners,
             width = width,
             pointsPerUnit = pointsPerUnit,
             spots = (0 until pieceCount).map(::spot),

@@ -198,7 +198,7 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
     private fun DrawScope.drawEyes(pose: CatPose, colour: Color, alpha: Float) {
         val tall = if (pose.inAir) 4f else 3.6f
         // Wide open when there is nothing under its feet, and unimpressed when there is.
-        val open = if (pose.inAir) 300f else 205f
+        val openDegrees = if (pose.inAir) 300f else 205f
         for (x in EyesAt) {
             if (pose.blinks) {
                 drawLine(
@@ -209,8 +209,22 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
                 )
             } else {
                 val at = Offset(x = x, y = -23.5f)
-                drawEye(at = at, wide = 3.6f, tall = tall, open = open, colour = colour, alpha)
-                drawEye(at.copy(x = x + 1), wide = 1f, tall = 2.8f, open = open, FurColour, alpha)
+                drawEye(
+                    at = at,
+                    wide = 3.6f,
+                    tall = tall,
+                    openDegrees = openDegrees,
+                    colour = colour,
+                    alpha = alpha,
+                )
+                drawEye(
+                    at = at.copy(x = x + 1),
+                    wide = 1f,
+                    tall = 2.8f,
+                    openDegrees = openDegrees,
+                    colour = FurColour,
+                    alpha = alpha,
+                )
             }
         }
     }
@@ -219,13 +233,13 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         at: Offset,
         wide: Float,
         tall: Float,
-        open: Float,
+        openDegrees: Float,
         colour: Color,
         alpha: Float,
     ) = drawArc(
         color = colour,
-        startAngle = STRAIGHT_DOWN - open / 2,
-        sweepAngle = open,
+        startAngle = STRAIGHT_DOWN - openDegrees / 2,
+        sweepAngle = openDegrees,
         useCenter = false,
         topLeft = at - Offset(x = wide, y = tall),
         size = Size(width = wide * 2, height = tall * 2),

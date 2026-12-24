@@ -16,7 +16,7 @@
     <string name="story_opening_4">Dust is mostly dead skin, darling. Yours. We are family.</string>
     <string name="story_opening_5">Shall I scald him?</string>
     <string name="story_opening_6">Not yet, Brenda.</string>
-    <string name="story_kitchen_boss_1">I am Big Bun. I collect for the Duke. Biscuits or kneecaps, your choice.</string>
+    <string name="story_kitchen_boss_1">I am Big Bun. I collect for the Duke. Biscuits or furniture, your choice.</string>
     <string name="story_kitchen_boss_2">He looks tense. A little boiling water?</string>
     <string name="story_kitchen_boss_3">Not yet, Brenda.</string>
     <string name="story_kitchen_clean_1">Take your lid. He never pays me either.</string>
@@ -89,7 +89,7 @@
     <string name="dust_nurse">Nurse Lint</string>
     <string name="dust_sneak">Sneak</string>
     <string name="met_bunny">Dust bunnies. They say it is only a loan.</string>
-    <string name="met_crumb">Crumbs. One brain between them. Brenda likes a crowd.</string>
+    <string name="met_crumb">Crumbs. One plan between them. Brenda likes a crowd.</string>
     <string name="met_sock">Socks on the run. Keep somebody near the end.</string>
     <string name="met_bundle">A bundle falls apart into crumbs.</string>
     <string name="met_clump">Clumps are thick. Spines bounce off, light goes through.</string>
@@ -97,7 +97,7 @@
     <string name="met_nurse">Nurse Lint lost her licence. She patches them up anyway.</string>
     <string name="met_sneak">Sneaks owe money everywhere. Only Dolores finds them.</string>
     <string name="met_big_bun">Every hit shakes more crumbs out of Big Bun.</string>
-    <string name="met_left_sock">The Left Sock dashes when it sees its ex. Nothing slows it down then.</string>
+    <string name="met_left_sock">The Left Sock dashes when he sees his ex. Nothing slows him down then.</string>
     <string name="met_duke">The Duke is a dreadful bore. Helpers nod off. Tap them awake.</string>
     <string name="hint_build">Tap a plus and pick who stands there</string>
     <string name="hint_start">Ready? Let the first wave in</string>

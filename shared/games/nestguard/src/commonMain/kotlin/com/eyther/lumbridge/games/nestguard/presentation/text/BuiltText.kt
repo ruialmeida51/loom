@@ -12,7 +12,7 @@ import com.eyther.lumbridge.games.nestguard.generated.resources.spot_way
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.SpotGlance
 import org.jetbrains.compose.resources.stringResource
 
-/** Who stands there and how far they got, such as Pip, level 2. */
+/** Who stands there and how far they got, such as Brenda, level 2. */
 @Composable
 internal fun BuiltDomain.titleText(): String {
     val name = stringResource(helper.nameText)

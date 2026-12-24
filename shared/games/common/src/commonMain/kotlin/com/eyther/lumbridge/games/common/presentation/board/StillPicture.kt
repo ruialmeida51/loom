@@ -32,12 +32,14 @@ class StillPicture {
         val current = if (kept != null && kept.fits(area = area, key = key, screen = screen)) {
             kept
         } else {
-            paint(area = area, key = key, margin = margin, paint = paint).also { painted = it }
+            paintOnce(area = area, key = key, margin = margin, paint = paint)
+                .also { painted = it }
         }
         withTransform(
             transformBlock = {
                 translate(left = area.left, top = area.top)
-                scale(scaleX = 1 / current.unit, scaleY = 1 / current.unit, pivot = Offset.Zero)
+                val unitsPerPixel = 1 / current.pixelsPerUnit
+                scale(scaleX = unitsPerPixel, scaleY = unitsPerPixel, pivot = Offset.Zero)
             },
         ) {
             // Pixel on pixel, so there is nothing to smooth out.
@@ -49,14 +51,14 @@ class StillPicture {
         }
     }
 
-    private fun DrawScope.paint(
+    private fun DrawScope.paintOnce(
         area: Rect,
         key: Any?,
         margin: Float,
         paint: DrawScope.() -> Unit,
     ): Painted {
-        val unit = size.width / area.width
-        val edge = ceil(margin * unit).toInt()
+        val pixelsPerUnit = size.width / area.width
+        val edge = ceil(margin * pixelsPerUnit).toInt()
         val image = ImageBitmap(
             width = ceil(size.width).toInt() + edge * 2,
             height = ceil(size.height).toInt() + edge * 2,
@@ -70,8 +72,11 @@ class StillPicture {
         ) {
             withTransform(
                 transformBlock = {
-                    translate(left = edge - area.left * unit, top = edge - area.top * unit)
-                    scale(scaleX = unit, scaleY = unit, pivot = Offset.Zero)
+                    translate(
+                        left = edge - area.left * pixelsPerUnit,
+                        top = edge - area.top * pixelsPerUnit,
+                    )
+                    scale(scaleX = pixelsPerUnit, scaleY = pixelsPerUnit, pivot = Offset.Zero)
                 },
                 drawBlock = paint,
             )
@@ -79,7 +84,7 @@ class StillPicture {
         image.finish()
         return Painted(
             image = image,
-            unit = unit,
+            pixelsPerUnit = pixelsPerUnit,
             edge = edge,
             area = area,
             key = key,
@@ -90,7 +95,7 @@ class StillPicture {
     /** @param edge the margin in pixels. */
     private class Painted(
         val image: ImageBitmap,
-        val unit: Float,
+        val pixelsPerUnit: Float,
         val edge: Int,
         private val area: Rect,
         private val key: Any?,

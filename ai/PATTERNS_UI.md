@@ -16,9 +16,10 @@ never annotate mutable types as immutable. Filtering/mapping belongs outside com
 resource resolution stays in composition so language changes update copy immediately.
 
 `config/compose-stability.conf` tells Compose which types from other libraries never change, such as
-dates. `-PloomComposeReports=true` on any compile writes what Compose can skip, and what it calls
+dates, and that read-only collections are compared by what they hold. `-PloomComposeReports=true` on any compile writes what Compose can skip, and what it calls
 unstable, to `build/compose-reports`. Look there before restructuring a screen for speed. Nothing
 may ask for frames once a page is still: animate while loading or while something happens only.
+Games follow [their own rules](../docs/games/shared-kit.md#battery) for decoration.
 
 Checkbox/composer/pending rows reserve identical leading and text geometry. Keep one composer
 node across commits; writes are serial in entry order. Insets and focus are behavior, not decoration.

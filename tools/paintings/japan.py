@@ -250,7 +250,6 @@ def alley(p):
     p.box(x - 10, y - 5, 7, 7, c["paper"]); p.box(x + 3, y - 5, 7, 7, c["paper"])
     p.round(x, y - 60, 9, 11, c["beam"])
     top, half = (x + 2, y - 104), 43
-    rim = [(x + 2 + half * np.cos(a), y - 66 - 9 * np.sin(a)) for a in np.linspace(np.pi, 2 * np.pi, 9)]
     rim = [(px, y - 68 + 7 * np.sin((px - x) / half * 1.5 + 1.57)) for px in np.linspace(x + 2 - half, x + 2 + half, 9)]
     for k in range(8):
         p.shape([top, rim[k], between(rim[k], rim[k + 1], .5) + np.array([0, -2.5]), rim[k + 1]], c["umbrella" if k % 2 else "umbrellashade"])
@@ -409,7 +408,6 @@ def village(p):
             high, wide = tall * 0.17, 2 * half * w / n
             for i in range(n): p.box(x + w / 2 - half * w + i * wide + wide * .1, yy - high, wide * .8, high, c["light" if (i + k + lit) % 3 else "lightlow"])
             p.box(x + w * (.5 - half - .07), yy, w * (2 * half + .14), max(tall * .045, 3), c["thatchdark"])
-        n = 3
         p.box(x + w * .06, y - wall * .86, w * .88, wall * .86, c["wall"])
         p.box(x + w * .4, y - wall * .8, w * .2, wall * .8, c["wooddark"])
         for a in (.12, .68): p.box(x + w * a, y - wall * .7, w * .2, wall * .42, c["light"])

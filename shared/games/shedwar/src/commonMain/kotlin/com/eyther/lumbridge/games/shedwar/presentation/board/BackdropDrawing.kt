@@ -29,7 +29,6 @@ internal class BackdropDrawing(private val sprites: SpriteSheet) {
     private val skies = mutableMapOf<Pair<AgeDomain, Float>, Brush>()
     private val hills = mutableMapOf<Float, Path>()
 
-
     /** @param look what is in the middle of the board. Things far away move with it. */
     fun DrawScope.draw(age: AgeDomain, area: Rect, look: Float, seconds: Float) {
         val colours = age.colours
@@ -235,18 +234,18 @@ internal class BackdropDrawing(private val sprites: SpriteSheet) {
 
     private fun DrawScope.drawHills(at: Offset, colour: Color) =
         translate(left = at.x, top = 0f) {
-            drawPath(path = hills.getOrPut(at.y) { hills(at.y) }, color = colour)
+            drawPath(path = hills.getOrPut(at.y) { hillShape(at.y) }, color = colour)
         }
 
-    private fun hills(up: Float) = Path().apply {
+    private fun hillShape(y: Float) = Path().apply {
         moveTo(x = -320f, y = GROUND)
         for (hill in 0 until 8) {
             val x = -320f + hill * 150
             quadraticTo(
                 x1 = x + 75,
-                y1 = GROUND + up - 70 - hill * 31 % 40,
+                y1 = GROUND + y - 70 - hill * 31 % 40,
                 x2 = x + 150,
-                y2 = GROUND + up.coerceAtMost(0f) * 0.3f,
+                y2 = GROUND + y.coerceAtMost(0f) * 0.3f,
             )
         }
         lineTo(x = 880f, y = GROUND + 4)

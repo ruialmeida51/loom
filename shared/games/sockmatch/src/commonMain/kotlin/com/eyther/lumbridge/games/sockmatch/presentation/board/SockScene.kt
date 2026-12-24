@@ -91,9 +91,9 @@ internal class SockScene(
     override val restsFor: Duration
         get() {
             val changed = wash() !== shown
-            val busy = changed || gliding || folds.isNotEmpty() || leaving != null
-            val showy = !confetti.settled || !words.settled || shake > 0 || whirl > 0
-            return if (busy || showy) Duration.ZERO else GameScene.DRIFT
+            val socksMove = gliding || folds.isNotEmpty() || whirl > 0 || leaving != null
+            val effectsPlay = !confetti.settled || !words.settled || shake > 0
+            return if (changed || socksMove || effectsPlay) Duration.ZERO else GameScene.DRIFT
         }
 
     override fun onFrame(seconds: Float) {

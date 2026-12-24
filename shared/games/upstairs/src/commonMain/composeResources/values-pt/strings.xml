@@ -194,7 +194,7 @@ Há também outra escada. Claro que há.</string>
     <string name="rule_no_kind_twice">A máquina do corredor</string>
     <string name="rule_no_kind_twice_does">Cada tipo de mão só vale uma vez</string>
     <string name="rule_one_kind_only">A meia esquerda</string>
-    <string name="rule_one_kind_only_does">A tua primeira mão decide. Já a traíram uma vez</string>
+    <string name="rule_one_kind_only_does">A tua primeira mão decide. Outro tipo já não conta</string>
     <string name="rule_five_cards_only">As luzinhas todas</string>
     <string name="rule_five_cards_only_does">Cinco cartas ou nada</string>
     <string name="rule_no_swaps">Uma tampa pregada</string>
@@ -210,7 +210,7 @@ Há também outra escada. Claro que há.</string>
     <string name="rule_cards_taken">Luzes por cima do jardim</string>
     <string name="rule_cards_taken_does">Levam-te duas cartas depois de cada mão</string>
     <string name="rule_small_cards_asleep">A ama</string>
-    <string name="rule_small_cards_asleep_does">2, 3, 4 e 5 já estão na cama. E não se discute</string>
+    <string name="rule_small_cards_asleep_does">2, 3, 4 e 5 já estão na cama. Não contam</string>
     <string name="rule_kinds_forgotten">O olho na parede</string>
     <string name="rule_kinds_forgotten_does">A mão que jogas perde um nível</string>
     <string name="rule_more_points">Uma coisa muito grande</string>
@@ -218,7 +218,7 @@ Há também outra escada. Claro que há.</string>
     <string name="rule_charm_naps">O fantasma do quarto 6</string>
     <string name="rule_charm_naps_does">Um dos teus amuletos adormece antes de cada mão. Público difícil</string>
     <string name="rule_suit_changes">O senhorio</string>
-    <string name="rule_suit_changes_does">A cada mão, há um naipe com a renda em atraso. Agora é %1$s</string>
+    <string name="rule_suit_changes_does">A cada mão, um naipe deve a renda e não conta. Agora é %1$s</string>
     <string name="rule_charms_nap">O ator suplente</string>
     <string name="rule_charms_nap_does">Dois dos teus amuletos adormecem antes de cada mão. Percebe-se</string>
     <string name="rule_double_points">O próprio último degrau</string>
@@ -366,7 +366,7 @@ Há também outra escada. Claro que há.</string>
     <string name="charm_paper_clip_does">%1$s botões por cada troca que não usaste num degrau</string>
     <string name="charm_paper_clip_tag">Por usar %1$s</string>
     <string name="charm_mothball">Bola de naftalina</string>
-    <string name="charm_mothball_does">Vende-se por mais %1$s botões depois de cada degrau. Não faz mais nada. Como certos cunhados</string>
+    <string name="charm_mothball_does">Vende-se por mais %1$s botões depois de cada degrau. Não faz mais nada. Diz que é investimento</string>
     <string name="charm_mothball_tag">Vale +%1$s</string>
     <string name="charm_octopus">Polvo da banheira</string>
     <string name="charm_octopus_does">Tens mais %1$s carta na mão. Oito braços e nem um emprego</string>

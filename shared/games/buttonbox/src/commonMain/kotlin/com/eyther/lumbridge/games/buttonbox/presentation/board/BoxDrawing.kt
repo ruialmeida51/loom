@@ -52,7 +52,12 @@ internal class BoxDrawing(private val sprites: SpriteSheet) {
         val look = Triple(theme, board.shape, patches)
         with(picture) {
             draw(area = area, key = look) {
-                paintBox(area = area, cells = board.shape.cells, theme = theme)
+                paintBox(
+                    area = area,
+                    cells = board.shape.cells,
+                    patches = patches,
+                    theme = theme,
+                )
             }
         }
     }
@@ -60,6 +65,7 @@ internal class BoxDrawing(private val sprites: SpriteSheet) {
     private fun DrawScope.paintBox(
         area: Rect,
         cells: Collection<BoxCellDomain>,
+        patches: Set<BoxCellDomain>,
         theme: BoxThemeDomain,
     ) {
         drawLining(area = area, theme = theme)

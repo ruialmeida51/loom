@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.nestguard.presentation.board
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +31,7 @@ import kotlin.time.Duration
  *
  * @param look what the player is busy with right now.
  * @param held whether the battle waits, because it is paused or something covers the room.
+ * @param finished whether how it ended is on show.
  * @param onPlayed moves the battle on and says what happened. The scene only shows it.
  */
 internal class NestScene(
@@ -40,6 +42,7 @@ internal class NestScene(
     private val sounds: GameSounds,
     private val look: () -> BoardLook,
     private val held: () -> Boolean,
+    private val finished: () -> Boolean,
     private val onPlayed: (seconds: Float) -> List<NestEffect>,
     private val onTapped: (at: BoardSpot) -> Unit,
 ) : GameScene, BoardTouch {
@@ -65,12 +68,15 @@ internal class NestScene(
     private var aim by mutableStateOf<Aim?>(null)
     private var shownLook: BoardLook? = null
     private var shownAim: Aim? = null
+    private var asked by mutableIntStateOf(0)
+    private var shownAsked = 0
 
     override val restsFor: Duration
         get() {
-            val waiting = held()
-            // Whatever the player does while the battle waits changes one of these.
-            val changed = look() != shownLook || aim != shownAim
+            val finished = finished()
+            // After its end the battle still counts down to the page that says how it ended.
+            val waiting = finished || held() && battle.over == null
+            val changed = look() != shownLook || aim != shownAim || asked != shownAsked
             return when {
                 changed || !effects.settled || !spots.settled -> Duration.ZERO
                 waiting -> Duration.INFINITE
@@ -79,9 +85,15 @@ internal class NestScene(
             }
         }
 
+    /** Shows what a control changed in the battle, also while the battle waits. */
+    fun showChange() {
+        asked++
+    }
+
     override fun onFrame(seconds: Float) {
         shownLook = look()
         shownAim = aim
+        shownAsked = asked
         this.seconds += seconds
         for (effect in onPlayed(seconds)) {
             effects.add(effect)

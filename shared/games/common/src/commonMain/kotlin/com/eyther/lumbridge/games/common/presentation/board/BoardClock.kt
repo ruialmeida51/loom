@@ -2,7 +2,6 @@ package com.eyther.lumbridge.games.common.presentation.board
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val Frame = 1.seconds / 60
@@ -75,7 +74,5 @@ internal class BoardClock {
     companion object {
         // A scene that can wait longer than this is asleep, not just slow.
         val LongestPace: Duration = LongestFrame
-
-        fun frameTime(nanos: Long): Duration = nanos.nanoseconds
     }
 }

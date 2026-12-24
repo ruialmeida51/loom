@@ -46,8 +46,7 @@ internal class ThingDrawing(private val sprites: SpriteSheet) {
 
     /** Eyes that look about, bubbles and flames, which move for as long as they are seen. */
     fun isAlive(thing: StoodThingDomain, lit: Float): Boolean = when (thing.kind) {
-        ThingDomain.BOTTLE -> hasEye(thing) || thing.look > 4
-        ThingDomain.POTION -> hasEye(thing) || thing.look % FILLINGS == 2
+        ThingDomain.BOTTLE, ThingDomain.POTION -> hasEye(thing) || hasBubbles(thing)
         ThingDomain.CANDLE -> lit > BURNS_FROM
         else -> false
     }
@@ -182,26 +181,27 @@ internal class ThingDrawing(private val sprites: SpriteSheet) {
         return meant && level(thing) > 20
     }
 
+    private fun hasBubbles(thing: StoodThingDomain): Boolean =
+        if (thing.kind == ThingDomain.BOTTLE) thing.look > 4 else thing.look % FILLINGS == 2
+
     private fun DrawScope.drawBottle(thing: StoodThingDomain, seconds: Float) {
         val level = level(thing)
         drawFilled(glass = "bottle", level = level, colour = Fillings[thing.home])
         if (hasEye(thing)) {
             drawEye(at = Offset(x = 3f, y = -16f), seconds = seconds + thing.id)
         }
-        if (thing.look > 4) drawBubbles(thing = thing, level = level, seconds = seconds)
+        if (hasBubbles(thing)) drawBubbles(thing = thing, level = level, seconds = seconds)
         drawPart("bottle_top")
     }
 
     private fun DrawScope.drawPotion(thing: StoodThingDomain, seconds: Float) {
         val level = level(thing)
         drawFilled(glass = "potion", level = level, colour = Fillings[thing.home + 1])
-        when (thing.look % FILLINGS) {
-            0 -> drawPart("potion_skull")
-            1 -> if (hasEye(thing)) {
-                drawEye(at = Offset(x = 4f, y = -14f), seconds = seconds + thing.id)
-            }
-            else -> drawBubbles(thing = thing, level = level, seconds = seconds)
+        if (thing.look % FILLINGS == 0) drawPart("potion_skull")
+        if (hasEye(thing)) {
+            drawEye(at = Offset(x = 4f, y = -14f), seconds = seconds + thing.id)
         }
+        if (hasBubbles(thing)) drawBubbles(thing = thing, level = level, seconds = seconds)
         drawPart("potion_top")
     }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.kubriko.helpers.ManualTickSource
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -39,7 +40,7 @@ internal class BoardLoop(private val ticks: ManualTickSource, private val scene:
         var moved = false
         // Kept, so that not every frame makes one.
         val onFrame: (Long) -> Unit = { nanos ->
-            val passed = clock.onFrame(BoardClock.frameTime(nanos))
+            val passed = clock.onFrame(nanos.nanoseconds)
             if (passed != null) {
                 moved = true
                 drawnAt = TimeSource.Monotonic.markNow()
@@ -56,32 +57,36 @@ internal class BoardLoop(private val ticks: ManualTickSource, private val scene:
     private suspend fun rest(clock: BoardClock, drawnAt: TimeSource.Monotonic.ValueTimeMark) {
         val rest = scene().restsFor
         if (rest > BoardClock.LongestPace) {
-            clock.onRested(length = if (isWokenWithin(rest)) null else rest)
+            val woken = sleepUntilWoken(atMost = rest)
+            clock.onRested(length = if (woken) null else rest)
             return
         }
         val spare = clock.plan(rest) - drawnAt.elapsedNow()
-        when {
-            !spare.isPositive() -> Unit
-            rest == Duration.ZERO -> delay(spare)
-            isWokenWithin(spare) -> clock.hurry()
+        if (!spare.isPositive()) return
+        if (rest == Duration.ZERO) {
+            delay(spare)
+        } else {
+            val woken = sleepUntilWoken(atMost = spare)
+            if (woken) clock.hurry()
         }
     }
 
     // Whatever the scene looked at to know that it can rest wakes it by changing. Both sides start
     // at once, so nothing can change unseen, and both use the clock that tests turn by hand.
-    private suspend fun isWokenWithin(time: Duration): Boolean = coroutineScope {
+    private suspend fun sleepUntilWoken(atMost: Duration): Boolean = coroutineScope {
         val woken = CompletableDeferred<Boolean>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             changes().first()
             woken.complete(true)
         }
         launch(start = CoroutineStart.UNDISPATCHED) {
-            delay(time)
+            delay(atMost)
             woken.complete(false)
         }
         woken.await().also { coroutineContext.cancelChildren() }
     }
 
+    // Reads both to hear when they change. A flow leaves out equal values, so each one is new.
     private fun changes(): Flow<Any> = snapshotFlow {
         touches
         scene().restsFor

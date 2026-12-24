@@ -8,7 +8,7 @@ package com.eyther.lumbridge.games.quietcolours.domain.model
  * @param pointsPerUnit How many points a picture unit has along each side.
  */
 class PieceMapDomain(
-    owners: ShortArray,
+    owners: IntArray,
     private val width: Int,
     private val pointsPerUnit: Int,
     val spots: List<PieceSpotDomain>,
@@ -17,7 +17,7 @@ class PieceMapDomain(
     private val runStarts: IntArray = owners.indices
         .filter { it == 0 || owners[it] != owners[it - 1] }
         .toIntArray()
-    private val runOwners = ShortArray(runStarts.size) { owners[runStarts[it]] }
+    private val runOwners = ShortArray(runStarts.size) { owners[runStarts[it]].toShort() }
 
     val colourable: List<Int> = spots.indices.filter { spots[it].colourable }
 

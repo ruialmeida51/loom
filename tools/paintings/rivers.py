@@ -2,6 +2,7 @@
 import numpy as np
 
 from brushes import curve
+from easel import SCALE
 
 TERRACES = {
     "sky1": "#7fa8cf", "sky2": "#b4c8dc", "sky3": "#f2d3c4", "sky4": "#fbc69b", "sky5": "#ffe2a8", "sun": "#fff7d9",
@@ -25,7 +26,7 @@ def terraces(p):
     for x, y, w in ((90, 240, 90), (280, 238, 80), (190, 252, 70)): p.lens(x, y, w, 7, c["mist"])
     p.land([(-20, 238), (50, 236), (130, 254), (200, 262), (290, 246), (380, 232)], c["far3"])
     # Terraces follow the lie of the land: bands of one smooth hillside.
-    rows, columns = np.mgrid[0:p.sheet.size[1], 0:p.sheet.size[0]] / 3
+    rows, columns = np.mgrid[0:p.sheet.size[1], 0:p.sheet.size[0]] / SCALE
     middle = 196 + 62 * np.sin((rows - 250) / 70) * np.clip((rows - 250) / 260, 0, 1)
     away = columns - middle
     lift = 104 * (1 - np.exp(-(away / 120) ** 2)) * np.clip((rows - 235) / 190, 0.18, 1.5)
@@ -242,11 +243,11 @@ def douro(p):
     p.cloud(196, 118, 62, 26, c["wall"], c["sky3"]); p.lens(300, 92, 50, 5, c["wall"]); p.lens(150, 150, 60, 5, c["wall"]); p.lens(236, 170, 46, 5, c["wall"])
     p.land([(-20, 214), (60, 190), (130, 212), (200, 186), (270, 204), (380, 176)], c["far"])
     p.land([(-20, 236), (90, 214), (170, 236), (250, 216), (380, 226)], c["far2"])
-    rows, columns = np.mgrid[0:p.sheet.size[1], 0:p.sheet.size[0]] / 3
+    rows, columns = np.mgrid[0:p.sheet.size[1], 0:p.sheet.size[0]] / SCALE
 
     def hill(ridge, foot, wide, tones, sway=0.0):
         """A hillside cut into steps, each step a wall of warm stone and a row of vines."""
-        x = np.arange(columns.shape[1]) / 3
+        x = np.arange(columns.shape[1]) / SCALE
         top = np.interp(x, *np.array(curve(ridge)).T)[None, :]
         low = np.interp(x, *np.array(curve(foot)).T)[None, :]
         inside = (rows > top) & (rows < low) & (x[None, :] >= ridge[0][0]) & (x[None, :] <= ridge[-1][0])

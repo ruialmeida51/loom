@@ -87,8 +87,9 @@ internal fun BattlePage(
             armed = armed,
             note = note,
         ),
-        // Two pictures to choose from cover the room, and so does how it ended.
-        held = paused || finished || choice is SpotChoice.PickWay,
+        // Two pictures to choose from cover the room.
+        held = paused || choice is SpotChoice.PickWay,
+        finished = finished,
         actions = actions,
     )
     var boardAt by remember { mutableStateOf(Rect.Zero) }
@@ -108,7 +109,10 @@ internal fun BattlePage(
         spots = glance.spots,
         view = scene.view,
         margins = margins,
-        onSpotTapped = actions.onSpotTapped,
+        onSpotTapped = { spot ->
+            actions.onSpotTapped(spot)
+            scene.showChange()
+        },
     )
     val powers: @Composable () -> Unit = {
         Powers(
@@ -202,12 +206,14 @@ private fun rememberNestScene(
     sprites: SpriteSheet,
     look: BoardLook,
     held: Boolean,
+    finished: Boolean,
     actions: BattleActions,
 ): NestScene {
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val currentLook by rememberUpdatedState(look)
     val currentHeld by rememberUpdatedState(held)
+    val currentFinished by rememberUpdatedState(finished)
     val currentActions by rememberUpdatedState(actions)
     return remember(battle, view, sprites, letters, sounds) {
         NestScene(
@@ -218,6 +224,7 @@ private fun rememberNestScene(
             sounds = sounds,
             look = { currentLook },
             held = { currentHeld },
+            finished = { currentFinished },
             onPlayed = { seconds -> currentActions.onPlayed(seconds) },
             onTapped = { at -> currentActions.onBoardTapped(at) },
         )

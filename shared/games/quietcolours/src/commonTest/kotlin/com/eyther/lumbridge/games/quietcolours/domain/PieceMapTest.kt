@@ -10,7 +10,7 @@ class PieceMapTest {
     @Test
     fun everyPointKeepsItsOwner() {
         // A gap, one piece running on to the next row, and one that is a single point.
-        val owners = shortArrayOf(
+        val owners = intArrayOf(
             0, 1, 1, 2,
             2, 2, 3, 2,
             0, 0, 1, 1,
@@ -24,7 +24,7 @@ class PieceMapTest {
 
         owners.forEachIndexed { point, owner ->
             val piece = map.pieceAt(x = (point % WIDTH).toFloat(), y = (point / WIDTH).toFloat())
-            assertEquals(if (owner.toInt() == 0) null else owner - 1, piece, "point $point")
+            assertEquals(if (owner == 0) null else owner - 1, piece, "point $point")
         }
         assertNull(map.pieceAt(x = WIDTH.toFloat(), y = 0f))
         assertNull(map.pieceAt(x = 0f, y = 3f))
