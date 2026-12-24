@@ -22,7 +22,7 @@ internal object ShedTuning {
         life = 62f,
         hit = 12f,
         seconds = 0.9f,
-        range = 24f,
+        range = 26f,
         speed = 46f,
         training = 1.3f,
     )
@@ -47,7 +47,8 @@ internal object ShedTuning {
     const val GOOD_AGAINST = 1.5f
     const val BIG_HITS = 2
 
-    // Nobody walks through a friend or a foe.
+    // Nobody walks through a friend or a foe. Every range has to be longer than this, or two who
+    // meet stand face to face without reaching each other.
     const val GAP = 25f
     const val FIRST_STEP = 8f
 
@@ -84,7 +85,7 @@ internal object ShedTuning {
     const val CRUMBLES_SECONDS = 200f
 
     fun plan(feud: FeudDomain): PlanTuning = when (feud) {
-        FeudDomain.SQUABBLE -> PlanTuning(pay = 0.72f, thinks = 1.9f, care = 0.35f)
+        FeudDomain.SQUABBLE -> PlanTuning(pay = 0.76f, thinks = 1.9f, care = 0.35f)
         FeudDomain.FEUD -> PlanTuning(pay = 0.94f, thinks = 1.2f, care = 0.65f)
         FeudDomain.WAR -> PlanTuning(pay = 1.07f, thinks = 0.7f, care = 0.95f)
     }

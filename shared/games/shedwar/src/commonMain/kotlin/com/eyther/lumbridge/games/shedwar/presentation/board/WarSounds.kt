@@ -25,7 +25,12 @@ internal fun GameSounds.hear(news: ShedNews) = when (news) {
     }
     is ShedNews.TurretShot, is ShedNews.TakenAway ->
         play(sound = GameSoundDomain.SWISH, volume = CROWD)
-    is ShedNews.ShedStruck -> play(GameSoundDomain.THUMP)
+    // Only what hits your own shed can be felt.
+    is ShedNews.ShedStruck -> if (news.side == SideDomain.YOU) {
+        play(GameSoundDomain.THUMP)
+    } else {
+        play(sound = GameSoundDomain.THUMP, volume = NEARBY)
+    }
     is ShedNews.AgedUp -> play(
         if (news.side == SideDomain.YOU) GameSoundDomain.LEVEL_UP else GameSoundDomain.REFUSE,
     )

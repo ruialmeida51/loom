@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -28,6 +29,11 @@ fun UpTheStairsHost(onBack: () -> Unit) {
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: StairsScreenViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = SPRITES, read = Res::readBytes)
+    val current = state.getActiveBackStack()?.lastOrNull()
+    // However somebody got back here, the hand they played counts.
+    LaunchedEffect(current) {
+        if (current == UpTheStairsDestination.Menu) viewModel.onLeft()
+    }
     StairsTheme {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {

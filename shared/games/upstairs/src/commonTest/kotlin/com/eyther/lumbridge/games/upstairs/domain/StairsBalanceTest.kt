@@ -1,67 +1,82 @@
 package com.eyther.lumbridge.games.upstairs.domain
 
+import com.eyther.lumbridge.games.upstairs.domain.StairsBot.Skill
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
 import com.eyther.lumbridge.games.upstairs.domain.climb.newClimb
+import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
-/** A bot climbs hundreds of times, so a change to a number that spoils a hero fails here. */
+private const val LUCKY = 7_919
+
+/**
+ * What the numbers in [StairsTuning] come to, over climbs with every hero. The bots are not as
+ * clever as somebody who plans ahead, so the bounds leave room on both sides.
+ */
 class StairsBalanceTest {
 
     @Test
-    fun aboutHalfOfTheClimbsAreWonWithEveryHero() {
-        for (hero in HeroDomain.entries) {
-            val bots = climbs(hero = hero, creaks = 0)
-            val won = bots.count { it.climb.record.wins > 0 } * 100 / CLIMBS
-            val stairs = bots.map { it.climb.climb.stairs }.sorted()
+    fun whoeverPlaysCarelesslyGetsHalfWayUpTheHouse() = runTest {
+        val climbs = climbs(skill = Skill.CARELESS, each = 40)
 
-            println(
-                "$hero: $won% won, median ${stairs[CLIMBS / 2]} stairs, best ${stairs.last()}, " +
-                    "hardest hit ${bots.maxOf { it.climb.record.hardestHit }}",
-            )
-            assertTrue(won in 33..62, "$hero won $won%")
-            assertTrue(stairs[CLIMBS / 2] >= 8, "$hero stopped at ${stairs[CLIMBS / 2]}")
-            assertTrue(stairs.last() < 60, "$hero climbed ${stairs.last()} and may never stop")
-            assertTrue(bots.none(StairsBot::stuck))
-        }
+        val middle = climbs.map { it.climbed }.sorted()[climbs.size / 2]
+        assertTrue(middle in 5..10, "Half of them got past stair $middle")
+        assertTrue(climbs.count { it.endless } * 20 < climbs.size)
     }
 
     @Test
-    fun everyHarderSettingCanStillBeWon() {
-        var before = 100
-        for (creaks in listOf(1, 3, 5)) {
-            val bots = HeroDomain.entries.flatMap { climbs(hero = it, creaks = creaks) }
-            val won = bots.count { it.climb.record.wins > 0 } * 100 / bots.size
+    fun somebodySensibleReachesTheTopAboutOnceInThree() = runTest {
+        val climbs = climbs(skill = Skill.SENSIBLE, each = 40)
 
-            println("$creaks creaks: $won% won")
-            assertTrue(won in 5..before, "$won% won with $creaks creaks")
-            before = won
+        // Over 640 climbs it was 36, and this few can be ten off by luck alone.
+        assertWins(climbs = climbs, percent = 24..46)
+    }
+
+    @Test
+    fun somebodyStrongReachesTheTopMoreOftenThanNot() = runTest(timeout = 5.minutes) {
+        val climbs = climbs(skill = Skill.STRONG, each = 12)
+
+        assertWins(climbs = climbs, percent = 50..78)
+        val won = climbs.filter { it.endless }
+        // A hand takes about fifteen seconds with its thinking, so this is ten to fifteen minutes.
+        val hands = won.sumOf { it.handsPlayed } / won.size
+        assertTrue(hands in 38..60, "A whole climb took $hands hands")
+        // No charm is so good that nobody gets up without it.
+        val counts = won.flatMap { climb -> climb.charms.map { it.charm } }
+            .groupingBy { it }
+            .eachCount()
+        val favourite = counts.maxBy { it.value }
+        assertTrue(favourite.value * 4 < won.size * 3, "$favourite of ${won.size}")
+        assertTrue(counts.size > 25, "Only ${counts.size} charms were ever any use")
+    }
+
+    private fun assertWins(climbs: List<ClimbDomain>, percent: IntRange) {
+        val won = climbs.count { it.endless } * 100 / climbs.size
+        assertTrue(won in percent, "$won% reached the top")
+    }
+
+    private suspend fun climbs(skill: Skill, each: Int): List<ClimbDomain> =
+        withContext(Dispatchers.Default) {
+            HeroDomain.entries.flatMap { hero -> (1..each).map { hero to it * LUCKY } }
+                .map { (hero, seed) -> async { climb(hero = hero, seed = seed, skill = skill) } }
+                .awaitAll()
         }
-    }
 
-    private fun climbs(hero: HeroDomain, creaks: Int): List<StairsBot> = List(CLIMBS) { climb ->
-        val bot = StairsBot(
-            climb = StairsClimb(
-                record = StairsRecordDomain(
-                    creaks = creaks,
-                    unlocked = setOf(UnlockDomain.PIP, UnlockDomain.WICK, UnlockDomain.BRAM),
-                ),
-                climb = newClimb(
-                    hero = hero,
-                    creaks = creaks,
-                    seed = 1_000 + climb * 77,
-                    day = null,
-                ),
-            ),
+    // Until the attic, where every climb is won.
+    private fun climb(hero: HeroDomain, seed: Int, skill: Skill): ClimbDomain {
+        val stairs = StairsClimb(
+            record = StairsRecordDomain(),
+            climb = newClimb(hero = hero, seed = seed),
         )
-        bot.play()
-        bot
-    }
-
-    private companion object {
-        const val CLIMBS = 200
+        StairsBot(stairs = stairs, skill = skill).play { it.climb.endless }
+        return stairs.climb
     }
 }

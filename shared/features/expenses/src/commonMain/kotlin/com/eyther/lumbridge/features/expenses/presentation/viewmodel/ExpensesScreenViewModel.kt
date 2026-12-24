@@ -17,13 +17,11 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
@@ -67,7 +65,6 @@ class ExpensesScreenViewModel(
     private val saveExpenseAccountUseCase: SaveExpenseAccountUseCase,
     private val deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
     private val removeSettlementUseCase: RemoveSettlementUseCase,
-    private val deleteExpenseUseCase: DeleteExpenseUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
@@ -173,7 +170,7 @@ class ExpensesScreenViewModel(
                 }
         }
         .observeWith(viewModelScope) { state ->
-            // The recurring bills summary is a shortcut; failing to load it hides it quietly.
+            // The regular bills summary is a shortcut; failing to load it hides it quietly.
             refreshRequests
                 .flatMapLatest { getRecurringExpensesStreamUseCase() }
                 .updateState(state) { result ->
@@ -186,7 +183,7 @@ class ExpensesScreenViewModel(
                 }
         }
         .observeWith(viewModelScope) { state ->
-            // A line under the balance; failing to load it leaves what was there, quietly.
+            // A line on the balances screen; failing to load it leaves what was there, quietly.
             refreshRequests
                 .flatMapLatest {
                     val today = today(context.timeZone)
@@ -411,99 +408,18 @@ class ExpensesScreenViewModel(
         }
     }
 
-    override fun onDeleteExpenseRequested(expense: ExpenseDomain) {
-        logManager.debug(TAG, "📝 onDeleteExpenseRequested(expense(${expense.id}))")
+    override fun onExpenseDeleted() {
+        logManager.debug(TAG, "📝 onExpenseDeleted()")
 
-        if (
-            state.value.busy ||
-                !expense.canManage(userId = context.userId, isOwner = state.value.isOwner)
-        )
-            return
-        mutableState.update { oldState ->
-            oldState.copy(
-                deletingExpense = expense,
-                deletingSettlement = null,
-                entryDeleteError = null,
-            )
-        }
+        showSuccess(message = TextResource.Resource(Res.string.detail_deleted))
+        onContentChanged()
     }
 
-    override fun onDeleteSettlementRequested(settlement: SettlementDomain) {
-        logManager.debug(TAG, "📝 onDeleteSettlementRequested(settlement(${settlement.id}))")
+    override fun onPaymentDeleted() {
+        logManager.debug(TAG, "📝 onPaymentDeleted()")
 
-        if (
-            state.value.busy ||
-                !settlement.canManage(userId = context.userId, isOwner = state.value.isOwner)
-        )
-            return
-        mutableState.update { oldState ->
-            oldState.copy(
-                deletingSettlement = settlement,
-                deletingExpense = null,
-                entryDeleteError = null,
-            )
-        }
-    }
-
-    override fun onEntryDeleteCancelled() {
-        logManager.debug(TAG, "📝 onEntryDeleteCancelled()")
-
-        if (state.value.busy) return
-        mutableState.update { oldState ->
-            oldState.copy(
-                deletingExpense = null,
-                deletingSettlement = null,
-                entryDeleteError = null,
-            )
-        }
-    }
-
-    override fun onEntryDeleteConfirmed() {
-        logManager.debug(TAG, "📝 onEntryDeleteConfirmed()")
-
-        if (state.value.busy) return
-        val expense = state.value.deletingExpense
-        val payment = state.value.deletingSettlement
-        if (expense == null && payment == null) return
-        mutableState.update { oldState ->
-            oldState.copy(
-                busy = true,
-                entryDeleteError = null,
-            )
-        }
-        launch {
-            val result = if (expense != null) {
-                deleteExpenseUseCase(expense = expense)
-            } else {
-                removeSettlementUseCase(settlement = requireNotNull(payment))
-            }
-            mutableState.update { oldState ->
-                when (result) {
-                    is AppResult.Success ->
-                        oldState.copy(
-                            busy = false,
-                            deletingExpense = null,
-                            deletingSettlement = null,
-                            expenses = oldState.expenses.filterNot { it.id == expense?.id },
-                            settlements = oldState.settlements.filterNot { it.id == payment?.id },
-                        )
-                    is AppResult.Failure ->
-                        oldState.copy(
-                            busy = false,
-                            entryDeleteError = result.error.toExpensesTextResource(),
-                        )
-                }
-            }
-            if (result is AppResult.Success) {
-                showSuccess(
-                    TextResource.Resource(
-                        if (expense != null) Res.string.detail_deleted
-                        else Res.string.payment_deleted,
-                    ),
-                )
-                onContentChanged()
-            }
-        }
+        showSuccess(message = TextResource.Resource(Res.string.payment_deleted))
+        onContentChanged()
     }
 
     override fun onSettle(suggestion: SuggestedSettlementDomain) {

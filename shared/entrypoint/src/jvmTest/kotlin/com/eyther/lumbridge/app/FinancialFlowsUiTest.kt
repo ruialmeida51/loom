@@ -204,7 +204,8 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Cottage rent").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("recurring_bills_row").performClick()
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("Regular bills").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("£90.00", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
@@ -234,7 +235,7 @@ class FinancialFlowsUiTest {
             onNodeWithText("Cottage rent").assertDoesNotExist()
             onNodeWithContentDescription("Back").performClick()
             onNodeWithText("Cottage rent").assertExists()
-            onNodeWithText("£90.00").assertExists()
+            onNodeWithText("You paid £90.00", substring = true).assertExists()
             selectAccount("Everyday")
             onNodeWithText("Cottage rent").assertDoesNotExist()
         }

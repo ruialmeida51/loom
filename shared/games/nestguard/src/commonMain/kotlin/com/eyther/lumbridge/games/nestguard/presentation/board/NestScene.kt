@@ -1,221 +1,210 @@
 package com.eyther.lumbridge.games.nestguard.presentation.board
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.nestguard.domain.NestTuning
+import com.eyther.lumbridge.games.nestguard.domain.PowerTuning
 import com.eyther.lumbridge.games.nestguard.domain.battle.BoardSpot
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
+import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestFoe
-import com.eyther.lumbridge.games.nestguard.domain.battle.NestGuardian
-import com.eyther.lumbridge.games.nestguard.domain.battle.NestRoad
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.SpotDomain
-import kotlin.math.sin
-
-private const val HERO_SCALE = 1.12f
-private const val HELD_SCALE = 1.3f
-private const val DRAG_STARTS = 8f
-private const val SPOT_INSET = 6f
+import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
 
 /**
- * The room as it is played: heroes beside the path, dust on it, and one finger moving heroes.
+ * The room as it is played. Fingers on it are told to [onTapped], in the units of the game.
  *
- * @param onPlayed moves the battle on. The scene only shows it.
- * @param moveNames shouted over the board when a big move goes off.
+ * @param look what the player is busy with right now.
+ * @param onPlayed moves the battle on and says what happened. The scene only shows it.
  */
 internal class NestScene(
     private val battle: NestBattle,
+    val view: BoardView,
     private val sprites: SpriteSheet,
-    private val breath: BreathDrawing,
     letters: BoardLetters,
     private val sounds: GameSounds,
-    moveNames: Map<HeroDomain, String>,
-    private val onPlayed: (seconds: Float) -> Unit,
-    private val onHeroMoved: (hero: HeroDomain, spot: SpotDomain) -> Unit,
+    private val look: () -> BoardLook,
+    private val onPlayed: (seconds: Float) -> List<NestEffect>,
+    private val onTapped: (at: BoardSpot) -> Unit,
 ) : GameScene, BoardTouch {
 
-    private val effects = EffectDrawing(
+    private val room = battle.place.room
+    private val floor = RoomDrawing(room = room, map = battle.map, view = view)
+    private val ground = GroundDrawing(sprites = sprites, view = view)
+    private val dust = DustDrawing(sprites = sprites, view = view)
+    private val effects = EffectDrawing(sprites = sprites, view = view, letters = letters)
+    private val spots = SpotDrawing(
         sprites = sprites,
         letters = letters,
-        moveNames = moveNames,
+        view = view,
+        colours = room.colours,
     )
     private var seconds = 0f
-    private var road = battle.road
-    private var room = roomDrawing()
-    private var held: HeldHero? = null
-    private var chosen: HeroDomain? = null
+    private var finger: Offset? = null
+
+    // Everything on show, to work out where a power that is dragged in from outside is.
+    private var area = view.room
+
+    // Where a power is about to land, while it is dragged.
+    private var aim: Aim? = null
 
     override fun onFrame(seconds: Float) {
         this.seconds += seconds
-        onPlayed(seconds)
-        for (effect in battle.takeEffects()) {
+        for (effect in onPlayed(seconds)) {
             effects.add(effect)
             sounds.hear(effect)
+            when (effect) {
+                is NestEffect.Built -> spots.onChanged(effect.at)
+                is NestEffect.Better -> spots.onChanged(effect.at)
+                is NestEffect.Woken -> spots.onChanged(effect.at)
+                else -> Unit
+            }
         }
         effects.onFrame(seconds)
-        if (road !== battle.road) {
-            road = battle.road
-            room = roomDrawing()
-            held = null
-        }
+        spots.onFrame(seconds)
     }
 
     override fun DrawScope.draw(area: Rect) {
-        with(room) { draw(area = area, sprites = sprites) }
-        drawPrize(
-            sprites = sprites,
-            room = battle.layout.room,
-            at = room.end,
-            scale = 1.15f,
-            left = battle.lives,
-        )
-        if (held?.moved == true) drawFreeSpots()
-        drawReach()
-        for (guardian in battle.guardians) drawGuardian(guardian)
-        for (foe in battle.foes.sortedBy(NestFoe::distance)) {
-            drawFoe(
+        this@NestScene.area = area
+        val look = look()
+        val shaken = effects.shaken(seconds)
+        translate(left = shaken.x, top = shaken.y) {
+            with(floor) { draw(area.inflate(SHAKE_MARGIN)) }
+            with(ground) { drawUnder(battle = battle, seconds = seconds) }
+            drawFreeSpots(look)
+            drawPrize(
                 sprites = sprites,
-                foe = foe,
-                boss = battle.rules.boss,
-                at = battle.road.at(foe.distance).toOffset(),
-                seconds = seconds,
+                room = room,
+                at = view.place(battle.map.end),
+                scale = 1.2f,
+                left = battle.lives.toFloat() / NestTuning.LIVES,
             )
-        }
-        with(effects) { draw() }
-        if (battle.glow > 0) {
-            drawRect(
-                color = LightColour,
-                topLeft = area.topLeft,
-                size = area.size,
-                alpha = 0.09f * battle.glow.coerceAtMost(3f),
-            )
-        }
-        if (battle.progress.climbing) {
-            with(breath) {
-                drawNight(area)
-                drawGust(gust = battle.gust, seconds = seconds)
+            drawDust { foe -> !foe.dust.flying && !foe.dust.boss }
+            // Nobody hides a boss.
+            drawDust { foe -> foe.dust.boss }
+            for (helper in battle.helpers) with(spots) { drawTaken(helper, seconds) }
+            for (helper in battle.helpers) {
+                if (battle.canPickWay(helper)) with(spots) { drawChoice(helper, seconds) }
             }
+            drawDust { foe -> foe.dust.flying }
+            with(ground) { drawOver(battle = battle, seconds = seconds) }
+            with(effects) { draw() }
         }
-        drawHeld()
+        drawReach(look)
+        aim?.let { drawAim(it) }
     }
 
     override fun onDown(at: Offset) {
-        val spot = NestRoad.tileAt(BoardSpot(x = at.x, y = at.y))
-        val hero = battle.guardians.firstOrNull { it.spot == spot }?.hero
-        held = hero?.let { HeldHero(hero = it, from = at, at = at) }
-        if (hero == null) chosen = null
+        finger = at
+        look().armed?.let { armed -> aim = Aim(power = armed, at = view.spot(at)) }
     }
 
     override fun onMove(at: Offset) {
-        val current = held ?: return
-        val moved = current.moved || (at - current.from).getDistance() > DRAG_STARTS
-        held = current.copy(at = at, moved = moved)
+        finger = at
+        aim = aim?.copy(at = view.spot(at))
     }
 
     override fun onUp(at: Offset) {
-        val current = held ?: return
-        held = null
-        if (current.moved) {
-            onHeroMoved(current.hero, NestRoad.tileAt(BoardSpot(x = at.x, y = at.y)))
-        } else {
-            // A second tap hides the reach again.
-            chosen = if (chosen == current.hero) null else current.hero
-        }
+        if (finger != null) onTapped(view.spot(at))
+        onCancel()
     }
 
     override fun onCancel() {
-        held = null
+        finger = null
+        aim = null
     }
 
-    private fun roomDrawing(): RoomDrawing {
-        val climb = battle.progress.climb
-        val room = battle.layout.room
-        return RoomDrawing(
-            room = room,
-            colours = if (climb != null && climb.climbing) {
-                nightColours(climb.floor)
-            } else {
-                room.colours
-            },
-            road = battle.road,
-        )
+    /**
+     * Shows where [power] would land.
+     *
+     * @param part of the board from its left and top edge, from 0 to 1 each way.
+     * @return the place, or null when it is not over the board.
+     */
+    fun aim(power: PowerDomain, part: Offset): BoardSpot? {
+        val inside = part.x in 0f..1f && part.y in 0f..1f
+        val at = area.topLeft + Offset(x = part.x * area.width, y = part.y * area.height)
+        val spot = view.spot(at)
+        aim = if (inside) Aim(power = power, at = spot) else null
+        return if (inside) spot else null
     }
 
-    private fun DrawScope.drawGuardian(guardian: NestGuardian) {
-        val hero = guardian.hero
-        if (held?.hero == hero && held?.moved == true) return
-        val at = guardian.middle.toOffset()
-        if (battle.isReady(hero)) {
-            drawCircle(
-                color = LightColour,
-                radius = 27f,
-                center = at + Offset(x = 0f, y = 2f),
-                alpha = 0.45f + 0.15f * sin(seconds * 5),
-            )
+    fun stopAiming() {
+        aim = null
+    }
+
+    private fun DrawScope.drawDust(which: (foe: NestFoe) -> Boolean) {
+        for (foe in battle.foes) {
+            if (which(foe)) with(dust) { draw(foe = foe, seconds = seconds) }
         }
-        drawHero(
-            sprites = sprites,
-            hero = hero,
-            at = at + Offset(x = 0f, y = 3f),
-            scale = HERO_SCALE,
-            gear = battle.progress.hero(hero).gear,
-            kick = guardian.kick,
-        )
     }
 
-    private fun DrawScope.drawFreeSpots() {
-        for (column in 0 until NestRoad.COLUMNS) {
-            for (row in 0 until NestRoad.ROWS) {
-                val spot = SpotDomain(column = column, row = row)
-                if (!battle.road.isBeside(spot)) continue
-                val inside = NestRoad.TILE - SPOT_INSET * 2
-                drawRoundRect(
-                    color = Color(0xFF1E6B57),
-                    topLeft = NestRoad.middle(spot).toOffset() -
-                        Offset(x = inside / 2, y = inside / 2),
-                    size = Size(width = inside, height = inside),
-                    cornerRadius = CornerRadius(12f),
-                    alpha = 0.6f,
-                    style = Stroke(width = 1.5f),
+    private fun DrawScope.drawFreeSpots(look: BoardLook) {
+        battle.map.spots.forEachIndexed { index, at ->
+            if (battle.helperOn(index) != null) return@forEachIndexed
+            with(spots) {
+                drawFree(
+                    at = at,
+                    chosen = look.chosen == index,
+                    calling = look.calling,
+                    seconds = seconds,
                 )
             }
         }
     }
 
-    private fun DrawScope.drawReach() {
-        val current = held
-        val dragged = if (current != null && current.moved) current else null
-        val hero = dragged?.hero ?: chosen ?: return
-        val guardian = battle.guardians.firstOrNull { it.hero == hero } ?: return
-        val centre = dragged?.at ?: guardian.middle.toOffset()
-        val reach = battle.rules.power(hero).reach
-        drawCircle(color = Color(0xFF1E6B57), radius = reach, center = centre, alpha = 0.13f)
+    private fun DrawScope.drawReach(look: BoardLook) {
+        val spot = look.chosen ?: return
+        val at = view.place(battle.map.spots[spot])
+        val helper = battle.helperOn(spot)
+        if (helper != null) {
+            drawRing(
+                at = at,
+                radius = helper.stats.reach,
+                colour = helper.helper.colour,
+                main = true,
+            )
+            return
+        }
+        for ((offered, reach) in look.reaches) {
+            val main = look.pressed == offered
+            if (look.pressed != null && !main) continue
+            drawRing(at = at, radius = reach, colour = offered.colour, main = main)
+        }
+    }
+
+    private fun DrawScope.drawRing(at: Offset, radius: Float, colour: Color, main: Boolean) {
+        if (main) drawCircle(color = colour, radius = radius, center = at, alpha = 0.16f)
         drawCircle(
-            color = Color(0xFF1E6B57),
-            radius = reach,
-            center = centre,
-            style = Stroke(width = 1.5f),
+            color = colour,
+            radius = radius,
+            center = at,
+            style = Stroke(
+                width = if (main) 3f else 2f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(9f, 7f)),
+            ),
         )
     }
 
-    private fun DrawScope.drawHeld() {
-        val current = held ?: return
-        if (!current.moved) return
-        drawHero(
-            sprites = sprites,
-            hero = current.hero,
-            at = current.at - Offset(x = 0f, y = 10f),
-            scale = HELD_SCALE,
-            gear = battle.progress.hero(current.hero).gear,
-        )
+    private fun DrawScope.drawAim(aim: Aim) {
+        val at = view.place(battle.map.onPath(aim.at))
+        val radius = PowerTuning.radius(aim.power)
+        drawRing(at = at, radius = radius, colour = aim.power.colour, main = true)
+        drawSprite(sprite = sprites[aim.power.sprite], at = at, scale = 0.9f, alpha = 0.75f)
+    }
+
+    private data class Aim(val power: PowerDomain, val at: BoardSpot)
+
+    private companion object {
+        const val SHAKE_MARGIN = 10f
     }
 }

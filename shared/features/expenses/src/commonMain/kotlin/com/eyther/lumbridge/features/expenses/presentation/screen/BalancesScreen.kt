@@ -21,6 +21,7 @@ import com.eyther.lumbridge.core.presentation.components.container.PullToRefresh
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -34,14 +35,18 @@ import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_ow
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_you_settled
 import com.eyther.lumbridge.features.expenses.generated.resources.everyone_title
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
+import com.eyther.lumbridge.features.expenses.generated.resources.money_month_spent
 import com.eyther.lumbridge.features.expenses.generated.resources.settle_for_shared
 import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
 import com.eyther.lumbridge.features.expenses.presentation.components.MemberBalanceRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
+import com.eyther.lumbridge.features.expenses.presentation.components.RecurringBillsRow
 import com.eyther.lumbridge.features.expenses.presentation.components.SettlementSuggestionCard
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
+import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
@@ -52,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 fun BalancesScreen(
     viewModel: ExpensesScreenViewModelContract,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
+    onRecurringExpenses: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
@@ -73,10 +79,13 @@ fun BalancesScreen(
             balance = state.ownBalance,
             repayments = state.suggestedRepayments,
             members = state.memberBalances,
+            month = state.monthSummary,
+            bills = state.recurringSummary,
             loading = state.loading,
             error = state.displayError,
             onSettle = viewModel::onSettle,
             onOpen = onOpen,
+            onRecurringExpenses = onRecurringExpenses,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
         )
@@ -89,10 +98,13 @@ private fun InnerBalancesScreen(
     balance: BalanceSummaryUi,
     repayments: ImmutableList<SuggestedRepaymentUi>,
     members: ImmutableList<MemberBalanceUi>,
+    month: MonthSpendingUi?,
+    bills: RecurringSummaryUi?,
     loading: Boolean,
     error: TextResource?,
     onSettle: (suggestion: SuggestedSettlementDomain) -> Unit,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
+    onRecurringExpenses: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -131,6 +143,19 @@ private fun InnerBalancesScreen(
                         },
                         style = MaterialTheme.typography.headlineMedium,
                     )
+                    month?.let {
+                        Text(
+                            modifier = Modifier.testTag("month_spending"),
+                            text = stringResource(
+                                Res.string.money_month_spent,
+                                it.total,
+                                calendarMonthText(it.month),
+                                it.ownShare,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (repayments.isNotEmpty())
@@ -152,6 +177,11 @@ private fun InnerBalancesScreen(
                         if (index > 0) LoomDivider()
                         MemberBalanceRow(member = member)
                     }
+                }
+            }
+            bills?.let { summary ->
+                item(key = "recurring_bills") {
+                    RecurringBillsRow(summary = summary, onClick = onRecurringExpenses)
                 }
             }
         }

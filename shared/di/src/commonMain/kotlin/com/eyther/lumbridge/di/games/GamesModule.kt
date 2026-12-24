@@ -4,10 +4,13 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.games.common.data.local.LocalGameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import com.eyther.lumbridge.games.common.domain.usecase.GetMusicOnStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesScreenViewModel
@@ -42,6 +45,9 @@ class GamesModule {
         getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
         turnSoundUseCase: TurnSoundUseCase,
         playSoundUseCase: PlaySoundUseCase,
+        getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
+        turnMusicUseCase: TurnMusicUseCase,
+        playMusicUseCase: PlayMusicUseCase,
         runSoundsUseCase: RunSoundsUseCase,
         sendBestsUseCase: SendBestsUseCase,
         logManager: LogManager,
@@ -51,6 +57,9 @@ class GamesModule {
             getSoundOnStreamUseCase = getSoundOnStreamUseCase,
             turnSoundUseCase = turnSoundUseCase,
             playSoundUseCase = playSoundUseCase,
+            getMusicOnStreamUseCase = getMusicOnStreamUseCase,
+            turnMusicUseCase = turnMusicUseCase,
+            playMusicUseCase = playMusicUseCase,
             runSoundsUseCase = runSoundsUseCase,
             sendBestsUseCase = sendBestsUseCase,
             logManager = logManager,

@@ -16,6 +16,8 @@
     <string name="nobody_yet">Ainda ninguém pontuou.</string>
     <string name="record_of">O recorde é de %1$s: %2$s</string>
     <string name="record_yours">O recorde é teu: %1$s</string>
+    <string name="turn_music_on">Ligar a música</string>
+    <string name="turn_music_off">Desligar a música</string>
     <string name="turn_sound_on">Ligar o som</string>
     <string name="turn_sound_off">Desligar o som</string>
     <string name="best_time">%1$d:%2$s</string>

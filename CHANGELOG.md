@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Money is easier to read: your balance, then what you lent or owe on each expense.
+- Plan: swipe a chore left to delete it, or hold one to pick several.
+- Quiet Colours: twelve new paintings with smaller pieces.
+- War of the Sheds no longer freezes and hits land harder.
+- Games: real sounds, music and vibration.
+- The Cat Did It: five places, chases and a shop.
+- Little Nest Guard is new: build, upgrade and cast powers.
+- Up the Stairs is new: poker hands, 72 odd charms, silly scores.
+
 ## [4.0.33] - 2026-12-23
 
 - A brighter Loom: new Home, Shopping, Plan, Money and House.

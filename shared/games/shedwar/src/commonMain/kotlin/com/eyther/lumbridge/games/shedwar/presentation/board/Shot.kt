@@ -5,10 +5,9 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.sin
 
-private const val FLIGHT = 0.22f
 private const val ARC = 34f
 
-/** Something on its way through the air. The hit itself has already counted. */
+/** Something on its way through the air. The hit has already counted, but shows when it lands. */
 internal class Shot(
     val sprite: String,
     private val from: Offset,
@@ -30,7 +29,8 @@ internal class Shot(
         part += seconds / FLIGHT
     }
 
-    private companion object {
-        const val HALF_TURN = 180f
+    companion object {
+        const val FLIGHT = 0.16f
+        private const val HALF_TURN = 180f
     }
 }

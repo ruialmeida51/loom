@@ -19,6 +19,7 @@ data class MissionDomain(val kind: MissionKindDomain, val level: Int = 0) {
         MissionKindDomain.CLOSE -> counts.closeShaves
         MissionKindDomain.PIGEONS -> pigeons
         MissionKindDomain.COMBO -> counts.bestCombo
+        MissionKindDomain.ESCAPE -> counts.escapes
     }
 
     companion object {

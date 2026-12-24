@@ -138,14 +138,6 @@ internal fun BalancesHost(
                                         )
                                     }
                                 },
-                                onEditExpense = { expense ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.Form(
-                                            accountId = expense.accountId,
-                                            expenseId = expense.id,
-                                        ),
-                                    )
-                                },
                                 onOpenExpense = { expense ->
                                     navigator.navigateTo(
                                         BalancesDestination.Expense(
@@ -157,14 +149,6 @@ internal fun BalancesHost(
                                 onOpenPayment = { payment ->
                                     navigator.navigateTo(
                                         BalancesDestination.Payment(
-                                            accountId = payment.accountId,
-                                            paymentId = payment.id,
-                                        ),
-                                    )
-                                },
-                                onEditPayment = { payment ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.PaymentForm(
                                             accountId = payment.accountId,
                                             paymentId = payment.id,
                                         ),
@@ -252,7 +236,7 @@ internal fun BalancesHost(
                         )
                     },
                     onDeleted = {
-                        overviewViewModel.onContentChanged()
+                        overviewViewModel.onPaymentDeleted()
                         navigator.goBack()
                     },
                 )
@@ -302,7 +286,7 @@ internal fun BalancesHost(
                             )
                         },
                         onDeleted = {
-                            overviewViewModel.onContentChanged()
+                            overviewViewModel.onExpenseDeleted()
                             navigator.goBack()
                         },
                     )
@@ -388,7 +372,11 @@ internal fun BalancesHost(
                 viewModel = overviewViewModel,
                 onBack = navigator::goBack,
             ) {
-                BalancesScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
+                BalancesScreen(
+                    viewModel = overviewViewModel,
+                    onOpen = onOpenSuggestion,
+                    onRecurringExpenses = { navigator.navigateTo(BalancesDestination.Recurring) },
+                )
             }
             // Old saved routes open the balances they used to lead to.
             BalancesDestination.Insights ->

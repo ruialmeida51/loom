@@ -1,24 +1,22 @@
 package com.eyther.lumbridge.games.catrunner.presentation.board
 
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import com.eyther.lumbridge.games.catrunner.domain.model.DistrictDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RoofDomain
-import com.eyther.lumbridge.games.catrunner.presentation.theme.Light
-import com.eyther.lumbridge.games.catrunner.presentation.theme.trim
+import com.eyther.lumbridge.games.catrunner.domain.model.RoofKindDomain
+import com.eyther.lumbridge.games.catrunner.presentation.theme.IceColour
+import com.eyther.lumbridge.games.catrunner.presentation.theme.look
 import com.eyther.lumbridge.games.catrunner.presentation.theme.windows
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -26,7 +24,8 @@ private const val WINDOW_APART = 92f
 private const val FLOOR_APART = 104f
 private const val WAKES = 1.6f
 private const val WAKES_NEAR = 120f
-private const val SMOKE = 3
+private const val FRINGE_APART = 22f
+private val Ivy = Color(0xFF4FA867)
 
 /**
  * The roofs the cat runs on, what stands on them and what hangs under them.
@@ -34,10 +33,13 @@ private const val SMOKE = 3
  * @param signs what is written on the houses of each district.
  */
 internal class RoofDrawing(
-    private val sprites: SpriteSheet,
+    sprites: SpriteSheet,
     private val letters: BoardLetters,
     private val signs: () -> Map<DistrictDomain, List<String>>,
 ) {
+    private val steps = StepDrawing()
+    private val obstacles = ObstacleDrawing(sprites)
+    private val icicle = Path()
     private var wokenRoof: RoofDomain? = null
     private var wokenAt = 0f
 
@@ -47,37 +49,108 @@ internal class RoofDrawing(
         wokenAt = seconds
     }
 
+    /** Somebody just landed on an awning. */
+    fun give(seconds: Float) = steps.give(seconds)
+
     fun DrawScope.draw(
         roof: RoofDomain,
         camera: Camera,
         area: Rect,
-        light: Light,
+        seconds: Float,
+    ) {
+        val left = camera.across(roof.x)
+        if (left > area.right + 60 || left + roof.width * camera.zoom < area.left - 60) return
+        when (roof.kind) {
+            RoofKindDomain.AWNING -> with(steps) { drawAwning(roof, camera, area, seconds) }
+            RoofKindDomain.CRATE -> with(steps) { drawCrate(roof, camera, area, seconds) }
+            RoofKindDomain.ROOF, RoofKindDomain.ICE ->
+                drawHouse(roof = roof, camera = camera, area = area, seconds = seconds)
+        }
+    }
+
+    private fun DrawScope.drawHouse(
+        roof: RoofDomain,
+        camera: Camera,
+        area: Rect,
         seconds: Float,
     ) {
         val corner = camera.spot(x = roof.x, y = roof.y)
         val zoom = camera.zoom
         val width = roof.width * zoom
-        if (corner.x > area.right + 60 || corner.x + width < area.left - 60) return
-        val colours = light.colours
-        val trim = roof.district.trim ?: colours.trim
+        val colours = roof.district.look.colours
         drawRect(
             color = colours.roof,
             topLeft = corner,
             size = Size(width = width, height = (area.bottom - corner.y).coerceAtLeast(0f)),
         )
         drawRect(
-            color = trim,
+            color = colours.trim,
             topLeft = corner - Offset(x = 5 * zoom, y = 0f),
             size = Size(width = width + 10 * zoom, height = 6 * zoom),
         )
         drawRect(
-            color = lerp(colours.roof, trim, 0.25f),
+            color = lerp(colours.roof, colours.trim, 0.25f),
             topLeft = corner + Offset(x = -2 * zoom, y = 6 * zoom),
             size = Size(width = width + 4 * zoom, height = 7 * zoom),
         )
-        drawWindows(roof = roof, camera = camera, area = area, light = light, seconds = seconds)
+        when {
+            roof.kind == RoofKindDomain.ICE -> drawIce(corner, width, zoom, area)
+            roof.district == DistrictDomain.SNOW ->
+                drawFringe(corner, width, zoom, area, Color.White)
+            roof.district == DistrictDomain.GARDENS ->
+                drawFringe(corner, width, zoom, area, Ivy)
+        }
+        drawWindows(roof = roof, camera = camera, area = area, seconds = seconds)
         for (obstacle in roof.obstacles) {
-            drawObstacle(obstacle = obstacle, roof = roof, camera = camera, seconds = seconds)
+            with(obstacles) { draw(obstacle, roof, camera, seconds) }
+        }
+    }
+
+    // Snow that has slid over the edge, or something green that grows there.
+    private fun DrawScope.drawFringe(
+        corner: Offset,
+        width: Float,
+        zoom: Float,
+        area: Rect,
+        colour: Color,
+    ) {
+        val apart = FRINGE_APART * zoom
+        val first = ((area.left - corner.x) / apart).toInt().coerceAtLeast(0)
+        val last = minOf((width / apart).toInt(), ((area.right - corner.x) / apart).toInt() + 1)
+        for (index in first..last) {
+            drawCircle(
+                color = colour,
+                radius = (9 + index * 7 % 5) * zoom,
+                center = corner + Offset(x = index * apart, y = 5 * zoom),
+            )
+        }
+    }
+
+    // Blue, with a shine on it and icicles below.
+    private fun DrawScope.drawIce(corner: Offset, width: Float, zoom: Float, area: Rect) {
+        drawRect(
+            color = IceColour,
+            topLeft = corner - Offset(x = 5 * zoom, y = 0f),
+            size = Size(width = width + 10 * zoom, height = 15 * zoom),
+        )
+        val apart = FRINGE_APART * zoom
+        val first = ((area.left - corner.x) / apart).toInt().coerceAtLeast(0)
+        val last = minOf((width / apart).toInt(), ((area.right - corner.x) / apart).toInt() + 1)
+        for (index in first..last) {
+            val x = corner.x + index * apart
+            icicle.rewind()
+            icicle.moveTo(x - 5 * zoom, corner.y + 14 * zoom)
+            icicle.lineTo(x, corner.y + (24 + index * 11 % 17) * zoom)
+            icicle.lineTo(x + 5 * zoom, corner.y + 14 * zoom)
+            icicle.close()
+            drawPath(path = icicle, color = IceColour)
+            if (index % 2 == 0) continue
+            drawLine(
+                color = Color.White,
+                start = Offset(x = x, y = corner.y + 10 * zoom),
+                end = Offset(x = x + 16 * zoom, y = corner.y + 4 * zoom),
+                strokeWidth = 2.6f * zoom,
+            )
         }
     }
 
@@ -85,12 +158,11 @@ internal class RoofDrawing(
         roof: RoofDomain,
         camera: Camera,
         area: Rect,
-        light: Light,
         seconds: Float,
     ) {
         val dice = Dice(roof.seed)
         val zoom = camera.zoom
-        val colours = light.colours
+        val colours = roof.district.look.colours
         val own = roof.district.windows
         val dark = lerp(colours.roof, colours.trim, 0.14f)
         val top = camera.down(roof.y) + 42 * zoom
@@ -98,10 +170,13 @@ internal class RoofDrawing(
         val floors = ((area.bottom - top) / (FLOOR_APART * zoom)).toInt() + 1
         repeat((roof.width / WINDOW_APART).toInt()) { column ->
             val x = camera.across(roof.x + 34 + column * WINDOW_APART)
+            val isShown = x > area.left - 50 && x < area.right + 10
             repeat(floors) { floor ->
                 val lit = dice.chance(if (floor == 0) 0.3f else 0.22f)
                 val colour = if (own.isEmpty()) colours.window else dice.pick(own)
-                val awake = woken && floor == 0 && abs(x - CAT_AT) < WAKES_NEAR
+                // The dice are rolled all the same, or the windows would change on the way.
+                if (!isShown) return@repeat
+                val awake = woken && floor == 0 && abs(x - camera.catAt) < WAKES_NEAR
                 val corner = Offset(x = x, y = top + floor * FLOOR_APART * zoom)
                 drawRect(
                     color = if (lit || awake) colour else dark,
@@ -114,7 +189,7 @@ internal class RoofDrawing(
                 }
             }
         }
-        drawSign(roof = roof, dice = dice, camera = camera, light = light)
+        drawSign(roof = roof, dice = dice, camera = camera)
     }
 
     // Not everybody at a haunted window is a neighbour.
@@ -170,7 +245,6 @@ internal class RoofDrawing(
         roof: RoofDomain,
         dice: Dice,
         camera: Camera,
-        light: Light,
     ) {
         if (!dice.chance(0.6f)) return
         val text = dice.pick(signs().getValue(roof.district))
@@ -181,55 +255,13 @@ internal class RoofDrawing(
         )
         val width = text.length * 9 * zoom + 20
         drawRoundRect(
-            color = roof.district.trim ?: light.colours.trim,
+            color = roof.district.look.colours.trim,
             topLeft = at - Offset(x = width / 2, y = 13 * zoom),
             size = Size(width = width, height = 26 * zoom),
             cornerRadius = CornerRadius(5f),
         )
         with(letters) {
-            write(text = text, at = at, size = 15 * zoom, colour = light.colours.roof)
+            write(text = text, at = at, size = 15 * zoom, colour = roof.district.look.colours.roof)
         }
     }
-
-    private fun DrawScope.drawObstacle(
-        obstacle: ObstacleDomain,
-        roof: RoofDomain,
-        camera: Camera,
-        seconds: Float,
-    ) {
-        val at = camera.spot(x = obstacle.x, y = roof.y)
-        val zoom = camera.zoom
-        if (obstacle.kind == ObstacleKindDomain.PIGEON) {
-            if (obstacle.gone) return
-            val nod = sin(seconds * 5 + obstacle.x) * 1.5f
-            drawSprite(sprite = sprites["pigeon_body"], at = at, scale = zoom)
-            drawSprite(
-                sprite = sprites["pigeon_head"],
-                at = at + Offset(x = 0f, y = nod * zoom),
-                scale = zoom,
-            )
-            return
-        }
-        val district = roof.district.name.lowercase()
-        drawSprite(
-            sprite = sprites["${district}_${obstacle.kind.name.lowercase()}"],
-            at = at,
-            scale = zoom,
-            alpha = if (obstacle.gone) 0.35f else 1f,
-        )
-        val smokes = roof.district == DistrictDomain.OLD_TOWN &&
-            obstacle.kind == ObstacleKindDomain.BLOCK && !obstacle.gone
-        if (smokes) drawSmoke(at = at, zoom = zoom, seconds = seconds)
-    }
-
-    private fun DrawScope.drawSmoke(at: Offset, zoom: Float, seconds: Float) =
-        repeat(SMOKE) { index ->
-            val way = (seconds * 0.5f + index / SMOKE.toFloat()) % 1
-            drawCircle(
-                color = Color.White,
-                radius = (6 + way * 9) * zoom,
-                center = at + Offset(x = 14 + way * 20, y = -48 - way * 46) * zoom,
-                alpha = (1 - way) * 0.35f,
-            )
-        }
 }

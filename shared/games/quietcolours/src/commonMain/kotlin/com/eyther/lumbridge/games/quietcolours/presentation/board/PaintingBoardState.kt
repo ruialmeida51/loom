@@ -438,10 +438,10 @@ internal class PaintingBoardState(
     // endregion
 
     companion object {
-        const val TAP_REACH = 9f
+        const val TAP_REACH = 2.5f
         const val CLOSE_ZOOM = 1.04f
         const val ZOOMED_IN = 1.25f
-        private const val STROKE_REACH = 4f
+        private const val STROKE_REACH = 0f
         private const val STROKE_STEP = 4f
         private const val FIRST_RING = 2f
         private const val RING_STEP = 2.5f

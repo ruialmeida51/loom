@@ -1,15 +1,11 @@
 package com.eyther.lumbridge.games.common.data.sound
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryAmbient
 import platform.Foundation.NSData
 import platform.Foundation.NSLock
-import platform.Foundation.create
 
 // The same noise twice in a row would otherwise cut itself off.
 private const val VOICES = 3
@@ -55,10 +51,5 @@ internal actual class SoundPlayer {
         } finally {
             lock.unlock()
         }
-    }
-
-    @OptIn(BetaInteropApi::class)
-    private fun ByteArray.toData(): NSData = usePinned { pinned ->
-        NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
     }
 }

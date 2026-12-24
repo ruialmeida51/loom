@@ -38,7 +38,12 @@ begin
     perform pg_temp.sign_in(ana);
     perform public.save_game_score(home, 'cat-runner', 1204);
     perform public.save_game_score(home, 'cat-runner', 300);
-    assert (select best from public.game_scores where user_id = ana) = 1204, 'A best never goes down';
+    -- The games that began again keep their new score apart from the old one.
+    perform public.save_game_score(home, 'nest-guard', 60);
+    perform public.save_game_score(home, 'nest-guard-waves', 12);
+    perform public.save_game_score(home, 'up-the-stairs-climbed', 9);
+    assert (select best from public.game_scores where game = 'nest-guard-waves') = 12, 'An old score never counts for the new game';
+    assert (select best from public.game_scores where user_id = ana and game = 'cat-runner') = 1204, 'A best never goes down';
     perform pg_temp.sign_in(ben);
     perform public.save_game_score(home, 'cat-runner', 1500);
     perform public.save_game_score(home, 'tidy-up', 12);

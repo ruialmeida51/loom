@@ -3,11 +3,7 @@
     <string name="card_description">Um peixe roubado, um telhado comprido e muitas jarras.</string>
     <string name="front_text">Um peixe roubado. Um telhado comprido. Toca para saltar, mantém para saltar mais alto.</string>
     <string name="run">Correr</string>
-    <string name="disguises">Disfarces</string>
-    <string name="disguises_text">Não enganam ninguém. Ficam bem.</string>
-    <string name="count_of">%1$d de %2$d</string>
     <string name="wear">Vestir</string>
-    <string name="worn">Vestido</string>
     <string name="charges">A lista de acusações</string>
     <string name="charges_text">Tudo o que já deitaste abaixo.</string>
     <string name="charges_count">%1$d coisas, até agora</string>
@@ -27,32 +23,29 @@
     <string name="mission_fish">Apanha %1$d peixes numa corrida</string>
     <string name="mission_close">%1$d tangentes numa corrida</string>
     <string name="mission_pigeons">Aterra em %1$d pombos, ao todo</string>
-    <string name="mission_combo">Chega a %1$d seguidas</string>
+    <string name="mission_combo">Faz um combo de %1$d</string>
     <string name="mission_done">Feito. %1$d peixes</string>
     <string name="mission_open">Por fazer</string>
     <string name="note_first">Toca para saltar. Mantém para ir mais alto. Toca outra vez no ar</string>
     <string name="note_done">Feito: %1$s</string>
-    <string name="power_tuna">Atum. Tudo o que é peixe vem ter contigo</string>
-    <string name="power_catnip">Erva-gateira. Nada te para. Nada</string>
-    <string name="power_umbrella">Guarda-chuva. Salva-te de uma queda</string>
     <string name="disguise_bow">Laço</string>
-    <string name="disguise_bow_text">Para o tribunal</string>
+    <string name="disguise_bow_text">Para o tribunal. Mais 5% de peixe</string>
     <string name="disguise_thimble">Capacete de dedal</string>
-    <string name="disguise_thimble_text">Primeiro a segurança, depois a moral</string>
+    <string name="disguise_thimble_text">Primeiro a segurança. A bolha dura mais 2 s</string>
     <string name="disguise_witch">Chapéu de bruxa</string>
-    <string name="disguise_witch_text">A bruxa quer isso de volta</string>
+    <string name="disguise_witch_text">A bruxa quer isso de volta. O íman dura mais 1 s</string>
     <string name="disguise_cosy">Abafador de chá</string>
-    <string name="disguise_cosy_text">Orelhas quentes, coração frio</string>
+    <string name="disguise_cosy_text">Orelhas quentes, coração frio. Os combos aguentam mais ½ s</string>
     <string name="disguise_glasses">Óculos de oito bits</string>
-    <string name="disguise_glasses_text">Vê tudo em dezasseis cores</string>
+    <string name="disguise_glasses_text">Vê ouro em dezasseis cores. O peixe dourado vale mais 2</string>
     <string name="disguise_nightcap">Gorro de dormir roubado</string>
-    <string name="disguise_nightcap_text">Falta um ao duque de alguém</string>
+    <string name="disguise_nightcap_text">Falta um ao duque de alguém. As molas duram mais 1 s</string>
     <string name="disguise_detective">Chapéu de detetive</string>
-    <string name="disguise_detective_text">Investiga-se a si próprio. Sem pistas</string>
+    <string name="disguise_detective_text">Investiga-se a si próprio. As fugas pagam mais um quarto</string>
     <string name="disguise_space">Capacete espacial</string>
-    <string name="disguise_space_text">No espaço ninguém te ouve partir uma jarra</string>
+    <string name="disguise_space_text">Ninguém ouve as jarras. A malagueta dura mais ½ s</string>
     <string name="disguise_crown">Coroa de papel</string>
-    <string name="disguise_crown_text">Rei dos telhados, por nomeação própria</string>
+    <string name="disguise_crown_text">Rei dos telhados, por nomeação própria. Mais 10% de peixe</string>
     <string name="loot_vase">Uma jarra. De herança</string>
     <string name="loot_geranium">Uma sardinheira</string>
     <string name="loot_gnome">Um gnomo. Viu-te a cara</string>
@@ -123,7 +116,6 @@
     <string name="again">Outra vez</string>
     <string name="pigeon">Com licença</string>
     <string name="close_shave">À tangente</string>
-    <string name="umbrella">Guarda-chuva!</string>
     <string name="in_a_row">%1$s seguidas</string>
     <string name="your_best">O teu melhor</string>
     <string name="carry_on">Toca para continuar</string>
@@ -132,13 +124,6 @@
     <string name="bumped_1">Au</string>
     <string name="bumped_2">Quem pôs isto aqui</string>
     <string name="bumped_3">Isto não estava aqui</string>
-    <string name="hour_midnight">Meia-noite</string>
-    <string name="hour_rain">Chuva, 2 da manhã</string>
-    <string name="hour_fog">Nevoeiro, 4 da manhã</string>
-    <string name="hour_dawn">Madrugada</string>
-    <string name="hour_noon">Meio-dia. Luz a mais</string>
-    <string name="hour_golden">Hora dourada</string>
-    <string name="hour_dusk">Anoitecer</string>
     <string name="district_old_town">A parte velha</string>
     <string name="district_haunted">O bairro assombrado</string>
     <string name="district_arcade">A rua das máquinas</string>
@@ -149,7 +134,7 @@
         <item>Gatos não</item>
         <item>A padaria</item>
         <item>Cuidado com o vão</item>
-        <item>Continua a não</item>
+        <item>Gatos, ainda não</item>
         <item>Dentista</item>
         <item>O teu telhado. Olá</item>
         <item>Procura-se: gato</item>
@@ -181,5 +166,110 @@
         <item>O monstro foi almoçar</item>
         <item>Só gatos duplos</item>
         <item>Fim</item>
+    </string-array>
+    <string name="mission_escape">Foge ao peixeiro %1$d× numa corrida</string>
+    <string name="shop">A loja das traseiras</string>
+    <string name="shop_text">Só peixe. Sem fatura e sem perguntas.</string>
+    <string name="shop_row">Poderes mais longos, outros gatos e disfarces</string>
+    <string name="shop_affordable">Já há alguma coisa que podes pagar</string>
+    <string name="tab_upgrades">Melhorias</string>
+    <string name="tab_runners">Gatos</string>
+    <string name="tab_disguises">Disfarces</string>
+    <string name="price">%1$d peixes</string>
+    <string name="level_of">Nível %1$d de %2$d</string>
+    <string name="lasts_now">Dura %1$s s. A seguir: %2$s s</string>
+    <string name="lasts_most">Dura %1$s s</string>
+    <string name="head_start_first">Passa os primeiros %1$d m a correr</string>
+    <string name="head_start_now">%1$d m de avanço. A seguir: %2$d m</string>
+    <string name="head_start_most">%1$d m de avanço</string>
+    <string name="take_off">Tirar</string>
+    <string name="send_out">Escolher</string>
+    <string name="runs_now">A correr</string>
+    <string name="upgrade_magnet">Íman</string>
+    <string name="upgrade_shield">Bolha</string>
+    <string name="upgrade_springs">Molas</string>
+    <string name="upgrade_dash">Malagueta</string>
+    <string name="upgrade_head_start">Avanço</string>
+    <string name="power_magnet">Íman. Todo o peixe por perto vem ter contigo</string>
+    <string name="power_shield">Bolha. Um erro não conta</string>
+    <string name="power_springs">Molas. Salta três vezes</string>
+    <string name="power_dash">Malagueta. Nada te para. Nada</string>
+    <string name="shout_magnet">Íman!</string>
+    <string name="shout_shield">Bolha!</string>
+    <string name="shout_springs">Molas!</string>
+    <string name="shout_dash">MALAGUETA!</string>
+    <string name="shield_burst">Pop! Safo</string>
+    <string name="runner_black_cat">O gato</string>
+    <string name="runner_black_cat_text">Foi ele</string>
+    <string name="runner_marmalade">Marmelada</string>
+    <string name="runner_marmalade_text">Agora tem uma banca de peixe. Mais 10% de peixe</string>
+    <string name="runner_granny">Avó Mitenes</string>
+    <string name="runner_granny_text">Sem pressa. Os combos aguentam mais 1 s</string>
+    <string name="runner_sausage">É Mesmo um Gato</string>
+    <string name="runner_sausage_text">Ão. Miau. A malagueta dura mais 1 s</string>
+    <string name="runner_baron">O Barão</string>
+    <string name="runner_baron_text">O peixe que venha até ele. O íman chega um terço mais longe</string>
+    <string name="runner_grandad">O gato do avô</string>
+    <string name="runner_grandad_text">Veio com a urna. Começa cada corrida numa bolha</string>
+    <string name="chased">O peixeiro!</string>
+    <string name="jump_the_crates">Salta o que ele atira</string>
+    <string name="escape_pays">Safaste-te! +%1$s peixes</string>
+    <string name="clean_escape">Nem um arranhão. A dobrar</string>
+    <string name="escapes">Fugas</string>
+    <string name="hint_rooftops">Cuidado com as chaminés</string>
+    <string name="hint_gardens">Dia de roupa. Passa por baixo</string>
+    <string name="hint_market">Os toldos fazem saltar</string>
+    <string name="hint_harbour">As caixas sobem e descem</string>
+    <string name="hint_snow">Gelo. Já não dá para travar</string>
+    <string name="district_gardens">Os quintais</string>
+    <string name="district_market">O mercado da noite</string>
+    <string name="district_harbour">O porto</string>
+    <string name="district_snow">A rua do inverno</string>
+    <string-array name="signs_gardens">
+        <item>Cuidado com o gnomo</item>
+        <item>Ovos frescos. Gatos não</item>
+        <item>Horta 7</item>
+        <item>De quem é esta meia</item>
+        <item>Abóbora premiada</item>
+    </string-array>
+    <string-array name="signs_market">
+        <item>Massa, toda a noite</item>
+        <item>Lê-se a sina, duas vezes</item>
+        <item>Peixe. Falta um</item>
+        <item>Lanternas</item>
+        <item>Sopa quente, olhar frio</item>
+    </string-array>
+    <string-array name="signs_harbour">
+        <item>Este lado para cima</item>
+        <item>Cais 9 e picos</item>
+        <item>Perdidos e achados e perdidos</item>
+        <item>Pesca proibida. A gatos também</item>
+        <item>Alfândega</item>
+    </string-array>
+    <string-array name="signs_snow">
+        <item>Fechado. Está frio</item>
+        <item>Alugam-se patins</item>
+        <item>Chocolate quente</item>
+        <item>Não lamber</item>
+        <item>Não alimentar o boneco</item>
+    </string-array>
+    <string-array name="chase_lines">
+        <item>Esse peixe é meu!</item>
+        <item>Era para o casamento da minha irmã!</item>
+        <item>Os convidados estão à espera!</item>
+        <item>A noiva é vegetariana! É uma questão de princípio!</item>
+        <item>Subi aqui com os sapatos bons!</item>
+        <item>O casamento já acabou. Eu ainda corro!</item>
+        <item>Ela casou com o padeiro. Houve bolo!</item>
+        <item>Olha que eu tenho uma banca para abrir!</item>
+        <item>Eu nem gosto de peixe!</item>
+        <item>Podíamos falar sobre isto!</item>
+    </string-array>
+    <string-array name="escape_lines">
+        <item>Um momento. O meu sapato</item>
+        <item>Quem é que estende roupa à noite</item>
+        <item>Olha, massa</item>
+        <item>Barco errado. BARCO ERRADO</item>
+        <item>Fico aqui deitado um bocadinho</item>
     </string-array>
 </resources>

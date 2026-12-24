@@ -1,43 +1,67 @@
 package com.eyther.lumbridge.games.nestguard.domain.battle
 
-import com.eyther.lumbridge.games.nestguard.domain.model.FoeKindDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.DustDomain
 
 /**
- * One bit of dust on its way to the jar.
+ * One piece of dust on its way.
  *
- * @param step sets each one bobbing in its own time.
+ * @param wave it came with, from 0.
+ * @param toughness how many times the usual health it has.
+ * @param side how far beside the middle of the path it walks.
  */
-class NestFoe(val kind: FoeKindDomain, val fullHealth: Double, val step: Float) {
-    var health: Double = fullHealth
+class NestFoe(
+    val dust: DustDomain,
+    val stats: DustStats,
+    val route: NestRoute,
+    val wave: Int,
+    val toughness: Float,
+    val side: Float,
+    distance: Float = 0f,
+) {
+    val fullHealth: Float = stats.health * toughness
+
+    var distance: Float = distance
         internal set
-    var distance: Float = NestRoad.DOOR
+    var health: Float = fullHealth
+        internal set
+    var at: BoardSpot = route.at(distance)
+        internal set
+    var age: Float = 0f
         internal set
 
-    // Seconds left of each thing that has been done to it.
-    var slowed: Float = 0f
+    // What is left of its speed, and for how long.
+    var slow: Float = 1f
         internal set
+    var slowFor: Float = 0f
+        internal set
+    var stunnedFor: Float = 0f
+        internal set
+    var scaredFor: Float = 0f
+        internal set
+    var shownFor: Float = 0f
+        internal set
+
+    // Just hit, for the drawing.
     var flash: Float = 0f
         internal set
-    var hurtBadly: Float = 0f
+
+    // Until the next trick of a boss or a nurse, and how long it lasts.
+    var trickIn: Float = FIRST_TRICK
         internal set
-    internal var marked: Float = 0f
-    internal var stopped: Float = 0f
-    internal var burning: Float = 0f
+    var trickFor: Float = 0f
+        internal set
+    internal var shed: Int = 0
+    internal var pushes: Int = 0
+    internal var heldFor: Float = 0f
 
-    internal var burn: Double = 0.0
-    internal var swept: Boolean = false
+    val gone: Boolean get() = health <= 0
 
-    val isBoss: Boolean get() = kind == FoeKindDomain.BOSS
+    // Nobody can aim at what they cannot see.
+    val hidden: Boolean get() = dust.hiding && shownFor <= 0
 
-    internal fun wear(seconds: Float) {
-        slowed = (slowed - seconds).coerceAtLeast(0f)
-        flash = (flash - seconds).coerceAtLeast(0f)
-        hurtBadly = (hurtBadly - seconds).coerceAtLeast(0f)
-        marked = (marked - seconds).coerceAtLeast(0f)
-        stopped = (stopped - seconds).coerceAtLeast(0f)
-        if (burning > 0) {
-            burning -= seconds
-            health -= burn * seconds
-        }
+    val left: Float get() = route.length - distance
+
+    private companion object {
+        const val FIRST_TRICK = 3f
     }
 }

@@ -1,23 +1,28 @@
 package com.eyther.lumbridge.games.upstairs.presentation.text
 
+import androidx.compose.runtime.Composable
+import com.eyther.lumbridge.games.upstairs.domain.model.GoalDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
-import com.eyther.lumbridge.games.upstairs.generated.resources.Res
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_bram
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_music_box
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_paper_clip
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_pip
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_rubber_band
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_somebodys_tooth
-import com.eyther.lumbridge.games.upstairs.generated.resources.unlock_wick
-import org.jetbrains.compose.resources.StringResource
+import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
+import com.eyther.lumbridge.games.upstairs.domain.number.wholeNumber
+import org.jetbrains.compose.resources.stringResource
 
-internal val UnlockDomain.goalText: StringResource
-    get() = when (this) {
-        UnlockDomain.PIP -> Res.string.unlock_pip
-        UnlockDomain.WICK -> Res.string.unlock_wick
-        UnlockDomain.BRAM -> Res.string.unlock_bram
-        UnlockDomain.PAPER_CLIP -> Res.string.unlock_paper_clip
-        UnlockDomain.MUSIC_BOX -> Res.string.unlock_music_box
-        UnlockDomain.RUBBER_BAND -> Res.string.unlock_rubber_band
-        UnlockDomain.SOMEBODYS_TOOTH -> Res.string.unlock_somebodys_tooth
+private const val TEN = 10
+
+@Composable
+internal fun unlockName(unlock: UnlockDomain): String {
+    val name = unlock.charm?.words?.name ?: unlock.hero?.words?.name
+    return name?.let { stringResource(it) }.orEmpty()
+}
+
+/** What has to be done for it. */
+@Composable
+internal fun goalText(unlock: UnlockDomain): String {
+    // A score is counted in digits, and five of them start at ten thousand.
+    val amount: WholeNumber = if (unlock.goal == GoalDomain.DIGITS_IN_ONE_HAND) {
+        (1 until unlock.amount).fold(wholeNumber(1)) { score, _ -> score * TEN }
+    } else {
+        wholeNumber(unlock.amount)
     }
+    return stringResource(unlock.goal.nameText, bigNumber(amount))
+}

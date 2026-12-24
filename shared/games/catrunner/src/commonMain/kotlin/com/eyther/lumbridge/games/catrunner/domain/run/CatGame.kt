@@ -8,6 +8,8 @@ import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 
 /** One person's cat: the run it is on, and what it gets out of it. */
 class CatGame(start: CatProgressDomain) {
@@ -21,7 +23,7 @@ class CatGame(start: CatProgressDomain) {
 
     fun onStarted(seed: Int) {
         told.clear()
-        run = RoofRun(seed)
+        run = RoofRun(seed = seed, gear = progress.gear)
     }
 
     /** Runs on, and says what happened, missions included. */
@@ -41,11 +43,12 @@ class CatGame(start: CatProgressDomain) {
         run = null
         val counts = ended.counts
         val done = progress.missions.map { mission -> mission to isDone(mission, counts) }
-        val earned = done.sumOf { (mission, isDone) -> if (isDone) mission.pay else 0 }
+        val paid = done.sumOf { (mission, isDone) -> if (isDone) mission.pay else 0 }
+        val extra = (counts.fish * progress.gear.perks.fish).toInt()
         val record = counts.metres > progress.best
         val kinds = LootDomain.entries.filter { it in progress.loot || it in counts.loot }
         progress = progress.copy(
-            fish = progress.fish + counts.fish + earned,
+            fish = progress.fish + counts.fish + extra + paid,
             best = maxOf(progress.best, counts.metres),
             runs = progress.runs + 1,
             pigeons = progress.pigeons + counts.pigeons,
@@ -58,6 +61,7 @@ class CatGame(start: CatProgressDomain) {
             counts = counts,
             points = ended.points.toInt(),
             record = record,
+            extraFish = extra,
             done = done,
             progress = progress,
         )
@@ -76,6 +80,30 @@ class CatGame(start: CatProgressDomain) {
                 worn = disguise,
             )
         }
+        return true
+    }
+
+    /** Buys the next level. */
+    fun onUpgrade(upgrade: UpgradeDomain): Boolean {
+        val price = progress.priceOf(upgrade) ?: return false
+        if (progress.fish < price) return false
+        val level = (progress.upgrades[upgrade] ?: 0) + 1
+        progress = progress.copy(
+            fish = progress.fish - price,
+            upgrades = progress.upgrades + (upgrade to level),
+        )
+        return true
+    }
+
+    /** Buys them when they are not yours yet, and sends them out next either way. */
+    fun onRunner(runner: RunnerDomain): Boolean {
+        val price = if (runner in progress.runners) 0 else runner.price
+        if (progress.fish < price) return false
+        progress = progress.copy(
+            fish = progress.fish - price,
+            runners = progress.runners + runner,
+            runner = runner,
+        )
         return true
     }
 

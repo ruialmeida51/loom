@@ -3,6 +3,8 @@ package com.eyther.lumbridge.games.catrunner.presentation.viewmodel
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
@@ -12,7 +14,6 @@ import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.Run
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,9 @@ private const val NOTICE_MILLIS = 2_600L
 private const val TUMBLES_FOR = 0.9f
 private const val EXPLAINED_RUNS = 2
 
+// The numbers need far fewer updates than the board.
+private const val PUBLISH_SECONDS = 0.1f
+
 class CatRunnerScreenViewModel(
     private val getCatSaveUseCase: GetCatSaveUseCase,
     private val saveCatUseCase: SaveCatUseCase,
@@ -35,6 +39,7 @@ class CatRunnerScreenViewModel(
     private val saveMutex = Mutex()
     private var game: CatGame? = null
     private var overFor = 0f
+    private var publishedFor = 0f
     private var noticeJob: Job? = null
     private val mutableState = MutableStateFlow(CatRunnerState())
 
@@ -78,7 +83,8 @@ class CatRunnerScreenViewModel(
             if (item is RunNewsDomain.PowerTaken) tell(RunNotice.Power(item.power))
             if (item is RunNewsDomain.MissionDone) tell(RunNotice.MissionDone(item.mission))
         }
-        publish()
+        publishedFor += seconds
+        if (publishedFor >= PUBLISH_SECONDS || run.over) publish()
         return news
     }
 
@@ -104,6 +110,22 @@ class CatRunnerScreenViewModel(
         logManager.debug(TAG, "📝 onLeft()")
 
         if (game?.onEnded() == null) return
+        publish()
+        save()
+    }
+
+    override fun onUpgrade(upgrade: UpgradeDomain) {
+        logManager.debug(TAG, "📝 onUpgrade(upgrade($upgrade))")
+
+        if (game?.onUpgrade(upgrade) != true) return
+        publish()
+        save()
+    }
+
+    override fun onRunner(runner: RunnerDomain) {
+        logManager.debug(TAG, "📝 onRunner(runner($runner))")
+
+        if (game?.onRunner(runner) != true) return
         publish()
         save()
     }
@@ -152,6 +174,7 @@ class CatRunnerScreenViewModel(
 
     private fun publish() {
         val current = game ?: return
+        publishedFor = 0f
         mutableState.update { oldState ->
             oldState.copy(
                 ready = true,

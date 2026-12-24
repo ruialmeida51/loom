@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.core.data.network
 
+import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
@@ -59,6 +60,15 @@ class SupabaseAccessWatchTest {
             assertFailsWith<IllegalStateException> { access.write { error("Rejected") } }
             runCurrent()
             assertEquals(2, loads, "A failed write changes nothing, so nothing reloads")
+            val results = access.writeEach(items = listOf("a", "b", "c")) { _, item ->
+                if (item == "b") error("Rejected")
+            }
+            runCurrent()
+            assertEquals(3, loads, "A batch reloads once, whatever its size")
+            assertEquals(setOf("b"), results.filterValues { it is AppResult.Failure }.keys)
+            access.writeEach(items = listOf("a", "b")) { _, _ -> error("Rejected") }
+            runCurrent()
+            assertEquals(3, loads, "A batch that saved nothing reloads nothing")
             collection.cancel()
         } finally {
             client.close()

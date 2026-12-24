@@ -1,11 +1,9 @@
 package com.eyther.lumbridge.games.catrunner.presentation.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
@@ -13,6 +11,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.again
 import com.eyther.lumbridge.games.catrunner.generated.resources.close_shaves
+import com.eyther.lumbridge.games.catrunner.generated.resources.escapes
 import com.eyther.lumbridge.games.catrunner.generated.resources.evidence
 import com.eyther.lumbridge.games.catrunner.generated.resources.evidence_none
 import com.eyther.lumbridge.games.catrunner.generated.resources.fish
@@ -21,6 +20,8 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.metres
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_done
 import com.eyther.lumbridge.games.catrunner.generated.resources.mission_open
 import com.eyther.lumbridge.games.catrunner.generated.resources.points
+import com.eyther.lumbridge.games.catrunner.generated.resources.shop
+import com.eyther.lumbridge.games.catrunner.generated.resources.shop_affordable
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_1
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_2
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_3
@@ -39,7 +40,13 @@ private const val EVIDENCE = 3
 
 /** What the cat is accused of this time. */
 @Composable
-internal fun RunResults(outcome: RunOutcomeDomain, onLeave: () -> Unit, onAgain: () -> Unit) {
+internal fun RunResults(
+    outcome: RunOutcomeDomain,
+    canBuy: Boolean,
+    onLeave: () -> Unit,
+    onAgain: () -> Unit,
+    onShop: () -> Unit,
+) {
     val counts = outcome.counts
     GameResults(
         modifier = Modifier.testTag("cat_results"),
@@ -54,13 +61,37 @@ internal fun RunResults(outcome: RunOutcomeDomain, onLeave: () -> Unit, onAgain:
                 value = gameNumber(outcome.points.toDouble()),
                 label = stringResource(Res.string.points),
             ),
-            GameFact(value = "+${counts.fish}", label = stringResource(Res.string.fish)),
             GameFact(
-                value = counts.closeShaves.toString(),
-                label = stringResource(Res.string.close_shaves),
+                value = "+${counts.fish + outcome.extraFish}",
+                label = stringResource(Res.string.fish),
             ),
+            if (counts.escapes > 0) {
+                GameFact(
+                    value = counts.escapes.toString(),
+                    label = stringResource(Res.string.escapes),
+                )
+            } else {
+                GameFact(
+                    value = counts.closeShaves.toString(),
+                    label = stringResource(Res.string.close_shaves),
+                )
+            },
         ),
     ) {
+        LoomButton(
+            modifier = Modifier.fillMaxWidth().testTag("cat_again"),
+            text = stringResource(Res.string.again),
+            onClick = onAgain,
+        )
+        if (canBuy) {
+            GameRow(
+                modifier = Modifier.testTag("cat_results_shop"),
+                title = stringResource(Res.string.shop),
+                text = stringResource(Res.string.shop_affordable),
+                marked = true,
+                onClick = onShop,
+            )
+        }
         for ((mission, isDone) in outcome.done) {
             GameRow(
                 title = mission.text(),
@@ -72,18 +103,11 @@ internal fun RunResults(outcome: RunOutcomeDomain, onLeave: () -> Unit, onAgain:
                 marked = isDone,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LoomTonalButton(
-                modifier = Modifier.weight(1f).testTag("cat_home"),
-                text = stringResource(Res.string.go_home),
-                onClick = onLeave,
-            )
-            LoomButton(
-                modifier = Modifier.weight(1f).testTag("cat_again"),
-                text = stringResource(Res.string.again),
-                onClick = onAgain,
-            )
-        }
+        LoomTonalButton(
+            modifier = Modifier.fillMaxWidth().testTag("cat_home"),
+            text = stringResource(Res.string.go_home),
+            onClick = onLeave,
+        )
     }
 }
 

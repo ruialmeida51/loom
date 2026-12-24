@@ -15,7 +15,7 @@ sealed interface ExpenseHistoryItemUi {
     val amount: String
 
     /**
-     * @param payerAvatarPath The payer's photo, beside their name in the row.
+     * @param amount The whole price, whoever it was for.
      * @param originalAmount What was paid in another currency, such as "£48.00"; null when paid in
      *   the account's.
      */
@@ -24,9 +24,8 @@ sealed interface ExpenseHistoryItemUi {
         val expense: ExpenseDomain,
         val payerName: String?,
         override val enteredOn: LocalDate,
-        val canManage: Boolean = false,
         override val amount: String,
-        val payerAvatarPath: String? = null,
+        val standing: ExpenseStandingUi,
         val originalAmount: String? = null,
         val isPayerCurrentUser: Boolean = false,
     ) : ExpenseHistoryItemUi {
@@ -40,7 +39,6 @@ sealed interface ExpenseHistoryItemUi {
         val fromName: String?,
         val toName: String?,
         override val enteredOn: LocalDate,
-        val canManage: Boolean = false,
         val isUserSender: Boolean = false,
         val isUserRecipient: Boolean = false,
         override val amount: String,

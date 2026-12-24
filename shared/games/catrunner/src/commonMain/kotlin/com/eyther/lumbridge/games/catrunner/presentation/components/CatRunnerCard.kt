@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.catrunner.presentation.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.card_description
 import com.eyther.lumbridge.games.catrunner.generated.resources.title
@@ -20,5 +21,12 @@ fun CatRunnerCard(onClick: () -> Unit) {
         title = stringResource(Res.string.title),
         description = stringResource(Res.string.card_description),
         onClick = onClick,
-    ) { modifier -> RoofPicture(modifier = modifier, sprites = sprites, worn = null) }
+    ) { modifier ->
+        RoofPicture(
+            modifier = modifier,
+            sprites = sprites,
+            runner = RunnerDomain.BLACK_CAT,
+            worn = null,
+        )
+    }
 }

@@ -24,6 +24,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_calendar
 import com.eyther.lumbridge.core.generated.resources.icon_call
 import com.eyther.lumbridge.core.generated.resources.icon_camera
 import com.eyther.lumbridge.core.generated.resources.icon_cart
+import com.eyther.lumbridge.core.generated.resources.icon_close
 import com.eyther.lumbridge.core.generated.resources.icon_delete
 import com.eyther.lumbridge.core.generated.resources.icon_document
 import com.eyther.lumbridge.core.generated.resources.icon_done
@@ -44,6 +45,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_log_out
 import com.eyther.lumbridge.core.generated.resources.icon_money
 import com.eyther.lumbridge.core.generated.resources.icon_moon
 import com.eyther.lumbridge.core.generated.resources.icon_more
+import com.eyther.lumbridge.core.generated.resources.icon_music
 import com.eyther.lumbridge.core.generated.resources.icon_next
 import com.eyther.lumbridge.core.generated.resources.icon_person
 import com.eyther.lumbridge.core.generated.resources.icon_pets
@@ -133,6 +135,8 @@ fun LoomIcon(
             Glyph.EYE_OFF -> Res.string.icon_hide
             Glyph.TROPHY -> Res.string.icon_trophy
             Glyph.SOUND, Glyph.SOUND_OFF -> Res.string.icon_sound
+            Glyph.MUSIC, Glyph.MUSIC_OFF -> Res.string.icon_music
+            Glyph.CLOSE -> Res.string.icon_close
         },
     )
     Canvas(
@@ -689,6 +693,10 @@ fun LoomIcon(
                 line(10f, 20.8f, 14f, 20.8f)
             }
             Glyph.MINUS -> line(5f, 12f, 19f, 12f)
+            Glyph.CLOSE -> {
+                line(6f, 6f, 18f, 18f)
+                line(18f, 6f, 6f, 18f)
+            }
             Glyph.PHONE -> {
                 val receiver = Path().apply {
                     moveTo(5 * s, 4 * s)
@@ -751,6 +759,14 @@ fun LoomIcon(
                 drawPath(cup, tint, style = Stroke(1.7f * s))
                 line(12f, 14f, 12f, 19.5f)
                 line(8f, 20f, 16f, 20f)
+            }
+            Glyph.MUSIC, Glyph.MUSIC_OFF -> {
+                drawCircle(tint, 2.6f * s, Offset(7f * s, 17.5f * s), style = Stroke(1.7f * s))
+                drawCircle(tint, 2.6f * s, Offset(17f * s, 15.5f * s), style = Stroke(1.7f * s))
+                line(9.6f, 17.5f, 9.6f, 6.5f)
+                line(19.6f, 15.5f, 19.6f, 4.5f)
+                line(9.6f, 6.5f, 19.6f, 4.5f)
+                if (glyph == Glyph.MUSIC_OFF) line(3.5f, 3.5f, 20.5f, 20.5f)
             }
             Glyph.SOUND, Glyph.SOUND_OFF -> {
                 val speaker = Path().apply {

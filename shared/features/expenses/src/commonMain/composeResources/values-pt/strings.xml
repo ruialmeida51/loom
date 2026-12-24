@@ -177,13 +177,12 @@
     <string name="payment_deleted">Pagamento eliminado</string>
     <string name="payment_personal_title">%1$s pagou %2$s</string>
     <string name="history_edit">Editar</string>
-    <string name="history_delete_message">“%1$s” vai ser retirada dos saldos para todos. As próximas despesas fixas continuam programadas.</string>
     <string name="bill_future_only">As alterações começam na próxima. As despesas passadas ficam como estão.</string>
     <string name="bill_error_date">Escolhe uma data futura para o próximo registo.</string>
     <string name="bill_delete_title">Eliminar despesa fixa?</string>
     <string name="bill_delete_message">Os registos futuros de %1$s vão parar. As despesas já registadas ficam.</string>
     <string name="departure_balances">Saldos atuais por conta</string>
-    <string name="balance_share_action">Partilhar</string>
+    <string name="balance_share_action">Partilhar saldos</string>
     <string name="balance_share_title">%1$s · Saldos</string>
     <string name="balance_share_settle_up">Para acertar contas</string>
     <string name="balance_share_everyone">Como está cada um</string>
@@ -211,8 +210,6 @@
     <string name="money_month_spent">%1$s gastos em %2$s, a tua parte %3$s</string>
     <string name="settle_up">Acertar contas</string>
     <string name="see_balances">Ver saldos</string>
-    <string name="people_two">%1$s e %2$s</string>
-    <string name="people_more">%1$s, %2$s e mais %3$d</string>
     <string name="bills_next">Próxima: %1$s, %2$s</string>
     <string name="settle_for_account">De %1$s</string>
     <string name="settle_for_shared">Por despesas partilhadas</string>
@@ -266,4 +263,10 @@
     <string name="bill_day_first">Dia %1$d de cada mês</string>
     <string name="bill_day_second">Dia %1$d de cada mês</string>
     <string name="bill_day_third">Dia %1$d de cada mês</string>
+    <string name="payer_you_paid_amount">Pagaste %1$s</string>
+    <string name="payer_paid_amount">%1$s pagou %2$s</string>
+    <string name="standing_lent">emprestaste</string>
+    <string name="standing_owe">deves</string>
+    <string name="standing_only_yours">só para ti</string>
+    <string name="standing_not_involved">não é contigo</string>
 </resources>

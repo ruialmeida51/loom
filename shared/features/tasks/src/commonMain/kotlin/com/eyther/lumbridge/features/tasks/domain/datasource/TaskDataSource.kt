@@ -11,7 +11,13 @@ interface TaskDataSource {
 
     suspend fun completeTask(task: TaskDomain): AppResult<Unit>
 
+    /** Completes each of [tasks], all still open, as one batch, and says by id how each went. */
+    suspend fun completeTasks(tasks: List<TaskDomain>): Map<String, AppResult<Unit>>
+
     suspend fun removeTask(id: String): AppResult<Unit>
+
+    /** Deletes the tasks with these [ids] as one batch, and says by id how each went. */
+    suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>>
 
     /** Sets whose job [task] is and who takes turns at it. */
     suspend fun assignTask(task: TaskDomain): AppResult<Unit>

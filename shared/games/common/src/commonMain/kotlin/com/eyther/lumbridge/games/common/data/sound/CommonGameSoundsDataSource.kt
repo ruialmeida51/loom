@@ -3,7 +3,8 @@ package com.eyther.lumbridge.games.common.data.sound
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameSoundsDataSource
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
-import com.eyther.lumbridge.games.common.domain.sound.SoundMaker
+import com.eyther.lumbridge.games.common.domain.sound.SoundScale
+import com.eyther.lumbridge.games.common.generated.resources.Res
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +17,7 @@ import kotlinx.coroutines.yield
 
 private const val KEY = "sound"
 private const val OFF = "off"
+private const val PER_SECOND = 22_050
 
 // A crowd hitting a crowd would otherwise be one long noise.
 private val Apart = 55.milliseconds
@@ -36,9 +38,11 @@ class CommonGameSoundsDataSource(
         player = current
         try {
             for (sound in GameSoundDomain.entries) {
+                val file = Res.readBytes("files/sounds/${sound.name.lowercase()}.wav")
+                val asRecorded = wavSamples(file)
                 for (step in 0..highestStep(sound)) {
-                    val samples = SoundMaker.make(sound = sound, step = step)
-                    val wav = wavFile(samples = samples, perSecond = SoundMaker.PER_SECOND)
+                    val samples = SoundScale.raise(samples = asRecorded, step = step)
+                    val wav = wavFile(samples = samples, perSecond = PER_SECOND)
                     current.load(name = nameOf(sound = sound, step = step), wav = wav)
                     yield()
                 }
@@ -68,7 +72,7 @@ class CommonGameSoundsDataSource(
     }
 
     private fun highestStep(sound: GameSoundDomain) =
-        if (sound.climbs) SoundMaker.steps - 1 else 0
+        if (sound.climbs) SoundScale.steps - 1 else 0
 
     private fun nameOf(sound: GameSoundDomain, step: Int) = "${sound.name.lowercase()}-$step"
 }

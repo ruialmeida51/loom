@@ -32,3 +32,10 @@ internal fun wavFile(samples: ShortArray, perSecond: Int): ByteArray {
     for (sample in samples) write(value = sample.toInt(), bytes = 2)
     return file
 }
+
+/** The samples of one of the sound files that come with the games, which are all alike. */
+internal fun wavSamples(file: ByteArray): ShortArray =
+    ShortArray((file.size - HEADER) / BYTES_EACH) { index ->
+        val at = HEADER + index * BYTES_EACH
+        (file[at].toUByte().toInt() or (file[at + 1].toInt() shl BYTE)).toShort()
+    }

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,7 +33,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class HouseholdPolishUiTest {
     @Test
-    fun reimbursementsCanBeCorrectedAndDeletedAndPurchasesHaveAnchoredMenus() =
+    fun reimbursementsAndPurchasesAreCorrectedAndDeletedFromTheirOwnScreen() =
         runSkikoComposeUiTest(size = Size(390f, 820f), density = Density(1f, 1.2f)) {
             val store = DemoHouseholdStore(DemoHouseholdStore.households.first())
             store.settlements.value =
@@ -61,7 +62,8 @@ class HouseholdPolishUiTest {
             awaitLoadedDestination("home_content")
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination("expenses_content")
-            openPaymentMenu()
+            openPayment()
+            onNodeWithTag("payment_details_actions").performClick()
             capture("payment-card-menu-light")
             onNodeWithText("Edit").performClick()
             onNodeWithText("Edit payment").assertIsDisplayed()
@@ -78,19 +80,27 @@ class HouseholdPolishUiTest {
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodesWithTag("record_repayment_submit").fetchSemanticsNodes().isEmpty()
             }
-            openPaymentMenu()
+            awaitLoadedDestination("payment_details_content")
+            onNodeWithTag("payment_details_actions").performClick()
             onNodeWithText("Delete").performClick()
-            onNodeWithTag("confirm_delete_payment").assertIsDisplayed()
+            onNodeWithTag("confirm_delete_payment_details").assertIsDisplayed()
             onNodeWithText("Cancel").performClick()
             assertEquals(1, store.settlements.value.size)
-            openPaymentMenu()
+            onNodeWithTag("payment_details_actions").performClick()
             onNodeWithText("Delete").performClick()
-            onNodeWithTag("confirm_delete_payment").performClick()
+            onNodeWithTag("confirm_delete_payment_details").performClick()
             waitUntil(timeoutMillis = 5_000) { store.settlements.value.isEmpty() }
+            // Back on the overview, which says what happened.
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithText("Payment deleted").fetchSemanticsNodes().isNotEmpty()
+            }
+            awaitLoadedDestination("expenses_content")
             val expense = store.expenses.value.first()
             onNodeWithTag("expenses_content")
-                .performScrollToNode(hasTestTag("expense_actions_${expense.id}"))
-            onNodeWithTag("expense_actions_${expense.id}").performClick()
+                .performScrollToNode(hasTestTag("expense_card_${expense.id}"))
+            onNodeWithTag("expense_card_${expense.id}").performClick()
+            awaitLoadedDestination("expense_details_content")
+            onNodeWithTag("expense_actions").performClick()
             onNodeWithText("Edit").assertIsDisplayed()
             onNodeWithText("Delete").performClick()
             onNodeWithText("Cancel").performClick()
@@ -144,10 +154,11 @@ class HouseholdPolishUiTest {
         }
 
 
-    /** The payment is the last row: lift it above the Add expense button, then open its menu. */
-    private fun ComposeUiTest.openPaymentMenu() {
-        onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("payment_actions_payment"))
+    /** The payment is the last row: lift it above the Add expense button, then open it. */
+    private fun ComposeUiTest.openPayment() {
+        onNodeWithTag("expenses_content").performScrollToNode(hasTestTag("payment_card_payment"))
         onNodeWithTag("expenses_content").performTouchInput { swipeUp() }
-        onNodeWithTag("payment_actions_payment").performClick()
+        onNodeWithTag("payment_card_payment").performClick()
+        awaitLoadedDestination("payment_details_content")
     }
 }

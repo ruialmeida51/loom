@@ -1,73 +1,68 @@
 package com.eyther.lumbridge.games.nestguard.data.local.mapper
 
-import com.eyther.lumbridge.games.nestguard.data.local.model.SavedClimb
-import com.eyther.lumbridge.games.nestguard.data.local.model.SavedHero
+import com.eyther.lumbridge.games.nestguard.data.local.model.SavedHelper
 import com.eyther.lumbridge.games.nestguard.data.local.model.SavedNest
-import com.eyther.lumbridge.games.nestguard.domain.model.ClimbDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.GearDomain
+import com.eyther.lumbridge.games.nestguard.data.local.model.SavedRun
+import com.eyther.lumbridge.games.nestguard.domain.NestTuning
+import com.eyther.lumbridge.games.nestguard.domain.WaveTuning
+import com.eyther.lumbridge.games.nestguard.domain.model.BuiltDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.DustDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HeroProgressDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.HouseFixDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.LevelDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.NestProgressDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.NestSaveDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.RoomDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.SpotDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.NestRunDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.StorySceneDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TrickDomain
-import com.eyther.lumbridge.games.nestguard.domain.model.TwistDomain
-import kotlin.time.Instant
+import com.eyther.lumbridge.games.nestguard.domain.model.UpgradeDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 
-internal fun SavedNest.toDomain(): NestSaveDomain {
-    val start = NestProgressDomain()
-    return NestSaveDomain(
-        progress = NestProgressDomain(
-            buttons = buttons,
-            heroes = HeroDomain.entries.associateWith { hero ->
-                heroes[hero.name]?.toDomain() ?: HeroProgressDomain()
-            },
-            team = named<HeroDomain>(team).ifEmpty { start.team },
-            found = named<GearDomain>(found).toSet(),
-            room = named<RoomDomain>(room) ?: start.room,
-            wave = wave,
-            helpers = named<HelperDomain>(helpers),
-            offer = named<HelperDomain>(offer),
-            fixes = named<HouseFixDomain>(fixes).toSet(),
-            choosingFix = choosingFix,
-            finished = finished,
-            springCleans = springCleans,
-            twist = named<TwistDomain>(twist),
-            scene = named<StorySceneDomain>(scene),
-            spots = spots.mapValues { (_, heroes) -> spots(heroes) },
-            climb = climb?.toDomain(),
-        ),
-        earnedUntil = Instant.fromEpochSeconds(earnedUntil),
+internal fun SavedNest.toDomain(): NestProgressDomain = NestProgressDomain(
+    stars = known<LevelDomain>(levelStars, most = NestTuning.MOST_STARS),
+    upgrades = known<UpgradeDomain>(upgrades, most = NestTuning.HIGHEST_RANK),
+    told = told.mapNotNull { named<StorySceneDomain>(it) }.toSet(),
+    met = met.mapNotNull { named<DustDomain>(it) }.toSet(),
+    bestWaves = bestWaves.coerceAtLeast(0),
+    run = run?.toDomainOrNull(),
+)
+
+// A round that no longer makes sense is let go, and its level is simply played again.
+private fun SavedRun.toDomainOrNull(): NestRunDomain? {
+    val known = level?.let { named<LevelDomain>(it) }
+    if (level != null && known == null) return null
+    if (lives !in 1..NestTuning.LIVES || wavesCome < 1) return null
+    val place = if (known == null) PlaceDomain.Stairs else PlaceDomain.Level(known)
+    val waves = WaveTuning.plan(place).waves
+    if (waves != null && wavesCome >= waves) return null
+    return NestRunDomain(
+        place = place,
+        wavesCome = wavesCome,
+        lives = lives,
+        buttons = buttons.coerceAtLeast(0),
+        built = built.mapNotNull { it.toDomainOrNull() }.distinctBy { it.spot },
     )
 }
 
-private fun SavedHero.toDomain() = HeroProgressDomain(
-    level = level,
-    tricks = named<TrickDomain>(tricks).toSet(),
-    gear = named<GearDomain>(gear).associateBy(GearDomain::slot),
-)
+private fun SavedHelper.toDomainOrNull(): BuiltDomain? {
+    val known = named<HelperDomain>(helper) ?: return null
+    val chosen = named<WayDomain>(way)
+    val reached = level.coerceIn(1, NestTuning.HIGHEST_LEVEL)
+    val goes = chosen?.helper == known && reached == NestTuning.HIGHEST_LEVEL
+    return BuiltDomain(
+        spot = spot,
+        helper = known,
+        level = reached,
+        way = if (goes) chosen else null,
+        paid = paid.coerceAtLeast(0),
+    )
+}
 
-private fun SavedClimb.toDomain() = ClimbDomain(
-    floor = floor,
-    best = best,
-    climbing = climbing,
-    helpers = named<HelperDomain>(helpers),
-)
-
-private fun spots(heroes: Map<String, List<Int>>): Map<HeroDomain, SpotDomain> =
-    heroes.mapNotNull { (name, place) ->
-        val hero = named<HeroDomain>(name)
-        if (hero == null || place.size != 2) return@mapNotNull null
-        hero to SpotDomain(column = place.first(), row = place.last())
-    }.toMap()
+private inline fun <reified T : Enum<T>> known(
+    saved: Map<String, Int>,
+    most: Int,
+): Map<T, Int> =
+    saved.mapNotNull { (name, count) -> named<T>(name)?.let { it to count.coerceIn(1, most) } }
+        .toMap()
 
 // A name this version does not know is left out.
-private inline fun <reified T : Enum<T>> named(names: List<String>): List<T> =
-    names.mapNotNull { name -> named<T>(name) }
-
 private inline fun <reified T : Enum<T>> named(name: String?): T? =
     enumValues<T>().firstOrNull { it.name == name }

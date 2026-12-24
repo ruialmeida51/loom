@@ -16,6 +16,8 @@
     <string name="nobody_yet">Nobody has a score yet.</string>
     <string name="record_of">%1$s holds the record: %2$s</string>
     <string name="record_yours">The record is yours: %1$s</string>
+    <string name="turn_music_on">Turn music on</string>
+    <string name="turn_music_off">Turn music off</string>
     <string name="turn_sound_on">Turn sound on</string>
     <string name="turn_sound_off">Turn sound off</string>
     <string name="best_time">%1$d:%2$s</string>

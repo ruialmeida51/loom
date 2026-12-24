@@ -5,8 +5,10 @@ import com.eyther.lumbridge.games.nestguard.data.local.mapper.toDomain
 import com.eyther.lumbridge.games.nestguard.data.local.mapper.toSaved
 import com.eyther.lumbridge.games.nestguard.data.local.model.SavedNest
 import com.eyther.lumbridge.games.nestguard.domain.datasource.NestSaveDataSource
-import com.eyther.lumbridge.games.nestguard.domain.model.NestSaveDomain
+import com.eyther.lumbridge.games.nestguard.domain.model.NestProgressDomain
+import kotlinx.coroutines.flow.catch
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 private const val KEY = "nest-guard"
@@ -18,7 +20,7 @@ class LocalNestSaveDataSource(
     private val json = Json { ignoreUnknownKeys = true }
 
     // A save that cannot be read starts the game over rather than closing it.
-    override suspend fun getSave(): NestSaveDomain? {
+    override suspend fun getSave(): NestProgressDomain? {
         val saved = gameSaveDataSource.load(KEY) ?: return null
         return try {
             json.decodeFromString<SavedNest>(saved).toDomain()
@@ -27,6 +29,6 @@ class LocalNestSaveDataSource(
         }
     }
 
-    override suspend fun save(save: NestSaveDomain) =
-        gameSaveDataSource.save(key = KEY, value = json.encodeToString(save.toSaved()))
+    override suspend fun save(progress: NestProgressDomain) =
+        gameSaveDataSource.save(key = KEY, value = json.encodeToString(progress.toSaved()))
 }

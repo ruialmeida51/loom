@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.tasks.data.network.model.request.CompleteTa
 import com.eyther.lumbridge.features.tasks.data.network.model.response.TaskResponse
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
+import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
@@ -52,34 +53,29 @@ class CommonTaskDataSource(
         return safeApiCall(
             mapError = Exception::toTaskError,
         ) {
-            val request = CompleteTaskRequest(
-                taskId = task.id,
-                completed = !task.completed,
-                expectedDueAt = task.dueAt?.toString(),
-            )
-
-            access.write { client ->
-                client.postgrest.rpc("complete_task", request)
-            }
-            Unit
+            access.write { client -> client.toggleCompletion(task) }
         }
     }
+
+    override suspend fun completeTasks(tasks: List<TaskDomain>): Map<String, AppResult<Unit>> =
+        access
+            .writeEach(items = tasks, mapError = Exception::toTaskError) { client, task ->
+                client.toggleCompletion(task)
+            }
+            .mapKeys { (task, _) -> task.id }
 
     override suspend fun removeTask(id: String): AppResult<Unit> {
         return safeApiCall(
             mapError = Exception::toTaskError,
         ) {
-            access.write { client ->
-                client.from("tasks").delete {
-                    filter {
-                        eq("id", id)
-                        eq("household_id", context.id)
-                    }
-                }
-            }
-            Unit
+            access.write { client -> client.deleteTask(id) }
         }
     }
+
+    override suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>> =
+        access.writeEach(items = ids, mapError = Exception::toTaskError) { client, id ->
+            client.deleteTask(id)
+        }
 
     override suspend fun assignTask(task: TaskDomain): AppResult<Unit> {
         return safeApiCall(
@@ -111,4 +107,23 @@ class CommonTaskDataSource(
             }
             Unit
         }
+
+    private suspend fun SupabaseClient.toggleCompletion(task: TaskDomain) {
+        val request = CompleteTaskRequest(
+            taskId = task.id,
+            completed = !task.completed,
+            expectedDueAt = task.dueAt?.toString(),
+        )
+
+        postgrest.rpc("complete_task", request)
+    }
+
+    private suspend fun SupabaseClient.deleteTask(id: String) {
+        from("tasks").delete {
+            filter {
+                eq("id", id)
+                eq("household_id", context.id)
+            }
+        }
+    }
 }

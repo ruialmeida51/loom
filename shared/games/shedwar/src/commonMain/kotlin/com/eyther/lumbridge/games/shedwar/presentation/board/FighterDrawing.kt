@@ -15,25 +15,28 @@ import com.eyther.lumbridge.games.shedwar.domain.model.SideDomain
 private const val FEET = 23f
 private const val SCALE = 1.1f
 private const val BAR = 28f
+private const val LUNGE = 12f
+private const val RECOIL = 9f
 
 internal class FighterDrawing(private val sprites: SpriteSheet) {
 
     fun DrawScope.draw(fighter: Fighter, motion: FighterMotion, hurrying: Boolean) {
-        val x = fighter.at + motion.reach * 7 * fighter.ahead
+        val at = motion.at
+        val x = at + (motion.reach * LUNGE - motion.knocked * RECOIL) * fighter.ahead
         val ground = Garden.GROUND + motion.depth
         val big = fighter.kind.role == RoleDomain.BIG
         drawOval(
             color = fighter.side.colour.copy(alpha = 0.55f),
-            topLeft = Offset(x = fighter.at - if (big) 26 else 17, y = ground - 4),
+            topLeft = Offset(x = at - if (big) 26 else 17, y = ground - 4),
             size = Size(width = if (big) 52f else 34f, height = 9f),
         )
-        if (hurrying) drawRush(fighter = fighter, ground = ground)
+        if (hurrying) drawRush(fighter = fighter, at = at, ground = ground)
         val backwards = fighter.frightened
         drawSprite(
             sprite = sprites[fighter.kind.sprite],
             at = Offset(x = x, y = ground - FEET * SCALE - motion.hop),
             scale = SCALE,
-            turn = motion.lean + motion.reach * 14 * fighter.ahead,
+            turn = motion.lean + (motion.reach * 18 - motion.knocked * 16) * fighter.ahead,
             flip = (fighter.ahead < 0) != backwards,
             tint = if (motion.struck) Color.White else null,
         )
@@ -43,10 +46,10 @@ internal class FighterDrawing(private val sprites: SpriteSheet) {
         }
     }
 
-    private fun DrawScope.drawRush(fighter: Fighter, ground: Float) {
+    private fun DrawScope.drawRush(fighter: Fighter, at: Float, ground: Float) {
         for (line in 0 until 3) {
             val y = ground - 12 - line * 13
-            val from = fighter.at - fighter.ahead * 20
+            val from = at - fighter.ahead * 20
             drawLine(
                 color = Color.White.copy(alpha = 0.8f),
                 start = Offset(x = from, y = y),

@@ -21,6 +21,8 @@ private const val MOST_SHAKE = 1f
 private const val HALF = 0.5f
 private const val LAST = 0.2f
 private const val CHANGING = 1.2f
+private const val SHED_HIT = 0.3f
+private const val BIG_FALL = 0.55f
 
 /** Turns what the war reports into something to look at. */
 internal class WarEffects(
@@ -50,12 +52,18 @@ internal class WarEffects(
     var ageBefore = battle.you.age
         private set
 
+    // How hard the ground shakes, up to 1.
+    var quake = 0f
+        private set
+
     // From 0 up to 1 once a shed has lost.
     var fallen = 0f
         private set
 
     fun motion(fighter: Fighter): FighterMotion =
-        motions.getOrPut(fighter) { FighterMotion(number = fighters++) }
+        motions.getOrPut(fighter) {
+            FighterMotion(number = fighters++, at = fighter.at)
+        }
 
     fun shaken(side: SideDomain): Float = shaken.getValue(side)
 
@@ -68,7 +76,12 @@ internal class WarEffects(
         }
         motions.keys.retainAll { it.standing || leavers.any { leaver -> leaver.fighter == it } }
         shots.forEach { it.onFrame(seconds) }
-        leavers.forEach { it.onFrame(seconds) }
+        for (leaver in leavers) {
+            val waited = leaver.waiting
+            leaver.onFrame(seconds)
+            if (waited && !leaver.waiting && !leaver.taken) topple(leaver)
+        }
+        quake = (quake - seconds * 3).coerceAtLeast(0f)
         shows.forEach { it.onFrame(seconds) }
         shots = shots.filter { !it.done }
         leavers = leavers.filter { !it.done }
@@ -96,9 +109,10 @@ internal class WarEffects(
                 speed = 70f,
             )
             is ShedNews.Swung -> showSwing(item)
-            is ShedNews.Struck -> motion(item.fighter).onStruck()
+            is ShedNews.Struck -> showStruck(item.fighter)
             is ShedNews.Fell -> showFall(item)
             is ShedNews.TurretShot -> {
+                motion(item.target).onShotAt()
                 val age = battle.side(item.side).turrets[item.place].age
                 shots = shots + Shot(
                     sprite = age.shot,
@@ -109,6 +123,7 @@ internal class WarEffects(
             }
             is ShedNews.ShedStruck -> {
                 shaken[item.side] = MOST_SHAKE
+                if (item.side == SideDomain.YOU) quake = maxOf(quake, SHED_HIT)
                 floating.say(
                     text = "-${item.damage}",
                     at = Garden.shed(item.side) - Offset(x = 0f, y = 60f),
@@ -118,6 +133,7 @@ internal class WarEffects(
             }
             is ShedNews.AgedUp -> showAge(side = item.side, look = look)
             is ShedNews.Unleashed -> {
+                quake = 1f
                 shows = shows + SpecialShow(special = item.special, by = item.side)
                 val yours = item.side == SideDomain.YOU
                 say(if (yours) GnomeLine.YOUR_SPECIAL else GnomeLine.HIS_SPECIAL)
@@ -126,6 +142,7 @@ internal class WarEffects(
             }
             is ShedNews.TakenAway -> leavers = leavers + Leaver(
                 fighter = item.fighter,
+                from = motion(item.fighter).at,
                 depth = motion(item.fighter).depth,
                 taken = true,
             )
@@ -137,6 +154,7 @@ internal class WarEffects(
         motion(fighter).onSwing()
         if (fighter.kind.role != RoleDomain.FAR) return
         val target = item.target
+        if (target != null) motion(target).onShotAt()
         shots = shots + Shot(
             sprite = fighter.kind.age.shot,
             from = middle(fighter),
@@ -145,15 +163,39 @@ internal class WarEffects(
         )
     }
 
+    private fun showStruck(fighter: Fighter) {
+        motion(fighter).onStruck()
+        // A shot still has to get there.
+        if (motion(fighter).untilHit > 0) return
+        confetti.burst(
+            at = middle(fighter) + Offset(x = fighter.ahead * 14, y = -4f),
+            count = 4,
+            colours = Sparks,
+            speed = 130f,
+        )
+    }
+
+    private fun topple(leaver: Leaver) {
+        val big = leaver.fighter.kind.role == RoleDomain.BIG
+        if (big) quake = maxOf(quake, BIG_FALL)
+        confetti.burst(
+            at = middle(leaver.fighter),
+            count = if (big) 26 else 14,
+            colours = Smoke,
+            speed = if (big) 190f else 140f,
+        )
+    }
+
     private fun showFall(item: ShedNews.Fell) {
         val fighter = item.fighter
         if (leavers.none { it.fighter == fighter }) {
             leavers = leavers + Leaver(
                 fighter = fighter,
+                from = motion(fighter).at,
                 depth = motion(fighter).depth,
                 taken = false,
+                waits = motion(fighter).untilHit,
             )
-            confetti.burst(at = middle(fighter), count = 12, colours = Smoke, speed = 120f)
         }
         if (fighter.side == SideDomain.NEIGHBOUR) {
             floating.say(
@@ -240,5 +282,5 @@ internal class WarEffects(
     )
 
     private fun middle(fighter: Fighter) =
-        Offset(x = fighter.at, y = Garden.GROUND - 26 + motion(fighter).depth)
+        Offset(x = motion(fighter).at, y = Garden.GROUND - 26 + motion(fighter).depth)
 }

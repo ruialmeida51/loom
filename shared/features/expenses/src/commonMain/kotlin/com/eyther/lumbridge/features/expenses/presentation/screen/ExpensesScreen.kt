@@ -15,13 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ActionFab
-import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
@@ -53,12 +50,8 @@ import com.eyther.lumbridge.features.expenses.presentation.components.HandleBala
 import com.eyther.lumbridge.features.expenses.presentation.components.HistoryDayTitle
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySummaryCard
-import com.eyther.lumbridge.features.expenses.presentation.components.RecurringBillsRow
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
-import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
-import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
-import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
@@ -69,9 +62,7 @@ fun ExpensesScreen(
     viewModel: ExpensesScreenViewModelContract,
     onAddExpense: () -> Unit,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
-    onEditExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
-    onEditPayment: (settlement: SettlementDomain) -> Unit,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
     onRecurringExpenses: () -> Unit,
@@ -113,11 +104,8 @@ fun ExpensesScreen(
             historyPagination = state.historyPagination,
             onLoadMoreHistory = viewModel::onLoadMoreHistory,
             onRetryLoadMoreHistory = viewModel::onRetryLoadMoreHistory,
-            recurringSummary = state.recurringSummary,
             ownBalance = state.ownBalance,
-            ownRepayments = state.ownRepayments,
             canSettleUp = state.canSettleUp,
-            month = state.monthSummary,
             onSettleUp = onSettleUp,
             onBalances = onBalances,
             onShareBalances = viewModel::onShareBalances,
@@ -125,11 +113,7 @@ fun ExpensesScreen(
             loading = state.loading,
             error = state.displayError,
             onOpenExpense = onOpenExpense,
-            onEditExpense = onEditExpense,
-            onDeleteExpense = viewModel::onDeleteExpenseRequested,
             onOpenPayment = onOpenPayment,
-            onEditSettlement = onEditPayment,
-            onDeleteSettlement = viewModel::onDeleteSettlementRequested,
             busy = state.busy,
             onManage = { viewModel.onAccountsVisibilityChanged(true) },
             canManageAccount = state.account?.id in state.manageableAccountIds,
@@ -139,20 +123,6 @@ fun ExpensesScreen(
             onRecurringExpenses = onRecurringExpenses,
             onDismiss = viewModel::onDismissError,
             onRetry = viewModel::onRefresh,
-        )
-    }
-    state.entryDeleteConfirmation?.let { confirmation ->
-        DestructiveConfirmation(
-            confirmation = confirmation,
-            busy = state.busy,
-            error = state.entryDeleteError,
-            confirmationTag = if (state.deletingExpense != null) {
-                "confirm_delete_expense_entry"
-            } else {
-                "confirm_delete_payment"
-            },
-            onConfirm = viewModel::onEntryDeleteConfirmed,
-            onDismiss = viewModel::onEntryDeleteCancelled,
         )
     }
 }
@@ -170,9 +140,7 @@ private fun InnerExpensesScreen(
     onLoadMoreHistory: () -> Unit,
     onRetryLoadMoreHistory: () -> Unit,
     ownBalance: BalanceSummaryUi,
-    ownRepayments: ImmutableList<SuggestedRepaymentUi>,
     canSettleUp: Boolean,
-    month: MonthSpendingUi?,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
     onShareBalances: () -> Unit,
@@ -180,11 +148,7 @@ private fun InnerExpensesScreen(
     loading: Boolean,
     error: TextResource?,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
-    onEditExpense: (expense: ExpenseDomain) -> Unit,
-    onDeleteExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
-    onEditSettlement: (settlement: SettlementDomain) -> Unit,
-    onDeleteSettlement: (settlement: SettlementDomain) -> Unit,
     busy: Boolean,
     onManage: () -> Unit,
     canManageAccount: Boolean,
@@ -194,7 +158,6 @@ private fun InnerExpensesScreen(
     onRecurringExpenses: () -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
-    recurringSummary: RecurringSummaryUi? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         val managedAccount = if (canManageAccount) account else null
@@ -209,18 +172,16 @@ private fun InnerExpensesScreen(
         ) {
             item {
                 RootHeading(title = stringResource(Res.string.money_title)) {
-                    HeadingAction(
-                        modifier = Modifier.testTag("share_balances"),
-                        glyph = Glyph.SHARE,
-                        label = stringResource(Res.string.balance_share_action),
-                        onClick = onShareBalances,
-                        enabled = account != null && !loading && !preparingShare,
-                    )
                     // The menu acts on the chosen account; "All accounts" reaches archived ones.
                     ActionMenu(
                         modifier = Modifier.testTag("balances_actions"),
                         heading = true,
                         items = listOfNotNull(
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.balance_share_action),
+                                onClick = onShareBalances,
+                                enabled = account != null && !loading && !preparingShare,
+                            ),
                             ActionMenuItem(
                                 text = TextResource.Resource(Res.string.ui_recurring_expenses),
                                 onClick = onRecurringExpenses,
@@ -285,25 +246,11 @@ private fun InnerExpensesScreen(
                     item(key = "money_summary") {
                         MoneySummaryCard(
                             balance = ownBalance,
-                            repayments = ownRepayments,
                             canSettleUp = canSettleUp,
-                            month = month,
                             onSettleUp = onSettleUp,
                             onBalances = onBalances,
                         )
                     }
-                    // An archived account with no bills has nothing to open.
-                    val showsBills = recurringSummary != null &&
-                        (!account.archived ||
-                            recurringSummary.billCount > 0)
-                    if (recurringSummary != null && showsBills)
-                        item(key = "recurring_summary") {
-                            RecurringBillsRow(
-                                modifier = Modifier.padding(top = LoomSpacing.extraSmall),
-                                summary = recurringSummary,
-                                onClick = onRecurringExpenses,
-                            )
-                        }
                     if (historyDays.isEmpty())
                         item {
                             Text(
@@ -329,10 +276,6 @@ private fun InnerExpensesScreen(
                                 onOpen = onOpenExpense,
                                 onOpenPayment = onOpenPayment,
                                 enabled = !busy,
-                                onEditExpense = onEditExpense,
-                                onDeleteExpense = onDeleteExpense,
-                                onEditSettlement = onEditSettlement,
-                                onDeleteSettlement = onDeleteSettlement,
                             )
                         }
                     }

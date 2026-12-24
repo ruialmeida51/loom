@@ -9,8 +9,10 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
+import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -28,18 +30,24 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_completed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_reopened
 import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
+import com.eyther.lumbridge.features.tasks.generated.resources.tasks_deleted
+import com.eyther.lumbridge.features.tasks.generated.resources.tasks_done
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -74,6 +82,7 @@ class TasksScreenViewModel(
 
     private val refreshRequests = MutableStateFlow(0)
     private var feedbackJob: Job? = null
+    private var undoExpiryJob: Job? = null
 
     private val inputState = MutableStateFlow(InnerInputState())
 
@@ -572,6 +581,7 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onCompleteTask(item(${item.id}))")
 
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
+        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 completingIds = oldState.completingIds.add(item.id),
@@ -585,16 +595,10 @@ class TasksScreenViewModel(
                     is AppResult.Success ->
                         oldState.copy(
                             completingIds = oldState.completingIds.remove(item.id),
-                            items = oldState.items.map { task ->
-                                if (
-                                    task.id == item.id &&
-                                        task.recurrence == TaskRecurrenceDomain.NONE
-                                )
-                                    task.copy(
-                                        completed = !item.completed,
-                                    )
-                                else task
-                            },
+                            items = oldState.items.withCompletion(
+                                ids = setOf(item.id),
+                                completed = !item.completed,
+                            ),
                         )
                     is AppResult.Failure ->
                         oldState.copy(
@@ -620,58 +624,221 @@ class TasksScreenViewModel(
 
         if (id in state.value.completingIds || id in state.value.removingIds) return
         val task = state.value.items.firstOrNull { it.id == id } ?: return
-        mutableState.update { oldState ->
-            oldState.copy(
-                deletingTask = task,
-                deleteError = null,
-            )
-        }
+        confirmDeletion(tasks = listOf(task))
     }
 
     override fun onRemoveTaskCancelled() {
         logManager.debug(TAG, "📝 onRemoveTaskCancelled()")
 
         if (state.value.deleting) return
-        mutableState.update { oldState ->
-            oldState.copy(
-                deletingTask = null,
-                deleteError = null,
-            )
-        }
+        confirmDeletion(tasks = emptyList())
     }
 
     override fun onRemoveTaskConfirmed() {
         logManager.debug(TAG, "📝 onRemoveTaskConfirmed()")
 
-        val id = state.value.deletingTask?.id ?: return
-        if (id in state.value.completingIds || id in state.value.removingIds) return
+        val ids = state.value.deletingTasks.map { it.id }
+        if (ids.isEmpty() || state.value.deleting) return
+        if (ids.any { it in state.value.completingIds }) return
+
+        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
-                removingIds = oldState.removingIds.add(id),
+                removingIds = oldState.removingIds.addAll(ids),
                 deleteError = null,
             )
         }
         launch {
-            val result = removeTaskUseCase(id)
-            mutableState.update { oldState ->
-                when (result) {
-                    is AppResult.Success ->
-                        oldState.copy(
-                            items = oldState.items.filterNot { it.id == id },
-                            removingIds = oldState.removingIds.remove(id),
-                            deletingTask = null,
-                        )
-                    is AppResult.Failure ->
-                        oldState.copy(
-                            removingIds = oldState.removingIds.remove(id),
-                            deleteError = result.error.toTasksTextResource(),
-                        )
-                }
-            }
-            if (result is AppResult.Success)
-                showSuccess(TextResource.Resource(Res.string.task_removed))
+            val results = removeTaskUseCase.removeAll(ids)
+            mutableState.update { oldState -> oldState.withDeleted(results) }
+
+            if (results.failedIds().isEmpty()) showSuccess(deletedMessage(count = ids.size))
         }
     }
+
+    override fun onTaskSwiped(id: String) {
+        logManager.debug(TAG, "📝 onTaskSwiped(id($id))")
+
+        if (id in state.value.completingIds || id in state.value.removingIds) return
+        if (id in state.value.hiddenIds || state.value.items.none { it.id == id }) return
+
+        deleteSwipedTask()
+        mutableState.update { oldState ->
+            oldState.copy(
+                hiddenIds = oldState.hiddenIds.add(id),
+                undoTaskId = id,
+                error = null,
+            )
+        }
+        undoExpiryJob = launch {
+            delay(DEFAULT_ACTION_ALERT_DURATION)
+            deleteSwipedTask()
+        }
+    }
+
+    override fun onUndo() {
+        logManager.debug(TAG, "📝 onUndo()")
+
+        undoExpiryJob?.cancel()
+        val id = state.value.undoTaskId ?: return
+        mutableState.update { oldState ->
+            oldState.copy(
+                hiddenIds = oldState.hiddenIds.remove(id),
+                undoTaskId = null,
+            )
+        }
+    }
+
+    override fun onDismissUndo() {
+        logManager.debug(TAG, "📝 onDismissUndo()")
+
+        deleteSwipedTask()
+    }
+
+    override fun onCleared() {
+        logManager.debug(TAG, "📝 onCleared()")
+
+        deleteSwipedTask()
+    }
+
+    override fun onSelectionStarted(id: String) {
+        logManager.debug(TAG, "📝 onSelectionStarted(id($id))")
+
+        if (state.value.selecting) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                selecting = true,
+                selectedIds = persistentSetOf(id),
+                selectionError = null,
+            )
+        }
+    }
+
+    override fun onSelectionToggled(id: String) {
+        logManager.debug(TAG, "📝 onSelectionToggled(id($id))")
+
+        if (!state.value.selecting || state.value.selectionBusy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedIds = if (id in oldState.selectedIds) {
+                    oldState.selectedIds.remove(id)
+                } else {
+                    oldState.selectedIds.add(id)
+                },
+                selectionError = null,
+            )
+        }
+    }
+
+    override fun onSelectAllToggled() {
+        logManager.debug(TAG, "📝 onSelectAllToggled()")
+
+        if (!state.value.selecting || state.value.selectionBusy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectedIds = if (oldState.allSelected) {
+                    persistentSetOf()
+                } else {
+                    oldState.selectableIds
+                },
+                selectionError = null,
+            )
+        }
+    }
+
+    override fun onSelectionClosed() {
+        logManager.debug(TAG, "📝 onSelectionClosed()")
+
+        if (state.value.selectionBusy) return
+        mutableState.update { oldState -> oldState.withSelection(ids = emptySet()) }
+    }
+
+    override fun onSelectionCompleted() {
+        logManager.debug(TAG, "📝 onSelectionCompleted()")
+
+        val tasks = state.value.selectedTasks.filter { task ->
+            !task.completed && task.id !in state.value.completingIds
+        }
+        if (tasks.isEmpty() || state.value.selectionBusy) return
+
+        deleteSwipedTask()
+        mutableState.update { oldState ->
+            oldState.copy(
+                completingSelection = true,
+                completingIds = oldState.completingIds.addAll(tasks.map { it.id }),
+                selectionError = null,
+            )
+        }
+        launch {
+            val results = completeTaskUseCase.completeAll(tasks)
+            mutableState.update { oldState -> oldState.withCompleted(results) }
+
+            val completed = tasks.size - results.failedIds().size
+            if (completed == 0) return@launch
+            showSuccess(
+                TextResource.Plural(
+                    res = Res.plurals.tasks_done,
+                    quantity = completed,
+                    args = listOf(completed),
+                ),
+            )
+            refreshRequests.update { oldState -> oldState + 1 }
+        }
+    }
+
+    override fun onSelectionRemoved() {
+        logManager.debug(TAG, "📝 onSelectionRemoved()")
+
+        if (state.value.selectionBusy) return
+        confirmDeletion(
+            tasks = state.value.selectedTasks.filter { it.id !in state.value.completingIds },
+        )
+    }
+
+    private fun confirmDeletion(tasks: List<TaskDomain>) {
+        mutableState.update { oldState ->
+            oldState.copy(
+                deletingTasks = tasks,
+                deleteError = null,
+            )
+        }
+    }
+
+    /**
+     * Ends Undo by deleting the swiped chore on the server. The user already saw it go, so the
+     * write starts and finishes even when the screen is being closed.
+     */
+    private fun deleteSwipedTask() {
+        undoExpiryJob?.cancel()
+        val id = state.value.undoTaskId ?: return
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                undoTaskId = null,
+            )
+        }
+        launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) {
+                val result = removeTaskUseCase(id)
+                if (result is AppResult.Failure)
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            hiddenIds = oldState.hiddenIds.remove(id),
+                            error = result.error.toTasksTextResource(),
+                        )
+                    }
+            }
+        }
+    }
+
+    private fun deletedMessage(count: Int): TextResource =
+        if (count == 1) TextResource.Resource(Res.string.task_removed)
+        else
+            TextResource.Plural(
+                res = Res.plurals.tasks_deleted,
+                quantity = count,
+                args = listOf(count),
+            )
 
     // The app can stay open past midnight, and the form offers Today and Tomorrow.
     private fun showCurrentDay() {
@@ -696,15 +863,4 @@ class TasksScreenViewModel(
             }
         }
     }
-}
-
-/** Moves on to a new day, taking the calendar along unless the user is looking at another one. */
-private fun TasksState.withToday(value: String): TasksState {
-    val old = LocalDate.parse(today)
-    val new = LocalDate.parse(value)
-    return copy(
-        today = value,
-        selectedDay = if (selectedDay == old) new else selectedDay,
-        anchorDay = if (anchorDay == old) new else anchorDay,
-    )
 }

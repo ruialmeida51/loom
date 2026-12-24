@@ -103,5 +103,7 @@
     <string name="icon_games">Games</string>
     <string name="icon_hide">Hide</string>
     <string name="icon_trophy">Record</string>
+    <string name="icon_close">Close</string>
+    <string name="icon_music">Music</string>
     <string name="icon_sound">Sound</string>
 </resources>

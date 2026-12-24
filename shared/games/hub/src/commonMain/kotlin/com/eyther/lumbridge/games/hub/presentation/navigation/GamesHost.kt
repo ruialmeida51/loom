@@ -3,11 +3,16 @@ package com.eyther.lumbridge.games.hub.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.navigation3.runtime.NavKey
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
 import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
+import com.eyther.lumbridge.games.common.presentation.sound.GameBuzzer
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
@@ -42,7 +47,15 @@ fun GamesHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: GamesScreenViewModelContract = koinViewModel()
-    val sounds = remember(viewModel) { GameSounds(viewModel::play) }
+    val haptics = LocalHapticFeedback.current
+    val sounds = remember(viewModel, haptics) {
+        GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = viewModel::play)
+    }
+    val music = state.getActiveBackStack()?.lastOrNull().music()
+    LifecycleResumeEffect(music) {
+        viewModel.onMusicChanged(music)
+        onPauseOrDispose { viewModel.onMusicChanged(null) }
+    }
     CompositionLocalProvider(LocalGameSounds provides sounds) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
@@ -71,4 +84,17 @@ fun GamesHost(onBack: () -> Unit) {
             }
         }
     }
+}
+
+private fun NavKey?.music(): GameMusicDomain? = when (this) {
+    GamesDestination.QuietColours -> GameMusicDomain.CALM
+    GamesDestination.NestGuard -> GameMusicDomain.MARCH
+    GamesDestination.DustStorm -> GameMusicDomain.QUEST
+    GamesDestination.ButtonBox -> GameMusicDomain.MERRY
+    GamesDestination.UpTheStairs -> GameMusicDomain.LANTERNS
+    GamesDestination.WarOfTheSheds -> GameMusicDomain.FEAST
+    GamesDestination.SockMatch -> GameMusicDomain.EASY
+    GamesDestination.TidyUp -> GameMusicDomain.TIDY
+    GamesDestination.CatRunner -> GameMusicDomain.RUNNING
+    else -> null
 }
