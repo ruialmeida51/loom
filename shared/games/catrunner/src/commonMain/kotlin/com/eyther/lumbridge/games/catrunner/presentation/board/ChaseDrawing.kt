@@ -179,7 +179,7 @@ internal class ChaseDrawing(
             sprite = sprites["cleaver"],
             at = body + Offset(x = 14f, y = -34f) * zoom,
             scale = zoom,
-            turn = 30 + sin(seconds * 9) * 24,
+            turn = 64 + sin(seconds * 9) * 22,
         )
         drawSprite(
             sprite = sprites["monger"],
