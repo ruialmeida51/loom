@@ -29,7 +29,7 @@ internal val ParlourNight = GameColours(
     veil = Color(0xCC0A120E),
 )
 
-internal val InkColour = Color(0xFF2B2723)
+internal val InkColour = Color(0xFF2A1B2E)
 internal val DeepWood = Color(0xFF14231E)
 internal val CandleGlow = Color(0xD9FFD682)
 internal val ChainColour = Color(0xFFFFE9A0)

@@ -36,11 +36,11 @@
     <string name="find_duck">A duck</string>
     <string name="find_duck_text">It has seen the whole cupboard</string>
     <string name="find_biscuit">A biscuit</string>
-    <string name="find_biscuit_text">Best before 1987</string>
+    <string name="find_biscuit_text">Best before 1987. Still tempting</string>
     <string name="find_key">A key</string>
     <string name="find_key_text">Fits nothing in this house</string>
     <string name="find_photo">A photograph</string>
-    <string name="find_photo_text">Nobody knows who that is</string>
+    <string name="find_photo_text">Cut in half. Must have been a wedding</string>
     <string name="find_tooth">A tooth</string>
     <string name="find_tooth_text">Not one of yours. You checked</string>
     <string name="find_clover">The good button</string>
@@ -59,10 +59,10 @@
     <string name="find_eye_text">Glass. Probably glass</string>
     <string name="note_first">Drag into order. Either way round is fine</string>
     <string name="note_found">%1$s. %2$s</string>
-    <string name="note_bram_1">Bram did three, and is thinking about it</string>
-    <string name="note_bram_2">Three things. Bram feels better</string>
+    <string name="note_bram_1">Bram did three. He will not be thanked</string>
+    <string name="note_bram_2">Three things. Bram says you owe him</string>
     <string name="note_bram_3">Bram could not watch any longer</string>
-    <string name="shout_1">Oh, that is nice</string>
+    <string name="shout_1">Almost indecent</string>
     <string name="shout_2">Look at that</string>
     <string name="shout_3">Somebody lives here</string>
     <string name="shout_4">Shelf done</string>

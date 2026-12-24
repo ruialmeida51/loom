@@ -19,7 +19,7 @@ private val Table = Color(0xFFC98A4B)
 private val Wood = Color(0xFFB9773F)
 private val WoodLight = Color(0xFFD29A5F)
 private val Lining = Color(0xFF5C4B70)
-private val Ink = Color(0xFF2B2723)
+private val Ink = Color(0xFF2A1B2E)
 private const val LEFT = 95f
 private const val WIDTH = 200f
 

@@ -29,7 +29,7 @@ internal val SockNight = GameColours(
     veil = Color(0xCC120A1C),
 )
 
-internal val InkColour = Color(0xFF2B2723)
+internal val InkColour = Color(0xFF2A1B2E)
 internal val GoldColour = Color(0xFFFFD65A)
 internal val PinkColour = Color(0xFFFFD3E1)
 internal val NeonColour = Color(0xFFFF5C93)
