@@ -22,6 +22,8 @@ actual object PlatformStorage {
     private val preferences
         get() = context.getSharedPreferences("loom.secure", Context.MODE_PRIVATE)
 
+    // Two first writes at once would each make a key, and only the last one stays.
+    @Synchronized
     private fun key(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val storedKey = keyStore.getKey("loom.storage", null)
@@ -45,6 +47,7 @@ actual object PlatformStorage {
         val value = preferences.getString(key, null) ?: return null
         return try {
             val parts = value.split(':')
+            require(parts.size == 2) { "Not a stored value" }
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(
                 Cipher.DECRYPT_MODE,
@@ -52,8 +55,8 @@ actual object PlatformStorage {
                 GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)),
             )
             cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)).decodeToString()
-        } catch (_: Exception) {
-            preferences.edit().remove(key).apply()
+        } catch (error: Exception) {
+            if (error.meansValueIsLost()) preferences.edit().remove(key).apply()
             null
         }
     }

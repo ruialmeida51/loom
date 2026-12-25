@@ -12,7 +12,9 @@ import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.MemorySessionManager
+import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.exception.NoSessionFoundException
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
@@ -213,6 +215,59 @@ class SessionRecoveryDataSourceTest {
             }
             assertEquals(1, requests)
             assertNull(storage.loadSessionOrNull())
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun aSessionThePhoneCannotReadForAMomentIsKeptForTheNextTry() = runTest {
+        val stored = MemorySessionManager()
+        stored.saveSession(expiredSession())
+        var readable = false
+        val storage =
+            object : SessionManager by stored {
+                override suspend fun loadSession(): UserSession =
+                    loadSessionOrNull() ?: throw NoSessionFoundException()
+
+                override suspend fun loadSessionOrNull(): UserSession? =
+                    if (readable) stored.loadSessionOrNull() else null
+            }
+        val client =
+            createSupabaseClient("https://loom.test", "test-key") {
+                install(Auth) {
+                    configureLoomAuthentication(storage, MemoryCodeVerifierCache())
+                    autoLoadFromStorage = false
+                    autoSetupPlatform = false
+                }
+                httpEngine = MockEngine {
+                    respond(
+                        sessionResponseFixture(),
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            }
+        try {
+            val source =
+                CommonAuthenticationDataSource(
+                    access = SupabaseAccess(client),
+                    pushDevices = pushDevices,
+                )
+            withContext(Dispatchers.Default) {
+                withTimeout(3000) {
+                    assertIs<CommonError.NotAuthenticated>(
+                        assertIs<AppResult.Failure>(source.recoverSession()).error,
+                    )
+                    source.stream().first { it is AuthenticationStateDomain.SignedOut }
+                    assertNotNull(stored.loadSessionOrNull(), "Nothing is deleted")
+                    readable = true
+                    assertIs<AppResult.Success<Unit>>(source.recoverSession())
+                    source
+                        .stream()
+                        .filterIsInstance<AuthenticationStateDomain.Authenticated>()
+                        .first()
+                }
+            }
         } finally {
             client.close()
         }

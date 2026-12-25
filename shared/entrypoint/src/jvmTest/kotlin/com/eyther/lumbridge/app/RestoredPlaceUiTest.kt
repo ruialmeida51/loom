@@ -393,6 +393,41 @@ class RestoredPlaceUiTest {
     private fun signedIn(userId: String): SessionState =
         SessionState(stage = SessionStageUi.READY, userId = userId, context = nest.context)
 
+    @Test
+    fun aWashLeadsBackToTheLaunderette() =
+        gameTest(card = "open_sock_match", play = "sock_wash", board = "sock_board")
+
+    @Test
+    fun aCupboardLeadsBackToTheHouse() =
+        gameTest(card = "open_tidy_up", play = "tidy_open", board = "tidy_board")
+
+    @Test
+    fun aRunLeadsBackToTheCat() =
+        gameTest(card = "open_cat_runner", play = "cat_run", board = "cat_board")
+
+    @Test
+    fun aWarLeadsBackToItsMenu() = gameTest(
+        card = "open_war_of_the_sheds",
+        play = "shed_feud_squabble",
+        board = "shed_board",
+    )
+
+    /** What was being played is gone, so the page before it is there instead of an empty one. */
+    private fun gameTest(card: String, play: String, board: String) = appTest {
+        onNodeWithTag("navigation_house").performClick()
+        awaitLoadedDestination("house_content")
+        onNodeWithTag("house_content").performScrollToNode(hasTestTag("open_games"))
+        onNodeWithTag("open_games").performClick()
+        awaitTag("games_content")
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
+        onNodeWithTag(card).performClick()
+        awaitTag(play)
+        onNodeWithTag(play).performClick()
+        awaitTag(board)
+        app.restart(test = this)
+        awaitTag(play)
+    }
+
     private fun appTest(test: ComposeUiTest.() -> Unit) =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             setContent { app.App { LoomTheme(ThemeMode.LIGHT) { Portal() } } }

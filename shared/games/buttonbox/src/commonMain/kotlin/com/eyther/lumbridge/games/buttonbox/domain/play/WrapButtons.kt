@@ -17,6 +17,12 @@ internal fun BoxBoard.wrapped(count: Int, wrap: BoxWrapDomain, dice: Dice): BoxB
     return board
 }
 
+/** Tops [wrap] up to [count]. */
+internal fun BoxBoard.wrappedUpTo(count: Int, wrap: BoxWrapDomain, dice: Dice): BoxBoard {
+    val missing = count - wraps(wrap)
+    return if (missing > 0) wrapped(count = missing, wrap = wrap, dice = dice) else this
+}
+
 internal fun BoxBoard.wraps(wrap: BoxWrapDomain): Int =
     shape.cells.count { cell -> holds(cell = cell, wrap = wrap) }
 

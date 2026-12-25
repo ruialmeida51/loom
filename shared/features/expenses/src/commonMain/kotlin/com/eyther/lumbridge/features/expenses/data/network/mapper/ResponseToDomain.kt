@@ -27,20 +27,19 @@ internal fun ExpenseResponse.toDomain(): ExpenseDomain =
         splitValues = splitValues,
         createdAt = createdAt,
         hasReceipt = hasReceipt,
-        original = if (
-            originalCurrency != null &&
-            originalAmountMinor != null &&
-            exchangeRate != null
-        ) {
-            OriginalAmountDomain(
-                currency = originalCurrency,
-                amountMinor = originalAmountMinor,
-                rate = OriginalAmountDomain.normalizeRate(exchangeRate.content) ?: "1",
-            )
-        } else {
-            null
-        },
+        original = originalAmount(),
     )
+
+// Without a rate that can be read, the account's own amount is all there is to go by.
+private fun ExpenseResponse.originalAmount(): OriginalAmountDomain? {
+    if (originalCurrency == null || originalAmountMinor == null || exchangeRate == null) return null
+    val rate = OriginalAmountDomain.normalizeRate(exchangeRate.content) ?: return null
+    return OriginalAmountDomain(
+        currency = originalCurrency,
+        amountMinor = originalAmountMinor,
+        rate = rate,
+    )
+}
 
 internal fun SettlementResponse.toDomain(): SettlementDomain =
     SettlementDomain(

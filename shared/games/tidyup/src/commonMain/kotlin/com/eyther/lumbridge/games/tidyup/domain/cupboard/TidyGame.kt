@@ -84,9 +84,7 @@ class TidyGame(start: TidyProgressDomain) {
     ): CupboardDomain {
         val chain = before.chain + 1
         val points = TidyTuning.POINTS * chain.coerceAtMost(TidyTuning.MOST_CHAIN)
-        val shelf = after.shelves.indexOfFirst { shelf ->
-            shelf.things.any { it.id == move.thing }
-        }
+        val shelf = after.shelfOf(thing = move.thing)
         news += TidyNewsDomain.PutRight(shelf = shelf, points = points, chain = chain)
         return after.copy(chain = chain, points = after.points + points)
     }
