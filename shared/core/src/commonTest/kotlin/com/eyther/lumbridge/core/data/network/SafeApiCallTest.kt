@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.core.data.network
 
+import com.eyther.lumbridge.core.data.network.mapper.toAppError
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
@@ -8,33 +9,31 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 
 class SafeApiCallTest {
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun aServerThatKeepsFailingIsLeftAloneWhileALostConnectionIsNot() {
-        val waits = (1..6).map { failures ->
-            retryDelay(
-                error = CommonError.ServiceUnavailable(),
-                attempt = failures - 1L,
-                serverFailures = failures,
-            )
+    fun aServerThatKeepsFailingIsAskedLessOftenButNeverGivenUpOn() = runTest {
+        val asked = mutableListOf<Long>()
+        val results = flow {
+            asked += currentTime / 1_000
+            if (asked.size <= 8) throw CommonError.ServiceUnavailable()
+            emit(42)
         }
-        assertEquals(listOf(1.seconds, 2.seconds, 4.seconds, 8.seconds, 16.seconds, null), waits)
-        assertEquals(
-            5.seconds,
-            retryDelay(error = CommonError.NoConnection(), attempt = 40, serverFailures = 0),
-        )
-        assertNull(
-            retryDelay(error = CommonError.NotAuthenticated(), attempt = 0, serverFailures = 0),
-        )
+            .toResults(mapError = Exception::toAppError, retryTransientFailures = true)
+            .toList()
+        val waits = asked.zipWithNext { before, after -> after - before }
+        assertEquals(listOf<Long>(1, 2, 4, 8, 16, 32, 60, 60), waits)
+        assertEquals(42, assertIs<AppResult.Success<Int>>(results.last()).value)
+        assertEquals(9, results.size)
     }
 
     @Test

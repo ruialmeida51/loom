@@ -19,7 +19,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 
-private const val MAX_SERVER_RETRIES = 5 // Half a minute in all, each wait twice the last.
+private const val MAX_SERVER_DOUBLINGS = 6 // Each wait is twice the last, from one second on.
+private val MaxServerWait = 60.seconds
 
 suspend fun <T> safeApiCall(
     mapError: (error: Exception) -> AppError = Exception::toAppError,
@@ -37,11 +38,19 @@ suspend fun <T> safeApiCall(
 
 /**
  * Opt in to transport recovery only for read streams. Authorization failures and writes never
- * retry, and a server that keeps failing is left alone until the screen loads again.
+ * retry. A server that keeps failing is asked ever less often, but never given up on: some streams
+ * live as long as the app and nobody would start them again.
  */
 fun <T> Flow<T>.asApiResult(
     mapError: (error: Exception) -> AppError = Exception::toAppError,
     retryTransientFailures: Boolean = false,
+): Flow<AppResult<T>> =
+    toResults(mapError = mapError, retryTransientFailures = retryTransientFailures)
+        .flowOn(Dispatchers.IO)
+
+internal fun <T> Flow<T>.toResults(
+    mapError: (error: Exception) -> AppError,
+    retryTransientFailures: Boolean,
 ): Flow<AppResult<T>> = flow {
     var serverFailures = 0
     val results = map<T, AppResult<T>> { value ->
@@ -72,13 +81,14 @@ fun <T> Flow<T>.asApiResult(
         }
     emitAll(results)
 }
-    .flowOn(Dispatchers.IO)
 
-/** How long to wait before reading again, or null to stop. */
-internal fun retryDelay(error: AppError?, attempt: Long, serverFailures: Int): Duration? =
-    when {
-        error is CommonError.NoConnection -> (attempt.coerceAtMost(4L) + 1L).seconds
-        error is CommonError.ServiceUnavailable && serverFailures <= MAX_SERVER_RETRIES ->
-            (1 shl (serverFailures - 1)).seconds
+/** How long to wait before reading again, or null when reading again would not help. */
+private fun retryDelay(error: AppError?, attempt: Long, serverFailures: Int): Duration? =
+    when (error) {
+        is CommonError.NoConnection -> (attempt.coerceAtMost(4L) + 1L).seconds
+        is CommonError.ServiceUnavailable -> {
+            val doublings = (serverFailures - 1).coerceAtMost(MAX_SERVER_DOUBLINGS)
+            (1 shl doublings).seconds.coerceAtMost(MaxServerWait)
+        }
         else -> null
     }
