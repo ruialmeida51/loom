@@ -20,7 +20,10 @@ FAST_CHECKS_ONLY = (
 )
 BACKEND = ('supabase/*', 'tools/test_database.py')
 ANDROID_ONLY = ('androidApp/*', 'tools/check_android_usability.sh', 'tools/verify_android_symbols.py')
-IOS_ONLY = ('iosApp/*', 'tools/archive_ios_symbols.sh', 'tools/configure_firebase_ios.mjs')
+IOS_ONLY = (
+    'iosApp/*', 'tools/archive_ios_symbols.sh', 'tools/configure_firebase_ios.mjs',
+    'tools/resolve_ios_packages.sh',
+)
 # The release archive takes most of an hour, so a pull request builds it only when it touches these.
 IOS_RELEASE = IOS_ONLY + ('*.gradle.kts', 'gradle/*', 'gradle.properties', 'buildsystem/*')
 CI_WORKFLOWS = ('ci.yml', 'ci-retarget.yml')
