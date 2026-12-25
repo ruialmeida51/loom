@@ -123,7 +123,10 @@ object StormTuning {
     fun harmAdded(seconds: Float): Float = seconds / MINUTE * 1.9f
 
     fun crowd(night: StormNightDomain): Int = (12 + night.seconds / MINUTE * 19).toInt()
-        .coerceAtMost(if (night.endless) MOST_FOES_ENDLESS else MOST_FOES)
+        .coerceAtMost(mostFoes(night))
+
+    fun mostFoes(night: StormNightDomain): Int =
+        if (night.endless) MOST_FOES_ENDLESS else MOST_FOES
 
     /** Crumbs it takes to leave [level] behind. */
     fun crumbsFor(level: Int): Float =
