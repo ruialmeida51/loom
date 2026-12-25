@@ -2,13 +2,14 @@
 
 ## [Unreleased]
 
-- Loom reopens where you were, with what you had typed.
-- Money: regular bills beside expenses, with what they cost a month and your share.
+- Loom reopens where you were, with what you typed.
+- Money: regular bills beside expenses, with their monthly cost.
 - Home: swipe through the news. Plan: only chores.
-- Games: a grown-up cast with new jokes, a sound button in each, and less battery use.
-- Quiet Colours: 12 new pictures, from Kyoto to the Douro.
-- Typing in Shopping is smoother.
-- A receipt photo now follows an expense to another account.
+- Games: grown-up cast, sound buttons, less battery, 12 new pictures.
+- Editing an expense in another currency keeps its amount.
+- Payment details are kept when they fail to load.
+- Fewer surprise sign-outs on Android.
+- Button Box drawers can always be finished. Tidy Up no longer closes by itself.
 
 ## [4.0.34] - 2026-12-24
 
