@@ -43,6 +43,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -123,6 +124,9 @@ class ExpenseFormScreenViewModel(
         get() = (savedDraft.restoredInput ?: inputState.value).accountId
     private val expenseId: String = params.expenseId ?: savedDraft.newRecordId()
     private val lookUpId: String? = if (savedDraft.isRestored) expenseId else params.expenseId
+
+    // Only the newest currency and account wait for a rate.
+    private var rateJob: Job? = null
 
     // Its first fields are there while its people load.
     private val startsEmpty: Boolean = lookUpId == null
@@ -393,6 +397,7 @@ class ExpenseFormScreenViewModel(
         if (state.value.receiptPending || state.value.busy) return
         if (state.value.expense != null) return
         // Recurring bills repeat in the account's currency, where a rate cannot go stale.
+        if (value) stopLoadingRate()
         inputState.update { oldState ->
             oldState.copy(
                 recurring = value,
@@ -408,6 +413,7 @@ class ExpenseFormScreenViewModel(
         if (state.value.receiptPending || state.value.busy) return
         val accountCurrency = state.value.currency
         if (code == accountCurrency) {
+            stopLoadingRate()
             inputState.update { oldState ->
                 oldState.copy(
                     entryCurrency = null,
@@ -438,27 +444,32 @@ class ExpenseFormScreenViewModel(
                 rateIsCustom = true,
             )
         }
+        stopLoadingRate()
+    }
+
+    private fun stopLoadingRate() {
+        rateJob?.cancel()
         mutableState.update { oldState ->
             oldState.copy(
+                rateLoading = false,
                 rateError = null,
             )
         }
     }
 
     private fun loadRate(from: String, to: String) {
+        rateJob?.cancel()
         mutableState.update { oldState ->
             oldState.copy(
                 rateLoading = true,
                 rateError = null,
             )
         }
-        launch {
+        rateJob = launch {
             val result = getExchangeRateUseCase(from = from, to = to)
             if (result is AppResult.Success)
                 inputState.update { oldState ->
-                    // A rate the person typed, or a newer currency choice, wins over a late reply.
-                    if (oldState.entryCurrency != from || oldState.rateIsCustom) oldState
-                    else oldState.copy(
+                    oldState.copy(
                         rate = result.value,
                     )
                 }
@@ -490,6 +501,7 @@ class ExpenseFormScreenViewModel(
                 val entryCurrency = inputState.value.entryCurrency
                 when {
                     entryCurrency == data.account.currency -> {
+                        stopLoadingRate()
                         inputState.update { oldState ->
                             oldState.copy(
                                 entryCurrency = null,

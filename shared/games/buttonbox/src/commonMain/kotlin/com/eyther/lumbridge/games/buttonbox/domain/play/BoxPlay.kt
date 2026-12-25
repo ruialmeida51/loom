@@ -41,6 +41,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
                 change(dealer.shake(board = round.board, kinds = kinds))
                 steps += BoxStep.Shaken(round)
             }
+            tieMissingKnots()
         }
         return steps
     }
@@ -220,14 +221,21 @@ internal class BoxPlay(start: BoxRoundDomain) {
         if (index < 0) return
         val hopped = round.board.fluttered(dice)
         val wanted = minOf(round.left[index], BoxTuning.MOST_MOTHS)
-        val missing = wanted - hopped.wraps(BoxWrapDomain.MOTH)
-        change(
-            if (missing > 0) {
-                hopped.wrapped(count = missing, wrap = BoxWrapDomain.MOTH, dice = dice)
-            } else {
-                hopped
-            },
+        change(hopped.wrappedUpTo(count = wanted, wrap = BoxWrapDomain.MOTH, dice = dice))
+        steps += BoxStep.Fluttered(round)
+    }
+
+    // A drawer kept from before a shake dealt its knots again can ask for more than it holds.
+    private fun tieMissingKnots() {
+        val index = round.drawer?.goals.orEmpty().indexOfFirst { it is BoxGoalDomain.Untie }
+        if (index < 0) return
+        val tied = round.board.wrappedUpTo(
+            count = round.left[index],
+            wrap = BoxWrapDomain.KNOT,
+            dice = dice,
         )
+        if (tied == round.board) return
+        change(tied)
         steps += BoxStep.Fluttered(round)
     }
 

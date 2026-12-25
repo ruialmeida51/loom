@@ -23,6 +23,8 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.tidyup.domain.cupboard.after
+import com.eyther.lumbridge.games.tidyup.domain.cupboard.moveTo
+import com.eyther.lumbridge.games.tidyup.domain.cupboard.shelfOf
 import com.eyther.lumbridge.games.tidyup.domain.model.CupboardDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.IdeaDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.StoodThingDomain
@@ -210,7 +212,8 @@ internal class TidyScene(
             return
         }
         val shelf = places.shelfAt(at.y)
-        val others = cupboard().shelves[shelf].things - current.thing
+        // Bram may have turned or moved it meanwhile, so only its id still counts.
+        val others = cupboard().shelves[shelf].things.filter { it.id != current.thing.id }
         held = current.copy(
             at = at,
             moved = true,
@@ -223,7 +226,8 @@ internal class TidyScene(
         val current = held ?: return
         held = null
         sounds.play(GameSoundDomain.PUT_DOWN)
-        val shelf = cupboard().shelves.indexOfFirst { current.thing in it.things }
+        val shelf = cupboard().shelfOf(current.thing.id)
+        if (shelf < 0) return
         if (cupboard().hidden.behind == current.thing.id && cupboard().hidden.shelf == null) {
             findAt = current.from.x.coerceIn(50f, 340f)
         }
@@ -233,18 +237,9 @@ internal class TidyScene(
             return
         }
         touched = Offset(x = at.x, y = places.floor(current.shelf))
-        // The place was counted without the thing itself, so it moves up behind it.
-        val own = cupboard().shelves[shelf].things.indexOf(current.thing)
-        val behind = shelf == current.shelf && current.place > own
-        val place = if (behind) current.place + 1 else current.place
-        if (shelf == current.shelf && current.place == own) return
-        onMove(
-            TidyMoveDomain.Stand(
-                thing = current.thing.id,
-                shelf = current.shelf,
-                place = place,
-            ),
-        )
+        cupboard()
+            .moveTo(thing = current.thing.id, shelf = current.shelf, place = current.place)
+            ?.let(onMove)
     }
 
     override fun onCancel() {

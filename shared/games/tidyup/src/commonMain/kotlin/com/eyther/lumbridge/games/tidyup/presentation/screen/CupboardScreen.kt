@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.tidyup.presentation.screen
 
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -37,6 +38,10 @@ fun CupboardScreen(
     onLeave: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose what to play.
+    LaunchedEffect(state.ready) {
+        if (state.ready && state.cupboard == null) onLeave()
+    }
     CupboardInnerScreen(
         state = state,
         sprites = sprites,

@@ -24,6 +24,8 @@ abstract class AccountScreenViewModelContract : LoomViewModel() {
 
     abstract fun onEditPaymentDetails()
 
+    abstract fun onRetryPaymentDetails()
+
     abstract fun onMbwayPhoneChanged(value: String)
 
     abstract fun onRevolutUsernameChanged(value: String)

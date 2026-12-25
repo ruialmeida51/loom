@@ -23,8 +23,7 @@ import org.koin.dsl.koinConfiguration
 
 @Composable
 fun LoomApp() {
-    val configuration = remember { koinConfiguration { modules(applicationModules()) } }
-    KoinApplication(configuration = configuration) {
+    ApplicationGraph {
         val themeName by ThemePreferences.mode.collectAsState()
         val language by LanguagePreferences.language.collectAsState()
         // The phone's own per-app language setting can change while Loom is in the background.
@@ -40,4 +39,14 @@ fun LoomApp() {
             }
         }
     }
+}
+
+/**
+ * What the whole app shares. Koin starts it once for the process and picks it up again when the
+ * activity is recreated, so ViewModels that outlive an activity keep the session everybody uses.
+ */
+@Composable
+internal fun ApplicationGraph(content: @Composable () -> Unit) {
+    val configuration = remember { koinConfiguration { modules(applicationModules()) } }
+    KoinApplication(configuration = configuration, content = content)
 }

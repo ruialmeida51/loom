@@ -241,9 +241,12 @@ class ExpenseFormFixture {
 
     /** One pound buys €1.1546 unless a test says otherwise. */
     var rateResult: AppResult<String> = AppResult.Success("1.1546")
+    // Rates that answer when a test says so, by "from-to".
+    val slowRates = mutableMapOf<String, CompletableDeferred<AppResult<String>>>()
     val rates: ExchangeRateDataSource =
         object : ExchangeRateDataSource {
-            override suspend fun latestRate(from: String, to: String): AppResult<String> = rateResult
+            override suspend fun latestRate(from: String, to: String): AppResult<String> =
+                slowRates["$from-$to"]?.await() ?: rateResult
         }
 
     fun viewModel(
