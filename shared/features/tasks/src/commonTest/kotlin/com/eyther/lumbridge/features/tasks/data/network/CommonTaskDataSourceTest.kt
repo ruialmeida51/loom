@@ -210,6 +210,40 @@ class CommonTaskDataSourceTest {
         }
     }
 
+    @Test
+    fun aSecondCorrectionAfterALostAnswerIsNotSomebodyElsesChange() = runTest {
+        var stored = row(title = "Fix shelf")
+        val patches = mutableListOf<String>()
+        withServer(
+            respond = { request ->
+                if (request.method == HttpMethod.Get) {
+                    respondRows(stored)
+                } else {
+                    patches += request.body.toByteArray().decodeToString()
+                    if (patches.size == 1) {
+                        stored = row(title = "Fix the shelf")
+                        throw IOException("The answer was lost")
+                    }
+                    respondRows(stored)
+                }
+            },
+        ) { source ->
+            val first = source.updateTask(task.copy(title = "Fix the shelf"), previous = task)
+            assertIs<AppResult.Failure>(first)
+            assertIs<AppResult.Success<Unit>>(
+                source.updateTask(task.copy(title = "Fix both shelves"), previous = task),
+            )
+            assertTrue(patches.last().contains("Fix both shelves"))
+
+            // Answered, so what was sent before no longer counts as ours.
+            val later = source.updateTask(
+                task.copy(title = "Paint it"),
+                previous = task.copy(title = "Fix both shelves"),
+            )
+            assertIs<TaskError.Changed>(assertIs<AppResult.Failure>(later).error)
+        }
+    }
+
     private suspend fun withServer(
         respond: suspend MockRequestHandleScope.(request: HttpRequestData) -> HttpResponseData,
         test: suspend (source: CommonTaskDataSource) -> Unit,

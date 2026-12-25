@@ -28,7 +28,8 @@ class CommonTaskDataSource(
     private val access: SupabaseAccess,
     private val context: HouseholdContextDomain,
 ) : TaskDataSource {
-    // Every version of the chore being added that was sent, as any of them may have arrived.
+    // Every version sent of the chore being added or changed since its last save that was
+    // answered. When an answer is lost any of them may have arrived, and it is not someone else's.
     private var sentTasks: List<TaskDomain> = emptyList()
 
     override fun stream(): Flow<AppResult<List<TaskDomain>>> {
@@ -46,7 +47,7 @@ class CommonTaskDataSource(
             mapError = Exception::toTaskError,
         ) {
             val request = task.toRequest(householdId = context.id, userId = context.userId)
-            sentTasks = sentTasks.filter { it.id == task.id } + task
+            rememberSent(task)
 
             access.write { client ->
                 try {
@@ -91,10 +92,18 @@ class CommonTaskDataSource(
 
     override suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toTaskError) {
+            val expected = sentTasks.filter { it.id == task.id } + previous
+            rememberSent(task)
+
             access.write { client ->
-                client.saveChanges(task = task, expected = listOf(previous))
+                client.saveChanges(task = task, expected = expected)
             }
+            sentTasks = emptyList()
         }
+
+    private fun rememberSent(task: TaskDomain) {
+        sentTasks = sentTasks.filter { it.id == task.id } + task
+    }
 
     /** Saves [task] only while the server still has one of [expected], or has it saved already. */
     private suspend fun SupabaseClient.saveChanges(task: TaskDomain, expected: List<TaskDomain>) {
