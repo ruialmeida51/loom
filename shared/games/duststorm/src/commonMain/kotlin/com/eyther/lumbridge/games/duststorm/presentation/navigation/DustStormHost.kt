@@ -40,6 +40,10 @@ fun DustStormHost(onBack: () -> Unit) {
                 )
                 is DustStormDestination.Night -> NightScreen(
                     viewModel = viewModel,
+                    onHidden = {
+                        val shown = state.getActiveBackStack()?.lastOrNull()
+                        viewModel.onNightHidden(leaving = shown != DustStormDestination.Night)
+                    },
                     onLeave = navigator::goBack,
                     onShop = {
                         navigator.goBack()

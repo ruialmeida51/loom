@@ -96,8 +96,7 @@ class StormHostViewModel(
 
         launch {
             loaded.await()
-            val ended = night?.page == StormPage.Over
-            if (night == null || ended) begin(save.night ?: startNightUseCase(save))
+            if (night == null) begin(save.night ?: startNightUseCase(save))
         }
     }
 
@@ -119,10 +118,11 @@ class StormHostViewModel(
         }
     }
 
-    override fun onNightLeft() {
-        logManager.debug(TAG, "📝 onNightLeft()")
+    override fun onNightHidden(leaving: Boolean) {
+        logManager.debug(TAG, "📝 onNightHidden(leaving($leaving))")
 
-        if (state.value.end == null) keepNight()
+        keepNight()
+        if (!leaving) return
         night = null
         mutableState.value = StormState(save = save)
     }
