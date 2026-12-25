@@ -149,6 +149,7 @@ private fun QuickItemSheet(requests: ReceiveChannel<Unit>) {
                     .align(Alignment.BottomCenter)
                     .padding(bottom = FloatingActionContentPadding),
                 message = state.successMessage,
+                onDismiss = viewModel::onFeedbackDismissed,
             )
         }
     }

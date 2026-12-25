@@ -81,6 +81,8 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
     /** Undo is over early: dismissed, or the screen is no longer in front. */
     abstract fun onDismissUndo()
 
+    abstract fun onFeedbackDismissed()
+
     /** Starts choosing several chores, beginning with this one. */
     abstract fun onSelectionStarted(id: String)
 

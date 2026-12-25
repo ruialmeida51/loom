@@ -54,6 +54,7 @@ fun SessionScreen(
         onRetrySession = viewModel::onRetrySessionRecovery,
         onChooseHousehold = viewModel::onChooseHousehold,
         onDismissSelectionError = viewModel::onDismissSelectionError,
+        onFeedbackDismissed = viewModel::onFeedbackDismissed,
         signedOutContent = signedOutContent,
         authenticatedContent = authenticatedContent,
     )
@@ -78,6 +79,7 @@ private fun InnerSessionScreen(
     onRetrySession: () -> Unit,
     onChooseHousehold: () -> Unit,
     onDismissSelectionError: () -> Unit,
+    onFeedbackDismissed: () -> Unit,
     signedOutContent: @Composable () -> Unit,
     authenticatedContent: @Composable (
         userId: String,
@@ -110,6 +112,7 @@ private fun InnerSessionScreen(
                     SuccessSnackbar(
                         modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding(),
                         message = selectionMessage,
+                        onDismiss = onFeedbackDismissed,
                     )
                     selectionError?.let { message ->
                         Box(

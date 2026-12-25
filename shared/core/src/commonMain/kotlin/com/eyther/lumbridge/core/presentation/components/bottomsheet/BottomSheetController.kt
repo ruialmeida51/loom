@@ -8,8 +8,6 @@ import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.model.BottomSheetType
 import kotlin.reflect.KClass
 
-@Stable interface BottomSheetType
-
 /**
  * Each destination owns a controller. Switching a form replaces it instead of stacking modal
  * windows.

@@ -37,6 +37,15 @@ class LoomSemanticColorsTest {
         }
     }
 
+    @Test
+    fun outlinesOfControlsStandOutFromWhatIsBehindThem() {
+        listOf(LoomLightColorScheme, LoomDarkColorScheme).forEach { colors ->
+            listOf(colors.surface, colors.surfaceContainerLow).forEach { ground ->
+                assertContrast(ink = colors.outline, fill = ground, minimum = 3f)
+            }
+        }
+    }
+
     private fun assertContrast(ink: Color, fill: Color, minimum: Float) {
         val lighter = maxOf(ink.luminance(), fill.luminance())
         val darker = minOf(ink.luminance(), fill.luminance())

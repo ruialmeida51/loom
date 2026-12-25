@@ -30,6 +30,8 @@ internal class SessionRecoveryFixtureViewModel : SessionScreenViewModelContract(
 
     override fun onDismissSelectionError(): Unit = error("Not used")
 
+    override fun onFeedbackDismissed(): Unit = error("Not used")
+
     override fun onSignOutDismissed(): Unit = error("Not used")
 
     override fun onSignOut(): Unit = error("Not used")

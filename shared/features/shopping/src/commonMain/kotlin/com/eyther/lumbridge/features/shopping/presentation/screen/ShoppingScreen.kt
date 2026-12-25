@@ -107,7 +107,11 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
                 actionEnabled = !state.busy && state.savingItemIds.isEmpty(),
                 actionLoading = state.busy,
                 onAction = viewModel::onUndo,
-                onDismiss = viewModel::onDismissUndo,
+                onDismiss = if (state.undoMessage != null) {
+                    viewModel::onDismissUndo
+                } else {
+                    viewModel::onFeedbackDismissed
+                },
             )
         },
     ) {

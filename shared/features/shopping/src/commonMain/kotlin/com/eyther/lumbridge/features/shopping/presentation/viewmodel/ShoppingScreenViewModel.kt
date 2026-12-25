@@ -493,6 +493,17 @@ class ShoppingScreenViewModel(
         dismissUndo()
     }
 
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+            )
+        }
+    }
+
     private fun dismissUndo() {
         undoExpiryJob?.cancel()
         undoExpiryJob = null

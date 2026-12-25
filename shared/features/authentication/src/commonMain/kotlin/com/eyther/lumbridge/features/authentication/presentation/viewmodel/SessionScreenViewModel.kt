@@ -324,6 +324,17 @@ class SessionScreenViewModel(
         }
     }
 
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                selectionMessage = null,
+            )
+        }
+    }
+
     override fun onDismissSelectionError() {
         logManager.debug(TAG, "📝 onDismissSelectionError()")
 

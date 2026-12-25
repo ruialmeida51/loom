@@ -35,6 +35,8 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDismissUndo()
 
+    abstract fun onFeedbackDismissed()
+
     abstract fun onListSelected(id: String)
 
     abstract fun onAddSheetVisibilityChanged(value: Boolean)

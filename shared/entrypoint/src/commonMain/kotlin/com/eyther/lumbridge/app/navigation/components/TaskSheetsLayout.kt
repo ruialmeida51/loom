@@ -87,7 +87,11 @@ internal fun TaskSheetsLayout(
                     message = state.undoMessage ?: state.successMessage,
                     actionText = state.undoAction?.getString(),
                     onAction = viewModel::onUndo,
-                    onDismiss = if (state.undoMessage != null) viewModel::onDismissUndo else null,
+                    onDismiss = if (state.undoMessage != null) {
+                        viewModel::onDismissUndo
+                    } else {
+                        viewModel::onFeedbackDismissed
+                    },
                 )
             }
         },

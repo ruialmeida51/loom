@@ -20,6 +20,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,7 +45,7 @@ fun SelectorButton(
 ) {
     val caretColor = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = 48.dp).semantics { role = Role.Button },
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),

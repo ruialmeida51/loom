@@ -13,5 +13,3 @@ fun today(timeZone: String = TimeZone.currentSystemDefault().id): LocalDate =
 
 fun todayIso(timeZone: String = TimeZone.currentSystemDefault().id): String =
     today(timeZone = timeZone).toString()
-
-fun nowIso(): String = Clock.System.now().toString()

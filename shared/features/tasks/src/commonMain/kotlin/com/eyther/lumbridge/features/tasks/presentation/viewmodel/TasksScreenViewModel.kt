@@ -751,6 +751,17 @@ class TasksScreenViewModel(
         deleteSwipedTask()
     }
 
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+            )
+        }
+    }
+
     override fun onCleared() {
         logManager.debug(TAG, "📝 onCleared()")
 
