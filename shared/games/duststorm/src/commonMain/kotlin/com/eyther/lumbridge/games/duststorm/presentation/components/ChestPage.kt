@@ -1,13 +1,11 @@
 package com.eyther.lumbridge.games.duststorm.presentation.components
 
-import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -18,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
+import com.eyther.lumbridge.games.common.presentation.board.rememberDriftSeconds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
@@ -39,7 +38,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val LID_OPENS = 700L
 private const val NEXT_THING = 420L
 private const val MANY = 3
-private const val NANOS = 1_000_000_000f
 private val PictureHeight = 220.dp
 private val ChestArea = PlayArea(top = -110f, bottom = 70f)
 private val ChestPlace = Offset(x = 195f, y = -20f)
@@ -105,12 +103,9 @@ internal fun ChestPage(
 
 @Composable
 private fun ChestPicture(open: Boolean, sprites: SpriteSheet, modifier: Modifier = Modifier) {
-    var seconds by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val start = withInfiniteAnimationFrameNanos { it }
-        while (true) withInfiniteAnimationFrameNanos { seconds = (it - start) / NANOS }
-    }
+    val drift = rememberDriftSeconds()
     BoardPicture(modifier = modifier, playArea = ChestArea) {
+        val seconds = drift.value
         drawRays(
             at = ChestPlace,
             reach = 88f,
