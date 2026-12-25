@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -70,7 +70,7 @@ fun PaymentDetailsBottomSheet(
                 onRetry = onRetry,
                 retryModifier = Modifier.testTag("retry_payment_details"),
             )
-            else -> LoadingRows()
+            else -> LoadingForm()
         }
     }
 }
