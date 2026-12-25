@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 private const val TAG = "ExpensesScreenViewModel"
 private const val SECTION_KEY = "money_section"
 
-/** What only the overview has: which of its lists is open, and the accounts to choose from. */
+/** Which of the overview's lists is open, and whether the picker of accounts is. */
 class ExpensesScreenViewModel(
     private val logManager: LogManager,
     private val savedStateHandle: SavedStateHandle,

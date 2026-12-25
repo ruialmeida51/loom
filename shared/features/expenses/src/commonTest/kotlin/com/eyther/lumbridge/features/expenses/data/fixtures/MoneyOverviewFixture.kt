@@ -25,7 +25,10 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSo
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 
 /** The Money overview over an in-memory ledger, so writes reach its balances as on the server. */
@@ -36,15 +39,36 @@ class MoneyOverviewFixture {
     /** Whether the server saves the repayment even though its reply is lost. */
     var savesDespiteFailure = false
 
+    /** Somewhere else the money can be, which this person may archive. */
+    val trip = ExpenseAccountDomain(
+        id = "trip",
+        name = "Trip",
+        currency = "EUR",
+        memberIds = setOf("you", "alex"),
+        createdBy = "you",
+    )
+
+    /** What archiving an account answers, once it does. */
+    val archiveResult = CompletableDeferred<AppResult<ExpenseAccountDomain>>()
+    private val selection = MutableStateFlow("home")
     private val references = ExpenseFormFixture().apply {
         accountResult.complete(AppResult.Success(account))
         membersResult.complete(AppResult.Success(members))
     }
     private val accounts = object : ExpenseAccountDataSource by references.accounts {
         override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
-            flowOf(AppResult.Success(listOf(references.account)))
+            flowOf(AppResult.Success(listOf(references.account, trip)))
 
-        override suspend fun selectAccount(id: String): AppResult<Unit> = AppResult.Success(Unit)
+        override fun streamSelection(): StateFlow<String> = selection
+
+        override suspend fun selectAccount(id: String): AppResult<Unit> {
+            selection.value = id
+            return AppResult.Success(Unit)
+        }
+
+        override suspend fun saveAccount(
+            account: ExpenseAccountDomain,
+        ): AppResult<ExpenseAccountDomain> = archiveResult.await()
     }
     private val household = object : HouseholdDataSource by references.household {
         override fun streamMembers(householdId: String): Flow<AppResult<List<MemberDomain>>> =

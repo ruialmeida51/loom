@@ -20,22 +20,26 @@ internal fun RegisterExpensesBottomSheets(
     onCreateAccount: () -> Unit,
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
-    val state by hostViewModel.state.platformCollectAsStateOnStart()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+    val onChosen: () -> Unit = { viewModel.onAccountsVisibilityChanged(false) }
     controller.registerBottomSheet<ExpensesSheets.Accounts> {
         ExpenseAccountsBottomSheet(
-            active = state.activeAccounts,
-            archived = state.archivedAccounts,
-            manageableAccountIds = state.manageableAccountIds,
-            selectedId = state.account?.id,
-            busy = state.busy,
-            error = state.error,
-            onSelect = onSelectAccount,
+            active = hostState.activeAccounts,
+            archived = hostState.archivedAccounts,
+            manageableAccountIds = hostState.manageableAccountIds,
+            selectedId = hostState.account?.id,
+            busy = hostState.busy,
+            error = hostState.error,
+            onSelect = { accountId ->
+                onChosen()
+                onSelectAccount(accountId)
+            },
             onCreate = {
-                viewModel.onAccountsVisibilityChanged(false)
+                onChosen()
                 onCreateAccount()
             },
             onEdit = { account ->
-                viewModel.onAccountsVisibilityChanged(false)
+                onChosen()
                 onEditAccount(account)
             },
             onArchive = hostViewModel::onArchiveAccount,

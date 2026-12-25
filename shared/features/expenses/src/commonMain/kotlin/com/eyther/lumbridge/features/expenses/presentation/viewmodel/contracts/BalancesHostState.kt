@@ -23,6 +23,7 @@ import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryU
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -105,6 +106,7 @@ data class BalancesHostState(
         loadMoreError = loadMoreHistoryError,
         enabled = !loading && loadError == null,
     )
+    val canManageAccounts: Boolean = !busy
     val activeAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filterNot { it.archived }
         .sortedWith(
@@ -234,4 +236,11 @@ data class BalancesHostState(
             monthSpending = if (sameMonth) monthSpending else null,
         )
     }
+
+    /** Bills come whole, so reaching their end must not load older expenses. */
+    fun paginationFor(section: MoneySectionUi): PaginationUi =
+        when (section) {
+            MoneySectionUi.EXPENSES -> historyPagination
+            MoneySectionUi.BILLS -> PaginationUi()
+        }
 }

@@ -49,6 +49,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -60,6 +61,9 @@ private const val TAG = "BalancesHostViewModel"
  * The chosen account and its ledger, which the overview, Settle up and Balances show together. One
  * ledger behind all three means opening one of them loads nothing again, and a repayment that has
  * to be tried again keeps its id wherever that happens.
+ *
+ * It also archives and deletes accounts. That and recording a repayment share one busy lock, so
+ * neither starts, and nobody changes account, while the other is being saved.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BalancesHostViewModel(
@@ -84,6 +88,7 @@ class BalancesHostViewModel(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private var successJob: Job? = null
+    private var requestedAccountJob: Job? = null
 
     // Every repayment whose saving failed, though the server may have it: only its answer was lost.
     // Trying the same one again sends the same id, so the money cannot be recorded twice.
@@ -255,6 +260,30 @@ class BalancesHostViewModel(
         if (state.value.busy || state.value.account?.id == id) return
         mutableState.update { oldState ->
             oldState.copy(
+                error = null,
+            )
+        }
+        selectAccount(id = id)
+    }
+
+    override fun onAccountRequested(id: String) {
+        logManager.debug(TAG, "📝 onAccountRequested(id($id))")
+
+        requestedAccountJob?.cancel()
+        if (!state.value.busy) {
+            onAccountSelected(id)
+            return
+        }
+        requestedAccountJob = launch {
+            state.first { !it.busy }
+            // Why the write failed, if it did, still shows over the account asked for.
+            if (state.value.account?.id != id) selectAccount(id = id)
+        }
+    }
+
+    private fun selectAccount(id: String) {
+        mutableState.update { oldState ->
+            oldState.copy(
                 account = oldState.accounts.firstOrNull { it.id == id },
                 expenses = emptyList(),
                 settlements = emptyList(),
@@ -264,7 +293,6 @@ class BalancesHostViewModel(
                 loadingMoreHistory = false,
                 loadMoreHistoryError = null,
                 loading = true,
-                error = null,
             )
         }
         launch {
