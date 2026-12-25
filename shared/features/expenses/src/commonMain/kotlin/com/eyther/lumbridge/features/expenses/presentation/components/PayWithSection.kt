@@ -101,7 +101,7 @@ fun PayWithSection(
                                     clipboard.setText(AnnotatedString(it))
                                     copied = "amount"
                                 }
-                                uriHandler.openUri(link)
+                                runCatching { uriHandler.openUri(link) }
                             },
                         )
                     }
@@ -120,7 +120,7 @@ fun PayWithSection(
                                 options.handles.paypalUsername
                             },
                             glyph = Glyph.MONEY,
-                            onClick = { uriHandler.openUri(link) },
+                            onClick = { runCatching { uriHandler.openUri(link) } },
                         )
                     }
                 },

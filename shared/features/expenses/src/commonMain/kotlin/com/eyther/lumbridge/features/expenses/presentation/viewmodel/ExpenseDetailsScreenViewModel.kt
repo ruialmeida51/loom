@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
@@ -42,7 +43,7 @@ class ExpenseDetailsScreenViewModel(
     private val params: ExpenseDetailsScreenViewModelContract.Params,
     private val getExpenseFormUseCase: GetExpenseFormUseCase,
     private val deleteExpenseUseCase: DeleteExpenseUseCase,
-    context: HouseholdContextDomain,
+    private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : ExpenseDetailsScreenViewModelContract() {
     private var expenseToDelete: ExpenseDomain? = null
@@ -235,6 +236,17 @@ class ExpenseDetailsScreenViewModel(
             }
             if (result is AppResult.Success)
                 showReceiptSuccess(TextResource.Resource(Res.string.receipt_deleted))
+        }
+    }
+
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        successJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+            )
         }
     }
 
@@ -467,6 +479,7 @@ class ExpenseDetailsScreenViewModel(
                             account = result.value.account,
                             expense = result.value.expense,
                             members = result.value.members,
+                            today = today(context.timeZone),
                             loading = false,
                             refreshing = false,
                             error = null,

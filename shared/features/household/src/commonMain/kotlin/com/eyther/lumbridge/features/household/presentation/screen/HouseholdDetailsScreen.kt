@@ -59,7 +59,12 @@ fun HouseholdDetailsScreen(
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = state.successMessage) },
+        snackbarHost = {
+            SuccessSnackbar(
+                message = state.successMessage,
+                onDismiss = viewModel::onFeedbackDismissed,
+            )
+        },
     ) {
         InnerHouseholdDetailsScreen(
             householdId = context.id,

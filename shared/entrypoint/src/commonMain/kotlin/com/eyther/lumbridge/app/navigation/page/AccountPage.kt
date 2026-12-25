@@ -112,7 +112,9 @@ internal fun AccountPage(
                 notificationsBlocked = notificationState.permission ==
                     NotificationPermissionDomain.DENIED,
                 onOpenLegalDocument = { document ->
-                    uriHandler.openUri(legalDocuments().url(document = document))
+                    runCatching {
+                        uriHandler.openUri(legalDocuments().url(document = document))
+                    }
                 },
             )
         }

@@ -38,7 +38,9 @@ fun FeedSubscriptionsScreen(viewModel: FeedSubscriptionsScreenViewModelContract)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = state.feedback) },
+        snackbarHost = {
+            SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
+        },
     ) {
         InnerFeedSubscriptionsScreen(
             items = state.sources,

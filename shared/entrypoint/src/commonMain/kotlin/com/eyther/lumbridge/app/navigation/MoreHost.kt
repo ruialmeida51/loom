@@ -107,6 +107,7 @@ internal fun MoreHost(
                         viewModel = viewModel,
                         householdName = context.name,
                         successMessage = detailsState.successMessage,
+                        onFeedbackDismissed = detailsViewModel::onFeedbackDismissed,
                         onSwitch = onSwitchHousehold,
                         onPerson = { memberId ->
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))

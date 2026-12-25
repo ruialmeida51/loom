@@ -474,6 +474,17 @@ class HouseholdDetailsHostViewModel(
         }
     }
 
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+            )
+        }
+    }
+
     private fun showFeedback(message: TextResource) {
         feedbackJob?.cancel()
         mutableState.update { oldState ->

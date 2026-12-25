@@ -43,5 +43,7 @@ abstract class ExpenseDetailsScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDismissError()
 
+    abstract fun onFeedbackDismissed()
+
     abstract fun onNavigationHandled()
 }

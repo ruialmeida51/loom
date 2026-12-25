@@ -252,6 +252,24 @@ class InvitationConfirmationTest {
         assertTrue(source.creations.isEmpty())
     }
 
+    @Test
+    fun aSwipedAwayMessageDoesNotCutTheNextOneShort() = withModel { model, _ ->
+        fun promote() {
+            model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.PROMOTE)
+            model.onConfirm()
+            runCurrent()
+            assertNotNull(model.state.value.successMessage)
+        }
+        promote()
+        advanceTimeBy(2_000)
+        model.onFeedbackDismissed()
+        assertNull(model.state.value.successMessage)
+        promote()
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertNotNull(model.state.value.successMessage)
+    }
+
     private fun withModel(
         initial: AppResult<HouseholdManagementDomain>? = null,
         block:

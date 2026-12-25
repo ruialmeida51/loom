@@ -37,7 +37,9 @@ fun LoomLauncher() {
             ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.AUTHENTICATION)
             AuthenticationHost(
                 onOpenLegalDocument = { document ->
-                    uriHandler.openUri(legalDocuments().url(document = document))
+                    runCatching {
+                        uriHandler.openUri(legalDocuments().url(document = document))
+                    }
                 },
             )
         },

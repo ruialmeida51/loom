@@ -37,6 +37,8 @@ abstract class HouseholdDetailsHostViewModelContract : LoomViewModel() {
 
     abstract fun onDismissError()
 
+    abstract fun onFeedbackDismissed()
+
     /** A photo picked from the library becomes the household picture. */
     abstract fun onPicturePicked(bytes: ByteArray)
 
