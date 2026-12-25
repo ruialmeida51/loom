@@ -18,7 +18,6 @@ import com.eyther.lumbridge.features.feed.domain.datasource.FeedSubscriptionData
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdManagementDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
@@ -48,7 +47,6 @@ class ProvidedHouseholdDataSourceModule(
     private val recurringExpenseDataSource: RecurringExpenseDataSource,
     private val feedDataSource: FeedDataSource,
     private val feedSubscriptionDataSource: FeedSubscriptionDataSource,
-    private val statementDataSource: StatementDataSource,
     private val statementExportDataSource: StatementExportDataSource,
     private val settingsDataSource: SettingsDataSource,
     private val paymentHandlesDataSource: PaymentHandlesDataSource,
@@ -106,8 +104,6 @@ class ProvidedHouseholdDataSourceModule(
 
     @Single
     fun provideFeedSubscriptionDataSource(): FeedSubscriptionDataSource = feedSubscriptionDataSource
-
-    @Single fun provideStatementDataSource(): StatementDataSource = statementDataSource
 
     @Single
     fun provideStatementExportDataSource(): StatementExportDataSource = statementExportDataSource

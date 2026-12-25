@@ -37,8 +37,4 @@ interface HouseholdDataSource {
     /** Replaces the household picture with [bytes], or removes it when null. */
     suspend fun setPicture(householdId: String, bytes: ByteArray?): AppResult<Unit> =
         AppResult.Failure(CommonError.ServiceUnavailable())
-
-    suspend fun revokeInvitation(householdId: String): AppResult<Unit>
-
-    suspend fun createInvitation(householdId: String): AppResult<String>
 }

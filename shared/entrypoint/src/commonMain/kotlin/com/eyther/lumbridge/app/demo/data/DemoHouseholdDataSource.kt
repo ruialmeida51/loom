@@ -60,8 +60,4 @@ class DemoHouseholdDataSource(private val store: DemoHouseholdStore) : Household
                     previous = store.picturePath.value,
                 )
         }
-
-    override suspend fun revokeInvitation(householdId: String) = AppResult.Success(Unit)
-
-    override suspend fun createInvitation(householdId: String) = AppResult.Success("ABC234")
 }

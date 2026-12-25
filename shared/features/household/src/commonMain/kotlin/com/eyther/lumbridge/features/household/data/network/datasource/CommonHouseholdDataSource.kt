@@ -178,29 +178,4 @@ class CommonHouseholdDataSource(
             }
             members.clear()
         }
-
-    override suspend fun revokeInvitation(householdId: String): AppResult<Unit> =
-        safeApiCall(mapError = Exception::toHouseholdError) {
-            access.write { client ->
-                client
-                    .postgrest
-                    .rpc("revoke_household_invitation", HouseholdRequest(householdId = householdId))
-            }
-            Unit
-        }
-
-    override suspend fun createInvitation(householdId: String): AppResult<String> {
-        return safeApiCall(
-            mapError = Exception::toHouseholdError,
-        ) {
-            val request = HouseholdRequest(householdId = householdId)
-
-            access.write { client ->
-                client
-                    .postgrest
-                    .rpc("create_short_household_invitation", request)
-                    .decodeAs<String>()
-            }
-        }
-    }
 }

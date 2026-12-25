@@ -65,11 +65,11 @@ class CommonSettingsDataSource(
                     platform = platform,
                 )
 
-                access.requireClient().postgrest.rpc("register_push_device", request)
+                access.write { it.postgrest.rpc("register_push_device", request) }
             } else {
                 val request = PushDeviceRequest(deviceId = deviceId)
 
-                access.requireClient().postgrest.rpc("disable_notifications", request)
+                access.write { it.postgrest.rpc("disable_notifications", request) }
             }
 
             PlatformStorage.put("notifications-${userId}", enabled.toString())
@@ -79,18 +79,8 @@ class CommonSettingsDataSource(
         }
     }
 
-    override suspend fun getNotificationPermission() = safeApiCall {
-        val permission = PushPlatform.getPermission()
-        if (
-            permission == NotificationPermissionDomain.DENIED ||
-                permission == NotificationPermissionDomain.UNAVAILABLE
-        ) {
-            mutablePreferences.update { oldPreferences ->
-                oldPreferences.copy(notifications = false)
-            }
-        }
-        permission
-    }
+    override suspend fun getNotificationPermission(): AppResult<NotificationPermissionDomain> =
+        safeApiCall { PushPlatform.getPermission() }
 
     override suspend fun markNotificationPrimeAnswered(): AppResult<Unit> = safeApiCall {
         PlatformStorage.put("notification-prime-${userId}", "true")

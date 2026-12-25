@@ -11,12 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 interface ExpenseDataSource {
-    /** Every expense of the account, however many; for statements that need full history. */
-    fun streamExpenses(accountId: String = ""): Flow<AppResult<List<ExpenseDomain>>>
-
-    /** Every repayment of the account, however many; for statements that need full history. */
-    fun streamSettlements(accountId: String = ""): Flow<AppResult<List<SettlementDomain>>>
-
     /** Everyone's balance in the account, added up by the server over its whole history. */
     fun streamBalances(accountId: String = ""): Flow<AppResult<Map<String, Long>>>
 

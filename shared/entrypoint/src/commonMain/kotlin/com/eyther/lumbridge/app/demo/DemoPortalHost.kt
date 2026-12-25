@@ -36,7 +36,6 @@ import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
-import com.eyther.lumbridge.app.demo.data.DemoStatementDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
 import com.eyther.lumbridge.app.demo.data.DemoWishlistsDataSource
 import com.eyther.lumbridge.app.navigation.HouseholdHost
@@ -131,7 +130,6 @@ internal fun DemoPortalHost(
                     recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
                     feedDataSource = DemoFeedDataSource(store = store),
                     feedSubscriptionDataSource = DemoFeedSubscriptionDataSource(store = store),
-                    statementDataSource = DemoStatementDataSource(),
                     statementExportDataSource = CommonStatementExportDataSource(),
                     settingsDataSource = settings,
                     paymentHandlesDataSource = paymentHandles,

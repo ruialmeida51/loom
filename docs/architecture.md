@@ -52,7 +52,7 @@ Sharing a model does not change which domain owns it. A feature imports another 
 | `di` | Central annotated providers and application/household graph assembly; no domain models or feature logic |
 | `core` | Generic results, clock/ID utilities, Supabase transport, native storage, Compose components, theme rendering, flow helpers, and navigation machinery |
 
-For example, expenses depends on household for its context and currency policy; insights depends on expenses for money and ledger models. Authentication coordinates device registration through settings' `PushDeviceDataSource` domain port. `LoomDemoApp` is a dedicated preview entry point with its own graph. Production authentication, models, screens, and Common DataSources contain no demo mode or fixtures. Core has no dependency on any feature and provides no aliases for feature models.
+For example, expenses depends on household for its context and currency policy; home depends on expenses for balances. Authentication coordinates device registration through settings' `PushDeviceDataSource` domain port. `LoomDemoApp` is a dedicated preview entry point with its own graph. Production authentication, models, screens, and Common DataSources contain no demo mode or fixtures. Core has no dependency on any feature and provides no aliases for feature models.
 
 ## State and navigation
 
@@ -80,7 +80,7 @@ DataSource operations return `AppResult.Failure(error: AppError)` at the I/O bou
 
 Network request/response classes each have their own file in `data/network/model/request` or `response`. Every wire property declares `@SerialName`. Pure `DomainToRequest` and `ResponseToDomain` mappings live in `data/network/mapper`, separate from DTOs and Common DataSources. Sources receive Supabase access through the composition root; transport tests inject a client using Ktor's MockEngine.
 
-Read streams use `stream()` or a descriptive variant when a port offers several streams, consumed by `Get…StreamUseCase`. Fallible streams expose `Flow<AppResult<T>>`, so stream errors follow the same typed boundary as writes. Cached session/settings streams expose their current domain state. The Money overview pages its ledger with a `(created_at, id)` keyset through `GetAccountLedgerStreamUseCase` and reads balances from the server's `account_balances` view, so neither depends on how much history is loaded; `GetExpenseLedgerStreamUseCase` streams an account's full history, which insights uses to build monthly statements in its own stream use case.
+Read streams use `stream()` or a descriptive variant when a port offers several streams, consumed by `Get…StreamUseCase`. Fallible streams expose `Flow<AppResult<T>>`, so stream errors follow the same typed boundary as writes. Cached session/settings streams expose their current domain state. The Money overview pages its ledger with a `(created_at, id)` keyset through `GetAccountLedgerStreamUseCase` and reads balances from the server's `account_balances` view, so neither depends on how much history is loaded.
 
  Streams load when collected (a screen opening or pull-to-refresh) and reload after the app's own writes through `SupabaseAccess.write`. There are no realtime subscriptions or polling, to stay within free-tier limits; other members' changes appear on the next load or refresh. Household's data package supplies keyset pagination so the Data API's row cap does not truncate balances.
 
@@ -140,8 +140,8 @@ security-invoker subscription view obtains publisher titles under existing house
 privileged function, new writes or customer data duplication is introduced.
 
 The current account position is the financial overview. Monthly statement navigation is retired; old
-saved routes/push links redirect to balances. Historical statement storage/export code remains in its
-own insights feature for compatibility, and existing records are not rewritten.
+saved routes/push links redirect to balances. The scheduled worker still saves closed months, and
+existing records are not rewritten. In the app only the CSV sharing remains, in the insights feature.
 
 ## Tasks and reminder compatibility
 

@@ -27,10 +27,6 @@ class MembersFixture(names: List<String>) : HouseholdDataSource {
 
     override suspend fun joinHousehold(token: String): AppResult<Unit> = unused()
 
-    override suspend fun revokeInvitation(householdId: String): AppResult<Unit> = unused()
-
-    override suspend fun createInvitation(householdId: String): AppResult<String> = unused()
-
     private fun membersOf(names: List<String>) =
         AppResult.Success(names.map { MemberDomain(id = it, name = it, role = "member") })
 

@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.insights.data.export
 
 import com.eyther.lumbridge.features.insights.domain.errors.InsightsError
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -15,7 +16,16 @@ import platform.UIKit.popoverPresentationController
 actual object PlatformExport {
     actual fun shareCsv(filename: String, content: String, title: String) {
         val safeName = filename.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val path = NSTemporaryDirectory() + safeName
+        val directory = NSTemporaryDirectory() + "statements/"
+        val files = NSFileManager.defaultManager
+        files.removeItemAtPath(directory, error = null)
+        files.createDirectoryAtPath(
+            path = directory,
+            withIntermediateDirectories = true,
+            attributes = null,
+            error = null,
+        )
+        val path = directory + safeName
         val written = (content as NSString).writeToFile(
             path,
             atomically = true,

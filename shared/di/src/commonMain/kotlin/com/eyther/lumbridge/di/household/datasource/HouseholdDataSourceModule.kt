@@ -32,8 +32,6 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSo
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdManagementDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.insights.data.export.CommonStatementExportDataSource
-import com.eyther.lumbridge.features.insights.data.network.datasource.CommonStatementDataSource
-import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseActivityDataSource
 import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseNotesDataSource
@@ -170,16 +168,6 @@ class HouseholdDataSourceModule(
         context: HouseholdContextDomain,
     ): FeedSubscriptionDataSource =
         CommonFeedSubscriptionDataSource(access = access, context = context)
-
-    @Single
-    fun provideStatementDataSource(
-        access: SupabaseAccess,
-        context: HouseholdContextDomain,
-    ): StatementDataSource =
-        CommonStatementDataSource(
-            access = access,
-            context = context,
-        )
 
     @Single
     fun provideStatementExportDataSource(): StatementExportDataSource =

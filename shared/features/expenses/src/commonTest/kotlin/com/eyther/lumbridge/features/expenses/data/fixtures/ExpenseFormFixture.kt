@@ -154,12 +154,6 @@ class ExpenseFormFixture {
 
             override fun streamMembers(householdId: String): Flow<AppResult<List<MemberDomain>>> =
                 error("Not used")
-
-            override suspend fun revokeInvitation(householdId: String): AppResult<Unit> =
-                error("Not used")
-
-            override suspend fun createInvitation(householdId: String): AppResult<String> =
-                error("Not used")
         }
     private val expenses =
         object : ExpenseDataSource {
@@ -180,13 +174,6 @@ class ExpenseFormFixture {
             ): AppResult<ExpenseDomain> =
                 loadedExpense?.let { AppResult.Success(it) }
                     ?: AppResult.Failure(CommonError.NotFound())
-
-            override fun streamExpenses(accountId: String): Flow<AppResult<List<ExpenseDomain>>> =
-                error("Not used")
-
-            override fun streamSettlements(
-                accountId: String,
-            ): Flow<AppResult<List<SettlementDomain>>> = error("Not used")
 
             override fun streamBalances(accountId: String): Flow<AppResult<Map<String, Long>>> =
                 error("Not used")

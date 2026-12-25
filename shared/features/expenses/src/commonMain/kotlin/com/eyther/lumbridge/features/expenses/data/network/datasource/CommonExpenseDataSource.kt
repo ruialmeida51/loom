@@ -41,50 +41,6 @@ class CommonExpenseDataSource(
     private val access: SupabaseAccess,
     private val context: HouseholdContextDomain,
 ) : ExpenseDataSource {
-    override fun streamExpenses(accountId: String): Flow<AppResult<List<ExpenseDomain>>> =
-        access
-            .watch {
-                selectAll(id = { it.id }) { afterId ->
-                    access
-                        .requireClient()
-                        .from("account_expenses_with_shares")
-                        .select {
-                            filter {
-                                eq("household_id", context.id)
-                                eq("account_id", accountId.ifBlank { context.id })
-                                afterId?.let { gt("id", it) }
-                            }
-                            order(column = "id", order = Order.ASCENDING)
-                            limit(count = FULL_HISTORY_CHUNK.toLong())
-                        }
-                        .decodeList<ExpenseResponse>()
-                        .map { it.toDomain() }
-                }
-            }
-            .asApiResult(mapError = Exception::toExpenseError, retryTransientFailures = true)
-
-    override fun streamSettlements(accountId: String): Flow<AppResult<List<SettlementDomain>>> =
-        access
-            .watch {
-                selectAll(id = { it.id }) { afterId ->
-                    access
-                        .requireClient()
-                        .from("settlements")
-                        .select {
-                            filter {
-                                eq("household_id", context.id)
-                                eq("account_id", accountId.ifBlank { context.id })
-                                afterId?.let { gt("id", it) }
-                            }
-                            order(column = "id", order = Order.ASCENDING)
-                            limit(count = FULL_HISTORY_CHUNK.toLong())
-                        }
-                        .decodeList<SettlementResponse>()
-                        .map { it.toDomain() }
-                }
-            }
-            .asApiResult(mapError = Exception::toExpenseError, retryTransientFailures = true)
-
     override fun streamBalances(accountId: String): Flow<AppResult<Map<String, Long>>> =
         access
             .watch {
@@ -220,24 +176,6 @@ class CommonExpenseDataSource(
         }
     }
 
-    /**
-     * Reads every row in id order, a chunk at a time: PostgREST caps each response (1000 rows by
-     * default), so one request would silently drop records of a long history. Like household's
-     * `selectHouseholdRows`, each chunk starts after the last id, so concurrent writes never shift
-     * a later chunk.
-     */
-    private suspend fun <T> selectAll(
-        id: (value: T) -> String,
-        chunk: suspend (afterId: String?) -> List<T>,
-    ): List<T> {
-        val rows = mutableListOf<T>()
-        do {
-            val next = chunk(rows.lastOrNull()?.let(id))
-            rows += next
-        } while (next.size == FULL_HISTORY_CHUNK)
-        return rows
-    }
-
     override suspend fun getExpense(id: String, accountId: String): AppResult<ExpenseDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access
@@ -337,9 +275,4 @@ class CommonExpenseDataSource(
             }
             Unit
         }
-
-    private companion object {
-        // Below PostgREST's default response cap, so a full chunk always means more may follow.
-        const val FULL_HISTORY_CHUNK = 500
-    }
 }
