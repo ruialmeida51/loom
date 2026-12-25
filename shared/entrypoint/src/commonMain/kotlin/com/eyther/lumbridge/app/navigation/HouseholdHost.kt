@@ -172,7 +172,7 @@ fun HouseholdHost(
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
-                        ShoppingPage(onRootChanged = { showTabs = it })
+                        ShoppingPage(onShown = { showTabs = true })
                     HouseholdDestination.Balances ->
                         BalancesHost(
                             redirectTo = hostState.redirectTo,
@@ -182,7 +182,7 @@ fun HouseholdHost(
                     HouseholdDestination.Tasks ->
                         TasksPage(
                             context = context,
-                            onRootChanged = { showTabs = it },
+                            onShown = { showTabs = true },
                         )
                     HouseholdDestination.More ->
                         MoreHost(

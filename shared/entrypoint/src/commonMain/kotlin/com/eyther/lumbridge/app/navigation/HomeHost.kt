@@ -98,7 +98,7 @@ internal fun HomeHost(
                             )
                         }
                         // Loads Shopping's own data only once someone adds an item from here.
-                        if (hostsItemSheet) QuickItemForm(requests = itemRequests)
+                        if (hostsItemSheet) QuickItemSheet(requests = itemRequests)
                     }
                 }
             HomeDestination.Feed -> FeedHost(onBack = navigator::goBack)
@@ -125,7 +125,7 @@ internal fun HomeHost(
 
 /** Shopping's add form over Home, writing to the list Shopping has selected. */
 @Composable
-private fun QuickItemForm(requests: ReceiveChannel<Unit>) {
+private fun QuickItemSheet(requests: ReceiveChannel<Unit>) {
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
     val state by viewModel.state.platformCollectAsStateOnStart()
     // Each tap is received once, so coming back to Home does not open the sheet again.

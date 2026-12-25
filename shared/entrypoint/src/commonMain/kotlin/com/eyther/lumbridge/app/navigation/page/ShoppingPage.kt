@@ -22,10 +22,8 @@ import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.S
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun ShoppingPage(
-    onRootChanged: (isRoot: Boolean) -> Unit,
-) {
-    LaunchedEffect(Unit) { onRootChanged(true) }
+internal fun ShoppingPage(onShown: () -> Unit) {
+    LaunchedEffect(Unit) { onShown() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.SHOPPING)
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
     DisposableEffect(viewModel) { onDispose { viewModel.onDismissUndo() } }

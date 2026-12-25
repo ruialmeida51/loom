@@ -6,7 +6,7 @@ import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.PortalHostViewModelContract.RedirectTo
 
-/** Closes what covers the household. The preview's portal does the same. */
+/** Closes what covers the household. The portal and its preview share it. */
 @Composable
 internal fun HandlePortalRedirects(
     redirectTo: RedirectTo?,

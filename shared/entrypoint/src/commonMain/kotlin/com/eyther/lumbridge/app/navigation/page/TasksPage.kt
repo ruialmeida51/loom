@@ -24,10 +24,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun TasksPage(
     context: HouseholdContextDomain,
-    onRootChanged: (isRoot: Boolean) -> Unit,
+    onShown: () -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
-    LaunchedEffect(Unit) { onRootChanged(true) }
+    LaunchedEffect(Unit) { onShown() }
     val state by viewModel.state.platformCollectAsStateOnStart()
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),

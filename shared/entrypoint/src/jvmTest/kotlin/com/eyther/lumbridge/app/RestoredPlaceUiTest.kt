@@ -366,7 +366,7 @@ class RestoredPlaceUiTest {
             }
         }
 
-    /** The same nesting as LauncherHost, over the demo household. */
+    /** The same nesting as LoomLauncher, over the demo household. */
     @Composable
     private fun SessionApp(sessions: SessionRecoveryFixtureViewModel) {
         LoomTheme(ThemeMode.LIGHT) {

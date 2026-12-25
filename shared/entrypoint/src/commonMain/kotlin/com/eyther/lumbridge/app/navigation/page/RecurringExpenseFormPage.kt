@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The expense draft outlives transient split/date editors; dismissing a split never commits it. */
+/** The draft of a bill outlives the split and date sheets; dismissing a split never commits it. */
 @Composable
 internal fun RecurringExpenseFormPage(
     accountId: String,
