@@ -4,7 +4,13 @@ import {
   response,
   serviceClient,
 } from "../_shared/backend.ts";
-import { allowedFeedHosts, fetchFeed, parseFeed } from "../_shared/rss.ts";
+import {
+  allowedFeedHosts,
+  fetchFeed,
+  oldestStory,
+  parseFeed,
+  recentStories,
+} from "../_shared/rss.ts";
 
 Deno.serve(async (request) => {
   if (request.method !== "POST") return response({ error: "Use POST" }, 405);
@@ -71,9 +77,13 @@ Deno.serve(async (request) => {
       }
     }
     try {
-      const articles = parseFeed(
-        await fetchFeed(subscription.url, hosts),
-        subscription.url,
+      const oldest = oldestStory();
+      const articles = recentStories(
+        parseFeed(
+          await fetchFeed(subscription.url, hosts),
+          subscription.url,
+        ),
+        oldest,
       ).map((article) => ({
         ...article,
         household_id: subscription.household_id,
@@ -104,6 +114,15 @@ Deno.serve(async (request) => {
       }).eq("id", subscription.id);
       if (error) throw new Error("Could not save feed status");
       refreshed++;
+      // Only a feed that still works loses its old stories, and a failure here is tried again next time.
+      const { error: cleanupError } = await database.rpc(
+        "delete_old_articles",
+        {
+          p_subscription_id: subscription.id,
+          p_before: oldest.toISOString(),
+        },
+      );
+      if (cleanupError) console.error("Could not delete old stories");
     } catch (error) {
       const message = error instanceof Error
         ? error.message.slice(0, 160)

@@ -1,4 +1,12 @@
-import { allowedFeedHosts, defaultHosts, parseFeed, trustedFeedUrl } from "./rss.ts";
+import {
+  allowedFeedHosts,
+  defaultHosts,
+  oldestStory,
+  parseFeed,
+  plainText,
+  recentStories,
+  trustedFeedUrl,
+} from "./rss.ts";
 function assert(value: unknown, message = "Assertion failed"): asserts value {
   if (!value) throw new Error(message);
 }
@@ -113,4 +121,77 @@ Deno.test("BBC thumbnails are asked for at a readable size", () => {
     "https://feeds.bbci.co.uk/news/rss.xml",
   );
   assert(article.image_url === "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/abc/live/x.jpg", article.image_url ?? "none");
+});
+
+Deno.test("HTML codes in titles and summaries become characters", () => {
+  const [story] = parseFeed(
+    `<rss><channel><title>Ana &amp; Rui</title><item><title>NASA&#8217;s &quot;big&quot; day &#x2014; it&apos;s AT&amp;T</title><description>&lt;p&gt;Caf&amp;eacute; &amp;amp; bar&lt;/p&gt;&lt;br/&gt;&lt;a href=&quot;https://example.org/a?b=1&amp;amp;c=2&quot;&gt;More&lt;/a&gt;&amp;nbsp;&amp;#8230;</description><link>https://example.org/one</link></item></channel></rss>`,
+    "https://example.org/rss",
+  );
+  assert(story.source === "Ana & Rui", story.source);
+  assert(story.title === `NASA\u2019s "big" day \u2014 it's AT&T`, story.title);
+  assert(story.summary === "Caf\u00e9 & bar More \u2026", story.summary);
+});
+
+Deno.test("Text only loses what is really a tag or a code", () => {
+  const cases: [string, string][] = [
+    ["3 &lt; 5 and 7 &gt; 2", "3 < 5 and 7 > 2"],
+    ["<b title='a &gt; b'>Bold</b><!-- note -->", "Bold"],
+    ["R&D &unknown; &constructor; fish & chips;", "R&D &unknown; &constructor; fish & chips;"],
+    ["&Eacute;vora &yuml; &#146; &euro;5", "\u00c9vora \u00ff \u2019 \u20ac5"],
+    ["a&#0;b &#55357;c &#9999999;d", "a b c d"],
+    ["&amp;lt;script&amp;gt; explained", "<script> explained"],
+  ];
+  for (const [given, expected] of cases) {
+    const shown = plainText(given);
+    assert(shown === expected, `${given} became ${shown}`);
+  }
+});
+
+Deno.test("A long title is not cut in the middle of an emoji", () => {
+  const [story] = parseFeed(
+    `<rss><channel><title>Long</title><item><title>${"a".repeat(499)}&#128512;</title><link>https://example.org/one</link></item></channel></rss>`,
+    "https://example.org/rss",
+  );
+  assert(story.title === "a".repeat(499), story.title.slice(-3));
+});
+
+Deno.test("Links keep every parameter, and stories without an id keep the one they had", () => {
+  const stories = parseFeed(
+    `<rss><channel><title>Links</title><item><title>One</title><link>https://example.org/watch?v=1&amp;t=2&#038;x=3</link></item><item><title>Raw</title><link><![CDATA[https://example.org/watch?v=1&copy=2]]></link></item><item><title>Bad</title><link>&#106;avascript:alert(1)</link></item></channel></rss>`,
+    "https://example.org/rss",
+  );
+  assert(stories.length === 2);
+  assert(stories[0].url === "https://example.org/watch?v=1&t=2&x=3", stories[0].url);
+  assert(stories[0].guid === "https://example.org/watch?v=1&amp;t=2&#038;x=3", stories[0].guid);
+  assert(stories[1].url === "https://example.org/watch?v=1&copy=2", stories[1].url);
+  const [atom] = parseFeed(
+    `<feed><title>Atom</title><entry><id>one</id><title>One</title><link href="/watch?v=1&amp;t=2"/></entry></feed>`,
+    "https://example.org/feed",
+  );
+  assert(atom.url === "https://example.org/watch?v=1&t=2", atom.url);
+});
+
+Deno.test("Stories from more than ninety days ago are left out", () => {
+  const now = new Date("2026-12-25T12:00:00Z");
+  const item = (title: string, date: string) =>
+    `<item><title>${title}</title><link>https://example.org/${title}</link><pubDate>${date}</pubDate></item>`;
+  const stories = recentStories(
+    parseFeed(
+      `<rss><channel><title>Dates</title>${item("new", "Thu, 24 Dec 2026 08:00:00 GMT")}${item("edge", "Sat, 26 Sep 2026 12:00:00 GMT")}${item("old", "Sat, 26 Sep 2026 11:59:59 GMT")}${item("undated", "")}</channel></rss>`,
+      "https://example.org/rss",
+      now,
+    ),
+    oldestStory(now),
+  );
+  assert(stories.map((story) => story.title).join() === "new,edge,undated");
+});
+
+Deno.test("A feed that was cut off is refused, not half saved", () => {
+  rejects(() =>
+    parseFeed(
+      `<rss><channel><title>Cut</title><item><title>Whole</title><link>https://example.org/one</link></item><item><title>Hal`,
+      "https://example.org/rss",
+    )
+  );
 });
