@@ -18,6 +18,7 @@ import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHost
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 
 private const val TAG = "GamesHostViewModel"
 
@@ -46,12 +47,13 @@ class GamesHostViewModel(
                     )
                 }
         }
+        // Without signal it tries again every minute, which is no use while nobody is looking.
+        .observeWith(viewModelScope) { flow<Unit> { sendBestsUseCase() } }
 
     override val state = mutableState.asStateFlow()
 
     init {
         launch { runSoundsUseCase() }
-        launch { sendBestsUseCase() }
     }
 
     override fun onAllSoundTurned() {

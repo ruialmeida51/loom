@@ -77,6 +77,25 @@ class GamesViewModelsTest {
         after.cancel()
     }
 
+    // It tries again and again without signal, so a phone in a pocket has to stop it.
+    @Test
+    fun bestsAreSentOnlyWhileGamesIsOnTheScreen() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val host = host()
+        try {
+            val looking = launch { host.state.collect {} }
+            advanceTimeBy(A_WHILE)
+            assertEquals(1, bests.unsentWatchers)
+
+            looking.cancel()
+            advanceTimeBy(A_WHILE)
+            assertEquals(0, bests.unsentWatchers)
+        } finally {
+            host.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
     private fun gamesOpen(
         pageShown: Boolean = true,
         block: suspend TestScope.(GamesOverviewHostViewModel, GamesHostViewModel) -> Unit,
