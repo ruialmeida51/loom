@@ -22,10 +22,23 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
         @Stable data object Saved : RedirectTo
 
+        /** It had been saved before the app was closed, perhaps without the last changes. */
+        @Stable
+        data class AlreadySaved(
+            val accountId: String,
+            val expenseId: String,
+            val photoMayBeMissing: Boolean,
+        ) : RedirectTo
+
         @Stable data class EditSplit(val amountMinor: Long) : RedirectTo
     }
 
     abstract val state: StateFlow<ExpenseFormState>
+
+    /** The camera or gallery opens over the form, and Android may close the app behind it. */
+    abstract fun onReceiptPickerOpened()
+
+    abstract fun onReceiptPickerCancelled()
 
     abstract fun onReceiptPicked(bytes: ByteArray)
 

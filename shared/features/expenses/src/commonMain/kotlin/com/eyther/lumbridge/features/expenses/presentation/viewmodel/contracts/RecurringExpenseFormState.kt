@@ -30,6 +30,7 @@ data class RecurringExpenseFormState(
     val busy: Boolean = false,
     val redirectTo: RecurringExpenseFormScreenViewModelContract.RedirectTo? = null,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
 ) {
     val payerMembers: ImmutableList<MemberDomain> = members
         .filter { it.active || it.id == rule?.paidBy }

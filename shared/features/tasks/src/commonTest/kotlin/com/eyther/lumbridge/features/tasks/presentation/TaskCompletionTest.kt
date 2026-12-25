@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
@@ -57,6 +58,7 @@ class TaskCompletionTest {
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
                     logManager = LogManager(),
+                    savedStateHandle = SavedStateHandle(),
                 )
                 .also { store.put("tasks", it) }
         try {

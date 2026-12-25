@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.draft.IngredientDraft
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -22,6 +23,7 @@ data class MealFormState(
     val busy: Boolean = false,
     val redirectTo: MealFormScreenViewModelContract.RedirectTo? = null,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
 ) {
     val canSave: Boolean = meal != null && !busy && name.isNotBlank()
     val canAddIngredient: Boolean = ingredients.size < MealDomain.MAX_INGREDIENTS

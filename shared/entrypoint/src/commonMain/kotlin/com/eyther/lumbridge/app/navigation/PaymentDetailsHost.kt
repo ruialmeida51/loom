@@ -18,6 +18,7 @@ internal fun PaymentDetailsHost(
     paymentId: String,
     contentRevision: Int,
     active: Boolean,
+    savedWhileAway: Boolean,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onDeleted: () -> Unit,
@@ -48,7 +49,11 @@ internal fun PaymentDetailsHost(
             )
         },
     ) {
-        PaymentDetailsScreen(viewModel = viewModel, onDeleted = onDeleted)
+        PaymentDetailsScreen(
+            viewModel = viewModel,
+            onDeleted = onDeleted,
+            savedWhileAway = savedWhileAway,
+        )
     }
     BusyNavigationGuard(busy = state.busy)
 }

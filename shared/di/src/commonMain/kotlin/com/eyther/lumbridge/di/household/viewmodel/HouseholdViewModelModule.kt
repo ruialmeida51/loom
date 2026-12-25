@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.di.household.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -190,6 +191,7 @@ class HouseholdViewModelModule {
         saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): RecurringExpenseFormScreenViewModelContract =
         RecurringExpenseFormScreenViewModel(
             params = params,
@@ -197,6 +199,7 @@ class HouseholdViewModelModule {
             saveRecurringExpenseUseCase = saveRecurringExpenseUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [ExpensesScreenViewModelContract::class])
@@ -215,6 +218,7 @@ class HouseholdViewModelModule {
         recordSettlementUseCase: RecordSettlementUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): ExpensesScreenViewModelContract =
         ExpensesScreenViewModel(
             getMonthSpendingStreamUseCase = getMonthSpendingStreamUseCase,
@@ -233,6 +237,7 @@ class HouseholdViewModelModule {
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [RecurringExpensesViewModelContract::class])
@@ -310,6 +315,7 @@ class HouseholdViewModelModule {
         getMembersStreamUseCase: GetMembersStreamUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): TasksScreenViewModelContract =
         TasksScreenViewModel(
             context = context,
@@ -321,6 +327,7 @@ class HouseholdViewModelModule {
             assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [HouseholdDetailsScreenViewModelContract::class])
@@ -435,6 +442,7 @@ class HouseholdViewModelModule {
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         getExchangeRateUseCase: GetExchangeRateUseCase,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): ExpenseFormScreenViewModelContract =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase = getExpenseReceiptUseCase,
@@ -447,6 +455,7 @@ class HouseholdViewModelModule {
             trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             getExchangeRateUseCase = getExchangeRateUseCase,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [ExpenseDetailsScreenViewModelContract::class])
@@ -485,6 +494,7 @@ class HouseholdViewModelModule {
         removeAccountGuestUseCase: RemoveAccountGuestUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): ExpenseAccountFormScreenViewModelContract =
         ExpenseAccountFormScreenViewModel(
             params = params,
@@ -495,6 +505,7 @@ class HouseholdViewModelModule {
             removeAccountGuestUseCase = removeAccountGuestUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [ExpenseSplitViewModelContract::class])
@@ -549,6 +560,7 @@ class HouseholdViewModelModule {
         saveSettlementUseCase: SaveSettlementUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): PaymentFormScreenViewModelContract =
         PaymentFormScreenViewModel(
             params = params,
@@ -557,6 +569,7 @@ class HouseholdViewModelModule {
             saveSettlementUseCase = saveSettlementUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [PaymentDetailsScreenViewModelContract::class])
@@ -584,6 +597,7 @@ class HouseholdViewModelModule {
         deleteHouseNoteUseCase: DeleteHouseNoteUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): NotesScreenViewModelContract =
         NotesScreenViewModel(
             getHouseNotesStreamUseCase = getHouseNotesStreamUseCase,
@@ -593,6 +607,7 @@ class HouseholdViewModelModule {
             deleteHouseNoteUseCase = deleteHouseNoteUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [SavingsEntryFormScreenViewModelContract::class])
@@ -603,6 +618,7 @@ class HouseholdViewModelModule {
         addSavingsEntryUseCase: AddSavingsEntryUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): SavingsEntryFormScreenViewModelContract =
         SavingsEntryFormScreenViewModel(
             params = params,
@@ -611,6 +627,7 @@ class HouseholdViewModelModule {
             addSavingsEntryUseCase = addSavingsEntryUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [SavingsGoalFormScreenViewModelContract::class])
@@ -621,6 +638,7 @@ class HouseholdViewModelModule {
         saveSavingsGoalUseCase: SaveSavingsGoalUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): SavingsGoalFormScreenViewModelContract =
         SavingsGoalFormScreenViewModel(
             params = params,
@@ -629,6 +647,7 @@ class HouseholdViewModelModule {
             saveSavingsGoalUseCase = saveSavingsGoalUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [SavingsHostViewModelContract::class])
@@ -763,6 +782,7 @@ class HouseholdViewModelModule {
         saveMealUseCase: SaveMealUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
     ): MealFormScreenViewModelContract =
         MealFormScreenViewModel(
             params = params,
@@ -771,6 +791,7 @@ class HouseholdViewModelModule {
             saveMealUseCase = saveMealUseCase,
             context = context,
             logManager = logManager,
+            savedStateHandle = savedStateHandle,
         )
 
     @KoinViewModel(binds = [WishlistsHostViewModelContract::class])

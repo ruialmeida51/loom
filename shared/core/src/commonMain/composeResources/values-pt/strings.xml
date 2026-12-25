@@ -20,6 +20,7 @@
     <string name="icon_add">Adicionar</string>
     <string name="icon_next">Seguinte</string>
     <string name="icon_done">Concluído</string>
+    <string name="ui_changed_while_away">Isto mudou enquanto estiveste fora. Confirma antes de guardar.</string>
     <string name="error_no_connection">Verifica a tua ligação e tenta novamente.</string>
     <string name="error_not_authenticated">Inicia sessão novamente.</string>
     <string name="error_access_denied">Não tens permissão para fazer isso.</string>

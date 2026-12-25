@@ -216,8 +216,8 @@ internal fun DemoPortalHost(
             ) { destination ->
                 when (destination) {
                     PortalDestination.Household ->
-                        // Mirrors PortalHost: each graph gets fresh screens and ViewModels.
-                        key(householdGraph) {
+                        // Mirrors PortalHost: other details get fresh screens and ViewModels.
+                        key(store.context) {
                             CompositionLocalProvider(
                                 LocalViewModelStoreOwner provides
                                     rememberScopedViewModelStoreOwner(scope = householdGraph),

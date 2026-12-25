@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts
 
 import androidx.compose.runtime.Stable
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.draft.IngredientDraft
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class MealFormScreenViewModelContract : LoomViewModel() {

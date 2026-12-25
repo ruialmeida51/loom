@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -23,6 +24,7 @@ import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_everyday
+import com.eyther.lumbridge.features.expenses.generated.resources.already_saved
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
@@ -39,7 +41,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Renders a scoped payment and its confirmation; the Host owns editing and return navigation. */
 @Composable
-fun PaymentDetailsScreen(viewModel: PaymentDetailsScreenViewModelContract, onDeleted: () -> Unit) {
+fun PaymentDetailsScreen(
+    viewModel: PaymentDetailsScreenViewModelContract,
+    onDeleted: () -> Unit,
+    savedWhileAway: Boolean = false,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     LaunchedEffect(state.redirectTo) {
         when (state.redirectTo) {
@@ -57,6 +63,7 @@ fun PaymentDetailsScreen(viewModel: PaymentDetailsScreenViewModelContract, onDel
         InnerPaymentDetailsScreen(
             details = state.details,
             loading = state.loading,
+            savedWhileAway = savedWhileAway,
             error = state.error,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
@@ -78,6 +85,7 @@ fun PaymentDetailsScreen(viewModel: PaymentDetailsScreenViewModelContract, onDel
 private fun InnerPaymentDetailsScreen(
     details: PaymentDetailsUi?,
     loading: Boolean,
+    savedWhileAway: Boolean,
     error: TextResource?,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
@@ -87,6 +95,10 @@ private fun InnerPaymentDetailsScreen(
         contentPadding = PaddingValues(LoomSpacing.content),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
+        if (savedWhileAway)
+            item(key = "saved_while_away") {
+                DraftNotice(message = TextResource.Resource(Res.string.already_saved))
+            }
         error?.let { message ->
             item(key = "error") {
                 RetryNotice(

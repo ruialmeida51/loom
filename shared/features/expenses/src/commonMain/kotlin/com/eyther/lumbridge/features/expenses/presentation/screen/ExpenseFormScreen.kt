@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -35,6 +36,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.form_recurring_unchanged
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_keep_expense
+import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_kept
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
@@ -58,6 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ExpenseFormScreen(
     viewModel: ExpenseFormScreenViewModelContract,
     onSaved: () -> Unit,
+    onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onEditSplit: (amountMinor: Long) -> Unit,
     onChooseDate: () -> Unit,
     onViewReceipt: () -> Unit = {},
@@ -66,12 +69,22 @@ fun ExpenseFormScreen(
     val pickers = rememberReceiptPickers(
         onPicked = viewModel::onReceiptPicked,
         onError = viewModel::onReceiptPickFailed,
+        onOpened = viewModel::onReceiptPickerOpened,
+        onCancelled = viewModel::onReceiptPickerCancelled,
     )
     LaunchedEffect(state.redirectTo) {
         when (val redirect = state.redirectTo) {
             ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved()
+            }
+            is ExpenseFormScreenViewModelContract.RedirectTo.AlreadySaved -> {
+                viewModel.onNavigationHandled()
+                onAlreadySaved(
+                    redirect.accountId,
+                    redirect.expenseId,
+                    redirect.photoMayBeMissing,
+                )
             }
             is ExpenseFormScreenViewModelContract.RedirectTo.EditSplit -> {
                 viewModel.onNavigationHandled()
@@ -114,11 +127,12 @@ fun ExpenseFormScreen(
         equalShare = state.equalShare,
         onSplitParticipant = viewModel::onSplitParticipantToggled,
         editing = state.editing,
-        readyForInput = !state.editing || state.expense != null,
+        readyForInput = state.readyForInput,
         loading = state.loading,
         busy = state.busy,
         canSave = state.canSave && !pickers.reading,
         error = state.error,
+        notice = state.notice,
         onTitle = viewModel::onTitleChanged,
         onAmount = viewModel::onAmountChanged,
         onPayer = viewModel::onPayerChanged,
@@ -135,6 +149,7 @@ fun ExpenseFormScreen(
         receiptPreparing = state.receiptPreparing || pickers.reading,
         receiptReady = state.receiptReady,
         receiptPending = state.receiptPending,
+        photoNotKept = state.photoNotKept,
         receiptError = state.receiptError,
         cameraSupported = pickers.camera.supported,
         onReceiptGallery = pickers.gallery,
@@ -177,6 +192,7 @@ private fun InnerExpenseFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onTitle: (title: String) -> Unit,
     onAmount: (amount: String) -> Unit,
     onPayer: (memberId: String) -> Unit,
@@ -193,6 +209,7 @@ private fun InnerExpenseFormScreen(
     receiptPreparing: Boolean,
     receiptReady: Boolean,
     receiptPending: Boolean,
+    photoNotKept: Boolean,
     receiptError: TextResource?,
     cameraSupported: Boolean,
     onReceiptGallery: () -> Unit,
@@ -230,6 +247,7 @@ private fun InnerExpenseFormScreen(
                 }
                 loading -> LoadingForm()
             }
+            notice?.let { DraftNotice(message = it) }
             error?.let { message ->
                 ErrorNotice(message = message, onDismiss = if (account == null) null else onDismiss)
                 if (account == null)
@@ -277,6 +295,7 @@ private fun InnerExpenseFormScreen(
                 val showsReceiptCard = receiptPhoto != null ||
                     receiptAttached ||
                     receiptPreparing ||
+                    photoNotKept ||
                     receiptError != null
                 ExpenseExtrasRow(
                     day = day,
@@ -298,6 +317,8 @@ private fun InnerExpenseFormScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                if (photoNotKept)
+                    DraftNotice(message = TextResource.Resource(Res.string.receipt_not_kept))
                 if (showsReceiptCard)
                     ExpenseReceiptSection(
                         photo = receiptPhoto,

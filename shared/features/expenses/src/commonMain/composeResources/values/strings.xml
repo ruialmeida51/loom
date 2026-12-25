@@ -152,6 +152,8 @@
     <string name="receipt_saved">Receipt saved</string>
     <string name="receipt_deleted">Receipt deleted</string>
     <string name="receipt_photo_description">Receipt photo</string>
+    <string name="people_left">Somebody you had chosen has left. Check who is in it before you save.</string>
+    <string name="receipt_not_kept">The photo wasn’t kept while you were away. Add it again.</string>
     <string name="receipt_pending">Expense saved. Retry the photo upload, or keep the expense as it is.</string>
     <string name="receipt_keep_expense">Keep expense</string>
     <string name="receipt_error_invalid">Choose a readable photo.</string>
@@ -262,4 +264,6 @@
     <string name="money_section_bills">Bills</string>
     <string name="bill_monthly_you_pay">Every month, you pay</string>
     <string name="bill_monthly_pays">Every month, %1$s pays</string>
+    <string name="already_saved">This was already saved before Loom closed. Check it, as later changes may be missing.</string>
+    <string name="already_saved_photo">This was already saved before Loom closed. Check it, as later changes and the photo may be missing.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.eyther.lumbridge.app.demo.data
 
 import com.eyther.lumbridge.core.domain.errors.requireDomain
 import com.eyther.lumbridge.core.domain.newId
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -181,14 +182,15 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
 
     override suspend fun getExpense(id: String, accountId: String) = safeCall {
         store.expenses.value
-            .first { it.id == id && it.accountId.ifBlank { store.context.id } == accountId }
-            .let {
+            .firstOrNull { it.id == id && it.accountId.ifBlank { store.context.id } == accountId }
+            ?.let {
                 it.copy(
                     accountId = accountId,
                     version = maxOf(1, it.version),
                     createdBy = it.createdBy.ifBlank { store.context.userId },
                 )
             }
+            ?: throw CommonError.NotFound()
     }
 
     override suspend fun deleteExpense(expense: ExpenseDomain): AppResult<Unit> = safeCall {
@@ -198,10 +200,11 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
     override suspend fun getSettlement(id: String, accountId: String): AppResult<SettlementDomain> =
         safeCall {
             store.settlements.value
-                .first {
+                .firstOrNull {
                     it.id == id && it.accountId.ifBlank { store.context.id } == accountId
                 }
-                .copy(accountId = accountId)
+                ?.copy(accountId = accountId)
+                ?: throw CommonError.NotFound()
         }
 
     override suspend fun saveSettlement(settlement: SettlementDomain) = safeCall {

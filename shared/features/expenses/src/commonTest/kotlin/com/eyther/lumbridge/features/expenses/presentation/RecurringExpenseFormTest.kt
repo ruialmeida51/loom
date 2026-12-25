@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -59,6 +60,7 @@ class RecurringExpenseFormTest {
                     saveRecurringExpenseUseCase = SaveRecurringExpenseUseCase(source),
                     context = references.context,
                     logManager = LogManager(),
+                    savedStateHandle = SavedStateHandle(),
                 )
                 .also { store.put("form", it) }
         try {

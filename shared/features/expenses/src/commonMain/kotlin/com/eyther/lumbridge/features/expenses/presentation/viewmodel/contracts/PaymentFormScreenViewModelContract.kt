@@ -10,6 +10,9 @@ import kotlinx.datetime.LocalDate
 abstract class PaymentFormScreenViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
         @Stable data object Saved : RedirectTo
+
+        /** It had been saved before the app was closed, perhaps without the last changes. */
+        @Stable data class AlreadySaved(val accountId: String, val paymentId: String) : RedirectTo
     }
 
     data class Params(

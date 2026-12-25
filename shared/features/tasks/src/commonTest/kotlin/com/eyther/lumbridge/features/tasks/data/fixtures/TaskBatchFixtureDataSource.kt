@@ -14,6 +14,9 @@ internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSo
     val removedIds = mutableListOf<String>()
     val completedIds = mutableListOf<String>()
     var failingIds = emptySet<String>()
+    val addedTasks = mutableListOf<TaskDomain>()
+    val updatedTasks = mutableListOf<TaskDomain>()
+    var writesFail = false
     var gate: CompletableDeferred<Unit>? = null
 
     override fun stream() = items
@@ -34,15 +37,21 @@ internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSo
     override suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>> =
         ids.associateWith { removeTask(it) }
 
-    override suspend fun addTask(task: TaskDomain): AppResult<Unit> = error("Not used")
+    override suspend fun addTask(task: TaskDomain): AppResult<Unit> {
+        addedTasks += task
+        return answer(task.id)
+    }
 
     override suspend fun assignTask(task: TaskDomain): AppResult<Unit> = error("Not used")
 
-    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> = error("Not used")
+    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> {
+        updatedTasks += task
+        return answer(task.id)
+    }
 
     private suspend fun answer(id: String): AppResult<Unit> {
         gate?.await()
-        return if (id in failingIds) {
+        return if (writesFail || id in failingIds) {
             AppResult.Failure(CommonError.NoConnection())
         } else {
             AppResult.Success(Unit)

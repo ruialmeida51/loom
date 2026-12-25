@@ -225,6 +225,17 @@ internal fun BalancesHost(
                         overviewViewModel.onContentChanged()
                         navigator.goBack()
                     },
+                    onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
+                        navigator.goBack()
+                        navigator.navigateTo(
+                            BalancesDestination.Expense(
+                                accountId = accountId,
+                                expenseId = expenseId,
+                                savedWhileAway = true,
+                                photoMayBeMissing = photoMayBeMissing,
+                            ),
+                        )
+                    },
                 )
             is BalancesDestination.PaymentForm ->
                 PaymentFormHost(
@@ -249,6 +260,16 @@ internal fun BalancesHost(
                         overviewViewModel.onContentChanged()
                         navigator.goBack()
                     },
+                    onAlreadySaved = { accountId, paymentId ->
+                        navigator.goBack()
+                        navigator.navigateTo(
+                            BalancesDestination.Payment(
+                                accountId = accountId,
+                                paymentId = paymentId,
+                                savedWhileAway = true,
+                            ),
+                        )
+                    },
                 )
             is BalancesDestination.Payment ->
                 PaymentDetailsHost(
@@ -256,6 +277,7 @@ internal fun BalancesHost(
                     paymentId = key.paymentId,
                     contentRevision = contentRevision,
                     active = destination == key,
+                    savedWhileAway = key.savedWhileAway,
                     onBack = navigator::goBack,
                     onEdit = {
                         navigator.navigateTo(
@@ -319,6 +341,8 @@ internal fun BalancesHost(
                             overviewViewModel.onExpenseDeleted()
                             navigator.goBack()
                         },
+                        savedWhileAway = key.savedWhileAway,
+                        photoMayBeMissing = key.photoMayBeMissing,
                     )
                 }
                 BusyNavigationGuard(busy = detailsState.busy)
@@ -345,6 +369,17 @@ internal fun BalancesHost(
                             overviewViewModel.onContentChanged()
                             navigator.goBack()
                         },
+                        onAlreadySaved = { id ->
+                            overviewViewModel.onAccountSelected(id)
+                            navigator.goBack()
+                            navigator.navigateTo(
+                                BalancesDestination.AccountForm(
+                                    accountId = id,
+                                    savedWhileAway = true,
+                                ),
+                            )
+                        },
+                        savedWhileAway = key.savedWhileAway,
                     )
                 }
                 BusyNavigationGuard(busy = accountState.busy)
@@ -444,6 +479,20 @@ private fun HandleRedirects(
                 onAccountSelected(redirectTo.accountId)
                 onSectionSelected(MoneySectionUi.BILLS)
                 navigator.resetTo(BalancesDestination.Overview)
+                onRedirectHandled()
+            }
+            is RedirectTo.SavedExpense -> {
+                onAccountSelected(redirectTo.accountId)
+                onSectionSelected(MoneySectionUi.EXPENSES)
+                navigator.resetTo(BalancesDestination.Overview)
+                navigator.navigateTo(
+                    BalancesDestination.Expense(
+                        accountId = redirectTo.accountId,
+                        expenseId = redirectTo.expenseId,
+                        savedWhileAway = true,
+                        photoMayBeMissing = redirectTo.photoMayBeMissing,
+                    ),
+                )
                 onRedirectHandled()
             }
             is RedirectTo.Tasks,

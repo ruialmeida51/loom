@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -31,6 +32,7 @@ import kotlinx.coroutines.test.setMain
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun runTasksTest(
     source: TaskDataSource,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
     test: suspend TestScope.(model: TasksScreenViewModel, store: ViewModelStore) -> Unit,
 ) = runTest {
     Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -52,6 +54,7 @@ internal fun runTasksTest(
         assignTaskUseCase = AssignTaskUseCase(source),
         getMembersStreamUseCase = MemberFixtureDataSource().useCase,
         logManager = LogManager(),
+        savedStateHandle = savedStateHandle,
     )
     store.put("tasks", model)
     try {

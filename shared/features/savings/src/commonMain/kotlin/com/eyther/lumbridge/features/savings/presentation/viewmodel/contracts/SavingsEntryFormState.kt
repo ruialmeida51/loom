@@ -5,18 +5,25 @@ import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param earlierTry This entry, when a try whose answer never came did save it.
+ * @param earlierTryRepeats That try asked for it every month, so the schedule may be its own.
+ */
 data class SavingsEntryFormState(
     val userId: String,
     val currency: String,
     val today: LocalDate,
     val takingOut: Boolean,
     val goal: SavingsGoalDomain? = null,
+    val earlierTry: SavingsEntryDomain? = null,
+    val earlierTryRepeats: Boolean = false,
     val members: ImmutableList<MemberDomain> = persistentListOf(),
     val amount: String = "",
     val memberId: String = userId,
@@ -33,18 +40,21 @@ data class SavingsEntryFormState(
     }
         .getOrNull()
     val signedMinor: Long? = amountMinor?.let { if (takingOut) -it else it }
-    val savedAfterMinor: Long = (goal?.savedMinor ?: 0) + (signedMinor ?: 0)
+    val savedAfterMinor: Long = (goal?.savedMinor ?: 0) -
+        (earlierTry?.amountMinor ?: 0) +
+        (signedMinor ?: 0)
 
     val people: ImmutableList<MemberDomain> = members.filter { it.active }.toImmutableList()
 
     // The usual round sums, and this person's part of the plan when there is one.
     val suggestions: ImmutableList<Long> = suggestedAmounts().toImmutableList()
 
-    // Everyone sets their own, and one person has one per goal.
+    // Everyone sets their own, and one person has one per goal. One an earlier try
+    // started belongs to this entry.
     val canRepeat: Boolean = !takingOut &&
         memberId == userId &&
         goal != null &&
-        goal.schedules.none { it.memberId == userId }
+        (goal.schedules.none { it.memberId == userId } || earlierTryRepeats)
     val canSave: Boolean = goal != null && !busy && amountMinor != null && amountMinor > 0
 
     private fun suggestedAmounts(): List<Long> {

@@ -78,7 +78,7 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
                 AddFab(
                     modifier = Modifier.testTag("add_task"),
                     label = stringResource(Res.string.plan_add_chore),
-                    onClick = { viewModel.onAddSheetVisibilityChanged(true) },
+                    onClick = viewModel::onAddRequested,
                 )
         },
     ) {

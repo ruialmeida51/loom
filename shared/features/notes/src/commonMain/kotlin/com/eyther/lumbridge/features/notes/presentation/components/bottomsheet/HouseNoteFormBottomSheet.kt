@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.PillChip
@@ -40,6 +41,7 @@ fun HouseNoteFormBottomSheet(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onKind: (kind: HouseNoteKindDomain) -> Unit,
     onTitle: (value: String) -> Unit,
     onBody: (value: String) -> Unit,
@@ -133,6 +135,7 @@ fun HouseNoteFormBottomSheet(
             onValueChange = onBody,
         )
         QuietNote(glyph = Glyph.HOUSEHOLD, text = stringResource(Res.string.notes_shared))
+        notice?.let { DraftNotice(message = it) }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
         if (!note.isNew)
             DestructiveButton(

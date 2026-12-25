@@ -152,6 +152,8 @@
     <string name="receipt_saved">Recibo guardado</string>
     <string name="receipt_deleted">Recibo eliminado</string>
     <string name="receipt_photo_description">Fotografia do recibo</string>
+    <string name="people_left">Alguém que tinhas escolhido já saiu. Confirma quem fica antes de guardar.</string>
+    <string name="receipt_not_kept">A foto não ficou guardada enquanto estiveste fora. Adiciona-a de novo.</string>
     <string name="receipt_pending">Despesa guardada. Tenta enviar a fotografia novamente ou mantém a despesa como está.</string>
     <string name="receipt_keep_expense">Manter despesa</string>
     <string name="receipt_error_invalid">Escolhe uma fotografia legível.</string>
@@ -262,4 +264,6 @@
     <string name="money_section_bills">Fixas</string>
     <string name="bill_monthly_you_pay">Todos os meses, pagas tu</string>
     <string name="bill_monthly_pays">Todos os meses, paga %1$s</string>
+    <string name="already_saved">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações podem faltar.</string>
+    <string name="already_saved_photo">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações e a foto podem faltar.</string>
 </resources>

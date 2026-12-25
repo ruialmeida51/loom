@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AddRow
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -72,8 +73,8 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_shared
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_who_loves
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_you
 import com.eyther.lumbridge.features.dinner.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.IngredientDraft
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealFormScreenViewModelContract
+import com.eyther.lumbridge.features.dinner.presentation.viewmodel.draft.IngredientDraft
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.PersonChip
 import kotlinx.collections.immutable.ImmutableList
@@ -115,6 +116,7 @@ fun MealFormScreen(viewModel: MealFormScreenViewModelContract, onSaved: () -> Un
         busy = state.busy,
         canSave = state.canSave,
         error = state.error,
+        notice = state.notice,
         onName = viewModel::onNameChanged,
         onMinutes = viewModel::onMinutesChanged,
         onServes = viewModel::onServesChanged,
@@ -146,6 +148,7 @@ private fun InnerMealFormScreen(
     busy: Boolean,
     canSave: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onName: (value: String) -> Unit,
     onMinutes: (value: Int?) -> Unit,
     onServes: (value: Int) -> Unit,
@@ -227,6 +230,7 @@ private fun InnerMealFormScreen(
                     )
                 }
             }
+            notice?.let { DraftNotice(message = it) }
             error?.let { message ->
                 if (ready) ErrorNotice(message = message, onDismiss = onDismissError)
                 else

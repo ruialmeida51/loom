@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -49,6 +50,7 @@ class PaymentWorkflowFixture {
     fun form(
         editing: Boolean = true,
         suggestion: SuggestedSettlementDomain? = null,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): PaymentFormScreenViewModel =
         PaymentFormScreenViewModel(
             params =
@@ -68,6 +70,7 @@ class PaymentWorkflowFixture {
             saveSettlementUseCase = SaveSettlementUseCase(expenseDataSource = source),
             context = references.context,
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
 
     fun details(): PaymentDetailsScreenViewModel =

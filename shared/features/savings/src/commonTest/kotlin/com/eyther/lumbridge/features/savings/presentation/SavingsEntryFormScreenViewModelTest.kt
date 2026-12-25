@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.savings.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -90,6 +91,7 @@ class SavingsEntryFormScreenViewModelTest {
             addSavingsEntryUseCase = AddSavingsEntryUseCase(source),
             context = context,
             logManager = LogManager(),
+            savedStateHandle = SavedStateHandle(),
         )
         store.put("entry", viewModel)
         try {

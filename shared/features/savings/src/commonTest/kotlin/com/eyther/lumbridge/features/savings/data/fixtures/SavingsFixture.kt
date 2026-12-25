@@ -6,14 +6,19 @@ import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import kotlinx.coroutines.flow.flowOf
 
-class SavingsFixture(private val goals: List<SavingsGoalDomain>) : SavingsDataSource {
+class SavingsFixture(var goals: List<SavingsGoalDomain>) : SavingsDataSource {
     /** Each entry that was saved, with whether it starts a monthly amount. */
     val added = mutableListOf<Pair<SavingsEntryDomain, Boolean>>()
+    var sentGoal: SavingsGoalDomain? = null
+        private set
     var result: AppResult<Unit> = AppResult.Success(Unit)
 
     override fun stream() = flowOf(AppResult.Success(goals))
 
-    override suspend fun saveGoal(goal: SavingsGoalDomain) = result
+    override suspend fun saveGoal(goal: SavingsGoalDomain): AppResult<Unit> {
+        sentGoal = goal
+        return result
+    }
 
     override suspend fun deleteGoal(goal: SavingsGoalDomain) = result
 

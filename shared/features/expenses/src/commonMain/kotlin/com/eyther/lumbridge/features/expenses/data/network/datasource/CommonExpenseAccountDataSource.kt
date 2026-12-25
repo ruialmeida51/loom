@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.data.local.ReferenceSnapshot
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.data.network.asApiResult
 import com.eyther.lumbridge.core.data.network.safeApiCall
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toExpenseError
@@ -109,8 +110,9 @@ class CommonExpenseAccountDataSource(
                     eq("id", id)
                 }
             }
-            .decodeSingle<ExpenseAccountResponse>()
-            .toDomain()
+            .decodeSingleOrNull<ExpenseAccountResponse>()
+            ?.toDomain()
+            ?: throw CommonError.NotFound()
 
     override suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toExpenseError) {

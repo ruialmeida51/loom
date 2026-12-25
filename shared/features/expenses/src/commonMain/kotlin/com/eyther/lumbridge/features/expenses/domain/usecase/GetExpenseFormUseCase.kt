@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.domain.usecase
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
+import com.eyther.lumbridge.core.domain.wrapper.orNullWhenMissing
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseFormDomain
@@ -18,10 +19,15 @@ class GetExpenseFormUseCase(
     private val householdDataSource: HouseholdDataSource,
     private val context: HouseholdContextDomain,
 ) {
+    /**
+     * @param mayBeMissing Whether [expenseId] may turn out not to be saved, and so be new. It is
+     * only looked for in [accountId], not in an account it was moved to since.
+     */
     suspend operator fun invoke(
         accountId: String,
         expenseId: String?,
         refreshReferences: Boolean = false,
+        mayBeMissing: Boolean = false,
     ): AppResult<ExpenseFormDomain> = safeCall {
         coroutineScope {
             val accountRequest = async {
@@ -45,10 +51,13 @@ class GetExpenseFormUseCase(
                 }
             }
             val expenseRequest = async {
-                expenseId?.let { getExpenseUseCase(id = it, accountId = accountId).getOrThrow() }
+                expenseId?.let { id ->
+                    val expense = getExpenseUseCase(id = id, accountId = accountId)
+                    if (mayBeMissing) expense.orNullWhenMissing() else expense.getOrThrow()
+                }
             }
             val accountsRequest = async {
-                if (expenseId != null) emptyList()
+                if (expenseId != null && !mayBeMissing) emptyList()
                 else
                     // A missing list only hides the choice; the expense still goes to its account.
                     expenseAccountDataSource.stream().firstOrNull()
@@ -67,8 +76,10 @@ class GetExpenseFormUseCase(
                             it.id in expense?.shares.orEmpty())
                 },
                 expense = expense,
-                accounts = accountsRequest.await().ifEmpty {
-                    if (expenseId == null) listOf(account) else emptyList()
+                accounts = if (expense != null) {
+                    emptyList()
+                } else {
+                    accountsRequest.await().ifEmpty { listOf(account) }
                 },
             )
         }

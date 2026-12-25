@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.domain.usecase
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
+import com.eyther.lumbridge.core.domain.wrapper.orNullWhenMissing
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
@@ -20,10 +21,12 @@ class GetSettlementFormUseCase(
     private val context: HouseholdContextDomain,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
 ) {
+    /** @param mayBeMissing Whether [settlementId] may turn out not to be saved, and so be new. */
     suspend operator fun invoke(
         accountId: String,
         settlementId: String?,
         refreshReferences: Boolean = false,
+        mayBeMissing: Boolean = false,
     ): AppResult<SettlementFormDomain> = safeCall {
         coroutineScope {
             val accountRequest = async {
@@ -35,8 +38,9 @@ class GetSettlementFormUseCase(
                 householdDataSource.getMemberHistory(householdId = context.id).getOrThrow()
             }
             val settlementRequest = async {
-                settlementId?.let {
-                    getSettlementUseCase(id = it, accountId = accountId).getOrThrow()
+                settlementId?.let { id ->
+                    val payment = getSettlementUseCase(id = id, accountId = accountId)
+                    if (mayBeMissing) payment.orNullWhenMissing() else payment.getOrThrow()
                 }
             }
             val account = accountRequest.await()

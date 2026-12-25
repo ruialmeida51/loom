@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -26,6 +27,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_everyday
+import com.eyther.lumbridge.features.expenses.generated.resources.already_saved
+import com.eyther.lumbridge.features.expenses.generated.resources.already_saved_photo
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_account
 import com.eyther.lumbridge.features.expenses.presentation.components.DetailRow
@@ -49,6 +52,8 @@ fun ExpenseDetailsScreen(
     viewModel: ExpenseDetailsScreenViewModelContract,
     onDeleted: () -> Unit,
     onViewReceipt: () -> Unit,
+    savedWhileAway: Boolean = false,
+    photoMayBeMissing: Boolean = false,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val pickers = rememberReceiptPickers(
@@ -72,6 +77,8 @@ fun ExpenseDetailsScreen(
         InnerExpenseDetailsScreen(
             details = state.details,
             loading = state.loading,
+            savedWhileAway = savedWhileAway,
+            photoMayBeMissing = photoMayBeMissing,
             error = state.error,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
@@ -121,6 +128,8 @@ fun ExpenseDetailsScreen(
 private fun InnerExpenseDetailsScreen(
     details: ExpenseDetailsUi?,
     loading: Boolean,
+    savedWhileAway: Boolean,
+    photoMayBeMissing: Boolean,
     error: TextResource?,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
@@ -148,6 +157,18 @@ private fun InnerExpenseDetailsScreen(
         contentPadding = PaddingValues(LoomSpacing.content),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
+        if (savedWhileAway)
+            item(key = "saved_while_away") {
+                DraftNotice(
+                    message = TextResource.Resource(
+                        if (photoMayBeMissing) {
+                            Res.string.already_saved_photo
+                        } else {
+                            Res.string.already_saved
+                        },
+                    ),
+                )
+            }
         error?.let { message ->
             item(key = "error") {
                 RetryNotice(

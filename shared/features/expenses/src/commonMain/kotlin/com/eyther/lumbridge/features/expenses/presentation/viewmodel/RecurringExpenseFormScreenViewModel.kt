@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
@@ -9,23 +10,32 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseFormDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
+import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.people_left
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 private const val TAG = "RecurringExpenseFormScreenViewModel"
 
@@ -36,19 +46,32 @@ class RecurringExpenseFormScreenViewModel(
     private val saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    savedStateHandle: SavedStateHandle,
 ) : RecurringExpenseFormScreenViewModelContract() {
+    @Serializable
     private data class InnerInputState(
         val title: String = "",
         val amount: String = "",
         val paidBy: String = "",
         val nextOn: LocalDate? = null,
+        @Serializable(with = ExpenseSplitSelectionSerializer::class)
         val split: ExpenseSplitSelectionDomain =
             ExpenseSplitSelectionDomain(ExpenseSplitMethodDomain.AMOUNTS, emptySet()),
     )
 
-    private var initialized: Boolean = false
     private val inputState = MutableStateFlow(InnerInputState())
-    private val mutableState = MutableStateFlow(RecurringExpenseFormState(userId = context.userId))
+    private val savedDraft = SavedDraft(
+        savedStateHandle = savedStateHandle,
+        serializer = InnerInputState.serializer(),
+        linkedFields = listOf(setOf(InnerInputState::amount, InnerInputState::split)),
+        currentInput = { inputState.value },
+    )
+    private val mutableState = MutableStateFlow(
+        RecurringExpenseFormState(
+            userId = context.userId,
+            redirectTo = if (savedDraft.wasSaved) RedirectTo.Saved else null,
+        ),
+    )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
                 copy(
@@ -60,7 +83,9 @@ class RecurringExpenseFormScreenViewModel(
                 )
             }
         }
-        .launchWith(viewModelScope) { state -> loadForm(state = state) }
+        .launchWith(viewModelScope) { state ->
+            if (!savedDraft.wasSaved) loadForm(state = state)
+        }
     override val state = mutableState.asStateFlow()
 
     override fun onTitleChanged(value: String) {
@@ -134,22 +159,21 @@ class RecurringExpenseFormScreenViewModel(
         launch {
             val result = safeCall {
                 val amount = MoneyDomain.parse(text = input.amount, currency = currency).minorUnits
-                saveRecurringExpenseUseCase(
-                        rule = rule.copy(
-                            title = input.title,
-                            amountMinor = amount,
-                            paidBy = input.paidBy,
-                            nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
-                            shares = ExpenseSplitDomain.resolve(
-                                amountMinor = amount,
-                                selection = input.split,
-                            ),
-                            splitMethod = input.split.method,
-                            splitValues = input.split.values,
-                        ),
-                    )
-                    .getOrThrow()
+                val changed = rule.copy(
+                    title = input.title,
+                    amountMinor = amount,
+                    paidBy = input.paidBy,
+                    nextOn = input.nextOn ?: throw RecurringExpenseError.InvalidDate(),
+                    shares = ExpenseSplitDomain.resolve(
+                        amountMinor = amount,
+                        selection = input.split,
+                    ),
+                    splitMethod = input.split.method,
+                    splitValues = input.split.values,
+                )
+                saveRecurringExpenseUseCase(rule = changed).getOrThrow()
             }
+            if (result is AppResult.Success) savedDraft.markSaved()
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
@@ -197,21 +221,7 @@ class RecurringExpenseFormScreenViewModel(
         ) {
             is AppResult.Success -> {
                 val data = result.value
-                if (!initialized) {
-                    inputState.value =
-                        InnerInputState(
-                            title = data.rule.title,
-                            amount = MoneyDomain(
-                                minorUnits = data.rule.amountMinor,
-                                currency = data.account.currency,
-                            )
-                                .inputText(),
-                            paidBy = data.rule.paidBy,
-                            nextOn = data.rule.nextOn,
-                            split = data.rule.split,
-                        )
-                    initialized = true
-                }
+                openForm(data = data, state = state)
                 state.update { oldState ->
                     oldState.copy(
                         rule = data.rule,
@@ -232,6 +242,43 @@ class RecurringExpenseFormScreenViewModel(
                 }
         }
     }
+
+    private fun openForm(
+        data: RecurringExpenseFormDomain,
+        state: MutableStateFlow<RecurringExpenseFormState>,
+    ) {
+        val initial = data.rule.toInput(currency = data.account.currency)
+        val draft = savedDraft
+            .openOnce(recordId = data.rule.id, isNew = false, initial = initial)
+            ?: return
+        val typed = PayingDraft(paidBy = draft.input.paidBy, split = draft.input.split)
+        val people = typed.among(
+            memberIds = data.members.map { it.id }.toSet(),
+            initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
+        )
+        inputState.value = draft.input.copy(
+            paidBy = people.paidBy,
+            split = people.split,
+        )
+        state.update { oldState ->
+            oldState.copy(
+                notice = if (people != typed) {
+                    TextResource.Resource(Res.string.people_left)
+                } else {
+                    draft.notice
+                },
+            )
+        }
+    }
+
+    private fun RecurringExpenseDomain.toInput(currency: String): InnerInputState =
+        InnerInputState(
+            title = title.trim(),
+            amount = MoneyDomain(minorUnits = amountMinor, currency = currency).inputText(),
+            paidBy = paidBy,
+            nextOn = nextOn,
+            split = split,
+        )
 
     override fun onNavigationHandled() {
         logManager.debug(TAG, "📝 onNavigationHandled()")
