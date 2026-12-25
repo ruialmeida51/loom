@@ -760,7 +760,12 @@ class HouseholdUseCaseModule {
     @Single
     fun provideAddSavingsEntryUseCase(
         savingsDataSource: SavingsDataSource,
-    ): AddSavingsEntryUseCase = AddSavingsEntryUseCase(savingsDataSource = savingsDataSource)
+        context: HouseholdContextDomain,
+    ): AddSavingsEntryUseCase =
+        AddSavingsEntryUseCase(
+            savingsDataSource = savingsDataSource,
+            context = context,
+        )
 
     @Single
     fun provideDeleteSavingsEntryUseCase(

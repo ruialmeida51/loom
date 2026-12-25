@@ -435,6 +435,7 @@ private fun LazyListScope.historySection(
                 first = index == 0,
                 last = index == group.items.lastIndex,
                 day = group.day,
+                today = today,
                 onOpen = onOpen,
                 onOpenPayment = onOpenPayment,
                 enabled = !busy,

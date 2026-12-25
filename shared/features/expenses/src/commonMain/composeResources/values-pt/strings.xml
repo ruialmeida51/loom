@@ -38,7 +38,7 @@
     <string name="token_home">Casa</string>
     <string name="token_other">Outros</string>
     <string name="error_future_payment_date">Escolhe a data de um pagamento que já fizeste.</string>
-    <string name="error_invalid_payment_date">Usa uma data de pagamento no formato AAAA-MM-DD.</string>
+    <string name="error_invalid_payment_date">Escolhe a data do pagamento.</string>
     <string name="error_already_recorded">Este identificador de pagamento já foi usado. Atualiza e tenta novamente.</string>
     <string name="recurring_error_invalid_anchor_day">Escolhe um dia entre 1 e 31.</string>
     <string name="account_everyday">Dia a dia</string>
@@ -170,7 +170,7 @@
     <string name="payment_error_permission">Não tens permissão para alterar este pagamento.</string>
     <string name="payment_saved">Pagamento guardado</string>
     <string name="payment_deleted">Pagamento eliminado</string>
-    <string name="payment_personal_title">%1$s pagou %2$s</string>
+    <string name="payment_personal_title">%1$s pagou a %2$s</string>
     <string name="history_edit">Editar</string>
     <string name="bill_future_only">As alterações começam na próxima. As despesas passadas ficam como estão.</string>
     <string name="bill_error_date">Escolhe uma data futura para o próximo registo.</string>

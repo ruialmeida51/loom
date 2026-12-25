@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.savings.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -17,6 +18,7 @@ import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.Sa
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -29,6 +31,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SavingsEntryFormScreenViewModelTest {
@@ -71,6 +75,25 @@ class SavingsEntryFormScreenViewModelTest {
         }
     }
 
+    @Test
+    fun moneyFromTomorrowIsNotSavedYet() = runTest {
+        withViewModel { source, viewModel ->
+            viewModel.onAmountChanged(value = "50")
+            viewModel.onDateChanged(value = today(context.timeZone).plus(1, DateTimeUnit.DAY))
+            runCurrent()
+            viewModel.onSave()
+            runCurrent()
+            assertTrue(source.added.isEmpty())
+            assertNotNull(viewModel.state.value.error)
+
+            viewModel.onDateChanged(value = today(context.timeZone))
+            runCurrent()
+            viewModel.onSave()
+            runCurrent()
+            assertEquals(1, source.added.size)
+        }
+    }
+
     private suspend fun TestScope.withViewModel(
         block: suspend TestScope.(
             source: SavingsFixture,
@@ -88,7 +111,7 @@ class SavingsEntryFormScreenViewModelTest {
             ),
             getSavingsGoalsStreamUseCase = GetSavingsGoalsStreamUseCase(source),
             getMembersStreamUseCase = GetMembersStreamUseCase(members),
-            addSavingsEntryUseCase = AddSavingsEntryUseCase(source),
+            addSavingsEntryUseCase = AddSavingsEntryUseCase(source, context),
             context = context,
             logManager = LogManager(),
             savedStateHandle = SavedStateHandle(),

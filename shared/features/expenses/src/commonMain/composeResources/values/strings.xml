@@ -38,7 +38,7 @@
   <string name="token_home">Home</string>
   <string name="token_other">Other</string>
   <string name="error_future_payment_date">Choose the date of a payment you have already made.</string>
-  <string name="error_invalid_payment_date">Use a payment date in YYYY-MM-DD format.</string>
+  <string name="error_invalid_payment_date">Choose the date of the payment.</string>
     <string name="error_already_recorded">This payment ID has already been used. Refresh and try again.</string>
     <string name="recurring_error_invalid_anchor_day">Choose a day between 1 and 31.</string>
     <string name="account_everyday">Everyday</string>
@@ -56,7 +56,7 @@
     <string name="balance_retry">Try again</string>
     <string name="account_error_name">Use 1–80 characters for the account name.</string>
     <string name="account_error_members">Choose current household members, including yourself.</string>
-    <string name="account_error_archived">This account is archived. Restore it to add or edit expenses.</string>
+    <string name="account_error_archived">This account is archived. Reopen it to add or edit expenses.</string>
     <string name="account_error_denied">You do not have permission to make this change.</string>
     <string name="account_error_changed">This record changed. Refresh before trying again.</string>
     <string name="account_error_missing">This expense account is no longer available.</string>

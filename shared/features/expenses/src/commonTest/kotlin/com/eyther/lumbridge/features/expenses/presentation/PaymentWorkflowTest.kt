@@ -148,6 +148,26 @@ class PaymentWorkflowTest {
     }
 
     @Test
+    fun aChangeSavedWhileDetailsAreReadIsReadAfterwards() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = PaymentWorkflowFixture()
+        val viewModel = fixture.details()
+        try {
+            backgroundScope.launch { viewModel.state.collect() }
+            runCurrent()
+            assertTrue(viewModel.state.value.loading)
+            fixture.source.payment = fixture.payment.copy(amountMinor = 4200, version = 4)
+            viewModel.onContentChanged()
+            advanceTimeBy(350)
+            runCurrent()
+            assertEquals(4200, viewModel.state.value.payment?.amountMinor)
+        } finally {
+            viewModel.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun failedDeletionKeepsTheFrozenTargetAndConfirmationUntilRetryOrCancel() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val fixture = PaymentWorkflowFixture()

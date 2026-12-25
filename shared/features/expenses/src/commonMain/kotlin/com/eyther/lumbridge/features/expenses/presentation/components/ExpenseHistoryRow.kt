@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,10 +43,7 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseStandingUi
-import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
 private val EntryIconSize = 44.dp // Shared by expenses and recorded payments.
@@ -62,17 +58,15 @@ internal fun ExpenseHistoryRow(
     first: Boolean,
     last: Boolean,
     day: LocalDate,
+    today: LocalDate?,
     onOpen: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
 ) {
-    val currentYear = remember {
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year
-    }
     // The day above the rows says when they were added; a record from another day says so itself.
     val date = if (item.calendarDate == day) {
         null
     } else {
-        calendarShortDateText(item.calendarDate, currentYear = currentYear)
+        calendarShortDateText(item.calendarDate, currentYear = (today ?: day).year)
     }
     when (item) {
         is ExpenseHistoryItemUi.Purchase -> {

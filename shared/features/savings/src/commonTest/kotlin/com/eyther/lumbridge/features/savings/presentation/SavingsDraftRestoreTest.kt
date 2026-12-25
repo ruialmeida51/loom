@@ -134,7 +134,7 @@ class SavingsDraftRestoreTest {
                 ),
                 getSavingsGoalsStreamUseCase = GetSavingsGoalsStreamUseCase(source),
                 getMembersStreamUseCase = members,
-                addSavingsEntryUseCase = AddSavingsEntryUseCase(source),
+                addSavingsEntryUseCase = AddSavingsEntryUseCase(source, context),
                 context = context,
                 logManager = LogManager(),
                 savedStateHandle = savedStateHandle,

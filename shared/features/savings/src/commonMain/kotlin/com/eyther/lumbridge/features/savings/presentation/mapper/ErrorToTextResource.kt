@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.savings.domain.errors.SavingsError
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.error_changed
+import com.eyther.lumbridge.features.savings.generated.resources.error_future_date
 import com.eyther.lumbridge.features.savings.generated.resources.error_invalid_amount
 import com.eyther.lumbridge.features.savings.generated.resources.error_name_missing
 import com.eyther.lumbridge.features.savings.generated.resources.error_not_a_member
@@ -19,6 +20,8 @@ fun AppError.toSavingsTextResource(): TextResource =
             TextResource.Resource(Res.string.error_name_missing)
         is SavingsError.InvalidAmount ->
             TextResource.Resource(Res.string.error_invalid_amount)
+        is SavingsError.FutureDate ->
+            TextResource.Resource(Res.string.error_future_date)
         is SavingsError.NotEnough ->
             TextResource.Resource(Res.string.error_not_enough)
         is SavingsError.Changed ->

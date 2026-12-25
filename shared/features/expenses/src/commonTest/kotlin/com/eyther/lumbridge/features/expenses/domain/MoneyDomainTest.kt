@@ -28,6 +28,7 @@ class MoneyDomainTest {
             assertFailsWith<ExpenseError.InvalidAmountPrecision> { MoneyDomain.parse(it, "EUR") }
         }
         assertFailsWith<ExpenseError.AmountNotPositive> { MoneyDomain.parse("0", "EUR") }
+        assertFailsWith<ExpenseError.AmountTooLarge> { MoneyDomain.parse("1000000000.01", "EUR") }
         assertFailsWith<ExpenseError.AmountTooLarge> {
             MoneyDomain.parse("9999999999999999999999999999", "EUR")
         }

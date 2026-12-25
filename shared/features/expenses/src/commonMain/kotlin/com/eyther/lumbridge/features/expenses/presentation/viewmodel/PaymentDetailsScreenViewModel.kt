@@ -34,6 +34,7 @@ class PaymentDetailsScreenViewModel(
         }
     override val state = mutableState.asStateFlow()
     private var reading: Boolean = false
+    private var contentRefreshPending: Boolean = false
 
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
@@ -57,13 +58,11 @@ class PaymentDetailsScreenViewModel(
     override fun onContentChanged() {
         logManager.debug(TAG, "📝 onContentChanged()")
 
-        if (
-            reading ||
-                state.value.loading ||
-                state.value.busy ||
-                state.value.deletingPayment != null
-        )
+        if (state.value.busy || state.value.deletingPayment != null) return
+        if (reading) {
+            contentRefreshPending = true
             return
+        }
         launch { loadDetails(state = mutableState, transition = false) }
     }
 
@@ -166,6 +165,10 @@ class PaymentDetailsScreenViewModel(
             }
         } finally {
             reading = false
+            if (contentRefreshPending) {
+                contentRefreshPending = false
+                onContentChanged()
+            }
         }
     }
 
