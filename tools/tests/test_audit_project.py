@@ -43,8 +43,13 @@ class AuditProjectTest(unittest.TestCase):
             self.add_component(f'Row({argument} = "Save it")')
             self.assertIn('Hardcoded UI copy', self.audit(), argument)
 
+    def test_copy_around_a_value_is_found(self):
+        for value in ('$count items', '${list.size} items', 'Hello $name'):
+            self.add_component(f'Row(text = "{value}")')
+            self.assertIn('Hardcoded UI copy', self.audit(), value)
+
     def test_symbols_and_data_in_an_argument_are_not_copy(self):
-        self.add_component('Row(text = "·", label = "$name", title = "")')
+        self.add_component('Row(text = "·", label = "$name, ${day.month}", title = "")')
         self.assertNotIn('Hardcoded UI copy', self.audit())
 
     def test_a_module_without_a_portuguese_catalog_is_found(self):

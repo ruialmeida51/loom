@@ -143,7 +143,10 @@ for source in (ROOT / 'shared').rglob('*.kt'):
         # Data identifiers, symbols and dynamic user content are not UI copy.
         if re.search(r'\b(?:Text|PageHeading|LoomButton|SectionTitle|EmptyNotice)\s*\(\s*"[^"\n]*[A-Za-z]', text):
             issues.append(f'Hardcoded UI copy: {path}')
-        elif re.search(r'\b(?:text|title|label|contentDescription)\s*=\s*"[^"$\n]*[A-Za-z]', text):
+        elif re.search(
+            r'\b(?:text|title|label|contentDescription)\s*=\s*"[^"\n]*[A-Za-z]',
+            re.sub(r'\$\{[^}]*\}|\$\w+', '', text),
+        ):
             issues.append(f'Hardcoded UI copy: {path}')
 
 visiting = set()
