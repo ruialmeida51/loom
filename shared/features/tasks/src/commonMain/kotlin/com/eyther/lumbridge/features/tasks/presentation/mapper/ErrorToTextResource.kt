@@ -10,6 +10,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.error_invalid_dat
 import com.eyther.lumbridge.features.tasks.generated.resources.error_invalid_title
 import com.eyther.lumbridge.features.tasks.generated.resources.task_date_required
 import com.eyther.lumbridge.features.tasks.generated.resources.task_error_assignee
+import com.eyther.lumbridge.features.tasks.generated.resources.task_error_changed
 
 fun AppError.toTasksTextResource(): TextResource =
     when (this) {
@@ -18,5 +19,6 @@ fun AppError.toTasksTextResource(): TextResource =
         is TaskError.DateRequired -> TextResource.Resource(Res.string.task_date_required)
         is TaskError.AccessDenied -> TextResource.Resource(Res.string.error_access_denied)
         is TaskError.InvalidAssignee -> TextResource.Resource(Res.string.task_error_assignee)
+        is TaskError.Changed -> TextResource.Resource(Res.string.task_error_changed)
         else -> toTextResource()
     }

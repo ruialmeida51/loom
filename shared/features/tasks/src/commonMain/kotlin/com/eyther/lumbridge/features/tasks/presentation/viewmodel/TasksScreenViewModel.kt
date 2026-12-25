@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
@@ -19,6 +20,7 @@ import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
+import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -659,8 +661,8 @@ class TasksScreenViewModel(
                         args = listOf(item.title),
                     ),
                 )
-                refreshRequests.update { oldState -> oldState + 1 }
             }
+            if (result.showsOldTask()) refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -819,15 +821,17 @@ class TasksScreenViewModel(
             mutableState.update { oldState -> oldState.withCompleted(results) }
 
             val completed = tasks.size - results.failedIds().size
-            if (completed == 0) return@launch
-            showSuccess(
-                TextResource.Plural(
-                    res = Res.plurals.tasks_done,
-                    quantity = completed,
-                    args = listOf(completed),
-                ),
-            )
-            refreshRequests.update { oldState -> oldState + 1 }
+            if (completed > 0) {
+                showSuccess(
+                    TextResource.Plural(
+                        res = Res.plurals.tasks_done,
+                        quantity = completed,
+                        args = listOf(completed),
+                    ),
+                )
+            }
+            if (results.values.any { it.showsOldTask() })
+                refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -875,6 +879,10 @@ class TasksScreenViewModel(
             }
         }
     }
+
+    /** Whether the list still shows the chore as it was before, by us or by somebody else. */
+    private fun AppResult<Unit>.showsOldTask(): Boolean =
+        this is AppResult.Success || errorOrNull() is TaskError.Changed
 
     private fun deletedMessage(count: Int): TextResource =
         if (count == 1) TextResource.Resource(Res.string.task_removed)

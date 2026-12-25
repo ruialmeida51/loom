@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.tasks.data.network.model.request.AssignTask
 import com.eyther.lumbridge.features.tasks.data.network.model.request.CompleteTaskRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.response.TaskResponse
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
+import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
@@ -124,7 +125,8 @@ class CommonTaskDataSource(
             expectedDueAt = task.dueAt?.toString(),
         )
 
-        postgrest.rpc("complete_task", request)
+        val applied = postgrest.rpc("set_task_completed", request).decodeAs<Boolean>()
+        if (!applied) throw TaskError.Changed()
     }
 
     private suspend fun SupabaseClient.deleteTask(id: String) {

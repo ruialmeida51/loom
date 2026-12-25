@@ -13,4 +13,7 @@ sealed class TaskError(cause: Throwable? = null) : AppError(cause) {
     class AccessDenied(cause: Throwable? = null) : TaskError(cause)
 
     class InvalidAssignee(cause: Throwable? = null) : TaskError(cause)
+
+    /** Somebody moved or ticked the chore meanwhile, so nothing was done to it. */
+    class Changed(cause: Throwable? = null) : TaskError(cause)
 }
