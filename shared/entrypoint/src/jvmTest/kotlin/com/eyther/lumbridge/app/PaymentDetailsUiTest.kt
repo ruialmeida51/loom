@@ -26,6 +26,9 @@ class PaymentDetailsUiTest {
                 onAllNodesWithTag("edit_payment_details").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("edit_payment_details").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("payment_mbway").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithTag("payment_mbway").performTextInput("912 345 678")
             onNodeWithTag("save_payment_details").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -45,6 +48,9 @@ class PaymentDetailsUiTest {
                 onAllNodesWithTag("edit_payment_details").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("edit_payment_details").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("payment_mbway").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithTag("payment_mbway").performTextInput("123")
             onNodeWithTag("save_payment_details").performClick()
             waitUntil(timeoutMillis = 5000) {

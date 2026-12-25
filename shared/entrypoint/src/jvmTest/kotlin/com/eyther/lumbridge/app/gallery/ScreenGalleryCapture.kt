@@ -370,6 +370,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitLoadedDestination("account_content")
             save("account")
             onNodeWithTag("edit_payment_details").performScrollTo().tap()
+            awaitTag("payment_mbway")
             save("account-payment-details")
         },
         householdTour("admin") { save ->
