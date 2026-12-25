@@ -15,4 +15,6 @@ sealed class FeedError(cause: Throwable? = null) : AppError(cause) {
     class SubscriptionChanged(cause: Throwable? = null) : FeedError(cause)
 
     class SubscriptionNotFound(cause: Throwable? = null) : FeedError(cause)
+
+    class TooManyFeeds(cause: Throwable? = null) : FeedError(cause)
 }

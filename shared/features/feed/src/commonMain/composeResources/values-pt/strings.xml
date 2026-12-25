@@ -21,6 +21,7 @@
     <string name="feed_rate_limited">Esta fonte acabou de ser atualizada. Tenta novamente daqui a um minuto.</string>
     <string name="feed_changed">Alguém alterou esta fonte. Atualiza antes de a voltares a editar.</string>
     <string name="feed_not_found">Esta fonte foi removida. Atualiza as tuas subscrições.</string>
+    <string name="feed_too_many">A tua casa já segue 50 fontes. Remove uma para seguires outra.</string>
     <string name="feed_saved">Fonte guardada</string>
     <string name="feed_saved_pending">Fonte guardada. A primeira atualização falhou; podes tentar novamente ou editá-la aqui.</string>
     <string name="feed_refreshed">Fonte atualizada</string>

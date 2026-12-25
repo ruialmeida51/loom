@@ -21,6 +21,7 @@ internal fun Exception.toFeedError(): AppError {
     return when (error) {
         "feed.subscription_changed" -> FeedError.SubscriptionChanged(cause = this)
         "feed.subscription_not_found" -> FeedError.SubscriptionNotFound(cause = this)
+        "feed.too_many" -> FeedError.TooManyFeeds(cause = this)
         "feed.invalid_url" -> FeedError.InvalidUrl(cause = this)
         else -> toAppError()
     }
