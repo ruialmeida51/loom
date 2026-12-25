@@ -27,7 +27,6 @@ import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import kotlin.math.sin
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.flow.map
 
 private const val HINT_AFTER = 6f
 private const val WIGGLE = 9f

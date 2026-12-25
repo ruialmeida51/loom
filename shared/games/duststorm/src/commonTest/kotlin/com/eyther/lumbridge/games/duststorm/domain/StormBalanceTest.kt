@@ -7,8 +7,6 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 private const val NIGHTS = 4
 

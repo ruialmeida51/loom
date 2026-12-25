@@ -16,7 +16,6 @@ import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlinx.coroutines.flow.first
 
 private val Stud = Color(0xFFE7C070)
 private val Wood = Color(0xFFB9773F)

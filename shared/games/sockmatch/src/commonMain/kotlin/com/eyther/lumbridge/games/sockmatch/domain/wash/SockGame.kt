@@ -7,7 +7,6 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
-import kotlinx.coroutines.flow.toList
 
 /**
  * One person's launderette: the wash going on, and what comes of it. Only the ViewModel and the

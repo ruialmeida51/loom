@@ -71,7 +71,6 @@ import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.Mea
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.MealScreenViewModelContract.RedirectTo
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource

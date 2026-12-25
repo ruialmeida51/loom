@@ -24,7 +24,6 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.open_drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.spools
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
