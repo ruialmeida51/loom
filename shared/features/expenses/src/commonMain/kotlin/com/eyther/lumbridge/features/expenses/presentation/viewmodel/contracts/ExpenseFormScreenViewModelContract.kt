@@ -35,6 +35,11 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract val state: StateFlow<ExpenseFormState>
 
+    /** The camera or gallery opens over the form, and Android may close the app behind it. */
+    abstract fun onReceiptPickerOpened()
+
+    abstract fun onReceiptPickerCancelled()
+
     abstract fun onReceiptPicked(bytes: ByteArray)
 
     abstract fun onReceiptPickFailed(error: ReceiptError)

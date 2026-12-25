@@ -69,6 +69,8 @@ fun ExpenseFormScreen(
     val pickers = rememberReceiptPickers(
         onPicked = viewModel::onReceiptPicked,
         onError = viewModel::onReceiptPickFailed,
+        onOpened = viewModel::onReceiptPickerOpened,
+        onCancelled = viewModel::onReceiptPickerCancelled,
     )
     LaunchedEffect(state.redirectTo) {
         when (val redirect = state.redirectTo) {

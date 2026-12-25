@@ -90,6 +90,33 @@ class NotesScreenViewModelTest {
     }
 
     @Test
+    fun aPasswordIsNotKeptUnderAnotherKindEither() = runTest {
+        val phone = SavedStateHandle()
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = WIFI)
+            viewModel.onValueChanged("hunter22")
+            viewModel.onKindChanged(HouseNoteKindDomain.CONTACT)
+            viewModel.onValueChanged("hunter2")
+            runCurrent()
+        }
+        assertFalse("hunter" in phone.savedStateProvider().saveState().toString())
+        val after = closeApp(phone)
+        withViewModel(savedStateHandle = after) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals(HouseNoteKindDomain.CONTACT, form.kind)
+            assertEquals("secret", form.value, "What the home already has comes from the server")
+            assertNotNull(viewModel.state.value.formNotice)
+
+            // Something else typed over it is no password.
+            viewModel.onValueChanged("912 000 000")
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(after)) { viewModel ->
+            assertEquals("912 000 000", viewModel.state.value.form?.value)
+        }
+    }
+
+    @Test
     fun aNoteThatHadBeenSavedIsCorrected() = runTest {
         val phone = SavedStateHandle()
         var id = ""

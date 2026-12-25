@@ -66,12 +66,14 @@ class ExpenseFormScreenViewModel(
 ) : ExpenseFormScreenViewModelContract() {
     /**
      * @param hasPhoto A receipt photo is chosen. The photo itself is too big to keep.
+     * @param pickerOpen The camera or gallery is in front, and has not answered yet.
      * @param entryCurrency The currency the amount is typed in; null means the account's own.
      */
     @Serializable
     private data class InnerInputState(
         val accountId: String,
         val hasPhoto: Boolean = false,
+        val pickerOpen: Boolean = false,
         val title: String = "",
         val amount: String = "",
         val paidBy: String = "",
@@ -84,7 +86,10 @@ class ExpenseFormScreenViewModel(
         @Serializable(with = ExpenseSplitSelectionSerializer::class)
         val split: ExpenseSplitSelectionDomain =
             ExpenseSplitSelectionDomain(ExpenseSplitMethodDomain.EQUAL, emptySet()),
-    )
+    ) {
+        val expectsPhoto: Boolean
+            get() = hasPhoto || pickerOpen
+    }
 
     private val inputState = MutableStateFlow(
         InnerInputState(
@@ -119,12 +124,15 @@ class ExpenseFormScreenViewModel(
 
     // Its first fields are there while its people load.
     private val startsEmpty: Boolean = lookUpId == null
-    private val lostPhoto: Boolean = savedDraft.restoredInput?.hasPhoto == true
     private var receiptAtDraft: ExpenseReceiptDomain? = null
 
     init {
         if (startsEmpty)
             savedDraft.open(recordId = expenseId, isNew = true, initial = inputState.value)
+        // The camera may answer before the rest of what was kept can be shown.
+        savedDraft.restoredInput?.let { kept ->
+            rememberPhoto(chosen = kept.hasPhoto, pickerOpen = kept.pickerOpen)
+        }
     }
 
     private val mutableState = MutableStateFlow(
@@ -160,17 +168,36 @@ class ExpenseFormScreenViewModel(
         }
     override val state = mutableState.asStateFlow()
 
+    override fun onReceiptPickerOpened() {
+        logManager.debug(TAG, "📝 onReceiptPickerOpened()")
+
+        rememberPhoto(chosen = inputState.value.hasPhoto, pickerOpen = true)
+    }
+
+    override fun onReceiptPickerCancelled() {
+        logManager.debug(TAG, "📝 onReceiptPickerCancelled()")
+
+        val hasPhoto = inputState.value.hasPhoto
+        rememberPhoto(chosen = hasPhoto)
+        mutableState.update { oldState ->
+            oldState.copy(
+                photoNotKept = oldState.photoNotKept && hasPhoto,
+            )
+        }
+    }
+
     override fun onReceiptPicked(bytes: ByteArray) {
         logManager.debug(TAG, "📝 onReceiptPicked()")
 
         if (
             state.value.busy ||
                 state.value.receiptPending ||
-                state.value.receiptLoading ||
                 state.value.receiptPreparing
         )
             return
-        receiptAtDraft = state.value.receipt
+        // Android can close the app behind the camera, so the form may still be loading.
+        receiptAtDraft = if (state.value.receiptReady) state.value.receipt else null
+        rememberPhoto(chosen = true)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPreparing = true,
@@ -180,7 +207,10 @@ class ExpenseFormScreenViewModel(
         }
         launch {
             val result = prepareReceiptPhotoUseCase(bytes = bytes)
-            if (result is AppResult.Success) rememberPhoto(chosen = true)
+            if (result is AppResult.Failure)
+                rememberPhoto(
+                    chosen = state.value.receiptPhoto != null || !state.value.readyForInput,
+                )
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success ->
@@ -201,6 +231,7 @@ class ExpenseFormScreenViewModel(
     override fun onReceiptPickFailed(error: ReceiptError) {
         logManager.debug(TAG, "📝 onReceiptPickFailed()")
 
+        rememberPhoto(chosen = inputState.value.hasPhoto || !state.value.readyForInput)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptError = error.toExpensesTextResource(),
@@ -254,10 +285,11 @@ class ExpenseFormScreenViewModel(
         launch { trackExpenseSaved() }
     }
 
-    private fun rememberPhoto(chosen: Boolean) {
+    private fun rememberPhoto(chosen: Boolean, pickerOpen: Boolean = false) {
         inputState.update { oldState ->
             oldState.copy(
                 hasPhoto = chosen,
+                pickerOpen = pickerOpen,
             )
         }
     }
@@ -271,7 +303,6 @@ class ExpenseFormScreenViewModel(
                         receipt = result.value,
                         receiptLoading = false,
                         receiptReady = true,
-                        receiptError = null,
                     )
                 is AppResult.Failure ->
                     oldState.copy(
@@ -742,7 +773,7 @@ class ExpenseFormScreenViewModel(
                 redirectTo = RedirectTo.AlreadySaved(
                     accountId = expense.accountId,
                     expenseId = expense.id,
-                    photoMayBeMissing = lostPhoto,
+                    photoMayBeMissing = inputState.value.expectsPhoto,
                 ),
             )
         }
@@ -770,7 +801,10 @@ class ExpenseFormScreenViewModel(
             memberIds = data.members.map { it.id }.toSet(),
             initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
         )
+        val expectsPhoto = inputState.value.expectsPhoto
         inputState.value = input.copy(
+            hasPhoto = inputState.value.hasPhoto,
+            pickerOpen = inputState.value.pickerOpen,
             paidBy = people.paidBy,
             split = people.split,
         )
@@ -781,7 +815,10 @@ class ExpenseFormScreenViewModel(
                 } else {
                     draft.notice
                 },
-                photoNotKept = lostPhoto,
+                photoNotKept = expectsPhoto &&
+                    !startsEmpty &&
+                    !oldState.receiptPreparing &&
+                    oldState.receiptPhoto == null,
             )
         }
         if (input.entryCurrency != null && input.rate == null)

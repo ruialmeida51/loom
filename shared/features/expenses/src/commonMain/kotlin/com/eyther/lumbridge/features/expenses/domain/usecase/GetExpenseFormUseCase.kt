@@ -19,7 +19,10 @@ class GetExpenseFormUseCase(
     private val householdDataSource: HouseholdDataSource,
     private val context: HouseholdContextDomain,
 ) {
-    /** @param mayBeMissing Whether [expenseId] may turn out not to be saved, and so be new. */
+    /**
+     * @param mayBeMissing Whether [expenseId] may turn out not to be saved, and so be new. It is
+     * only looked for in [accountId], not in an account it was moved to since.
+     */
     suspend operator fun invoke(
         accountId: String,
         expenseId: String?,

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
+import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
@@ -69,6 +70,88 @@ class ExpenseDraftRestoreTest {
         after.onSave()
         runCurrent()
         assertEquals(5542L, fixture.saved?.amountMinor)
+    }
+
+    @Test
+    fun aPhotoTakenWhileTheAppWasClosedWaitsForItsForm() = draftTest {
+        for (editing in listOf(false, true)) {
+            val id = if (editing) dinner.id else null
+            val handle = SavedStateHandle()
+            fixture.loadedExpense = if (editing) dinner else null
+            val before = open(handle, expenseId = id)
+            before.onTitleChanged("Fish market")
+            before.onAmountChanged("48.00")
+            before.onReceiptPickerOpened()
+            runCurrent()
+
+            // The camera answers before the form has loaded.
+            fixture.accountResult = CompletableDeferred()
+            val after = open(closeApp(handle), expenseId = id)
+            after.onReceiptPicked(byteArrayOf(1, 2, 3))
+            runCurrent()
+            assertFalse(after.state.value.readyForInput)
+            fixture.accountResult.complete(AppResult.Success(fixture.account))
+            runCurrent()
+            assertNotNull(after.state.value.receiptPhoto)
+            assertFalse(after.state.value.photoNotKept)
+            val savedPhotos = fixture.receipts.saveCalls
+            after.onSave()
+            runCurrent()
+            assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+            assertEquals(savedPhotos + 1, fixture.receipts.saveCalls)
+        }
+    }
+
+    @Test
+    fun aPhotoThatNeverComesBackIsNamedAndACancelledOneIsNot() = draftTest {
+        val before = open(phone)
+        before.onTitleChanged("Fish market")
+        before.onReceiptPickerOpened()
+        runCurrent()
+        val after = open(closeApp())
+        assertTrue(after.state.value.photoNotKept)
+        after.onReceiptPickerCancelled()
+        assertFalse(after.state.value.photoNotKept)
+    }
+
+    @Test
+    fun aPhotoThatCannotBeReadWhileLoadingIsNamed() = draftTest {
+        val before = open(phone)
+        before.onTitleChanged("Fish market")
+        before.onReceiptPickerOpened()
+        runCurrent()
+        fixture.accountResult = CompletableDeferred()
+        val after = open(closeApp())
+        fixture.receipts.prepareError = ReceiptError.InvalidPhoto()
+        after.onReceiptPicked(byteArrayOf(1))
+        runCurrent()
+        fixture.accountResult.complete(AppResult.Success(fixture.account))
+        runCurrent()
+        assertTrue(after.state.value.photoNotKept)
+        assertNotNull(after.state.value.receiptError)
+    }
+
+    @Test
+    fun aPhotoForAnExpenseThatHadBeenSavedIsNamedThere() = draftTest {
+        val before = open(phone)
+        before.onTitleChanged("Fish market")
+        before.onAmountChanged("48.00")
+        runCurrent()
+        fixture.saveResult = AppResult.Failure(CommonError.NoConnection())
+        before.onSave()
+        runCurrent()
+        before.onReceiptPickerOpened()
+        runCurrent()
+
+        fixture.loadedExpense = fixture.saved?.copy(version = 1)
+        fixture.accountResult = CompletableDeferred()
+        val after = open(closeApp())
+        after.onReceiptPicked(byteArrayOf(1, 2, 3))
+        runCurrent()
+        fixture.accountResult.complete(AppResult.Success(fixture.account))
+        runCurrent()
+        val redirect = after.state.value.redirectTo
+        assertTrue(assertIs<RedirectTo.AlreadySaved>(redirect).photoMayBeMissing)
     }
 
     @Test
@@ -272,9 +355,9 @@ class ExpenseDraftRestoreTest {
         )
     }
 
-    private fun closeApp(): SavedStateHandle =
+    private fun closeApp(handle: SavedStateHandle = phone): SavedStateHandle =
         SavedStateHandle.createHandle(
-            restoredState = phone.savedStateProvider().saveState(),
+            restoredState = handle.savedStateProvider().saveState(),
             defaultState = null,
         )
 

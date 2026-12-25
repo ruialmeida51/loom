@@ -113,6 +113,7 @@ data class ExpenseFormState(
     // The day of the month a repeating expense recurs on, from its date.
     val repeatDay: Int? = occurredOn?.day
     val canSave: Boolean = !receiptPreparing &&
+        (receiptPhoto == null || receiptReady) &&
         !loading &&
         !busy &&
         !switchingAccount &&

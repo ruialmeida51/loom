@@ -55,7 +55,10 @@ class NotesScreenViewModel(
     private val logManager: LogManager,
     savedStateHandle: SavedStateHandle,
 ) : NotesScreenViewModelContract() {
-    /** @param passwordTyped A new Wi-Fi password was typed. The password itself is never kept. */
+    /**
+     * @param valueIsPassword [value] was a Wi-Fi password, so it is left out.
+     * @param passwordTyped It was a new one, which is lost.
+     */
     @Serializable
     private data class NoteDraft(
         val kind: HouseNoteKindDomain,
@@ -63,10 +66,14 @@ class NotesScreenViewModel(
         val body: String,
         val value: String,
         val passwordTyped: Boolean,
+        val valueIsPassword: Boolean = false,
     )
 
     private val inputState = MutableStateFlow<HouseNoteDomain?>(null)
     private var openedNote: HouseNoteDomain? = null
+
+    // A password stays one when the kind changes under it, until something else replaces it.
+    private var valueIsPassword: Boolean = false
     private val savedDraft = SavedDraft(
         savedStateHandle = savedStateHandle,
         serializer = NoteDraft.serializer(),
@@ -76,6 +83,7 @@ class NotesScreenViewModel(
                 NoteDraft::title,
                 NoteDraft::value,
                 NoteDraft::passwordTyped,
+                NoteDraft::valueIsPassword,
             ),
         ),
         currentInput = { inputState.value?.toDraft() },
@@ -217,6 +225,10 @@ class NotesScreenViewModel(
     override fun onValueChanged(value: String) {
         logManager.debug(TAG, "📝 onValueChanged()")
 
+        val note = inputState.value ?: return
+        if (state.value.busy) return
+        valueIsPassword = note.kind == HouseNoteKindDomain.WIFI ||
+            (valueIsPassword && sharesText(before = note.value, after = value))
         changeInput { it.copy(value = value.take(HouseNoteDomain.MAX_VALUE_LENGTH)) }
     }
 
@@ -352,6 +364,7 @@ class NotesScreenViewModel(
     /** Opens the form on [note], with what was typed before the app was closed over it. */
     private fun openForm(note: HouseNoteDomain) {
         openedNote = note
+        valueIsPassword = note.kind == HouseNoteKindDomain.WIFI
         val draft = savedDraft.open(
             recordId = note.id,
             isNew = note.isNew,
@@ -367,7 +380,9 @@ class NotesScreenViewModel(
                 },
             )
         }
-        val isPassword = draft.input.kind == HouseNoteKindDomain.WIFI
+        val isPassword = draft.input.kind == HouseNoteKindDomain.WIFI ||
+            draft.input.valueIsPassword
+        valueIsPassword = isPassword
         val password = if (note.kind == HouseNoteKindDomain.WIFI) note.value else ""
         inputState.value = note.copy(
             kind = draft.input.kind,
@@ -400,15 +415,20 @@ class NotesScreenViewModel(
     }
 
     private fun HouseNoteDomain.toDraft(): NoteDraft {
-        val isPassword = kind == HouseNoteKindDomain.WIFI
+        val isPassword = kind == HouseNoteKindDomain.WIFI || valueIsPassword
         return NoteDraft(
             kind = kind,
             title = title.trim(),
             body = body.trim(),
             value = if (isPassword) "" else value.trim(),
             passwordTyped = isPassword && value.isNotEmpty() && value != openedNote?.value,
+            valueIsPassword = isPassword,
         )
     }
+
+    /** Changing a few letters of a password still leaves most of it readable. */
+    private fun sharesText(before: String, after: String): Boolean =
+        before.commonPrefixWith(after).isNotEmpty() || before.commonSuffixWith(after).isNotEmpty()
 
     private fun clearFormError() {
         mutableState.update { oldState ->
