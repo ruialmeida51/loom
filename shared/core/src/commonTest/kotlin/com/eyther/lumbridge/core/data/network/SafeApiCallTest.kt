@@ -8,7 +8,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
@@ -16,6 +18,25 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 
 class SafeApiCallTest {
+    @Test
+    fun aServerThatKeepsFailingIsLeftAloneWhileALostConnectionIsNot() {
+        val waits = (1..6).map { failures ->
+            retryDelay(
+                error = CommonError.ServiceUnavailable(),
+                attempt = failures - 1L,
+                serverFailures = failures,
+            )
+        }
+        assertEquals(listOf(1.seconds, 2.seconds, 4.seconds, 8.seconds, 16.seconds, null), waits)
+        assertEquals(
+            5.seconds,
+            retryDelay(error = CommonError.NoConnection(), attempt = 40, serverFailures = 0),
+        )
+        assertNull(
+            retryDelay(error = CommonError.NotAuthenticated(), attempt = 0, serverFailures = 0),
+        )
+    }
+
     @Test
     fun readStreamsRecoverAfterTransientFailuresWithoutLosingTheFailureEvent() = runTest {
         var attempts = 0

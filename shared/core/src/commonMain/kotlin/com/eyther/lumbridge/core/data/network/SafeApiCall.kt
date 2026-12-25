@@ -4,16 +4,22 @@ import com.eyther.lumbridge.core.data.network.mapper.toAppError
 import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
+
+private const val MAX_SERVER_RETRIES = 5 // Half a minute in all, each wait twice the last.
 
 suspend fun <T> safeApiCall(
     mapError: (error: Exception) -> AppError = Exception::toAppError,
@@ -31,24 +37,29 @@ suspend fun <T> safeApiCall(
 
 /**
  * Opt in to transport recovery only for read streams. Authorization failures and writes never
- * retry.
+ * retry, and a server that keeps failing is left alone until the screen loads again.
  */
 fun <T> Flow<T>.asApiResult(
     mapError: (error: Exception) -> AppError = Exception::toAppError,
     retryTransientFailures: Boolean = false,
-): Flow<AppResult<T>> =
-    map<T, AppResult<T>> { value ->
+): Flow<AppResult<T>> = flow {
+    var serverFailures = 0
+    val results = map<T, AppResult<T>> { value ->
+            serverFailures = 0
             AppResult.Success(value)
         }
         .retryWhen { cause, attempt ->
             if (cause is CancellationException) throw cause
             val error = if (cause is Exception) mapError(cause) else null
-            if (
-                retryTransientFailures &&
-                    (error is CommonError.NoConnection || error is CommonError.ServiceUnavailable)
-            ) {
+            if (error is CommonError.ServiceUnavailable) serverFailures++
+            val wait = if (retryTransientFailures) {
+                retryDelay(error = error, attempt = attempt, serverFailures = serverFailures)
+            } else {
+                null
+            }
+            if (error != null && wait != null) {
                 emit(AppResult.Failure(error))
-                delay((attempt.coerceAtMost(4L) + 1L) * 1_000L)
+                delay(wait)
                 true
             } else false
         }
@@ -59,4 +70,15 @@ fun <T> Flow<T>.asApiResult(
                 else -> throw error
             }
         }
-        .flowOn(Dispatchers.IO)
+    emitAll(results)
+}
+    .flowOn(Dispatchers.IO)
+
+/** How long to wait before reading again, or null to stop. */
+internal fun retryDelay(error: AppError?, attempt: Long, serverFailures: Int): Duration? =
+    when {
+        error is CommonError.NoConnection -> (attempt.coerceAtMost(4L) + 1L).seconds
+        error is CommonError.ServiceUnavailable && serverFailures <= MAX_SERVER_RETRIES ->
+            (1 shl (serverFailures - 1)).seconds
+        else -> null
+    }
