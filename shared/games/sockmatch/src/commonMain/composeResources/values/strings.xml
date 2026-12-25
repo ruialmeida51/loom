@@ -65,6 +65,7 @@
     <string name="leave">Leave the launderette</string>
     <string name="points">%1$s points</string>
     <string name="board">The pile of socks and the washing line</string>
+    <string name="take_for_me">Take a good sock</string>
     <string name="hint_tap">Tap a sock on top</string>
     <string name="streak">%1$d in a row. It never drops</string>
     <string name="multiplier">×%1$d</string>
