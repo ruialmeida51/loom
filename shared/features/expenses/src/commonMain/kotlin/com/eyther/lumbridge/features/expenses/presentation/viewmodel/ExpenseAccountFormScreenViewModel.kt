@@ -252,7 +252,7 @@ class ExpenseAccountFormScreenViewModel(
                     )
                 val saved = saveExpenseAccountUseCase(
                     account = account,
-                    newIcon = input.icon.takeIf { it != before?.displayIcon },
+                    newIcon = if (input.icon == before?.displayIcon) null else input.icon,
                     newGuests = if (before == null) input.guests else emptyList(),
                 )
                     .getOrThrow()
