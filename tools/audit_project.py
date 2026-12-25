@@ -143,6 +143,8 @@ for source in (ROOT / 'shared').rglob('*.kt'):
         # Data identifiers, symbols and dynamic user content are not UI copy.
         if re.search(r'\b(?:Text|PageHeading|LoomButton|SectionTitle|EmptyNotice)\s*\(\s*"[^"\n]*[A-Za-z]', text):
             issues.append(f'Hardcoded UI copy: {path}')
+        elif re.search(r'\b(?:text|title|label|contentDescription)\s*=\s*"[^"$\n]*[A-Za-z]', text):
+            issues.append(f'Hardcoded UI copy: {path}')
 
 visiting = set()
 visited = set()
@@ -187,6 +189,8 @@ locales = set()
 for english in (ROOT / 'shared').glob('**/src/commonMain/composeResources/values/strings.xml'):
     if 'worktrees' in str(english):
         continue
+    if not (english.parent.parent / 'values-pt/strings.xml').exists():
+        issues.append(f'No Portuguese catalog beside {english.relative_to(ROOT)}')
     source = catalog(english)
     for translated in english.parent.parent.glob('values-*/strings.xml'):
         locales.add(translated.parent.name.removeprefix('values-'))
