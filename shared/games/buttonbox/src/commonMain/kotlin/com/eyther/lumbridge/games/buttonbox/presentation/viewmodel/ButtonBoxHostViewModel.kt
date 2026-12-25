@@ -59,6 +59,12 @@ class ButtonBoxHostViewModel(
 
         launch {
             loaded.await()
+            val finished = current
+            if (!bottomless && done != null && finished != null) {
+                // A phone that was turned still shows how the drawer went.
+                lay(round = finished, done = done)
+                return@launch
+            }
             lay(
                 if (bottomless) {
                     save.bottomless ?: BoxDrawers.openBottomless(luck)
@@ -67,6 +73,12 @@ class ButtonBoxHostViewModel(
                 },
             )
         }
+    }
+
+    override fun onBoxShown() {
+        logManager.debug(TAG, "📝 onBoxShown()")
+
+        done = null
     }
 
     override fun onSameDrawer() {
@@ -114,15 +126,15 @@ class ButtonBoxHostViewModel(
         }
     }
 
-    private fun lay(round: BoxRoundDomain) {
+    private fun lay(round: BoxRoundDomain, done: BoxDone? = null) {
         current = round
-        done = null
+        this.done = done
         mutableState.update { oldState ->
             oldState.copy(
                 save = save,
                 round = round,
                 deal = oldState.deal + 1,
-                done = null,
+                done = done,
             )
         }
     }

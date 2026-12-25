@@ -12,6 +12,9 @@ abstract class ButtonBoxHostViewModelContract : LoomViewModel() {
     /** Carries on where the drawer or the bottomless box was left, or opens it. */
     abstract fun onBoardOpened(bottomless: Boolean)
 
+    /** Somebody is back at the box, so the drawer they finished is put away. */
+    abstract fun onBoxShown()
+
     abstract fun onSameDrawer()
 
     abstract fun onNextDrawer()

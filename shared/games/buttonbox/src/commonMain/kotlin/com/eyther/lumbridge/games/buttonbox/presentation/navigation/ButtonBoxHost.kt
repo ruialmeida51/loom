@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -20,6 +21,10 @@ fun ButtonBoxHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: ButtonBoxHostViewModelContract = koinViewModel()
+    val current = state.getActiveBackStack()?.lastOrNull()
+    LaunchedEffect(current) {
+        if (current == ButtonBoxDestination.SewingBox) viewModel.onBoxShown()
+    }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             is ButtonBoxDestination.SewingBox -> SewingBoxScreen(
