@@ -21,7 +21,7 @@ Deploy `refresh-feed` and `household-worker`. Both implement their own authentic
 
 Apply `supabase/schedules.sql` after setting the SQL session variable `loom.project_url` to the project’s HTTPS API URL. It creates/retains a random secret in Vault, registers its hash, stores the two function URLs in Vault, and schedules household work every minute and feed refresh every 30 minutes. No worker secret is committed or returned.
 
-The worker creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts.
+The worker looks only at bills due on the household's own date, and deletes notifications older than 30 days, at most 500 a run. It creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts. A household can follow 50 feeds. Stories older than 90 days are not saved, and a feed that refreshed loses those it has, so a source that publishes rarely can look empty.
 
 ## Google sign-in
 
@@ -120,6 +120,21 @@ notification queue cancellation using disposable fixtures, never hosted househol
 tasks. Apply it before distributing a build that offers monthly chores. Older builds fail on a
 recurrence they do not know, so those chores keep `recurrence = 'weekly'` for them; completing one
 from any build still moves it by its real interval.
+
+`set_task_completed` completes or reopens a task and answers whether it applied: false means the
+task was moved or completed meanwhile. `complete_task` does the same without an answer, for builds
+up to 4.0.34. Reopening a task takes back its latest completion.
+
+## Writing at the same time
+
+A function that changes several rows locks the household before its lists, items, accounts or bills, so
+two writes cannot each wait for the other. An edit sent
+again after a lost answer succeeds when the stored version is the next one and nothing else differs.
+`save_expense_account_with_icon` saves an account's name and icon together; `save_expense_account`
+and `set_expense_account_icon` stay for builds up to 4.0.34.
+
+Apply `20261225090000_audit_fixes.sql` before deploying `refresh-feed` and before distributing a
+build newer than 4.0.34, which completes chores and saves accounts through the new functions.
 
 ## Shopping groups and receipts
 

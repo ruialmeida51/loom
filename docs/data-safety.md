@@ -7,14 +7,17 @@ This describes the current Android implementation. Reconcile it with the current
 | Email address, account ID, display name and Google-provided profile information when using Google sign-in | Authentication, account management, household membership and member identification. | Required for the signed-in service. |
 | Shopping lists, reminders, household names, invitations, RSS URLs and read state | Shared household features, feed delivery and personalization within the app. These are user content/other app data; text may include personal information. | Feature-dependent; users choose which content to add. |
 | Expense descriptions, amounts, participants, balances, repayments and statement snapshots | Financial recordkeeping and household splitting. No bank account, card number, payment execution or credit assessment is implemented. | Optional financial features. |
+| Phone number for MB Way, Revolut username and PayPal username | Shown to the people in the same household so they can pay each other back in those apps. Loom makes no payment and does not check them. Sharing stops when the person leaves the household. | Optional; each is typed by the person and can be cleared. Declare Phone number under Personal info, and the usernames under Other info if Play's current definition includes them. |
 | Birthdays (day and month only), wishes, private gift ideas, dinner plans, savings goals and house notes, which may hold contacts, a Wi-Fi password or where a key is | Shared household features. Wishes hide who took them from their owner; gift ideas are private until shared. Declare Date of birth handling under Other info if Play's current definition includes a day and month without a year. | Optional features; users choose what to add. |
+| Game scores: one number for each person, household and game, their best | Shown to the household beside each other's. Nothing else about playing is sent. | Saved when a signed-in person sets a best score. Declare as App activity (other actions) if Play's current definition includes it. |
+| Profile and household pictures | Shown to the household instead of initials; kept in private Supabase Storage. A profile picture stays visible to a household the person has left. | Optional: chosen from the picker or camera, resized and re-encoded before upload. Replacing or removing one queues the previous file for deletion. Declare the Photos category. |
 | Receipt photos | Optional expense attachments in private Supabase Storage, readable only with the expense’s household access. Photos may themselves contain personal/payment details. They are resized and re-encoded before upload; they are never sent to analytics. | Optional: one photo explicitly selected from the picker or camera. Declare the Photos category. |
 | Firebase Messaging installation/registration identifiers, platform and notification preferences | Messaging infrastructure and delivery of requested reminders and household updates. | The SDK initializes with the app and can create identifiers before notification opt-in. Household token registration and notifications are optional; notification permission does not opt into analytics. |
 | Firebase app-instance/device identifiers, screen visits, feature-use events and app/device/session information | Product analytics through Firebase, only after explicit consent at startup or in You → What you share. Google can derive approximate location from network information; account/household data and financial amounts are excluded from our event schema. | Optional; collection starts off and can be withdrawn. |
 | Firebase Crashlytics crash logs, exception information, diagnostic/device/app/OS information and pseudonymous installation identifiers | Diagnosing stability failures. Loom sets no Crashlytics user ID and attaches no household content as custom report data. Library exception information may include failure context. | Optional, independent of analytics; disabled until consent. Declare Crash logs, Diagnostics and applicable Device or other IDs. |
 | Request metadata and infrastructure security logs, including IP information | Operation, abuse prevention and security through hosting providers. | Necessary service operation; verify actual provider retention and logging configuration. |
 
-Declare applicable **Personal info**, **Financial info**, **Photos and videos** (photos only), **App activity**, **App info and performance** (crash logs and diagnostics), **Device or other IDs** and, where Google's SDK guidance requires it, **Approximate location** categories. Do not claim that pseudonymous identifiers or approximate location are anonymous merely because Loom omits account IDs. Use Google's current [Firebase Android data-disclosure guidance](https://firebase.google.com/docs/android/play-data-disclosure) when answering the SDK-specific fields.
+Declare applicable **Personal info** (including Phone number), **Financial info**, **Photos and videos** (photos only), **App activity**, **App info and performance** (crash logs and diagnostics), **Device or other IDs** and, where Google's SDK guidance requires it, **Approximate location** categories. Do not claim that pseudonymous identifiers or approximate location are anonymous merely because Loom omits account IDs. Use Google's current [Firebase Android data-disclosure guidance](https://firebase.google.com/docs/android/play-data-disclosure) when answering the SDK-specific fields.
 
 The app has no ads. The manifest removes advertising/AdServices permissions and disables advertising-ID, SSAID, automatic screen reporting and ad-personalization collection. Firebase ad-storage, ad-user-data and ad-personalization consent remain denied when usage analytics is enabled. Custom events accept only enums; they cannot carry free text, amounts, URLs or account identifiers.
 
@@ -26,9 +29,19 @@ Opting out stops subsequent Android/iOS analytics collection and resets local Fi
 
 Review [Play's definitions](https://support.google.com/googleplay/android-developer/answer/10787469) whenever the app's data uses, providers or monetization change.
 
-Receipt uploads normalize orientation, resize and re-encode to JPEG. Original image metadata is not
+Receipt, profile and household photo uploads normalize orientation, resize and re-encode to JPEG. Original image metadata is not
 forwarded. Android uses the system picker/external camera; iOS declares its camera purpose in the
-platform resource. Photos and receipt paths never enter analytics. Confirm the Photos and videos
+platform resource. Photos and their paths never enter analytics. Confirm the Photos and videos
 category in Play Console before a Play release; Firebase remains the current distribution target.
 
-Receipt permissions use the system image picker and an external camera on Android; the app does not request broad photo-library access. iOS camera access has a purpose string. Removing a receipt or voiding/deleting its expense unlinks it and queues Storage API cleanup. Unattached interrupted uploads are collected after 24 hours. Record the optional Photos collection in Play Console before a public Play release.
+Receipt permissions use the system image picker and an external camera on Android; the app does not request broad photo-library access. iOS camera access has a purpose string. Removing a receipt or voiding/deleting its expense unlinks it and queues Storage API cleanup. Unattached interrupted uploads are collected after 24 hours, or after one hour for profile and household pictures. Record the optional Photos collection in Play Console before a public Play release.
+
+## How long things are kept
+
+Most household content stays until somebody deletes it, or the household. These go by themselves:
+
+- Notifications and their delivery records: 30 days. The worker deletes at most 500 a minute.
+- News stories and their read marks: 90 days after the story was published, the next time its feed refreshes.
+- Replaced or unattached pictures and receipts: as soon as the cleanup queue reaches them.
+
+A deleted household leaves a record that it was deleted, with the household's and the person's identifiers and the time, but not its name.
