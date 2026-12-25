@@ -117,6 +117,29 @@ class NotesScreenViewModelTest {
     }
 
     @Test
+    fun aNumberTurnedIntoAPasswordIsNamedAsLost() = runTest {
+        val phone = SavedStateHandle()
+        val plumber = HouseNoteDomain(
+            id = "plumber",
+            kind = HouseNoteKindDomain.CONTACT,
+            title = "Plumber",
+            value = "912 000 000",
+            version = 1,
+        )
+        notes.notes = listOf(plumber)
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = plumber)
+            viewModel.onKindChanged(HouseNoteKindDomain.WIFI)
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertEquals(HouseNoteKindDomain.WIFI, viewModel.state.value.form?.kind)
+            assertEquals("", viewModel.state.value.form?.value)
+            assertNotNull(viewModel.state.value.formNotice)
+        }
+    }
+
+    @Test
     fun aNoteThatHadBeenSavedIsCorrected() = runTest {
         val phone = SavedStateHandle()
         var id = ""

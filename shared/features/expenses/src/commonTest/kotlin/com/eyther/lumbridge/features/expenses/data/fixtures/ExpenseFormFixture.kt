@@ -67,6 +67,8 @@ class ExpenseFormFixture {
         )
     val members =
         listOf(MemberDomain("you", "You", "owner"), MemberDomain("alex", "Alex", "member"))
+    // Another account a new expense can go to.
+    var otherAccount: ExpenseAccountDomain? = null
     var accountResult = CompletableDeferred<AppResult<ExpenseAccountDomain>>()
     var membersResult = CompletableDeferred<AppResult<List<MemberDomain>>>()
     var saveResult: AppResult<Unit> = AppResult.Success(Unit)
@@ -83,12 +85,16 @@ class ExpenseFormFixture {
         object : ExpenseAccountDataSource {
             // Without the list the form still opens, for the account it was asked for.
             override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
-                flowOf(AppResult.Failure(CommonError.NoConnection()))
+                flowOf(
+                    otherAccount?.let { AppResult.Success(listOf(account, it)) }
+                        ?: AppResult.Failure(CommonError.NoConnection()),
+                )
 
             override fun streamSelection(): StateFlow<String> = MutableStateFlow("home")
 
             override suspend fun getReferenceAccount(id: String): AppResult<ExpenseAccountDomain> {
                 referenceAccountRequests++
+                otherAccount?.let { if (it.id == id) return AppResult.Success(it) }
                 return accountResult.await()
             }
 

@@ -58,6 +58,9 @@ data class ExpenseFormState(
 ) {
     val readyForInput: Boolean = opensAtOnce || account != null
 
+    // Shown until the receipt has loaded: a chosen photo can't be saved before that.
+    val receiptLoadError: TextResource? = if (receiptReady || receiptLoading) null else receiptError
+
     val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {
         ReceiptPhotoUi(id = it.id, data = it.data)
     }

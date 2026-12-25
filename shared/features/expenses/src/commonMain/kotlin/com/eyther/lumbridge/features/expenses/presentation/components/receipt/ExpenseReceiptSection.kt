@@ -112,7 +112,8 @@ internal fun ExpenseReceiptSection(
             }
         error?.let { message ->
             ErrorNotice(message = message)
-            if (photo == null && !preparing)
+            // A chosen photo waits until the receipt it goes over has loaded.
+            if ((photo == null || !canManage) && !preparing)
                 LoomSecondaryButton(
                     text = stringResource(Res.string.balance_retry),
                     onClick = onRetry,

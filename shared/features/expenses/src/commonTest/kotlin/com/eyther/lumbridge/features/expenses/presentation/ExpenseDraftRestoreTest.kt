@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseFormScreenViewModel
@@ -100,6 +101,77 @@ class ExpenseDraftRestoreTest {
             assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
             assertEquals(savedPhotos + 1, fixture.receipts.saveCalls)
         }
+    }
+
+    @Test
+    fun aHeldPhotoCanBeSavedOnceItsReceiptLoadsAgain() = draftTest {
+        fixture.loadedExpense = dinner
+        val before = open(phone, expenseId = dinner.id)
+        before.onReceiptPickerOpened()
+        runCurrent()
+
+        fixture.receipts.readGate =
+            CompletableDeferred(AppResult.Failure(CommonError.NoConnection()))
+        val after = open(closeApp(), expenseId = dinner.id)
+        assertNotNull(after.state.value.receiptError)
+        after.onReceiptPicked(byteArrayOf(1, 2, 3))
+        runCurrent()
+        assertNotNull(after.state.value.receiptPhoto)
+        assertFalse(after.state.value.canSave)
+        assertNotNull(after.state.value.receiptError, "It is what can be tried again")
+
+        fixture.receipts.readGate = null
+        after.onReceiptRetry()
+        runCurrent()
+        assertNull(after.state.value.receiptError)
+        after.onSave()
+        runCurrent()
+        assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+        assertNotNull(fixture.receipts.photo)
+    }
+
+    @Test
+    fun aHeldPhotoNeverReplacesAReceiptNobodySaw() = draftTest {
+        fixture.loadedExpense = dinner
+        val theirs = ExpenseReceiptDomain(
+            expenseId = dinner.id,
+            accountId = dinner.accountId,
+            objectPath = "first",
+            version = 1,
+        )
+        fixture.receipts.receipt = theirs
+        val before = open(phone, expenseId = dinner.id)
+        before.onReceiptPickerOpened()
+        runCurrent()
+
+        fixture.receipts.receipt = theirs.copy(objectPath = "second", version = 2)
+        val after = open(closeApp(), expenseId = dinner.id)
+        after.onReceiptPicked(byteArrayOf(1, 2, 3))
+        runCurrent()
+        // Looking for another photo doesn't show the newer receipt either.
+        after.onReceiptPickerOpened()
+        after.onReceiptPickerCancelled()
+        after.onSave()
+        runCurrent()
+        assertTrue(after.state.value.receiptPending)
+        assertNotNull(after.state.value.receiptError)
+        assertEquals("second", fixture.receipts.receipt?.objectPath)
+    }
+
+    @Test
+    fun aChosenPhotoMovesWithItsExpenseToAnotherAccount() = draftTest {
+        fixture.otherAccount = fixture.account.copy(id = "trip", name = "Trip")
+        val model = open(phone)
+        model.onTitleChanged("Fish market")
+        model.onAmountChanged("48.00")
+        model.onReceiptPicked(byteArrayOf(1, 2, 3))
+        runCurrent()
+        model.onAccountChanged("trip")
+        runCurrent()
+        model.onSave()
+        runCurrent()
+        assertEquals("trip", fixture.saved?.accountId)
+        assertEquals("trip", fixture.receipts.receipt?.accountId)
     }
 
     @Test

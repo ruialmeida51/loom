@@ -67,6 +67,7 @@ class ExpenseFormScreenViewModel(
     /**
      * @param hasPhoto A receipt photo is chosen. The photo itself is too big to keep.
      * @param pickerOpen The camera or gallery is in front, and has not answered yet.
+     * @param receiptVersion The receipt the photo goes over, as it was when the picker opened.
      * @param entryCurrency The currency the amount is typed in; null means the account's own.
      */
     @Serializable
@@ -74,6 +75,7 @@ class ExpenseFormScreenViewModel(
         val accountId: String,
         val hasPhoto: Boolean = false,
         val pickerOpen: Boolean = false,
+        val receiptVersion: Long? = null,
         val title: String = "",
         val amount: String = "",
         val paidBy: String = "",
@@ -124,14 +126,13 @@ class ExpenseFormScreenViewModel(
 
     // Its first fields are there while its people load.
     private val startsEmpty: Boolean = lookUpId == null
-    private var receiptAtDraft: ExpenseReceiptDomain? = null
 
     init {
         if (startsEmpty)
             savedDraft.open(recordId = expenseId, isNew = true, initial = inputState.value)
         // The camera may answer before the rest of what was kept can be shown.
         savedDraft.restoredInput?.let { kept ->
-            rememberPhoto(chosen = kept.hasPhoto, pickerOpen = kept.pickerOpen)
+            inputState.value = inputState.value.withPhotoOf(kept)
         }
     }
 
@@ -171,6 +172,7 @@ class ExpenseFormScreenViewModel(
     override fun onReceiptPickerOpened() {
         logManager.debug(TAG, "📝 onReceiptPickerOpened()")
 
+        rememberReceiptVersion()
         rememberPhoto(chosen = inputState.value.hasPhoto, pickerOpen = true)
     }
 
@@ -196,12 +198,12 @@ class ExpenseFormScreenViewModel(
         )
             return
         // Android can close the app behind the camera, so the form may still be loading.
-        receiptAtDraft = if (state.value.receiptReady) state.value.receipt else null
+        if (!inputState.value.pickerOpen) rememberReceiptVersion()
         rememberPhoto(chosen = true)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPreparing = true,
-                receiptError = null,
+                receiptError = oldState.receiptLoadError,
                 photoNotKept = false,
             )
         }
@@ -243,12 +245,11 @@ class ExpenseFormScreenViewModel(
         logManager.debug(TAG, "📝 onReceiptDiscarded()")
 
         if (state.value.busy || state.value.receiptPending) return
-        receiptAtDraft = null
         rememberPhoto(chosen = false)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPhoto = null,
-                receiptError = null,
+                receiptError = oldState.receiptLoadError,
             )
         }
     }
@@ -290,9 +291,27 @@ class ExpenseFormScreenViewModel(
             oldState.copy(
                 hasPhoto = chosen,
                 pickerOpen = pickerOpen,
+                receiptVersion = if (chosen || pickerOpen) oldState.receiptVersion else null,
             )
         }
     }
+
+    /** A photo already held hides the receipt, so it still goes over the one seen before it. */
+    private fun rememberReceiptVersion() {
+        if (!state.value.receiptReady || state.value.receiptPhoto != null) return
+        inputState.update { oldState ->
+            oldState.copy(
+                receiptVersion = state.value.receipt?.version,
+            )
+        }
+    }
+
+    private fun InnerInputState.withPhotoOf(input: InnerInputState): InnerInputState =
+        copy(
+            hasPhoto = input.hasPhoto,
+            pickerOpen = input.pickerOpen,
+            receiptVersion = input.receiptVersion,
+        )
 
     private suspend fun loadReceipt() {
         val result = getExpenseReceiptUseCase(expenseId = expenseId, accountId = accountId)
@@ -586,7 +605,10 @@ class ExpenseFormScreenViewModel(
         val input = inputState.value
         val before = state.value.expense
         val photo = state.value.receiptPhoto
-        val receipt = receiptAtDraft ?: state.value.receipt
+        // The server refuses the photo when somebody else has changed the receipt since.
+        val receipt = state.value.receipt?.let { current ->
+            current.copy(version = input.receiptVersion ?: current.version)
+        }
         val financialAlreadySaved = state.value.receiptPending
         mutableState.update { oldState ->
             oldState.copy(
@@ -802,9 +824,7 @@ class ExpenseFormScreenViewModel(
             initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
         )
         val expectsPhoto = inputState.value.expectsPhoto
-        inputState.value = input.copy(
-            hasPhoto = inputState.value.hasPhoto,
-            pickerOpen = inputState.value.pickerOpen,
+        inputState.value = input.withPhotoOf(inputState.value).copy(
             paidBy = people.paidBy,
             split = people.split,
         )

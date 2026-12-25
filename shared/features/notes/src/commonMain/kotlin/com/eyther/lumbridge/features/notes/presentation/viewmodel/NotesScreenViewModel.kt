@@ -57,7 +57,7 @@ class NotesScreenViewModel(
 ) : NotesScreenViewModelContract() {
     /**
      * @param valueIsPassword [value] was a Wi-Fi password, so it is left out.
-     * @param passwordTyped It was a new one, which is lost.
+     * @param passwordTyped It is not the password the home already has, so it is lost.
      */
     @Serializable
     private data class NoteDraft(
@@ -383,12 +383,11 @@ class NotesScreenViewModel(
         val isPassword = draft.input.kind == HouseNoteKindDomain.WIFI ||
             draft.input.valueIsPassword
         valueIsPassword = isPassword
-        val password = if (note.kind == HouseNoteKindDomain.WIFI) note.value else ""
         inputState.value = note.copy(
             kind = draft.input.kind,
             title = draft.input.title,
             body = draft.input.body,
-            value = if (isPassword) password else draft.input.value,
+            value = if (isPassword) note.savedPassword() else draft.input.value,
         )
     }
 
@@ -414,14 +413,18 @@ class NotesScreenViewModel(
         return HouseNoteDomain(id = id, kind = kind, title = "")
     }
 
+    private fun HouseNoteDomain.savedPassword(): String =
+        if (kind == HouseNoteKindDomain.WIFI) value else ""
+
     private fun HouseNoteDomain.toDraft(): NoteDraft {
         val isPassword = kind == HouseNoteKindDomain.WIFI || valueIsPassword
+        val savedPassword = openedNote?.savedPassword()
         return NoteDraft(
             kind = kind,
             title = title.trim(),
             body = body.trim(),
             value = if (isPassword) "" else value.trim(),
-            passwordTyped = isPassword && value.isNotEmpty() && value != openedNote?.value,
+            passwordTyped = isPassword && value.isNotEmpty() && value != savedPassword,
             valueIsPassword = isPassword,
         )
     }
