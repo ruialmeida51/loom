@@ -80,7 +80,7 @@ internal fun FeedHost(onBack: () -> Unit) {
                     ) {
                         FeedScreen(
                             viewModel = feedViewModel,
-                            onOpen = uriHandler::openUri,
+                            onOpen = { link -> runCatching { uriHandler.openUri(link) } },
                         )
                     }
                 }

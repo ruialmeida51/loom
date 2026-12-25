@@ -1,19 +1,25 @@
 package com.eyther.lumbridge.features.dinner.presentation
 
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.data.fixtures.DinnerFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.MembersFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.ShoppingSelectionFixture
 import com.eyther.lumbridge.features.dinner.data.fixtures.StarterMealsFixture
 import com.eyther.lumbridge.features.dinner.data.local.datasource.CommonKitchenChoicesDataSource
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
+import com.eyther.lumbridge.features.dinner.generated.resources.Res
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_already_planned
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_planned
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.DinnerScreenViewModel
 import com.eyther.lumbridge.features.dinner.testutil.TestHousehold
 import com.eyther.lumbridge.features.dinner.testutil.withViewModel
@@ -58,6 +64,40 @@ class DinnerScreenViewModelTest {
     }
 
     @Test
+    fun aDinnerSomebodyElsePlannedFirstIsNotCalledPlanned() = runTest {
+        withDinner { viewModel ->
+            dinner.plannedByOthers = listOf(
+                DinnerDayDomain(
+                    day = viewModel.state.value.today,
+                    kind = DinnerKindDomain.LEFTOVERS,
+                    title = "Soup",
+                    cookId = "alex",
+                ),
+            )
+            viewModel.onCookTonight()
+            runCurrent()
+
+            assertEquals(
+                TextResource.Resource(Res.string.dinner_already_planned),
+                viewModel.state.value.feedback,
+            )
+        }
+    }
+
+    @Test
+    fun aDinnerPlannedForTonightIsCalledPlanned() = runTest {
+        withDinner { viewModel ->
+            viewModel.onCookTonight()
+            runCurrent()
+
+            assertEquals(
+                TextResource.Resource(Res.string.dinner_planned),
+                viewModel.state.value.feedback,
+            )
+        }
+    }
+
+    @Test
     fun tonightIsForAsManyAsWereChosenOnTheMealsPage() = runTest {
         withDinner { viewModel ->
             choices.setServings(mealKey = "curry", servings = 6)
@@ -88,7 +128,7 @@ class DinnerScreenViewModelTest {
                 addIngredientsToListUseCase = AddIngredientsToListUseCase(
                     AddShoppingItemsUseCase(shopping),
                 ),
-                planDinnersUseCase = PlanDinnersUseCase(dinner),
+                planEmptyDaysUseCase = PlanEmptyDaysUseCase(dinner),
                 context = TestHousehold,
                 logManager = LogManager(),
             )

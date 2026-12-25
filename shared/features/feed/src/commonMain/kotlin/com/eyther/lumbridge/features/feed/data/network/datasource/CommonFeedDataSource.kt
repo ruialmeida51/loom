@@ -108,4 +108,4 @@ class CommonFeedDataSource(
     }
 }
 
-private const val HOME_PREVIEW_SIZE = 3
+private const val HOME_PREVIEW_SIZE = 6

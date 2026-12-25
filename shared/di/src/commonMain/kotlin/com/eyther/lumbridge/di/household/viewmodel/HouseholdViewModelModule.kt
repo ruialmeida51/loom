@@ -10,6 +10,7 @@ import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
@@ -724,7 +725,7 @@ class HouseholdViewModelModule {
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
         getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
         setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
-        planDinnersUseCase: PlanDinnersUseCase,
+        planEmptyDaysUseCase: PlanEmptyDaysUseCase,
         addIngredientsToListUseCase: AddIngredientsToListUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
@@ -736,7 +737,7 @@ class HouseholdViewModelModule {
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
             getKitchenChoicesStreamUseCase = getKitchenChoicesStreamUseCase,
             setIngredientAtHomeUseCase = setIngredientAtHomeUseCase,
-            planDinnersUseCase = planDinnersUseCase,
+            planEmptyDaysUseCase = planEmptyDaysUseCase,
             addIngredientsToListUseCase = addIngredientsToListUseCase,
             context = context,
             logManager = logManager,

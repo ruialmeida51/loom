@@ -44,6 +44,8 @@
     <string name="activity_took">%1$s took money out of %2$s</string>
     <string name="activity_you_joined">You moved in</string>
     <string name="activity_joined">%1$s moved in</string>
+    <string name="activity_former_target">a former member</string>
+    <string name="activity_former_actor">A former member</string>
     <plurals name="activity_you_shopping">
         <item quantity="one">You added %2$s to the shopping</item>
         <item quantity="other">You added %1$d things to buy</item>

@@ -27,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -42,7 +43,7 @@ class HomeScreenViewModel(
     private val getNextBillStreamUseCase: GetNextBillStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
-    context: HouseholdContextDomain,
+    private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : HomeScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
@@ -53,9 +54,7 @@ class HomeScreenViewModel(
             timeZone = context.timeZone,
             userId = context.userId,
             currency = context.currency,
-            greeting = HomeGreetingUi.forHour(
-                Clock.System.now().toLocalDateTime(TimeZone.of(context.timeZone)).hour,
-            ),
+            greeting = greetingNow(timeZone = context.timeZone),
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -132,6 +131,7 @@ class HomeScreenViewModel(
                             enabled = state.value.tasksLoading || state.value.tasksRefreshing,
                         )
                 }
+                .onEach { showGreeting(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
@@ -282,4 +282,17 @@ class HomeScreenViewModel(
             )
         }
     }
+
+    /** The page may stay open from morning to evening. */
+    private fun showGreeting(state: MutableStateFlow<HomeState>) {
+        val greeting = greetingNow(timeZone = context.timeZone)
+        state.update { oldState ->
+            oldState.copy(
+                greeting = greeting,
+            )
+        }
+    }
 }
+
+private fun greetingNow(timeZone: String): HomeGreetingUi =
+    HomeGreetingUi.forHour(Clock.System.now().toLocalDateTime(TimeZone.of(timeZone)).hour)

@@ -11,6 +11,7 @@ import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
@@ -839,6 +840,11 @@ class HouseholdUseCaseModule {
     fun providePlanDinnersUseCase(
         dinnerDataSource: DinnerDataSource,
     ): PlanDinnersUseCase = PlanDinnersUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun providePlanEmptyDaysUseCase(
+        dinnerDataSource: DinnerDataSource,
+    ): PlanEmptyDaysUseCase = PlanEmptyDaysUseCase(dinnerDataSource = dinnerDataSource)
 
     @Single
     fun provideSaveMealUseCase(

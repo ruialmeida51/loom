@@ -155,7 +155,9 @@ class NotesScreenViewModel(
         }
         .observeWith(viewModelScope) { state ->
             refreshRequests
-                .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
+                .flatMapLatest {
+                    getMembersStreamUseCase(householdId = context.id, includeInactive = true)
+                }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->

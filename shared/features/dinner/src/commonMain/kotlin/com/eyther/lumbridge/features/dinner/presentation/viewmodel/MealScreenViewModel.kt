@@ -116,10 +116,7 @@ class MealScreenViewModel(
                     when (result) {
                         is AppResult.Success ->
                             copy(
-                                kitchen = kitchen.copy(
-                                    shopping = result.value,
-                                    added = emptySet(),
-                                ),
+                                kitchen = kitchen.withShopping(loaded = result.value),
                             )
                         // Without the list nothing is marked as on it; planning still works.
                         is AppResult.Failure -> this
@@ -193,7 +190,7 @@ class MealScreenViewModel(
                 mutableState.update { oldState ->
                     oldState.copy(
                         kitchen = oldState.kitchen.copy(
-                            added = ingredients.map { it.key }.toSet(),
+                            added = oldState.kitchen.added + items,
                         ),
                     )
                 }

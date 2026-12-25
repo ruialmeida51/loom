@@ -16,6 +16,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 private const val TAG = "MemberProfileScreenViewModel"
@@ -24,7 +25,7 @@ private const val TAG = "MemberProfileScreenViewModel"
 class MemberProfileScreenViewModel(
     private val params: MemberProfileScreenViewModelContract.Params,
     private val getMemberProfileStreamUseCase: GetMemberProfileStreamUseCase,
-    context: HouseholdContextDomain,
+    private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : MemberProfileScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
@@ -44,6 +45,7 @@ class MemberProfileScreenViewModel(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                 }
+                .onEach { showToday(state = state) }
                 .updateState(state) { result ->
                     when (result) {
                         is AppResult.Success ->
@@ -77,5 +79,15 @@ class MemberProfileScreenViewModel(
             )
         }
         refreshRequests.update { oldState -> oldState + 1 }
+    }
+
+    /** The page may stay open past midnight. */
+    private fun showToday(state: MutableStateFlow<MemberProfileState>) {
+        val today = todayIso(context.timeZone)
+        state.update { oldState ->
+            oldState.copy(
+                today = today,
+            )
+        }
     }
 }

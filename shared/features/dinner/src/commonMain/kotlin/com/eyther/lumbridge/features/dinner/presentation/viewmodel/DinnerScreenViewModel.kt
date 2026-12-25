@@ -12,12 +12,13 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_added
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_already_planned
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_planned
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_week_planned
 import com.eyther.lumbridge.features.dinner.presentation.mapper.movedByWeeks
@@ -53,7 +54,7 @@ class DinnerScreenViewModel(
     private val getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
     private val getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
     private val setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
-    private val planDinnersUseCase: PlanDinnersUseCase,
+    private val planEmptyDaysUseCase: PlanEmptyDaysUseCase,
     private val addIngredientsToListUseCase: AddIngredientsToListUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
@@ -116,10 +117,7 @@ class DinnerScreenViewModel(
                     when (result) {
                         is AppResult.Success ->
                             copy(
-                                kitchen = kitchen.copy(
-                                    shopping = result.value,
-                                    added = emptySet(),
-                                ),
+                                kitchen = kitchen.withShopping(loaded = result.value),
                             )
                         // Without the list nothing is marked as on it; planning still works.
                         is AppResult.Failure -> this
@@ -211,7 +209,7 @@ class DinnerScreenViewModel(
                 mutableState.update { oldState ->
                     oldState.copy(
                         kitchen = oldState.kitchen.copy(
-                            added = ingredients.map { it.key }.toSet(),
+                            added = oldState.kitchen.added + items,
                         ),
                     )
                 }
@@ -289,10 +287,14 @@ class DinnerScreenViewModel(
         if (state.value.busy) return
         startAction(action = action)
         launch {
-            val result = planDinnersUseCase(days = days, onlyIfEmpty = true)
+            val result = planEmptyDaysUseCase(days = days)
             finishAction(result = result)
             if (result is AppResult.Success) {
-                showFeedback(TextResource.Resource(message))
+                showFeedback(
+                    TextResource.Resource(
+                        if (result.value) message else Res.string.dinner_already_planned,
+                    ),
+                )
             }
         }
     }
@@ -306,7 +308,7 @@ class DinnerScreenViewModel(
         }
     }
 
-    private fun finishAction(result: AppResult<Unit>) {
+    private fun finishAction(result: AppResult<*>) {
         mutableState.update { oldState ->
             oldState.copy(
                 acting = null,

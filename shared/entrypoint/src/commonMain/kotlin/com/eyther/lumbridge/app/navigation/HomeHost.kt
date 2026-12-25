@@ -79,7 +79,7 @@ internal fun HomeHost(
                                 viewModel = koinViewModel<HomeScreenViewModelContract>(),
                                 onShopping = onShopping,
                                 onFeed = { navigator.navigateTo(HomeDestination.Feed) },
-                                onOpenStory = uriHandler::openUri,
+                                onOpenStory = { link -> runCatching { uriHandler.openUri(link) } },
                                 onPlan = onPlan,
                                 onInvite = onInvite,
                                 onMoney = onMoney,

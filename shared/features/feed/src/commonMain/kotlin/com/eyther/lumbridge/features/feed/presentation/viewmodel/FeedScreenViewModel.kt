@@ -186,10 +186,12 @@ class FeedScreenViewModel(
             getFeedPageUseCase(query = query)
         }
         if (generation != requestGeneration) return
+        val today = today(timeZone = state.value.timeZone)
         state.update { oldState ->
             when (result) {
                 is AppResult.Success ->
                     oldState.copy(
+                        today = today,
                         items = result.value.items,
                         nextCursor = result.value.nextCursor,
                         loadError = null,
@@ -269,10 +271,8 @@ class FeedScreenViewModel(
         loadMoreJob?.cancel()
         val generation = ++requestGeneration
         val query = state.value.query
-        val today = today(timeZone = state.value.timeZone)
         mutableState.update { oldState ->
             oldState.copy(
-                today = today,
                 refreshing = true,
                 loadingMore = false,
                 loadMoreError = null,

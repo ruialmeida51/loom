@@ -86,6 +86,7 @@
     <string name="dinner_which_day">Which day</string>
     <string name="dinner_planned">Dinner planned</string>
     <string name="dinner_week_planned">Week planned</string>
+    <string name="dinner_already_planned">Someone else planned it first</string>
     <string name="dinner_day_cleared">Day cleared</string>
     <string name="dinner_meal_saved">Meal saved</string>
     <string name="dinner_meal_deleted">Meal deleted</string>

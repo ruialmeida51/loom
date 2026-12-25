@@ -134,7 +134,7 @@ GetFeedPageUseCase. Source IDs and unread status filter server-side before a 20-
 published-at/ID cursor has matching indexes and avoids OFFSET. The data adapter parses timestamps
 to Instant and reads one extra row to determine whether another page exists. Request generations
 discard stale filter/page results; append errors retain existing rows and cursor. The reader is a
-stable snapshot refreshed explicitly or on return from management, and Home shows the latest three
+stable snapshot refreshed explicitly or on return from management, and Home shows the latest six
 in their own bounded read. Both use the existing authenticated session/recovery gate. A
 security-invoker subscription view obtains publisher titles under existing household RLS; no
 privileged function, new writes or customer data duplication is introduced.
