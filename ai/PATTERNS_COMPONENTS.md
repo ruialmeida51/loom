@@ -63,7 +63,7 @@ Loading preserves the label's measured layout instead of inserting a spinner bes
 time and confirmation dialogs use equally weighted horizontal DialogActions; form-sheet footers
 remain vertically stacked. Immediate row-action sheets may omit the footer entirely.
 
-NavigationRow supports emphasisColor and trailingContent for an anchored caret/popup or progress.
+NavigationRow supports glyphTint and trailingContent for an anchored caret/popup or progress.
 SelectorButton's menu slot anchors its popup to the caret. Transient expansion stays in the component;
 committed selection and errors stay in the feature VM. MemberPickerRow remains household-owned because
 it understands members and the current user. PersonAvatar is decorative beside an accessible name;

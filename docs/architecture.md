@@ -150,7 +150,7 @@ depends on that feature for its preview. Domain dates are typed `Instant?`; raw 
 strings are parsed only in data. The VM owns confirmed optional schedule inputs; picker drafts stay
 in the component. Task creation stays on Home or Tasks and shows mutation feedback in the owning Host.
 
-The canonical `public.tasks` table retains household RLS, scope guards and realtime publication. A
+The canonical `public.tasks` table retains household RLS and scope guards; no table is published for realtime. A
 security-invoker `public.reminders` compatibility view exposes only dated notification-enabled tasks
 to old clients and scheduled workers. Existing reminders keep their notification intent. New app
 writes explicitly choose notification intent. Completion locks the task and checks the expected

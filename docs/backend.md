@@ -105,13 +105,13 @@ already read.
 ## Tasks and existing reminder clients
 
 Apply the household-tasks migration before distributing a build with the Tasks tab. The migration
-renames the existing table to `public.tasks`, retaining its row policies, scope trigger, grants and
-realtime publication. Existing records keep notifications enabled. New tasks may omit a date, and
+renames the existing table to `public.tasks`, retaining its row policies, scope trigger and
+grants. A later migration stopped publishing tables for realtime. Existing records keep notifications enabled. New tasks may omit a date, and
 Loom explicitly disables notifications by default. A notification or repeat requires a date.
 
 `public.reminders` remains a security-invoker compatibility view restricted to dated, notifying
-tasks. Existing mobile clients and push queue workers continue to use that view; legacy realtime
-subscriptions fall back to the existing polling path. `complete_reminder` delegates to the new
+tasks. Existing mobile clients and push queue workers continue to use that view; without
+realtime they fall back to their existing polling path. `complete_reminder` delegates to the new
 locked/expected-date `complete_task` RPC. Keep both compatibility endpoints until old builds are
 retired. The local SQL suite tests old/new completion, membership isolation, daylight saving and
 notification queue cancellation using disposable fixtures, never hosted household records.
