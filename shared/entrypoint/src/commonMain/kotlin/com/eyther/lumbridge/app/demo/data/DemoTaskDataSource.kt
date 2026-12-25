@@ -46,12 +46,7 @@ class DemoTaskDataSource(private val store: DemoHouseholdStore) : TaskDataSource
 
     override suspend fun removeTasks(ids: List<String>) = ids.associateWith { removeTask(it) }
 
-    override suspend fun assignTask(task: TaskDomain) = safeCall {
-        store.tasks.update { rows -> rows.map { if (it.id == task.id) task else it } }
-        Unit
-    }
-
-    override suspend fun updateTask(task: TaskDomain) = safeCall {
+    override suspend fun updateTask(task: TaskDomain, previous: TaskDomain) = safeCall {
         store.tasks.update { rows -> rows.map { if (it.id == task.id) task else it } }
         Unit
     }

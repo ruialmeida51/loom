@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
@@ -19,6 +21,7 @@ import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
+import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -531,6 +534,7 @@ class TasksScreenViewModel(
                         )
                 }
             }
+            result.errorOrNull()?.let { reloadIfChanged(error = it) }
         }
     }
 
@@ -598,15 +602,22 @@ class TasksScreenViewModel(
                     )
                 }
 
-                is AppResult.Failure ->
+                is AppResult.Failure -> {
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,
                             formError = result.error.toTasksTextResource(),
                         )
                     }
+                    reloadIfChanged(error = result.error)
+                }
             }
         }
+    }
+
+    /** Opening the chore again then starts from what somebody else made of it. */
+    private fun reloadIfChanged(error: AppError) {
+        if (error is TaskError.Changed) refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onRefresh() {

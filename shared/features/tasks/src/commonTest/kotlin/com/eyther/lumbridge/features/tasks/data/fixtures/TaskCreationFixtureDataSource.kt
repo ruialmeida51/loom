@@ -24,9 +24,7 @@ internal class TaskCreationFixtureDataSource : TaskDataSource {
 
     override suspend fun removeTask(id: String): AppResult<Unit> = AppResult.Success(Unit)
 
-    override suspend fun assignTask(task: TaskDomain): AppResult<Unit> = AppResult.Success(Unit)
-
-    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> {
+    override suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit> {
         updated = task
         return AppResult.Success(Unit)
     }

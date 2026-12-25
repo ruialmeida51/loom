@@ -41,7 +41,7 @@ class UpdateTaskUseCase(
                 previous = task,
             )
             .andThen { updated ->
-                when (val result = taskDataSource.updateTask(updated)) {
+                when (val result = taskDataSource.updateTask(updated, previous = task)) {
                     is AppResult.Success -> AppResult.Success(updated)
                     is AppResult.Failure -> result
                 }

@@ -10,8 +10,11 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -22,6 +25,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean
@@ -81,6 +85,7 @@ class CommonTaskDataSourceTest {
     fun aChoreThatDidArriveIsCorrectedInsteadOfAddedAgain() = runTest {
         val requests = mutableListOf<HttpMethod>()
         val answers = mutableListOf("reminders_pkey", "tasks_other_key")
+        val stored = row(title = "Fix shelf")
         val client =
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
                 install(Postgrest)
@@ -98,27 +103,142 @@ class CommonTaskDataSourceTest {
                             status = HttpStatusCode.Conflict,
                             headers = headersOf(HttpHeaders.ContentType, "application/json"),
                         )
+                    else if (request.method == HttpMethod.Get)
+                        respondRows(stored)
                     else {
                         val body = Json
                             .parseToJsonElement(request.body.toByteArray().decodeToString())
                             .jsonObject
-                        assertEquals("Fix shelf", body.getValue("title").jsonPrimitive.content)
+                        assertEquals("Fix the shelf", body.getValue("title").jsonPrimitive.content)
                         assertFalse("completed" in body)
                         assertEquals("eq.shelf", request.url.parameters["id"])
-                        respond(content = "", status = HttpStatusCode.NoContent)
+                        respondRows(row(title = "Fix the shelf"))
                     }
                 }
             }
         try {
             val source = CommonTaskDataSource(access = SupabaseAccess(client), context = context)
             assertIs<AppResult.Success<Unit>>(source.addTask(task))
-            assertEquals(listOf(HttpMethod.Post, HttpMethod.Patch), requests)
+            assertEquals(listOf(HttpMethod.Post, HttpMethod.Get), requests)
             assertIs<AppResult.Failure>(source.addTask(task))
             assertEquals(3, requests.size)
         } finally {
             client.close()
         }
     }
+
+    @Test
+    fun aCorrectionAfterALostAnswerIsSavedOverTheFirstTry() = runTest {
+        var stored: String? = null
+        val patches = mutableListOf<String>()
+        withServer(
+            respond = { request ->
+                when (request.method) {
+                    HttpMethod.Post -> {
+                        if (stored == null) {
+                            stored = row(title = "Fix shelf")
+                            throw IOException("The answer was lost")
+                        }
+                        respond(
+                            content = """{"code":"23505","message":"key \"reminders_pkey\""}""",
+                            status = HttpStatusCode.Conflict,
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    }
+                    HttpMethod.Get -> respondRows(stored)
+                    else -> {
+                        patches += request.body.toByteArray().decodeToString()
+                        respondRows(stored)
+                    }
+                }
+            },
+        ) { source ->
+            assertIs<AppResult.Failure>(source.addTask(task))
+            assertIs<AppResult.Success<Unit>>(source.addTask(task.copy(title = "Fix the shelf")))
+            assertTrue(patches.single().contains("Fix the shelf"))
+        }
+    }
+
+    @Test
+    fun savingOverSomebodyElsesCompletionIsRefusedBeforeWriting() = runTest {
+        val requests = mutableListOf<HttpMethod>()
+        withServer(
+            respond = { request ->
+                requests += request.method
+                respondRows(row(title = "Fix shelf", completed = true))
+            },
+        ) { source ->
+            val result = source.updateTask(task.copy(title = "Fix the shelf"), previous = task)
+            assertIs<TaskError.Changed>(assertIs<AppResult.Failure>(result).error)
+            assertEquals(listOf(HttpMethod.Get), requests)
+        }
+    }
+
+    @Test
+    fun aCompletionBetweenReadingAndSavingIsNotUndone() = runTest {
+        withServer(
+            respond = { request ->
+                if (request.method == HttpMethod.Get) {
+                    respondRows(row(title = "Fix shelf"))
+                } else {
+                    assertEquals("is.false", request.url.parameters["completed"])
+                    assertEquals("is.null", request.url.parameters["due_at"])
+                    assertEquals("is.null", request.url.parameters["assignee_id"])
+                    respondRows(null)
+                }
+            },
+        ) { source ->
+            val result = source.updateTask(task.copy(title = "Fix the shelf"), previous = task)
+            assertIs<TaskError.Changed>(assertIs<AppResult.Failure>(result).error)
+        }
+    }
+
+    @Test
+    fun savingADeletedChoreSaysSo() = runTest {
+        withServer(respond = { respondRows(null) }) { source ->
+            val result = source.updateTask(task.copy(title = "Fix the shelf"), previous = task)
+            assertIs<TaskError.Changed>(assertIs<AppResult.Failure>(result).error)
+        }
+    }
+
+    @Test
+    fun savingAgainAfterALostAnswerSucceeds() = runTest {
+        withServer(respond = { respondRows(row(title = "Fix the shelf")) }) { source ->
+            assertIs<AppResult.Success<Unit>>(
+                source.updateTask(task.copy(title = "Fix the shelf"), previous = task),
+            )
+        }
+    }
+
+    private suspend fun withServer(
+        respond: suspend MockRequestHandleScope.(request: HttpRequestData) -> HttpResponseData,
+        test: suspend (source: CommonTaskDataSource) -> Unit,
+    ) {
+        val client =
+            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { request -> respond(request) }
+            }
+        try {
+            test(CommonTaskDataSource(access = SupabaseAccess(client), context = context))
+        } finally {
+            client.close()
+        }
+    }
+
+    private fun MockRequestHandleScope.respondRows(row: String?): HttpResponseData =
+        respond(
+            content = if (row == null) "[]" else "[$row]",
+            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+        )
+
+    private fun row(title: String, completed: Boolean = false): String =
+        """
+            {"id":"shelf","household_id":"home","title":"$title","due_at":null,
+            "recurrence":"none","completed":$completed,"created_by":"you",
+            "notification_enabled":false}
+        """
+            .trimIndent()
 
     @Test
     fun aMonthlyChoreIsStillWeeklyToOlderApps() = runTest {

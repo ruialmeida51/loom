@@ -98,9 +98,20 @@ data class TaskDomain(
         /**
          * Everyone in [memberIds] takes turns, in that order, when [takesTurns] and someone is
          * assigned; otherwise no rotation.
+         *
+         * @param current Stays as it is while [memberIds] lacks the person whose turn it is,
+         *   because they left or the members have not loaded: turns cannot be worked out then.
          */
-        fun rotationFor(assigneeId: String?, takesTurns: Boolean, memberIds: List<String>) =
-            if (takesTurns && assigneeId != null) (memberIds + assigneeId).distinct()
-            else emptyList()
+        fun rotationFor(
+            assigneeId: String?,
+            takesTurns: Boolean,
+            memberIds: List<String>,
+            current: List<String> = emptyList(),
+        ): List<String> =
+            when {
+                !takesTurns || assigneeId == null -> emptyList()
+                assigneeId in current && assigneeId !in memberIds -> current
+                else -> (memberIds + assigneeId).distinct()
+            }
     }
 }

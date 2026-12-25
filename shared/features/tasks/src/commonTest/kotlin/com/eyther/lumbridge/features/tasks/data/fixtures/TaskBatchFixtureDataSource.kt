@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.data.fixtures
 
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
@@ -17,6 +18,7 @@ internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSo
     val addedTasks = mutableListOf<TaskDomain>()
     val updatedTasks = mutableListOf<TaskDomain>()
     var writesFail = false
+    var updateError: AppError? = null
     var gate: CompletableDeferred<Unit>? = null
 
     override fun stream() = items
@@ -42,10 +44,9 @@ internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSo
         return answer(task.id)
     }
 
-    override suspend fun assignTask(task: TaskDomain): AppResult<Unit> = error("Not used")
-
-    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> {
+    override suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit> {
         updatedTasks += task
+        updateError?.let { return AppResult.Failure(it) }
         return answer(task.id)
     }
 
