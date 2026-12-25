@@ -35,7 +35,7 @@ sealed interface BoxStep {
 
     data class Fell(override val round: BoxRoundDomain) : BoxStep
 
-    /** The moths hopped. */
+    /** The moths hopped, or a knot that was missing is back. */
     data class Fluttered(override val round: BoxRoundDomain) : BoxStep
 
     /** A jar is full, and a tool is the present for it. */
