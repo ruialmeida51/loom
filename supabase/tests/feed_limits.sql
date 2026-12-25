@@ -21,6 +21,14 @@ begin
         values (gen_random_uuid(), home, 'https://hnrss.org/best', auth.uid());
         raise exception 'A 51st feed was followed';
     exception when raise_exception then if sqlerrm <> 'feed.too_many' then raise; end if; end;
+    begin
+        insert into public.feed_subscriptions(id, household_id, url, created_by)
+        values (gen_random_uuid(), home, 'https://hnrss.org/newest?q=3', auth.uid());
+        raise exception 'A feed was followed twice';
+    exception when unique_violation then
+        -- The app knows this one by the name of its key.
+        assert sqlerrm like '%"feed_subscriptions_household_id_url_key"%', sqlerrm;
+    end;
     perform public.update_feed_subscription(home, id, url, gen_random_uuid(), 'https://hnrss.org/best')
     from public.feed_subscriptions where url like '%q=7';
     assert (select count(*) from public.feed_subscriptions) = 50, 'An address can still be corrected at the limit';
@@ -33,7 +41,7 @@ begin
     insert into public.feed_subscriptions(id, household_id, url, created_by)
     values ('00000000-0000-4000-8000-00000000fc20', other, 'https://hnrss.org/ask', auth.uid());
     begin
-        perform public.delete_old_articles('00000000-0000-4000-8000-00000000fc20', now());
+        perform public.delete_old_articles('00000000-0000-4000-8000-00000000fc20', now(), '{}');
         raise exception 'A person deleted stories';
     exception when insufficient_privilege then null; end;
 end $$;
@@ -48,9 +56,14 @@ select id, '00000000-0000-4000-8000-00000000fc01' from public.feed_articles
 where subscription_id = '00000000-0000-4000-8000-00000000fc10';
 set role service_role;
 do $$ begin
-    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc10', now() - interval '90 days') = 2;
-    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc10', now() - interval '90 days') = 0;
-    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc20', null) = 0, 'No date deletes nothing';
+    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc10', now() - interval '90 days', array['400', '1']) = 1;
+    assert (select array_agg(guid order by guid) from public.feed_articles where subscription_id = '00000000-0000-4000-8000-00000000fc10')
+        = array['1', '400', '89'], 'An old story the feed still lists stays';
+    assert (select count(*) from public.article_reads) = 3, 'And stays read';
+    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc10', now() - interval '90 days', '{}') = 1;
+    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc10', now() - interval '90 days', '{}') = 0;
+    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc20', null, '{}') = 0, 'No date deletes nothing';
+    assert public.delete_old_articles('00000000-0000-4000-8000-00000000fc20', now(), null) = 0, 'Not knowing what is listed deletes nothing';
 end $$;
 reset role;
 do $$ begin

@@ -50,8 +50,8 @@ begin
 end;
 $$;
 
--- The household is always locked first. These four started with the list, the items or the account,
--- so two people writing at once could each wait for the other.
+-- These four locked the list, the items or the account before the household, and others the other way
+-- round, so two people writing at once could each wait for the other. Now they start with the household.
 create or replace function loom_private.insert_shopping_item_after(p_household_id uuid, p_item jsonb, p_after_id uuid)
 returns setof public.shopping_items language plpgsql security definer set search_path = '' as $$
 declare
@@ -261,7 +261,8 @@ $$;
 
 create index notifications_created_idx on public.notifications(created_at);
 
--- Nothing reads a notification after a day, and no event key has to be remembered for a month.
+-- Nothing shows a notification after a day. Its event key keeps the same news from being sent twice,
+-- and only that of a removed wish can come up again after a month: when its owner hides their list.
 create or replace function loom_private.claim_notification_deliveries(p_limit integer default 50)
 returns table(delivery_id uuid, device_id uuid, token text, platform text, notification_id uuid, title text, body text, data jsonb) language plpgsql security definer set search_path = '' as $$
 begin
@@ -294,6 +295,7 @@ begin
     -- A few at a time, and last, so this never waits for somebody who is deleting an account.
     delete from public.notifications where id in(
         select old.id from public.notifications old where old.created_at<now()-interval '30 days'
+            and old.event_key not like 'wish-removed:%'
         order by old.created_at for update skip locked limit 500
     );
 end;
@@ -303,12 +305,14 @@ $$;
 create index profiles_avatar_path_idx on public.profiles(avatar_path) where avatar_path is not null;
 create index households_image_path_idx on public.households(image_path) where image_path is not null;
 
--- All homes share the feed job, so one of them cannot follow without end.
+-- All homes share the feed job, so one of them cannot follow without end. An address it already follows
+-- is let through, for the table's own key to refuse as followed.
 create function loom_private.limit_feed_subscriptions() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
     perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('feeds:' || new.household_id, 0));
-    if (select count(*) from public.feed_subscriptions where household_id = new.household_id) >= 50 then
+    if (select count(*) from public.feed_subscriptions where household_id = new.household_id) >= 50
+        and not exists (select 1 from public.feed_subscriptions where household_id = new.household_id and url = new.url) then
         raise exception 'feed.too_many';
     end if;
     return new;
@@ -318,20 +322,22 @@ revoke all on function loom_private.limit_feed_subscriptions() from public, anon
 create trigger feed_limit before insert on public.feed_subscriptions
     for each row execute function loom_private.limit_feed_subscriptions();
 
--- For the feed job, after it refreshed a feed. Read marks go with their story.
-create function public.delete_old_articles(p_subscription_id uuid, p_before timestamptz) returns integer
+-- For the feed job, after it refreshed a feed. Read marks go with their story, so one the feed still
+-- lists (p_listed_guids) stays however old it is: it would come back as unread.
+create function public.delete_old_articles(p_subscription_id uuid, p_before timestamptz, p_listed_guids text[]) returns integer
 language sql set search_path = '' as $$
     with old as (
         delete from public.feed_articles where id in (
             select a.id from public.feed_articles a
             where a.subscription_id = p_subscription_id and a.published_at < p_before
+                and a.guid <> all(p_listed_guids)
             order by a.published_at limit 500
         ) returning 1
     )
     select count(*)::integer from old;
 $$;
-revoke all on function public.delete_old_articles(uuid, timestamptz) from public, anon, authenticated;
-grant execute on function public.delete_old_articles(uuid, timestamptz) to service_role;
+revoke all on function public.delete_old_articles(uuid, timestamptz, text[]) from public, anon, authenticated;
+grant execute on function public.delete_old_articles(uuid, timestamptz, text[]) to service_role;
 
 -- The request, the person and the household already tell a repeated deletion apart, so the
 -- household's name is not kept once it is gone.
@@ -367,8 +373,8 @@ $$;
 update loom_private.management_operations set payload = payload - 'name'
 where payload->>'action' = 'delete' and payload ? 'name';
 
--- Answers whether it applied: a chore somebody moved or ticked meanwhile is left as it is. Apps up
--- to 4.0.34 call complete_task, which goes on answering nothing.
+-- Answers whether it applied: a chore somebody moved, or a repeating one they ticked, is left as it is.
+-- Apps up to 4.0.34 call complete_task, which goes on answering nothing.
 create function loom_private.set_task_completed(p_task_id uuid, p_completed boolean, p_expected_due_at timestamptz)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_task public.tasks; v_zone text;
@@ -377,8 +383,13 @@ begin
     if auth.uid() is null or not found or not loom_private.is_member(v_task.household_id) then
         raise exception 'Task access denied.';
     end if;
-    -- A stale completion cannot advance another occurrence, including a task that gained a date.
-    if v_task.due_at is distinct from p_expected_due_at then return false; end if;
+    -- A stale completion cannot advance another occurrence, including a task that gained a date. It did
+    -- apply if this person ticked that date before: the answer was lost and they ask again.
+    if v_task.due_at is distinct from p_expected_due_at then
+        return p_completed and exists (select 1 from public.task_completions done
+            where done.task_id = p_task_id and done.user_id = auth.uid()
+                and done.due_at is not distinct from p_expected_due_at);
+    end if;
     if p_completed and not v_task.completed then
         insert into public.task_completions(task_id, household_id, user_id, assignee_id, due_at)
         values (v_task.id, v_task.household_id, auth.uid(), v_task.assignee_id, v_task.due_at);
@@ -432,7 +443,7 @@ $$;
 -- and nothing else differs.
 create or replace function loom_private.save_expense_account(p_household_id uuid, p_id uuid, p_name text, p_currency text, p_member_ids uuid[], p_archived boolean, p_version bigint)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare account public.expense_accounts;
+declare account public.expense_accounts; v_same_members boolean;
 begin
     perform 1 from public.households where id = p_household_id for update;
     if auth.uid() is null or not loom_private.is_member(p_household_id) then
@@ -449,19 +460,16 @@ begin
            (account.created_by <> auth.uid() and not loom_private.is_owner(p_household_id)) then
             raise exception 'expenses.account_access_denied';
         end if;
+        v_same_members := (select array_agg(user_id order by user_id) from public.expense_account_members where account_id = p_id)
+            is not distinct from (select array_agg(member order by member) from unnest(p_member_ids) as member);
         if p_version = 0 and account.created_by = auth.uid() and account.name = trim(p_name) and
            account.currency = p_currency and not account.archived and not p_archived and
-           (select array_agg(user_id order by user_id) from public.expense_account_members where account_id = p_id) =
-           (select array_agg(member order by member) from unnest(p_member_ids) as member) then return p_id; end if;
+           v_same_members then return p_id; end if;
         if account.is_default or account.currency <> p_currency then raise exception 'expenses.invalid_account'; end if;
         if account.version = p_version + 1 and account.name = trim(p_name) and account.archived = p_archived and
-           (select array_agg(user_id order by user_id) from public.expense_account_members where account_id = p_id) =
-           (select array_agg(member order by member) from unnest(p_member_ids) as member) then return p_id; end if;
+           v_same_members then return p_id; end if;
         if account.version <> p_version then raise exception 'expenses.record_changed'; end if;
-        if (select array_agg(user_id order by user_id) from public.expense_account_members where account_id = p_id)
-            is distinct from (select array_agg(member order by member) from unnest(p_member_ids) as member) then
-            raise exception 'expenses.invalid_account_members';
-        end if;
+        if not v_same_members then raise exception 'expenses.invalid_account_members'; end if;
         update public.expense_accounts set name = trim(p_name), archived = p_archived, version = version + 1 where id = p_id;
         if p_archived then update public.recurring_expenses set active = false where account_id = p_id and active; end if;
         return p_id;
@@ -481,16 +489,25 @@ end;
 $$;
 
 -- The name and the icon in one go, so neither is saved without the other. No icon leaves it as it is.
+-- An icon has no version of its own, so save_expense_account cannot tell that a repeated save brings
+-- another one; that would undo what somebody chose since.
 create function loom_private.save_expense_account_with_icon(p_household_id uuid, p_id uuid, p_name text, p_currency text,
     p_member_ids uuid[], p_archived boolean, p_version bigint, p_icon text) returns uuid
 language plpgsql security definer set search_path = '' as $$
+declare v_stored_version bigint;
 begin
     if p_icon is not null and p_icon not in ('home', 'travel', 'event', 'gift', 'food', 'nature', 'pets', 'health') then
         raise exception 'expenses.invalid_account_icon';
     end if;
+    perform 1 from public.households where id = p_household_id for update;
+    select version into v_stored_version from public.expense_accounts where id = p_id and household_id = p_household_id;
     -- Checks who may change the account, and holds it until this ends.
     perform loom_private.save_expense_account(p_household_id, p_id, p_name, p_currency, p_member_ids, p_archived, p_version);
     if p_icon is not null then
+        if v_stored_version <> p_version and exists (
+            select 1 from public.expense_accounts where id = p_id and icon is distinct from p_icon) then
+            raise exception 'expenses.record_changed';
+        end if;
         update public.expense_accounts set icon = p_icon where id = p_id and icon is distinct from p_icon;
     end if;
     return p_id;
@@ -506,9 +523,10 @@ revoke all on function loom_private.save_expense_account_with_icon(uuid, uuid, t
 grant execute on function loom_private.save_expense_account_with_icon(uuid, uuid, text, text, uuid[], boolean, bigint, text),
     public.save_expense_account_with_icon(uuid, uuid, text, text, uuid[], boolean, bigint, text) to authenticated, service_role;
 
+-- An edit sent again succeeds here too. Before, only a new expense could be.
 create or replace function loom_private.save_account_expense(p_id uuid, p_household_id uuid, p_account_id uuid, p_title text, p_amount_minor bigint, p_paid_by uuid, p_category text, p_occurred_on date, p_recurring boolean, p_shares jsonb, p_version bigint, p_split_method text, p_split_values jsonb, p_original_currency text default null, p_original_amount_minor bigint default null, p_exchange_rate numeric default null)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare existing public.expenses; rule_id uuid;
+declare existing public.expenses; rule_id uuid; v_sent_again boolean;
 begin
     perform 1 from public.households where id = p_household_id for update;
     if auth.uid() is null or not loom_private.is_member(p_household_id) then
@@ -530,8 +548,11 @@ begin
         if existing.household_id <> p_household_id or existing.account_id <> p_account_id or existing.voided_at is not null then
             raise exception 'expenses.record_changed';
         end if;
-        if (p_version = 0 and existing.created_by = auth.uid() or p_version > 0 and existing.version = p_version + 1) and
-           existing.title = trim(p_title) and
+        v_sent_again := (p_version = 0 and existing.created_by = auth.uid())
+            or (p_version > 0 and existing.version = p_version + 1);
+        -- A new expense sent again may bring a newer rate that comes to the same amount: it is still the
+        -- one that is there. In an edit the rate may be all that was changed.
+        if v_sent_again and existing.title = trim(p_title) and
            existing.amount_minor = p_amount_minor and existing.paid_by = p_paid_by and existing.category = p_category and
            existing.occurred_on = p_occurred_on and (existing.recurring_rule_id is not null) = p_recurring and
            existing.split_method = p_split_method and existing.split_values = p_split_values and
@@ -584,6 +605,7 @@ begin
 end;
 $$;
 
+-- An edit sent again succeeds, and a new goal sent again no longer counts itself among the fifty.
 create or replace function loom_private.save_savings_goal(p_household_id uuid, p_id uuid, p_version bigint, p_name text, p_icon text, p_target_minor bigint, p_target_month date, p_remind_monthly boolean)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -591,6 +613,7 @@ begin
         raise exception 'savings.access_denied';
     end if;
     if p_version = 0 then
+        -- This goal may be there already, when its answer was lost.
         if (select count(*) from public.savings_goals
             where household_id = p_household_id and id <> p_id) >= 50 then
             raise exception 'savings.too_many';
@@ -621,6 +644,7 @@ begin
 end;
 $$;
 
+-- Deleting a goal again, or one somebody else just deleted, succeeds. Before, it said the goal had changed.
 create or replace function loom_private.delete_savings_goal(p_household_id uuid, p_id uuid, p_version bigint)
 returns void language plpgsql security definer set search_path = '' as $$
 begin

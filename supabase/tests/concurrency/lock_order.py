@@ -1,4 +1,4 @@
-"""Everyone locks the household first, and the worker only the households with something due."""
+"""Four writes lock the household before their own rows, and the worker only households with something due."""
 import subprocess
 import time
 import uuid
@@ -72,13 +72,15 @@ def run(container: str) -> None:
             (now() at time zone 'UTC')::date, true, '{{"{owner}": 1000}}', 0, 'equal', '{{}}');
     """)
     new_item = f'{{"id": "{uuid.uuid4()}", "list_id": "{shopping_list}", "name": "Eggs"}}'
-    list_row = f"select 1 from public.shopping_lists where id = '{shopping_list}' for update nowait;"
-    trip_row = f"select 1 from public.expense_accounts where id = '{trip}' for update nowait;"
+    take_list = f"select 1 from public.shopping_lists where id = '{shopping_list}' for update nowait;"
+    take_trip = f"select 1 from public.expense_accounts where id = '{trip}' for update nowait;"
+    # Each call, and the row it used to hold while it waited. They run in this order: the guest is
+    # renamed, which makes it version 2, and then removed.
     writes = {
-        "insert_shopping_item_after": (f"public.insert_shopping_item_after('{home}', '{new_item}', '{item}')", list_row),
-        "reorder_shopping_items": (f"public.reorder_shopping_items('{home}', '{shopping_list}', array['{item}'::uuid])", list_row),
-        "save_account_guest": (f"public.save_account_guest('{home}', '{trip}', '{guest}', 'Marta S', 1)", trip_row),
-        "remove_account_guest": (f"public.remove_account_guest('{home}', '{trip}', '{guest}', 2)", trip_row),
+        "insert_shopping_item_after": (f"public.insert_shopping_item_after('{home}', '{new_item}', '{item}')", take_list),
+        "reorder_shopping_items": (f"public.reorder_shopping_items('{home}', '{shopping_list}', array['{item}'::uuid])", take_list),
+        "save_account_guest": (f"public.save_account_guest('{home}', '{trip}', '{guest}', 'Marta S', 1)", take_trip),
+        "remove_account_guest": (f"public.remove_account_guest('{home}', '{trip}', '{guest}', 2)", take_trip),
     }
     open_sessions = []
 
@@ -88,13 +90,13 @@ def run(container: str) -> None:
         return session
 
     try:
-        for name, (call, held_row) in writes.items():
+        for name, (call, take_row) in writes.items():
             # Another write of the household is under way, and still needs the list or the account.
             other = open_session(f"begin; select 1 from public.households where id = '{home}' for update; select 'locked';")
             other.wait_for("locked")
             waiting = open_session(f"{signed_in} select {call} /* {name} */;")
             wait_until_blocked(name)
-            result = attempt(held_row)
+            result = attempt(take_row)
             assert result.returncode == 0, f"{name} holds a row while it waits for the household: {result.stderr}"
             other.finish("commit;")
             waiting.finish("")
@@ -115,19 +117,19 @@ def run(container: str) -> None:
         else:
             raise AssertionError("An entry was deleted from under money that was taken out")
 
-        household_row = f"select 1 from public.households where id = '{home}' for update nowait;"
+        take_household = f"select 1 from public.households where id = '{home}' for update nowait;"
         worker = open_session("begin; select loom_private.queue_due_work(); select 'worked';")
         worker.wait_for("worked")
-        assert attempt(household_row).returncode == 0, "The worker holds a household with nothing due"
+        assert attempt(take_household).returncode == 0, "The worker holds a household with nothing due"
         worker.finish("rollback;")
         query(f"update public.recurring_expenses set next_on = (now() at time zone 'UTC')::date where household_id = '{home}';")
         worker = open_session("begin; select loom_private.queue_due_work(); select 'worked';")
         worker.wait_for("worked")
-        assert "could not obtain lock" in attempt(household_row).stderr, "The worker must hold a household it books for"
+        assert "could not obtain lock" in attempt(take_household).stderr, "The worker must hold a household it books for"
         worker.finish("commit;")
 
         query(f"{signed_in} select public.delete_household('{home}', 'Locks', gen_random_uuid());")
-        print("PostgreSQL: writes lock the household first; the worker holds only households with a bill due.")
+        print("PostgreSQL: lists and guests lock the household first; the worker holds only households with a bill due.")
     finally:
         for session in open_sessions:
             session.close()

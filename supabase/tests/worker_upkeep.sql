@@ -33,6 +33,9 @@ insert into public.notifications(id, household_id, user_id, event_key, title, bo
 select gen_random_uuid(), current_setting('loom.test.home')::uuid, '00000000-0000-4000-8000-00000000fb01',
     'upkeep:' || n, 'Title', 'Body', now() - interval '29 days' - n * interval '1 day'
 from generate_series(0, 510) as n;
+insert into public.notifications(household_id, user_id, event_key, title, body, created_at)
+values (current_setting('loom.test.home')::uuid, '00000000-0000-4000-8000-00000000fb01', 'wish-removed:' || gen_random_uuid(),
+    'Title', 'Body', now() - interval '2 years');
 insert into loom_private.notification_deliveries(notification_id, device_id, status)
 select id, '00000000-0000-4000-8000-00000000fb21', 'sent' from public.notifications where event_key like 'upkeep:%';
 do $$ begin
@@ -41,6 +44,8 @@ do $$ begin
     perform public.claim_notification_deliveries(1);
     assert (select array_agg(event_key order by created_at desc) from public.notifications where event_key like 'upkeep:%')
         = array['upkeep:0', 'upkeep:1'], 'Thirty days are kept';
+    assert (select count(*) from public.notifications where event_key like 'wish-removed:%') = 1,
+        'A removed wish is remembered, or hiding the list later would say so again';
     assert (select count(*) from loom_private.notification_deliveries d join public.notifications n on n.id = d.notification_id
         where n.event_key like 'upkeep:%') = 2, 'Their deliveries go too';
     assert (select count(*) from loom_private.notification_deliveries where status = 'sent') = 2, 'No delivery is left without its notification';

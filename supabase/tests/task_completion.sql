@@ -1,7 +1,8 @@
 begin;
 insert into auth.users(id, email) values
     ('00000000-0000-4000-8000-00000000fd01', 'ticking@example.test'),
-    ('00000000-0000-4000-8000-00000000fd02', 'ticking-outsider@example.test');
+    ('00000000-0000-4000-8000-00000000fd02', 'ticking-outsider@example.test'),
+    ('00000000-0000-4000-8000-00000000fd03', 'ticking-housemate@example.test');
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-4000-8000-00000000fd01';
 do $$
@@ -10,10 +11,16 @@ declare
     bins uuid := gen_random_uuid();
     plants uuid := gen_random_uuid();
     due timestamptz := '2026-12-01T09:00:00Z';
+    ana uuid := auth.uid();
+    ben uuid := '00000000-0000-4000-8000-00000000fd03';
+    invite text := public.create_household_invite(home);
 begin
-    insert into public.tasks(id, household_id, title, due_at, recurrence, notification_enabled, created_by) values
-        (bins, home, 'Bins', null, 'none', false, auth.uid()),
-        (plants, home, 'Plants', due, 'weekly', false, auth.uid());
+    perform set_config('request.jwt.claim.sub', ben::text, true);
+    perform public.redeem_household_invitation(invite);
+    perform set_config('request.jwt.claim.sub', ana::text, true);
+    insert into public.tasks(id, household_id, title, due_at, recurrence, notification_enabled, created_by, assignee_id, rotation) values
+        (bins, home, 'Bins', null, 'none', false, ana, null, '{}'),
+        (plants, home, 'Plants', due, 'weekly', false, ana, ana, array[ana, ben]);
 
     -- A one-off chore: done, taken back, done.
     assert public.set_task_completed(bins, true), 'It applied';
@@ -29,7 +36,13 @@ begin
 
     -- A repeating one, ticked by two people who saw the same date.
     assert public.set_task_completed(plants, true, due), 'The first tick moves it on';
-    assert not public.set_task_completed(plants, true, due), 'The second is told it did not apply';
+    assert public.set_task_completed(plants, true, due), 'Asking again after a lost answer: it did apply';
+    assert (select assignee_id from public.tasks where id = plants) = ben, 'The turn passed once';
+    assert not public.set_task_completed(plants, false, due), 'Nothing was reopened';
+    perform set_config('request.jwt.claim.sub', ben::text, true);
+    assert not public.set_task_completed(plants, true, due), 'The other person is told it did not apply';
+    perform set_config('request.jwt.claim.sub', ana::text, true);
+    assert not public.set_task_completed(plants, true, due - interval '7 days'), 'Nor is a date nobody ticked';
     assert (select due_at from public.tasks where id = plants) = due + interval '7 days', 'It moved once';
     assert public.set_task_completed(plants, false, due + interval '7 days');
     assert (select count(*) from public.task_completions where task_id = plants) = 1, 'What was done of a repeating chore stays';

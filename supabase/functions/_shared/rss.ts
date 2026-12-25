@@ -120,7 +120,10 @@ const namedCharacters = new Map<string, string>([
   }),
 ]);
 
-/** The character for a code. Those that cannot be stored are dropped; 128 to 159 mean Windows-1252. */
+/**
+ * The character for a code. Browsers read 128 to 159 as Windows-1252, so this does too. Control codes
+ * below 32 become a space, and codes that are no character, such as half of an emoji, are dropped.
+ */
 function numberedCharacter(code: number): string {
   if (code >= 128 && code < 160) return new TextDecoder("windows-1252").decode(Uint8Array.of(code));
   if (code < 32) return " ";
@@ -132,8 +135,10 @@ function numberedCharacter(code: number): string {
 function decodeCodes(value: string): string {
   return value.replace(
     /&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|([a-z][a-z0-9]{1,7}));/gi,
-    (code, hex, decimal, name) =>
-      name ? namedCharacters.get(name) ?? code : numberedCharacter(hex ? parseInt(hex, 16) : Number(decimal)),
+    (code, hex, decimal, name) => {
+      if (name) return namedCharacters.get(name) ?? code;
+      return numberedCharacter(hex ? parseInt(hex, 16) : Number(decimal));
+    },
   );
 }
 
@@ -147,8 +152,8 @@ function withoutTags(value: string): string {
  * first what is there, then what the codes were hiding.
  */
 export function plainText(value: unknown): string {
-  const shown = decodeCodes(withoutTags(text(value)));
-  return decodeCodes(withoutTags(shown)).replace(/\s+/g, " ").trim();
+  const unescaped = decodeCodes(withoutTags(text(value)));
+  return decodeCodes(withoutTags(unescaped)).replace(/\s+/g, " ").trim();
 }
 
 /** Cut without leaving half of an emoji, which the database refuses. */
@@ -278,10 +283,10 @@ export function parseFeed(
       )
       : text(entry.link);
     let url: URL;
-    let address: string;
+    let publishedAddress: string;
     try {
       url = new URL(decodeCodes(rawLink), feedUrl);
-      address = new URL(rawLink, feedUrl).href;
+      publishedAddress = new URL(rawLink, feedUrl).href;
     } catch {
       continue;
     }
@@ -291,7 +296,7 @@ export function parseFeed(
     const title = shorten(plainText(entry.title), 500);
     if (!title) continue;
     // The address as published, so stories saved before its codes were decoded are not added twice.
-    const guid = (text(isAtom ? entry.id : entry.guid) || address).slice(
+    const guid = (text(isAtom ? entry.id : entry.guid) || publishedAddress).slice(
       0,
       4096,
     );
