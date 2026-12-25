@@ -30,8 +30,15 @@ class DemoExpenseAccountDataSource(private val store: DemoHouseholdStore) :
         selected.value = id
     }
 
-    override suspend fun saveAccount(account: ExpenseAccountDomain) = safeCall {
-        val saved = account.copy(version = account.version + 1, createdBy = store.context.userId)
+    override suspend fun saveAccount(
+        account: ExpenseAccountDomain,
+        newIcon: ExpenseAccountIconDomain?,
+    ) = safeCall {
+        val saved = account.copy(
+            version = account.version + 1,
+            createdBy = store.context.userId,
+            icon = newIcon ?: account.icon,
+        )
         accounts.update { oldAccounts -> oldAccounts.filterNot { it.id == saved.id } + saved }
         saved
     }
@@ -85,10 +92,6 @@ class DemoExpenseAccountDataSource(private val store: DemoHouseholdStore) :
                 },
             ),
         )
-    }
-
-    override suspend fun setIcon(accountId: String, icon: ExpenseAccountIconDomain?) = safeCall {
-        replace(accounts.value.first { it.id == accountId }.copy(icon = icon))
     }
 
     private fun replace(account: ExpenseAccountDomain): ExpenseAccountDomain {
