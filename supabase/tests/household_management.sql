@@ -154,6 +154,7 @@ select public.delete_household(current_setting('loom.manage.home')::uuid,'Manage
 reset role;
 do $$ begin
     assert not exists(select 1 from public.households where id=current_setting('loom.manage.home')::uuid),'Confirmed household was deleted';
+    assert not exists(select 1 from loom_private.management_operations where payload::text like '%Management home%'),'Its name is not kept';
     assert exists(select 1 from public.households where id=current_setting('loom.manage.other')::uuid),'Other household remains';
     assert exists(select 1 from public.profiles where id='00000000-0000-4000-8000-000000007003'),'Global profile remains';
     assert exists(select 1 from loom_private.receipt_deletions where object_path=current_setting('loom.manage.photo')),'Receipt cleanup survives household deletion';

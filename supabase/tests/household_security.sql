@@ -103,6 +103,9 @@ set request.jwt.claim.sub='00000000-0000-4000-8000-000000000002';
 select public.record_settlement('00000000-0000-4000-8000-000000000300',current_setting('loom.test.home')::uuid,auth.uid(),'00000000-0000-4000-8000-000000000001',1000,'2026-11-02');
 select public.record_settlement('00000000-0000-4000-8000-000000000300',current_setting('loom.test.home')::uuid,auth.uid(),'00000000-0000-4000-8000-000000000001',1000,'2026-11-02');
 do $$begin
+    begin perform public.record_settlement(gen_random_uuid(),current_setting('loom.test.home')::uuid,auth.uid(),'00000000-0000-4000-8000-000000000001',1000,current_date+2);raise exception 'Future repayment accepted';
+    exception when raise_exception then if sqlerrm<>'Choose two people and a positive amount.' then raise;end if;end;
+    assert (select account_id=household_id from public.settlements),'An old app records it on the everyday account';
     assert (select count(*) from public.settlements)=1,'Repayment retry must be idempotent';
     assert (select sum(delta_minor) from public.household_ledger_entries where user_id=auth.uid())=-2000,'Partial repayment must reduce debt';
     assert (select sum(delta_minor) from public.household_ledger_entries)=0;
