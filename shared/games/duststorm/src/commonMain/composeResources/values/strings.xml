@@ -13,7 +13,7 @@
     <string name="duration">%1$d:%2$s</string>
     <string name="longest">Your longest night: %1$s</string>
     <string name="bright">Lights on</string>
-    <string name="bright_text">A sunny room and slower dust. No shame in it. Some shame.</string>
+    <string name="bright_text">A sunny room. No shame in it. Some shame.</string>
     <string name="level">Level %1$d</string>
     <string name="level_text">Pick one. They will wait. They have nowhere to be.</string>
     <string name="skip">Skip for 5 buttons</string>
