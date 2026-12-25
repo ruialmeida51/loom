@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.buttonbox.domain.play
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxShapeDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import kotlinx.coroutines.flow.map
@@ -42,14 +43,20 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
         return board.with(changes)
     }
 
-    /** Moves the loose buttons about until something can be matched. */
+    /**
+     * Moves the loose buttons about until something can be matched. When nothing helps, new
+     * ones are dealt, with as many knots and moths as before, because a drawer can ask for them.
+     */
     fun shake(board: BoxBoard, kinds: List<ButtonKindDomain>): BoxBoard {
         val loose = board.shape.cells.filter(board::canMove)
         repeat(MOST_TRIES) {
             val mixed = board.with(loose.zip(dice.shuffle(loose.map(board::get))).toMap())
             if (mixed.findMatches().isEmpty() && mixed.findMoves().isNotEmpty()) return mixed
         }
-        return deal(shape = board.shape, kinds = kinds).copy(patches = board.patches)
+        val dealt = deal(shape = board.shape, kinds = kinds).copy(patches = board.patches)
+        return BoxWrapDomain.entries.fold(dealt) { wrapped, wrap ->
+            wrapped.wrapped(count = board.wraps(wrap), wrap = wrap, dice = dice)
+        }
     }
 
     private fun fitting(

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check Loom's feature ownership, demo isolation, localization and Gradle boundaries."""
 from pathlib import Path
+import plistlib
 import re
 import xml.etree.ElementTree as ET
 
@@ -205,6 +206,11 @@ for english in (ROOT / 'shared').glob('**/src/commonMain/composeResources/values
         for key in set(source) & set(target):
             if source[key] != target[key]:
                 issues.append(f'{name}: placeholders differ for {key}')
+
+# Compose closes the app soon after launch without this key, and no iOS build notices.
+ios_info = plistlib.loads((ROOT / 'iosApp/iosApp/Info.plist').read_bytes())
+if ios_info.get('CADisableMinimumFrameDurationOnPhone') is not True:
+    issues.append('iosApp/iosApp/Info.plist: Compose needs CADisableMinimumFrameDurationOnPhone set to true')
 
 if issues:
     raise SystemExit('\n'.join(issues))

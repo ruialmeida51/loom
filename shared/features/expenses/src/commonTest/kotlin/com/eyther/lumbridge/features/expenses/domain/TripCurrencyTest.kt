@@ -20,6 +20,8 @@ class TripCurrencyTest {
     fun ratesAreNormalisedOrRejected() {
         assertEquals("1.1546", OriginalAmountDomain.normalizeRate(" 1,154600 "))
         assertEquals("2", OriginalAmountDomain.normalizeRate("2.0"))
+        // The server keeps ten decimals.
+        assertEquals("1.1546", OriginalAmountDomain.normalizeRate("1.1546000000"))
         assertEquals("0.0004", OriginalAmountDomain.normalizeRate("0.0004"))
         assertNull(OriginalAmountDomain.normalizeRate("0"))
         assertNull(OriginalAmountDomain.normalizeRate("abc"))

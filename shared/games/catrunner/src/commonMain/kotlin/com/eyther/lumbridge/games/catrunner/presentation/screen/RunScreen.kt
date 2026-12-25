@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,10 @@ fun RunScreen(
     onShop: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose what to play.
+    LaunchedEffect(state.ready) {
+        if (state.ready && state.run == null) onLeave()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPaused() }
     RunInnerScreen(
         run = state.run,

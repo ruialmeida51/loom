@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.shedwar.presentation.screen
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
@@ -24,6 +25,10 @@ fun ShedWarScreen(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val battle by viewModel.battle.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose what to play.
+    LaunchedEffect(state.loading) {
+        if (!state.loading && battle == null) onLeave()
+    }
     ShedWarInnerScreen(
         battle = battle,
         glance = state.glance,

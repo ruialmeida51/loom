@@ -18,7 +18,7 @@ class AuditProjectTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.copy = Path(folder.name)
         tracked = subprocess.run(
-            ['git', 'ls-files', '-co', '--exclude-standard', '--', '*.kt', '*.kts', '*.xml', 'tools'],
+            ['git', 'ls-files', '-co', '--exclude-standard', '--', '*.kt', '*.kts', '*.xml', '*.plist', 'tools'],
             cwd=ROOT, check=True, capture_output=True, text=True,
         ).stdout.splitlines()
         for name in tracked:
