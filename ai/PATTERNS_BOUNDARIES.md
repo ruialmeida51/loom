@@ -9,7 +9,9 @@ Authority: [engineering conventions](../AGENTS.md). Adapted from Plannot's
 - Core owns generic infrastructure/components, never household, shopping or financial concepts.
 - Screens collect state and own effects. InnerScreens take individual values/callbacks, never VMs/state bags.
 - Hosts own a navigator with its routes, one VM per screen and the sheet controllers. Pages that
-  share data share its stream, not a ViewModel. Older Hosts are being moved over (AGENTS.md).
+  share data share its stream, not a ViewModel. Two share one so that no page loads or locks apart
+  from the others: Money's chosen account (`BalancesHostViewModel`) and the household with its
+  invitation (`HouseholdDetailsScreenViewModel`).
 - Private inputState is authoritative; observeWith mirrors it into public state.
 - Reducers build from named oldState and are pure. No effects, clock reads or stale captured copies.
 - Data maps transport failures into typed AppError families. Only data checks HTTP/SQL codes or raw messages.

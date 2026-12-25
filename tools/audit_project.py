@@ -93,8 +93,8 @@ for source in (ROOT / 'shared').rglob('*.kt'):
             if screens != [source.stem]:
                 issues.append(f'Each destination needs its own matching screen file: {path}')
             viewmodels = source.parent.parent / 'viewmodel'
-            # Screens over one overview may share its ViewModel; the contract they take names it.
-            contract = re.search(r'viewModel:\s*(\w+Screen)ViewModelContract\b', text)
+            # Screens over one set of data may take their Host's ViewModel; the contract names it.
+            contract = re.search(r'viewModel:\s*(\w+(?:Screen|Host))ViewModelContract\b', text)
             owner = contract[1] if contract else source.stem
             if not (viewmodels / f'{owner}ViewModel.kt').is_file() or not (viewmodels / 'contracts' / f'{owner}ViewModelContract.kt').is_file():
                 issues.append(f'Screen needs a ViewModel and contract in its own feature: {path}')

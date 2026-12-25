@@ -298,6 +298,25 @@ class HouseRulesTest {
     }
 
     @Test
+    fun `a host owns a navigator`() {
+        val code = """
+            @Composable
+            fun MoneyHost() {
+                val navigator = remember(state) { Navigator(state = state) }
+            }
+            @Composable
+            private fun MoneySheetHost(navigator: Navigator) {
+                navigator.goBack()
+            }
+            @Composable
+            fun MoneyPage() = Unit
+            fun apiHost() = "example.com"
+        """.trimIndent()
+
+        assertEquals(1, HostOwnsNavigator(Config.empty).lint(code, compile = false).size)
+    }
+
+    @Test
     fun `no repositories`() {
         val code = "interface TaskRepository\nclass TaskDataSource\nobject FeedRepository"
 

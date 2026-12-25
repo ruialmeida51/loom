@@ -6,6 +6,7 @@ import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 private const val CORE_COMPONENTS = "com.eyther.lumbridge.core.presentation.components"
 private const val CORE_BOTTOM_SHEET = "$CORE_COMPONENTS.bottomsheet"
@@ -89,6 +90,27 @@ class NoSharedViewModelInScreen(config: Config) : Rule(
 
         if (expression.calleeName() == "koinViewModel" && namesOwner && isInScreen) {
             report(Finding(Entity.from(expression), description))
+        }
+    }
+}
+
+/** A Host is what moves between pages. One page, or a part of one, is a `Page` or a component. */
+class HostOwnsNavigator(config: Config) : Rule(
+    config,
+    "A Host owns a Navigator. Call one page a Page and a part of one by what it is.",
+) {
+
+    override fun visitNamedFunction(function: KtNamedFunction) {
+        super.visitNamedFunction(function)
+
+        val isHost = function.name.orEmpty().endsWith("Host") &&
+            function.annotationEntries.any { it.shortName?.asString() == "Composable" }
+        val ownsNavigator = function
+            .collectDescendantsOfType<KtCallExpression>()
+            .any { it.calleeName() == "Navigator" }
+
+        if (isHost && !ownsNavigator) {
+            report(Finding(Entity.atName(function), description))
         }
     }
 }

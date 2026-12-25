@@ -141,5 +141,6 @@ override fun onListSelected(id: String) {
   An `Inner…Screen` takes values, not the ViewModel, contract or whole state. **detekt**
 - `CircularProgressIndicator` stays in core's components and `ModalBottomSheet` in its bottom sheet
   package; use the loading button, a skeleton or `BottomSheetLayout`. **detekt**
+- A composable named `…Host` owns a `Navigator`; one destination is a `…Page`. **detekt**
 - `Instant.parse` belongs in a data mapper, inside the DataSource's error handling. **detekt**
 - No Repository classes. **detekt**
