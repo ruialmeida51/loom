@@ -21,7 +21,7 @@ Deploy `refresh-feed` and `household-worker`. Both implement their own authentic
 
 Apply `supabase/schedules.sql` after setting the SQL session variable `loom.project_url` to the project’s HTTPS API URL. It creates/retains a random secret in Vault, registers its hash, stores the two function URLs in Vault, and schedules household work every minute and feed refresh every 30 minutes. No worker secret is committed or returned.
 
-The worker looks only at bills due on the household's own date, and deletes notifications older than 30 days, at most 500 a run. It creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts. A household can follow 50 feeds. Stories older than 90 days are not saved, and a feed that refreshed loses those it has, so a source that publishes rarely can look empty.
+The worker looks only at bills due on the household's own date, and deletes notifications older than 30 days, at most 500 a run. Those that said a wish was removed stay: their event key keeps `let_go_of_hidden_wishes` from saying it again. It creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts. A household can follow 50 feeds. Stories older than 90 days are not saved, and a feed that refreshed loses those it has, except the ones it still lists (up to 100, as many as are read), so that none comes back as unread. A source that publishes rarely can look empty.
 
 ## Google sign-in
 
@@ -121,15 +121,38 @@ tasks. Apply it before distributing a build that offers monthly chores. Older bu
 recurrence they do not know, so those chores keep `recurrence = 'weekly'` for them; completing one
 from any build still moves it by its real interval.
 
-`set_task_completed` completes or reopens a task and answers whether it applied: false means the
-task was moved or completed meanwhile. `complete_task` does the same without an answer, for builds
-up to 4.0.34. Reopening a task takes back its latest completion.
+`set_task_completed` completes or reopens a task and answers whether it applied. False means the
+date sent is no longer the task's: somebody moved it, or completed that occurrence of a repeating
+task. The person who completed it gets true when they ask again after a lost answer. Completing a
+one-off task does not change its date, so ticking one that somebody else already ticked also answers
+true. `complete_task` does the same without an answer, for builds up to 4.0.34. Reopening a task
+takes back its latest completion.
 
 ## Writing at the same time
 
-A function that changes several rows locks the household before its lists, items, accounts or bills, so
-two writes cannot each wait for the other. An edit sent
-again after a lost answer succeeds when the stored version is the next one and nothing else differs.
+Two writes that lock the same rows in a different order can each wait for the other. These functions
+lock the household first, and then their own rows:
+
+- Shopping: saving and deleting lists, saving items and groups, `insert_shopping_item_after`,
+  `reorder_shopping_items` and `remove_completed_shopping_items`.
+- Money: `save_expense_account`, `save_expense_account_with_icon`, `save_account_expense`,
+  `record_account_settlement`, `save_account_settlement`, `save_account_guest`, `remove_account_guest`,
+  and saving, pausing, resuming, cancelling and deleting a recurring bill. The worker does the same for
+  a household with a bill due.
+- The household: its picture, members, invitations and deletion.
+
+These do not lock the household themselves, and start with their own rows: `delete_expense_account`,
+`delete_account_expense`, `delete_account_settlement`, `save_expense_receipt`, `set_expense_account_icon`,
+`set_task_completed`, `complete_reminder`, and those of savings, wishlists, dinners, house notes and feeds.
+Lock the household first in a new function that changes several kinds of rows, and never lock it after
+an account, bill, list or item.
+
+An edit sent again after a lost answer succeeds for expense accounts, expenses, recurring bills and
+savings goals when the stored version is the next one and nothing else differs. Payments, guests,
+shopping lists and items accept one that is already as asked, whatever its version. Wishes, gift ideas,
+house notes and meals do not: there the person is told that it changed. `save_expense_account_with_icon`
+refuses a repeated save whose icon is not the stored one.
+
 `save_expense_account_with_icon` saves an account's name and icon together; `save_expense_account`
 and `set_expense_account_icon` stay for builds up to 4.0.34.
 
@@ -208,9 +231,9 @@ who took an owner's wish, and that anyone did, until the givers choose to show i
 Anything new that touches `wish_claims` must keep that true for errors, notifications and activity as
 well.
 
-`game_scores` holds one number for each person and game, their best, readable by the household. It is
-written through `save_game_score`, which never lowers it. Nothing else about playing is stored. Apply
-it before distributing a build with high scores.
+`game_scores` holds one number for each household, person and game, their best there, readable by
+the household. It is written through `save_game_score`, which never lowers it. Nothing else about
+playing is stored. Apply it before distributing a build with high scores.
 
 `household_activity` gathers What's new from records the household can already read, and never from
 wishlists. The household worker also books monthly savings and sends savings and birthday reminders,

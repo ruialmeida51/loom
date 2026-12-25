@@ -6,6 +6,8 @@ This describes the current Android implementation. Reconcile it with the current
 | --- | --- | --- |
 | Email address, account ID, display name and Google-provided profile information when using Google sign-in | Authentication, account management, household membership and member identification. | Required for the signed-in service. |
 | Shopping lists, reminders, household names, invitations, RSS URLs and read state | Shared household features, feed delivery and personalization within the app. These are user content/other app data; text may include personal information. | Feature-dependent; users choose which content to add. |
+| Who finished which chore, and when | Whose turn is next, and What's new for the household. | Saved when a chore is ticked; reopening it removes its latest record. |
+| Names of guests in a trip or event account: people without a Loom account, typed by a member | Splitting what they paid or owe, shown to the people in the household. | Optional; removing a guest keeps the name with the expenses they were part of. |
 | Expense descriptions, amounts, participants, balances, repayments and statement snapshots | Financial recordkeeping and household splitting. No bank account, card number, payment execution or credit assessment is implemented. | Optional financial features. |
 | Phone number for MB Way, Revolut username and PayPal username | Shown to the people in the same household so they can pay each other back in those apps. Loom makes no payment and does not check them. Sharing stops when the person leaves the household. | Optional; each is typed by the person and can be cleared. Declare Phone number under Personal info, and the usernames under Other info if Play's current definition includes them. |
 | Birthdays (day and month only), wishes, private gift ideas, dinner plans, savings goals and house notes, which may hold contacts, a Wi-Fi password or where a key is | Shared household features. Wishes hide who took them from their owner; gift ideas are private until shared. Declare Date of birth handling under Other info if Play's current definition includes a day and month without a year. | Optional features; users choose what to add. |
@@ -40,8 +42,8 @@ Receipt permissions use the system image picker and an external camera on Androi
 
 Most household content stays until somebody deletes it, or the household. These go by themselves:
 
-- Notifications and their delivery records: 30 days. The worker deletes at most 500 a minute.
-- News stories and their read marks: 90 days after the story was published, the next time its feed refreshes.
+- Notifications and their delivery records: 30 days. The worker deletes at most 500 a minute. The ones that say a wish was removed stay, so that the same person is not told twice.
+- News stories and their read marks: 90 days after the story was published, the next time its feed refreshes, unless the feed still lists them.
 - Replaced or unattached pictures and receipts: as soon as the cleanup queue reaches them.
 
-A deleted household leaves a record that it was deleted, with the household's and the person's identifiers and the time, but not its name.
+A deleted household leaves its management records (`loom_private.management_operations`) behind: that it was deleted, and every earlier change of role, member who left or was removed, and invitation that was replaced or revoked. Each holds the identifiers of the household, of who did it and of the member or invitation concerned, and the time. None holds a name or an invitation code.

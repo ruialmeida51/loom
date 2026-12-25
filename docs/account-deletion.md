@@ -33,7 +33,7 @@ Tables are in `public` unless a schema is named. Several have no foreign key to 
 
 | Where | What |
 | --- | --- |
-| `push_devices` (`loom_private.notification_deliveries` follow), `notification_preferences`, `notifications` | Phones, choices and messages sent to them |
+| `push_devices` (`loom_private.notification_deliveries` follow), `notification_preferences`, `notifications` | Phones, choices and messages sent to them. Also delete the birthday reminders others received about them: their `event_key` is `birthday:<the person's UUID>:…`. The worker removes those after 30 days |
 | `payment_handles` | MB Way phone number, Revolut and PayPal usernames |
 | `wishlist_profiles` | Birthday, reminder choice and who may not see their list. Also take their UUID out of `hidden_from` on other people's rows |
 | `wishes` by them (`wish_claims` on those follow), `wish_claims` by them on other people's wishes | Their wishes, and what they took |
@@ -47,6 +47,7 @@ Tables are in `public` unless a schema is named. Several have no foreign key to 
 - `profiles.avatar_path`: note the path, clear it and delete the object from the `pictures` bucket through the Storage API. The column only changes through `set_profile_picture` or with `loom.picture_write` set to `on` in the transaction. If the path is only queued in `loom_private.picture_deletions`, confirm the worker emptied the queue.
 - `households.image_path`, when the household is deleted, in the same bucket. If the household stays and the person asks for a picture they added, clear it the same way.
 - Receipts are step 5.
+- Every file that stays, such as a shared receipt or a household picture, still names who uploaded it: `storage.objects.owner_id` (and the older `owner`) holds their UUID. Clear it on the files that are kept.
 
 **Shared records that name the person**
 
@@ -54,12 +55,12 @@ Decide with step 4 whether each is deleted or kept under the deleted-member labe
 
 - Money: `expenses`, `expense_shares`, `split_values`, `settlements`, `recurring_expenses` (also the UUIDs in `shares`), `expense_accounts`, `expense_account_members`, `expense_account_guests` (names of people without an account), and the snapshots of step 6.
 - Savings: `savings_goals` and `savings_entries`, whose `note` is free text.
-- Home: `house_notes` (contacts, Wi-Fi passwords and other free text), `tasks` (`assignee_id`, and the UUIDs in `rotation`), `task_completions`, `dinner_days.cook_id`, `dinner_meals` (`created_by`, and the UUIDs in `loved_by`), `shopping_items.created_by` and `feed_subscriptions.created_by`.
+- Home: `house_notes` (contacts, Wi-Fi passwords and other free text), `tasks` (`created_by`, `assignee_id`, and the UUIDs in `rotation`), `task_completions`, `dinner_days.cook_id`, `dinner_meals` (`created_by`, and the UUIDs in `loved_by`), `shopping_items.created_by` and `feed_subscriptions.created_by`.
 - Membership: `households.created_by` and `household_members`.
 
 **Records of the service**
 
-- `loom_private.management_operations` keeps who left, was removed or deleted a household, by UUID in `actor_id`, `payload` and `result`. It no longer holds household names. Delete the person's rows; they only answer a repeated request.
+- `loom_private.management_operations` keeps who left, was removed, was made an owner or a member again, replaced or revoked an invitation, or deleted a household. The person's UUID is in `actor_id` or in `payload` as `member_id`; `payload` and `result` can also hold an invitation's UUID. The rows stay after the household is deleted. It no longer holds household names. Delete the person's rows; they only answer a repeated request.
 - `loom_legacy` holds the tables of the first prototype, archived and unreachable from the app. Search every table there for the person's UUID and email and delete what is found.
 
 ## Respond and retain minimally
