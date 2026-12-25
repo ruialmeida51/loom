@@ -19,6 +19,7 @@ import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
+import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
@@ -99,6 +100,9 @@ class ShoppingScreenViewModel(
         get() = reorders.values.fold(emptyMap()) { all, list -> all + list.positions }
     private val reorderMutex = Mutex()
     private var acknowledgedItems: Map<String, ShoppingItemDomain> = emptyMap()
+
+    // Those already saved when the current load started, so what it answers is newer than them.
+    private var settledItems: Map<String, ShoppingItemDomain> = emptyMap()
     private var editingList: ShoppingListDomain? = null
     private var requestIds: List<String> = emptyList()
     private var newListId: String = newId()
@@ -138,19 +142,20 @@ class ShoppingScreenViewModel(
         .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
+                    settledItems = acknowledgedItems
                     getShoppingStreamUseCase()
                         .delayFirstAtLeast(
                             enabled = state.value.loading || state.value.refreshing,
                         )
                         .map { result ->
                             when (result) {
-                                is AppResult.Failure -> result
+                                is AppResult.Failure -> {
+                                    // Trying again loads everything from the start.
+                                    settledItems = acknowledgedItems
+                                    result
+                                }
                                 is AppResult.Success -> {
-                                    val remoteItems = result.value.items.associateBy { it.id }
-                                    acknowledgedItems = acknowledgedItems.filter { (id, item) ->
-                                        result.value.lists.any { it.id == item.listId } &&
-                                            (remoteItems[id]?.version ?: -1) < item.version
-                                    }
+                                    dropLoadedItems(loaded = result.value)
                                     val retainedIds = acknowledgedItems.keys
                                     val merged = result.value.copy(
                                         items = result.value.items.filterNot {
@@ -195,6 +200,22 @@ class ShoppingScreenViewModel(
         }
 
     override val state = mutableState.asStateFlow()
+
+    /**
+     * Keeps only the saved items that [loaded] may have been read too early to hold. One that
+     * somebody else removed since is missing too, but its history or a new load tells them apart.
+     */
+    private fun dropLoadedItems(loaded: ShoppingSnapshotDomain) {
+        val live = loaded.items.associateBy { it.id }
+        val removed = loaded.history.associateBy { it.id }
+        acknowledgedItems = acknowledgedItems.filter { (id, item) ->
+            val known = live[id] ?: removed[id]
+            loaded.lists.any { it.id == item.listId } &&
+                settledItems[id]?.version != item.version &&
+                (known == null || known.version < item.version)
+        }
+        settledItems = emptyMap()
+    }
 
     override fun onClearBasketRequested() {
         logManager.debug(TAG, "📝 onClearBasketRequested()")
@@ -678,13 +699,15 @@ class ShoppingScreenViewModel(
                 editingItemId = null,
             )
         }
-        val item = state.value.snapshot.items.firstOrNull { it.id == id } ?: return
-        if (name.isNotEmpty() && name != item.name)
-            saveItem(
-                item = item.copy(name = name),
-                message = TextResource.Resource(Res.string.item_updated),
-                showUndo = false,
-            )
+        if (name.isEmpty()) return
+        whenSaved(id = id) { item ->
+            if (name != item.name)
+                saveItem(
+                    item = item.copy(name = name),
+                    message = TextResource.Resource(Res.string.item_updated),
+                    showUndo = false,
+                )
+        }
     }
 
     override fun onDraftNameChanged(value: String) {
@@ -839,6 +862,7 @@ class ShoppingScreenViewModel(
             }
             val result = addShoppingItemsUseCase(items)
             if (result is AppResult.Success) {
+                acknowledgedItems = acknowledgedItems + result.value.associateBy { it.id }
                 trackAnalyticsEventUseCase(
                     event = AnalyticsEventDomain.ActionCompleted(
                         action = AnalyticsActionDomain.SHOPPING_ITEMS_ADDED,
@@ -876,10 +900,13 @@ class ShoppingScreenViewModel(
     override fun onToggleItem(item: ShoppingItemDomain) {
         logManager.debug(TAG, "📝 onToggleItem(item(${item.id}))")
 
-        saveItem(
-            item = item.copy(checked = !item.checked),
-            message = TextResource.Resource(Res.string.item_updated),
-        )
+        whenSaved(id = item.id) { current ->
+            if (current.checked == item.checked)
+                saveItem(
+                    item = current.copy(checked = !item.checked),
+                    message = TextResource.Resource(Res.string.item_updated),
+                )
+        }
     }
 
     override fun onRemoveItem(item: ShoppingItemDomain) {
@@ -1236,6 +1263,28 @@ class ShoppingScreenViewModel(
         }
     }
 
+    /** Runs [action] on the item once nothing it changes along with is still being saved. */
+    private fun whenSaved(id: String, action: (item: ShoppingItemDomain) -> Unit) {
+        val item = state.value.snapshot.items.firstOrNull { it.id == id } ?: return
+        if (!state.value.isSaving(item)) {
+            action(item)
+            return
+        }
+        launch {
+            var current: ShoppingItemDomain? = item
+            // Another one that waited may have started saving first.
+            while (current != null && state.value.isSaving(current)) {
+                val waiting: ShoppingItemDomain = current
+                state.first { !it.isSaving(waiting) }
+                current = state.value.snapshot.items.firstOrNull { it.id == id }
+            }
+            current?.let(action)
+        }
+    }
+
+    private fun ShoppingState.isSaving(item: ShoppingItemDomain): Boolean =
+        busy || snapshot.groupFor(item).any { it.id in savingItemIds }
+
     private fun saveItem(
         item: ShoppingItemDomain,
         message: TextResource,
@@ -1349,6 +1398,7 @@ class ShoppingScreenViewModel(
 
         launch {
             val result = saveShoppingListUseCase(list)
+            val isNew = state.value.snapshot.lists.none { it.id == list.id }
 
             mutableState.update { oldState ->
                 when (result) {
@@ -1362,7 +1412,11 @@ class ShoppingScreenViewModel(
                             busy = false,
                             showListForm = false,
                             selectedListId = snapshot.resolveActiveListId(
-                                preferredId = result.value.id,
+                                preferredId = if (isNew) {
+                                    result.value.id
+                                } else {
+                                    oldState.selectedListId
+                                },
                             ),
                             snapshot = snapshot,
                         )
@@ -1375,7 +1429,7 @@ class ShoppingScreenViewModel(
                         )
                 }
             }
-            if (result is AppResult.Success) {
+            if (result is AppResult.Success && isNew) {
                 val selectionResult = selectShoppingListUseCase(id = result.value.id)
                 if (selectionResult is AppResult.Failure)
                     mutableState.update { oldState ->
