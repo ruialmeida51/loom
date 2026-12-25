@@ -1409,7 +1409,7 @@ class ShoppingScreenViewModel(
 
         launch {
             val result = saveShoppingListUseCase(list)
-            val isNew = state.value.snapshot.lists.none { it.id == list.id }
+            val isNew = list.version == 0L
 
             mutableState.update { oldState ->
                 when (result) {

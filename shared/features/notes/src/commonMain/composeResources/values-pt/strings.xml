@@ -44,8 +44,8 @@
     <string name="activity_took">%1$s tirou dinheiro de %2$s</string>
     <string name="activity_you_joined">Entraste na casa</string>
     <string name="activity_joined">%1$s entrou na casa</string>
-    <string name="activity_former_target">um antigo membro</string>
-    <string name="activity_former_actor">Um antigo membro</string>
+    <string name="activity_unknown_target">alguém</string>
+    <string name="activity_unknown_actor">Alguém</string>
     <plurals name="activity_you_shopping">
         <item quantity="one">Adicionaste %2$s às compras</item>
         <item quantity="other">Adicionaste %1$d coisas para comprar</item>

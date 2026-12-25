@@ -20,14 +20,14 @@ import com.eyther.lumbridge.features.notes.domain.model.HouseActivityKindDomain
 import com.eyther.lumbridge.features.notes.generated.resources.Res
 import com.eyther.lumbridge.features.notes.generated.resources.activity_chore
 import com.eyther.lumbridge.features.notes.generated.resources.activity_expense
-import com.eyther.lumbridge.features.notes.generated.resources.activity_former_actor
-import com.eyther.lumbridge.features.notes.generated.resources.activity_former_target
 import com.eyther.lumbridge.features.notes.generated.resources.activity_joined
 import com.eyther.lumbridge.features.notes.generated.resources.activity_payment
 import com.eyther.lumbridge.features.notes.generated.resources.activity_payment_you
 import com.eyther.lumbridge.features.notes.generated.resources.activity_saved
 import com.eyther.lumbridge.features.notes.generated.resources.activity_shopping
 import com.eyther.lumbridge.features.notes.generated.resources.activity_took
+import com.eyther.lumbridge.features.notes.generated.resources.activity_unknown_actor
+import com.eyther.lumbridge.features.notes.generated.resources.activity_unknown_target
 import com.eyther.lumbridge.features.notes.generated.resources.activity_you_chore
 import com.eyther.lumbridge.features.notes.generated.resources.activity_you_expense
 import com.eyther.lumbridge.features.notes.generated.resources.activity_you_joined
@@ -77,7 +77,7 @@ fun HouseActivityRow(item: HouseActivityUi, modifier: Modifier = Modifier) {
 
 @Composable
 private fun activityText(item: HouseActivityUi): String {
-    val actor = item.actor.shownName(former = Res.string.activity_former_actor)
+    val actor = item.actor.shownName(unknown = Res.string.activity_unknown_actor)
     val subject = item.activity.subject
     return when (item.activity.kind) {
         HouseActivityKindDomain.EXPENSE ->
@@ -96,12 +96,12 @@ private fun activityText(item: HouseActivityUi): String {
 }
 
 @Composable
-private fun MemberDomain?.shownName(former: StringResource): String =
-    this?.name?.ifBlank { null } ?: stringResource(former)
+private fun MemberDomain?.shownName(unknown: StringResource): String =
+    this?.name?.ifBlank { null } ?: stringResource(unknown)
 
 @Composable
 private fun paymentText(item: HouseActivityUi, actor: String): String {
-    val target = item.target.shownName(former = Res.string.activity_former_target)
+    val target = item.target.shownName(unknown = Res.string.activity_unknown_target)
     return when {
         item.actorIsUser -> stringResource(Res.string.activity_you_payment, target)
         item.targetIsUser -> stringResource(Res.string.activity_payment_you, actor)
