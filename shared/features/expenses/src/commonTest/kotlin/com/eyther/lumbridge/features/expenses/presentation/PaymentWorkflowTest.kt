@@ -5,7 +5,7 @@ import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.expenses.data.fixtures.PaymentWorkflowFixture
 import com.eyther.lumbridge.features.expenses.domain.errors.SettlementError
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import kotlin.test.Test
@@ -33,7 +33,7 @@ class PaymentWorkflowTest {
     fun archivedAccountsKeepBalancesReadableWithoutOfferingARecordPaymentAction() {
         val fixture = PaymentWorkflowFixture()
         val active =
-            ExpensesState(
+            BalancesHostState(
                 userId = fixture.references.context.userId,
                 account = fixture.references.account,
                 members = fixture.references.members,

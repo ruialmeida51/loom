@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,7 +13,7 @@ import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.U
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun StartupConsentHost(content: @Composable () -> Unit) {
+internal fun StartupConsent(content: @Composable () -> Unit) {
     val sheetViewModelOwner = rememberHostViewModelStoreOwner()
     val viewModel: UsageDataConsentScreenViewModelContract = koinViewModel(
         viewModelStoreOwner = sheetViewModelOwner,

@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterAccountBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
@@ -15,15 +16,11 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBot
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
-import com.eyther.lumbridge.features.account.presentation.components.bottomsheet.NicknameBottomSheet
-import com.eyther.lumbridge.features.account.presentation.components.bottomsheet.PaymentDetailsBottomSheet
 import com.eyther.lumbridge.features.account.presentation.screen.AccountScreen
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.legal.domain.usecase.GetLegalDocumentsUseCase
 import com.eyther.lumbridge.features.settings.domain.model.NotificationPermissionDomain
-import com.eyther.lumbridge.features.settings.presentation.screen.NotificationsPrimeScreen
-import com.eyther.lumbridge.features.settings.presentation.screen.UsageDataConsentScreen
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.NotificationsPrimeScreenViewModelContract
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.UsageDataConsentScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
@@ -33,7 +30,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun AccountHost(
+internal fun AccountPage(
     viewModel: AccountScreenViewModelContract,
     email: String,
     onBack: () -> Unit,
@@ -76,37 +73,12 @@ internal fun AccountHost(
             else -> controller.hideBottomSheet()
         }
     }
-    controller.registerBottomSheet<AccountSheets.Nickname> {
-        NicknameBottomSheet(
-            nickname = state.nickname,
-            error = state.nicknameError,
-            busy = state.busy,
-            canSave = state.canSaveNickname,
-            onChanged = viewModel::onNicknameChanged,
-            onSave = viewModel::onSaveNickname,
-            onClose = viewModel::onCloseNickname,
-        )
-    }
-    controller.registerBottomSheet<AccountSheets.PaymentDetails> {
-        PaymentDetailsBottomSheet(
-            mbwayPhone = state.mbwayPhone,
-            revolutUsername = state.revolutUsername,
-            paypalUsername = state.paypalUsername,
-            error = state.paymentError,
-            busy = state.busy,
-            onMbwayPhone = viewModel::onMbwayPhoneChanged,
-            onRevolutUsername = viewModel::onRevolutUsernameChanged,
-            onPaypalUsername = viewModel::onPaypalUsernameChanged,
-            onSave = viewModel::onSavePaymentDetails,
-            onClose = viewModel::onClosePaymentDetails,
-        )
-    }
-    controller.registerBottomSheet<AccountSheets.UsageData> {
-        UsageDataConsentScreen(viewModel = consentViewModel)
-    }
-    controller.registerBottomSheet<AccountSheets.Notifications> {
-        NotificationsPrimeScreen(viewModel = notificationViewModel)
-    }
+    RegisterAccountBottomSheets(
+        controller = controller,
+        viewModel = viewModel,
+        consentViewModel = consentViewModel,
+        notificationViewModel = notificationViewModel,
+    )
     BottomSheetLayout(
         controller = controller,
         dismissEnabled = !state.busy &&

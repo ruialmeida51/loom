@@ -8,7 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -86,7 +86,7 @@ class LedgerPagingTest {
     @Test
     fun theLedgerListUsesTheSameOrderTheServerPagesIn() {
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = LedgerFixtureDataSource.account,
                 expenses = listOf(expense("b", secondsAgo = 5), expense("late", secondsAgo = 9)),

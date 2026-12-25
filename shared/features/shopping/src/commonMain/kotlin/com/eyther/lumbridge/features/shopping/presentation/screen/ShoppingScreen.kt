@@ -196,6 +196,15 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             onDismiss = viewModel::onRemoveItemCancelled,
         )
     }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_list",
+            onConfirm = viewModel::onConfirmDeleteList,
+            onDismiss = viewModel::onCancelDeleteList,
+        )
+    }
 }
 
 @Composable

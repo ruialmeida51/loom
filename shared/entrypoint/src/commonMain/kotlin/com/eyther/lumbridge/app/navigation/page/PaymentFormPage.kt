@@ -1,8 +1,8 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
-import com.eyther.lumbridge.core.domain.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterPaymentFormBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.model.sheet.PaymentFormSheets
@@ -10,7 +10,6 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
-import com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet.ExpenseDateBottomSheet
 import com.eyther.lumbridge.features.expenses.presentation.screen.PaymentFormScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
@@ -21,7 +20,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun PaymentFormHost(
+internal fun PaymentFormPage(
     accountId: String,
     paymentId: String?,
     suggestion: SuggestedSettlementDomain?,
@@ -39,18 +38,9 @@ internal fun PaymentFormHost(
         )
     }
     val formState by viewModel.state.platformCollectAsStateOnStart()
-    val sheets = rememberBottomSheetController()
-    sheets.registerBottomSheet<PaymentFormSheets.Date> {
-        ExpenseDateBottomSheet(
-            date = formState.occurredOn ?: today(),
-            onSelected = { date ->
-                viewModel.onDateChanged(date)
-                sheets.hideBottomSheet()
-            },
-            onClose = sheets::hideBottomSheet,
-        )
-    }
-    BottomSheetLayout(controller = sheets, dismissEnabled = !formState.busy, onDismissed = {}) {
+    val controller = rememberBottomSheetController()
+    RegisterPaymentFormBottomSheets(controller = controller, viewModel = viewModel)
+    BottomSheetLayout(controller = controller, dismissEnabled = !formState.busy, onDismissed = {}) {
         FlowScaffold(
             title = stringResource(
                 if (paymentId == null) Res.string.flow_record_payment
@@ -63,7 +53,7 @@ internal fun PaymentFormHost(
                 viewModel = viewModel,
                 onSaved = onSaved,
                 onAlreadySaved = onAlreadySaved,
-                onChooseDate = { sheets.showBottomSheet(PaymentFormSheets.Date) },
+                onChooseDate = { controller.showBottomSheet(PaymentFormSheets.Date) },
             )
         }
     }

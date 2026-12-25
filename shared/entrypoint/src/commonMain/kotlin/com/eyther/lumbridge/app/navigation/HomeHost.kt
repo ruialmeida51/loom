@@ -15,13 +15,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterShoppingBottomSheets
+import com.eyther.lumbridge.app.navigation.components.TaskSheetsLayout
 import com.eyther.lumbridge.app.navigation.model.HomeDestination
-import com.eyther.lumbridge.app.navigation.sheet.ShoppingSheetHost
-import com.eyther.lumbridge.app.navigation.sheet.TasksSheetHost
+import com.eyther.lumbridge.app.navigation.model.sheet.ShoppingSheets
+import com.eyther.lumbridge.app.navigation.page.ExpenseFormPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.home.presentation.screen.HomeScreen
@@ -65,7 +70,7 @@ internal fun HomeHost(
             HomeDestination.Home ->
                 Scaffold(topBar = portalToolbar) { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
-                        TasksSheetHost(
+                        TaskSheetsLayout(
                             viewModel = quickTaskViewModel,
                             timeZone = context.timeZone,
                             snackbarBottomPadding = FloatingActionContentPadding,
@@ -93,7 +98,7 @@ internal fun HomeHost(
                             )
                         }
                         // Loads Shopping's own data only once someone adds an item from here.
-                        if (hostsItemSheet) QuickItemHost(requests = itemRequests)
+                        if (hostsItemSheet) QuickItemForm(requests = itemRequests)
                     }
                 }
             HomeDestination.Feed -> FeedHost(onBack = navigator::goBack)
@@ -104,7 +109,7 @@ internal fun HomeHost(
                     else onPlan()
                 }
             is HomeDestination.ExpenseForm ->
-                ExpenseFormHost(
+                ExpenseFormPage(
                     accountId = key.accountId,
                     expenseId = null,
                     onBack = navigator::goBack,
@@ -120,14 +125,24 @@ internal fun HomeHost(
 
 /** Shopping's add form over Home, writing to the list Shopping has selected. */
 @Composable
-private fun QuickItemHost(requests: ReceiveChannel<Unit>) {
+private fun QuickItemForm(requests: ReceiveChannel<Unit>) {
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
     val state by viewModel.state.platformCollectAsStateOnStart()
     // Each tap is received once, so coming back to Home does not open the sheet again.
     LaunchedEffect(requests) {
         for (request in requests) viewModel.onAddSheetVisibilityChanged(true)
     }
-    ShoppingSheetHost(viewModel = viewModel) {
+    val controller = rememberBottomSheetController()
+    RegisterShoppingBottomSheets(controller = controller, viewModel = viewModel)
+    HandleBottomSheet(
+        controller = controller,
+        sheet = if (state.showAdd) ShoppingSheets.ShoppingItem else null,
+    )
+    BottomSheetLayout(
+        controller = controller,
+        dismissEnabled = !state.busy,
+        onDismissed = { viewModel.onAddSheetVisibilityChanged(false) },
+    ) {
         Box(Modifier.fillMaxSize()) {
             SuccessSnackbar(
                 modifier = Modifier

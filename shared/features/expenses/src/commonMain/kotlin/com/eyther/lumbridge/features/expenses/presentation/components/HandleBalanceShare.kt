@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.eyther.lumbridge.core.presentation.share.rememberTextSharer
 import com.eyther.lumbridge.features.expenses.presentation.mapper.balanceShareText
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 
 /** Sends the account's balances once the ViewModel has everything the message needs. */
 @Composable
-internal fun HandleBalanceShare(state: ExpensesState, onHandled: () -> Unit) {
+internal fun HandleBalanceShare(state: BalancesHostState, onHandled: () -> Unit) {
     val share = rememberTextSharer()
     LaunchedEffect(state.shareRequest) {
         val request = state.shareRequest ?: return@LaunchedEffect

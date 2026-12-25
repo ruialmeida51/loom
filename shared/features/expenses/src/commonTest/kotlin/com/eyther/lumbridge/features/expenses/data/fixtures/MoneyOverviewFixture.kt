@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
-import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -21,7 +20,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUse
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
@@ -76,12 +75,10 @@ class MoneyOverviewFixture {
         }
     }
 
-    fun viewModel(
-        savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    ): ExpensesScreenViewModel {
+    fun viewModel(): BalancesHostViewModel {
         val getSelectedAccount = GetSelectedExpenseAccountStreamUseCase(accounts)
         val getMembers = GetMembersUseCase(household)
-        return ExpensesScreenViewModel(
+        return BalancesHostViewModel(
             getAccountLedgerStreamUseCase = GetAccountLedgerStreamUseCase(
                 expenseDataSource = expenses,
                 getAccountBalancesStreamUseCase = GetAccountBalancesStreamUseCase(expenses),
@@ -113,7 +110,6 @@ class MoneyOverviewFixture {
             ),
             context = references.context,
             logManager = LogManager(),
-            savedStateHandle = savedStateHandle,
         )
     }
 

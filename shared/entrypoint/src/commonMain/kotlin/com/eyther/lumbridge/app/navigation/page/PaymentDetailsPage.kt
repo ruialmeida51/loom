@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,7 +13,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun PaymentDetailsHost(
+internal fun PaymentDetailsPage(
     accountId: String,
     paymentId: String,
     contentRevision: Int,

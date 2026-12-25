@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
@@ -11,7 +11,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-internal fun ReceiptViewerHost(accountId: String, expenseId: String, onBack: () -> Unit) {
+internal fun ReceiptViewerPage(accountId: String, expenseId: String, onBack: () -> Unit) {
     val viewModel: ReceiptViewerScreenViewModelContract = koinViewModel {
         parametersOf(
             ReceiptViewerScreenViewModelContract.Params(

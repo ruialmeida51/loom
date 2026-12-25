@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.app.navigation
 
-import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalUriHandler
@@ -12,6 +11,7 @@ import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomai
 import com.eyther.lumbridge.features.authentication.presentation.screen.SessionScreen
 import com.eyther.lumbridge.features.authentication.presentation.viewmodel.contracts.SessionScreenViewModelContract
 import com.eyther.lumbridge.features.diagnostics.domain.datasource.DiagnosticsDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.legal.domain.usecase.GetLegalDocumentsUseCase
 import org.koin.compose.koinInject
@@ -21,7 +21,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * Composes the navigation graphs; the authentication feature owns session and household lifecycle.
  */
 @Composable
-fun LauncherHost() {
+fun LoomLauncher() {
     val viewModel: SessionScreenViewModelContract = koinViewModel()
     val legalDocuments: GetLegalDocumentsUseCase = koinInject()
     val access: SupabaseAccess = koinInject()

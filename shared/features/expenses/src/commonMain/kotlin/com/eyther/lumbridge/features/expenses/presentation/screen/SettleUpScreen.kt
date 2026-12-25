@@ -51,7 +51,7 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.mapper.reminderShareText
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +64,7 @@ private val PiggyWidth = 96.dp
  */
 @Composable
 fun SettleUpScreen(
-    viewModel: ExpensesScreenViewModelContract,
+    viewModel: BalancesHostViewModelContract,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()

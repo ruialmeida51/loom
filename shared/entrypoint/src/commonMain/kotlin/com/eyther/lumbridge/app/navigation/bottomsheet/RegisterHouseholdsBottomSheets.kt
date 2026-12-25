@@ -1,10 +1,8 @@
-package com.eyther.lumbridge.app.navigation.sheet
+package com.eyther.lumbridge.app.navigation.bottomsheet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdsSheets
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.presentation.components.bottomsheet.HouseholdsBottomSheet
@@ -13,8 +11,8 @@ import kotlinx.collections.immutable.ImmutableList
 
 /** The household chooser, over whichever tab the name was tapped on. */
 @Composable
-internal fun HouseholdsSheetHost(
-    visible: Boolean,
+internal fun RegisterHouseholdsBottomSheets(
+    controller: BottomSheetController,
     choices: ImmutableList<HouseholdChoiceUi>,
     currentHouseholdId: String?,
     loading: Boolean,
@@ -24,14 +22,7 @@ internal fun HouseholdsSheetHost(
     onJoin: () -> Unit,
     onRetry: () -> Unit,
     onDismissError: () -> Unit,
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
 ) {
-    val controller = rememberBottomSheetController()
-    LaunchedEffect(visible) {
-        if (visible) controller.showBottomSheet(HouseholdsSheets.Chooser)
-        else controller.hideBottomSheet()
-    }
     controller.registerBottomSheet<HouseholdsSheets.Chooser> {
         HouseholdsBottomSheet(
             choices = choices,
@@ -45,10 +36,4 @@ internal fun HouseholdsSheetHost(
             onDismissError = onDismissError,
         )
     }
-    BottomSheetLayout(
-        controller = controller,
-        dismissEnabled = true,
-        onDismissed = onDismiss,
-        content = content,
-    )
 }

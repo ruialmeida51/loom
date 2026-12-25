@@ -1,12 +1,9 @@
-package com.eyther.lumbridge.app.navigation.sheet
+package com.eyther.lumbridge.app.navigation.bottomsheet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.model.sheet.ShoppingSheets
-import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingFavoritesBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingItemBottomSheet
@@ -15,25 +12,13 @@ import com.eyther.lumbridge.features.shopping.presentation.components.bottomshee
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingMoveBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 
+/** An item, the lists, the name of one, the favourites, and moving an item to another list. */
 @Composable
-internal fun ShoppingSheetHost(
+internal fun RegisterShoppingBottomSheets(
+    controller: BottomSheetController,
     viewModel: ShoppingScreenViewModelContract,
-    content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val controller = rememberBottomSheetController()
-    val requestedSheet = when {
-        state.showListForm -> ShoppingSheets.ShoppingListName
-        state.showLists -> ShoppingSheets.ShoppingLists
-        state.showAdd -> ShoppingSheets.ShoppingItem
-        state.showFavorites -> ShoppingSheets.ShoppingFavorites
-        state.movingItem != null -> ShoppingSheets.ShoppingMove
-        else -> null
-    }
-    LaunchedEffect(requestedSheet) {
-        if (requestedSheet == null) controller.hideBottomSheet()
-        else controller.showBottomSheet(requestedSheet)
-    }
     controller.registerBottomSheet<ShoppingSheets.ShoppingItem> {
         ShoppingItemBottomSheet(
             name = state.name,
@@ -95,28 +80,5 @@ internal fun ShoppingSheetHost(
                 onMove = { listId -> viewModel.onMoveItem(item, listId) },
             )
         }
-    }
-    BottomSheetLayout(
-        controller = controller,
-        dismissEnabled = !state.busy,
-        onDismissed = {
-            when {
-                state.showListForm -> viewModel.onCloseListForm()
-                state.showLists -> viewModel.onListsVisibilityChanged(false)
-                state.showFavorites -> viewModel.onFavoritesVisibilityChanged(false)
-                state.movingItem != null -> viewModel.onMoveDismissed()
-                else -> viewModel.onAddSheetVisibilityChanged(false)
-            }
-        },
-        content = content,
-    )
-    state.deleteConfirmation?.let { confirmation ->
-        DestructiveConfirmation(
-            confirmation = confirmation,
-            busy = state.busy,
-            confirmationTag = "confirm_delete_list",
-            onConfirm = viewModel::onConfirmDeleteList,
-            onDismiss = viewModel::onCancelDeleteList,
-        )
     }
 }

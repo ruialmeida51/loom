@@ -34,6 +34,8 @@ data class HouseholdDetailsState(
     val picturePath: String? = null,
     val savingPicture: Boolean = false,
 ) {
+    // The code makes room for a question about it, and comes back after.
+    val showsInvitation: Boolean = showInvitation && confirmation == null
     val invitationUi: HouseholdInvitationUi? = invitation?.let(::HouseholdInvitationUi)
     private val management = HouseholdManagementDomain(members = members, invitation = invitation)
     val isOwner: Boolean = management.isOwner(userId = userId)

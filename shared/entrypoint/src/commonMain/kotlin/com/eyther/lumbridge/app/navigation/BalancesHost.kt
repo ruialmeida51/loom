@@ -13,18 +13,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterExpensesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.BalancesDestination
-import com.eyther.lumbridge.app.navigation.sheet.ExpensesSheetHost
+import com.eyther.lumbridge.app.navigation.model.sheet.ExpensesSheets
+import com.eyther.lumbridge.app.navigation.page.ExpenseFormPage
+import com.eyther.lumbridge.app.navigation.page.PaymentDetailsPage
+import com.eyther.lumbridge.app.navigation.page.PaymentFormPage
+import com.eyther.lumbridge.app.navigation.page.ReceiptViewerPage
+import com.eyther.lumbridge.app.navigation.page.RecurringExpenseFormPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
 import com.eyther.lumbridge.features.expenses.presentation.components.rememberShareExpense
@@ -34,6 +44,7 @@ import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseAccount
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpensesScreen
 import com.eyther.lumbridge.features.expenses.presentation.screen.SettleUpScreen
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
@@ -73,12 +84,14 @@ internal fun BalancesHost(
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
     var contentRevision by remember { mutableIntStateOf(0) }
+    val hostViewModel: BalancesHostViewModelContract = koinViewModel()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
     val billsViewModel: RecurringExpensesViewModelContract = koinViewModel()
     val overviewState by overviewViewModel.state.platformCollectAsStateOnStart()
-    LaunchedEffect(billsViewModel, overviewState.account, overviewState.section) {
+    LaunchedEffect(billsViewModel, hostState.account, overviewState.section) {
         billsViewModel.onPageShown(
-            account = overviewState.account,
+            account = hostState.account,
             section = overviewState.section,
         )
     }
@@ -96,16 +109,20 @@ internal fun BalancesHost(
         },
     )
     LaunchedEffect(destination) { onRootChanged(destination == BalancesDestination.Overview) }
+    val onSelectAccount: (accountId: String) -> Unit = { accountId ->
+        hostViewModel.onAccountSelected(accountId)
+        overviewViewModel.onAccountsVisibilityChanged(false)
+    }
     HandleRedirects(
         redirectTo = redirectTo,
         navigator = navigator,
-        onAccountSelected = overviewViewModel::onAccountSelected,
+        onAccountSelected = onSelectAccount,
         onSectionSelected = overviewViewModel::onSectionSelected,
         onRedirectHandled = onRedirectHandled,
     )
     // A suggested repayment opened as a payment, for part of it or for another day.
     val onOpenSuggestion: (suggestion: SuggestedSettlementDomain) -> Unit = { suggestion ->
-        overviewViewModel.state.value.account?.let { account ->
+        hostViewModel.state.value.account?.let { account ->
             navigator.navigateTo(
                 BalancesDestination.PaymentForm(
                     accountId = account.id,
@@ -123,32 +140,41 @@ internal fun BalancesHost(
                 LaunchedEffect(destination, contentRevision) {
                     if (destination == key) billsViewModel.onContentChanged()
                 }
+                val onCreateAccount: () -> Unit = {
+                    navigator.navigateTo(BalancesDestination.AccountForm())
+                }
+                val onEditAccount: (account: ExpenseAccountDomain) -> Unit = { account ->
+                    navigator.navigateTo(BalancesDestination.AccountForm(accountId = account.id))
+                }
+                val controller = rememberBottomSheetController()
+                RegisterExpensesBottomSheets(
+                    controller = controller,
+                    viewModel = overviewViewModel,
+                    hostViewModel = hostViewModel,
+                    onSelectAccount = onSelectAccount,
+                    onCreateAccount = onCreateAccount,
+                    onEditAccount = onEditAccount,
+                )
+                HandleBottomSheet(
+                    controller = controller,
+                    sheet = if (overviewState.showAccounts) ExpensesSheets.Accounts else null,
+                )
                 Scaffold { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                        ExpensesSheetHost(
-                            viewModel = overviewViewModel,
-                            onCreateAccount = {
-                                navigator.navigateTo(BalancesDestination.AccountForm())
-                            },
-                            onEditAccount = { account ->
-                                navigator.navigateTo(
-                                    BalancesDestination.AccountForm(accountId = account.id),
-                                )
-                            },
+                        BottomSheetLayout(
+                            controller = controller,
+                            dismissEnabled = !hostState.busy,
+                            onDismissed = { overviewViewModel.onAccountsVisibilityChanged(false) },
                         ) {
                             ExpensesScreen(
                                 viewModel = overviewViewModel,
+                                hostViewModel = hostViewModel,
                                 billsViewModel = billsViewModel,
-                                onCreateAccount = {
-                                    navigator.navigateTo(BalancesDestination.AccountForm())
-                                },
-                                onEditAccount = { account ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.AccountForm(accountId = account.id),
-                                    )
-                                },
+                                onSelectAccount = onSelectAccount,
+                                onCreateAccount = onCreateAccount,
+                                onEditAccount = onEditAccount,
                                 onAddExpense = {
-                                    overviewViewModel.state.value.account?.let {
+                                    hostViewModel.state.value.account?.let {
                                         navigator.navigateTo(
                                             BalancesDestination.Form(accountId = it.id),
                                         )
@@ -199,13 +225,13 @@ internal fun BalancesHost(
                 BusyNavigationGuard(busy = billsState.busy)
             }
             is BalancesDestination.Receipt ->
-                ReceiptViewerHost(
+                ReceiptViewerPage(
                     accountId = key.accountId,
                     expenseId = key.expenseId,
                     onBack = navigator::goBack,
                 )
             is BalancesDestination.Form ->
-                ExpenseFormHost(
+                ExpenseFormPage(
                     accountId = key.accountId,
                     expenseId = key.expenseId,
                     recurring = key.recurring,
@@ -222,7 +248,7 @@ internal fun BalancesHost(
                     },
                     onSaved = {
                         contentRevision++
-                        overviewViewModel.onContentChanged()
+                        hostViewModel.onContentChanged()
                         navigator.goBack()
                     },
                     onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
@@ -238,7 +264,7 @@ internal fun BalancesHost(
                     },
                 )
             is BalancesDestination.PaymentForm ->
-                PaymentFormHost(
+                PaymentFormPage(
                     accountId = key.accountId,
                     paymentId = key.paymentId,
                     suggestion = if (
@@ -257,7 +283,7 @@ internal fun BalancesHost(
                     onBack = navigator::goBack,
                     onSaved = {
                         contentRevision++
-                        overviewViewModel.onContentChanged()
+                        hostViewModel.onContentChanged()
                         navigator.goBack()
                     },
                     onAlreadySaved = { accountId, paymentId ->
@@ -272,7 +298,7 @@ internal fun BalancesHost(
                     },
                 )
             is BalancesDestination.Payment ->
-                PaymentDetailsHost(
+                PaymentDetailsPage(
                     accountId = key.accountId,
                     paymentId = key.paymentId,
                     contentRevision = contentRevision,
@@ -288,7 +314,7 @@ internal fun BalancesHost(
                         )
                     },
                     onDeleted = {
-                        overviewViewModel.onPaymentDeleted()
+                        hostViewModel.onPaymentDeleted()
                         navigator.goBack()
                     },
                 )
@@ -338,7 +364,7 @@ internal fun BalancesHost(
                             )
                         },
                         onDeleted = {
-                            overviewViewModel.onExpenseDeleted()
+                            hostViewModel.onExpenseDeleted()
                             navigator.goBack()
                         },
                         savedWhileAway = key.savedWhileAway,
@@ -365,12 +391,12 @@ internal fun BalancesHost(
                     ExpenseAccountFormScreen(
                         viewModel = viewModel,
                         onSaved = { id ->
-                            overviewViewModel.onAccountSelected(id)
-                            overviewViewModel.onContentChanged()
+                            hostViewModel.onAccountSelected(id)
+                            hostViewModel.onContentChanged()
                             navigator.goBack()
                         },
                         onAlreadySaved = { id ->
-                            overviewViewModel.onAccountSelected(id)
+                            hostViewModel.onAccountSelected(id)
                             navigator.goBack()
                             navigator.navigateTo(
                                 BalancesDestination.AccountForm(
@@ -385,29 +411,29 @@ internal fun BalancesHost(
                 BusyNavigationGuard(busy = accountState.busy)
             }
             is BalancesDestination.RecurringForm ->
-                RecurringExpenseFormHost(
+                RecurringExpenseFormPage(
                     accountId = key.accountId,
                     ruleId = key.ruleId,
                     onBack = navigator::goBack,
                     onSaved = {
                         contentRevision++
-                        overviewViewModel.onContentChanged()
+                        hostViewModel.onContentChanged()
                         navigator.goBack()
                     },
                 )
             BalancesDestination.SettleUp -> MoneyFlow(
                 title = stringResource(Res.string.toolbar_settle_up),
-                viewModel = overviewViewModel,
+                viewModel = hostViewModel,
                 onBack = navigator::goBack,
             ) {
-                SettleUpScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
+                SettleUpScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
             }
             BalancesDestination.Balances -> MoneyFlow(
                 title = stringResource(Res.string.toolbar_balances),
-                viewModel = overviewViewModel,
+                viewModel = hostViewModel,
                 onBack = navigator::goBack,
             ) {
-                BalancesScreen(viewModel = overviewViewModel, onOpen = onOpenSuggestion)
+                BalancesScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
             }
             // Old saved routes open what they used to lead to.
             BalancesDestination.Recurring ->
@@ -428,7 +454,7 @@ internal fun BalancesHost(
 @Composable
 private fun MoneyFlow(
     title: String,
-    viewModel: ExpensesScreenViewModelContract,
+    viewModel: BalancesHostViewModelContract,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
 ) {

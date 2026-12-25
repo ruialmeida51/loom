@@ -55,6 +55,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseAccountFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseDetailsScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseFormScreenViewModel
@@ -66,6 +67,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.PaymentForm
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ReceiptViewerScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpenseFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
@@ -202,7 +204,7 @@ class HouseholdViewModelModule {
             savedStateHandle = savedStateHandle,
         )
 
-    @KoinViewModel(binds = [ExpensesScreenViewModelContract::class])
+    @KoinViewModel(binds = [BalancesHostViewModelContract::class])
     fun provideExpensesScreenViewModel(
         getAccountLedgerStreamUseCase: GetAccountLedgerStreamUseCase,
         getExpenseAccountsStreamUseCase: GetExpenseAccountsStreamUseCase,
@@ -218,9 +220,8 @@ class HouseholdViewModelModule {
         recordSettlementUseCase: RecordSettlementUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
-        savedStateHandle: SavedStateHandle,
-    ): ExpensesScreenViewModelContract =
-        ExpensesScreenViewModel(
+    ): BalancesHostViewModelContract =
+        BalancesHostViewModel(
             getMonthSpendingStreamUseCase = getMonthSpendingStreamUseCase,
             getSettlementUseCase = getSettlementUseCase,
             recordSettlementUseCase = recordSettlementUseCase,
@@ -236,6 +237,15 @@ class HouseholdViewModelModule {
             removeSettlementUseCase = removeSettlementUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [ExpensesScreenViewModelContract::class])
+    fun provideExpensesScreenViewModel(
+        logManager: LogManager,
+        savedStateHandle: SavedStateHandle,
+    ): ExpensesScreenViewModelContract =
+        ExpensesScreenViewModel(
             logManager = logManager,
             savedStateHandle = savedStateHandle,
         )

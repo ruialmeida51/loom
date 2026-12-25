@@ -46,14 +46,14 @@ import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryU
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 /** Where everyone in the chosen account stands, and who would pay whom to be even. */
 @Composable
 fun BalancesScreen(
-    viewModel: ExpensesScreenViewModelContract,
+    viewModel: BalancesHostViewModelContract,
     onOpen: (suggestion: SuggestedSettlementDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()

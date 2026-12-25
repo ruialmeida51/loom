@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
@@ -12,7 +12,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** Loom's own numbers, for its administrators. Reached from You, only when the server allows it. */
 @Composable
-internal fun AdminHost(onBack: () -> Unit) {
+internal fun AdminPage(onBack: () -> Unit) {
     val viewModel: AdminScreenViewModelContract = koinViewModel(
         viewModelStoreOwner = rememberHostViewModelStoreOwner(),
     )

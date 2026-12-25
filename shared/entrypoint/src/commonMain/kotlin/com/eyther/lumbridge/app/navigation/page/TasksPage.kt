@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.app.navigation
+package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -12,7 +12,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
-import com.eyther.lumbridge.app.navigation.sheet.TasksSheetHost
+import com.eyther.lumbridge.app.navigation.components.TaskSheetsLayout
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
@@ -22,7 +22,7 @@ import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.Task
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun TasksHost(
+internal fun TasksPage(
     context: HouseholdContextDomain,
     onRootChanged: (isRoot: Boolean) -> Unit,
 ) {
@@ -37,7 +37,7 @@ internal fun TasksHost(
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.TASKS)
     Scaffold { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            TasksSheetHost(
+            TaskSheetsLayout(
                 viewModel = viewModel,
                 timeZone = context.timeZone,
                 snackbarBottomPadding = FloatingActionContentPadding,

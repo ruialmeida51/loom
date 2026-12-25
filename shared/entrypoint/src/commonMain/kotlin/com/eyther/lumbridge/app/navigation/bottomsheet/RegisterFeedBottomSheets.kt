@@ -1,30 +1,20 @@
-package com.eyther.lumbridge.app.navigation.sheet
+package com.eyther.lumbridge.app.navigation.bottomsheet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.model.sheet.FeedSheets
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
-import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.feed.presentation.components.bottomsheet.FollowFeedBottomSheet
 import com.eyther.lumbridge.features.feed.presentation.viewmodel.contracts.FeedScreenViewModelContract
 
+/** The address of a feed to follow. */
 @Composable
-internal fun FeedSheetHost(
+internal fun RegisterFeedBottomSheets(
+    controller: BottomSheetController,
     viewModel: FeedScreenViewModelContract,
-    content: @Composable () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val controller = rememberBottomSheetController()
-    val requestedSheet = when {
-        state.showFollow -> FeedSheets.FollowFeed
-        else -> null
-    }
-    LaunchedEffect(requestedSheet) {
-        if (requestedSheet == null) controller.hideBottomSheet()
-        else controller.showBottomSheet(requestedSheet)
-    }
     controller.registerBottomSheet<FeedSheets.FollowFeed> {
         FollowFeedBottomSheet(
             url = state.url,
@@ -37,10 +27,4 @@ internal fun FeedSheetHost(
             onFollow = viewModel::onFollowFeed,
         )
     }
-    BottomSheetLayout(
-        controller = controller,
-        dismissEnabled = !state.busy,
-        onDismissed = { viewModel.onFollowSheetVisibilityChanged(false) },
-        content = content,
-    )
 }
