@@ -30,11 +30,11 @@ import com.eyther.lumbridge.games.duststorm.presentation.components.StormRow
 import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
 import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun StormShopScreen(viewModel: StormScreenViewModelContract, onBack: () -> Unit) {
+fun StormShopScreen(viewModel: StormHostViewModelContract, onBack: () -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     StormShopInnerScreen(
         save = state.save,

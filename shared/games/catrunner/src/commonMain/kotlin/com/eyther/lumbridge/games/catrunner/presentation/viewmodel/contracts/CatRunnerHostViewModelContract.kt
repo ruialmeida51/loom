@@ -7,7 +7,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class CatRunnerScreenViewModelContract : LoomViewModel() {
+abstract class CatRunnerHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<CatRunnerState>
 
     abstract fun onStarted()

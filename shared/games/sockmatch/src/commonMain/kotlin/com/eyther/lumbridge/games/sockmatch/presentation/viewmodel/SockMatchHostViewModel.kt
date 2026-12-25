@@ -7,7 +7,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.GetSockSaveUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.SaveSocksUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.wash.SockGame
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchState
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockNotice
 import kotlin.time.Clock
@@ -22,14 +22,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "SockMatchScreenViewModel"
+private const val TAG = "SockMatchHostViewModel"
 private const val NOTICE_MILLIS = 2_800L
 
-class SockMatchScreenViewModel(
+class SockMatchHostViewModel(
     private val getSockSaveUseCase: GetSockSaveUseCase,
     private val saveSocksUseCase: SaveSocksUseCase,
     private val logManager: LogManager,
-) : SockMatchScreenViewModelContract() {
+) : SockMatchHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var game: SockGame? = null

@@ -50,12 +50,12 @@ import com.eyther.lumbridge.games.shedwar.presentation.components.WarRow
 import com.eyther.lumbridge.games.shedwar.presentation.text.nameText
 import com.eyther.lumbridge.games.shedwar.presentation.text.text
 import com.eyther.lumbridge.games.shedwar.presentation.text.time
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ShedMenuScreen(
-    viewModel: ShedScreenViewModelContract,
+    viewModel: ShedHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onPlay: () -> Unit,

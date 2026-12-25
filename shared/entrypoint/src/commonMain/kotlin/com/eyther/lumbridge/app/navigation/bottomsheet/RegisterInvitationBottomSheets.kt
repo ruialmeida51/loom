@@ -6,13 +6,13 @@ import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdDetailsSheets
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.household.presentation.components.bottomsheet.InvitationBottomSheet
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 
 /** The code that lets someone in, opened from House and from the household's details. */
 @Composable
 internal fun RegisterInvitationBottomSheets(
     controller: BottomSheetController,
-    viewModel: HouseholdDetailsScreenViewModelContract,
+    viewModel: HouseholdDetailsHostViewModelContract,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     controller.registerBottomSheet<HouseholdDetailsSheets.Invitation> {

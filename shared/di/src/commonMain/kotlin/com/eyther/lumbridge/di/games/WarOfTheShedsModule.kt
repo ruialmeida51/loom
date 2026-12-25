@@ -9,8 +9,8 @@ import com.eyther.lumbridge.games.shedwar.domain.usecase.FinishWarUseCase
 import com.eyther.lumbridge.games.shedwar.domain.usecase.GetShedRecordUseCase
 import com.eyther.lumbridge.games.shedwar.domain.usecase.SaveShedRecordUseCase
 import com.eyther.lumbridge.games.shedwar.domain.usecase.StartWarUseCase
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.ShedScreenViewModel
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.ShedHostViewModel
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -47,15 +47,15 @@ class WarOfTheShedsModule {
     fun provideFinishWarUseCase(): FinishWarUseCase =
         FinishWarUseCase()
 
-    @KoinViewModel(binds = [ShedScreenViewModelContract::class])
-    fun provideShedScreenViewModel(
+    @KoinViewModel(binds = [ShedHostViewModelContract::class])
+    fun provideShedHostViewModel(
         getShedRecordUseCase: GetShedRecordUseCase,
         saveShedRecordUseCase: SaveShedRecordUseCase,
         startWarUseCase: StartWarUseCase,
         finishWarUseCase: FinishWarUseCase,
         logManager: LogManager,
-    ): ShedScreenViewModelContract =
-        ShedScreenViewModel(
+    ): ShedHostViewModelContract =
+        ShedHostViewModel(
             getShedRecordUseCase = getShedRecordUseCase,
             saveShedRecordUseCase = saveShedRecordUseCase,
             startWarUseCase = startWarUseCase,

@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.StorySceneDomain
 import com.eyther.lumbridge.games.nestguard.domain.usecase.GetNestSaveUseCase
 import com.eyther.lumbridge.games.nestguard.domain.usecase.SaveNestUseCase
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.NestGuardScreenViewModel
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.NestGuardHostViewModel
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.SpotChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,7 +36,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class NestGuardScreenViewModelTest {
+class NestGuardHostViewModelTest {
     private var saved = NestProgressDomain(told = StorySceneDomain.entries.toSet())
     private val bests = mutableListOf<Int>()
 
@@ -159,14 +159,14 @@ class NestGuardScreenViewModelTest {
         }
     }
 
-    private fun build(viewModel: NestGuardScreenViewModel) {
+    private fun build(viewModel: NestGuardHostViewModel) {
         for (spot in 0..1) {
             viewModel.onSpotTapped(spot)
             viewModel.onBuild(HelperDomain.MOSS)
         }
     }
 
-    private fun play(viewModel: NestGuardScreenViewModel, until: () -> Boolean) {
+    private fun play(viewModel: NestGuardHostViewModel, until: () -> Boolean) {
         var frames = 0
         while (!until()) {
             assertTrue(frames++ < MOST_FRAMES, "It never ends")
@@ -181,7 +181,7 @@ class NestGuardScreenViewModelTest {
         }
     }
 
-    private fun playing(test: TestScope.(viewModel: NestGuardScreenViewModel) -> Unit) = runTest {
+    private fun playing(test: TestScope.(viewModel: NestGuardHostViewModel) -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -206,7 +206,7 @@ class NestGuardScreenViewModelTest {
                     }
                 },
             )
-            val viewModel = NestGuardScreenViewModel(
+            val viewModel = NestGuardHostViewModel(
                 getNestSaveUseCase = GetNestSaveUseCase(saves),
                 saveNestUseCase = SaveNestUseCase(
                     nestSaveDataSource = saves,

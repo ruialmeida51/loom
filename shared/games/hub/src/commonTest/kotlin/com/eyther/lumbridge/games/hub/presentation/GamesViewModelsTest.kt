@@ -21,7 +21,7 @@ import com.eyther.lumbridge.games.hub.data.fixtures.ScoresFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.SoundsFixture
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesScreenViewModel
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesOverviewHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,7 +79,7 @@ class GamesViewModelsTest {
 
     private fun gamesOpen(
         pageShown: Boolean = true,
-        block: suspend TestScope.(GamesScreenViewModel, GamesHostViewModel) -> Unit,
+        block: suspend TestScope.(GamesOverviewHostViewModel, GamesHostViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val page = page()
@@ -96,7 +96,7 @@ class GamesViewModelsTest {
         }
     }
 
-    private fun page() = GamesScreenViewModel(
+    private fun page() = GamesOverviewHostViewModel(
         getHighScoresStreamUseCase = GetHighScoresStreamUseCase(
             context = HouseholdContextDomain(
                 id = "home",

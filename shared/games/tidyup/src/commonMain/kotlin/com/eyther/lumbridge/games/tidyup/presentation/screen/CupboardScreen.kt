@@ -26,13 +26,13 @@ import com.eyther.lumbridge.games.tidyup.generated.resources.wall_place
 import com.eyther.lumbridge.games.tidyup.presentation.components.CupboardBoard
 import com.eyther.lumbridge.games.tidyup.presentation.text.nameText
 import com.eyther.lumbridge.games.tidyup.presentation.text.text
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CupboardScreen(
-    viewModel: TidyUpScreenViewModelContract,
+    viewModel: TidyUpHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
 ) {

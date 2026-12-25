@@ -93,9 +93,11 @@ for source in (ROOT / 'shared').rglob('*.kt'):
             if screens != [source.stem]:
                 issues.append(f'Each destination needs its own matching screen file: {path}')
             viewmodels = source.parent.parent / 'viewmodel'
-            # Screens over one set of data may take their Host's ViewModel; the contract names it.
-            contract = re.search(r'viewModel:\s*(\w+(?:Screen|Host))ViewModelContract\b', text)
+            # Its own, or the one of the Host whose pages show the same thing.
+            contract = re.search(r'\bviewModel:\s*(\w+)ViewModelContract\b', text)
             owner = contract[1] if contract else source.stem
+            if owner != source.stem and not owner.endswith('Host'):
+                issues.append(f"Screen takes another screen's ViewModel; share a HostViewModel: {path}")
             if not (viewmodels / f'{owner}ViewModel.kt').is_file() or not (viewmodels / 'contracts' / f'{owner}ViewModelContract.kt').is_file():
                 issues.append(f'Screen needs a ViewModel and contract in its own feature: {path}')
             if re.search(r'\b(?:registering|historyOnly|attentionOnly|screenMode)\s*:', text):
@@ -207,7 +209,7 @@ print('PASS: Games know only the shared games module, and only the hub knows eve
 print('PASS: DI providers stay in shared/di; feature modules do not depend on composition.')
 print('PASS: typed domain failures, resource-backed UI messages, stream naming and explicit imports.')
 print('PASS: screens receive prepared collections; exports and permission decisions stay outside composables.')
-print(f'PASS: {screen_count} destination screens have ViewModel implementations and contracts.')
+print(f'PASS: {screen_count} destination screens take their own ViewModel or a HostViewModel, with its contract.')
 print(f'PASS: {transport_count} transport models have separate files/packages and explicit wire field names.')
 print(f'PASS: UI copy resource checks; {catalogs} catalogs with {resource_count} string/plural resources.')
 print(f'PASS: translations ({", ".join(sorted(locales)) or "none"}) mirror every English key and placeholder.')

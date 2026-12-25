@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class SockMatchScreenViewModelContract : LoomViewModel() {
+abstract class SockMatchHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<SockMatchState>
 
     /** What the board has not shown yet. */

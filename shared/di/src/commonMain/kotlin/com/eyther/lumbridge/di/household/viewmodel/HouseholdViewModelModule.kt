@@ -111,8 +111,8 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUs
 import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
-import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsScreenViewModel
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsHostViewModel
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
 import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseActivityStreamUseCase
 import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUseCase
@@ -205,7 +205,7 @@ class HouseholdViewModelModule {
         )
 
     @KoinViewModel(binds = [BalancesHostViewModelContract::class])
-    fun provideExpensesScreenViewModel(
+    fun provideBalancesHostViewModel(
         getAccountLedgerStreamUseCase: GetAccountLedgerStreamUseCase,
         getExpenseAccountsStreamUseCase: GetExpenseAccountsStreamUseCase,
         selectExpenseAccountUseCase: SelectExpenseAccountUseCase,
@@ -340,8 +340,8 @@ class HouseholdViewModelModule {
             savedStateHandle = savedStateHandle,
         )
 
-    @KoinViewModel(binds = [HouseholdDetailsScreenViewModelContract::class])
-    fun provideHouseholdDetailsScreenViewModel(
+    @KoinViewModel(binds = [HouseholdDetailsHostViewModelContract::class])
+    fun provideHouseholdDetailsHostViewModel(
         context: HouseholdContextDomain,
         getHouseholdManagementStreamUseCase: GetHouseholdManagementStreamUseCase,
         replaceHouseholdInvitationUseCase: ReplaceHouseholdInvitationUseCase,
@@ -351,8 +351,8 @@ class HouseholdViewModelModule {
         getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
         setHouseholdPictureUseCase: SetHouseholdPictureUseCase,
         logManager: LogManager,
-    ): HouseholdDetailsScreenViewModelContract =
-        HouseholdDetailsScreenViewModel(
+    ): HouseholdDetailsHostViewModelContract =
+        HouseholdDetailsHostViewModel(
             context = context,
             getHouseholdManagementStreamUseCase = getHouseholdManagementStreamUseCase,
             replaceHouseholdInvitationUseCase = replaceHouseholdInvitationUseCase,

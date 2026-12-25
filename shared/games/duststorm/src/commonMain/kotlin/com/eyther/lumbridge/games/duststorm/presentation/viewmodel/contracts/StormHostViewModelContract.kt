@@ -7,7 +7,7 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class StormScreenViewModelContract : LoomViewModel() {
+abstract class StormHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<StormState>
 
     abstract fun onHero(hero: StormHeroDomain)

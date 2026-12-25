@@ -37,7 +37,7 @@ import com.eyther.lumbridge.games.hub.generated.resources.turn_music_on
 import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_off
 import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_on
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Each game brings its own card and keeps it up to date. The page adds the records. */
 @Composable
 internal fun GamesPage(
-    viewModel: GamesScreenViewModelContract,
+    viewModel: GamesOverviewHostViewModelContract,
     quietColoursViewModel: GalleryScreenViewModelContract,
     onBack: () -> Unit,
     onGame: (game: GamesDestination) -> Unit,

@@ -18,7 +18,7 @@ import com.eyther.lumbridge.games.nestguard.domain.usecase.GetNestSaveUseCase
 import com.eyther.lumbridge.games.nestguard.domain.usecase.SaveNestUseCase
 import com.eyther.lumbridge.games.nestguard.presentation.mapper.choiceOn
 import com.eyther.lumbridge.games.nestguard.presentation.mapper.toGlance
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardState
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestNote
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.SpotChoice
@@ -31,17 +31,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "NestGuardScreenViewModel"
+private const val TAG = "NestGuardHostViewModel"
 private const val PUBLISH_SECONDS = 0.12f
 private const val NOTE_SECONDS = 5.5f
 private const val RESULT_AFTER = 1.4f
 private const val FASTEST = 3
 
-class NestGuardScreenViewModel(
+class NestGuardHostViewModel(
     private val getNestSaveUseCase: GetNestSaveUseCase,
     private val saveNestUseCase: SaveNestUseCase,
     private val logManager: LogManager,
-) : NestGuardScreenViewModelContract() {
+) : NestGuardHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var untilPublish = 0f

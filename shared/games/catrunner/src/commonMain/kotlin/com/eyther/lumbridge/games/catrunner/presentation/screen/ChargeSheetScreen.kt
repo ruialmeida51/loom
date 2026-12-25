@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.not_yet
 import com.eyther.lumbridge.games.catrunner.presentation.board.spriteName
 import com.eyther.lumbridge.games.catrunner.presentation.text.countText
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ChargeSheetScreen(
-    viewModel: CatRunnerScreenViewModelContract,
+    viewModel: CatRunnerHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

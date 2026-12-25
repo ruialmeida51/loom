@@ -12,7 +12,7 @@ import com.eyther.lumbridge.games.duststorm.presentation.screen.NightScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormFindsScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormMenuScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormShopScreen
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -26,7 +26,7 @@ fun DustStormHost(onBack: () -> Unit) {
         subclass(DustStormDestination.Finds::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: StormScreenViewModelContract = koinViewModel()
+    val viewModel: StormHostViewModelContract = koinViewModel()
     val storm by viewModel.state.platformCollectAsStateOnStart()
     StormTheme(bright = storm.save?.bright == true) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->

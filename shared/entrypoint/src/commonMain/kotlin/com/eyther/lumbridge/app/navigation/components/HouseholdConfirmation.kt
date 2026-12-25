@@ -8,13 +8,13 @@ import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.features.expenses.presentation.screen.MemberAccountPositionsScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.MemberAccountPositionsScreenViewModelContract
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdConfirmationDialog
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** What leaving, removing someone or deleting the household means, with the money it touches. */
 @Composable
-internal fun HouseholdConfirmation(viewModel: HouseholdDetailsScreenViewModelContract) {
+internal fun HouseholdConfirmation(viewModel: HouseholdDetailsHostViewModelContract) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val confirmation = state.confirmationContent
     val target = state.confirmation

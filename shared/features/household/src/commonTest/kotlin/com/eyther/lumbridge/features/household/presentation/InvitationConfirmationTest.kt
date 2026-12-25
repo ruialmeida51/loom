@@ -17,7 +17,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStrea
 import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
-import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsScreenViewModel
+import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -256,7 +256,7 @@ class InvitationConfirmationTest {
         initial: AppResult<HouseholdManagementDomain>? = null,
         block:
             suspend TestScope.(
-                HouseholdDetailsScreenViewModel,
+                HouseholdDetailsHostViewModel,
                 FakeHouseholdManagementDataSource,
             ) -> Unit,
     ) = runTest {
@@ -265,7 +265,7 @@ class InvitationConfirmationTest {
         initial?.let { source.snapshot.value = it }
         val store = ViewModelStore()
         val model =
-            HouseholdDetailsScreenViewModel(
+            HouseholdDetailsHostViewModel(
                     context =
                         HouseholdContextDomain(
                             id = "home",

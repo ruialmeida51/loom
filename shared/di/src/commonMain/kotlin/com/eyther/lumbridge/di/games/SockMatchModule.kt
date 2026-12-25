@@ -7,8 +7,8 @@ import com.eyther.lumbridge.games.sockmatch.data.local.LocalSockSaveDataSource
 import com.eyther.lumbridge.games.sockmatch.domain.datasource.SockSaveDataSource
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.GetSockSaveUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.SaveSocksUseCase
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.SockMatchScreenViewModel
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.SockMatchHostViewModel
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -37,13 +37,13 @@ class SockMatchModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @KoinViewModel(binds = [SockMatchScreenViewModelContract::class])
-    fun provideSockMatchScreenViewModel(
+    @KoinViewModel(binds = [SockMatchHostViewModelContract::class])
+    fun provideSockMatchHostViewModel(
         getSockSaveUseCase: GetSockSaveUseCase,
         saveSocksUseCase: SaveSocksUseCase,
         logManager: LogManager,
-    ): SockMatchScreenViewModelContract =
-        SockMatchScreenViewModel(
+    ): SockMatchHostViewModelContract =
+        SockMatchHostViewModel(
             getSockSaveUseCase = getSockSaveUseCase,
             saveSocksUseCase = saveSocksUseCase,
             logManager = logManager,

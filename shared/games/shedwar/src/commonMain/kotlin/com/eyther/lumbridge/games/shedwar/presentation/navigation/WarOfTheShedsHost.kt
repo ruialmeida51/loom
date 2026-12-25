@@ -10,7 +10,7 @@ import com.eyther.lumbridge.games.shedwar.generated.resources.Res
 import com.eyther.lumbridge.games.shedwar.presentation.board.SPRITES
 import com.eyther.lumbridge.games.shedwar.presentation.screen.ShedMenuScreen
 import com.eyther.lumbridge.games.shedwar.presentation.screen.ShedWarScreen
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -22,7 +22,7 @@ fun WarOfTheShedsHost(onBack: () -> Unit) {
         subclass(WarOfTheShedsDestination.War::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: ShedScreenViewModelContract = koinViewModel()
+    val viewModel: ShedHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = SPRITES, read = Res::readBytes)
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {

@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.shedwar.domain.model.FeudDomain
 import com.eyther.lumbridge.games.shedwar.domain.model.RoleDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class ShedScreenViewModelContract : LoomViewModel() {
+abstract class ShedHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<ShedState>
 
     // The board draws from it directly.

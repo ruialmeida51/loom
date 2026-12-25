@@ -16,7 +16,7 @@ import com.eyther.lumbridge.games.shedwar.domain.usecase.GetShedRecordUseCase
 import com.eyther.lumbridge.games.shedwar.domain.usecase.SaveShedRecordUseCase
 import com.eyther.lumbridge.games.shedwar.domain.usecase.StartWarUseCase
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.FighterOffer
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedHostViewModelContract
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedState
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.WarGlance
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.WarResult
@@ -28,20 +28,20 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "ShedScreenViewModel"
+private const val TAG = "ShedHostViewModel"
 private const val FASTEST = 2
 private const val ENDING_SECONDS = 1.8f
 
 // Bars move in steps this small, so that the page is not drawn again on every frame.
 private const val STEPS = 40
 
-class ShedScreenViewModel(
+class ShedHostViewModel(
     private val getShedRecordUseCase: GetShedRecordUseCase,
     private val saveShedRecordUseCase: SaveShedRecordUseCase,
     private val startWarUseCase: StartWarUseCase,
     private val finishWarUseCase: FinishWarUseCase,
     private val logManager: LogManager,
-) : ShedScreenViewModelContract() {
+) : ShedHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var untilOver = ENDING_SECONDS

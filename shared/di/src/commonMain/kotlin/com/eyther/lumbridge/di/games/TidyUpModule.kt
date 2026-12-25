@@ -7,8 +7,8 @@ import com.eyther.lumbridge.games.tidyup.data.local.LocalTidySaveDataSource
 import com.eyther.lumbridge.games.tidyup.domain.datasource.TidySaveDataSource
 import com.eyther.lumbridge.games.tidyup.domain.usecase.GetTidySaveUseCase
 import com.eyther.lumbridge.games.tidyup.domain.usecase.SaveTidyUseCase
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.TidyUpScreenViewModel
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.TidyUpHostViewModel
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -37,13 +37,13 @@ class TidyUpModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @KoinViewModel(binds = [TidyUpScreenViewModelContract::class])
-    fun provideTidyUpScreenViewModel(
+    @KoinViewModel(binds = [TidyUpHostViewModelContract::class])
+    fun provideTidyUpHostViewModel(
         getTidySaveUseCase: GetTidySaveUseCase,
         saveTidyUseCase: SaveTidyUseCase,
         logManager: LogManager,
-    ): TidyUpScreenViewModelContract =
-        TidyUpScreenViewModel(
+    ): TidyUpHostViewModelContract =
+        TidyUpHostViewModel(
             getTidySaveUseCase = getTidySaveUseCase,
             saveTidyUseCase = saveTidyUseCase,
             logManager = logManager,

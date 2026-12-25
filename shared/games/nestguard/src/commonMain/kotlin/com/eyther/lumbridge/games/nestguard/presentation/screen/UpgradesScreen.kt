@@ -15,12 +15,12 @@ import com.eyther.lumbridge.games.nestguard.generated.resources.fixes
 import com.eyther.lumbridge.games.nestguard.generated.resources.fixes_text
 import com.eyther.lumbridge.games.nestguard.generated.resources.take_stars_back
 import com.eyther.lumbridge.games.nestguard.presentation.components.UpgradeRow
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun UpgradesScreen(
-    viewModel: NestGuardScreenViewModelContract,
+    viewModel: NestGuardHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

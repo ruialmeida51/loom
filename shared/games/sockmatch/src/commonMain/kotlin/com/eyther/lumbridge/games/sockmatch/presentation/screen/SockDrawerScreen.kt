@@ -23,13 +23,13 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.sets_folded
 import com.eyther.lumbridge.games.sockmatch.presentation.board.drawSock
 import com.eyther.lumbridge.games.sockmatch.presentation.board.drawUnknownSock
 import com.eyther.lumbridge.games.sockmatch.presentation.text.nameText
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SockDrawerScreen(
-    viewModel: SockMatchScreenViewModelContract,
+    viewModel: SockMatchHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

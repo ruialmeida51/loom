@@ -36,14 +36,14 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.wash
 import com.eyther.lumbridge.games.sockmatch.presentation.board.drawSock
 import com.eyther.lumbridge.games.sockmatch.presentation.components.ButtonCount
 import com.eyther.lumbridge.games.sockmatch.presentation.components.LaunderettePicture
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SockFrontScreen(
-    viewModel: SockMatchScreenViewModelContract,
+    viewModel: SockMatchHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onWash: () -> Unit,

@@ -12,27 +12,27 @@ import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesState
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostState
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
-private const val TAG = "GamesScreenViewModel"
+private const val TAG = "GamesOverviewHostViewModel"
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class GamesScreenViewModel(
+class GamesOverviewHostViewModel(
     private val getHighScoresStreamUseCase: GetHighScoresStreamUseCase,
     private val getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
     private val turnSoundUseCase: TurnSoundUseCase,
     private val getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
     private val turnMusicUseCase: TurnMusicUseCase,
     private val logManager: LogManager,
-) : GamesScreenViewModelContract() {
+) : GamesOverviewHostViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
-    private val mutableState = MutableStateFlow(GamesState())
+    private val mutableState = MutableStateFlow(GamesOverviewHostState())
         .observeWith(viewModelScope) { state ->
             getSoundOnStreamUseCase()
                 .updateState(state) { on ->

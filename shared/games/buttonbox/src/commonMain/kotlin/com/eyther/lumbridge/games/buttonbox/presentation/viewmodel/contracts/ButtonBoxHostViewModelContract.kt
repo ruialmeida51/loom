@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxRoundDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxStep
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class ButtonBoxScreenViewModelContract : LoomViewModel() {
+abstract class ButtonBoxHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<ButtonBoxState>
 
     /** Carries on where the drawer or the bottomless box was left, or opens it. */

@@ -7,7 +7,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class StairsScreenViewModelContract : LoomViewModel() {
+abstract class StairsHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<StairsState>
 
     /** Counts a played hand on by [seconds] of real time. */

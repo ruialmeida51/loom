@@ -24,12 +24,12 @@ import com.eyther.lumbridge.games.hub.generated.resources.Res
 import com.eyther.lumbridge.games.hub.generated.resources.high_scores
 import com.eyther.lumbridge.games.hub.generated.resources.high_scores_text
 import com.eyther.lumbridge.games.hub.presentation.components.HighScoreCard
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 /** Who is best at what, at home. */
 @Composable
-fun HighScoresScreen(viewModel: GamesScreenViewModelContract, onBack: () -> Unit) {
+fun HighScoresScreen(viewModel: GamesOverviewHostViewModelContract, onBack: () -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     GameScaffold(
         title = stringResource(Res.string.high_scores),

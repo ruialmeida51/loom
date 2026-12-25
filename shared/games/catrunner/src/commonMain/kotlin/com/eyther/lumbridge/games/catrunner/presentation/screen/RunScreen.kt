@@ -33,7 +33,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.points_short
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunBoard
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunResults
 import com.eyther.lumbridge.games.catrunner.presentation.text.text
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.RunNotice
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
@@ -49,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RunScreen(
-    viewModel: CatRunnerScreenViewModelContract,
+    viewModel: CatRunnerHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
     onShop: () -> Unit,

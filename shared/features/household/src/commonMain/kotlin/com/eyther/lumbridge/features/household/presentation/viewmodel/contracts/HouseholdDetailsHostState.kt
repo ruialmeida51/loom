@@ -14,7 +14,7 @@ import com.eyther.lumbridge.features.household.presentation.model.HouseholdMembe
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
-data class HouseholdDetailsState(
+data class HouseholdDetailsHostState(
     val userId: String,
     val householdName: String,
     val members: List<MemberDomain> = emptyList(),
@@ -35,7 +35,7 @@ data class HouseholdDetailsState(
     val savingPicture: Boolean = false,
 ) {
     // The code makes room for a question about it, and comes back after.
-    val showsInvitation: Boolean = showInvitation && confirmation == null
+    val invitationVisible: Boolean = showInvitation && confirmation == null
     val invitationUi: HouseholdInvitationUi? = invitation?.let(::HouseholdInvitationUi)
     private val management = HouseholdManagementDomain(members = members, invitation = invitation)
     val isOwner: Boolean = management.isOwner(userId = userId)

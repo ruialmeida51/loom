@@ -10,7 +10,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxStep
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.GetBoxSaveUseCase
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.SaveBoxUseCase
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.BoxDone
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxState
 import kotlin.time.Clock
 import kotlinx.coroutines.CompletableDeferred
@@ -23,13 +23,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "ButtonBoxScreenViewModel"
+private const val TAG = "ButtonBoxHostViewModel"
 
-class ButtonBoxScreenViewModel(
+class ButtonBoxHostViewModel(
     private val getBoxSaveUseCase: GetBoxSaveUseCase,
     private val saveBoxUseCase: SaveBoxUseCase,
     private val logManager: LogManager,
-) : ButtonBoxScreenViewModelContract() {
+) : ButtonBoxHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private val loaded = CompletableDeferred<Unit>()

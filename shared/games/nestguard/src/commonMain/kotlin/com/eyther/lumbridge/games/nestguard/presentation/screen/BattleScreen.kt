@@ -15,13 +15,13 @@ import com.eyther.lumbridge.games.nestguard.presentation.components.BattlePage
 import com.eyther.lumbridge.games.nestguard.presentation.components.ResultPage
 import com.eyther.lumbridge.games.nestguard.presentation.components.StoryPage
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGlance
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestNote
 import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.SpotChoice
 
 @Composable
 fun BattleScreen(
-    viewModel: NestGuardScreenViewModelContract,
+    viewModel: NestGuardHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
 ) {
@@ -105,7 +105,7 @@ private fun InnerBattleScreen(
     }
 }
 
-private fun NestGuardScreenViewModelContract.battleActions() = BattleActions(
+private fun NestGuardHostViewModelContract.battleActions() = BattleActions(
     onPlayed = ::advance,
     onLeave = ::onLeft,
     onNextWave = ::onNextWave,

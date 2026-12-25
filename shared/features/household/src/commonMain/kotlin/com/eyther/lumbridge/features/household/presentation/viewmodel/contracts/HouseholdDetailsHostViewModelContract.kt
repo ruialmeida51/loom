@@ -5,8 +5,8 @@ import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class HouseholdDetailsScreenViewModelContract : LoomViewModel() {
-    abstract val state: StateFlow<HouseholdDetailsState>
+abstract class HouseholdDetailsHostViewModelContract : LoomViewModel() {
+    abstract val state: StateFlow<HouseholdDetailsHostState>
 
     abstract fun onRefresh()
 

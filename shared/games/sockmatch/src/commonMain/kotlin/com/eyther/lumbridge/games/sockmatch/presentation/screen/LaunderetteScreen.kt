@@ -20,12 +20,12 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.yours
 import com.eyther.lumbridge.games.sockmatch.presentation.components.ButtonCount
 import com.eyther.lumbridge.games.sockmatch.presentation.text.isText
 import com.eyther.lumbridge.games.sockmatch.presentation.text.nameText
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LaunderetteScreen(
-    viewModel: SockMatchScreenViewModelContract,
+    viewModel: SockMatchHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

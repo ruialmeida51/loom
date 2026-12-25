@@ -28,8 +28,8 @@ import com.eyther.lumbridge.features.household.generated.resources.invitation_re
 import com.eyther.lumbridge.features.household.generated.resources.management_updated
 import com.eyther.lumbridge.features.household.presentation.mapper.toHouseholdTextResource
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdManagementActionUi
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsState
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostState
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,10 +40,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 
-private const val TAG = "HouseholdDetailsScreenViewModel"
+private const val TAG = "HouseholdDetailsHostViewModel"
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HouseholdDetailsScreenViewModel(
+class HouseholdDetailsHostViewModel(
     private val context: HouseholdContextDomain,
     private val getHouseholdManagementStreamUseCase: GetHouseholdManagementStreamUseCase,
     private val replaceHouseholdInvitationUseCase: ReplaceHouseholdInvitationUseCase,
@@ -53,7 +53,7 @@ class HouseholdDetailsScreenViewModel(
     private val getHouseholdsStreamUseCase: GetHouseholdsStreamUseCase,
     private val setHouseholdPictureUseCase: SetHouseholdPictureUseCase,
     private val logManager: LogManager,
-) : HouseholdDetailsScreenViewModelContract() {
+) : HouseholdDetailsHostViewModelContract() {
     private data class InnerInputState(val confirmationName: String = "")
 
     private val inputState = MutableStateFlow(InnerInputState())
@@ -61,7 +61,7 @@ class HouseholdDetailsScreenViewModel(
     private var feedbackJob: Job? = null
     private var pendingCreation: HouseholdManagementActionUi.InvitationChange? = null
     private val mutableState = MutableStateFlow(
-        HouseholdDetailsState(userId = context.userId, householdName = context.name),
+        HouseholdDetailsHostState(userId = context.userId, householdName = context.name),
     )
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->

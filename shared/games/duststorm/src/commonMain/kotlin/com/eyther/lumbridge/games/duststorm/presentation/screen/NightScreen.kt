@@ -43,13 +43,13 @@ import com.eyther.lumbridge.games.duststorm.presentation.components.OverPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.PausePage
 import com.eyther.lumbridge.games.duststorm.presentation.components.StormStatus
 import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NightScreen(
-    viewModel: StormScreenViewModelContract,
+    viewModel: StormHostViewModelContract,
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {

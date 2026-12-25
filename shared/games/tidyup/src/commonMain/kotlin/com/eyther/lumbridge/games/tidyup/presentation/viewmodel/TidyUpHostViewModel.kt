@@ -7,7 +7,7 @@ import com.eyther.lumbridge.games.tidyup.domain.model.TidyNewsDomain
 import com.eyther.lumbridge.games.tidyup.domain.usecase.GetTidySaveUseCase
 import com.eyther.lumbridge.games.tidyup.domain.usecase.SaveTidyUseCase
 import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyNotice
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpState
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
@@ -21,14 +21,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "TidyUpScreenViewModel"
+private const val TAG = "TidyUpHostViewModel"
 private const val NOTICE_MILLIS = 3_000L
 
-class TidyUpScreenViewModel(
+class TidyUpHostViewModel(
     private val getTidySaveUseCase: GetTidySaveUseCase,
     private val saveTidyUseCase: SaveTidyUseCase,
     private val logManager: LogManager,
-) : TidyUpScreenViewModelContract() {
+) : TidyUpHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var game: TidyGame? = null

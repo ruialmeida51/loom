@@ -8,7 +8,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerState
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.RunNotice
 import kotlin.time.Clock
@@ -22,7 +22,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "CatRunnerScreenViewModel"
+private const val TAG = "CatRunnerHostViewModel"
 private const val NOTICE_MILLIS = 2_600L
 private const val TUMBLES_FOR = 0.9f
 private const val EXPLAINED_RUNS = 2
@@ -30,11 +30,11 @@ private const val EXPLAINED_RUNS = 2
 // The numbers need far fewer updates than the board.
 private const val PUBLISH_SECONDS = 0.1f
 
-class CatRunnerScreenViewModel(
+class CatRunnerHostViewModel(
     private val getCatSaveUseCase: GetCatSaveUseCase,
     private val saveCatUseCase: SaveCatUseCase,
     private val logManager: LogManager,
-) : CatRunnerScreenViewModelContract() {
+) : CatRunnerHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var game: CatGame? = null

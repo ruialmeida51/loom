@@ -12,7 +12,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.screen.StairsClimbScreen
 import com.eyther.lumbridge.games.upstairs.presentation.screen.StairsMenuScreen
 import com.eyther.lumbridge.games.upstairs.presentation.screen.StairsUnlocksScreen
 import com.eyther.lumbridge.games.upstairs.presentation.theme.StairsTheme
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -27,7 +27,7 @@ fun UpTheStairsHost(onBack: () -> Unit) {
         subclass(UpTheStairsDestination.Unlocks::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: StairsScreenViewModelContract = koinViewModel()
+    val viewModel: StairsHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = SPRITES, read = Res::readBytes)
     val current = state.getActiveBackStack()?.lastOrNull()
     // However somebody got back here, the hand they played counts.

@@ -43,13 +43,13 @@ import com.eyther.lumbridge.games.nestguard.presentation.board.sprite
 import com.eyther.lumbridge.games.nestguard.presentation.components.NewRoundDialog
 import com.eyther.lumbridge.games.nestguard.presentation.components.RoomSection
 import com.eyther.lumbridge.games.nestguard.presentation.components.StarCount
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RoomsScreen(
-    viewModel: NestGuardScreenViewModelContract,
+    viewModel: NestGuardHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onBattle: () -> Unit,

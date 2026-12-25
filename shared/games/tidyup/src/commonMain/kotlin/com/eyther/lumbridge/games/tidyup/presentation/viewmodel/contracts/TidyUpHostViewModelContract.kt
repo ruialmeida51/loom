@@ -5,7 +5,7 @@ import com.eyther.lumbridge.games.tidyup.domain.model.TidyMoveDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyNewsDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class TidyUpScreenViewModelContract : LoomViewModel() {
+abstract class TidyUpHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<TidyUpState>
 
     /** What the board has not shown yet. */

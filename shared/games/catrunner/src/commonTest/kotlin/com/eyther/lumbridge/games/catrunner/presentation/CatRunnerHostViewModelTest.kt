@@ -6,7 +6,7 @@ import com.eyther.lumbridge.games.catrunner.domain.datasource.CatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerScreenViewModel
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerHostViewModel
 import com.eyther.lumbridge.games.common.domain.datasource.OwnBestsDataSource
 import com.eyther.lumbridge.games.common.domain.model.GameDomain
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
@@ -27,7 +27,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CatRunnerScreenViewModelTest {
+class CatRunnerHostViewModelTest {
     private var saved: CatProgressDomain? = null
 
     @Test
@@ -50,7 +50,7 @@ class CatRunnerScreenViewModelTest {
         assertNull(saved)
     }
 
-    private fun playing(test: TestScope.(viewModel: CatRunnerScreenViewModel) -> Unit) = runTest {
+    private fun playing(test: TestScope.(viewModel: CatRunnerHostViewModel) -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -61,7 +61,7 @@ class CatRunnerScreenViewModelTest {
                     saved = progress
                 }
             }
-            val viewModel = CatRunnerScreenViewModel(
+            val viewModel = CatRunnerHostViewModel(
                 getCatSaveUseCase = GetCatSaveUseCase(saves),
                 saveCatUseCase = SaveCatUseCase(
                     catSaveDataSource = saves,

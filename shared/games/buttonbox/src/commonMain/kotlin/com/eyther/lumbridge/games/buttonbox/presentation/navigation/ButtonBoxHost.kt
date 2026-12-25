@@ -7,7 +7,7 @@ import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.buttonbox.presentation.screen.DrawerScreen
 import com.eyther.lumbridge.games.buttonbox.presentation.screen.SewingBoxScreen
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -19,7 +19,7 @@ fun ButtonBoxHost(onBack: () -> Unit) {
         subclass(ButtonBoxDestination.Drawer::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: ButtonBoxScreenViewModelContract = koinViewModel()
+    val viewModel: ButtonBoxHostViewModelContract = koinViewModel()
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             is ButtonBoxDestination.SewingBox -> SewingBoxScreen(

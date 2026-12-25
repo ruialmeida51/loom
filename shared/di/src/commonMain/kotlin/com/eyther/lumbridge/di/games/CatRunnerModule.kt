@@ -5,8 +5,8 @@ import com.eyther.lumbridge.games.catrunner.data.local.LocalCatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.domain.datasource.CatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerScreenViewModel
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerHostViewModel
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import org.koin.core.annotation.KoinViewModel
@@ -37,13 +37,13 @@ class CatRunnerModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @KoinViewModel(binds = [CatRunnerScreenViewModelContract::class])
-    fun provideCatRunnerScreenViewModel(
+    @KoinViewModel(binds = [CatRunnerHostViewModelContract::class])
+    fun provideCatRunnerHostViewModel(
         getCatSaveUseCase: GetCatSaveUseCase,
         saveCatUseCase: SaveCatUseCase,
         logManager: LogManager,
-    ): CatRunnerScreenViewModelContract =
-        CatRunnerScreenViewModel(
+    ): CatRunnerHostViewModelContract =
+        CatRunnerHostViewModel(
             getCatSaveUseCase = getCatSaveUseCase,
             saveCatUseCase = saveCatUseCase,
             logManager = logManager,

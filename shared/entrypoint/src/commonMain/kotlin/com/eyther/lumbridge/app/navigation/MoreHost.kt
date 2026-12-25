@@ -31,8 +31,8 @@ import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.House
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsState
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostState
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import com.eyther.lumbridge.features.notes.presentation.screen.NotesScreen
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesHost
@@ -71,7 +71,7 @@ internal fun MoreHost(
     val navigator = remember(state) { Navigator(state = state) }
     // The invitation opens from House and from the details, over one shared state. It belongs to
     // the tab, so rotating the phone or changing tab does not cut off a change being saved.
-    val detailsViewModel: HouseholdDetailsScreenViewModelContract = koinViewModel()
+    val detailsViewModel: HouseholdDetailsHostViewModelContract = koinViewModel()
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
     HandleRedirects(
@@ -98,23 +98,10 @@ internal fun MoreHost(
             MoreDestination.Overview -> {
                 val viewModel: HouseScreenViewModelContract = koinViewModel()
                 val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
-                val controller = rememberBottomSheetController()
-                RegisterInvitationBottomSheets(
-                    controller = controller,
+                InvitationSheetLayout(
                     viewModel = detailsViewModel,
-                )
-                HandleBottomSheet(
-                    controller = controller,
-                    sheet = if (detailsState.showsInvitation) HouseholdDetailsSheets.Invitation
-                    else null,
-                )
-                HandleHouseholdExit(state = detailsState, onExited = onHouseholdExited)
-                BottomSheetLayout(
-                    controller = controller,
-                    dismissEnabled = !detailsState.busy,
-                    onDismissed = {
-                        if (detailsState.confirmation == null) detailsViewModel.onInviteClosed()
-                    },
+                    state = detailsState,
+                    onHouseholdExited = onHouseholdExited,
                 ) {
                     HouseScreen(
                         viewModel = viewModel,
@@ -134,32 +121,18 @@ internal fun MoreHost(
                         onNews = { navigator.navigateTo(MoreDestination.Notes(news = true)) },
                     )
                 }
-                HouseholdConfirmation(viewModel = detailsViewModel)
             }
             MoreDestination.HouseholdDetails -> {
                 val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
-                val controller = rememberBottomSheetController()
-                RegisterInvitationBottomSheets(
-                    controller = controller,
-                    viewModel = detailsViewModel,
-                )
-                HandleBottomSheet(
-                    controller = controller,
-                    sheet = if (detailsState.showsInvitation) HouseholdDetailsSheets.Invitation
-                    else null,
-                )
-                HandleHouseholdExit(state = detailsState, onExited = onHouseholdExited)
                 FlowScaffold(
                     title = stringResource(Res.string.household_details),
                     onBack = navigator::goBack,
                     backEnabled = !detailsState.busy,
                 ) {
-                    BottomSheetLayout(
-                        controller = controller,
-                        dismissEnabled = !detailsState.busy,
-                        onDismissed = {
-                            if (detailsState.confirmation == null) detailsViewModel.onInviteClosed()
-                        },
+                    InvitationSheetLayout(
+                        viewModel = detailsViewModel,
+                        state = detailsState,
+                        onHouseholdExited = onHouseholdExited,
                     ) {
                         HouseholdDetailsScreen(
                             viewModel = detailsViewModel,
@@ -170,7 +143,6 @@ internal fun MoreHost(
                         )
                     }
                 }
-                HouseholdConfirmation(viewModel = detailsViewModel)
                 BusyNavigationGuard(busy = detailsState.busy)
             }
             MoreDestination.Dinner -> DinnerHost(onBack = navigator::goBack)
@@ -260,10 +232,37 @@ private fun HandleRedirects(
     }
 }
 
+/** What House and the household details share: the invitation, its questions and leaving. */
+@Composable
+private fun InvitationSheetLayout(
+    viewModel: HouseholdDetailsHostViewModelContract,
+    state: HouseholdDetailsHostState,
+    onHouseholdExited: (explicit: Boolean) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val controller = rememberBottomSheetController()
+    RegisterInvitationBottomSheets(controller = controller, viewModel = viewModel)
+    HandleBottomSheet(
+        controller = controller,
+        sheet = if (state.invitationVisible) HouseholdDetailsSheets.Invitation else null,
+    )
+    HandleHouseholdExit(state = state, onExited = onHouseholdExited)
+    BottomSheetLayout(
+        controller = controller,
+        dismissEnabled = !state.busy,
+        onDismissed = {
+            // The code makes room for a question about it, and comes back after.
+            if (state.confirmation == null) viewModel.onInviteClosed()
+        },
+        content = content,
+    )
+    HouseholdConfirmation(viewModel = viewModel)
+}
+
 /** Someone left or deleted the household, or can't see it any more: nothing here is theirs. */
 @Composable
 private fun HandleHouseholdExit(
-    state: HouseholdDetailsState,
+    state: HouseholdDetailsHostState,
     onExited: (explicit: Boolean) -> Unit,
 ) {
     LaunchedEffect(state.exited) { if (state.exited) onExited(state.exitExplicit) }

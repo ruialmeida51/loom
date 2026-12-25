@@ -11,7 +11,7 @@ import com.eyther.lumbridge.games.nestguard.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class NestGuardScreenViewModelContract : LoomViewModel() {
+abstract class NestGuardHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<NestGuardState>
 
     // Null while nothing is played. The board draws from it directly.

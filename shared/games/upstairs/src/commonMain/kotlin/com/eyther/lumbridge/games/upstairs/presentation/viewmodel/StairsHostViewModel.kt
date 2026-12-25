@@ -22,7 +22,7 @@ import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsState
 import kotlin.math.pow
 import kotlinx.coroutines.NonCancellable
@@ -33,7 +33,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "StairsScreenViewModel"
+private const val TAG = "StairsHostViewModel"
 private const val FIRST_STEP_SECONDS = 0.36f
 private const val SHORTEST_STEP_SECONDS = 0.09f
 private const val FASTER = 0.94f
@@ -41,13 +41,13 @@ private const val QUICK = 0.45f
 private const val BEFORE_TOTAL_SECONDS = 0.3f
 private const val TOTAL_SECONDS = 1.5f
 
-class StairsScreenViewModel(
+class StairsHostViewModel(
     private val getStairsSaveUseCase: GetStairsSaveUseCase,
     private val saveStairsUseCase: SaveStairsUseCase,
     private val startClimbUseCase: StartClimbUseCase,
     private val startDailyClimbUseCase: StartDailyClimbUseCase,
     private val logManager: LogManager,
-) : StairsScreenViewModelContract() {
+) : StairsHostViewModelContract() {
 
     private val saveMutex = Mutex()
     private var stairs: StairsClimb? = null

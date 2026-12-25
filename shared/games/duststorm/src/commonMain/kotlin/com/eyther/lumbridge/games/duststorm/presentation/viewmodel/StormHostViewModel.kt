@@ -19,7 +19,7 @@ import com.eyther.lumbridge.games.duststorm.domain.usecase.SaveStormUseCase
 import com.eyther.lumbridge.games.duststorm.domain.usecase.StartNightUseCase
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormBossHealth
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormEnd
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormState
 import kotlin.time.Clock
 import kotlinx.coroutines.CompletableDeferred
@@ -32,17 +32,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "StormScreenViewModel"
+private const val TAG = "StormHostViewModel"
 private const val SHOWN_EVERY = 0.15f
 private const val KEPT_EVERY = 5f
 private const val NEWS_LASTS = 3.2f
 
-class StormScreenViewModel(
+class StormHostViewModel(
     private val getStormSaveUseCase: GetStormSaveUseCase,
     private val saveStormUseCase: SaveStormUseCase,
     private val startNightUseCase: StartNightUseCase,
     private val logManager: LogManager,
-) : StormScreenViewModelContract() {
+) : StormHostViewModelContract() {
     private val saveMutex = Mutex()
     private val loaded = CompletableDeferred<Unit>()
     private var save = StormSaveDomain()

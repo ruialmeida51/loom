@@ -12,7 +12,7 @@ import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.StairsScreenViewModel
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.StairsHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -30,7 +30,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StairsScreenViewModelTest {
+class StairsHostViewModelTest {
     private val saves = GameSaveFixture()
     private val dataSource = LocalStairsSaveDataSource(gameSaveDataSource = saves)
 
@@ -109,12 +109,12 @@ class StairsScreenViewModelTest {
     }
 
     private fun climbing(
-        play: suspend TestScope.(viewModel: StairsScreenViewModel) -> Unit,
+        play: suspend TestScope.(viewModel: StairsHostViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
-            val viewModel = StairsScreenViewModel(
+            val viewModel = StairsHostViewModel(
                 getStairsSaveUseCase = GetStairsSaveUseCase(dataSource),
                 saveStairsUseCase = SaveStairsUseCase(
                     stairsSaveDataSource = dataSource,
