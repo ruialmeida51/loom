@@ -11,7 +11,7 @@ internal fun CupboardDomain.after(move: TidyMoveDomain): CupboardDomain {
         is TidyMoveDomain.Turn -> turned(move.thing)
     }
     if (moved == this) return this
-    val from = shelves.indexOfFirst { shelf -> shelf.things.any { it.id == move.thing } }
+    val from = shelfOf(move.thing)
     val uncovers = hidden.behind == move.thing && hidden.shelf == null
     return moved.copy(
         moves = moves + 1,
@@ -19,8 +19,30 @@ internal fun CupboardDomain.after(move: TidyMoveDomain): CupboardDomain {
     )
 }
 
+/** The shelf that [thing] stands on, or -1 when it isn't in this cupboard. */
+internal fun CupboardDomain.shelfOf(thing: Int): Int =
+    shelves.indexOfFirst { shelf -> shelf.things.any { it.id == thing } }
+
+/**
+ * Puts [thing] down on [shelf] at a [place] that was counted without the thing itself. Null when
+ * that is where it stands, or when it isn't here any more.
+ */
+internal fun CupboardDomain.moveTo(thing: Int, shelf: Int, place: Int): TidyMoveDomain.Stand? {
+    val from = shelfOf(thing)
+    if (from < 0) return null
+    val own = shelves[from].things.indexOfFirst { it.id == thing }
+    if (shelf == from && place == own) return null
+    // On its own shelf everything behind it moves up.
+    val behind = shelf == from && place > own
+    return TidyMoveDomain.Stand(
+        thing = thing,
+        shelf = shelf,
+        place = if (behind) place + 1 else place,
+    )
+}
+
 private fun CupboardDomain.standing(move: TidyMoveDomain.Stand): CupboardDomain {
-    val from = shelves.indexOfFirst { shelf -> shelf.things.any { it.id == move.thing } }
+    val from = shelfOf(move.thing)
     if (from < 0) return this
     val place = shelves[from].things.indexOfFirst { it.id == move.thing }
     val thing = shelves[from].things[place]
