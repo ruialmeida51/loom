@@ -662,7 +662,7 @@ class TasksScreenViewModel(
                     ),
                 )
             }
-            if (result.showsOldTask()) refreshRequests.update { oldState -> oldState + 1 }
+            if (result.needsReload()) refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -830,7 +830,7 @@ class TasksScreenViewModel(
                     ),
                 )
             }
-            if (results.values.any { it.showsOldTask() })
+            if (results.values.any { it.needsReload() })
                 refreshRequests.update { oldState -> oldState + 1 }
         }
     }
@@ -880,8 +880,8 @@ class TasksScreenViewModel(
         }
     }
 
-    /** Whether the list still shows the chore as it was before, by us or by somebody else. */
-    private fun AppResult<Unit>.showsOldTask(): Boolean =
+    /** The chore was changed on the server, by this tick or by somebody else before it. */
+    private fun AppResult<Unit>.needsReload(): Boolean =
         this is AppResult.Success || errorOrNull() is TaskError.Changed
 
     private fun deletedMessage(count: Int): TextResource =

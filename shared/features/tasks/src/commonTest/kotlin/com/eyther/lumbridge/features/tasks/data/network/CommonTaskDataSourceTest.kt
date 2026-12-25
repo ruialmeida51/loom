@@ -172,6 +172,11 @@ class CommonTaskDataSourceTest {
                 CommonTaskDataSource(access = SupabaseAccess(client), context = context)
                     .completeTask(task),
             )
+            assertIs<AppResult.Success<Unit>>(
+                CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+                    .completeTasks(listOf(task))
+                    .getValue(task.id),
+            )
         } finally {
             client.close()
         }
