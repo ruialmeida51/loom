@@ -88,6 +88,8 @@ jobs:
       - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew jvmTest :androidApp:assembleDebug
+      # Android's own code. The common tests in this module only run on the JVM.
+      - run: ./gradlew :shared:core:testAndroidHostTest --tests '*StoredValueErrorsTest'
       - name: Build a minified validation APK without uploading symbols
         if: hashFiles('androidApp/google-services.json') != ''
         run: >-
