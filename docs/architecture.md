@@ -62,7 +62,7 @@ For example, expenses depends on household for its context and currency policy; 
 - Hosts own saved back stacks, navigation callbacks, and ViewModel lifetimes. Typed serializable destination models live in `entrypoint/app/navigation/model`.
 - A choice of view that belongs to a page's data, such as Money's Expenses or Bills, is held by that page's ViewModel through its `SavedStateHandle`. The Host reads it from the state and keeps no second copy.
 - Long forms keep what was typed when the system closes the app, through core's `SavedDraft` in the ViewModel's `SavedStateHandle`. A new record comes back whole and an edit as the person's own changes over the newest version. A new expense, payment or account that turns out to be saved opens itself instead of its form. See [the ViewModel patterns](../ai/PATTERNS_VIEWMODEL.md).
-- Saved places and drafts belong to one person in one household: the authenticated content is keyed by user id, and `PortalHost` keys the household's content, with its back stacks and ViewModel stores, by household id.
+- Saved places and drafts belong to one person in one household: the authenticated content is keyed by user id, and `PortalHost` keys the household's content, with its back stacks and ViewModel stores, by household and its details: a new name, currency or time zone starts afresh.
 - Plannot’s Navigator, NavigationState, NavDisplay wrappers, and transitions are adapted in core. A modifier is applied once so nested Hosts do not duplicate outer Scaffold padding.
 - A household gets its own isolated Koin graph. Switching households disposes the graph and its navigation entries. Annotated Koin providers in the dedicated `shared/di` module bind ViewModels to their contracts; entrypoint only opens/closes those graphs.
 

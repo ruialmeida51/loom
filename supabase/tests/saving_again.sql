@@ -58,4 +58,26 @@ begin
     perform public.save_house_note(home, note, 0, 'wifi', 'Boiler', '', 'four');
     assert (select value from public.house_notes where household_id = home) = 'four', 'Added again once';
 end $$;
+
+-- The app knows a chore that arrived before by the name of its key.
+do $$
+declare
+    home uuid := current_setting('loom.test.home')::uuid;
+    chore uuid := gen_random_uuid();
+    refused text;
+begin
+    insert into public.tasks(id, household_id, created_by, title, notification_enabled)
+            values (chore, home, auth.uid(), 'Bins', false);
+    begin
+        insert into public.tasks(id, household_id, created_by, title, notification_enabled)
+            values (chore, home, auth.uid(), 'Bins again', false);
+    exception when unique_violation then
+        get stacked diagnostics refused = constraint_name;
+    end;
+    if refused is distinct from 'reminders_pkey' then
+        raise exception 'A repeated chore was refused by %', refused;
+    end if;
+end;
+$$;
+
 rollback;

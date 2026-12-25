@@ -17,6 +17,9 @@ internal fun Exception.toTaskError(): AppError {
     }
 }
 
-/** The chore being added is already there, under its own id. */
+/**
+ * The chore being added is already there, under its own id. The table was once called reminders, and
+ * its key still is. The database test saving_again.sql holds on to that name.
+ */
 internal fun PostgrestRestException.isDuplicateTask(): Boolean =
-    code == "23505" && error.contains("\"tasks_pkey\"")
+    code == "23505" && error.contains("\"reminders_pkey\"")

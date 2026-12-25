@@ -80,7 +80,7 @@ class CommonTaskDataSourceTest {
     @Test
     fun aChoreThatDidArriveIsCorrectedInsteadOfAddedAgain() = runTest {
         val requests = mutableListOf<HttpMethod>()
-        val answers = mutableListOf("tasks_pkey", "tasks_other_key")
+        val answers = mutableListOf("reminders_pkey", "tasks_other_key")
         val client =
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
                 install(Postgrest)
