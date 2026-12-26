@@ -33,6 +33,6 @@ Analytics is deliberately not linked to an account UUID. Tell the requester how 
 
 ## Payment details
 
-`public.payment_handles` holds a person's optional MB Way phone number and Revolut and PayPal
-usernames. Delete the person's row as part of account deletion (it is personal data and is not
+`public.payment_handles` holds a person's optional MB Way phone number, Revolut and PayPal usernames
+and IBAN. Delete the person's row as part of account deletion (it is personal data and is not
 needed for financial history). Leaving a household already stops sharing it.

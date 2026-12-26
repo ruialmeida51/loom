@@ -179,6 +179,14 @@ rules that include them. See [docs/plans/account-guests.md](plans/account-guests
 means on. The server reads it with `loom_private.feature_enabled`, the client through
 `FeatureGate`. `account_guests` is the first feature: off blocks new guests only.
 
+## Payment details
+
+`payment_handles` holds how each person likes to be paid back: an MB Way number, Revolut and PayPal
+usernames and an IBAN. Its policies let only the owner write the row and only people who currently
+share a household with them read it. `loom_private.is_iban` checks an IBAN's shape and check digits.
+Apply the `payment_iban` migration before distributing a build with the IBAN field, which cannot
+save without the column.
+
 ## Dinner, savings, wishlists and notes
 
 House notes (`house_notes`), savings (`savings_goals`, `savings_entries`, `savings_schedules`) and
