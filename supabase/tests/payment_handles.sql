@@ -9,8 +9,37 @@ select set_config('loom.pay.home', public.create_household('Pay home', 'EUR', 'U
 select set_config('loom.pay.invite', public.create_household_invite(current_setting('loom.pay.home')::uuid), true);
 set request.jwt.claim.sub = '00000000-0000-4000-8000-000000000f02';
 select public.redeem_household_invitation(current_setting('loom.pay.invite'));
+insert into public.payment_handles(user_id, mbway_phone, revolut_username, paypal_username, iban)
+values ('00000000-0000-4000-8000-000000000f02', '+351912345678', 'alex.s', 'AlexS', 'PT50000201231234567890154');
+
+-- An app from before the IBAN saves the other three and leaves it alone.
 insert into public.payment_handles(user_id, mbway_phone, revolut_username, paypal_username)
-values ('00000000-0000-4000-8000-000000000f02', '+351912345678', 'alex.s', 'AlexS');
+values ('00000000-0000-4000-8000-000000000f02', '+351912345678', 'alex.s', null)
+on conflict (user_id) do update set mbway_phone = excluded.mbway_phone,
+    revolut_username = excluded.revolut_username, paypal_username = excluded.paypal_username;
+
+-- Published examples from other countries, one with letters inside, and none at all.
+do $$
+declare
+    example text;
+begin
+    assert (select iban from public.payment_handles where user_id = '00000000-0000-4000-8000-000000000f02')
+        = 'PT50000201231234567890154', 'Saving without an IBAN keeps the stored one';
+    foreach example in array array['DE89370400440532013000', 'GB29NWBK60161331926819', null,
+        'PT50000201231234567890154'] loop
+        update public.payment_handles set iban = example
+        where user_id = '00000000-0000-4000-8000-000000000f02';
+    end loop;
+    foreach example in array array['PT51000201231234567890154', 'PT50000201231234567890145',
+        'pt50000201231234567890154', 'PT50 0002 0123 1234 5678 9015 4', 'PT5000020123', ''] loop
+        begin
+            update public.payment_handles set iban = example
+            where user_id = '00000000-0000-4000-8000-000000000f02';
+            raise exception 'A malformed IBAN was saved: %', example;
+        exception when check_violation then null; end;
+    end loop;
+end;
+$$;
 
 do $$
 begin
@@ -32,6 +61,8 @@ do $$
 begin
     assert (select mbway_phone from public.payment_handles where user_id = '00000000-0000-4000-8000-000000000f02')
         = '+351912345678', 'Housemates see each other''s payment details';
+    assert (select iban from public.payment_handles where user_id = '00000000-0000-4000-8000-000000000f02')
+        = 'PT50000201231234567890154', 'Housemates see each other''s IBAN';
     update public.payment_handles set mbway_phone = '+351900000000'
     where user_id = '00000000-0000-4000-8000-000000000f02';
     assert (select mbway_phone from public.payment_handles where user_id = '00000000-0000-4000-8000-000000000f02')
