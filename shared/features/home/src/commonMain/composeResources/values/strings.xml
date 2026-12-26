@@ -30,7 +30,6 @@
     <string name="home_first_list">Write the first list</string>
     <string name="home_first_list_detail">Add what you need</string>
     <string name="home_first_expense_detail">Loom works out who owes what</string>
-    <string name="home_chores_none">Nothing left to do today</string>
     <string name="home_next_day_time">%1$s, %2$s</string>
     <string name="home_next_detail">%1$s, %2$s</string>
     <string name="home_to_buy_none">Nothing to buy</string>
@@ -40,9 +39,12 @@
     <string name="home_you_owe_one">You owe %1$s</string>
     <string name="home_you_owe_two">You owe %1$s and %2$s</string>
     <string name="home_add_chore">Add a chore</string>
-    <plurals name="home_chores_left">
-        <item quantity="one">A quiet one: %1$d chore left</item>
-        <item quantity="other">%1$d chores left today</item>
+    <string name="home_today">Today</string>
+    <string name="home_coming_up">Coming up</string>
+    <string name="home_next_any_time">Any time today</string>
+    <plurals name="home_today_chores">
+        <item quantity="one">Today, %1$d chore left</item>
+        <item quantity="other">Today, %1$d chores left</item>
     </plurals>
     <plurals name="home_to_buy">
         <item quantity="one">%1$d to buy</item>
@@ -66,10 +68,9 @@
   <string name="member_profile_from_account">For Everyday</string>
   <string name="house_menu">Household options</string>
   <string name="house_invite_someone">Invite someone</string>
-  <string name="home_next_dinner">%1$s for dinner</string>
   <string name="home_next_you_cook">You cook</string>
   <string name="home_next_cooks">%1$s cooks</string>
-  <string name="home_next_tonight">Tonight</string>
+  <string name="home_next_tonight">For dinner tonight</string>
   <string name="house_dinner">Dinner</string>
   <string name="house_savings">Savings</string>
   <string name="house_wishlists">Wishlists</string>

@@ -20,18 +20,25 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
-private val HouseWidth = 98.dp
-private val HouseHeight = 82.dp
+private val HouseSize = DpSize(width = 98.dp, height = 82.dp)
 private val HouseBottom = 20.dp
-private val HouseEnd = 26.dp
 private val CenteredRise = 18.dp
 private val CenteredTreeReach = 98.dp
 private val LightRadius = 22.dp
 
+// The corner house is small enough for a low card, with its light beside the roof.
+private val CornerHouseSize = DpSize(width = 84.dp, height = 70.dp)
+private val CornerHouseBottom = 12.dp
+private val CornerHouseEnd = 24.dp
+private val CornerTreeEnd = 122.dp
+private val CornerDrop = 12.dp
+private val CornerLightRadius = 15.dp
+
 // Where the sun or moon sits, in from the top end corner. Centred scenes keep it off their menu.
-private val CornerLight = DpOffset(x = 40.dp, y = 46.dp)
+private val CornerLight = DpOffset(x = 28.dp, y = 28.dp)
 private val CenteredLight = DpOffset(x = 82.dp, y = 58.dp)
 private val TrunkColor = Color(0xFF6B5140)
 private const val CLOUD_ALPHA = 0.85f
@@ -39,19 +46,20 @@ private val HillStops = listOf(0f, 0.17f, 0.36f, 0.55f, 0.72f, 0.87f, 1f)
 
 // Each star's place as a fraction of the width, its distance from the top and its radius in dp.
 private val Stars = listOf(
-    Triple(0.60f, 20f, 1.6f),
-    Triple(0.66f, 44f, 1.2f),
-    Triple(0.73f, 22f, 1.8f),
-    Triple(0.62f, 76f, 1.1f),
-    Triple(0.95f, 18f, 1.5f),
-    Triple(0.96f, 78f, 1.3f),
-    Triple(0.78f, 70f, 1.2f),
+    Triple(0.60f, 16f, 1.6f),
+    Triple(0.66f, 40f, 1.2f),
+    Triple(0.70f, 18f, 1.8f),
+    Triple(0.58f, 58f, 1.1f),
+    Triple(0.81f, 12f, 1.5f),
+    Triple(0.96f, 62f, 1.3f),
+    Triple(0.52f, 30f, 1.2f),
 )
 
 /**
  * The little house on its hills, filling the space it is given. The hills stretch with the width
  * while the house, trees and light keep their size, so it holds up from a small phone to a tablet.
- * [showLights] leaves the sun, or moon and stars, out where words need that corner. [centered]
+ * Unless [centered], it stands small in the end corner, low enough for a short card. [showLights]
+ * leaves the sun, or moon and stars, out where words need that corner. [centered]
  * puts the house in the middle with a tree on each side, standing higher to leave the bottom free.
  */
 @Composable
@@ -62,21 +70,22 @@ fun HouseScene(
     centered: Boolean = false,
 ) {
     val palette = sky.palette
-    val rise = if (centered) CenteredRise else 0.dp
+    val rise = if (centered) CenteredRise else -CornerDrop
     Box(modifier = modifier) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(brush = Brush.verticalGradient(colors = palette.sky))
             if (showLights) {
                 val light = if (centered) CenteredLight else CornerLight
+                val radius = if (centered) LightRadius else CornerLightRadius
                 when (sky) {
                     HouseSky.DAY -> {
-                        drawSun(color = palette.light, center = light)
+                        drawSun(color = palette.light, center = light, radius = radius)
                         drawCloud()
                     }
-                    HouseSky.DUSK -> drawSun(color = palette.light, center = light)
+                    HouseSky.DUSK -> drawSun(color = palette.light, center = light, radius = radius)
                     HouseSky.NIGHT -> {
                         drawStars(color = palette.light)
-                        drawMoon(color = palette.light, center = light)
+                        drawMoon(color = palette.light, center = light, radius = radius)
                     }
                 }
             }
@@ -92,7 +101,9 @@ fun HouseScene(
                     drawTree(color = palette.tree, center = size.width / 2 + reach)
                 }
             } else {
-                drawTree(color = palette.tree, center = size.width - 146.dp.toPx())
+                translate(top = CornerDrop.toPx()) {
+                    drawTree(color = palette.tree, center = size.width - CornerTreeEnd.toPx())
+                }
             }
             drawHill(
                 color = palette.nearHill,
@@ -104,29 +115,29 @@ fun HouseScene(
             modifier = Modifier
                 .align(if (centered) Alignment.BottomCenter else Alignment.BottomEnd)
                 .padding(
-                    end = if (centered) 0.dp else HouseEnd,
-                    bottom = HouseBottom + rise,
+                    end = if (centered) 0.dp else CornerHouseEnd,
+                    bottom = if (centered) HouseBottom + rise else CornerHouseBottom,
                 )
-                .size(width = HouseWidth, height = HouseHeight),
+                .size(if (centered) HouseSize else CornerHouseSize),
             drawing = LoomDrawing.HOUSE,
         )
     }
 }
 
-private fun DrawScope.drawSun(color: Color, center: DpOffset) {
-    drawCircle(color = color, radius = LightRadius.toPx(), center = fromCorner(center))
+private fun DrawScope.drawSun(color: Color, center: DpOffset, radius: Dp) {
+    drawCircle(color = color, radius = radius.toPx(), center = fromCorner(center))
 }
 
 /** A crescent: the full circle with a second one, moved up and across, cut out of it. */
-private fun DrawScope.drawMoon(color: Color, center: DpOffset) {
-    val radius = LightRadius.toPx()
+private fun DrawScope.drawMoon(color: Color, center: DpOffset, radius: Dp) {
+    val moonRadius = radius.toPx()
     val middle = fromCorner(center)
-    val full = Path().apply { addOval(Rect(center = middle, radius = radius)) }
+    val full = Path().apply { addOval(Rect(center = middle, radius = moonRadius)) }
     val shade = Path().apply {
         addOval(
             Rect(
-                center = middle + Offset(x = radius * 0.55f, y = -radius * 0.45f),
-                radius = radius,
+                center = middle + Offset(x = moonRadius * 0.55f, y = -moonRadius * 0.45f),
+                radius = moonRadius,
             ),
         )
     }

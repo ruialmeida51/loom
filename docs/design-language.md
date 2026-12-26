@@ -85,8 +85,10 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 ## Daily workflows
 
 Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
-follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
-sit up to four dated things in one card, chores and bills together (a bill only in its last week),
+follows the clock (`HouseScene`), a low card with a greeting and the date. Below sits what is due
+today, late chores first and tonight's dinner last, under a label that counts the chores left, then
+Coming up with later chores and bills together (a bill only in its last week). A part with nothing in
+it is left out. Then come
 two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
 one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens Bills on Money. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the round add FAB. A household with
