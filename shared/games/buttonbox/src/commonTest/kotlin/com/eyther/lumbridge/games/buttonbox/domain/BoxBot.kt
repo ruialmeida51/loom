@@ -7,7 +7,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxPlay
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxStep
 import com.eyther.lumbridge.games.buttonbox.domain.play.findMoves
 import com.eyther.lumbridge.games.common.domain.chance.Dice
-import kotlinx.coroutines.flow.first
 
 /** Plays drawers so a test can say how long they take. */
 internal object BoxBot {

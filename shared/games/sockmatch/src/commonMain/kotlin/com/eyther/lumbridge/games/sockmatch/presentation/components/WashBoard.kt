@@ -7,7 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
@@ -25,6 +27,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.multiplier
 import com.eyther.lumbridge.games.sockmatch.generated.resources.shout_clear
 import com.eyther.lumbridge.games.sockmatch.generated.resources.shout_neat
 import com.eyther.lumbridge.games.sockmatch.generated.resources.streak
+import com.eyther.lumbridge.games.sockmatch.generated.resources.take_for_me
 import com.eyther.lumbridge.games.sockmatch.presentation.board.SockScene
 import com.eyther.lumbridge.games.sockmatch.presentation.board.SockShouts
 import org.jetbrains.compose.resources.stringResource
@@ -69,11 +72,17 @@ internal fun WashBoard(
         )
     }
     val label = stringResource(Res.string.board)
+    val takeLabel = stringResource(Res.string.take_for_me)
     GameBoard(
         modifier = Modifier
             .fillMaxSize()
             .testTag("sock_board")
-            .semantics { contentDescription = label },
+            .semantics {
+                contentDescription = label
+                customActions = listOf(
+                    CustomAccessibilityAction(takeLabel) { scene.takeBestSock() },
+                )
+            },
         scene = scene,
         playArea = BoardArea,
         margins = margins,

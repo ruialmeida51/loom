@@ -11,7 +11,6 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
-import kotlinx.coroutines.flow.firstOrNull
 
 internal fun SavedSocks.toDomain(): SockProgressDomain = SockProgressDomain(
     nextWash = nextWash,

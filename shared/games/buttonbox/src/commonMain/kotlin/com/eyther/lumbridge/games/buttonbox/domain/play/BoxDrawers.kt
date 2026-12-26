@@ -8,7 +8,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxShapeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.common.domain.chance.Dice
-import kotlinx.coroutines.flow.map
 
 private const val LUCK = 7919
 private const val HALF = 0.5f

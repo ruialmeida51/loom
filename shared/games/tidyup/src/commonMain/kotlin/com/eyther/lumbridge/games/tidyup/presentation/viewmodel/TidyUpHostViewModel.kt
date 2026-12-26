@@ -12,7 +12,6 @@ import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUp
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

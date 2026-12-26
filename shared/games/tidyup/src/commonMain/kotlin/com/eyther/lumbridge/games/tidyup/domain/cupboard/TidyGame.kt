@@ -5,7 +5,6 @@ import com.eyther.lumbridge.games.tidyup.domain.model.CupboardDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyMoveDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyNewsDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyProgressDomain
-import kotlinx.coroutines.flow.toList
 
 /** One person's house: the cupboard being tidied, and what comes of it. */
 class TidyGame(start: TidyProgressDomain) {

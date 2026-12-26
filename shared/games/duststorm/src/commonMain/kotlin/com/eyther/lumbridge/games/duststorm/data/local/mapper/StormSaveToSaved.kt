@@ -1,12 +1,10 @@
 package com.eyther.lumbridge.games.duststorm.data.local.mapper
 
-import androidx.compose.foundation.lazy.grid.items
 import com.eyther.lumbridge.games.duststorm.data.local.model.SavedArm
 import com.eyther.lumbridge.games.duststorm.data.local.model.SavedNight
 import com.eyther.lumbridge.games.duststorm.data.local.model.SavedStorm
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
-import kotlinx.coroutines.flow.map
 
 internal fun StormSaveDomain.toSaved(): SavedStorm = SavedStorm(
     buttons = buttons,

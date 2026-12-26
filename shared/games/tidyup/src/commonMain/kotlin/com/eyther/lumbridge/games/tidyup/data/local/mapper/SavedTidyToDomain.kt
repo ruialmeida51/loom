@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.tidyup.data.local.mapper
 
-import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.games.tidyup.data.local.model.SavedCupboard
 import com.eyther.lumbridge.games.tidyup.data.local.model.SavedThing
 import com.eyther.lumbridge.games.tidyup.data.local.model.SavedTidy
@@ -10,7 +9,6 @@ import com.eyther.lumbridge.games.tidyup.domain.model.FindDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.ShelfDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.StoodThingDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyProgressDomain
-import kotlinx.coroutines.flow.firstOrNull
 
 internal fun SavedTidy.toDomain(): TidyProgressDomain = TidyProgressDomain(
     nextCupboard = nextCupboard,

@@ -625,6 +625,24 @@ class GamesUiTest {
         }
 
     @Test
+    fun sockMatchIsPlayedWithAScreenReader() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = null)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_sock_match", page = "sock_wash")
+            onNodeWithTag("sock_wash").performClick()
+            awaitTag("sock_board")
+            var taken = 0
+            while (onAllNodesWithTag("sock_results").fetchSemanticsNodes().isEmpty()) {
+                assertTrue(taken++ < MOST_SOCKS, "The wash never finishes")
+                val action = onNodeWithTag("sock_board").fetchSemanticsNode()
+                    .config[SemanticsActions.CustomActions].single()
+                runOnIdle { action.action() }
+                mainClock.advanceTimeBy(300)
+            }
+        }
+
+    @Test
     fun sockMatchNamesSocksAndNeverRunsOut() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = SOCK_KEY, value = SOCKS_UNDER_WAY)
@@ -916,6 +934,7 @@ class GamesUiTest {
             "seconds":230,"level":9,"crumbs":0,"weapons":[{"weapon":"SPINES","level":1}],"bosses":1,
             "cleared":310,"buttons":12}}"""
         const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
+        const val MOST_SOCKS = 200
         const val SOCK_KEY = "game.${DemoHouseholdStore.USER}.sock-match"
         val SOCKS_UNDER_WAY = """
             {"nextWash":10,"buttons":164,"mostFolds":212,"things":["FERN","RADIO","NEON_SIGN"],

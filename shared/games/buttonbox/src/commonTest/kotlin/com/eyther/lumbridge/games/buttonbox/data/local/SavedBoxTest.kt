@@ -8,7 +8,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxDrawers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlinx.coroutines.flow.map
 
 class SavedBoxTest {
     @Test

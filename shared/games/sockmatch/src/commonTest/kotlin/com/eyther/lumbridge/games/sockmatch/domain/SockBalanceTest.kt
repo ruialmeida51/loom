@@ -31,6 +31,7 @@ class SockBalanceTest {
 
             val fullLines = bots.sumOf { it.wash.wash.fullLines } / bots.size.toFloat()
             val points = bots.sumOf { it.wash.wash.points } / bots.size
+            assertTrue(bots.all { it.wash.wash.finished }, "Wash $number did not finish")
             println("Wash $number: $fullLines full lines, $points points")
             assertTrue(fullLines < 6, "Wash $number filled the line $fullLines times")
         }

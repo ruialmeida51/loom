@@ -70,7 +70,7 @@ internal fun MoreHost(
     }
     val navigator = remember(state) { Navigator(state = state) }
     // The invitation opens from House and from the details, over one shared state. It belongs to
-    // the tab, so rotating the phone or changing tab does not cut off a change being saved.
+    // the tab, so changing tab does not cut off a change being saved.
     val detailsViewModel: HouseholdDetailsHostViewModelContract = koinViewModel()
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }

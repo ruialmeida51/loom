@@ -3,8 +3,6 @@ package com.eyther.lumbridge.games.buttonbox.domain.play
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 private const val SHORTEST = 3
 private const val FOR_SCISSORS = 4

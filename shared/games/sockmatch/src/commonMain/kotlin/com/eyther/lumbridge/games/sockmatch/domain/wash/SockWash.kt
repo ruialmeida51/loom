@@ -7,8 +7,6 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
 
 /**
  * Folding a pile, without a screen. A tap takes a sock to the line, and three of a kind fold

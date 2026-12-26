@@ -7,7 +7,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBoard
 import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import kotlin.math.abs
-import kotlinx.coroutines.flow.first
 
 private const val SWIPE = 17f
 

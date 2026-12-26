@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.demo
 
 import android.content.ContentValues
+import android.content.res.Configuration
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
@@ -56,6 +57,7 @@ import java.util.Locale
 import java.util.regex.Pattern
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -478,6 +480,44 @@ class UsabilityDeviceTest {
         } finally {
             runBlocking { LanguagePreferences.set(AppLanguage.SYSTEM) }
         }
+    }
+
+    @Test
+    fun turningThePhoneKeepsTheActivityAndWhatWasTyped() {
+        compose.onNodeWithTag("navigation_money").performClick()
+        awaitDestination(tag = "expenses_content")
+        compose.onNodeWithTag("add_expense").performClick()
+        compose.onNodeWithTag("expense_title").performTextInput("Holiday groceries")
+        hideKeyboard()
+        val before = compose.activity
+        try {
+            device.setOrientationLeft()
+            awaitOrientation(Configuration.ORIENTATION_LANDSCAPE)
+            assertSame("Turning must not start the activity again", before, compose.activity)
+            compose.onNodeWithTag("expense_title").assertTextContains("Holiday groceries")
+            capture(name = "expense-turned")
+            device.setOrientationNatural()
+            awaitOrientation(Configuration.ORIENTATION_PORTRAIT)
+            assertSame("Turning back must not either", before, compose.activity)
+        } finally {
+            device.setOrientationNatural()
+            device.unfreezeRotation()
+        }
+    }
+
+    // The page is laid out for the new size, not only told about it.
+    private fun awaitOrientation(orientation: Int) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            var turned = false
+            compose.runOnUiThread {
+                val decor = compose.activity.window.decorView
+                val isWide = decor.width > decor.height
+                turned = compose.activity.resources.configuration.orientation == orientation &&
+                    isWide == (orientation == Configuration.ORIENTATION_LANDSCAPE)
+            }
+            turned
+        }
+        compose.waitForIdle()
     }
 
     // The Appearance row can show the same word ("Como o telemóvel"), so pick inside the language menu.

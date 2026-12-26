@@ -4,7 +4,6 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
-import kotlinx.coroutines.flow.map
 
 private const val AFRAID_OF = 135f
 

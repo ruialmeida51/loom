@@ -20,7 +20,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.split_change
 import com.eyther.lumbridge.features.expenses.generated.resources.split_each
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
-import com.eyther.lumbridge.features.expenses.presentation.components.PersonChips
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import org.jetbrains.compose.resources.pluralStringResource
