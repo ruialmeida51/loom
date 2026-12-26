@@ -764,6 +764,7 @@ class TasksScreenViewModel(
             oldState.copy(
                 removingIds = oldState.removingIds.addAll(ids),
                 deleteError = null,
+                error = null,
             )
         }
         launch {

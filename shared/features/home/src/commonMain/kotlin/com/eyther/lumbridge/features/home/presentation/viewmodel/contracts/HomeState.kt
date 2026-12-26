@@ -9,10 +9,10 @@ import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.mapper.homeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.mapper.homeNextUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import kotlin.time.Instant

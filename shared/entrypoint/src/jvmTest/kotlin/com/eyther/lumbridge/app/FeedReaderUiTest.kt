@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -17,8 +18,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import com.eyther.lumbridge.app.demo.data.DemoPictures
 import com.eyther.lumbridge.app.feed.data.FeedReaderFixture
 import com.eyther.lumbridge.app.testutil.capture
+import com.eyther.lumbridge.core.presentation.components.picture.LocalPictureLoader
 import com.eyther.lumbridge.core.presentation.components.toolbar.Toolbar
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
@@ -89,10 +92,12 @@ class FeedReaderUiTest {
                     Column(Modifier.fillMaxSize()) {
                         Toolbar(text = "The reading corner", showBackButton = true, onBack = {})
                         Box(Modifier.weight(1f)) {
-                            FeedScreen(
-                                viewModel = fixture.viewModel,
-                                onOpen = {},
-                            )
+                            CompositionLocalProvider(LocalPictureLoader provides DemoPictures) {
+                                FeedScreen(
+                                    viewModel = fixture.viewModel,
+                                    onOpen = {},
+                                )
+                            }
                         }
                     }
                 }
