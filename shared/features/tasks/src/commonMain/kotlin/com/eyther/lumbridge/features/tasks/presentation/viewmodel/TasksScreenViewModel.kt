@@ -42,6 +42,7 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResour
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -766,14 +767,14 @@ class TasksScreenViewModel(
         deleteSwipedTask()
     }
 
-    override fun onSelectionStarted(id: String) {
+    override fun onSelectionStarted(id: String?) {
         logManager.debug(TAG, "📝 onSelectionStarted(id($id))")
 
         if (state.value.selecting) return
         mutableState.update { oldState ->
             oldState.copy(
                 selecting = true,
-                selectedIds = persistentSetOf(id),
+                selectedIds = listOfNotNull(id).toPersistentSet(),
                 selectionError = null,
             )
         }
@@ -859,6 +860,15 @@ class TasksScreenViewModel(
         if (state.value.selectionBusy) return
         confirmDeletion(
             tasks = state.value.selectedTasks.filter { it.id !in state.value.completingIds },
+        )
+    }
+
+    override fun onDoneCleared() {
+        logManager.debug(TAG, "📝 onDoneCleared()")
+
+        if (state.value.deleting) return
+        confirmDeletion(
+            tasks = state.value.clearableTasks.filter { it.id !in state.value.completingIds },
         )
     }
 

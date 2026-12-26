@@ -30,6 +30,8 @@ import com.eyther.lumbridge.core.presentation.components.calendar.CalendarAction
 import com.eyther.lumbridge.core.presentation.components.calendar.CalendarCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -43,15 +45,18 @@ import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_add_chore
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_any_time
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_coming_up
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_completed
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_day_empty
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_done_all
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_done_fewer
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_message
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_title
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_everyone
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
+import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
 import com.eyther.lumbridge.features.tasks.presentation.components.PersonPills
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanDoneHeading
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskSelectionActions
@@ -63,7 +68,6 @@ import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.Task
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -89,7 +93,12 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
             showsPeople = state.showsPeople,
             showsReturnToToday = state.showsReturnToToday,
             selectedDay = state.selectedDay,
-            completedRows = state.completedRows,
+            doneRows = state.doneRows,
+            doneCount = state.doneCount,
+            hidesDone = state.hidesDone,
+            canClearDone = state.clearableTasks.isNotEmpty(),
+            deleting = state.deleting,
+            canSelect = state.selectableIds.isNotEmpty(),
             showCompleted = state.showCompleted,
             completingIds = state.completingIds,
             removingIds = state.removingIds,
@@ -122,6 +131,7 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
             onSelectionClosed = viewModel::onSelectionClosed,
             onSelectionCompleted = viewModel::onSelectionCompleted,
             onSelectionRemoved = viewModel::onSelectionRemoved,
+            onDoneCleared = viewModel::onDoneCleared,
         )
     }
     state.deleteConfirmation?.let { confirmation ->
@@ -151,7 +161,12 @@ private fun InnerTasksScreen(
     showsPeople: Boolean,
     showsReturnToToday: Boolean,
     selectedDay: LocalDate,
-    completedRows: ImmutableList<TaskRowUi>,
+    doneRows: ImmutableList<TaskRowUi>,
+    doneCount: Int,
+    hidesDone: Boolean,
+    canClearDone: Boolean,
+    deleting: Boolean,
+    canSelect: Boolean,
     showCompleted: Boolean,
     completingIds: ImmutableSet<String>,
     removingIds: ImmutableSet<String>,
@@ -178,12 +193,13 @@ private fun InnerTasksScreen(
     canCompleteSelection: Boolean,
     completingSelection: Boolean,
     selectionError: TextResource?,
-    onSelect: (taskId: String) -> Unit,
+    onSelect: (taskId: String?) -> Unit,
     onSelectedToggled: (taskId: String) -> Unit,
     onSelectAll: () -> Unit,
     onSelectionClosed: () -> Unit,
     onSelectionCompleted: () -> Unit,
     onSelectionRemoved: () -> Unit,
+    onDoneCleared: () -> Unit,
 ) {
     val choreRow: @Composable (
         row: TaskRowUi,
@@ -249,7 +265,15 @@ private fun InnerTasksScreen(
         ) {
             if (!selecting) {
                 item(key = "header") {
-                    RootHeading(title = stringResource(Res.string.plan_title))
+                    RootHeading(title = stringResource(Res.string.plan_title)) {
+                        if (canSelect)
+                            HeadingAction(
+                                modifier = Modifier.testTag("tasks_select"),
+                                glyph = Glyph.TASKS,
+                                label = stringResource(Res.string.task_select_action),
+                                onClick = { onSelect(null) },
+                            )
+                    }
                 }
                 item(key = "calendar") {
                     CalendarCard(
@@ -345,33 +369,39 @@ private fun InnerTasksScreen(
                 ) {
                     PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
                 }
-                if (completedRows.isNotEmpty()) {
-                    item(key = "completed_header") {
-                        SelectorButton(
-                            modifier = Modifier
-                                .padding(top = LoomSpacing.small)
-                                .testTag("tasks_completed"),
-                            text = pluralStringResource(
-                                Res.plurals.plan_completed,
-                                completedRows.size,
-                                completedRows.size,
-                            ),
-                            expanded = showCompleted,
-                            onClick = { onShowCompleted(!showCompleted) },
-                            textStyle = MaterialTheme.typography.labelLarge,
+                if (doneRows.isNotEmpty()) {
+                    item(key = "done_title") {
+                        PlanDoneHeading(
+                            modifier = Modifier.padding(top = LoomSpacing.small),
+                            canClear = canClearDone && !selecting,
+                            enabled = !deleting,
+                            onClear = onDoneCleared,
                         )
                     }
-                    if (showCompleted)
-                        itemsIndexed(
-                            completedRows,
-                            key = { _, row -> "completed-${row.task.id}" },
-                            contentType = { _, _ -> "plan_row" },
-                        ) { index, row ->
-                            choreRow(
-                                row,
-                                PlanDayPlacement.NONE,
-                                index == 0,
-                                index == completedRows.lastIndex,
+                    itemsIndexed(
+                        doneRows,
+                        key = { _, row -> "completed-${row.task.id}" },
+                        contentType = { _, _ -> "plan_row" },
+                    ) { index, row ->
+                        choreRow(
+                            row,
+                            PlanDayPlacement.NONE,
+                            index == 0,
+                            index == doneRows.lastIndex,
+                        )
+                    }
+                    if (hidesDone)
+                        item(key = "done_toggle") {
+                            SelectorButton(
+                                modifier = Modifier.testTag("tasks_done_toggle"),
+                                text = if (showCompleted) {
+                                    stringResource(Res.string.plan_done_fewer)
+                                } else {
+                                    stringResource(Res.string.plan_done_all, doneCount)
+                                },
+                                expanded = showCompleted,
+                                onClick = { onShowCompleted(!showCompleted) },
+                                textStyle = MaterialTheme.typography.labelLarge,
                             )
                         }
                 }

@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_recur
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_title
 import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
 import com.eyther.lumbridge.features.tasks.generated.resources.task_undo
+import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_done_title
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_message
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_recurring_message
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_title
@@ -151,13 +152,25 @@ data class TasksState(
     val assignCanTakeTurns: Boolean = assignDraftId != null &&
         assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
-    val completedRows: ImmutableList<TaskRowUi> = rows
+    // The latest first, because only the first few show until the rest is asked for.
+    private val completedRows: List<TaskRowUi> = rows
         .filter { it.task.completed && it.isFor(personId) }
+        .sortedByDescending { it.task.dueAt }
+    val doneCount: Int = completedRows.size
+    val hidesDone: Boolean = doneCount > DONE_PREVIEW
+    val doneRows: ImmutableList<TaskRowUi> = completedRows
+        .take(if (showCompleted) doneCount else DONE_PREVIEW)
         .toImmutableList()
+
+    // Clearing takes the ones not unfolded too. It never ends something that repeats.
+    val clearableTasks: List<TaskDomain> = completedRows
+        .map { it.task }
+        .filter { it.recurrence == TaskRecurrenceDomain.NONE }
 
     // Only what is on show can be chosen. Later repeats are not chores to act on.
     private val selectableTasks: List<TaskDomain> = rows
-        .filter { (!it.task.completed || showCompleted) && it.isFor(personId) }
+        .filter { !it.task.completed && it.isFor(personId) }
+        .plus(doneRows)
         .map { it.task }
     val selectableIds: PersistentSet<String> = selectableTasks.map { it.id }.toPersistentSet()
     val selectedTasks: List<TaskDomain> = if (selecting) {
@@ -193,7 +206,11 @@ data class TasksState(
         if (deletingTasks.size == 1) TextResource.Resource(Res.string.task_delete_title)
         else
             TextResource.Plural(
-                res = Res.plurals.tasks_delete_title,
+                res = if (deletingTasks.all { it.completed }) {
+                    Res.plurals.tasks_delete_done_title
+                } else {
+                    Res.plurals.tasks_delete_title
+                },
                 quantity = deletingTasks.size,
                 args = listOf(deletingTasks.size),
             )
@@ -210,5 +227,9 @@ data class TasksState(
             else Res.string.task_delete_message,
             args = deletingTasks.map { it.title },
         )
+    }
+
+    private companion object {
+        const val DONE_PREVIEW = 3
     }
 }

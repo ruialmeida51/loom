@@ -29,19 +29,43 @@ class TaskSelectionTest {
         get() = selectedTasks.map { it.id }.toSet()
 
     @Test
-    fun selectAllTakesWhatIsOnShowAndASecondTapClearsIt() = runTasksTest(source) { model, _ ->
-        model.onSelectionStarted("oven")
-        assertEquals(setOf("oven"), model.state.value.chosen)
-        model.onSelectAllToggled()
-        assertEquals(setOf("plants", "oven", "sheets"), model.state.value.chosen)
-        assertTrue(model.state.value.allSelected)
-        model.onCompletedVisibilityChanged(true)
-        assertFalse(model.state.value.allSelected)
-        model.onSelectAllToggled()
-        assertEquals(setOf("plants", "oven", "sheets", "lamp"), model.state.value.chosen)
-        model.onSelectAllToggled()
-        assertTrue(model.state.value.chosen.isEmpty())
+    fun selectAllTakesWhatIsOnShowAndASecondTapClearsIt() {
+        val open = setOf("plants", "oven", "sheets")
+        val done = (1..5).map { choreFixture("done$it", completed = true) }
+        val crowded = TaskBatchFixtureDataSource(*open.map { choreFixture(it) }.plus(done).toTypedArray())
+        runTasksTest(crowded) { model, _ ->
+            model.onSelectionStarted("oven")
+            assertEquals(setOf("oven"), model.state.value.chosen)
+            model.onSelectAllToggled()
+            assertEquals(open + setOf("done1", "done2", "done3"), model.state.value.chosen)
+            assertTrue(model.state.value.allSelected)
+            model.onCompletedVisibilityChanged(true)
+            assertFalse(model.state.value.allSelected)
+            model.onSelectAllToggled()
+            assertEquals(open + done.map { it.id }, model.state.value.chosen)
+            model.onSelectAllToggled()
+            assertTrue(model.state.value.chosen.isEmpty())
+            assertTrue(model.state.value.selecting)
+        }
+    }
+
+    @Test
+    fun selectionCanStartWithNothingChosen() = runTasksTest(source) { model, _ ->
+        model.onSelectionStarted(null)
         assertTrue(model.state.value.selecting)
+        assertTrue(model.state.value.chosen.isEmpty())
+        model.onSelectionCompleted()
+        model.onSelectionRemoved()
+        runCurrent()
+        assertTrue(source.completedIds.isEmpty())
+        assertNull(model.state.value.deleteConfirmation)
+
+        model.onRefresh()
+        advanceTimeBy(400)
+        runCurrent()
+        assertTrue(model.state.value.selecting)
+        model.onSelectionToggled("sheets")
+        assertEquals(setOf("sheets"), model.state.value.chosen)
     }
 
     @Test
@@ -109,7 +133,6 @@ class TaskSelectionTest {
     @Test
     fun markDoneCompletesOnlyTheOpenOnesAndKeepsWhatFailed() = runTasksTest(source) { model, _ ->
         source.failingIds = setOf("sheets")
-        model.onCompletedVisibilityChanged(true)
         model.onSelectionStarted("lamp")
         assertFalse(model.state.value.canCompleteSelection)
         model.onSelectAllToggled()

@@ -413,14 +413,13 @@ class UsabilityDeviceTest {
             compose.onAllNodesWithText("$taskTitle completed").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("$taskTitle completed").assertIsDisplayed()
-        // The completion snackbar sits over the Completed header; a tap there would land on it.
+        // The completion snackbar sits over the done chores.
         compose.waitUntil(timeoutMillis = 6_000) {
             compose.onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
         }
-        // The Completed header is a lazy row below the open tasks; on a small screen it is not
-        // composed until the list scrolls to it, so scroll the list rather than the node.
-        compose.onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
-        compose.onNodeWithTag("tasks_completed").performClick()
+        // Done chores are lazy rows below the open ones; on a small screen they are not composed
+        // until the list scrolls to them, so scroll the list rather than the node.
+        compose.onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_done"))
         compose.onNodeWithTag("tasks_content").performScrollToNode(hasContentDescription(taskTitle))
         compose.onNodeWithContentDescription(taskTitle).assertIsDisplayed()
         capture(name = "tasks-completed")

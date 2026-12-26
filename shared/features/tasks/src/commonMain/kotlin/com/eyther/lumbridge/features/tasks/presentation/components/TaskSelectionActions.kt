@@ -21,6 +21,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
+import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_action
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_selected
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_mark_done
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +64,11 @@ internal fun TaskSelectionActions(
             )
             DestructiveButton(
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("tasks_delete_selected"),
-                text = stringResource(Res.string.tasks_delete_selected, count),
+                text = if (count == 0) {
+                    stringResource(Res.string.task_delete_action)
+                } else {
+                    stringResource(Res.string.tasks_delete_selected, count)
+                },
                 enabled = count > 0 && !completing,
                 filled = true,
                 onClick = onRemove,

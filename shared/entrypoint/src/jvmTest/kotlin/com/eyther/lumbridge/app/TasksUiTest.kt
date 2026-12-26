@@ -48,19 +48,17 @@ class TasksUiTest {
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
             onNodeWithText("Fix hallway lamp completed").assertExists()
-            onNodeWithContentDescription("Fix hallway lamp").assertDoesNotExist()
-            // The completion snackbar can sit over the Completed header; let it clear first.
+            // The completion snackbar can sit over the done chores; let it clear first.
             waitUntil(timeoutMillis = 6_000) {
                 onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
-            onNodeWithTag("tasks_completed").performClick()
-            // Completed rows are lazy: scroll the list until the reopened task is composed.
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_done"))
+            // Done rows are lazy: scroll the list until the finished task is composed.
             onNodeWithTag("tasks_content")
                 .performScrollToNode(hasContentDescription("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
             onNodeWithText("Fix hallway lamp reopened").assertExists()
-            onNodeWithTag("tasks_completed").assertDoesNotExist()
+            onNodeWithTag("tasks_done").assertDoesNotExist()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").assertIsDisplayed()
             capture("tasks-light")

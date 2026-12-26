@@ -84,8 +84,8 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onFeedbackDismissed()
 
-    /** Starts choosing several chores, beginning with this one. */
-    abstract fun onSelectionStarted(id: String)
+    /** Starts choosing several chores, beginning with this one or, when [id] is null, with none. */
+    abstract fun onSelectionStarted(id: String?)
 
     abstract fun onSelectionToggled(id: String)
 
@@ -98,4 +98,7 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     /** Asks before deleting everything chosen. */
     abstract fun onSelectionRemoved()
+
+    /** Asks before deleting the finished chores of whoever's plan is on show. */
+    abstract fun onDoneCleared()
 }

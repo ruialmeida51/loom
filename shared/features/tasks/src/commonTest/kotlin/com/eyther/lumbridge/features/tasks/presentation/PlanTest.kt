@@ -76,18 +76,18 @@ class PlanTest {
                 lamp.copy(id = "bulb", assigneeId = "alex", completed = true) +
                 lamp.copy(id = "rug", completed = true),
         )
-        assertEquals(listOf("bulb", "rug"), everything.completedRows.map { it.task.id })
+        assertEquals(listOf("bulb", "rug"), everything.doneRows.map { it.task.id })
 
         val mine = everything.copy(personId = "you")
         assertTrue(mine.plan.overdue.isEmpty())
         assertTrue(mine.plan.comingUp.isEmpty())
         assertEquals(listOf("chore-lamp"), mine.plan.anytime.map { it.key })
-        assertTrue(mine.completedRows.isEmpty())
+        assertTrue(mine.doneRows.isEmpty())
 
         val alexs = everything.copy(personId = "alex")
         assertEquals(listOf("chore-bins"), alexs.plan.comingUp.map { it.key })
         assertTrue(alexs.plan.anytime.isEmpty())
-        assertEquals(listOf("bulb"), alexs.completedRows.map { it.task.id })
+        assertEquals(listOf("bulb"), alexs.doneRows.map { it.task.id })
         val dotted = alexs.plan.calendar.weeks.flatten().filter { it.marks.isNotEmpty() }
         assertEquals(listOf(LocalDate(2026, 12, 23)), dotted.map { it.date })
     }
