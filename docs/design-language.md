@@ -38,8 +38,9 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
   push/pop slides. Android Back from a non-Home root returns Home; only Home root exits.
-- Home carries household selection and the way to You. House opens the same chooser from its name;
-  Shopping, Plan and Money start with their own heading. Selectors use a label-adjacent
+- Home carries household selection. House opens the same chooser from its name; Shopping, Plan and
+  Money start with their own heading. The user's picture leads to You from the end of Home's,
+  Shopping's, Plan's and Money's heading, and so does their own face or row in House. Selectors use a label-adjacent
   caret and generous touch areas. Child Hosts own Back, title and contextual actions. Global account
   remains outside household scope; sign-out belongs there.
 - Forward and backward navigation use one direction policy, including system/predictive Back and
@@ -85,8 +86,10 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 ## Daily workflows
 
 Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
-follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
-sit up to four dated things in one card, chores and bills together (a bill only in its last week),
+follows the clock (`HouseScene`), a low card with a greeting and the date. Below sits what is due
+today, late chores first and tonight's dinner last, under a label that counts the chores left, then
+Coming up with later chores and bills together (a bill only in its last week). A part with nothing in
+it is left out. Then come
 two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
 one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens Bills on Money. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the round add FAB. A household with
@@ -95,11 +98,11 @@ nothing in it yet gets three first steps instead of empty blocks.
 butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
-Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say whose chores it holds. Below it come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. Bills belong to Money and never appear here; Home tells when one is due. A tab with nothing on it uses `DrawnEmptyState`.
-A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
-Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar and add button step aside, and Mark done and Delete sit below the list. Later repeats fade and cannot be chosen.
+Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say whose chores it holds, with one neutral dot for a dinner or a bill. Under the calendar, where more than one person lives, pills narrow the whole plan to one person: Everyone, You, then each housemate. A chore nobody has shows under Everyone only, a new chore starts as the chosen person's, and the plan goes back to Everyone when they leave. Below come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. After the chores of a day come its planned dinner and the bills due, which only open Dinner and Money's Bills: they are never ticked or chosen. A dinner shows under Everyone and its cook, a bill under Everyone only, and Coming up holds those of the next seven days and of any other day the calendar shows. When they cannot load, Plan leaves them out and says nothing. A tab with nothing on it uses `DrawnEmptyState`.
+A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Finished chores sit under Done at the end, the last three until Show all is tapped, and can be reopened. Clear beside the heading deletes all of them for everybody, or only the chosen person's, after a confirmation that counts them. One that somebody reopened meanwhile stays, and the message counts only what was deleted.
+Swiping a chore left deletes it with Undo; the server is only told once Undo is over. The select button beside the title, holding a chore, or Select chores in its menu starts choosing several, from none or from that one: the title becomes the count, the calendar and add button step aside, and a filled Mark done and an outlined Delete sit below the list. Later repeats, dinners and bills fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
-Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill.
+Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
 News is manually scrolled, never auto-advances, and does not gate household content.
 
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
@@ -128,9 +131,15 @@ stays inside its group. The new order shows at once and is saved when the row is
 moves exist as accessibility actions. A row shows its add button only while it is being edited; its
 overflow menu is always there, except in the basket. Checked items sit under In the basket with one
 Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
-an All bought picture, with the add row still below it, when nothing is left. Favourites, Share and
-Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
+an All bought picture, with the add row still below it, when nothing is left. Favourites is an
+icon beside the title and its menu holds Share list and Your lists; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
+
+Shopping lists and Money accounts take the order each person likes. Hold a pill and drag it along its
+row, or drag a row by its dots in Your lists and All accounts, whose subtitle says the order is only
+for this phone. It is kept on the device per person and household and never sent to the server. New
+ones go last, archived ones stay below without dots, and "+ New" ends the pills. The order changes
+only where things sit: the one that opens by default, and what Home shows, stay the same.
 
 The Money tab reads top to bottom: account pills, one compact mint card, then `SegmentedTabs` for
 Expenses and Bills, which stay as they are when another account is chosen. The card holds the
@@ -143,6 +152,13 @@ total and the reader's share, then the next bill first, each with its day in a s
 Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
 A due bill on Home opens this list, and the floating button adds to whichever list is open. A
 reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
+
+The magnifying glass in Money's heading searches the chosen account's whole history on the server,
+not only the rows already loaded. An expense matches by its name or who paid, a payment by who was
+in it. Accents do not matter, and the word the app uses for the reader finds the reader. Results use
+the ledger's own rows and open the same details, and the words typed stay on the way back. A new
+search keeps the last matches in view until it answers.
+
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
@@ -166,9 +182,13 @@ its own button. Removing someone stays a sheet, not a dialog, because it lists w
 Under the faces, `HouseTiles` opens what the home keeps together, two by two: each `ToneCard` says how
 its feature stands before it is opened, and says what it is for when there is nothing to tell. Add a
 tile only for a feature that works. What's new follows, with the last three things people did.
-Dinner proposes a meal for tonight until one is planned; planned days that have passed count as
-cooked, so nothing needs ticking. Ingredients already on the shopping list say so and are never added
-twice. Savings only counts: every page that takes an amount says that no money moves.
+Dinner is one page: a compact card for tonight, the six days after it, what all of them still need
+from the shop, and the ways to the meals and to other weeks. The card proposes a meal until one is
+planned, and Fill for us never replaces a day somebody planned. Earlier dinners and Plan further
+ahead open the same rows seven days at a time, so the days follow each other across a week's end.
+Planned days that have passed count as cooked, so nothing needs ticking. A recipe lists its
+ingredients; those already on the shopping list say so and are never added twice. Savings only
+counts: every page that takes an amount says that no money moves.
 Wishlists keep a secret from the person who wrote the wish. Never show, notify, log or count anything
 about claims where the owner could see it, and never let an owner's action answer differently because
 of one. Chipping in is settled inside the wish, not in Money, which everyone at home can read.

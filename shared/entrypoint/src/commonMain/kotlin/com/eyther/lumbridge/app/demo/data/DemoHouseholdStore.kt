@@ -79,6 +79,8 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
     val memberUpdates = MutableStateFlow(members)
     val selectedExpenseAccount = MutableStateFlow(context.id)
     val selectedShoppingList = MutableStateFlow<String?>(null)
+    val expenseAccountOrder = MutableStateFlow<List<String>>(emptyList())
+    val shoppingListOrder = MutableStateFlow<List<String>>(emptyList())
     val expenseAccounts = MutableStateFlow(
         listOf(
             ExpenseAccountDomain(

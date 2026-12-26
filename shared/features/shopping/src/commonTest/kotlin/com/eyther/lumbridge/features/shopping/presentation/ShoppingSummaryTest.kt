@@ -23,7 +23,7 @@ class ShoppingSummaryTest {
     }
 
     @Test
-    fun theListsSheetCountsEachListOnItsOwnAndLeavesArchivedOnesEmpty() {
+    fun theListsSheetCountsEachListOnItsOwnAndKeepsArchivedOnesLastAndEmpty() {
         val state = stateOf(
             item(id = "milk"),
             item(id = "plasters", listId = "pharmacy"),
@@ -32,7 +32,7 @@ class ShoppingSummaryTest {
         )
 
         assertEquals(
-            listOf("Groceries" to 1, "Old" to 0, "Pharmacy" to 2),
+            listOf("Groceries" to 1, "Pharmacy" to 2, "Old" to 0),
             state.managedLists.map { it.list.name to it.toBuyCount },
         )
         assertTrue(state.managedLists.single { it.selected }.list.id == "groceries")

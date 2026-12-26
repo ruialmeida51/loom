@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
+import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCompletionFixtureDataSource
 import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -110,6 +111,8 @@ class TaskCompletionTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                    getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
+                    getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
                     logManager = LogManager(),
                     savedStateHandle = SavedStateHandle(),
                 )

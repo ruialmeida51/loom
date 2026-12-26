@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
+import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCreationFixtureDataSource
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
@@ -61,6 +62,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                    getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
+                    getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
                     logManager = LogManager(),
                     savedStateHandle = SavedStateHandle(),
                 )
@@ -128,6 +131,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                    getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
+                    getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
                     logManager = LogManager(),
                     savedStateHandle = SavedStateHandle(),
                 )
@@ -198,6 +203,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+                    getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
+                    getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
                     logManager = LogManager(),
                     savedStateHandle = SavedStateHandle(),
                 )

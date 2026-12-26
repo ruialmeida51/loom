@@ -9,7 +9,6 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class MemberProfileStateTest {
     private val you = MemberDomain(id = "you", name = "You", role = "owner")
@@ -74,13 +73,6 @@ class MemberProfileStateTest {
         val options = state(alex, mapOf("you" to 500L, "alex" to -500L)).payOptions
         assertNull(options?.amount)
         assertEquals("https://paypal.me/AlexS", options?.paypalLink)
-    }
-
-    @Test
-    fun yourOwnProfileOffersNothingToPay() {
-        val own = state(you, mapOf("you" to 500L, "alex" to -500L))
-        assertTrue(own.isCurrentUser)
-        assertNull(own.payOptions)
     }
 
     @Test

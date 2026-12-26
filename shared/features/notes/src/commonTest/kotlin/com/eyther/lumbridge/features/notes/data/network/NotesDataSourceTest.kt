@@ -72,6 +72,7 @@ class NotesDataSourceTest {
                 }
             }
         return try {
+            client.auth.awaitInitialization()
             client.auth.importSession(
                 UserSession(
                     accessToken = "token",

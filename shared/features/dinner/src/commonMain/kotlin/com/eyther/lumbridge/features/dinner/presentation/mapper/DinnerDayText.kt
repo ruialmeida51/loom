@@ -12,7 +12,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The name of a planned day: its meal, its leftovers, or that everyone is out. */
 @Composable
-internal fun dayTitleText(day: DinnerDayDomain): String =
+fun dayTitleText(day: DinnerDayDomain): String =
     when (day.kind) {
         DinnerKindDomain.LEFTOVERS ->
             day.title.ifEmpty { stringResource(Res.string.dinner_leftovers) }
@@ -20,8 +20,9 @@ internal fun dayTitleText(day: DinnerDayDomain): String =
         DinnerKindDomain.MEAL, null -> day.title
     }
 
+/** What there is to say when nobody cooks; null for a meal. */
 @Composable
-internal fun dayDetailText(day: DinnerDayDomain): String? =
+fun dayDetailText(day: DinnerDayDomain): String? =
     when (day.kind) {
         DinnerKindDomain.LEFTOVERS -> stringResource(Res.string.dinner_nobody_cooks)
         DinnerKindDomain.AWAY ->

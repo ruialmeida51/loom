@@ -177,7 +177,11 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("shopping-lists") { save ->
             open("shopping", "shopping_content")
-            onNodeWithTag("manage_lists").tap()
+            onNodeWithTag("shopping_new_list").tap()
+            onNodeWithText("Name").performTextInput("Pharmacy")
+            onNodeWithTag("save_shopping_list").tap()
+            onNodeWithTag("shopping_actions").tap()
+            onNodeWithText("Your lists").tap()
             save("shopping-lists")
         },
         householdTour("shopping-list-form") { save ->
@@ -215,6 +219,24 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("pay-back")
             onNodeWithTag("pay_iban").tap()
             save("pay-back-iban-copied")
+        },
+        householdTour("money-accounts") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("balances_actions").tap()
+            onNodeWithText("All accounts").tap()
+            save("money-accounts")
+        },
+        householdTour("money-search") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("search_expenses").tap()
+            awaitTag("expense_search_field")
+            save("money-search-start")
+            onNodeWithTag("expense_search_field").performTextReplacement("alex")
+            awaitText("Internet")
+            save("money-search")
+            onNodeWithTag("expense_search_field").performTextReplacement("sushi")
+            awaitText("Nothing found")
+            save("money-search-nothing")
         },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
@@ -263,6 +285,10 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("calendar_toggle").tap()
             save("plan-month")
             onNodeWithTag("calendar_toggle").tap()
+            onNodeWithTag("tasks_select").tap()
+            onNodeWithContentDescription("Water the plants").tap()
+            save("tasks-selection")
+            onNodeWithTag("tasks_selection_close").tap()
             onNodeWithContentDescription("Chore options: Take the recycling out").tap()
             onNodeWithText("Change who does it").tap()
             awaitTag("save_task_assignee")
@@ -283,10 +309,16 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         householdTour("dinner") { save ->
             openTile("dinner", "dinner_content")
             save("dinner")
-            onNodeWithTag("tab_week").tap()
-            save("dinner-week")
-            // At the weekend this week may have no empty day left.
-            onNodeWithTag("next_week").tap()
+            onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("more_dinners"))
+            save("dinner-more")
+            onNodeWithTag("earlier_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-earlier")
+            onNodeWithContentDescription("Back").tap()
+            awaitTag("later_dinners")
+            onNodeWithTag("later_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-later")
             onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(7, DateTimeUnit.DAY)}")
                 .performScrollTo()
                 .tap()
@@ -295,7 +327,6 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("dinner-meals") { save ->
             openTile("dinner", "dinner_content")
-            onNodeWithTag("tab_week").tap()
             onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
             onNodeWithTag("all_meals").tap()
             awaitTag("meals_content")
@@ -381,6 +412,10 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").tap()
             awaitTag("member_profile")
             save("member-profile")
+            onNodeWithContentDescription("Back").tap()
+            onNodeWithTag("house_person_${DemoHouseholdStore.SAM}").tap()
+            awaitTag("member_no_payment")
+            save("member-profile-empty")
         },
         householdTour("account") { save ->
             onNodeWithTag("open_my_account").tap()

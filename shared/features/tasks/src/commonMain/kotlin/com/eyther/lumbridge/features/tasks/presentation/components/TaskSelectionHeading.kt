@@ -14,6 +14,7 @@ import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
+import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_select_all
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_select_stop
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_selected
@@ -50,7 +51,11 @@ internal fun TaskSelectionHeading(
         )
         RootHeading(
             modifier = Modifier.weight(1f),
-            title = pluralStringResource(Res.plurals.tasks_selected, count, count),
+            title = if (count == 0) {
+                stringResource(Res.string.task_select_action)
+            } else {
+                pluralStringResource(Res.plurals.tasks_selected, count, count)
+            },
         ) {
             PillChip(
                 modifier = Modifier.testTag("tasks_select_all"),

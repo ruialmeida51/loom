@@ -24,11 +24,13 @@ import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDo
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountOrderStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountOrderUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -69,6 +71,8 @@ private const val TAG = "BalancesHostViewModel"
 class BalancesHostViewModel(
     private val getAccountLedgerStreamUseCase: GetAccountLedgerStreamUseCase,
     private val getExpenseAccountsStreamUseCase: GetExpenseAccountsStreamUseCase,
+    private val getExpenseAccountOrderStreamUseCase: GetExpenseAccountOrderStreamUseCase,
+    private val saveExpenseAccountOrderUseCase: SaveExpenseAccountOrderUseCase,
     private val selectExpenseAccountUseCase: SelectExpenseAccountUseCase,
     private val saveExpenseAccountUseCase: SaveExpenseAccountUseCase,
     private val deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
@@ -144,6 +148,13 @@ class BalancesHostViewModel(
                         )
                     }
                 }
+        }
+        .observeWith(viewModelScope) { state ->
+            getExpenseAccountOrderStreamUseCase().updateState(state) { ids ->
+                copy(
+                    accountOrder = ids,
+                )
+            }
         }
         .observeWith(viewModelScope) { state ->
             refreshRequests
@@ -376,6 +387,20 @@ class BalancesHostViewModel(
                         )
                     }
             }
+        }
+    }
+
+    override fun onReorderAccounts(ids: List<String>) {
+        logManager.debug(TAG, "📝 onReorderAccounts(accounts(${ids.size}))")
+
+        launch {
+            val result = saveExpenseAccountOrderUseCase(ids = ids)
+            if (result is AppResult.Failure)
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        error = result.error.toExpensesTextResource(),
+                    )
+                }
         }
     }
 

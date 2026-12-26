@@ -44,6 +44,7 @@ fun HouseScreen(
     onFeedbackDismissed: () -> Unit,
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
+    onAccount: () -> Unit,
     onInvite: () -> Unit,
     onGames: () -> Unit,
     onDetails: () -> Unit,
@@ -72,6 +73,7 @@ fun HouseScreen(
             onRetry = viewModel::onRefresh,
             onSwitch = onSwitch,
             onPerson = onPerson,
+            onAccount = onAccount,
             onInvite = onInvite,
             onGames = onGames,
             onDetails = onDetails,
@@ -96,6 +98,7 @@ private fun InnerHouseScreen(
     onRetry: () -> Unit,
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
+    onAccount: () -> Unit,
     onInvite: () -> Unit,
     onGames: () -> Unit,
     onDetails: () -> Unit,
@@ -124,6 +127,7 @@ private fun InnerHouseScreen(
                         people = people,
                         canInvite = canInvite,
                         onPerson = onPerson,
+                        onAccount = onAccount,
                         onInvite = onInvite,
                     )
             }

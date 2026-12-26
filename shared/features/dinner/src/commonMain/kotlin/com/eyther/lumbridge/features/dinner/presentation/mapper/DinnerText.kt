@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_cooks
@@ -20,6 +21,7 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_you_cook
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_you_inside
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_your_favourite
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.pluralStringResource
@@ -79,9 +81,28 @@ internal fun favouriteText(fans: List<MemberDomain>, peopleCount: Int, userId: S
     }
 
 @Composable
-internal fun cookText(cookId: String?, members: List<MemberDomain>, userId: String): String? {
-    if (cookId == userId) return stringResource(Res.string.dinner_you_cook)
-    return members
-        .firstOrNull { it.id == cookId }
-        ?.let { stringResource(Res.string.dinner_cooks, it.name) }
-}
+internal fun cookText(cookId: String?, members: List<MemberDomain>, userId: String): String? =
+    cookText(cook = members.firstOrNull { it.id == cookId }, isMine = cookId == userId)
+
+/** "Alex cooks", or null when nobody does. [isMine] says the user does. */
+@Composable
+fun cookText(cook: MemberDomain?, isMine: Boolean): String? =
+    when {
+        isMine -> stringResource(Res.string.dinner_you_cook)
+        cook != null -> stringResource(Res.string.dinner_cooks, cook.name)
+        else -> null
+    }
+
+/** "Alex cooks, 40 minutes". */
+@Composable
+internal fun toCookText(
+    planned: DinnerDayDomain,
+    meal: MealDomain?,
+    people: ImmutableList<MemberDomain>,
+    userId: String,
+): String =
+    listOfNotNull(
+        cookText(cookId = planned.cookId, members = people, userId = userId),
+        meal?.minutes?.let { minutesText(minutes = it) },
+    )
+        .joinToString()

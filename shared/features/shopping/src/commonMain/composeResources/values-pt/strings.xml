@@ -94,4 +94,5 @@
         <item quantity="other">%1$d no cesto</item>
     </plurals>
     <string name="item_add">Adicionar</string>
+    <string name="lists_order_note">A ordem é só para este telemóvel</string>
 </resources>

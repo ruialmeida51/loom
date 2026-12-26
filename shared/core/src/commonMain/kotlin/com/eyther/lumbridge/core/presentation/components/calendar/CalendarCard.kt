@@ -297,6 +297,7 @@ private fun markColor(mark: CalendarMarkUi): Color =
     when (mark) {
         is CalendarMarkUi.Kind -> LoomColors.tone(mark.tone).content
         is CalendarMarkUi.Person -> LoomColors.member(mark.memberId)
+        is CalendarMarkUi.Other -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
 private fun Modifier.horizontalSwipe(onPrevious: () -> Unit, onNext: () -> Unit): Modifier =

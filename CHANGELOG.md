@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Home is shorter, with today apart from what is coming up.
+- Dinner is one page: tonight, then the next six days.
+- Plan: pick whose chores to see, select or clear them, and see dinners and bills.
+- Drag shopping lists and Money accounts into your own order.
+- Search old expenses.
+- Your picture opens your profile from every tab.
+- Tidier profiles and a lighter add button.
+
 ## [4.0.36] - 2026-12-26
 
 - Add your IBAN to how people pay you.

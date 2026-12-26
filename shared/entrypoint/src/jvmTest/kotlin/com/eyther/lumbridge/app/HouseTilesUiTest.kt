@@ -25,27 +25,79 @@ import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import com.eyther.lumbridge.navigation.push.data.PendingPush
 import kotlin.test.Test
 import kotlin.test.assertNull
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 
 @OptIn(ExperimentalTestApi::class)
 class HouseTilesUiTest {
 
     @Test
-    fun dinnerFillsTheWeekAndSendsWhatIsMissingToTheList() = tileTest("dinner", "dinner_content") {
-        onNodeWithText("Bacalhau à Brás").assertIsDisplayed()
-        onNodeWithText("Add 3 to list").performClick()
-        await { onAllNodesWithText("Add 3 to list").isGone() }
-        onNodeWithTag("tab_week").performClick()
-        // The sample home has planned what is left of this week when it is a weekend.
-        onNodeWithTag("next_week").performClick()
-        onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("fill_week"))
-        onNodeWithTag("fill_week").performClick()
-        await { onAllNodesWithTag("fill_week").isGone() }
-        onNodeWithText("Pick a meal").assertDoesNotExist()
+    fun dinnerFillsTheNextDaysAndSendsWhatIsMissingToTheList() =
+        tileTest("dinner", "dinner_content") {
+            onNodeWithText("Bacalhau à Brás").assertIsDisplayed()
+            onNodeWithTag("fill_days").performClick()
+            await { onAllNodesWithTag("fill_days").isGone() }
+            onNodeWithText("Pick a meal").assertDoesNotExist()
+            onNodeWithTag("dinner_content")
+                .performScrollToNode(hasTestTag("add_dinner_needs"))
+            onNodeWithTag("add_dinner_needs").performClick()
+            await { onAllNodesWithTag("add_dinner_needs").isGone() }
+        }
+
+    @Test
+    fun aFreeEveningGetsAnIdeaToTakeOrShuffle() = tileTest("dinner", "dinner_content") {
+        onNodeWithTag("change_tonight").performClick()
+        awaitTag("plan_kind_NOTHING")
+        onNodeWithTag("plan_kind_NOTHING").performClick()
+        onNodeWithTag("save_plan").performClick()
+        awaitTag("cook_this")
+        capture("dinner-idea")
+        onNodeWithTag("shuffle_meal").performClick()
+        onNodeWithTag("cook_this").performClick()
+        awaitTag("tonight_recipe")
+
+        onNodeWithTag("change_tonight").performClick()
+        awaitTag("plan_kind_LEFTOVERS")
+        onNodeWithTag("plan_kind_LEFTOVERS").performClick()
+        onNodeWithTag("save_plan").performClick()
+        await { onAllNodesWithTag("tonight_recipe").isGone() }
+        onNodeWithText("Leftovers").assertIsDisplayed()
+        capture("dinner-leftovers")
     }
+
+    @Test
+    fun tonightsRecipeSaysWhatIsAtHome() = tileTest("dinner", "dinner_content") {
+        onNodeWithTag("tonight_recipe").performClick()
+        awaitLoadedDestination("meal_content")
+        onNodeWithText("Add 3 to Groceries").assertIsDisplayed()
+        onNodeWithTag("ingredient_onions").performClick()
+        await { onAllNodesWithText("Add 2 to Groceries").isGone().not() }
+    }
+
+    @Test
+    fun dinnersCanBeSeenFurtherBackAndPlannedFurtherAhead() =
+        tileTest("dinner", "dinner_content") {
+            val today = today("Europe/Lisbon")
+            onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("more_dinners"))
+            onNodeWithTag("earlier_dinners").performClick()
+            awaitLoadedDestination("dinner_days_content")
+            onNodeWithText("Spaghetti bolognese").assertIsDisplayed()
+            onNodeWithTag("next_week").assertIsNotEnabled()
+            repeat(3) { onNodeWithTag("previous_week").performClick() }
+            await { onAllNodesWithText("Bacalhau à Brás").isGone().not() }
+
+            onNodeWithContentDescription("Back").performClick()
+            awaitTag("more_dinners")
+            onNodeWithTag("later_dinners").performClick()
+            awaitLoadedDestination("dinner_days_content")
+            onNodeWithTag("dinner_day_${today.plus(7, DateTimeUnit.DAY)}").performClick()
+            awaitTag("save_plan")
+        }
 
     @Test
     fun ownMealsJoinTheBook() = tileTest("dinner", "dinner_content") {
@@ -57,7 +109,6 @@ class HouseTilesUiTest {
         awaitTag("success_snackbar")
         // The message sits over the last row for the moment it takes to read it.
         await { onAllNodesWithTag("success_snackbar").isGone() }
-        onNodeWithTag("tab_week").performClick()
         onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
         onNodeWithTag("all_meals").performClick()
         awaitLoadedDestination("meals_content")

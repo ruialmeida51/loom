@@ -18,7 +18,7 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_day_clear
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_meal_deleted
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_meal_saved
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_planned
-import com.eyther.lumbridge.features.dinner.presentation.mapper.daysOfWeek
+import com.eyther.lumbridge.features.dinner.presentation.mapper.sevenDaysFrom
 import com.eyther.lumbridge.features.dinner.presentation.mapper.toDinnerTextResource
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerPlanUi
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerHostState
@@ -90,7 +90,7 @@ class DinnerHostViewModel(
 
         if (state.value.busy) return
         val today = today(context.timeZone)
-        val free = today.daysOfWeek().firstOrNull { book.day(it) == null }
+        val free = sevenDaysFrom(first = today).firstOrNull { book.day(it) == null }
         openPlan(
             plan = DinnerPlanUi(
                 day = free ?: today,

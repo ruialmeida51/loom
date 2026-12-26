@@ -39,6 +39,8 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
 
     abstract fun onListSelected(id: String)
 
+    abstract fun onReorderLists(ids: List<String>)
+
     abstract fun onAddSheetVisibilityChanged(value: Boolean)
 
     abstract fun onStartEditing(item: ShoppingItemDomain)

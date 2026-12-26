@@ -47,8 +47,8 @@ import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val TileDrawingWidth = 66.dp
-private val TileDrawingHeight = 51.dp
+private val TileDrawingWidth = 54.dp
+private val TileDrawingHeight = 42.dp
 
 /** Shopping and Money side by side: how things stand, and a plus that adds without leaving Home. */
 @Composable
@@ -123,8 +123,8 @@ private fun Tile(
         modifier = modifier,
         tone = tone,
         onClick = onClick,
-        contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -34,4 +34,7 @@ internal class TaskCreationFixtureDataSource : TaskDataSource {
 
     override suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>> =
         ids.associateWith { removeTask(it) }
+
+    override suspend fun clearTasks(ids: List<String>): Map<String, AppResult<Unit>> =
+        removeTasks(ids)
 }

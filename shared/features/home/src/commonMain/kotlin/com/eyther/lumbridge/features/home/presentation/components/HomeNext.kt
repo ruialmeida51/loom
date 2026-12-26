@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
@@ -25,54 +26,103 @@ import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.dinner.presentation.mapper.cookText
 import com.eyther.lumbridge.features.home.generated.resources.Res
-import com.eyther.lumbridge.features.home.generated.resources.home_next_cooks
+import com.eyther.lumbridge.features.home.generated.resources.home_coming_up
+import com.eyther.lumbridge.features.home.generated.resources.home_next_any_time
 import com.eyther.lumbridge.features.home.generated.resources.home_next_day_time
 import com.eyther.lumbridge.features.home.generated.resources.home_next_detail
-import com.eyther.lumbridge.features.home.generated.resources.home_next_dinner
 import com.eyther.lumbridge.features.home.generated.resources.home_next_tonight
 import com.eyther.lumbridge.features.home.generated.resources.home_next_turn
-import com.eyther.lumbridge.features.home.generated.resources.home_next_you_cook
 import com.eyther.lumbridge.features.home.generated.resources.home_next_your_turn
+import com.eyther.lumbridge.features.home.generated.resources.home_today
+import com.eyther.lumbridge.features.home.generated.resources.home_today_chores
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_you
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.tasks.presentation.components.taskRelativeDayText
 import kotlinx.collections.immutable.ImmutableList
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val NextRowHeight = 56.dp
 private val NextAvatarSize = 28.dp
 
-/** What is coming up, to read rather than tick: each row opens where it lives. */
+/** What is due today and what comes after it, to read rather than tick: each row opens its tab. */
 @Composable
-internal fun HomeNextCard(
-    next: ImmutableList<HomeNextUi>,
+internal fun HomeNext(
+    dueToday: ImmutableList<HomeNextRowUi>,
+    comingUp: ImmutableList<HomeNextRowUi>,
+    choresLeft: Int,
     onPlan: () -> Unit,
     onBills: () -> Unit,
     onDinner: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GroupedSurface(modifier = modifier.testTag("home_next")) {
-        next.forEachIndexed { index, item ->
-            if (index > 0) LoomDivider()
-            when (item) {
-                is HomeNextUi.Chore -> ChoreRow(chore = item, onClick = onPlan)
-                is HomeNextUi.Dinner -> DinnerRow(dinner = item, onClick = onDinner)
-                is HomeNextUi.Bill -> BillRow(bill = item, onClick = onBills)
+    Column(
+        modifier = modifier.testTag("home_next"),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+    ) {
+        if (dueToday.isNotEmpty())
+            NextSection(
+                modifier = Modifier.testTag("home_today"),
+                label = if (choresLeft == 0) {
+                    stringResource(Res.string.home_today)
+                } else {
+                    pluralStringResource(Res.plurals.home_today_chores, choresLeft, choresLeft)
+                },
+                rows = dueToday,
+                onPlan = onPlan,
+                onBills = onBills,
+                onDinner = onDinner,
+            )
+        if (comingUp.isNotEmpty())
+            NextSection(
+                modifier = Modifier.testTag("home_coming_up"),
+                label = stringResource(Res.string.home_coming_up),
+                rows = comingUp,
+                onPlan = onPlan,
+                onBills = onBills,
+                onDinner = onDinner,
+            )
+    }
+}
+
+@Composable
+private fun NextSection(
+    label: String,
+    rows: ImmutableList<HomeNextRowUi>,
+    onPlan: () -> Unit,
+    onBills: () -> Unit,
+    onDinner: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+        GroupLabel(text = label)
+        GroupedSurface {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) LoomDivider()
+                when (row) {
+                    is HomeNextRowUi.Chore -> ChoreRow(chore = row, onClick = onPlan)
+                    is HomeNextRowUi.Dinner -> DinnerRow(dinner = row, onClick = onDinner)
+                    is HomeNextRowUi.Bill -> BillRow(bill = row, onClick = onBills)
+                }
             }
         }
     }
 }
 
-/** A late chore says so in words as well as in the error colour. */
+/**
+ * A late chore says so in words as well as in the error colour; one due today needs no day, as its
+ * section names it.
+ */
 @Composable
-private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
+private fun ChoreRow(chore: HomeNextRowUi.Chore, onClick: () -> Unit) {
     val assignee = chore.task.assignee
     val time = chore.task.date?.time
     val day = taskRelativeDayText(chore.daysFromToday)
     val whenText = when {
-        time == null -> day
         chore.daysFromToday == 0 -> time
+        time == null -> day
         else -> stringResource(Res.string.home_next_day_time, day, time)
     }
     val who = if (chore.mine) stringResource(Res.string.member_profile_you) else assignee?.name
@@ -82,7 +132,8 @@ private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
         tone = LoomTone.MINT,
         title = chore.task.title,
         detail = when {
-            who == null -> whenText
+            who == null -> whenText ?: stringResource(Res.string.home_next_any_time)
+            whenText == null -> who
             !chore.takesTurns || chore.daysFromToday == 0 ->
                 stringResource(Res.string.home_next_detail, who, whenText)
             chore.mine -> stringResource(Res.string.home_next_your_turn, whenText)
@@ -107,17 +158,14 @@ private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DinnerRow(dinner: HomeNextUi.Dinner, onClick: () -> Unit) {
+private fun DinnerRow(dinner: HomeNextRowUi.Dinner, onClick: () -> Unit) {
     NextRow(
         tag = "home_next_dinner",
         glyph = Glyph.CUP,
         tone = LoomTone.PEACH,
-        title = stringResource(Res.string.home_next_dinner, dinner.title),
-        detail = when {
-            dinner.mine -> stringResource(Res.string.home_next_you_cook)
-            dinner.cook != null -> stringResource(Res.string.home_next_cooks, dinner.cook.name)
-            else -> stringResource(Res.string.home_next_tonight)
-        },
+        title = dinner.title,
+        detail = cookText(cook = dinner.cook, isMine = dinner.mine)
+            ?: stringResource(Res.string.home_next_tonight),
         detailColor = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick = onClick,
     ) {
@@ -133,7 +181,7 @@ private fun DinnerRow(dinner: HomeNextUi.Dinner, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BillRow(bill: HomeNextUi.Bill, onClick: () -> Unit) {
+private fun BillRow(bill: HomeNextRowUi.Bill, onClick: () -> Unit) {
     NextRow(
         tag = "home_next_bill",
         glyph = Glyph.REPEAT,

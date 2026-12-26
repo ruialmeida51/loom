@@ -39,6 +39,16 @@ class NextBillTest {
         assertNull(getNextBillStreamUseCase("home").first().getOrThrow())
     }
 
+    @Test
+    fun aBillComesBackEveryMonthOnItsOwnDay() {
+        val rent = bill(id = "rent", nextOn = "2030-01-31").copy(anchorDay = 31)
+        assertEquals(
+            listOf("2030-01-31", "2030-02-28", "2030-03-31"),
+            rent.dueDates(until = LocalDate(2030, 3, 31)).map { it.toString() },
+        )
+        assertEquals(emptyList(), rent.dueDates(until = LocalDate(2030, 1, 30)))
+    }
+
     private fun bill(id: String, nextOn: String) =
         source.rule.copy(
             id = id,

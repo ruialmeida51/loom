@@ -57,6 +57,7 @@ import com.eyther.lumbridge.core.generated.resources.icon_produce
 import com.eyther.lumbridge.core.generated.resources.icon_remove_one
 import com.eyther.lumbridge.core.generated.resources.icon_repairs
 import com.eyther.lumbridge.core.generated.resources.icon_repeat
+import com.eyther.lumbridge.core.generated.resources.icon_search
 import com.eyther.lumbridge.core.generated.resources.icon_server
 import com.eyther.lumbridge.core.generated.resources.icon_settings
 import com.eyther.lumbridge.core.generated.resources.icon_share
@@ -139,6 +140,7 @@ fun LoomIcon(
             Glyph.MUSIC, Glyph.MUSIC_OFF -> Res.string.icon_music
             Glyph.CLOSE -> Res.string.icon_close
             Glyph.UNDO -> Res.string.icon_undo
+            Glyph.SEARCH -> Res.string.icon_search
         },
     )
     Canvas(
@@ -695,6 +697,10 @@ fun LoomIcon(
                 line(10f, 20.8f, 14f, 20.8f)
             }
             Glyph.MINUS -> line(5f, 12f, 19f, 12f)
+            Glyph.SEARCH -> {
+                drawCircle(tint, 6.5f * s, Offset(10.5f * s, 10.5f * s), style = Stroke(1.7f * s))
+                line(15.4f, 15.4f, 20.5f, 20.5f)
+            }
             Glyph.CLOSE -> {
                 line(6f, 6f, 18f, 18f)
                 line(18f, 6f, 6f, 18f)

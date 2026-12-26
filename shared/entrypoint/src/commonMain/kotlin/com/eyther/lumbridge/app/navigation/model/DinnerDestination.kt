@@ -9,6 +9,10 @@ import kotlinx.serialization.Serializable
 internal sealed interface DinnerDestination : NavDestination {
     @Stable @Serializable data object Overview : DinnerDestination
 
+    @Stable @Serializable data object Earlier : DinnerDestination
+
+    @Stable @Serializable data object Later : DinnerDestination
+
     @Stable @Serializable data object Meals : DinnerDestination
 
     @Stable @Serializable data class Meal(val mealKey: String) : DinnerDestination

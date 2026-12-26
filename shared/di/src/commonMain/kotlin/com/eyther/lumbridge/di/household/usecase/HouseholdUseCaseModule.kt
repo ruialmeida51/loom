@@ -17,6 +17,7 @@ import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUs
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountOrderDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseReceiptDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.MemberAccountPositionDataSource
@@ -28,10 +29,12 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpe
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountPeopleUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountOrderStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
@@ -52,11 +55,13 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveExpenseReceip
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.ResolveExpenseSplitUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountOrderUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SearchLedgerUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedDataSource
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedSubscriptionDataSource
@@ -104,14 +109,17 @@ import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUs
 import com.eyther.lumbridge.features.settings.domain.usecase.SetNotificationsUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.SetThemeUseCase
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
+import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingListOrderStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
@@ -269,6 +277,25 @@ class HouseholdUseCaseModule {
             getAccountBalancesStreamUseCase = getAccountBalancesStreamUseCase,
             getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
         )
+
+    @Single
+    fun provideGetAccountPeopleUseCase(
+        expenseAccountDataSource: ExpenseAccountDataSource,
+        householdDataSource: HouseholdDataSource,
+        context: HouseholdContextDomain,
+    ): GetAccountPeopleUseCase =
+        GetAccountPeopleUseCase(
+            expenseAccountDataSource = expenseAccountDataSource,
+            householdDataSource = householdDataSource,
+            context = context,
+        )
+
+    @Single
+    fun provideSearchLedgerUseCase(
+        expenseDataSource: ExpenseDataSource,
+        context: HouseholdContextDomain,
+    ): SearchLedgerUseCase =
+        SearchLedgerUseCase(expenseDataSource = expenseDataSource, context = context)
 
     @Single
     fun provideGetRecurringExpensesStreamUseCase(
@@ -586,10 +613,38 @@ class HouseholdUseCaseModule {
         SelectShoppingListUseCase(shoppingSelectionDataSource = shoppingSelectionDataSource)
 
     @Single
+    fun provideGetShoppingListOrderStreamUseCase(
+        shoppingListOrderDataSource: ShoppingListOrderDataSource,
+    ): GetShoppingListOrderStreamUseCase =
+        GetShoppingListOrderStreamUseCase(shoppingListOrderDataSource = shoppingListOrderDataSource)
+
+    @Single
+    fun provideSaveShoppingListOrderUseCase(
+        shoppingListOrderDataSource: ShoppingListOrderDataSource,
+    ): SaveShoppingListOrderUseCase =
+        SaveShoppingListOrderUseCase(shoppingListOrderDataSource = shoppingListOrderDataSource)
+
+    @Single
     fun provideDeleteShoppingListUseCase(
         shoppingDataSource: ShoppingDataSource,
     ): DeleteShoppingListUseCase =
         DeleteShoppingListUseCase(shoppingDataSource = shoppingDataSource)
+
+    @Single
+    fun provideGetExpenseAccountOrderStreamUseCase(
+        expenseAccountOrderDataSource: ExpenseAccountOrderDataSource,
+    ): GetExpenseAccountOrderStreamUseCase =
+        GetExpenseAccountOrderStreamUseCase(
+            expenseAccountOrderDataSource = expenseAccountOrderDataSource,
+        )
+
+    @Single
+    fun provideSaveExpenseAccountOrderUseCase(
+        expenseAccountOrderDataSource: ExpenseAccountOrderDataSource,
+    ): SaveExpenseAccountOrderUseCase =
+        SaveExpenseAccountOrderUseCase(
+            expenseAccountOrderDataSource = expenseAccountOrderDataSource,
+        )
 
     @Single
     fun provideDeleteExpenseAccountUseCase(

@@ -44,6 +44,7 @@ internal fun RegisterExpensesBottomSheets(
             },
             onArchive = hostViewModel::onArchiveAccount,
             onDelete = hostViewModel::onDeleteAccountRequested,
+            onReorder = hostViewModel::onReorderAccounts,
             onDismissError = hostViewModel::onDismissError,
         )
     }

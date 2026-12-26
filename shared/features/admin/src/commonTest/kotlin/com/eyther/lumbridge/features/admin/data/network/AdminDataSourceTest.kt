@@ -108,6 +108,7 @@ class AdminDataSourceTest {
                 }
             }
         return try {
+            client.auth.awaitInitialization()
             client.auth.importSession(
                 UserSession(
                     accessToken = "token",

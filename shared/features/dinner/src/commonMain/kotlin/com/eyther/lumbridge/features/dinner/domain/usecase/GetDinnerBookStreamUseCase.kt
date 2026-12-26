@@ -8,14 +8,18 @@ import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSo
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.datetime.LocalDate
 
 class GetDinnerBookStreamUseCase(
     private val dinnerDataSource: DinnerDataSource,
     private val starterMealsDataSource: StarterMealsDataSource,
 ) {
-    operator fun invoke(): Flow<AppResult<DinnerBookDomain>> =
+    /** Every planned day, or only those within [dates]. */
+    operator fun invoke(
+        dates: ClosedRange<LocalDate>? = null,
+    ): Flow<AppResult<DinnerBookDomain>> =
         combine(
-            dinnerDataSource.stream(),
+            dinnerDataSource.stream(dates = dates),
             starterMealsDataSource.stream(),
         ) { book, starterMeals ->
             safeCall {

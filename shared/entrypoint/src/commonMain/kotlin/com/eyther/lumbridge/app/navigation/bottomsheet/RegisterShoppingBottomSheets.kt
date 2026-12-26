@@ -44,6 +44,7 @@ internal fun RegisterShoppingBottomSheets(
             onListForm = viewModel::onOpenListForm,
             onArchive = viewModel::onArchiveList,
             onDelete = viewModel::onDeleteListRequested,
+            onReorder = viewModel::onReorderLists,
             onDismiss = viewModel::onDismissError,
         )
     }

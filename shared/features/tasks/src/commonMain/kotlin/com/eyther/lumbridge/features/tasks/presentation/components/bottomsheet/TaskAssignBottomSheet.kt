@@ -66,7 +66,7 @@ fun TaskAssignBottomSheet(
         )
         GroupedSurface {
             PersonRow(
-                tag = "task_assignee_anyone",
+                tag = "task_assignee_no_person",
                 name = stringResource(Res.string.task_anyone),
                 selected = assigneeId == null,
                 enabled = !busy,

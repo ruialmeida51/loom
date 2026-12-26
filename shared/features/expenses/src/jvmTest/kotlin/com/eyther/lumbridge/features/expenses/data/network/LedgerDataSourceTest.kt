@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
+import com.eyther.lumbridge.features.expenses.domain.model.LedgerSearchDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseInternal
@@ -131,6 +132,94 @@ class LedgerDataSourceTest {
             }
         } finally {
             client.close()
+        }
+    }
+
+    /** What the server is asked for by [search], by table. */
+    private suspend fun queriesFor(
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain? = null,
+    ): Map<String, Map<String, String?>> {
+        val queries = mutableMapOf<String, Map<String, String?>>()
+        val client = client { request ->
+            queries[request.url.encodedPath.substringAfterLast('/')] =
+                request.url.parameters.names().associateWith { request.url.parameters[it] }
+            json("[]")
+        }
+        try {
+            CommonExpenseDataSource(access = SupabaseAccess(client), context = context)
+                .searchLedger(accountId = "trip", search = search, after = after, limit = 2)
+                .getOrThrow()
+        } finally {
+            client.close()
+        }
+        return queries
+    }
+
+    @Test
+    fun aSearchAsksTheWholeAccountForTheTitleOrThePeople() = runTest {
+        val queries = queriesFor(LedgerSearchDomain(title = "sam", peopleIds = setOf("s1", "s2")))
+        val expenses = queries.getValue("account_expenses_with_shares")
+        assertEquals("(or(title.imatch.\"(?:s[aàáâãäå]m)\",paid_by.in.(s1,s2)))", expenses["and"])
+        val settlements = queries.getValue("settlements")
+        assertEquals("(or(from_user.in.(s1,s2),to_user.in.(s1,s2)))", settlements["and"])
+        for (query in queries.values) {
+            assertEquals("eq.home", query["household_id"])
+            assertEquals("eq.trip", query["account_id"])
+            assertEquals("created_at.desc.nullslast,id.asc.nullslast", query["order"])
+            assertEquals("3", query["limit"])
+        }
+    }
+
+    @Test
+    fun theNextPageOfASearchKeepsBothTheMatchAndTheCursor() = runTest {
+        val cursor = LedgerCursorDomain(createdAt = Instant.parse("2026-11-26T12:00:00Z"), id = "e1")
+        val queries = queriesFor(
+            search = LedgerSearchDomain(title = "sam", peopleIds = setOf("s1")),
+            after = cursor,
+        )
+        val started = "\"2026-11-26T12:00:00Z\""
+        val before = "or(created_at.lt.$started,and(created_at.eq.$started,id.gt.e1))"
+        assertEquals(
+            "($before,or(title.imatch.\"(?:s[aàáâãäå]m)\",paid_by.in.(s1)))",
+            queries.getValue("account_expenses_with_shares")["and"],
+        )
+        assertEquals(
+            "($before,or(from_user.in.(s1),to_user.in.(s1)))",
+            queries.getValue("settlements")["and"],
+        )
+    }
+
+    @Test
+    fun aSearchThatNamesNobodyReadsNoRepayments() = runTest {
+        val queries = queriesFor(LedgerSearchDomain(title = "pizza", peopleIds = emptySet()))
+        assertEquals(setOf("account_expenses_with_shares"), queries.keys)
+        assertEquals(
+            "(or(title.imatch.\"(?:p[iìíîï]zz[aàáâãäå])\"))",
+            queries.getValue("account_expenses_with_shares")["and"],
+        )
+    }
+
+    @Test
+    fun whatSomeoneTypedCannotChangeTheQuery() = runTest {
+        // Typed text to the pattern the server reads. On the way a backslash and a quote each get
+        // a backslash before them, and the whole is quoted.
+        val values = mapOf(
+            "50% off" to "50% [oòóôõöø]ff",
+            "x),by.(y" to """x\\),by\\.\\(y""",
+            "t*b_t" to """t\\*b_t""",
+            "\"hm\"" to """\"hm\"""",
+            """b\d^f""" to """b\\\\d\\^f""",
+            "{1}|[2]+?$" to """\\{1\\}\\|\\[2\\]\\+\\?\\$""",
+            "[Pão]" to """\\[p[aàáâãäå][oòóôõöø]\\]""",
+        )
+        for ((typed, sent) in values) {
+            val queries = queriesFor(LedgerSearchDomain(title = typed, peopleIds = emptySet()))
+            assertEquals(
+                "(or(title.imatch.\"(?:$sent)\"))",
+                queries.getValue("account_expenses_with_shares")["and"],
+                typed,
+            )
         }
     }
 

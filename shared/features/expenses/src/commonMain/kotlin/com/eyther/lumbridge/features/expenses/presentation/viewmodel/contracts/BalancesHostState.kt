@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.core.domain.inSavedOrder
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginationUi
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -17,7 +18,8 @@ import com.eyther.lumbridge.features.expenses.generated.resources.account_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.account_delete_message
 import com.eyther.lumbridge.features.expenses.generated.resources.account_delete_title
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
-import com.eyther.lumbridge.features.expenses.presentation.mapper.toUi
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toHistoryDays
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toHistoryItem
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
@@ -53,6 +55,7 @@ data class BalancesHostState(
     val preparingShare: Boolean = false,
     val account: ExpenseAccountDomain? = null,
     val accounts: List<ExpenseAccountDomain> = emptyList(),
+    val accountOrder: List<String> = emptyList(),
     val expenses: List<ExpenseDomain> = emptyList(),
     val settlements: List<SettlementDomain> = emptyList(),
     val members: List<MemberDomain> = emptyList(),
@@ -113,6 +116,7 @@ data class BalancesHostState(
             compareByDescending<ExpenseAccountDomain> { it.isDefault }
                 .thenBy { it.name.lowercase() },
         )
+        .inSavedOrder(order = accountOrder) { it.id }
         .toImmutableList()
     val archivedAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filter { it.archived }
@@ -194,38 +198,15 @@ data class BalancesHostState(
         // The same order the server pages in, so a new page only ever adds rows below.
         .sortedWith(LedgerRecordDomain.NEWEST_FIRST)
         .map { record ->
-            when (record) {
-                is LedgerRecordDomain.Purchase ->
-                    ExpenseHistoryItemUi.Purchase(
-                        expense = record.expense,
-                        payerName = memberNames[record.expense.paidBy],
-                        isPayerCurrentUser = record.expense.paidBy == userId,
-                        enteredOn = record.enteredOn(timeZone = timeZone),
-                        amount = MoneyDomain(record.expense.amountMinor, currency).formatted(),
-                        standing = record.expense
-                            .standing(userId = userId)
-                            .toUi(currency = currency),
-                        originalAmount = record.expense.original?.let { original ->
-                            MoneyDomain(original.amountMinor, original.currency).formatted()
-                        },
-                    )
-                is LedgerRecordDomain.Repayment ->
-                    ExpenseHistoryItemUi.Repayment(
-                        settlement = record.settlement,
-                        fromName = memberNames[record.settlement.from],
-                        toName = memberNames[record.settlement.to],
-                        enteredOn = record.enteredOn(timeZone = timeZone),
-                        isUserSender = record.settlement.from == userId,
-                        isUserRecipient = record.settlement.to == userId,
-                        amount = MoneyDomain(record.settlement.amountMinor, currency).formatted(),
-                    )
-            }
+            record.toHistoryItem(
+                memberNames = memberNames,
+                userId = userId,
+                currency = currency,
+                timeZone = timeZone,
+            )
         }
         .toImmutableList()
-    val historyDays: ImmutableList<HistoryDayUi> = history
-        .groupBy { it.enteredOn }
-        .map { (day, items) -> HistoryDayUi(day = day, items = items.toImmutableList()) }
-        .toImmutableList()
+    val historyDays: ImmutableList<HistoryDayUi> = history.toHistoryDays()
 
     /** The state on [newToday]. What was spent in an earlier month is not this month's spending. */
     fun onDay(newToday: LocalDate): BalancesHostState {

@@ -13,6 +13,8 @@ abstract class BalancesHostViewModelContract : LoomViewModel() {
     /** Asked for from elsewhere, such as a notification: waits for a write being saved. */
     abstract fun onAccountRequested(id: String)
 
+    abstract fun onReorderAccounts(ids: List<String>)
+
     abstract fun onArchiveAccount(account: ExpenseAccountDomain)
 
     abstract fun onDeleteAccountRequested(account: ExpenseAccountDomain)

@@ -22,11 +22,13 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomai
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingListOrderStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
@@ -64,6 +66,8 @@ private const val TAG = "ShoppingScreenViewModel"
 class ShoppingScreenViewModel(
     private val getShoppingStreamUseCase: GetShoppingStreamUseCase,
     private val getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
+    private val getShoppingListOrderStreamUseCase: GetShoppingListOrderStreamUseCase,
+    private val saveShoppingListOrderUseCase: SaveShoppingListOrderUseCase,
     private val selectShoppingListUseCase: SelectShoppingListUseCase,
     private val addShoppingItemsUseCase: AddShoppingItemsUseCase,
     private val reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
@@ -136,6 +140,13 @@ class ShoppingScreenViewModel(
                     } else {
                         snapshot.resolveActiveListId(id.orEmpty())
                     },
+                )
+            }
+        }
+        .observeWith(viewModelScope) { state ->
+            getShoppingListOrderStreamUseCase().updateState(state) { ids ->
+                copy(
+                    listOrder = ids,
                 )
             }
         }
@@ -529,6 +540,20 @@ class ShoppingScreenViewModel(
         }
         launch {
             val result = selectShoppingListUseCase(id = id)
+            if (result is AppResult.Failure)
+                mutableState.update { oldState ->
+                    oldState.copy(
+                        error = result.error.toShoppingTextResource(),
+                    )
+                }
+        }
+    }
+
+    override fun onReorderLists(ids: List<String>) {
+        logManager.debug(TAG, "📝 onReorderLists(lists(${ids.size}))")
+
+        launch {
+            val result = saveShoppingListOrderUseCase(ids = ids)
             if (result is AppResult.Failure)
                 mutableState.update { oldState ->
                     oldState.copy(

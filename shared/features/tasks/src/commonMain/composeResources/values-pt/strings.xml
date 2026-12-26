@@ -51,7 +51,7 @@
     <string name="task_edit_action">Editar</string>
     <string name="task_updated">Tarefa atualizada</string>
     <string name="plan_title">Plano</string>
-    <string name="plan_only_mine">Só o meu</string>
+    <string name="plan_everyone">Todos</string>
     <string name="plan_add_chore">Adicionar tarefa</string>
     <string name="plan_overdue">Em atraso</string>
     <string name="plan_coming_up">A seguir</string>
@@ -74,10 +74,11 @@
     <string name="token_monthly">Todos os meses</string>
     <string name="token_yearly">Todos os anos</string>
     <string name="task_new_title">Nova tarefa</string>
-    <plurals name="plan_completed">
-        <item quantity="one">%1$d concluída</item>
-        <item quantity="other">%1$d concluídas</item>
-    </plurals>
+    <string name="plan_dinner">Jantar: %1$s</string>
+    <string name="plan_done">Feitas</string>
+    <string name="plan_done_clear">Limpar</string>
+    <string name="plan_done_all">Mostrar todas (%1$d)</string>
+    <string name="plan_done_fewer">Mostrar menos</string>
     <string name="task_remind_me">Lembrar-me</string>
     <string name="task_remind_person">Lembrar %1$s</string>
     <string name="task_remind_turn">Lembrar quem tiver a vez</string>
@@ -89,13 +90,17 @@
         <item quantity="one">%1$d selecionada</item>
         <item quantity="other">%1$d selecionadas</item>
     </plurals>
-    <string name="tasks_select_all">Selecionar tudo</string>
+    <string name="tasks_select_all">Todas</string>
     <string name="tasks_select_stop">Parar de selecionar</string>
     <string name="tasks_mark_done">Concluir</string>
     <string name="tasks_delete_selected">Eliminar %1$d</string>
     <plurals name="tasks_delete_title">
         <item quantity="one">Eliminar %1$d tarefa?</item>
         <item quantity="other">Eliminar %1$d tarefas?</item>
+    </plurals>
+    <plurals name="tasks_delete_done_title">
+        <item quantity="one">Eliminar %1$d tarefa feita?</item>
+        <item quantity="other">Eliminar %1$d tarefas feitas?</item>
     </plurals>
     <string name="tasks_delete_message">Vão ser eliminadas para todos nesta casa.</string>
     <string name="tasks_delete_recurring_message">Vão ser eliminadas para todos nesta casa. As que se repetem deixam de se repetir.</string>

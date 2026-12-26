@@ -9,18 +9,22 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingAnalyticsFixtureDataSource
 import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingEntryFixtureDataSource
+import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingListOrderFixtureDataSource
 import com.eyther.lumbridge.features.shopping.data.fixtures.ShoppingSelectionFixtureDataSource
+import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingListOrderStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
@@ -121,6 +125,35 @@ class ShoppingEntryTest {
             runCurrent()
             assertEquals("", viewModel.state.value.inlineName)
             assertEquals(2, viewModel.state.value.snapshot.items.size)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun movingAListKeepsTheOneBeingShown() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val viewModel = createViewModel(source = ShoppingEntryFixtureDataSource())
+            store.put("tested", viewModel)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(300)
+            runCurrent()
+            val ids = viewModel.state.value.activeLists.map { it.id }
+            val shown = viewModel.state.value.selectedListId
+
+            viewModel.onReorderLists(ids.reversed())
+            runCurrent()
+
+            val state = viewModel.state.value
+            assertEquals(ids.reversed(), state.activeLists.map { it.id })
+            assertEquals(ids.reversed(), state.managedLists.map { it.list.id })
+            assertEquals(shown, state.selectedListId)
         } finally {
             store.clear()
             Dispatchers.resetMain()
@@ -1267,11 +1300,14 @@ class ShoppingEntryTest {
     private fun createViewModel(
         source: ShoppingEntryFixtureDataSource,
         selection: ShoppingSelectionFixtureDataSource = ShoppingSelectionFixtureDataSource(),
+        order: ShoppingListOrderDataSource = ShoppingListOrderFixtureDataSource(),
     ): ShoppingScreenViewModel =
         ShoppingScreenViewModel(
             getShoppingStreamUseCase = GetShoppingStreamUseCase(shoppingDataSource = source),
             getShoppingSelectionStreamUseCase =
                 GetShoppingSelectionStreamUseCase(shoppingSelectionDataSource = selection),
+            getShoppingListOrderStreamUseCase = GetShoppingListOrderStreamUseCase(order),
+            saveShoppingListOrderUseCase = SaveShoppingListOrderUseCase(order),
             selectShoppingListUseCase =
                 SelectShoppingListUseCase(shoppingSelectionDataSource = selection),
             addShoppingItemsUseCase = AddShoppingItemsUseCase(shoppingDataSource = source),

@@ -61,7 +61,8 @@ class AccountGuestsUiTest {
             onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
-            onNodeWithTag("shopping_share").assertIsDisplayed()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Share list").assertIsDisplayed()
             capture("share-shopping-light")
         }
 

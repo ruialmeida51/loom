@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.core.domain.inSavedOrder
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
@@ -37,6 +38,7 @@ data class ShoppingState(
     val name: String = "",
     val inlineName: String = "",
     val savingItemIds: PersistentSet<String> = persistentSetOf(),
+    val listOrder: List<String> = emptyList(),
     val pendingEntries: List<ShoppingEntryUi> = emptyList(),
     val entryRevision: Long = 0,
     val basketToClear: ImmutableList<ShoppingItemDomain> = persistentListOf(),
@@ -108,7 +110,9 @@ data class ShoppingState(
     }
     val displayError: TextResource? = error ?: loadError
 
-    val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists.toImmutableList()
+    val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists
+        .inSavedOrder(order = listOrder) { it.id }
+        .toImmutableList()
     val selectedList: ShoppingListDomain? = activeLists.firstOrNull { it.id == selectedListId }
     val favorites: ImmutableList<ShoppingFavoriteUi> = snapshot
         .favorites(selectedListId)
@@ -188,8 +192,12 @@ data class ShoppingState(
         .filterNot { it.checked }
         .groupingBy { it.listId }
         .eachCount()
-    val managedLists: ImmutableList<ShoppingManagedListUi> = snapshot.lists
+    private val archivedLists: List<ShoppingListDomain> = snapshot.lists
+        .filter { it.archived }
         .sortedBy { it.name.lowercase() }
+
+    // Only the lists in use have an order of their own; the archived ones wait below.
+    val managedLists: ImmutableList<ShoppingManagedListUi> = (activeLists + archivedLists)
         .map { list ->
             ShoppingManagedListUi(
                 list = list,

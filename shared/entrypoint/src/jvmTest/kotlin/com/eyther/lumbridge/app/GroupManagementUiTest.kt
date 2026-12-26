@@ -33,7 +33,8 @@ class GroupManagementUiTest {
             startApp()
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
-            onNodeWithTag("manage_lists").performClick()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Your lists").performClick()
             onNode(hasText("New list") and hasAnyAncestor(hasTestTag("modal_sheet"))).assertIsDisplayed()
             onNodeWithText("Cancel").assertDoesNotExist()
             onNodeWithText("Done").assertDoesNotExist()
@@ -83,7 +84,8 @@ class GroupManagementUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("manage_lists").performClick()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Your lists").performClick()
             onNodeWithTag("list_actions_Holiday").performClick()
             onNodeWithText("Edit").performClick()
             onNodeWithTag("list_icon_travel").assertIsSelected()

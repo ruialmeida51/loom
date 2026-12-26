@@ -50,6 +50,7 @@ import org.koin.core.parameter.parametersOf
 internal fun MoreHost(
     context: HouseholdContextDomain,
     onSwitchHousehold: () -> Unit,
+    onAccount: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
     redirectTo: RedirectTo?,
@@ -109,6 +110,7 @@ internal fun MoreHost(
                         successMessage = detailsState.successMessage,
                         onFeedbackDismissed = detailsViewModel::onFeedbackDismissed,
                         onSwitch = onSwitchHousehold,
+                        onAccount = onAccount,
                         onPerson = { memberId ->
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                         },
@@ -138,6 +140,7 @@ internal fun MoreHost(
                         HouseholdDetailsScreen(
                             viewModel = detailsViewModel,
                             context = context,
+                            onAccount = onAccount,
                             onMember = { memberId ->
                                 navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                             },
@@ -186,19 +189,26 @@ internal fun MoreHost(
                     navigator.resetTo(MoreDestination.Overview)
                     onTasks()
                 }
-            is MoreDestination.MemberProfile -> {
-                val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
-                    key = key.memberId,
-                ) {
-                    parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
+            is MoreDestination.MemberProfile ->
+                if (key.memberId == context.userId) {
+                    // An older version kept your own profile here too; now it is your account.
+                    LaunchedEffect(Unit) {
+                        navigator.goBack()
+                        onAccount()
+                    }
+                } else {
+                    val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
+                        key = key.memberId,
+                    ) {
+                        parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
+                    }
+                    FlowScaffold(
+                        title = "",
+                        onBack = navigator::goBack,
+                    ) {
+                        MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)
+                    }
                 }
-                FlowScaffold(
-                    title = "",
-                    onBack = navigator::goBack,
-                ) {
-                    MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)
-                }
-            }
         }
     }
 }

@@ -8,7 +8,8 @@
     <string name="error_too_many">There is no room for more meals. Delete one first.</string>
     <string name="error_not_a_member">That person no longer lives here.</string>
     <string name="dinner_tonight">Tonight</string>
-    <string name="dinner_this_week">This week</string>
+    <string name="dinner_how_about">Nothing planned yet. How about</string>
+    <string name="dinner_next_days">Next days</string>
     <string name="dinner_last_cooked">last cooked %1$s</string>
     <string name="dinner_yesterday">yesterday</string>
     <string name="dinner_never">not cooked yet</string>
@@ -21,13 +22,12 @@
     <string name="dinner_cook_this">Cook this</string>
     <string name="dinner_shuffle">Shuffle</string>
     <string name="dinner_change">Change</string>
+    <string name="dinner_choose">Choose</string>
     <string name="dinner_open_recipe">See the recipe</string>
     <string name="dinner_pick_instead">Pick a meal instead</string>
     <string name="dinner_you_cook">You cook</string>
     <string name="dinner_cooks">%1$s cooks</string>
     <string name="dinner_cooked">Cooked</string>
-    <string name="dinner_you_may_need">You may need</string>
-    <string name="dinner_already_on_list">Already on %1$s: %2$s</string>
     <string name="dinner_pick_meal">Pick a meal</string>
     <string name="dinner_leftovers">Leftovers</string>
     <string name="dinner_nobody_cooks">Nobody cooks</string>
@@ -36,9 +36,12 @@
     <string name="dinner_nothing_planned">Nothing planned</string>
     <string name="dinner_previous_week">Previous week</string>
     <string name="dinner_next_week">Next week</string>
-    <string name="dinner_without_list">Without what is already on %1$s</string>
+    <string name="dinner_without_list">Not on %1$s yet</string>
     <string name="dinner_add_all">Add all</string>
     <string name="dinner_fill">Fill the empty days for us</string>
+    <string name="dinner_fill_for_us">Fill for us</string>
+    <string name="dinner_plan_ahead">Plan further ahead</string>
+    <string name="dinner_earlier">Earlier dinners</string>
     <string name="dinner_all_meals">All meals</string>
     <string name="dinner_ingredients">Ingredients</string>
     <string name="dinner_for">For %1$d</string>
@@ -85,7 +88,7 @@
     <string name="dinner_title_away">Where to, optional</string>
     <string name="dinner_which_day">Which day</string>
     <string name="dinner_planned">Dinner planned</string>
-    <string name="dinner_week_planned">Week planned</string>
+    <string name="dinner_days_planned">Dinners planned</string>
     <string name="dinner_already_planned">Someone else planned it first</string>
     <string name="dinner_day_cleared">Day cleared</string>
     <string name="dinner_meal_saved">Meal saved</string>
@@ -103,13 +106,9 @@
         <item quantity="one">%1$d week ago</item>
         <item quantity="other">%1$d weeks ago</item>
     </plurals>
-    <plurals name="dinner_add_count">
-        <item quantity="one">Add %1$d to list</item>
-        <item quantity="other">Add %1$d to list</item>
-    </plurals>
     <plurals name="dinner_things_to_buy">
-        <item quantity="one">%1$d thing to buy for this week</item>
-        <item quantity="other">%1$d things to buy for this week</item>
+        <item quantity="one">%1$d thing to buy</item>
+        <item quantity="other">%1$d things to buy</item>
     </plurals>
     <plurals name="dinner_meals_count">
         <item quantity="one">%1$d to choose from</item>

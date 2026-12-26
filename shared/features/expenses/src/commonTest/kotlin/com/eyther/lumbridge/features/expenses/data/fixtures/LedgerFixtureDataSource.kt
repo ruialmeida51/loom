@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
+import com.eyther.lumbridge.features.expenses.domain.model.LedgerSearchDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlin.time.Duration.Companion.seconds
@@ -40,6 +41,12 @@ class LedgerFixtureDataSource : ExpenseDataSource {
 
     /** Every page read: the cursor it started after (null for the newest) and its limit. */
     val pageReads = mutableListOf<Pair<LedgerCursorDomain?, Int>>()
+
+    /** Every search asked of the server, whether or not it answered. */
+    val searches = mutableListOf<LedgerSearchDomain>()
+
+    /** Holds every search back while set. */
+    var searchGate: CompletableDeferred<Unit>? = null
     private val writes = MutableStateFlow(0)
 
     /** Changes the ledger the way this app's own write would, reloading open streams. */
@@ -83,18 +90,36 @@ class LedgerFixtureDataSource : ExpenseDataSource {
         return AppResult.Success(page(after = after, limit = limit))
     }
 
-    private fun page(after: LedgerCursorDomain?, limit: Int): LedgerPageDomain =
-        LedgerPageDomain.merge(
-            expenses =
-                expenses.filter {
-                    after == null || LedgerRecordDomain.Purchase(expense = it).isAfter(after)
-                },
-            settlements =
-                settlements.filter {
-                    after == null || LedgerRecordDomain.Repayment(settlement = it).isAfter(after)
-                },
+    override suspend fun searchLedger(
+        accountId: String,
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
+        limit: Int,
+    ): AppResult<LedgerPageDomain> {
+        searches += search
+        searchGate?.await()
+        pageReads += after to limit
+        pageFailure?.let {
+            return AppResult.Failure(it)
+        }
+        return AppResult.Success(page(after = after, limit = limit, matches = search::matches))
+    }
+
+    private fun page(
+        after: LedgerCursorDomain?,
+        limit: Int,
+        matches: (record: LedgerRecordDomain) -> Boolean = { true },
+    ): LedgerPageDomain {
+        val records = (expenses.map { LedgerRecordDomain.Purchase(expense = it) } +
+                settlements.map { LedgerRecordDomain.Repayment(settlement = it) })
+            .filter { (after == null || it.isAfter(cursor = after)) && matches(it) }
+
+        return LedgerPageDomain.merge(
+            expenses = LedgerPageDomain(records = records).expenses,
+            settlements = LedgerPageDomain(records = records).settlements,
             limit = limit,
         )
+    }
 
     override suspend fun saveExpense(expense: ExpenseDomain): AppResult<Unit> = error("Not used")
 

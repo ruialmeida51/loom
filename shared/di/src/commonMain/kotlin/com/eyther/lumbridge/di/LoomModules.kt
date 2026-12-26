@@ -21,6 +21,7 @@ import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountOrderDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseReceiptDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.MemberAccountPositionDataSource
@@ -36,6 +37,7 @@ import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSourc
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
+import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
@@ -73,8 +75,10 @@ fun providedHouseholdModules(
     analyticsDataSource: AnalyticsDataSource,
     shoppingDataSource: ShoppingDataSource,
     shoppingSelectionDataSource: ShoppingSelectionDataSource,
+    shoppingListOrderDataSource: ShoppingListOrderDataSource,
     taskDataSource: TaskDataSource,
     expenseAccountDataSource: ExpenseAccountDataSource,
+    expenseAccountOrderDataSource: ExpenseAccountOrderDataSource,
     expenseDataSource: ExpenseDataSource,
     expenseReceiptDataSource: ExpenseReceiptDataSource,
     recurringExpenseDataSource: RecurringExpenseDataSource,
@@ -102,8 +106,10 @@ fun providedHouseholdModules(
                 analyticsDataSource = analyticsDataSource,
                 shoppingDataSource = shoppingDataSource,
                 shoppingSelectionDataSource = shoppingSelectionDataSource,
+                shoppingListOrderDataSource = shoppingListOrderDataSource,
                 taskDataSource = taskDataSource,
                 expenseAccountDataSource = expenseAccountDataSource,
+                expenseAccountOrderDataSource = expenseAccountOrderDataSource,
                 expenseDataSource = expenseDataSource,
                 expenseReceiptDataSource = expenseReceiptDataSource,
                 recurringExpenseDataSource = recurringExpenseDataSource,

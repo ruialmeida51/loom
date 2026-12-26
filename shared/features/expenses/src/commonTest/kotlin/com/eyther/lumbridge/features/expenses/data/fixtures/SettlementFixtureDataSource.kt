@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.LedgerSearchDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlinx.coroutines.CompletableDeferred
@@ -43,6 +44,13 @@ class SettlementFixtureDataSource : ExpenseDataSource {
     override suspend fun getLedgerPage(
         accountId: String,
         after: LedgerCursorDomain,
+        limit: Int,
+    ): AppResult<LedgerPageDomain> = error("Not used")
+
+    override suspend fun searchLedger(
+        accountId: String,
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
         limit: Int,
     ): AppResult<LedgerPageDomain> = error("Not used")
 

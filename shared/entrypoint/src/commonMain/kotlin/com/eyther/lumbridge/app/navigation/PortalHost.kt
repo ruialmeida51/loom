@@ -135,6 +135,7 @@ internal fun PortalHost(
             navigator = navigator,
             onRedirectHandled = hostViewModel::onNavigationHandled,
         )
+        val openAccount = { navigator.navigateTo(PortalDestination.Account) }
         val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
             AccountAvatarButton(
@@ -142,7 +143,7 @@ internal fun PortalHost(
                 avatarPath = accountState.profile?.avatarPath,
                 nickname = accountState.profile?.nickname.orEmpty(),
                 loadingProfile = accountState.loading,
-                onAccount = { navigator.navigateTo(PortalDestination.Account) },
+                onAccount = openAccount,
             )
         }
         val openChooser = householdsViewModel::onChooserOpened
@@ -213,6 +214,8 @@ internal fun PortalHost(
                                         HouseholdHost(
                                             context = context,
                                             portalToolbar = portalToolbar,
+                                            accountAction = accountAction,
+                                            onAccount = openAccount,
                                             onSwitchHousehold = openChooser,
                                             onHouseholdExited = onHouseholdExited,
                                         )

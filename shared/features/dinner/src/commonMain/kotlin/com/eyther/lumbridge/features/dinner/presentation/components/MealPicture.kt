@@ -3,7 +3,10 @@ package com.eyther.lumbridge.features.dinner.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 private val PlateSize = 132.dp
@@ -59,29 +63,33 @@ internal fun MealPicture(mealKey: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Spacer(
-            Modifier.size(PlateSize).drawBehind {
-                val radius = size.minDimension / 2
-                drawCircle(color = Plate, radius = radius)
-                drawCircle(color = dish.food, radius = radius * FOOD_RADIUS)
-                Toppings.forEach { place ->
-                    drawCircle(
-                        color = dish.topping,
-                        radius = radius * TOPPING_RADIUS,
-                        center = center + place * radius,
-                    )
-                }
-                Leaves.forEach { (place, angle) ->
-                    val leaf = Size(radius * LEAF_LENGTH, radius * LEAF_WIDTH)
-                    val middle = center + place * radius
-                    rotate(degrees = angle, pivot = middle) {
-                        drawOval(
-                            color = Leaf,
-                            topLeft = middle - Offset(leaf.width / 2, leaf.height / 2),
-                            size = leaf,
+            Modifier
+                .padding(LoomSpacing.small)
+                .sizeIn(maxWidth = PlateSize, maxHeight = PlateSize)
+                .aspectRatio(1f)
+                .drawBehind {
+                    val radius = size.minDimension / 2
+                    drawCircle(color = Plate, radius = radius)
+                    drawCircle(color = dish.food, radius = radius * FOOD_RADIUS)
+                    Toppings.forEach { place ->
+                        drawCircle(
+                            color = dish.topping,
+                            radius = radius * TOPPING_RADIUS,
+                            center = center + place * radius,
                         )
                     }
-                }
-            },
+                    Leaves.forEach { (place, angle) ->
+                        val leaf = Size(radius * LEAF_LENGTH, radius * LEAF_WIDTH)
+                        val middle = center + place * radius
+                        rotate(degrees = angle, pivot = middle) {
+                            drawOval(
+                                color = Leaf,
+                                topLeft = middle - Offset(leaf.width / 2, leaf.height / 2),
+                                size = leaf,
+                            )
+                        }
+                    }
+                },
         )
     }
 }

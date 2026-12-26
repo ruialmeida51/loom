@@ -12,6 +12,7 @@ import com.eyther.lumbridge.features.expenses.data.network.mapper.toMonthSpendin
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRemoveRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSaveRequest
+import com.eyther.lumbridge.features.expenses.data.network.mapper.toSearchPattern
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSpending
 import com.eyther.lumbridge.features.expenses.data.network.model.request.DeleteExpenseRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.response.AccountBalanceResponse
@@ -24,6 +25,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
+import com.eyther.lumbridge.features.expenses.domain.model.LedgerSearchDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -113,16 +115,35 @@ class CommonExpenseDataSource(
             access.read { selectLedgerPage(accountId = accountId, after = after, limit = limit) }
         }
 
+    override suspend fun searchLedger(
+        accountId: String,
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
+        limit: Int,
+    ): AppResult<LedgerPageDomain> =
+        safeApiCall(mapError = Exception::toExpenseError) {
+            access.read {
+                selectLedgerPage(
+                    accountId = accountId,
+                    after = after,
+                    limit = limit,
+                    search = search,
+                )
+            }
+        }
+
     /**
      * Keyset pagination on (created_at desc, id) rather than offsets: records added or deleted
      * while someone scrolls do not shift later pages, so nothing is skipped or shown twice, and
      * each page reads from the newest-first index instead of counting past every earlier row.
      * Both tables take the same cursor, and one extra candidate from each says whether more exist.
+     * A [search] narrows both; one that names nobody cannot match a repayment, so none are read.
      */
     private suspend fun selectLedgerPage(
         accountId: String,
         after: LedgerCursorDomain?,
         limit: Int,
+        search: LedgerSearchDomain? = null,
     ): LedgerPageDomain = coroutineScope {
         val client = access.requireClient()
         val scope = accountId.ifBlank { context.id }
@@ -133,7 +154,10 @@ class CommonExpenseDataSource(
                     filter {
                         eq("household_id", context.id)
                         eq("account_id", scope)
-                        if (after != null) enteredBefore(cursor = after)
+                        when {
+                            search != null -> expenseMatches(search = search, after = after)
+                            after != null -> enteredBefore(cursor = after)
+                        }
                     }
                     order(column = "created_at", order = Order.DESCENDING)
                     order(column = "id", order = Order.ASCENDING)
@@ -143,13 +167,17 @@ class CommonExpenseDataSource(
                 .map { it.toDomain() }
         }
         val settlements = async {
+            if (search?.peopleIds?.isEmpty() == true) return@async emptyList()
             client
                 .from("settlements")
                 .select {
                     filter {
                         eq("household_id", context.id)
                         eq("account_id", scope)
-                        if (after != null) enteredBefore(cursor = after)
+                        when {
+                            search != null -> repaymentMatches(search = search, after = after)
+                            after != null -> enteredBefore(cursor = after)
+                        }
                     }
                     order(column = "created_at", order = Order.DESCENDING)
                     order(column = "id", order = Order.ASCENDING)
@@ -173,6 +201,33 @@ class CommonExpenseDataSource(
                 eq("created_at", cursor.createdAt.toString())
                 gt("id", cursor.id)
             }
+        }
+    }
+
+    /** A query keeps only its last `or`, so the match and the cursor go inside one `and`. */
+    private fun PostgrestFilterBuilder.expenseMatches(
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
+    ) {
+        and {
+            or {
+                regexIMatch("title", search.title.toSearchPattern())
+                if (search.peopleIds.isNotEmpty()) isIn("paid_by", search.peopleIds.toList())
+            }
+            if (after != null) enteredBefore(cursor = after)
+        }
+    }
+
+    private fun PostgrestFilterBuilder.repaymentMatches(
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
+    ) {
+        and {
+            or {
+                isIn("from_user", search.peopleIds.toList())
+                isIn("to_user", search.peopleIds.toList())
+            }
+            if (after != null) enteredBefore(cursor = after)
         }
     }
 

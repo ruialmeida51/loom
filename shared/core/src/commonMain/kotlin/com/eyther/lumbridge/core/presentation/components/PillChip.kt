@@ -43,7 +43,7 @@ private val PillShadowRoom = 2.dp // Scrolling would cut the shadow otherwise.
 /**
  * The one pill used to pick among peers: shopping lists, Money views and similar. The selected
  * pill is solid ink; the others sit on the card surface. [leading] is for a picture, such as a
- * person's avatar. [outlined] is for a filter that stands alone, such as Only mine.
+ * person's avatar. [outlined] is for a filter that stands alone, such as Select all.
  * [glyphTint] is for a pill that opens something rather than picks it.
  */
 @Composable

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -125,8 +126,37 @@ class TasksSelectionUiTest {
             onNodeWithTag("tasks_mark_done").performClick()
             onNodeWithText("1 chore completed").assertIsDisplayed()
             onNodeWithTag("tasks_selection_close").assertDoesNotExist()
-            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
-            onNodeWithTag("tasks_completed").assertIsDisplayed()
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_done"))
+            onNodeWithTag("tasks_done").assertIsDisplayed()
+        }
+
+    @Test
+    fun theSelectButtonStartsEmptyAndClearRemovesWhatIsDone() =
+        runSkikoComposeUiTest(size = Size(440f, 1000f)) {
+            startPlan()
+            onNodeWithTag("tasks_select").performClick()
+            onNodeWithText("Select chores").assertIsDisplayed()
+            onNodeWithTag("tasks_mark_done").assertIsNotEnabled()
+            onNodeWithTag("tasks_delete_selected").assertIsNotEnabled()
+            capture("tasks-selection-none")
+            onNodeWithContentDescription("Book the boiler service").performClick()
+            onNodeWithContentDescription("Fix the kitchen shelf").performClick()
+            onNodeWithText("2 selected").assertIsDisplayed()
+            onNodeWithTag("tasks_mark_done").performClick()
+            onNodeWithText("2 chores completed").assertIsDisplayed()
+
+            waitUntil(timeoutMillis = 6_000) {
+                onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_done"))
+            capture("tasks-done")
+            onNodeWithTag("tasks_done_clear").performClick()
+            onNodeWithText("Delete 2 done chores?").assertIsDisplayed()
+            capture("tasks-done-clear")
+            onNodeWithTag("confirm_delete_task").performClick()
+            onNodeWithText("2 chores deleted").assertIsDisplayed()
+            onNodeWithTag("tasks_done").assertDoesNotExist()
+            onNodeWithContentDescription("Water the plants").assertIsOff()
         }
 
     private fun SkikoComposeUiTest.swipeAway(title: String) {

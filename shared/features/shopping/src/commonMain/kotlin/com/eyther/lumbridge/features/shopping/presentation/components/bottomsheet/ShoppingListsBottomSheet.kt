@@ -1,11 +1,13 @@
 package com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -21,6 +23,10 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
+import com.eyther.lumbridge.core.presentation.components.reorder.ReorderHandle
+import com.eyther.lumbridge.core.presentation.components.reorder.rememberReorderState
+import com.eyther.lumbridge.core.presentation.components.reorder.reorderItem
+import com.eyther.lumbridge.core.presentation.components.reorder.reorderScroll
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
@@ -28,6 +34,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.all_bought_tit
 import com.eyther.lumbridge.features.shopping.generated.resources.list_archived
 import com.eyther.lumbridge.features.shopping.generated.resources.list_delete
 import com.eyther.lumbridge.features.shopping.generated.resources.list_edit
+import com.eyther.lumbridge.features.shopping.generated.resources.lists_order_note
 import com.eyther.lumbridge.features.shopping.generated.resources.to_buy
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_archive
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_new_list
@@ -50,24 +57,50 @@ fun ShoppingListsBottomSheet(
     onListForm: (list: ShoppingListDomain?) -> Unit,
     onArchive: (list: ShoppingListDomain) -> Unit,
     onDelete: (list: ShoppingListDomain) -> Unit,
+    onReorder: (listIds: List<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val movableIds = remember(lists) {
+        lists.filterNot { it.list.archived }.map { it.list.id }
+    }
+    val canReorder = movableIds.size > 1
+    val reorder = rememberReorderState(
+        ids = movableIds,
+        orientation = Orientation.Vertical,
+        onReorder = onReorder,
+    )
     FormBottomSheet(
         title = stringResource(Res.string.ui_shopping_lists),
         onAction = { onListForm(null) },
         actionLabel = stringResource(Res.string.ui_new_list),
         busy = busy,
+        subtitle = if (canReorder) stringResource(Res.string.lists_order_note) else null,
+        scrolling = Modifier.reorderScroll(reorder),
     ) {
         GroupedSurface {
-            lists.forEachIndexed { index, managed ->
+            reorder.arrange(items = lists, id = { it.list.id }).forEachIndexed { index, managed ->
                 val list = managed.list
                 key(list.id) {
                     if (index > 0)
                         LoomDivider()
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .reorderItem(
+                                state = reorder,
+                                id = list.id,
+                                shape = MaterialTheme.shapes.medium,
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (canReorder && !list.archived)
+                            ReorderHandle(
+                                modifier = Modifier.testTag("reorder_list_${list.name}"),
+                                state = reorder,
+                                id = list.id,
+                                name = list.name,
+                                enabled = !busy,
+                            )
                         NavigationRow(
                             modifier = Modifier.weight(1f).testTag("list_${list.name}").semantics {
                                 selected = managed.selected

@@ -15,13 +15,11 @@ import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListU
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_added
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_already_planned
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_days_planned
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_planned
-import com.eyther.lumbridge.features.dinner.generated.resources.dinner_week_planned
-import com.eyther.lumbridge.features.dinner.presentation.mapper.movedByWeeks
 import com.eyther.lumbridge.features.dinner.presentation.mapper.toDinnerTextResource
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
 import com.eyther.lumbridge.features.dinner.presentation.model.UnsavedItems
@@ -45,15 +43,15 @@ import org.jetbrains.compose.resources.StringResource
 
 private const val TAG = "DinnerScreenViewModel"
 
-/** Tonight and the week around it. */
+/** Dinners over some days: tonight and the next ones, or further back or ahead. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DinnerScreenViewModel(
+    private val params: Params,
     private val getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getShoppingStreamUseCase: GetShoppingStreamUseCase,
     private val getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
     private val getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
-    private val setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
     private val planEmptyDaysUseCase: PlanEmptyDaysUseCase,
     private val addIngredientsToListUseCase: AddIngredientsToListUseCase,
     private val context: HouseholdContextDomain,
@@ -64,7 +62,11 @@ class DinnerScreenViewModel(
     private val unsavedItems = UnsavedItems()
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(
-        DinnerState(userId = context.userId, today = today(context.timeZone)),
+        DinnerState(
+            userId = context.userId,
+            today = today(context.timeZone),
+            period = params.period,
+        ),
     )
         .observeWith(viewModelScope) { state ->
             refreshRequests
@@ -186,12 +188,6 @@ class DinnerScreenViewModel(
         )
     }
 
-    override fun onIngredientToggled(ingredient: IngredientDomain, atHome: Boolean) {
-        logManager.debug(TAG, "📝 onIngredientToggled(atHome($atHome))")
-
-        setIngredientAtHomeUseCase(ingredient = ingredient, atHome = atHome)
-    }
-
     override fun onAddToList(ingredients: List<IngredientDomain>) {
         logManager.debug(TAG, "📝 onAddToList(ingredients(${ingredients.size}))")
 
@@ -228,15 +224,17 @@ class DinnerScreenViewModel(
     override fun onWeekMoved(weeks: Int) {
         logManager.debug(TAG, "📝 onWeekMoved(weeks($weeks))")
 
+        val current = state.value
+        if (weeks < 0 && !current.canGoBack || weeks > 0 && !current.canGoAhead) return
         mutableState.update { oldState ->
             oldState.copy(
-                weekStart = oldState.weekStart.movedByWeeks(weeks = weeks),
+                weeksMoved = oldState.weeksMoved + weeks,
             )
         }
     }
 
-    override fun onFillWeek() {
-        logManager.debug(TAG, "📝 onFillWeek()")
+    override fun onFillDays() {
+        logManager.debug(TAG, "📝 onFillDays()")
 
         val current = state.value
         val days = current.book.fill(
@@ -248,8 +246,8 @@ class DinnerScreenViewModel(
         if (days.isEmpty()) return
         planDays(
             days = days,
-            action = DinnerActionUi.FILL_WEEK,
-            message = Res.string.dinner_week_planned,
+            action = DinnerActionUi.FILL_DAYS,
+            message = Res.string.dinner_days_planned,
         )
     }
 
@@ -274,7 +272,9 @@ class DinnerScreenViewModel(
     private fun showToday(state: MutableStateFlow<DinnerState>) {
         val today = today(context.timeZone)
         state.update { oldState ->
-            oldState.movedToToday(today = today)
+            oldState.copy(
+                today = today,
+            )
         }
     }
 
