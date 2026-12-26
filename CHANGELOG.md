@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.35] - 2026-12-26
+
 - Loom reopens where you were, with what you typed.
 - Money: regular bills beside expenses, with their monthly cost.
 - Home: swipe through the news. Plan: only chores.
