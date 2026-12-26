@@ -99,7 +99,7 @@ Plan is the household's week. `CalendarCard` opens folded on one week and unfold
 A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Completed tasks remain collapsed and can be reopened.
 Swiping a chore left deletes it with Undo; the server is only told once Undo is over. Holding one, or Select chores in its menu, starts choosing several: the title becomes the count, the calendar and add button step aside, and Mark done and Delete sit below the list. Later repeats fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
-Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill.
+Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
 News is manually scrolled, never auto-advances, and does not gate household content.
 
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.

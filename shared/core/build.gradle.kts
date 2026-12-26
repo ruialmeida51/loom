@@ -36,6 +36,7 @@ kotlin {
             api(libs.supabase.functions)
             api(libs.supabase.storage)
             implementation(libs.filekit.core)
+            implementation(libs.haze)
             implementation(libs.filekit.dialogs.compose)
         }
         commonTest.dependencies {
