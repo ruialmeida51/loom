@@ -17,6 +17,7 @@ import com.eyther.lumbridge.app.demo.data.DemoDiagnosticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoDinnerDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExchangeRateDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseAccountDataSource
+import com.eyther.lumbridge.app.demo.data.DemoExpenseAccountOrderDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseReceiptDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
@@ -34,6 +35,7 @@ import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSavingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
+import com.eyther.lumbridge.app.demo.data.DemoShoppingListOrderDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
@@ -123,8 +125,12 @@ internal fun DemoPortalHost(
                     analyticsDataSource = analytics,
                     shoppingDataSource = DemoShoppingDataSource(store = store),
                     shoppingSelectionDataSource = DemoShoppingSelectionDataSource(store = store),
+                    shoppingListOrderDataSource = DemoShoppingListOrderDataSource(store = store),
                     taskDataSource = DemoTaskDataSource(store = store),
                     expenseAccountDataSource = DemoExpenseAccountDataSource(store = store),
+                    expenseAccountOrderDataSource = DemoExpenseAccountOrderDataSource(
+                        store = store,
+                    ),
                     expenseDataSource = DemoExpenseDataSource(store = store),
                     expenseReceiptDataSource = DemoExpenseReceiptDataSource(store = store),
                     recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),

@@ -53,6 +53,17 @@ class RequestedAccountTest {
     }
 
     @Test
+    fun movingAnAccountKeepsTheOneBeingShown() = overview { _, viewModel ->
+        assertEquals(listOf("home", "trip"), viewModel.state.value.activeAccounts.map { it.id })
+
+        viewModel.onReorderAccounts(listOf("trip", "home"))
+        settleDown()
+
+        assertEquals(listOf("trip", "home"), viewModel.state.value.activeAccounts.map { it.id })
+        assertEquals("home", viewModel.state.value.account?.id)
+    }
+
+    @Test
     fun aNotifiedAccountOpensAtOnceWhenNothingIsBeingSaved() = overview { _, viewModel ->
         viewModel.onAccountRequested("trip")
         assertEquals("trip", viewModel.state.value.account?.id)

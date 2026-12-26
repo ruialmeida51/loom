@@ -121,6 +121,7 @@ fun ExpensesScreen(
             account = hostState.account,
             accounts = hostState.activeAccounts,
             onSelectAccount = onSelectAccount,
+            onReorderAccounts = hostViewModel::onReorderAccounts,
             onCreateAccount = onCreateAccount,
             section = state.section,
             onSection = viewModel::onSectionSelected,
@@ -220,6 +221,7 @@ private fun InnerExpensesScreen(
     account: ExpenseAccountDomain?,
     accounts: ImmutableList<ExpenseAccountDomain>,
     onSelectAccount: (accountId: String) -> Unit,
+    onReorderAccounts: (accountIds: List<String>) -> Unit,
     onCreateAccount: () -> Unit,
     section: MoneySectionUi,
     onSection: (section: MoneySectionUi) -> Unit,
@@ -317,6 +319,7 @@ private fun InnerExpensesScreen(
                     accounts = accounts,
                     selected = account,
                     onSelect = onSelectAccount,
+                    onReorder = onReorderAccounts,
                     onCreate = onCreateAccount,
                 )
                 if (account?.archived == true)

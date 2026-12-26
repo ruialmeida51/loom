@@ -29,7 +29,8 @@ private val FooterGap = 6.dp
 
 /**
  * Scroll fields above full-width, stacked actions: primary first, optional Cancel below. Omit
- * onDismiss for immediate-action sheets.
+ * onDismiss for immediate-action sheets. [subtitle] is one quiet line under the title.
+ * [scrolling] is for fields that something else also scrolls, such as a row being dragged.
  */
 @Composable
 fun FormBottomSheet(
@@ -44,6 +45,8 @@ fun FormBottomSheet(
     actionModifier: Modifier = Modifier,
     contentSpacing: Dp = SheetSpacing,
     titleAlign: TextAlign = TextAlign.Start,
+    subtitle: String? = null,
+    scrolling: Modifier = Modifier.verticalScroll(rememberScrollState()),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().testTag("form_sheet")) {
@@ -53,11 +56,20 @@ fun FormBottomSheet(
             textAlign = titleAlign,
             style = MaterialTheme.typography.headlineSmall,
         )
+        subtitle?.let {
+            Text(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LoomSpacing.content),
+                text = it,
+                textAlign = titleAlign,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .then(scrolling)
                 .padding(
                     start = LoomSpacing.content,
                     end = LoomSpacing.content,

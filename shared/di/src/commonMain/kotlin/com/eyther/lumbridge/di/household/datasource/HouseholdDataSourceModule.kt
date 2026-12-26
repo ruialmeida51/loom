@@ -11,6 +11,7 @@ import com.eyther.lumbridge.features.dinner.data.network.datasource.CommonStarte
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
+import com.eyther.lumbridge.features.expenses.data.local.datasource.CommonExpenseAccountOrderDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseDataSource
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseReceiptDataSource
@@ -18,6 +19,7 @@ import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonMemb
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonRecurringExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountOrderDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseReceiptDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.MemberAccountPositionDataSource
@@ -40,9 +42,11 @@ import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSourc
 import com.eyther.lumbridge.features.savings.data.network.datasource.CommonSavingsDataSource
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
+import com.eyther.lumbridge.features.shopping.data.local.datasource.CommonShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.data.local.datasource.CommonShoppingSelectionDataSource
 import com.eyther.lumbridge.features.shopping.data.network.datasource.CommonShoppingDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
+import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.data.network.datasource.CommonTaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
@@ -85,6 +89,11 @@ class HouseholdDataSourceModule(
     ): ShoppingSelectionDataSource = CommonShoppingSelectionDataSource(context = context)
 
     @Single
+    fun provideShoppingListOrderDataSource(
+        context: HouseholdContextDomain,
+    ): ShoppingListOrderDataSource = CommonShoppingListOrderDataSource(context = context)
+
+    @Single
     fun provideShoppingDataSource(
         access: SupabaseAccess,
         context: HouseholdContextDomain,
@@ -93,6 +102,11 @@ class HouseholdDataSourceModule(
             access = access,
             context = context,
         )
+
+    @Single
+    fun provideExpenseAccountOrderDataSource(
+        context: HouseholdContextDomain,
+    ): ExpenseAccountOrderDataSource = CommonExpenseAccountOrderDataSource(context = context)
 
     @Single
     fun provideExpenseReceiptDataSource(

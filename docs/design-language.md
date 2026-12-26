@@ -129,8 +129,14 @@ moves exist as accessibility actions. A row shows its add button only while it i
 overflow menu is always there, except in the basket. Checked items sit under In the basket with one
 Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
 an All bought picture, with the add row still below it, when nothing is left. Favourites, Share and
-Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
+Your lists are `HeadingAction` icons beside the title; the pills switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
+
+Shopping lists and Money accounts take the order each person likes. Hold a pill and drag it along its
+row, or drag a row by its dots in Your lists and All accounts, whose subtitle says the order is only
+for this phone. It is kept on the device per person and household and never sent to the server. New
+ones go last, archived ones stay below without dots, and "+ New" ends the pills. The order changes
+only where things sit: the one that opens by default, and what Home shows, stay the same.
 
 The Money tab reads top to bottom: account pills, one compact mint card, then `SegmentedTabs` for
 Expenses and Bills, which stay as they are when another account is chosen. The card holds the

@@ -45,6 +45,8 @@ import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
+import com.eyther.lumbridge.core.presentation.components.reorder.HELD_ITEM_TILT
+import com.eyther.lumbridge.core.presentation.components.reorder.HeldItemElevation
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -119,6 +121,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             lists = state.activeLists,
             selectedListId = state.selectedList?.id.orEmpty(),
             onSelectList = viewModel::onListSelected,
+            onReorderLists = viewModel::onReorderLists,
             uncheckedRows = state.uncheckedRows,
             nestingParentIds = state.nestingParentIds,
             indentedItemIds = state.indentedItemIds,
@@ -216,6 +219,7 @@ private fun InnerShoppingScreen(
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
     onSelectList: (listId: String) -> Unit,
+    onReorderLists: (listIds: List<String>) -> Unit,
     uncheckedRows: ImmutableList<ShoppingRowUi>,
     nestingParentIds: ImmutableMap<String, String>,
     indentedItemIds: ImmutableSet<String>,
@@ -304,6 +308,7 @@ private fun InnerShoppingScreen(
                 selectedListId = selectedListId,
                 actionsEnabled = hasList && !busy && !loading,
                 onSelect = onSelectList,
+                onReorder = onReorderLists,
                 onManage = onShowLists,
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
@@ -526,7 +531,6 @@ private fun KeepEntryInView(
 }
 
 private val HeldRowRadius = 18.dp
-private const val HELD_ROW_TILT = -1f
 
 /** Held rows follow the finger above the others, which slide out of the way. */
 @Composable
@@ -539,9 +543,9 @@ private fun Modifier.reorderable(
         zIndex(1f)
             .graphicsLayer {
                 translationY = reorder.dragOffset
-                rotationZ = HELD_ROW_TILT
+                rotationZ = HELD_ITEM_TILT
             }
-            .shadow(elevation = 8.dp, shape = MaterialTheme.shapes.medium)
+            .shadow(elevation = HeldItemElevation, shape = MaterialTheme.shapes.medium)
     reorder.active ->
         with(itemScope) { animateItem(fadeInSpec = null, fadeOutSpec = null) }
     else -> this

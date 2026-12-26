@@ -12,6 +12,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccoun
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountOrderStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSelectedExpenseAccountStreamUseCase
@@ -19,6 +20,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCas
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountOrderUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
@@ -101,6 +103,8 @@ class MoneyOverviewFixture {
         }
     }
 
+    private val order = ExpenseAccountOrderFixtureDataSource()
+
     fun viewModel(): BalancesHostViewModel {
         val getSelectedAccount = GetSelectedExpenseAccountStreamUseCase(accounts)
         val getMembers = GetMembersUseCase(household)
@@ -111,6 +115,8 @@ class MoneyOverviewFixture {
                 getSelectedExpenseAccountStreamUseCase = getSelectedAccount,
             ),
             getExpenseAccountsStreamUseCase = GetExpenseAccountsStreamUseCase(accounts),
+            getExpenseAccountOrderStreamUseCase = GetExpenseAccountOrderStreamUseCase(order),
+            saveExpenseAccountOrderUseCase = SaveExpenseAccountOrderUseCase(order),
             selectExpenseAccountUseCase = SelectExpenseAccountUseCase(accounts),
             saveExpenseAccountUseCase = SaveExpenseAccountUseCase(
                 expenseAccountDataSource = accounts,
