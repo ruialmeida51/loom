@@ -20,6 +20,12 @@ interface TaskDataSource {
     suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>>
 
     /**
+     * Clears the finished tasks with these [ids] as one batch, and says by id how each went. One
+     * that is not finished for good any more, because somebody reopened it, stays and fails.
+     */
+    suspend fun clearTasks(ids: List<String>): Map<String, AppResult<Unit>>
+
+    /**
      * Saves an edited [task]: its title, due date, repeat, reminder and people. It fails when the
      * chore is not [previous] any more, so nobody undoes what someone else did meanwhile.
      */

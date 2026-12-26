@@ -172,7 +172,7 @@ class TasksUiTest {
 
             onNodeWithTag("plan_person_Alex").performClick()
             onNodeWithTag("plan_bill_Internet").assertDoesNotExist()
-            onNodeWithTag("plan_person_anyone").performClick()
+            onNodeWithTag("plan_person_no_person").performClick()
             onNodeWithTag("plan_bill_Internet").performClick()
             awaitLoadedDestination("expenses_content")
             onNodeWithTag("money_bills").assertIsSelected()

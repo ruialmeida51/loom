@@ -81,12 +81,17 @@ internal fun favouriteText(fans: List<MemberDomain>, peopleCount: Int, userId: S
     }
 
 @Composable
-internal fun cookText(cookId: String?, members: List<MemberDomain>, userId: String): String? {
-    if (cookId == userId) return stringResource(Res.string.dinner_you_cook)
-    return members
-        .firstOrNull { it.id == cookId }
-        ?.let { stringResource(Res.string.dinner_cooks, it.name) }
-}
+internal fun cookText(cookId: String?, members: List<MemberDomain>, userId: String): String? =
+    cookText(cook = members.firstOrNull { it.id == cookId }, isMine = cookId == userId)
+
+/** "Alex cooks", or null when nobody does. [isMine] says the user does. */
+@Composable
+fun cookText(cook: MemberDomain?, isMine: Boolean): String? =
+    when {
+        isMine -> stringResource(Res.string.dinner_you_cook)
+        cook != null -> stringResource(Res.string.dinner_cooks, cook.name)
+        else -> null
+    }
 
 /** "Alex cooks, 40 minutes". */
 @Composable

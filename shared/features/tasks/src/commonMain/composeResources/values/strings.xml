@@ -69,8 +69,6 @@
     <string name="token_yearly">Yearly</string>
     <string name="task_new_title">New chore</string>
     <string name="plan_dinner">Dinner: %1$s</string>
-    <string name="plan_dinner_you_cook">You cook</string>
-    <string name="plan_dinner_cooks">%1$s cooks</string>
     <string name="plan_done">Done</string>
     <string name="plan_done_clear">Clear</string>
     <string name="plan_done_all">Show all %1$d</string>

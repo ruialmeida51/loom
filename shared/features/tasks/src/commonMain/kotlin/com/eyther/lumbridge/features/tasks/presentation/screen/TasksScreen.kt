@@ -80,8 +80,8 @@ fun TasksScreen(
     onDinner: () -> Unit,
     onBills: () -> Unit,
 ) {
-    LaunchedEffect(viewModel) { viewModel.onPlanShown() }
     val state by viewModel.state.platformCollectAsStateOnStart()
+    HandlePlanShown(viewModel = viewModel)
     HandleUndoLeftBehind(onLeave = viewModel::onDismissUndo)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
@@ -103,13 +103,13 @@ fun TasksScreen(
             showsPeople = state.showsPeople,
             showsReturnToToday = state.showsReturnToToday,
             selectedDay = state.selectedDay,
-            doneRows = state.doneRows,
+            shownDoneRows = state.shownDoneRows,
             doneCount = state.doneCount,
-            hidesDone = state.hidesDone,
+            hasMoreDone = state.hasMoreDone,
             canClearDone = state.clearableTasks.isNotEmpty(),
             deleting = state.deleting,
             canSelect = state.selectableIds.isNotEmpty(),
-            showCompleted = state.showCompleted,
+            showAllDone = state.showAllDone,
             completingIds = state.completingIds,
             removingIds = state.removingIds,
             userId = state.userId,
@@ -121,7 +121,7 @@ fun TasksScreen(
             onCalendarMoved = viewModel::onCalendarMoved,
             onMonthToggled = viewModel::onMonthToggled,
             onReturnToToday = viewModel::onReturnToToday,
-            onShowCompleted = viewModel::onCompletedVisibilityChanged,
+            onShowAllDone = viewModel::onShowAllDoneChanged,
             onDismiss = viewModel::onDismissError,
             onComplete = viewModel::onCompleteTask,
             onRemove = viewModel::onRemoveTask,
@@ -158,6 +158,12 @@ fun TasksScreen(
     }
 }
 
+/** Home borrows the same ViewModel, so only the plan itself asks for dinners and bills. */
+@Composable
+private fun HandlePlanShown(viewModel: TasksScreenViewModelContract) {
+    LaunchedEffect(viewModel) { viewModel.onPlanShown() }
+}
+
 /** Undo cannot be reached from elsewhere, so leaving the screen settles the deletion. */
 @Composable
 private fun HandleUndoLeftBehind(onLeave: () -> Unit) {
@@ -174,13 +180,13 @@ private fun InnerTasksScreen(
     showsPeople: Boolean,
     showsReturnToToday: Boolean,
     selectedDay: LocalDate,
-    doneRows: ImmutableList<TaskRowUi>,
+    shownDoneRows: ImmutableList<TaskRowUi>,
     doneCount: Int,
-    hidesDone: Boolean,
+    hasMoreDone: Boolean,
     canClearDone: Boolean,
     deleting: Boolean,
     canSelect: Boolean,
-    showCompleted: Boolean,
+    showAllDone: Boolean,
     completingIds: ImmutableSet<String>,
     removingIds: ImmutableSet<String>,
     userId: String,
@@ -192,7 +198,7 @@ private fun InnerTasksScreen(
     onCalendarMoved: (forward: Boolean) -> Unit,
     onMonthToggled: () -> Unit,
     onReturnToToday: () -> Unit,
-    onShowCompleted: (show: Boolean) -> Unit,
+    onShowAllDone: (show: Boolean) -> Unit,
     onDismiss: () -> Unit,
     onComplete: (task: TaskDomain) -> Unit,
     onRemove: (taskId: String) -> Unit,
@@ -333,7 +339,7 @@ private fun InnerTasksScreen(
                     item(key = "people") {
                         PersonPills(
                             modifier = Modifier.padding(top = LoomSpacing.extraSmall),
-                            nobodyLabel = stringResource(Res.string.plan_everyone),
+                            noPersonLabel = stringResource(Res.string.plan_everyone),
                             members = people,
                             userId = userId,
                             selectedId = personId,
@@ -405,7 +411,7 @@ private fun InnerTasksScreen(
                 ) {
                     PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
                 }
-                if (doneRows.isNotEmpty()) {
+                if (shownDoneRows.isNotEmpty()) {
                     item(key = "done_title") {
                         PlanDoneHeading(
                             modifier = Modifier.padding(top = LoomSpacing.small),
@@ -415,28 +421,28 @@ private fun InnerTasksScreen(
                         )
                     }
                     itemsIndexed(
-                        doneRows,
-                        key = { _, row -> "completed-${row.task.id}" },
+                        shownDoneRows,
+                        key = { _, row -> "done-${row.task.id}" },
                         contentType = { _, _ -> "plan_row" },
                     ) { index, row ->
                         choreRow(
                             row,
                             PlanDayPlacement.NONE,
                             index == 0,
-                            index == doneRows.lastIndex,
+                            index == shownDoneRows.lastIndex,
                         )
                     }
-                    if (hidesDone)
+                    if (hasMoreDone)
                         item(key = "done_toggle") {
                             SelectorButton(
                                 modifier = Modifier.testTag("tasks_done_toggle"),
-                                text = if (showCompleted) {
+                                text = if (showAllDone) {
                                     stringResource(Res.string.plan_done_fewer)
                                 } else {
                                     stringResource(Res.string.plan_done_all, doneCount)
                                 },
-                                expanded = showCompleted,
-                                onClick = { onShowCompleted(!showCompleted) },
+                                expanded = showAllDone,
+                                onClick = { onShowAllDone(!showAllDone) },
                                 textStyle = MaterialTheme.typography.labelLarge,
                             )
                         }

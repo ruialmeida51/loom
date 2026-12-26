@@ -187,7 +187,9 @@ class TasksScreenViewModel(
         .observeWith(viewModelScope) { state ->
             // Dinners and bills are a glance at other pages; chores stand without them.
             planRequests()
-                .combine(state.map { it.planDates }.distinctUntilChanged()) { _, dates -> dates }
+                .combine(
+                    state.map { it.planDates.loaded }.distinctUntilChanged(),
+                ) { _, dates -> dates }
                 .flatMapLatest { dates -> getDinnerBookStreamUseCase(dates = dates) }
                 .updateState(state) { result ->
                     when (result) {
@@ -398,12 +400,12 @@ class TasksScreenViewModel(
         }
     }
 
-    override fun onCompletedVisibilityChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onCompletedVisibilityChanged(value($value))")
+    override fun onShowAllDoneChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onShowAllDoneChanged(value($value))")
 
         mutableState.update { oldState ->
             oldState.copy(
-                showCompleted = value,
+                showAllDone = value,
             )
         }
     }
@@ -752,6 +754,7 @@ class TasksScreenViewModel(
     override fun onRemoveTaskConfirmed() {
         logManager.debug(TAG, "📝 onRemoveTaskConfirmed()")
 
+        val clearingDone = state.value.clearingDone
         val ids = state.value.deletingTasks.map { it.id }
         if (ids.isEmpty() || state.value.deleting) return
         if (ids.any { it in state.value.completingIds }) return
@@ -764,10 +767,18 @@ class TasksScreenViewModel(
             )
         }
         launch {
-            val results = removeTaskUseCase.removeAll(ids)
+            val results = if (clearingDone) {
+                removeTaskUseCase.clearAll(ids)
+            } else {
+                removeTaskUseCase.removeAll(ids)
+            }
             mutableState.update { oldState -> oldState.withDeleted(results) }
 
-            if (results.failedIds().isEmpty()) showSuccess(deletedMessage(count = ids.size))
+            val changed = results.changedIds()
+            val deleted = results.size - changed.size
+            if (deleted > 0 && results.failedIds() == changed)
+                showSuccess(deletedMessage(count = deleted))
+            if (changed.isNotEmpty()) refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -929,13 +940,15 @@ class TasksScreenViewModel(
         if (state.value.deleting) return
         confirmDeletion(
             tasks = state.value.clearableTasks.filter { it.id !in state.value.completingIds },
+            clearingDone = true,
         )
     }
 
-    private fun confirmDeletion(tasks: List<TaskDomain>) {
+    private fun confirmDeletion(tasks: List<TaskDomain>, clearingDone: Boolean = false) {
         mutableState.update { oldState ->
             oldState.copy(
                 deletingTasks = tasks,
+                clearingDone = clearingDone,
                 deleteError = null,
             )
         }

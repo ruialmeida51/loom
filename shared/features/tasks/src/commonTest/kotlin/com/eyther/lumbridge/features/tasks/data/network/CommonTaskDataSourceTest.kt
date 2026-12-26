@@ -415,4 +415,27 @@ class CommonTaskDataSourceTest {
             client.close()
         }
     }
+
+    @Test
+    fun clearingDeletesOnlyWhatIsStillFinishedForGood() = runTest {
+        withServer(
+            respond = { request ->
+                val id = request.url.parameters["id"]
+                assertEquals("eq.home", request.url.parameters["household_id"])
+                if (request.method == HttpMethod.Delete) {
+                    assertEquals("is.true", request.url.parameters["completed"])
+                    assertEquals("eq.none", request.url.parameters["recurrence"])
+                    respondRows(if (id == "eq.shelf") row(title = "Fix shelf") else null)
+                } else {
+                    // The lamp was reopened; the rug was already gone.
+                    respondRows(if (id == "eq.lamp") row(title = "Change the bulb") else null)
+                }
+            },
+        ) { source ->
+            val results = source.clearTasks(listOf("shelf", "lamp", "rug"))
+            assertIs<AppResult.Success<Unit>>(results["shelf"])
+            assertIs<AppResult.Success<Unit>>(results["rug"])
+            assertIs<TaskError.Changed>(assertIs<AppResult.Failure>(results["lamp"]).error)
+        }
+    }
 }

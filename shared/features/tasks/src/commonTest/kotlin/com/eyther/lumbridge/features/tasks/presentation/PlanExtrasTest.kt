@@ -100,13 +100,13 @@ class PlanExtrasTest {
             "dinner-2027-01-03",
         )
         assertEquals(sunday, weekend.plan.calendar.weeks.single().last().date)
-        assertEquals(LocalDate(2026, 12, 21), weekend.planDates.start)
-        assertEquals(LocalDate(2027, 1, 3), weekend.planDates.endInclusive)
+        assertEquals(LocalDate(2026, 12, 21), weekend.planDates.loaded.start)
+        assertEquals(LocalDate(2027, 1, 3), weekend.planDates.loaded.endInclusive)
         assertEquals(weekAhead, weekend.plan.comingUp.keys)
 
         // Looking back a month takes nothing away from it.
         val november = weekend.copy(anchorDay = LocalDate(2026, 11, 10))
-        assertEquals(LocalDate(2027, 1, 3), november.planDates.endInclusive)
+        assertEquals(LocalDate(2027, 1, 3), november.planDates.loaded.endInclusive)
         assertEquals(weekAhead, november.plan.comingUp.keys)
     }
 

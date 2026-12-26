@@ -11,10 +11,10 @@ import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_you
 import org.jetbrains.compose.resources.stringResource
 
-/** One of [members], or nobody in particular, which [nobodyLabel] names. */
+/** One of [members], or no person, which [noPersonLabel] names: everyone, or anyone. */
 @Composable
 internal fun PersonPills(
-    nobodyLabel: String,
+    noPersonLabel: String,
     members: List<MemberDomain>,
     userId: String,
     selectedId: String?,
@@ -25,8 +25,8 @@ internal fun PersonPills(
 ) {
     PillRow(modifier = modifier) {
         PersonChip(
-            modifier = Modifier.testTag("${tag}_anyone"),
-            name = nobodyLabel,
+            modifier = Modifier.testTag("${tag}_no_person"),
+            name = noPersonLabel,
             member = null,
             selected = selectedId == null,
             enabled = enabled,

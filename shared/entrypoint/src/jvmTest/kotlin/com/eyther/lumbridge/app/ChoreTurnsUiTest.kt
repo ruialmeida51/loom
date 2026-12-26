@@ -47,7 +47,7 @@ class ChoreTurnsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Every week, takes turns").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("plan_person_anyone").assertIsSelected()
+            onNodeWithTag("plan_person_no_person").assertIsSelected()
             onNodeWithTag("plan_person_You").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty()
@@ -57,7 +57,7 @@ class ChoreTurnsUiTest {
             onNodeWithTag("plan_person_Alex").performClick()
             onNodeWithText("Take the recycling out").assertExists()
             onNodeWithText("Clean the bathroom").assertDoesNotExist()
-            onNodeWithTag("plan_person_anyone").performClick()
+            onNodeWithTag("plan_person_no_person").performClick()
             onNodeWithText("Clean the bathroom").assertExists()
         }
 
