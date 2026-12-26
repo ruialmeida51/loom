@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -22,7 +23,9 @@ class TaskTimeZoneTest {
                 recurrence = TaskRecurrenceDomain.DAILY,
                 completed = false,
             )
-        val next = assertNotNull(item.nextDue("Europe/Lisbon"))
+        val next = assertNotNull(
+            item.nextDue(zone = "Europe/Lisbon", today = LocalDate(2026, 3, 28)),
+        )
         assertEquals(Instant.parse("2026-03-29T08:00:00Z"), next)
         assertEquals(LocalTime(9, 0), next.toLocalDateTime(TimeZone.of("Europe/Lisbon")).time)
     }
@@ -37,6 +40,6 @@ class TaskTimeZoneTest {
                 recurrence = TaskRecurrenceDomain.NONE,
                 completed = false,
             )
-        assertNull(item.nextDue("Europe/Lisbon"))
+        assertNull(item.nextDue(zone = "Europe/Lisbon", today = LocalDate(2026, 3, 28)))
     }
 }

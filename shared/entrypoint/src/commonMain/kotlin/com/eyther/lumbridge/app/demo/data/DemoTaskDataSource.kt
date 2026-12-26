@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.app.demo.data
 
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
@@ -24,7 +25,10 @@ class DemoTaskDataSource(private val store: DemoHouseholdStore) : TaskDataSource
                     row.id != task.id || row.dueAt != task.dueAt -> row
                     row.recurrence != TaskRecurrenceDomain.NONE && !row.completed -> {
                         row.copy(
-                            dueAt = row.nextDue(store.context.timeZone),
+                            dueAt = row.nextDue(
+                                zone = store.context.timeZone,
+                                today = today(store.context.timeZone),
+                            ),
                             assigneeId = row.nextAssignee(store.members.map { it.id }.toSet())
                                 ?: row.assigneeId,
                         )

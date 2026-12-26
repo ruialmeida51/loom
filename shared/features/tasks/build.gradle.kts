@@ -34,3 +34,8 @@ kotlin {
 compose.resources {
     packageOfResClass = "com.eyther.lumbridge.features.tasks.generated.resources"
 }
+
+// NextDueCasesTest checks the app against the rows the database is tested with.
+tasks.named<Test>("jvmTest") {
+    inputs.file(rootProject.file("supabase/tests/task_catch_up.sql"))
+}

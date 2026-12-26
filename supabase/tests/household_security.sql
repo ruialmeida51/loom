@@ -163,10 +163,10 @@ update public.household_members set active=true where household_id=current_setti
 
 set role authenticated;
 set request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
-insert into public.reminders(id,household_id,title,due_at,recurrence,created_by) values('00000000-0000-4000-8000-000000000400',current_setting('loom.test.home')::uuid,'Plants','2026-03-28T09:00:00Z','daily',auth.uid());
-select public.complete_reminder('00000000-0000-4000-8000-000000000400',true,'2026-03-28T09:00:00Z');
-select public.complete_reminder('00000000-0000-4000-8000-000000000400',true,'2026-03-28T09:00:00Z');
-do $$begin assert (select due_at from public.reminders where id='00000000-0000-4000-8000-000000000400')='2026-03-29T08:00:00Z','Duplicate completion must advance only once and preserve local time';end;$$;
+insert into public.reminders(id,household_id,title,due_at,recurrence,created_by) values('00000000-0000-4000-8000-000000000400',current_setting('loom.test.home')::uuid,'Plants','2099-03-28T09:00:00Z','daily',auth.uid());
+select public.complete_reminder('00000000-0000-4000-8000-000000000400',true,'2099-03-28T09:00:00Z');
+select public.complete_reminder('00000000-0000-4000-8000-000000000400',true,'2099-03-28T09:00:00Z');
+do $$begin assert (select due_at from public.reminders where id='00000000-0000-4000-8000-000000000400')='2099-03-29T08:00:00Z','Duplicate completion must advance only once and preserve local time';end;$$;
 select public.create_expense('00000000-0000-4000-8000-000000000500',current_setting('loom.test.home')::uuid,'Monthly bill',100,auth.uid(),'Bills','2026-08-31',true,'{"00000000-0000-4000-8000-000000000001":50,"00000000-0000-4000-8000-000000000002":50}');
 reset role;
 select loom_private.queue_due_work();

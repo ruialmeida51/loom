@@ -15,30 +15,6 @@ class TaskRepeatTest {
     private val zone = "Europe/Lisbon"
 
     @Test
-    fun aMonthlyChoreOnThe31stReturnsToItAfterAShortMonth() {
-        val january = task(dueAt = "2026-01-31T09:00:00Z", repeatDay = 31)
-        val february = january.copy(dueAt = january.nextDue(zone))
-        assertEquals(Instant.parse("2026-02-28T09:00:00Z"), february.dueAt)
-        assertEquals(Instant.parse("2026-03-31T08:00:00Z"), february.nextDue(zone))
-    }
-
-    @Test
-    fun aDateMovedElsewhereWinsOverAStaleDay() {
-        val moved = task(dueAt = "2026-04-10T09:00:00Z", repeatDay = 31)
-        assertEquals(Instant.parse("2026-05-10T09:00:00Z"), moved.nextDue(zone))
-    }
-
-    @Test
-    fun aYearlyChoreOnALeapDayHasSomewhereToGo() {
-        val leap = task(
-            dueAt = "2028-02-29T09:00:00Z",
-            repeatDay = 29,
-            recurrence = TaskRecurrenceDomain.YEARLY,
-        )
-        assertEquals(Instant.parse("2029-02-28T09:00:00Z"), leap.nextDue(zone))
-    }
-
-    @Test
     fun repeatDatesStopAtTheLastDayAsked() {
         val weekly = task(
             dueAt = "2026-12-22T09:00:00Z",
@@ -48,7 +24,12 @@ class TaskRepeatTest {
         assertEquals(
             listOf(LocalDate(2026, 12, 29), LocalDate(2027, 1, 5)),
             weekly
-                .repeats(until = LocalDate(2027, 1, 5), zone = zone, activeIds = emptySet())
+                .repeats(
+                    until = LocalDate(2027, 1, 5),
+                    zone = zone,
+                    today = LocalDate(2026, 12, 22),
+                    activeIds = emptySet(),
+                )
                 .map { it.date },
         )
     }
@@ -67,9 +48,31 @@ class TaskRepeatTest {
                 .repeats(
                     until = LocalDate(2027, 1, 5),
                     zone = zone,
+                    today = LocalDate(2026, 12, 22),
                     activeIds = setOf("you", "alex"),
                 )
                 .map { it.assigneeId },
+        )
+    }
+
+    @Test
+    fun aLateChoreComesBackAfterTodayWithTheTurnPassedOnce() {
+        val late = task(
+            dueAt = "2026-12-22T09:00:00Z",
+            repeatDay = null,
+            recurrence = TaskRecurrenceDomain.DAILY,
+        )
+            .copy(assigneeId = "you", rotation = listOf("you", "alex"))
+        assertEquals(
+            listOf(LocalDate(2026, 12, 28) to "alex", LocalDate(2026, 12, 29) to "you"),
+            late
+                .repeats(
+                    until = LocalDate(2026, 12, 29),
+                    zone = zone,
+                    today = LocalDate(2026, 12, 27),
+                    activeIds = setOf("you", "alex"),
+                )
+                .map { it.date to it.assigneeId },
         )
     }
 
@@ -99,10 +102,15 @@ class TaskRepeatTest {
             repeatDay = null,
             recurrence = TaskRecurrenceDomain.NONE,
         )
-        assertNull(once.nextDue(zone))
+        assertNull(once.nextDue(zone = zone, today = LocalDate(2026, 12, 22)))
         assertEquals(
             emptyList(),
-            once.repeats(until = LocalDate(2027, 1, 5), zone = zone, activeIds = emptySet()),
+            once.repeats(
+                until = LocalDate(2027, 1, 5),
+                zone = zone,
+                today = LocalDate(2026, 12, 22),
+                activeIds = emptySet(),
+            ),
         )
     }
 

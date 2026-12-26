@@ -128,6 +128,15 @@ one-off task does not change its date, so ticking one that somebody else already
 true. `complete_task` does the same without an answer, for builds up to 4.0.34. Reopening a task
 takes back its latest completion.
 
+Completing a repeating task moves it to the first of its own dates after both the one it had and today
+in the household's time zone, whichever function is called. Done early or on its day it moves one step;
+missed several times it catches up at once, with one completion recorded and the turn passed once. The
+weekday, the day of the month (the 31st, 29 February) and the time on the household's clock stay. The
+skipped dates are never due, so no reminder goes out for them. A repeating task is never left completed,
+so there is nothing to reopen and its date does not go back. `loom_private.next_task_due` works the date
+out, `TaskDomain.nextDue` gives the same answer in the app, and both are tested with the rows in
+`supabase/tests/task_catch_up.sql`.
+
 ## Writing at the same time
 
 Two writes that lock the same rows in a different order can each wait for the other. These functions

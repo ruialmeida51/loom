@@ -10,7 +10,7 @@ declare
     home uuid := public.create_household('Ticking home', 'EUR', 'UTC');
     bins uuid := gen_random_uuid();
     plants uuid := gen_random_uuid();
-    due timestamptz := '2026-12-01T09:00:00Z';
+    due timestamptz := date_trunc('day', now(), 'UTC') + interval '9 hours';
     ana uuid := auth.uid();
     ben uuid := '00000000-0000-4000-8000-00000000fd03';
     invite text := public.create_household_invite(home);
