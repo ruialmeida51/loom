@@ -45,7 +45,7 @@
     <string name="task_edit_action">Edit</string>
     <string name="task_updated">Chore updated</string>
     <string name="plan_title">Plan</string>
-    <string name="plan_only_mine">Only mine</string>
+    <string name="plan_everyone">Everyone</string>
     <string name="plan_add_chore">Add a chore</string>
     <string name="plan_overdue">Overdue</string>
     <string name="plan_coming_up">Coming up</string>
@@ -68,10 +68,13 @@
     <string name="token_monthly">Monthly</string>
     <string name="token_yearly">Yearly</string>
     <string name="task_new_title">New chore</string>
-    <plurals name="plan_completed">
-        <item quantity="one">%1$d completed</item>
-        <item quantity="other">%1$d completed</item>
-    </plurals>
+    <string name="plan_dinner">Dinner: %1$s</string>
+    <string name="plan_dinner_you_cook">You cook</string>
+    <string name="plan_dinner_cooks">%1$s cooks</string>
+    <string name="plan_done">Done</string>
+    <string name="plan_done_clear">Clear</string>
+    <string name="plan_done_all">Show all %1$d</string>
+    <string name="plan_done_fewer">Show fewer</string>
     <string name="task_remind_me">Remind me</string>
     <string name="task_remind_person">Remind %1$s</string>
     <string name="task_remind_turn">Remind whoever’s turn it is</string>
@@ -90,6 +93,10 @@
     <plurals name="tasks_delete_title">
         <item quantity="one">Delete %1$d chore?</item>
         <item quantity="other">Delete %1$d chores?</item>
+    </plurals>
+    <plurals name="tasks_delete_done_title">
+        <item quantity="one">Delete %1$d done chore?</item>
+        <item quantity="other">Delete %1$d done chores?</item>
     </plurals>
     <string name="tasks_delete_message">They will be deleted for everyone in this household.</string>
     <string name="tasks_delete_recurring_message">They will be deleted for everyone in this household. The ones that repeat will stop repeating.</string>

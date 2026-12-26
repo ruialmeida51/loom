@@ -26,6 +26,8 @@ internal fun TasksPage(
     context: HouseholdContextDomain,
     accountAction: @Composable () -> Unit,
     onShown: () -> Unit,
+    onDinner: () -> Unit,
+    onBills: () -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
     LaunchedEffect(Unit) { onShown() }
@@ -44,7 +46,12 @@ internal fun TasksPage(
                 snackbarBottomPadding = FloatingActionContentPadding,
                 primeOnOpen = true,
             ) {
-                TasksScreen(viewModel = viewModel, accountAction = accountAction)
+                TasksScreen(
+                    viewModel = viewModel,
+                    accountAction = accountAction,
+                    onDinner = onDinner,
+                    onBills = onBills,
+                )
             }
         }
     }

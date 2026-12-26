@@ -10,16 +10,27 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
+
+private const val DAYS_AHEAD = 7
+
+/** Today and the seven days after it, which Coming up covers wherever the calendar ends. */
+internal fun LocalDate.weekAhead(): ClosedRange<LocalDate> =
+    this..plus(DatePeriod(days = DAYS_AHEAD))
 
 /**
- * Lays open [chores] out around the [selected] day. They arrive soonest first. With [onlyMine], a
- * chore that goes round shows on the days it is this person's turn.
+ * Lays open [chores] out around the [selected] day. They arrive soonest first. With a
+ * [personId], a chore that goes round shows on the days it is that person's turn. [dinners] and
+ * [bills] sit after the chores of their day.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
-    onlyMine: Boolean,
+    dinners: List<PlanItemUi.Dinner>,
+    bills: List<PlanItemUi.Bill>,
+    personId: String?,
     members: List<MemberDomain>,
     userId: String,
     timeZone: String,
@@ -28,26 +39,33 @@ internal fun planUi(
     anchor: LocalDate,
     monthOpen: Boolean,
 ): PlanUi {
-    val horizon = maxOf(calendarDates(anchor = anchor, expanded = monthOpen).last(), selected)
+    val shown = calendarDates(anchor = anchor, expanded = monthOpen)
     val open = chores
-        .filter { !onlyMine || it.isMine }
         .map { PlanItemUi.Chore(row = it) }
+        .filter { it.isFor(personId) }
     val repeats = chores
         .flatMap {
             it.toRepeats(
-                until = horizon,
+                until = maxOf(shown.last(), selected),
                 zone = timeZone,
                 today = today,
                 members = members,
                 userId = userId,
             )
         }
-        .filter { !onlyMine || it.isMine }
-    val dated = (open + repeats).filter { it.day != null }
+        .filter { it.isFor(personId) }
+    val others = (dinners + bills).filter { it.isFor(personId) }
+    val dated = (open + repeats + others).filter { it.day != null }
     // Each thing once: a repeat only shows on its own day.
     val otherDays = open
         .filter { it.day?.date != selected }
         .sortedBy { it.day?.date }
+    val weekAhead = today.weekAhead()
+    val otherComing = others
+        .filter { item -> item.day?.date?.let { it in shown || it in weekAhead } == true }
+        .filterNot { it.isBeforeToday() }
+        .distinctBy { if (it is PlanItemUi.Bill) it.billId else it.key }
+        .filter { it.day?.date != selected }
 
     return PlanUi(
         calendar = calendarUi(
@@ -61,6 +79,8 @@ internal fun planUi(
         onDay = dated.filter { it.day?.date == selected }.toImmutableList(),
         comingUp = otherDays
             .filter { it.day != null && !it.isBeforeToday() }
+            .plus(otherComing)
+            .sortedBy { it.day?.date }
             .toImmutableList(),
         anytime = open.filter { it.day == null }.toImmutableList(),
     )

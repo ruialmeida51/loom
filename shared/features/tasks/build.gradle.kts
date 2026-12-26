@@ -12,6 +12,8 @@ kotlin {
         commonMain.dependencies {
             api(projects.shared.core)
             api(projects.shared.features.household)
+            api(projects.shared.features.dinner)
+            api(projects.shared.features.expenses)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)
