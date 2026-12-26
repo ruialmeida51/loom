@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Add your IBAN to how people pay you.
+- One tick catches up a missed chore and passes the turn once.
+- Editing a chore no longer undoes what somebody else changed.
+- Notifications reach the right person on a shared phone.
+- Turning the phone keeps your page, game or form.
+- Removed shopping items disappear, and quick renames are kept.
+- Filling the week’s dinners never replaces one already planned.
+- Saving again after losing connection works.
+- Messages can be swiped away.
+
 ## [4.0.35] - 2026-12-26
 
 - Loom reopens where you were, with what you typed.
