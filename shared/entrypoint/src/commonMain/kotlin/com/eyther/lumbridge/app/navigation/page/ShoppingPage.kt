@@ -22,7 +22,7 @@ import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.S
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun ShoppingPage(onShown: () -> Unit) {
+internal fun ShoppingPage(accountAction: @Composable () -> Unit, onShown: () -> Unit) {
     LaunchedEffect(Unit) { onShown() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.SHOPPING)
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
@@ -54,7 +54,7 @@ internal fun ShoppingPage(onShown: () -> Unit) {
                     }
                 },
             ) {
-                ShoppingScreen(viewModel = viewModel)
+                ShoppingScreen(viewModel = viewModel, accountAction = accountAction)
             }
         }
     }

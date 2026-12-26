@@ -56,6 +56,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun BalancesHost(
+    accountAction: @Composable () -> Unit,
     redirectTo: RedirectTo?,
     onRedirectHandled: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
@@ -162,6 +163,7 @@ internal fun BalancesHost(
                                 viewModel = overviewViewModel,
                                 hostViewModel = hostViewModel,
                                 billsViewModel = billsViewModel,
+                                accountAction = accountAction,
                                 onSelectAccount = hostViewModel::onAccountSelected,
                                 onCreateAccount = onCreateAccount,
                                 onEditAccount = onEditAccount,

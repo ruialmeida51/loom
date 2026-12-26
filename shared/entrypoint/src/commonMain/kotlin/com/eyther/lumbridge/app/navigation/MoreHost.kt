@@ -50,6 +50,7 @@ import org.koin.core.parameter.parametersOf
 internal fun MoreHost(
     context: HouseholdContextDomain,
     onSwitchHousehold: () -> Unit,
+    onAccount: () -> Unit,
     onRootChanged: (isRoot: Boolean) -> Unit,
     onTasks: () -> Unit,
     redirectTo: RedirectTo?,
@@ -109,6 +110,7 @@ internal fun MoreHost(
                         successMessage = detailsState.successMessage,
                         onFeedbackDismissed = detailsViewModel::onFeedbackDismissed,
                         onSwitch = onSwitchHousehold,
+                        onAccount = onAccount,
                         onPerson = { memberId ->
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                         },
@@ -138,6 +140,7 @@ internal fun MoreHost(
                         HouseholdDetailsScreen(
                             viewModel = detailsViewModel,
                             context = context,
+                            onAccount = onAccount,
                             onMember = { memberId ->
                                 navigator.navigateTo(MoreDestination.MemberProfile(memberId))
                             },

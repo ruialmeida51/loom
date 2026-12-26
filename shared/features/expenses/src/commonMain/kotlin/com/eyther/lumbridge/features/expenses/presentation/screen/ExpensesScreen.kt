@@ -74,6 +74,7 @@ fun ExpensesScreen(
     viewModel: ExpensesScreenViewModelContract,
     hostViewModel: BalancesHostViewModelContract,
     billsViewModel: RecurringExpensesViewModelContract,
+    accountAction: @Composable () -> Unit,
     onSelectAccount: (accountId: String) -> Unit,
     onAddExpense: () -> Unit,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
@@ -117,6 +118,7 @@ fun ExpensesScreen(
         },
     ) {
         InnerExpensesScreen(
+            accountAction = accountAction,
             listState = listState,
             account = hostState.account,
             accounts = hostState.activeAccounts,
@@ -216,6 +218,7 @@ private fun MoneyFab(
 
 @Composable
 private fun InnerExpensesScreen(
+    accountAction: @Composable () -> Unit,
     listState: LazyListState,
     account: ExpenseAccountDomain?,
     accounts: ImmutableList<ExpenseAccountDomain>,
@@ -312,6 +315,7 @@ private fun InnerExpensesScreen(
                             },
                         ),
                     )
+                    accountAction()
                 }
                 ExpenseAccountChips(
                     accounts = accounts,

@@ -177,7 +177,8 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("shopping-lists") { save ->
             open("shopping", "shopping_content")
-            onNodeWithTag("manage_lists").tap()
+            onNodeWithTag("shopping_actions").tap()
+            onNodeWithText("Your lists").tap()
             save("shopping-lists")
         },
         householdTour("shopping-list-form") { save ->

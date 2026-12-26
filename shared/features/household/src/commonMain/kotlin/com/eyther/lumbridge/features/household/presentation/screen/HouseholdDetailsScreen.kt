@@ -50,6 +50,7 @@ fun HouseholdDetailsScreen(
     viewModel: HouseholdDetailsHostViewModelContract,
     context: HouseholdContextDomain,
     onMember: (memberId: String) -> Unit,
+    onAccount: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val pickPicture = rememberPicturePicker(
@@ -86,6 +87,7 @@ fun HouseholdDetailsScreen(
             onInvite = viewModel::onInviteOpened,
             onMemberAction = viewModel::onMemberAction,
             onMember = onMember,
+            onAccount = onAccount,
             onLeave = viewModel::onLeaveRequested,
             onDelete = viewModel::onDeleteRequested,
             onDismiss = viewModel::onDismissError,
@@ -114,6 +116,7 @@ private fun InnerHouseholdDetailsScreen(
     onInvite: () -> Unit,
     onMemberAction: (memberId: String, action: HouseholdMemberActionDomain) -> Unit,
     onMember: (memberId: String) -> Unit,
+    onAccount: () -> Unit,
     onLeave: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
@@ -152,7 +155,12 @@ private fun InnerHouseholdDetailsScreen(
                         key(member.id) {
                             if (index > 0)
                                 LoomDivider()
-                            HouseholdMemberRow(member = member, onClick = { onMember(member.id) }) {
+                            HouseholdMemberRow(
+                                member = member,
+                                onClick = {
+                                    if (member.isCurrentUser) onAccount() else onMember(member.id)
+                                },
+                            ) {
                                 if (member.canManage)
                                     ActionMenu(
                                         modifier = Modifier.testTag(

@@ -38,8 +38,9 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
   push/pop slides. Android Back from a non-Home root returns Home; only Home root exits.
-- Home carries household selection and the way to You. House opens the same chooser from its name;
-  Shopping, Plan and Money start with their own heading. Selectors use a label-adjacent
+- Home carries household selection. House opens the same chooser from its name; Shopping, Plan and
+  Money start with their own heading. The user's picture leads to You from the end of Home's,
+  Shopping's, Plan's and Money's heading, and so does their own face or row in House. Selectors use a label-adjacent
   caret and generous touch areas. Child Hosts own Back, title and contextual actions. Global account
   remains outside household scope; sign-out belongs there.
 - Forward and backward navigation use one direction policy, including system/predictive Back and
@@ -130,8 +131,8 @@ stays inside its group. The new order shows at once and is saved when the row is
 moves exist as accessibility actions. A row shows its add button only while it is being edited; its
 overflow menu is always there, except in the basket. Checked items sit under In the basket with one
 Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
-an All bought picture, with the add row still below it, when nothing is left. Favourites, Share and
-Your lists are `HeadingAction` icons beside the title; the pills only switch lists. Confirmed clearing freezes record
+an All bought picture, with the add row still below it, when nothing is left. Favourites is an
+icon beside the title and its menu holds Share list and Your lists; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 The Money tab reads top to bottom: account pills, one compact mint card, then `SegmentedTabs` for

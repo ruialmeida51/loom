@@ -179,23 +179,25 @@ internal fun DemoPortalHost(
             onRedirectHandled = hostViewModel::onNavigationHandled,
         )
         var showHomes by remember { mutableStateOf(false) }
-        val portalToolbar: @Composable () -> Unit = {
+        val openAccount = { navigator.navigateTo(PortalDestination.Account) }
+        val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
+            AccountAvatarButton(
+                userId = store.context.userId,
+                avatarPath = accountState.profile?.avatarPath,
+                nickname = accountState.profile?.nickname.orEmpty(),
+                loadingProfile = accountState.loading,
+                onAccount = openAccount,
+            )
+        }
+        val portalToolbar: @Composable () -> Unit = {
             val householdPicture by store.picturePath.collectAsState()
             PortalToolbar(
                 householdId = store.context.id,
                 householdPicturePath = householdPicture,
                 householdName = store.context.name,
                 onHousehold = { showHomes = true },
-                accountAction = {
-                    AccountAvatarButton(
-                        userId = store.context.userId,
-                        avatarPath = accountState.profile?.avatarPath,
-                        nickname = accountState.profile?.nickname.orEmpty(),
-                        loadingProfile = accountState.loading,
-                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
-                    )
-                },
+                accountAction = accountAction,
             )
         }
         val controller = rememberBottomSheetController()
@@ -241,6 +243,8 @@ internal fun DemoPortalHost(
                                     HouseholdHost(
                                         context = store.context,
                                         portalToolbar = portalToolbar,
+                                        accountAction = accountAction,
+                                        onAccount = openAccount,
                                         onSwitchHousehold = { showHomes = true },
                                         onHouseholdExited = { _, _ ->
                                             val next = stores.values.firstOrNull { it.isMine() }
