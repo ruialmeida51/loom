@@ -92,6 +92,9 @@
     <string name="pay_mbway">MB Way</string>
     <string name="pay_mbway_copied">Número copiado. No MB Way, escolhe Enviar dinheiro, cola o número e envia %1$s</string>
     <string name="pay_mbway_number_copied">Número copiado</string>
+    <string name="pay_iban">IBAN</string>
+    <string name="pay_iban_copied">IBAN copiado. Na app do teu banco, faz uma transferência, cola-o e envia %1$s</string>
+    <string name="pay_iban_number_copied">IBAN copiado</string>
     <string name="pay_hint">Depois de enviares o dinheiro, volta e guarda para registar o pagamento.</string>
     <string name="form_recurring_unchanged">As alterações aplicam-se a esta despesa. As próximas despesas mantêm a programação atual.</string>
     <string name="form_save">Guardar</string>
