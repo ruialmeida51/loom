@@ -37,7 +37,7 @@ class ExpenseSearchTest {
     fun typingSearchesOnceItPauses() = searching { ledger, viewModel ->
         assertTrue(viewModel.state.value.showsPrompt)
         for (typed in listOf("p", "pi", "piz", "pizza")) {
-            viewModel.onQueryChanged(typed)
+            viewModel.type(typed)
             advanceTimeBy(100)
         }
         assertTrue(viewModel.state.value.showsLoading)
@@ -52,10 +52,10 @@ class ExpenseSearchTest {
     fun aSlowAnswerNeverReplacesANewerOne() = searching { ledger, viewModel ->
         val slow = CompletableDeferred<Unit>()
         ledger.searchGate = slow
-        viewModel.onQueryChanged("pizza")
+        viewModel.type("pizza")
         settle()
         ledger.searchGate = null
-        viewModel.onQueryChanged("bread")
+        viewModel.type("bread")
         settle()
         slow.complete(Unit)
         settle()
@@ -65,9 +65,9 @@ class ExpenseSearchTest {
 
     @Test
     fun aSpaceAfterAWordDoesNotSearchAgain() = searching { ledger, viewModel ->
-        viewModel.onQueryChanged("pizza")
+        viewModel.type("pizza")
         settle()
-        viewModel.onQueryChanged("pizza ")
+        viewModel.type("pizza ")
         settle()
         assertEquals("pizza ", viewModel.state.value.query)
         assertEquals(1, ledger.searches.size)
@@ -76,10 +76,10 @@ class ExpenseSearchTest {
 
     @Test
     fun clearingTheTextForgetsTheMatchesAndTheSearchOnItsWay() = searching { ledger, viewModel ->
-        viewModel.onQueryChanged("pizza")
+        viewModel.type("pizza")
         settle()
-        viewModel.onQueryChanged("bread")
-        viewModel.onQueryChanged("")
+        viewModel.type("bread")
+        viewModel.type("")
         settle()
         assertTrue(viewModel.state.value.showsPrompt)
         assertFalse(viewModel.state.value.reading)
@@ -89,7 +89,7 @@ class ExpenseSearchTest {
 
     @Test
     fun nothingFoundIsSaidOnlyOnceTheServerAnswers() = searching { _, viewModel ->
-        viewModel.onQueryChanged("sushi")
+        viewModel.type("sushi")
         runCurrent()
         assertFalse(viewModel.state.value.showsNothingFound)
         settle()
@@ -99,7 +99,7 @@ class ExpenseSearchTest {
     @Test
     fun aFailedSearchCanBeTriedAgain() = searching { ledger, viewModel ->
         ledger.pageFailure = CommonError.NoConnection()
-        viewModel.onQueryChanged("pizza")
+        viewModel.type("pizza")
         settle()
         assertNotNull(viewModel.state.value.error)
         assertFalse(viewModel.state.value.showsNothingFound)
@@ -113,14 +113,14 @@ class ExpenseSearchTest {
     @Test
     fun aFailureDropsTheMatchesOfAnotherWordAndKeepsThoseOfTheSame() =
         searching { ledger, viewModel ->
-            viewModel.onQueryChanged("pizza")
+            viewModel.type("pizza")
             settle()
             ledger.pageFailure = CommonError.NoConnection()
             viewModel.onRefresh()
             settle()
             assertNotNull(viewModel.state.value.error)
             assertEquals(listOf("Pizza night"), viewModel.shown())
-            viewModel.onQueryChanged("bread")
+            viewModel.type("bread")
             settle()
             assertNotNull(viewModel.state.value.error)
             assertTrue(viewModel.shown().isEmpty())
@@ -129,7 +129,7 @@ class ExpenseSearchTest {
     @Test
     fun comingBackFromAnEditedOrDeletedExpenseShowsWhatIsLeft() = searching { ledger, viewModel ->
         ledger.expenses = (1..80).map { expense(id = "Bill $it", secondsAgo = it) }
-        viewModel.onQueryChanged("bill")
+        viewModel.type("bill")
         settle()
         viewModel.onLoadMore()
         settle()
@@ -145,7 +145,7 @@ class ExpenseSearchTest {
     @Test
     fun olderMatchesLoadAndAFailedPageCanBeTriedAgain() = searching { ledger, viewModel ->
         ledger.expenses = (1..80).map { expense(id = "Bill $it", secondsAgo = it) }
-        viewModel.onQueryChanged("bill")
+        viewModel.type("bill")
         settle()
         assertEquals(50, viewModel.shown().size)
         ledger.pageFailure = CommonError.NoConnection()
@@ -164,20 +164,33 @@ class ExpenseSearchTest {
     fun anotherWordDropsTheOlderPageOnItsWay() = searching { ledger, viewModel ->
         ledger.expenses = (1..80).map { expense(id = "Bill $it", secondsAgo = it) } +
             expense(id = "Bread", secondsAgo = 90)
-        viewModel.onQueryChanged("bill")
+        viewModel.type("bill")
         settle()
         val slow = CompletableDeferred<Unit>()
         ledger.searchGate = slow
         viewModel.onLoadMore()
         settle()
         ledger.searchGate = null
-        viewModel.onQueryChanged("bread")
+        viewModel.type("bread")
         settle()
         slow.complete(Unit)
         settle()
         assertEquals(listOf("Bread"), viewModel.shown())
         assertFalse(viewModel.state.value.loadingMore)
     }
+
+    @Test
+    fun theWordForTheReaderFollowsTheLanguageOnShow() = searching { ledger, viewModel ->
+        viewModel.onQueryChanged(query = "tu", readerWord = "Tu")
+        settle()
+        viewModel.onQueryChanged(query = "tu ", readerWord = "You")
+        viewModel.onQueryChanged(query = "tua", readerWord = "You")
+        settle()
+        assertEquals(listOf(setOf("you"), emptySet()), ledger.searches.map { it.peopleIds })
+    }
+
+    private fun ExpenseSearchScreenViewModel.type(query: String) =
+        onQueryChanged(query = query, readerWord = "You")
 
     private fun ExpenseSearchScreenViewModel.shown(): List<String> =
         state.value.found?.expenses.orEmpty().map { it.title }
@@ -208,7 +221,10 @@ class ExpenseSearchTest {
                 householdDataSource = references.household,
                 context = references.context,
             ),
-            searchLedgerUseCase = SearchLedgerUseCase(expenseDataSource = ledger),
+            searchLedgerUseCase = SearchLedgerUseCase(
+                expenseDataSource = ledger,
+                context = references.context,
+            ),
             context = references.context,
             logManager = LogManager(),
         )

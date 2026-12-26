@@ -8,7 +8,8 @@ abstract class ExpenseSearchScreenViewModelContract : LoomViewModel() {
 
     abstract val state: StateFlow<ExpenseSearchState>
 
-    abstract fun onQueryChanged(query: String)
+    /** @param readerWord What the app calls its reader in the language on show. */
+    abstract fun onQueryChanged(query: String, readerWord: String)
 
     abstract fun onRefresh()
 

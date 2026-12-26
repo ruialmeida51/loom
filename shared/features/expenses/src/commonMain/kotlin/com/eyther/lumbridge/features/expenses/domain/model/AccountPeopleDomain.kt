@@ -11,9 +11,9 @@ data class AccountPeopleDomain(
     val account: ExpenseAccountDomain,
     val people: List<MemberDomain>,
 ) {
-    /** Everyone whose name contains [text], ignoring case. */
+    /** Everyone whose name contains [text], ignoring case and accents. */
     fun idsNamed(text: String): Set<String> = people
-        .filter { it.name.contains(text, ignoreCase = true) }
+        .filter { it.name.toSearchText().contains(text.toSearchText()) }
         .map { it.id }
         .toSet()
 }

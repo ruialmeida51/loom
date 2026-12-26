@@ -149,8 +149,9 @@ reminder is a message the reader sends themselves through the share sheet; Loom 
 
 The magnifying glass in Money's heading searches the chosen account's whole history on the server,
 not only the rows already loaded. An expense matches by its name or who paid, a payment by who was
-in it. Results use the ledger's own rows and open the same details, and the words typed stay on the
-way back. A new search keeps the last matches in view until it answers.
+in it. Accents do not matter, and the word the app uses for the reader finds the reader. Results use
+the ledger's own rows and open the same details, and the words typed stay on the way back. A new
+search keeps the last matches in view until it answers.
 
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row

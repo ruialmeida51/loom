@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.update
 
 private const val TAG = "ExpenseSearchScreenViewModel"
 private const val TYPING_PAUSE_MILLIS = 300L
-private const val MAX_QUERY_LENGTH = 160 // As long as an expense's name can be.
+private const val MAX_QUERY_LENGTH = 80 // Each letter can grow tenfold in the address sent.
 
 /** Searches one account's whole ledger as its reader types, one search at a time. */
 class ExpenseSearchScreenViewModel(
@@ -42,6 +42,7 @@ class ExpenseSearchScreenViewModel(
     )
 
     private val inputState = MutableStateFlow("")
+    private var readerWord: String = ""
     private val mutableState = MutableStateFlow(
         ExpenseSearchState(
             userId = context.userId,
@@ -61,12 +62,13 @@ class ExpenseSearchScreenViewModel(
     // Whatever is being read. A newer request cancels it, so a late answer never replaces it.
     private var readJob: Job? = null
 
-    override fun onQueryChanged(query: String) {
+    override fun onQueryChanged(query: String, readerWord: String) {
         logManager.debug(TAG, "📝 onQueryChanged()")
 
         val typed = query.take(MAX_QUERY_LENGTH)
         val asksTheSame = typed.trim() == inputState.value.trim()
         inputState.value = typed
+        this.readerWord = readerWord
         if (asksTheSame) return
 
         readJob?.cancel()
@@ -159,6 +161,7 @@ class ExpenseSearchScreenViewModel(
             ?: getAccountPeopleUseCase(accountId = params.accountId).getOrThrow()
         val page = searchLedgerUseCase(
             text = inputState.value,
+            readerWord = readerWord,
             accountPeople = accountPeople,
             after = after,
             size = size,

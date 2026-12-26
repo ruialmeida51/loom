@@ -41,6 +41,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.search_field
 import com.eyther.lumbridge.features.expenses.generated.resources.search_nothing
 import com.eyther.lumbridge.features.expenses.generated.resources.search_nothing_body
 import com.eyther.lumbridge.features.expenses.generated.resources.search_prompt
+import com.eyther.lumbridge.features.expenses.generated.resources.search_you
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.historySection
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
@@ -59,6 +60,7 @@ fun ExpenseSearchScreen(
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    val readerWord = stringResource(Res.string.search_you)
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
         modifier = Modifier.imePadding(),
@@ -77,7 +79,9 @@ fun ExpenseSearchScreen(
     ) {
         InnerExpenseSearchScreen(
             query = state.query,
-            onQueryChanged = viewModel::onQueryChanged,
+            onQueryChanged = { query ->
+                viewModel.onQueryChanged(query = query, readerWord = readerWord)
+            },
             days = state.days,
             today = state.today,
             showsPrompt = state.showsPrompt,

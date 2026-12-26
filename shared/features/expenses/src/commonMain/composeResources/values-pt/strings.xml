@@ -275,4 +275,5 @@
     <string name="search_prompt">Encontra uma despesa antiga pelo nome ou por quem pagou. O nome de uma pessoa também encontra os seus pagamentos.</string>
     <string name="search_nothing">Nada encontrado</string>
     <string name="search_nothing_body">Experimenta outra palavra ou o nome de uma pessoa.</string>
+    <string name="search_you">Tu</string>
 </resources>

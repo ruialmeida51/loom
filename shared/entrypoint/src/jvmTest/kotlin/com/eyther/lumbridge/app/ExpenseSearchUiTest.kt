@@ -63,6 +63,19 @@ class ExpenseSearchUiTest {
         awaitLoadedDestination("payment_details_content")
     }
 
+    @Test
+    fun accentsDoNotMatterAndYouFindsWhatTheReaderPaid() = searching { store ->
+        store.expenses.value = store.expenses.value.map { expense ->
+            if (expense.title == "Internet") expense.copy(title = "Pão e café") else expense
+        }
+        search("pao e cafe", finds = "Pão e café")
+        onNodeWithText("Friday night dinner").assertDoesNotExist()
+        search("fríday", finds = "Friday night dinner")
+        search("you", finds = "The weekly shop")
+        onNodeWithTag("payment_card_payment").assertIsDisplayed()
+        onNodeWithText("Friday night dinner").assertDoesNotExist()
+    }
+
     private fun SkikoComposeUiTest.search(text: String, finds: String) {
         onNodeWithTag("expense_search_field").performTextReplacement(text)
         waitUntil(timeoutMillis = 5_000) {

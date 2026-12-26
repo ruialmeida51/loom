@@ -285,8 +285,11 @@ class HouseholdUseCaseModule {
         )
 
     @Single
-    fun provideSearchLedgerUseCase(expenseDataSource: ExpenseDataSource): SearchLedgerUseCase =
-        SearchLedgerUseCase(expenseDataSource = expenseDataSource)
+    fun provideSearchLedgerUseCase(
+        expenseDataSource: ExpenseDataSource,
+        context: HouseholdContextDomain,
+    ): SearchLedgerUseCase =
+        SearchLedgerUseCase(expenseDataSource = expenseDataSource, context = context)
 
     @Single
     fun provideGetRecurringExpensesStreamUseCase(

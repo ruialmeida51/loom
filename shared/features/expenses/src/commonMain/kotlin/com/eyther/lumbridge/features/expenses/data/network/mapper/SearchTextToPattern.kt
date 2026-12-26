@@ -1,18 +1,24 @@
 package com.eyther.lumbridge.features.expenses.data.network.mapper
 
-private const val REGEX_CHARACTERS = ".[(){}*+?|$"
+import com.eyther.lumbridge.features.expenses.domain.model.accentedVariants
+import com.eyther.lumbridge.features.expenses.domain.model.toSearchText
+
+private const val REGEX_CHARACTERS = "\\^.[](){}*+?|$"
 
 /**
- * A regular expression that finds this text as it was typed, for PostgREST's `imatch`. A character
- * with a meaning of its own goes in a bracket, not behind a backslash, which PostgREST reads
- * differently in quoted and unquoted values. The two a bracket cannot hold match any character.
+ * A regular expression for PostgREST's `imatch` that finds this text as typed, whatever its
+ * accents. The group around it matters: its brackets make the SDK quote the value, and PostgREST
+ * only reads the SDK's doubled backslashes as single ones inside quotes.
  */
 internal fun String.toSearchPattern(): String =
-    map { character ->
-        when (character) {
-            in REGEX_CHARACTERS -> "[$character]"
-            '\\', '^' -> "."
-            else -> character.toString()
+    toSearchText()
+        .map { letter ->
+            val variants = letter.accentedVariants()
+
+            when {
+                letter in REGEX_CHARACTERS -> "\\$letter"
+                variants.isNotEmpty() -> "[$letter$variants]"
+                else -> letter.toString()
+            }
         }
-    }
-        .joinToString(separator = "")
+        .joinToString(separator = "", prefix = "(?:", postfix = ")")
