@@ -217,6 +217,18 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("pay_iban").tap()
             save("pay-back-iban-copied")
         },
+        householdTour("money-search") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("search_expenses").tap()
+            awaitTag("expense_search_field")
+            save("money-search-start")
+            onNodeWithTag("expense_search_field").performTextReplacement("alex")
+            awaitText("Internet")
+            save("money-search")
+            onNodeWithTag("expense_search_field").performTextReplacement("sushi")
+            awaitText("Nothing found")
+            save("money-search-nothing")
+        },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
             onNodeWithTag("account_chip_Porto weekend").tap()

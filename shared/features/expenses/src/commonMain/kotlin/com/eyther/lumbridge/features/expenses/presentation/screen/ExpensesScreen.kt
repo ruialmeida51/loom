@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +20,8 @@ import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SegmentedTab
 import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
@@ -51,13 +51,13 @@ import com.eyther.lumbridge.features.expenses.generated.resources.money_add
 import com.eyther.lumbridge.features.expenses.generated.resources.money_section_bills
 import com.eyther.lumbridge.features.expenses.generated.resources.money_section_expenses
 import com.eyther.lumbridge.features.expenses.generated.resources.money_title
+import com.eyther.lumbridge.features.expenses.generated.resources.search_open
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountChips
-import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseHistoryRow
 import com.eyther.lumbridge.features.expenses.presentation.components.HandleBalanceShare
-import com.eyther.lumbridge.features.expenses.presentation.components.HistoryDayTitle
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySnackbar
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneySummaryCard
 import com.eyther.lumbridge.features.expenses.presentation.components.billsSection
+import com.eyther.lumbridge.features.expenses.presentation.components.historySection
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
@@ -81,6 +81,7 @@ fun ExpensesScreen(
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
     onSettleUp: () -> Unit,
     onBalances: () -> Unit,
+    onSearch: () -> Unit,
     onAddBill: (accountId: String) -> Unit,
     onEditBill: (bill: RecurringExpenseDomain) -> Unit,
     onCreateAccount: () -> Unit,
@@ -119,6 +120,7 @@ fun ExpensesScreen(
     ) {
         InnerExpensesScreen(
             accountAction = accountAction,
+            onSearch = onSearch,
             listState = listState,
             account = hostState.account,
             accounts = hostState.activeAccounts,
@@ -219,6 +221,7 @@ private fun MoneyFab(
 @Composable
 private fun InnerExpensesScreen(
     accountAction: @Composable () -> Unit,
+    onSearch: () -> Unit,
     listState: LazyListState,
     account: ExpenseAccountDomain?,
     accounts: ImmutableList<ExpenseAccountDomain>,
@@ -274,6 +277,13 @@ private fun InnerExpensesScreen(
         ) {
             item {
                 RootHeading(title = stringResource(Res.string.money_title)) {
+                    HeadingAction(
+                        modifier = Modifier.testTag("search_expenses"),
+                        glyph = Glyph.SEARCH,
+                        label = stringResource(Res.string.search_open),
+                        onClick = onSearch,
+                        enabled = account != null,
+                    )
                     // The menu acts on the chosen account; "All accounts" reaches archived ones.
                     ActionMenu(
                         modifier = Modifier.testTag("balances_actions"),
@@ -354,7 +364,15 @@ private fun InnerExpensesScreen(
                         MoneySections(selected = section, onSelect = onSection)
                     }
                     when (section) {
-                        MoneySectionUi.EXPENSES ->
+                        MoneySectionUi.EXPENSES -> {
+                            if (historyDays.isEmpty())
+                                item(key = "no_history") {
+                                    Text(
+                                        modifier = Modifier.padding(top = LoomSpacing.small),
+                                        text = stringResource(Res.string.history_empty),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             historySection(
                                 days = historyDays,
                                 today = today,
@@ -362,6 +380,7 @@ private fun InnerExpensesScreen(
                                 onOpen = onOpenExpense,
                                 onOpenPayment = onOpenPayment,
                             )
+                        }
                         MoneySectionUi.BILLS ->
                             billsSection(
                                 rows = bills,
@@ -408,42 +427,4 @@ private fun MoneySections(
         selectedIndex = selected.ordinal,
         onSelect = { index -> onSelect(MoneySectionUi.entries[index]) },
     )
-}
-
-private fun LazyListScope.historySection(
-    days: ImmutableList<HistoryDayUi>,
-    today: LocalDate?,
-    busy: Boolean,
-    onOpen: (expense: ExpenseDomain) -> Unit,
-    onOpenPayment: (settlement: SettlementDomain) -> Unit,
-) {
-    if (days.isEmpty())
-        item {
-            Text(
-                modifier = Modifier.padding(top = LoomSpacing.small),
-                text = stringResource(Res.string.history_empty),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    days.forEach { group ->
-        item(key = "day-${group.day}") {
-            HistoryDayTitle(
-                modifier = Modifier.padding(top = LoomSpacing.small),
-                day = group.day,
-                today = today,
-            )
-        }
-        itemsIndexed(group.items, key = { _, item -> item.key }) { index, item ->
-            ExpenseHistoryRow(
-                item = item,
-                first = index == 0,
-                last = index == group.items.lastIndex,
-                day = group.day,
-                today = today,
-                onOpen = onOpen,
-                onOpenPayment = onOpenPayment,
-                enabled = !busy,
-            )
-        }
-    }
 }

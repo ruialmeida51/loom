@@ -22,6 +22,7 @@ import com.eyther.lumbridge.app.navigation.model.sheet.ExpensesSheets
 import com.eyther.lumbridge.app.navigation.page.ExpenseAccountFormPage
 import com.eyther.lumbridge.app.navigation.page.ExpenseDetailsPage
 import com.eyther.lumbridge.app.navigation.page.ExpenseFormPage
+import com.eyther.lumbridge.app.navigation.page.ExpenseSearchPage
 import com.eyther.lumbridge.app.navigation.page.PaymentDetailsPage
 import com.eyther.lumbridge.app.navigation.page.PaymentFormPage
 import com.eyther.lumbridge.app.navigation.page.ReceiptViewerPage
@@ -37,6 +38,8 @@ import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
+import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.screen.BalancesScreen
@@ -74,6 +77,7 @@ internal fun BalancesHost(
         subclass(BalancesDestination.PaymentForm::class)
         subclass(BalancesDestination.Receipt::class)
         subclass(BalancesDestination.AccountForm::class)
+        subclass(BalancesDestination.Search::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     val destination = state.getActiveBackStack()?.lastOrNull()
@@ -126,6 +130,16 @@ internal fun BalancesHost(
             )
         }
     }
+    val onOpenExpense: (expense: ExpenseDomain) -> Unit = { expense ->
+        navigator.navigateTo(
+            BalancesDestination.Expense(accountId = expense.accountId, expenseId = expense.id),
+        )
+    }
+    val onOpenPayment: (payment: SettlementDomain) -> Unit = { payment ->
+        navigator.navigateTo(
+            BalancesDestination.Payment(accountId = payment.accountId, paymentId = payment.id),
+        )
+    }
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             BalancesDestination.Overview -> {
@@ -174,21 +188,14 @@ internal fun BalancesHost(
                                         )
                                     }
                                 },
-                                onOpenExpense = { expense ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.Expense(
-                                            accountId = expense.accountId,
-                                            expenseId = expense.id,
-                                        ),
-                                    )
-                                },
-                                onOpenPayment = { payment ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.Payment(
-                                            accountId = payment.accountId,
-                                            paymentId = payment.id,
-                                        ),
-                                    )
+                                onOpenExpense = onOpenExpense,
+                                onOpenPayment = onOpenPayment,
+                                onSearch = {
+                                    hostViewModel.state.value.account?.let {
+                                        navigator.navigateTo(
+                                            BalancesDestination.Search(accountId = it.id),
+                                        )
+                                    }
                                 },
                                 onSettleUp = {
                                     navigator.navigateTo(BalancesDestination.SettleUp)
@@ -218,6 +225,16 @@ internal fun BalancesHost(
                 }
                 BusyNavigationGuard(busy = billsState.busy)
             }
+            is BalancesDestination.Search ->
+                ExpenseSearchPage(
+                    accountId = key.accountId,
+                    hostViewModel = hostViewModel,
+                    contentRevision = contentRevision,
+                    active = destination == key,
+                    onBack = navigator::goBack,
+                    onOpenExpense = onOpenExpense,
+                    onOpenPayment = onOpenPayment,
+                )
             is BalancesDestination.Receipt ->
                 ReceiptViewerPage(
                     accountId = key.accountId,

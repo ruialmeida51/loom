@@ -146,6 +146,12 @@ total and the reader's share, then the next bill first, each with its day in a s
 Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
 A due bill on Home opens this list, and the floating button adds to whichever list is open. A
 reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
+
+The magnifying glass in Money's heading searches the chosen account's whole history on the server,
+not only the rows already loaded. An expense matches by its name or who paid, a payment by who was
+in it. Results use the ledger's own rows and open the same details, and the words typed stay on the
+way back. A new search keeps the last matches in view until it answers.
+
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or

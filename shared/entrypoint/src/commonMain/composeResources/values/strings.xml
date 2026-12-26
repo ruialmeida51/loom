@@ -21,6 +21,7 @@
   <string name="bill_edit_title">Edit bill</string>
     <string name="toolbar_balances">Balances</string>
     <string name="toolbar_settle_up">Settle up</string>
+    <string name="toolbar_search_expenses">Search expenses</string>
     <string name="toolbar_share">Share</string>
     <string name="household_details">Household details</string>
     <string name="flow_you">You</string>

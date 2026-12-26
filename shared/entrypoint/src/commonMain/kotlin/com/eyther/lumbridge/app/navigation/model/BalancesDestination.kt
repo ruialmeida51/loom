@@ -21,6 +21,10 @@ internal sealed interface BalancesDestination : NavDestination {
 
     @Stable @Serializable data object Insights : BalancesDestination
 
+    @Stable
+    @Serializable
+    data class Search(val accountId: String) : BalancesDestination
+
     /** @param savedWhileAway The app was closed while it was being added. */
     @Stable
     @Serializable

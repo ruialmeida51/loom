@@ -21,6 +21,7 @@
     <string name="bill_edit_title">Editar despesa fixa</string>
     <string name="toolbar_balances">Saldos</string>
     <string name="toolbar_settle_up">Acertar contas</string>
+    <string name="toolbar_search_expenses">Procurar despesas</string>
     <string name="toolbar_share">Partilhar</string>
     <string name="household_details">Detalhes da casa</string>
     <string name="flow_you">Tu</string>

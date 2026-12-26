@@ -108,4 +108,5 @@
     <string name="icon_music">Music</string>
     <string name="icon_sound">Sound</string>
     <string name="icon_undo">Undo</string>
+    <string name="icon_search">Search</string>
 </resources>
