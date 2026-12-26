@@ -309,7 +309,7 @@ class CommonTaskDataSourceTest {
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
                 install(Postgrest)
                 httpEngine = MockEngine { request ->
-                    assertEquals("/rest/v1/rpc/complete_task", request.url.encodedPath)
+                    assertEquals("/rest/v1/rpc/set_task_completed", request.url.encodedPath)
                     val body =
                         Json.parseToJsonElement(request.body.toByteArray().decodeToString())
                             .jsonObject
@@ -318,13 +318,40 @@ class CommonTaskDataSourceTest {
                     assertTrue(
                         body["p_expected_due_at"] == null || body["p_expected_due_at"] == JsonNull,
                     )
-                    respond(content = "", status = HttpStatusCode.NoContent)
+                    respond(content = "true", status = HttpStatusCode.OK)
                 }
             }
         try {
             assertIs<AppResult.Success<Unit>>(
                 CommonTaskDataSource(access = SupabaseAccess(client), context = context)
                     .completeTask(task),
+            )
+            assertIs<AppResult.Success<Unit>>(
+                CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+                    .completeTasks(listOf(task))
+                    .getValue(task.id),
+            )
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun aTickThatDidNotApplySaysTheChoreChanged() = runTest {
+        val client =
+            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { respond(content = "false", status = HttpStatusCode.OK) }
+            }
+        try {
+            val source = CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+            assertIs<TaskError.Changed>(
+                assertIs<AppResult.Failure>(source.completeTask(task)).error,
+            )
+            assertIs<TaskError.Changed>(
+                assertIs<AppResult.Failure>(
+                    source.completeTasks(listOf(task)).getValue(task.id),
+                ).error,
             )
         } finally {
             client.close()

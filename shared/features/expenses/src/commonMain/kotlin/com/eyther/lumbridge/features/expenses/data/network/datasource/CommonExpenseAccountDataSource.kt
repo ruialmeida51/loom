@@ -13,7 +13,6 @@ import com.eyther.lumbridge.features.expenses.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.request.DeleteExpenseAccountRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.request.RemoveAccountGuestRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.request.SaveAccountGuestRequest
-import com.eyther.lumbridge.features.expenses.data.network.model.request.SetExpenseAccountIconRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.response.ExpenseAccountResponse
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -87,12 +86,16 @@ class CommonExpenseAccountDataSource(
 
     override suspend fun saveAccount(
         account: ExpenseAccountDomain,
+        newIcon: ExpenseAccountIconDomain?,
     ): AppResult<ExpenseAccountDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access.write { client ->
                 client
                     .postgrest
-                    .rpc("save_expense_account", account.toRequest(householdId = context.id))
+                    .rpc(
+                        "save_expense_account_with_icon",
+                        account.toRequest(householdId = context.id, newIcon = newIcon),
+                    )
             }
             val saved = loadAccount(id = account.id)
             accounts.clear()
@@ -170,23 +173,6 @@ class CommonExpenseAccountDataSource(
                         accountId = accountId,
                         id = guest.id,
                         version = guest.version,
-                    ),
-                )
-        }
-
-    override suspend fun setIcon(
-        accountId: String,
-        icon: ExpenseAccountIconDomain?,
-    ): AppResult<ExpenseAccountDomain> =
-        writeGuest(accountId = accountId) { client ->
-            client
-                .postgrest
-                .rpc(
-                    "set_expense_account_icon",
-                    SetExpenseAccountIconRequest(
-                        householdId = context.id,
-                        id = accountId,
-                        icon = icon?.key,
                     ),
                 )
         }

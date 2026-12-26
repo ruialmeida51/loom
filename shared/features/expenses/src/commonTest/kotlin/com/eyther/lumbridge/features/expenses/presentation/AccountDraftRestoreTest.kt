@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveAccountGuestUseCase
@@ -43,6 +44,7 @@ class AccountDraftRestoreTest {
     private val store = ViewModelStore()
     private val phone = SavedStateHandle()
     private var sent: ExpenseAccountDomain? = null
+    private var sentIcon: ExpenseAccountIconDomain? = null
     private var stored: ExpenseAccountDomain? = null
 
     @Test
@@ -56,6 +58,7 @@ class AccountDraftRestoreTest {
 
         val stillNew = open(closeApp())
         assertNull(stillNew.state.value.redirectTo)
+        assertEquals(ExpenseAccountIconDomain.TRAVEL, sentIcon)
         assertEquals("Ski trip ", stillNew.state.value.name)
 
         stored = account.copy(version = 1)
@@ -64,6 +67,25 @@ class AccountDraftRestoreTest {
             RedirectTo.AlreadySaved(accountId = account.id),
             after.state.value.redirectTo,
         )
+    }
+
+    @Test
+    fun theIconIsOnlySentWhenItWasChanged() = draftTest {
+        // Nobody chose an icon yet, so the form shows the usual one.
+        stored = fixture.account.copy(id = "trip", isDefault = false, icon = null, version = 1)
+        val viewModel = open(phone, accountId = "trip")
+        viewModel.onNameChanged("Porto 2026")
+        runCurrent()
+        viewModel.onSave()
+        runCurrent()
+        assertEquals("Porto 2026", assertNotNull(sent).name)
+        assertNull(sentIcon)
+
+        viewModel.onIconChanged(ExpenseAccountIconDomain.GIFT)
+        runCurrent()
+        viewModel.onSave()
+        runCurrent()
+        assertEquals(ExpenseAccountIconDomain.GIFT, sentIcon)
     }
 
     @Test
@@ -84,8 +106,10 @@ class AccountDraftRestoreTest {
 
         override suspend fun saveAccount(
             account: ExpenseAccountDomain,
+            newIcon: ExpenseAccountIconDomain?,
         ): AppResult<ExpenseAccountDomain> {
             sent = account
+            sentIcon = newIcon
             return AppResult.Failure(CommonError.NoConnection())
         }
     }
@@ -104,11 +128,12 @@ class AccountDraftRestoreTest {
 
     private fun TestScope.open(
         savedStateHandle: SavedStateHandle,
+        accountId: String? = null,
     ): ExpenseAccountFormScreenViewModel {
         val getMembers = GetMembersUseCase(fixture.household)
         val saveGuest = SaveAccountGuestUseCase(accounts)
         val viewModel = ExpenseAccountFormScreenViewModel(
-            params = ExpenseAccountFormScreenViewModelContract.Params(accountId = null),
+            params = ExpenseAccountFormScreenViewModelContract.Params(accountId = accountId),
             getExpenseAccountFormUseCase = GetExpenseAccountFormUseCase(
                 getExpenseAccountUseCase = GetExpenseAccountUseCase(accounts),
                 getMembersUseCase = getMembers,

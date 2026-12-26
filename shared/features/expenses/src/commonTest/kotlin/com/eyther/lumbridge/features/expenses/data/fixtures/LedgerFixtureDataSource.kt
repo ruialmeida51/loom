@@ -165,6 +165,7 @@ class LedgerFixtureDataSource : ExpenseDataSource {
 
                 override suspend fun saveAccount(
                     account: ExpenseAccountDomain,
+                    newIcon: ExpenseAccountIconDomain?,
                 ): AppResult<ExpenseAccountDomain> = error("Not used")
 
                 override suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit> =
@@ -173,11 +174,6 @@ class LedgerFixtureDataSource : ExpenseDataSource {
                 override suspend fun saveGuest(
                     accountId: String,
                     guest: ExpenseGuestDomain,
-                ): AppResult<ExpenseAccountDomain> = error("Not used")
-
-                override suspend fun setIcon(
-                    accountId: String,
-                    icon: ExpenseAccountIconDomain?,
                 ): AppResult<ExpenseAccountDomain> = error("Not used")
 
                 override suspend fun removeGuest(

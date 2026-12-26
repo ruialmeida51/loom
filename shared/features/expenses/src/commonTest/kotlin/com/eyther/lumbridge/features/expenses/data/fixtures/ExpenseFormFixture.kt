@@ -107,6 +107,7 @@ class ExpenseFormFixture {
 
             override suspend fun saveAccount(
                 account: ExpenseAccountDomain,
+                newIcon: ExpenseAccountIconDomain?,
             ): AppResult<ExpenseAccountDomain> = error("Not used")
 
             override suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit> =
@@ -116,11 +117,6 @@ class ExpenseFormFixture {
                 accountId: String,
                 guest: ExpenseGuestDomain,
             ): AppResult<ExpenseAccountDomain> = error("Not used")
-
-            override suspend fun setIcon(accountId: String, icon: ExpenseAccountIconDomain?): AppResult<ExpenseAccountDomain> =
-
-                error("Not used")
-
 
             override suspend fun removeGuest(
                 accountId: String,

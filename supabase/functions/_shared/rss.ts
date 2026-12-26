@@ -103,12 +103,64 @@ function text(value: unknown): string {
   }
   return String(record(value)["#text"] ?? "");
 }
-export function plainText(value: unknown): string {
-  return text(value).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(
-    /&amp;/g,
-    "&",
-  ).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+
+/** The named characters of ISO 8859-1, in the order of their codes from 160 on. */
+const latinNames =
+  ("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute " +
+    "micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring " +
+    "AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml " +
+    "times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil " +
+    "egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash " +
+    "ugrave uacute ucirc uuml yacute thorn yuml").split(" ");
+const namedCharacters = new Map<string, string>([
+  ...latinNames.map((name, index): [string, string] => [name, String.fromCharCode(160 + index)]),
+  ...Object.entries({
+    amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", sbquo: "‚",
+    ldquo: "“", rdquo: "”", bdquo: "„", hellip: "…", bull: "•", euro: "€", trade: "™",
+  }),
+]);
+
+/**
+ * The character for a code. Browsers read 128 to 159 as Windows-1252, so this does too. Control codes
+ * below 32 become a space, and codes that are no character, such as half of an emoji, are dropped.
+ */
+function numberedCharacter(code: number): string {
+  if (code >= 128 && code < 160) return new TextDecoder("windows-1252").decode(Uint8Array.of(code));
+  if (code < 32) return " ";
+  if (code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return "";
+  return String.fromCodePoint(code);
 }
+
+/** Decodes HTML codes once, so `&amp;lt;` becomes `&lt;`. An unknown name stays as written. */
+function decodeCodes(value: string): string {
+  return value.replace(
+    /&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|([a-z][a-z0-9]{1,7}));/gi,
+    (code, hex, decimal, name) => {
+      if (name) return namedCharacters.get(name) ?? code;
+      return numberedCharacter(hex ? parseInt(hex, 16) : Number(decimal));
+    },
+  );
+}
+
+/** A tag starts with a letter, so "3 < 5" is kept. */
+function withoutTags(value: string): string {
+  return value.replace(/<(?:\/?[a-z]|!)[^<>]*>/gi, " ");
+}
+
+/**
+ * Publishers send HTML either as it is or escaped, so the tags and codes are taken out of both:
+ * first what is there, then what the codes were hiding.
+ */
+export function plainText(value: unknown): string {
+  const unescaped = decodeCodes(withoutTags(text(value)));
+  return decodeCodes(withoutTags(unescaped)).replace(/\s+/g, " ").trim();
+}
+
+/** Cut without leaving half of an emoji, which the database refuses. */
+function shorten(value: string, length: number): string {
+  return value.slice(0, length).replace(/[\ud800-\udbff]$/, "");
+}
+
 export interface FeedArticle {
   guid: string;
   title: string;
@@ -121,9 +173,9 @@ export interface FeedArticle {
 
 const maxImageUrlLength = 2048;
 
-/** An absolute https picture address, or null; entities stay encoded because the parser keeps them. */
+/** An absolute https picture address, or null; the parser leaves its codes for us to decode. */
 function imageAddress(value: unknown, base: string): string | null {
-  const raw = text(value).trim().replace(/&amp;/g, "&");
+  const raw = decodeCodes(text(value).trim());
   if (!raw) return null;
   try {
     const url = new URL(raw, base);
@@ -175,6 +227,22 @@ export function articleImage(entry: XmlRecord, base: string): string | null {
   return null;
 }
 
+const storyDays = 90;
+
+/** Stories from before this are neither saved nor kept. */
+export function oldestStory(now = new Date()): Date {
+  return new Date(now.getTime() - storyDays * 24 * 60 * 60_000);
+}
+
+export function recentStories(
+  articles: FeedArticle[],
+  oldest: Date,
+): FeedArticle[] {
+  return articles.filter((article) =>
+    Date.parse(article.published_at) >= oldest.getTime()
+  );
+}
+
 export function parseFeed(
   xml: string,
   feedUrl: string,
@@ -184,6 +252,8 @@ export function parseFeed(
     new TextEncoder().encode(xml).length > maxFeedBytes ||
     /<!DOCTYPE|<!ENTITY/i.test(xml)
   ) throw new Error("Unsupported feed document");
+  // A story is saved once, so one that was cut off would stay that way.
+  if (!/<\/(?:rss|feed)\s*>/i.test(xml)) throw new Error("The feed is incomplete");
   const parsed = new XMLParser({
     ignoreAttributes: false,
     processEntities: false,
@@ -197,7 +267,7 @@ export function parseFeed(
   if (!Object.keys(root).length) {
     throw new Error("This URL does not contain an RSS or Atom feed");
   }
-  const source = plainText(root.title).slice(0, 120) ||
+  const source = shorten(plainText(root.title), 120) ||
     new URL(feedUrl).hostname;
   const result: FeedArticle[] = [];
   const seen = new Set<string>();
@@ -213,17 +283,20 @@ export function parseFeed(
       )
       : text(entry.link);
     let url: URL;
+    let publishedAddress: string;
     try {
-      url = new URL(rawLink, feedUrl);
+      url = new URL(decodeCodes(rawLink), feedUrl);
+      publishedAddress = new URL(rawLink, feedUrl).href;
     } catch {
       continue;
     }
     if (!rawLink || url.protocol !== "https:" || url.username || url.password) {
       continue;
     }
-    const title = plainText(entry.title).slice(0, 500);
+    const title = shorten(plainText(entry.title), 500);
     if (!title) continue;
-    const guid = (text(isAtom ? entry.id : entry.guid) || url.href).slice(
+    // The address as published, so stories saved before its codes were decoded are not added twice.
+    const guid = (text(isAtom ? entry.id : entry.guid) || publishedAddress).slice(
       0,
       4096,
     );
@@ -237,10 +310,13 @@ export function parseFeed(
       title,
       url: url.href,
       source,
-      summary: plainText(
-        entry.description ?? entry.summary ?? entry.content ??
-          entry["content:encoded"],
-      ).slice(0, 1000),
+      summary: shorten(
+        plainText(
+          entry.description ?? entry.summary ?? entry.content ??
+            entry["content:encoded"],
+        ),
+        1000,
+      ),
       published_at: Number.isFinite(date.getTime())
         ? date.toISOString()
         : now.toISOString(),

@@ -31,7 +31,7 @@
     <string name="task_options">Opções da tarefa: %1$s</string>
     <string name="task_delete_action">Eliminar</string>
     <string name="task_error_assignee">Escolhe pessoas que façam parte desta casa.</string>
-    <string name="task_error_changed">Alguém alterou ou eliminou esta tarefa. Volta a abri-la para veres como está agora.</string>
+    <string name="task_error_changed">Alguém alterou ou eliminou esta tarefa. Vê como está agora antes de tentares de novo.</string>
     <string name="task_who">Quem</string>
     <string name="task_anyone">Qualquer pessoa</string>
     <string name="task_you">Tu</string>

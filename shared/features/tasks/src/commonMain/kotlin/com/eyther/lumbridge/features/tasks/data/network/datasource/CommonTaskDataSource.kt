@@ -147,7 +147,8 @@ class CommonTaskDataSource(
             expectedDueAt = task.dueAt?.toString(),
         )
 
-        postgrest.rpc("complete_task", request)
+        val applied = postgrest.rpc("set_task_completed", request).decodeAs<Boolean>()
+        if (!applied) throw TaskError.Changed()
     }
 
     private suspend fun SupabaseClient.deleteTask(id: String) {

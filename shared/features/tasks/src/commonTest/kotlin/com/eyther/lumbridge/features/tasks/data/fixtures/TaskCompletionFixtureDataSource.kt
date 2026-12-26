@@ -6,7 +6,9 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 internal class TaskCompletionFixtureDataSource : TaskDataSource {
     val task =
@@ -18,13 +20,17 @@ internal class TaskCompletionFixtureDataSource : TaskDataSource {
             false,
         )
     val items = MutableStateFlow<AppResult<List<TaskDomain>>>(AppResult.Success(listOf(task)))
+
+    /** What the next load finds, when it is not what is shown. */
+    var stored: TaskDomain? = null
     val completion = CompletableDeferred<AppResult<Unit>>()
     var calls = 0
     var removalCalls = 0
     var removalGate: CompletableDeferred<AppResult<Unit>>? = null
     var removalResult: AppResult<Unit> = AppResult.Success(Unit)
 
-    override fun stream() = items
+    override fun stream(): Flow<AppResult<List<TaskDomain>>> =
+        items.map { shown -> stored?.let { AppResult.Success(listOf(it)) } ?: shown }
 
     override suspend fun addTask(task: TaskDomain): AppResult<Unit> = AppResult.Success(Unit)
 

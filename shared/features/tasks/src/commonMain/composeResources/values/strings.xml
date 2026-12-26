@@ -25,7 +25,7 @@
     <string name="task_options">Chore options: %1$s</string>
     <string name="task_delete_action">Delete</string>
     <string name="task_error_assignee">Choose people who are in this household.</string>
-    <string name="task_error_changed">Someone changed or deleted this chore. Open it again to see how it is now.</string>
+    <string name="task_error_changed">Someone changed or deleted this chore. See how it is now before trying again.</string>
     <string name="task_who">Who</string>
     <string name="task_anyone">Anyone</string>
     <string name="task_you">You</string>

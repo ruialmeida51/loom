@@ -4,7 +4,8 @@ import {
   response,
   serviceClient,
 } from "../_shared/backend.ts";
-import { allowedFeedHosts, fetchFeed, parseFeed } from "../_shared/rss.ts";
+import { allowedFeedHosts } from "../_shared/rss.ts";
+import { refreshFeed } from "./refresh.ts";
 
 Deno.serve(async (request) => {
   if (request.method !== "POST") return response({ error: "Use POST" }, 405);
@@ -71,38 +72,7 @@ Deno.serve(async (request) => {
       }
     }
     try {
-      const articles = parseFeed(
-        await fetchFeed(subscription.url, hosts),
-        subscription.url,
-      ).map((article) => ({
-        ...article,
-        household_id: subscription.household_id,
-        subscription_id: subscription.id,
-      }));
-      if (articles.length) {
-        const { error } = await database.from("feed_articles").upsert(
-          articles,
-          { onConflict: "subscription_id,guid", ignoreDuplicates: true },
-        );
-        if (error) throw new Error("Could not save feed articles");
-        // New stories arrive with their picture; this backfills ones saved before pictures were kept.
-        const images = articles.filter((article) => article.image_url).map((
-          article,
-        ) => ({ guid: article.guid, image_url: article.image_url }));
-        if (images.length) {
-          await database.rpc("fill_article_images", {
-            p_subscription_id: subscription.id,
-            p_images: images,
-          });
-        }
-      }
-      const loadedAt = new Date().toISOString();
-      const { error } = await database.from("feed_subscriptions").update({
-        last_fetched_at: loadedAt,
-        last_loaded_at: loadedAt,
-        last_error: null,
-      }).eq("id", subscription.id);
-      if (error) throw new Error("Could not save feed status");
+      await refreshFeed(database, subscription, hosts);
       refreshed++;
     } catch (error) {
       const message = error instanceof Error

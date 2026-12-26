@@ -670,8 +670,8 @@ class TasksScreenViewModel(
                         args = listOf(item.title),
                     ),
                 )
-                refreshRequests.update { oldState -> oldState + 1 }
             }
+            if (result.needsReload()) refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -841,15 +841,17 @@ class TasksScreenViewModel(
             mutableState.update { oldState -> oldState.withCompleted(results) }
 
             val completed = tasks.size - results.failedIds().size
-            if (completed == 0) return@launch
-            showSuccess(
-                TextResource.Plural(
-                    res = Res.plurals.tasks_done,
-                    quantity = completed,
-                    args = listOf(completed),
-                ),
-            )
-            refreshRequests.update { oldState -> oldState + 1 }
+            if (completed > 0) {
+                showSuccess(
+                    TextResource.Plural(
+                        res = Res.plurals.tasks_done,
+                        quantity = completed,
+                        args = listOf(completed),
+                    ),
+                )
+            }
+            if (results.values.any { it.needsReload() })
+                refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -897,6 +899,10 @@ class TasksScreenViewModel(
             }
         }
     }
+
+    /** The chore was changed on the server, by this tick or by somebody else before it. */
+    private fun AppResult<Unit>.needsReload(): Boolean =
+        this is AppResult.Success || errorOrNull() is TaskError.Changed
 
     private fun deletedMessage(count: Int): TextResource =
         if (count == 1) TextResource.Resource(Res.string.task_removed)

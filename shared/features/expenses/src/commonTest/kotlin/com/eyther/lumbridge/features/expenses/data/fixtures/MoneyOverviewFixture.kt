@@ -6,6 +6,7 @@ import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUse
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
@@ -68,6 +69,7 @@ class MoneyOverviewFixture {
 
         override suspend fun saveAccount(
             account: ExpenseAccountDomain,
+            newIcon: ExpenseAccountIconDomain?,
         ): AppResult<ExpenseAccountDomain> = archiveResult.await()
     }
     private val household = object : HouseholdDataSource by references.household {

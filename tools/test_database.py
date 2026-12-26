@@ -62,7 +62,8 @@ try:
             sql(after.read_text())
     for test in sorted((ROOT / "supabase/tests").glob("*.sql")):
         sql(test.read_text())
-    runpy.run_path(str(ROOT / "supabase/tests/concurrency/household_management.py"))["run"](container)
+    for test in sorted((ROOT / "supabase/tests/concurrency").glob("*.py")):
+        runpy.run_path(str(test))["run"](container)
     print(f"PostgreSQL: {len(migrations)} migrations applied; household, ledger, recurrence, statement, and access tests passed.")
 finally:
     subprocess.run(["docker", "rm", "-f", "-v", container], capture_output=True)

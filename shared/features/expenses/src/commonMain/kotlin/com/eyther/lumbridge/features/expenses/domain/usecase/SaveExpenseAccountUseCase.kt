@@ -8,6 +8,7 @@ import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDa
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseAccountError
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
@@ -19,9 +20,13 @@ class SaveExpenseAccountUseCase(
     private val context: HouseholdContextDomain,
     private val saveAccountGuestUseCase: SaveAccountGuestUseCase,
 ) {
-    /** Saves [account], then adds [newGuests] to it, returning the account with its guests. */
+    /**
+     * Saves [account], with [newIcon] when a different one was chosen, then adds [newGuests] to it,
+     * returning the account with its guests.
+     */
     suspend operator fun invoke(
         account: ExpenseAccountDomain,
+        newIcon: ExpenseAccountIconDomain? = null,
         newGuests: List<ExpenseGuestDomain> = emptyList(),
     ): AppResult<ExpenseAccountDomain> =
         safeCall {
@@ -43,16 +48,12 @@ class SaveExpenseAccountUseCase(
                 }
             }
             val saved = expenseAccountDataSource
-                .saveAccount(account = account.copy(name = account.name.trim()))
+                .saveAccount(
+                    account = account.copy(name = account.name.trim()),
+                    newIcon = newIcon,
+                )
                 .getOrThrow()
-            val withIcon = if (saved.icon == account.icon) {
-                saved
-            } else {
-                expenseAccountDataSource
-                    .setIcon(accountId = saved.id, icon = account.icon)
-                    .getOrThrow()
-            }
-            newGuests.fold(withIcon) { current, guest ->
+            newGuests.fold(saved) { current, guest ->
                 saveAccountGuestUseCase(account = current, guest = guest).getOrThrow()
             }
         }

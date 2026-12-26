@@ -129,4 +129,29 @@ class TaskSelectionTest {
         assertFalse(model.state.value.selecting)
         assertTrue(model.state.value.completingIds.isEmpty())
     }
+
+    @Test
+    fun choresThatHadAllChangedAreLoadedAgain() = runTasksTest(source) { model, _ ->
+        source.changedIds = setOf("oven", "sheets")
+        model.onSelectionStarted("oven")
+        model.onSelectionToggled("sheets")
+        val loadsBefore = source.loads
+        model.onSelectionCompleted()
+        advanceTimeBy(400)
+        runCurrent()
+        assertEquals(loadsBefore + 1, source.loads)
+        assertNotNull(model.state.value.selectionError)
+        assertNull(model.state.value.successMessage)
+    }
+
+    @Test
+    fun choresThatCouldNotBeWrittenAreNotLoadedAgain() = runTasksTest(source) { model, _ ->
+        source.failingIds = setOf("oven")
+        model.onSelectionStarted("oven")
+        val loadsBefore = source.loads
+        model.onSelectionCompleted()
+        advanceTimeBy(400)
+        runCurrent()
+        assertEquals(loadsBefore, source.loads)
+    }
 }
