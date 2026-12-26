@@ -47,7 +47,7 @@ begin
     assert public.set_task_completed(plants, false, due + interval '7 days');
     assert (select count(*) from public.task_completions where task_id = plants) = 1, 'What was done of a repeating chore stays';
 
-    -- Apps up to 4.0.34.
+    -- Apps up to 4.0.35.
     perform public.complete_task(plants, true, due);
     assert (select due_at from public.tasks where id = plants) = due + interval '7 days', 'The old call still ignores a stale tick';
     perform public.complete_task(plants, true, due + interval '7 days');

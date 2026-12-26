@@ -28,8 +28,8 @@ class CommonTaskDataSource(
     private val access: SupabaseAccess,
     private val context: HouseholdContextDomain,
 ) : TaskDataSource {
-    // Every version sent of the chore being added or changed since its last save that was
-    // answered. When an answer is lost any of them may have arrived, and it is not someone else's.
+    // Versions of one chore that were sent and not answered yet. Any of them may be what the server
+    // has, so finding one there is not somebody else's change.
     private var sentTasks: List<TaskDomain> = emptyList()
 
     override fun stream(): Flow<AppResult<List<TaskDomain>>> {

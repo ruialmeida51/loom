@@ -47,8 +47,8 @@ internal fun formatPhone(phone: String): String =
  * Sends the money in another app: PayPal opens with the amount filled in (or their page when there
  * is no amount), Revolut opens the profile, and MB Way, which has no link that fills anything in,
  * copies the number and opens the app. An IBAN is only copied, since banks share no link. The
- * payment form passes its own [hint] about coming back
- * to record the payment; a profile passes null for [title] and puts its own section heading above.
+ * payment form passes its own [hint] about coming back to record the payment; a profile passes null
+ * for [title] and puts its own section heading above.
  */
 @Composable
 fun PayWithSection(
@@ -59,7 +59,8 @@ fun PayWithSection(
 ) {
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
-    var copied by remember { mutableStateOf<String?>(null) }
+    // Belongs to these details: somebody else's number or IBAN is not what was copied.
+    var copied by remember(options.handles) { mutableStateOf<String?>(null) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         GroupedSurface {

@@ -18,8 +18,9 @@ data class PaymentHandlesDomain(
         iban == null
 
     /**
-     * Cleans what people type or paste: spaces and dashes in phone numbers and IBANs, a Portuguese
-     * number without its +351, a leading @, or a whole revolut.me or paypal.me link.
+     * Cleans what people type or paste: spaces and dashes in phone numbers and IBANs, the word IBAN
+     * in front of one, a Portuguese number without its +351, a leading @, or a whole revolut.me or
+     * paypal.me link.
      */
     fun normalized(): PaymentHandlesDomain =
         copy(
@@ -49,8 +50,9 @@ data class PaymentHandlesDomain(
                 ?.substringBefore('/')
                 ?.ifEmpty { null },
             iban = iban
-                ?.filterNot { it.isWhitespace() || it == '-' }
+                ?.filter { it.isLetterOrDigit() }
                 ?.uppercase()
+                ?.removePrefix("IBAN")
                 ?.ifEmpty { null },
         )
 
@@ -80,16 +82,18 @@ data class PaymentHandlesDomain(
     // The country and check digits go last and a letter counts as two digits (A is 10). Taking the
     // remainder at every step keeps the number small.
     private fun ibanRemainder(iban: String): Int =
-        (iban.drop(IBAN_GROUP) + iban.take(IBAN_GROUP)).fold(0) { remainder, symbol ->
+        (iban.drop(IBAN_PREFIX) + iban.take(IBAN_PREFIX)).fold(0) { remainder, symbol ->
             val value = symbol.digitToInt(radix = 36)
             val shift = if (symbol.isDigit()) 10 else 100
 
-            (remainder * shift + value) % 97
+            (remainder * shift + value) % IBAN_MODULUS
         }
 
     private companion object {
         const val PORTUGUESE_DIGITS = 9
         const val IBAN_GROUP = 4
+        const val IBAN_PREFIX = 4 // The country and the check digits.
+        const val IBAN_MODULUS = 97
         const val IBAN_REMAINDER = 1
         val PHONE = Regex("^\\+[1-9][0-9]{7,14}$")
         val REVOLUT = Regex("^[a-z0-9][a-z0-9._-]{2,31}$")

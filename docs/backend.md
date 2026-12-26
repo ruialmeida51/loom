@@ -125,16 +125,18 @@ from any build still moves it by its real interval.
 date sent is no longer the task's: somebody moved it, or completed that occurrence of a repeating
 task. The person who completed it gets true when they ask again after a lost answer. Completing a
 one-off task does not change its date, so ticking one that somebody else already ticked also answers
-true. `complete_task` does the same without an answer, for builds up to 4.0.34. Reopening a task
+true. `complete_task` does the same without an answer, for builds up to 4.0.35. Reopening a task
 takes back its latest completion.
 
 Completing a repeating task moves it to the first of its own dates after both the one it had and today
 in the household's time zone, whichever function is called. Done early or on its day it moves one step;
 missed several times it catches up at once, with one completion recorded and the turn passed once. The
-weekday, the day of the month (the 31st, 29 February) and the time on the household's clock stay. The
+weekday, the day of the month (the 31st, 29 February) and the time on the household's clock stay, except
+that a time the clocks skip in spring moves an hour later and stays there. The
 skipped dates are never due, so no reminder goes out for them. A repeating task is never left completed,
 so there is nothing to reopen and its date does not go back. `loom_private.next_task_due` works the date
-out, `TaskDomain.nextDue` gives the same answer in the app, and both are tested with the rows in
+out, `TaskDomain.nextDue` gives the same answer in the app (but for a time that comes twice in autumn, where
+the server takes the later one), and both are tested with the rows in
 `supabase/tests/task_catch_up.sql`.
 
 ## Writing at the same time
@@ -163,10 +165,10 @@ house notes and meals do not: there the person is told that it changed. `save_ex
 refuses a repeated save whose icon is not the stored one.
 
 `save_expense_account_with_icon` saves an account's name and icon together; `save_expense_account`
-and `set_expense_account_icon` stay for builds up to 4.0.34.
+and `set_expense_account_icon` stay for builds up to 4.0.35.
 
 Apply `20261225090000_audit_fixes.sql` before deploying `refresh-feed` and before distributing a
-build newer than 4.0.34, which completes chores and saves accounts through the new functions.
+build newer than 4.0.35, which completes chores and saves accounts through the new functions.
 
 ## Shopping groups and receipts
 

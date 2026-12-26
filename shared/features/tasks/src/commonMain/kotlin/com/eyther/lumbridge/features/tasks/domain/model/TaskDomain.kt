@@ -53,7 +53,8 @@ data class TaskDomain(
      * When this is due once it is done on [today]: the first of its own dates after both the one it
      * has and today, so a chore missed for days catches up in one tick. It stays at the household's
      * wall-clock time across daylight-saving changes. The server's `next_task_due` decides; this
-     * gives the same answer.
+     * gives the same answer, except for a time that comes twice when the clocks go back: the server
+     * takes the later one.
      */
     fun nextDue(zone: String, today: LocalDate): Instant? {
         val timeZone = TimeZone.of(zone)

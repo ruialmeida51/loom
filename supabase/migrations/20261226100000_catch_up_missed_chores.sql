@@ -41,7 +41,7 @@ revoke all on function loom_private.next_task_due(timestamptz, text, text, small
     from public, anon, authenticated;
 
 -- Answers whether it applied: a chore somebody moved, or a repeating one they ticked, is left as it is.
--- Apps up to 4.0.34 call complete_task, which goes on answering nothing.
+-- Apps up to 4.0.35 call complete_task, which goes on answering nothing.
 create or replace function loom_private.set_task_completed(p_task_id uuid, p_completed boolean, p_expected_due_at timestamptz)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_task public.tasks; v_zone text;

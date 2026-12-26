@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 
-private const val MAX_SERVER_DOUBLINGS = 6 // Each wait is twice the last, from one second on.
+// Each wait is twice the last, from one second on and up to MaxServerWait. The count of doublings
+// only keeps the shift from overflowing.
+private const val MAX_SERVER_DOUBLINGS = 6
 private val MaxServerWait = 60.seconds
 
 suspend fun <T> safeApiCall(

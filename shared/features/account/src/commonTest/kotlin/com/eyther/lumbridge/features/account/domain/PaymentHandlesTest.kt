@@ -41,6 +41,9 @@ class PaymentHandlesTest {
         assertFalse(portuguese.isEmpty)
         assertEquals("PT50 0002 0123 1234 5678 9015 4", portuguese.formattedIban())
 
+        val labelled = PaymentHandlesDomain("you", iban = "IBAN: PT50 0002 0123 1234 5678 9015 4").normalized()
+        assertEquals("PT50000201231234567890154", labelled.iban)
+
         val british = PaymentHandlesDomain("you", iban = "GB29 NWBK 6016 1331 9268 19").normalized()
         assertEquals("GB29NWBK60161331926819", british.iban)
         assertTrue(british.isValid())

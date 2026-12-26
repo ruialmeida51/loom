@@ -1,6 +1,9 @@
 package com.eyther.lumbridge.app
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -22,6 +25,11 @@ import androidx.compose.ui.text.AnnotatedString
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
+import com.eyther.lumbridge.core.presentation.theme.LoomTheme
+import com.eyther.lumbridge.core.presentation.theme.ThemeMode
+import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSection
+import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -76,6 +84,32 @@ class PayWithIbanUiTest {
             onNodeWithTag("pay_iban").assertTextContains("€12.50", substring = true)
             assertEquals("PT50000201231234567890154", clipboard.getText()?.text)
         }
+
+    @Test
+    fun changingWhoGetsTheMoneyForgetsTheIbanCopiedBefore() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            var options by mutableStateOf(payOptions(name = "Alex", iban = "PT50000201231234567890154"))
+            setContent {
+                CompositionLocalProvider(LocalClipboardManager provides clipboard) {
+                    LoomTheme(mode = ThemeMode.LIGHT) { PayWithSection(options = options) }
+                }
+            }
+            onNodeWithTag("pay_iban").performClick()
+            onNodeWithTag("pay_iban").assertTextContains("€12.50", substring = true)
+
+            options = payOptions(name = "Sam", iban = "DE89370400440532013000")
+
+            onNodeWithTag("pay_iban").assertTextContains("DE89 3704 0044 0532 0130 00").performClick()
+            assertEquals("DE89370400440532013000", clipboard.getText()?.text)
+        }
+
+    private fun payOptions(name: String, iban: String) =
+        PayOptionsUi(
+            recipientName = name,
+            handles = PaymentHandlesDomain(userId = name, iban = iban),
+            amount = "12.50",
+            currency = "EUR",
+        )
 
     private fun SkikoComposeUiTest.startApp() {
         setContent {
