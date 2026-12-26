@@ -142,6 +142,7 @@ class StormNight(
 
     /** Closes the curtains: the night goes on for as long as the hero does. */
     fun onNoDawn() {
+        if (page != StormPage.Dawn) return
         progress = progress.copy(endless = true)
         crownIn = 12f
         room.news += StormNews.NoDawn

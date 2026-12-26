@@ -36,6 +36,24 @@ class StormNightTest {
         assertEquals(chosen, night.progress)
     }
 
+    // Two fingers on the dawn page, one on each button.
+    @Test
+    fun aNightThatWentToBedDoesNotGoOn() {
+        val night = StormNight(
+            start = StormNightDomain(hero = StormHeroDomain.MOSS, life = 100f),
+            upgrades = emptyMap(),
+            weapons = StormWeaponDomain.entries,
+            dice = Dice(seed = 1),
+        )
+        night.onEnded()
+        val ended = night.progress
+
+        night.onNoDawn()
+
+        assertEquals(StormPage.Over, night.page)
+        assertEquals(ended, night.progress)
+    }
+
     @Test
     fun aFullRoomTakesNobodyMoreButStillMeetsItsBoss() {
         val night = StormNightDomain(hero = StormHeroDomain.MOSS, life = 100f, seconds = 590f)

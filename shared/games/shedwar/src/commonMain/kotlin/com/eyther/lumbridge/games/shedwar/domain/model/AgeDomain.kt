@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.shedwar.domain.model
 
-
 enum class AgeDomain(val special: SpecialDomain) {
     STONE(SpecialDomain.BOULDERS),
     HAUNT(SpecialDomain.MIDNIGHT),
