@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.37] - 2026-12-26
+
 - Home is shorter, with today apart from what is coming up.
 - Dinner is one page: tonight, then the next six days.
 - Plan: pick whose chores to see, select or clear them, and see dinners and bills.
