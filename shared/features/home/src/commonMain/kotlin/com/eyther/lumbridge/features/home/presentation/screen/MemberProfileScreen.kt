@@ -52,9 +52,7 @@ import com.eyther.lumbridge.features.home.generated.resources.member_profile_pay
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled_detail
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_tasks
-import com.eyther.lumbridge.features.home.generated.resources.member_profile_you
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_you_owe
-import com.eyther.lumbridge.features.home.generated.resources.member_profile_your_tasks
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HomeTaskRow
 import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
@@ -80,7 +78,6 @@ fun MemberProfileScreen(viewModel: MemberProfileScreenViewModelContract, onTasks
             name = profile?.member?.name.orEmpty(),
             avatarPath = profile?.member?.avatarPath,
             isOwner = profile?.member?.isOwner == true,
-            isCurrentUser = state.isCurrentUser,
             loading = state.loading,
             missing = state.missing,
             error = state.loadError,
@@ -99,7 +96,6 @@ private fun InnerMemberProfileScreen(
     name: String,
     avatarPath: String?,
     isOwner: Boolean,
-    isCurrentUser: Boolean,
     loading: Boolean,
     missing: Boolean,
     error: TextResource?,
@@ -140,7 +136,6 @@ private fun InnerMemberProfileScreen(
                         name = name,
                         avatarPath = avatarPath,
                         isOwner = isOwner,
-                        isCurrentUser = isCurrentUser,
                     )
                 }
                 item(key = "balance") {
@@ -151,17 +146,9 @@ private fun InnerMemberProfileScreen(
                         settlements = settlements,
                     )
                 }
-                if (!isCurrentUser)
-                    item(key = "payment") {
-                        PaymentSection(name = name, payOptions = payOptions)
-                    }
+                item(key = "payment") { PaymentSection(name = name, payOptions = payOptions) }
                 item(key = "tasks") {
-                    TasksSection(
-                        name = name,
-                        isCurrentUser = isCurrentUser,
-                        tasks = tasks,
-                        onTasks = onTasks,
-                    )
+                    TasksSection(name = name, tasks = tasks, onTasks = onTasks)
                 }
             }
         }
@@ -174,7 +161,6 @@ private fun ProfileHeader(
     name: String,
     avatarPath: String?,
     isOwner: Boolean,
-    isCurrentUser: Boolean,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -190,7 +176,7 @@ private fun ProfileHeader(
         )
         Text(
             modifier = Modifier.semantics { heading() },
-            text = if (isCurrentUser) stringResource(Res.string.member_profile_you) else name,
+            text = name,
             style = MaterialTheme.typography.headlineLarge,
         )
         Text(
@@ -333,27 +319,19 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
 @Composable
 private fun TasksSection(
     name: String,
-    isCurrentUser: Boolean,
     tasks: ImmutableList<HomeTaskUi>,
     onTasks: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(
-            text = if (isCurrentUser) {
-                stringResource(Res.string.member_profile_your_tasks)
-            } else {
-                stringResource(Res.string.member_profile_tasks, name)
-            },
-        )
+        GroupLabel(text = stringResource(Res.string.member_profile_tasks, name))
         GroupedSurface(modifier = Modifier.testTag("member_tasks")) {
             if (tasks.isEmpty())
                 NavigationRow(
                     title = stringResource(Res.string.member_profile_no_tasks),
-                    description = if (isCurrentUser) {
-                        null
-                    } else {
-                        stringResource(Res.string.member_profile_no_tasks_detail, name)
-                    },
+                    description = stringResource(
+                        Res.string.member_profile_no_tasks_detail,
+                        name,
+                    ),
                     glyph = Glyph.TASKS,
                     glyphTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     onClick = onTasks,

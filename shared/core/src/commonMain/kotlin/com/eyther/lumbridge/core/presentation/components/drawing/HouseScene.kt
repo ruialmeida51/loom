@@ -2,6 +2,7 @@ package com.eyther.lumbridge.core.presentation.components.drawing
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,23 +24,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
-private val HouseSize = DpSize(width = 98.dp, height = 82.dp)
-private val HouseBottom = 20.dp
-private val CenteredRise = 18.dp
-private val CenteredTreeReach = 98.dp
-private val LightRadius = 22.dp
-
-// The corner house is small enough for a low card, with its light beside the roof.
-private val CornerHouseSize = DpSize(width = 84.dp, height = 70.dp)
-private val CornerHouseBottom = 12.dp
-private val CornerHouseEnd = 24.dp
-private val CornerTreeEnd = 122.dp
-private val CornerDrop = 12.dp
-private val CornerLightRadius = 15.dp
-
-// Where the sun or moon sits, in from the top end corner. Centred scenes keep it off their menu.
-private val CornerLight = DpOffset(x = 28.dp, y = 28.dp)
-private val CenteredLight = DpOffset(x = 82.dp, y = 58.dp)
 private val TrunkColor = Color(0xFF6B5140)
 private const val CLOUD_ALPHA = 0.85f
 private val HillStops = listOf(0f, 0.17f, 0.36f, 0.55f, 0.72f, 0.87f, 1f)
@@ -53,6 +37,48 @@ private val Stars = listOf(
     Triple(0.81f, 12f, 1.5f),
     Triple(0.96f, 62f, 1.3f),
     Triple(0.52f, 30f, 1.2f),
+)
+
+/**
+ * Where the parts of a scene stand.
+ *
+ * @param rise How much higher the hills and trees are than drawn.
+ * @param light Where the sun or moon sits, in from the top end corner.
+ * @param treeCenters How far across the canvas each tree stands, in pixels.
+ */
+private class SceneLayout(
+    val houseSize: DpSize,
+    val houseAlignment: Alignment,
+    val housePadding: PaddingValues,
+    val rise: Dp,
+    val light: DpOffset,
+    val lightRadius: Dp,
+    val treeCenters: DrawScope.() -> List<Float>,
+)
+
+// Small enough for a low card, with its light beside the roof.
+private val CornerLayout = SceneLayout(
+    houseSize = DpSize(width = 84.dp, height = 70.dp),
+    houseAlignment = Alignment.BottomEnd,
+    housePadding = PaddingValues(end = 24.dp, bottom = 12.dp),
+    rise = (-12).dp,
+    light = DpOffset(x = 28.dp, y = 28.dp),
+    lightRadius = 15.dp,
+    treeCenters = { listOf(size.width - 122.dp.toPx()) },
+)
+
+// Its light stays off the menu in the page's corner.
+private val CenteredLayout = SceneLayout(
+    houseSize = DpSize(width = 98.dp, height = 82.dp),
+    houseAlignment = Alignment.BottomCenter,
+    housePadding = PaddingValues(bottom = 38.dp),
+    rise = 18.dp,
+    light = DpOffset(x = 82.dp, y = 58.dp),
+    lightRadius = 22.dp,
+    treeCenters = {
+        val reach = 98.dp.toPx()
+        listOf(size.width / 2 - reach, size.width / 2 + reach)
+    },
 )
 
 /**
@@ -70,57 +96,51 @@ fun HouseScene(
     centered: Boolean = false,
 ) {
     val palette = sky.palette
-    val rise = if (centered) CenteredRise else -CornerDrop
+    val layout = if (centered) CenteredLayout else CornerLayout
     Box(modifier = modifier) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(brush = Brush.verticalGradient(colors = palette.sky))
-            if (showLights) {
-                val light = if (centered) CenteredLight else CornerLight
-                val radius = if (centered) LightRadius else CornerLightRadius
-                when (sky) {
-                    HouseSky.DAY -> {
-                        drawSun(color = palette.light, center = light, radius = radius)
-                        drawCloud()
-                    }
-                    HouseSky.DUSK -> drawSun(color = palette.light, center = light, radius = radius)
-                    HouseSky.NIGHT -> {
-                        drawStars(color = palette.light)
-                        drawMoon(color = palette.light, center = light, radius = radius)
-                    }
-                }
-            }
+            if (showLights) drawLights(sky = sky, layout = layout)
             drawHill(
                 color = palette.farHill,
                 heights = listOf(44, 80, 72, 50, 28, 76, 56),
-                rise = rise,
+                rise = layout.rise,
             )
-            if (centered) {
-                val reach = CenteredTreeReach.toPx()
-                translate(top = -rise.toPx()) {
-                    drawTree(color = palette.tree, center = size.width / 2 - reach)
-                    drawTree(color = palette.tree, center = size.width / 2 + reach)
-                }
-            } else {
-                translate(top = CornerDrop.toPx()) {
-                    drawTree(color = palette.tree, center = size.width - CornerTreeEnd.toPx())
+            translate(top = -layout.rise.toPx()) {
+                layout.treeCenters(this).forEach { center ->
+                    drawTree(color = palette.tree, center = center)
                 }
             }
             drawHill(
                 color = palette.nearHill,
                 heights = listOf(22, 46, 34, 26, 18, 40, 30),
-                rise = rise,
+                rise = layout.rise,
             )
         }
         Drawing(
             modifier = Modifier
-                .align(if (centered) Alignment.BottomCenter else Alignment.BottomEnd)
-                .padding(
-                    end = if (centered) 0.dp else CornerHouseEnd,
-                    bottom = if (centered) HouseBottom + rise else CornerHouseBottom,
-                )
-                .size(if (centered) HouseSize else CornerHouseSize),
+                .align(layout.houseAlignment)
+                .padding(layout.housePadding)
+                .size(layout.houseSize),
             drawing = LoomDrawing.HOUSE,
         )
+    }
+}
+
+private fun DrawScope.drawLights(sky: HouseSky, layout: SceneLayout) {
+    val color = sky.palette.light
+    val center = layout.light
+    val radius = layout.lightRadius
+    when (sky) {
+        HouseSky.DAY -> {
+            drawSun(color = color, center = center, radius = radius)
+            drawCloud()
+        }
+        HouseSky.DUSK -> drawSun(color = color, center = center, radius = radius)
+        HouseSky.NIGHT -> {
+            drawStars(color = color)
+            drawMoon(color = color, center = center, radius = radius)
+        }
     }
 }
 

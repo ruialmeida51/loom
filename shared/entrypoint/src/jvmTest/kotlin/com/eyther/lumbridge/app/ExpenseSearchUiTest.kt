@@ -1,18 +1,22 @@
 package com.eyther.lumbridge.app
 
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.DemoPortalHost
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
@@ -22,6 +26,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import kotlin.test.Test
+import kotlin.test.assertFalse
 
 @OptIn(ExperimentalTestApi::class)
 class ExpenseSearchUiTest {
@@ -75,6 +80,49 @@ class ExpenseSearchUiTest {
         onNodeWithTag("payment_card_payment").assertIsDisplayed()
         onNodeWithText("Friday night dinner").assertDoesNotExist()
     }
+
+    @Test
+    fun pullingShowsTheSkeletonBelowTheFieldAndTheMatchesAfterIt() = searching { _ ->
+        search("alex", finds = "Internet")
+        val resting = pixels()
+        mainClock.autoAdvance = false
+        pull()
+        onNodeWithTag("refresh_skeleton").assertExists()
+        onNodeWithTag("expense_search_field").assertTextContains("alex")
+        mainClock.autoAdvance = true
+        awaitPullOver(resting = resting)
+        onNodeWithText("Internet").assertIsDisplayed()
+    }
+
+    @Test
+    fun pullingAnEmptySearchLetsGoAgain() = searching { _ ->
+        val resting = pixels()
+        mainClock.autoAdvance = false
+        pull()
+        assertFalse(pixels().contentEquals(resting))
+        mainClock.autoAdvance = true
+        awaitPullOver(resting = resting)
+        search("alex", finds = "Internet")
+    }
+
+    private fun SkikoComposeUiTest.pull() {
+        onNodeWithTag("expense_search_content").performTouchInput {
+            swipeDown(startY = 20f, endY = height * 0.8f)
+        }
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+    }
+
+    /** The page looks as it did again, without the skeleton or the pull's round arrow. */
+    private fun SkikoComposeUiTest.awaitPullOver(resting: IntArray) {
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("refresh_skeleton").fetchSemanticsNodes().isEmpty() &&
+                pixels().contentEquals(resting)
+        }
+    }
+
+    private fun SkikoComposeUiTest.pixels(): IntArray =
+        onNodeWithTag("pull_to_refresh").captureToImage().toPixelMap().buffer
 
     private fun SkikoComposeUiTest.search(text: String, finds: String) {
         onNodeWithTag("expense_search_field").performTextReplacement(text)

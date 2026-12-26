@@ -189,19 +189,26 @@ internal fun MoreHost(
                     navigator.resetTo(MoreDestination.Overview)
                     onTasks()
                 }
-            is MoreDestination.MemberProfile -> {
-                val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
-                    key = key.memberId,
-                ) {
-                    parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
+            is MoreDestination.MemberProfile ->
+                if (key.memberId == context.userId) {
+                    // An older version kept your own profile here too; now it is your account.
+                    LaunchedEffect(Unit) {
+                        navigator.goBack()
+                        onAccount()
+                    }
+                } else {
+                    val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
+                        key = key.memberId,
+                    ) {
+                        parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
+                    }
+                    FlowScaffold(
+                        title = "",
+                        onBack = navigator::goBack,
+                    ) {
+                        MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)
+                    }
                 }
-                FlowScaffold(
-                    title = "",
-                    onBack = navigator::goBack,
-                ) {
-                    MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)
-                }
-            }
         }
     }
 }

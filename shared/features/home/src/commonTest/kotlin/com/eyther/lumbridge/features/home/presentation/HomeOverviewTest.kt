@@ -6,7 +6,7 @@ import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceStatusUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -31,10 +31,10 @@ class HomeOverviewTest {
             nextBill = bill(nextOn = "2026-12-23"),
         )
 
-        assertEquals(listOf("late"), home.agenda.dueToday.map { it.name() })
+        assertEquals(listOf("late"), home.next.dueToday.map { it.name() })
         assertEquals(
             listOf("tomorrow", "Internet", "next week"),
-            home.agenda.comingUp.map { it.name() },
+            home.next.comingUp.map { it.name() },
         )
         assertEquals(1, home.choresLeft)
     }
@@ -43,7 +43,7 @@ class HomeOverviewTest {
     fun aDayWithNothingToDoHasNoTodaySection() {
         val home = home(tasks = listOf(task(id = "tomorrow", dueAt = "2026-12-23T08:00:00Z")))
 
-        assertEquals(0, home.agenda.dueToday.size)
+        assertEquals(0, home.next.dueToday.size)
         assertEquals(0, home.choresLeft)
     }
 
@@ -54,13 +54,13 @@ class HomeOverviewTest {
             nextBill = bill(nextOn = "2026-12-22"),
         )
 
-        assertEquals(listOf("0", "1", "2", "Internet"), home.agenda.dueToday.map { it.name() })
+        assertEquals(listOf("0", "1", "2", "Internet"), home.next.dueToday.map { it.name() })
     }
 
     @Test
     fun aBillMoreThanAWeekAwayStaysInMoney() {
-        assertEquals(1, home(nextBill = bill(nextOn = "2026-12-29")).agenda.comingUp.size)
-        assertEquals(0, home(nextBill = bill(nextOn = "2026-12-30")).agenda.comingUp.size)
+        assertEquals(1, home(nextBill = bill(nextOn = "2026-12-29")).next.comingUp.size)
+        assertEquals(0, home(nextBill = bill(nextOn = "2026-12-30")).next.comingUp.size)
     }
 
     @Test
@@ -69,7 +69,7 @@ class HomeOverviewTest {
             tasks = List(6) { index -> task(id = "$index", dueAt = "2026-12-22T1$index:00:00Z") },
         )
 
-        assertEquals(4, home.agenda.dueToday.size)
+        assertEquals(4, home.next.dueToday.size)
         assertEquals(6, home.choresLeft)
     }
 
@@ -129,11 +129,11 @@ class HomeOverviewTest {
         assertTrue(home.copy(feedItems = null).articles.isEmpty())
     }
 
-    private fun HomeNextUi.name(): String =
+    private fun HomeNextRowUi.name(): String =
         when (this) {
-            is HomeNextUi.Chore -> task.title
-            is HomeNextUi.Bill -> title
-            is HomeNextUi.Dinner -> title
+            is HomeNextRowUi.Chore -> task.title
+            is HomeNextRowUi.Bill -> title
+            is HomeNextRowUi.Dinner -> title
         }
 
     private fun home(

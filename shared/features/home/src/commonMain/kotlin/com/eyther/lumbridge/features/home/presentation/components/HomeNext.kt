@@ -38,7 +38,7 @@ import com.eyther.lumbridge.features.home.generated.resources.home_next_your_tur
 import com.eyther.lumbridge.features.home.generated.resources.home_today
 import com.eyther.lumbridge.features.home.generated.resources.home_today_chores
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_you
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.tasks.presentation.components.taskRelativeDayText
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.pluralStringResource
@@ -50,8 +50,8 @@ private val NextAvatarSize = 28.dp
 /** What is due today and what comes after it, to read rather than tick: each row opens its tab. */
 @Composable
 internal fun HomeNext(
-    dueToday: ImmutableList<HomeNextUi>,
-    comingUp: ImmutableList<HomeNextUi>,
+    dueToday: ImmutableList<HomeNextRowUi>,
+    comingUp: ImmutableList<HomeNextRowUi>,
     choresLeft: Int,
     onPlan: () -> Unit,
     onBills: () -> Unit,
@@ -70,7 +70,7 @@ internal fun HomeNext(
                 } else {
                     pluralStringResource(Res.plurals.home_today_chores, choresLeft, choresLeft)
                 },
-                next = dueToday,
+                rows = dueToday,
                 onPlan = onPlan,
                 onBills = onBills,
                 onDinner = onDinner,
@@ -79,7 +79,7 @@ internal fun HomeNext(
             NextSection(
                 modifier = Modifier.testTag("home_coming_up"),
                 label = stringResource(Res.string.home_coming_up),
-                next = comingUp,
+                rows = comingUp,
                 onPlan = onPlan,
                 onBills = onBills,
                 onDinner = onDinner,
@@ -90,7 +90,7 @@ internal fun HomeNext(
 @Composable
 private fun NextSection(
     label: String,
-    next: ImmutableList<HomeNextUi>,
+    rows: ImmutableList<HomeNextRowUi>,
     onPlan: () -> Unit,
     onBills: () -> Unit,
     onDinner: () -> Unit,
@@ -99,12 +99,12 @@ private fun NextSection(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         GroupLabel(text = label)
         GroupedSurface {
-            next.forEachIndexed { index, item ->
+            rows.forEachIndexed { index, row ->
                 if (index > 0) LoomDivider()
-                when (item) {
-                    is HomeNextUi.Chore -> ChoreRow(chore = item, onClick = onPlan)
-                    is HomeNextUi.Dinner -> DinnerRow(dinner = item, onClick = onDinner)
-                    is HomeNextUi.Bill -> BillRow(bill = item, onClick = onBills)
+                when (row) {
+                    is HomeNextRowUi.Chore -> ChoreRow(chore = row, onClick = onPlan)
+                    is HomeNextRowUi.Dinner -> DinnerRow(dinner = row, onClick = onDinner)
+                    is HomeNextRowUi.Bill -> BillRow(bill = row, onClick = onBills)
                 }
             }
         }
@@ -116,7 +116,7 @@ private fun NextSection(
  * section names it.
  */
 @Composable
-private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
+private fun ChoreRow(chore: HomeNextRowUi.Chore, onClick: () -> Unit) {
     val assignee = chore.task.assignee
     val time = chore.task.date?.time
     val day = taskRelativeDayText(chore.daysFromToday)
@@ -158,7 +158,7 @@ private fun ChoreRow(chore: HomeNextUi.Chore, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DinnerRow(dinner: HomeNextUi.Dinner, onClick: () -> Unit) {
+private fun DinnerRow(dinner: HomeNextRowUi.Dinner, onClick: () -> Unit) {
     NextRow(
         tag = "home_next_dinner",
         glyph = Glyph.CUP,
@@ -181,7 +181,7 @@ private fun DinnerRow(dinner: HomeNextUi.Dinner, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BillRow(bill: HomeNextUi.Bill, onClick: () -> Unit) {
+private fun BillRow(bill: HomeNextRowUi.Bill, onClick: () -> Unit) {
     NextRow(
         tag = "home_next_bill",
         glyph = Glyph.REPEAT,

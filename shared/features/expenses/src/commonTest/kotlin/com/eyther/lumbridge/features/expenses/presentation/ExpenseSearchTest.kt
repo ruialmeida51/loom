@@ -82,7 +82,7 @@ class ExpenseSearchTest {
         viewModel.type("")
         settle()
         assertTrue(viewModel.state.value.showsPrompt)
-        assertFalse(viewModel.state.value.reading)
+        assertFalse(viewModel.state.value.searching)
         assertTrue(viewModel.shown().isEmpty())
         assertEquals(1, ledger.searches.size)
     }
@@ -108,6 +108,30 @@ class ExpenseSearchTest {
         settle()
         assertNull(viewModel.state.value.error)
         assertEquals(listOf("Pizza night"), viewModel.shown())
+    }
+
+    @Test
+    fun typingDuringAPullUncoversTheSearch() = searching { _, viewModel ->
+        viewModel.type("pizza")
+        settle()
+        viewModel.onRefresh()
+        runCurrent()
+        viewModel.type("bread")
+        assertFalse(viewModel.state.value.refreshing)
+        assertEquals(listOf("Pizza night"), viewModel.shown())
+        settle()
+        assertEquals(listOf("Bread"), viewModel.shown())
+    }
+
+    @Test
+    fun aFailedPullKeepsWhoIsWho() = searching { ledger, viewModel ->
+        viewModel.type("pizza")
+        settle()
+        ledger.pageFailure = CommonError.NoConnection()
+        viewModel.onRefresh()
+        settle()
+        assertNotNull(viewModel.state.value.error)
+        assertNotNull(viewModel.state.value.accountPeople)
     }
 
     @Test
