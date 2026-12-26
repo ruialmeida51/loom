@@ -9,12 +9,11 @@ import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
+import com.eyther.lumbridge.features.dinner.presentation.mapper.cookText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayDetailText
 import com.eyther.lumbridge.features.dinner.presentation.mapper.dayTitleText
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_dinner
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_dinner_cooks
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_dinner_you_cook
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,11 +40,8 @@ internal fun PlanDinnerRow(
         } else {
             stringResource(Res.string.plan_dinner, name)
         },
-        detail = when {
-            dinner.isMine -> stringResource(Res.string.plan_dinner_you_cook)
-            dinner.cook != null -> stringResource(Res.string.plan_dinner_cooks, dinner.cook.name)
-            else -> dayDetailText(day = dinner.planned).orEmpty()
-        },
+        detail = cookText(cook = dinner.cook, isMine = dinner.isMine)
+            ?: dayDetailText(day = dinner.planned).orEmpty(),
         first = first,
         last = last,
         gap = gap,

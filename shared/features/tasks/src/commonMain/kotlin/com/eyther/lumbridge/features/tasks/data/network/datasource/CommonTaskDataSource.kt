@@ -90,6 +90,11 @@ class CommonTaskDataSource(
             client.deleteTask(id)
         }
 
+    override suspend fun clearTasks(ids: List<String>): Map<String, AppResult<Unit>> =
+        access.writeEach(items = ids, mapError = Exception::toTaskError) { client, id ->
+            client.clearTask(id)
+        }
+
     override suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toTaskError) {
             val expected = sentTasks.filter { it.id == task.id } + previous
@@ -107,15 +112,7 @@ class CommonTaskDataSource(
 
     /** Saves [task] only while the server still has one of [expected], or has it saved already. */
     private suspend fun SupabaseClient.saveChanges(task: TaskDomain, expected: List<TaskDomain>) {
-        val stored = from("tasks")
-            .select {
-                filter {
-                    eq("id", task.id)
-                    eq("household_id", context.id)
-                }
-            }
-            .decodeSingleOrNull<TaskResponse>()
-            ?.toDomain()
+        val stored = storedTask(id = task.id)
         // Only the answer to an earlier try was lost.
         if (stored == task) return
         if (stored == null || stored !in expected) throw TaskError.Changed()
@@ -135,6 +132,17 @@ class CommonTaskDataSource(
             .decodeList<TaskResponse>()
         if (saved.isEmpty()) throw TaskError.Changed()
     }
+
+    private suspend fun SupabaseClient.storedTask(id: String): TaskDomain? =
+        from("tasks")
+            .select {
+                filter {
+                    eq("id", id)
+                    eq("household_id", context.id)
+                }
+            }
+            .decodeSingleOrNull<TaskResponse>()
+            ?.toDomain()
 
     private fun PostgrestFilterBuilder.isStill(column: String, value: String?) {
         if (value == null) exact(column, null) else eq(column, value)
@@ -158,5 +166,26 @@ class CommonTaskDataSource(
                 eq("household_id", context.id)
             }
         }
+    }
+
+    /** Deletes the task only if it is still [TaskDomain.canBeCleared] on the server. */
+    private suspend fun SupabaseClient.clearTask(id: String) {
+        val cleared = from("tasks")
+            .delete {
+                select()
+                filter {
+                    eq("id", id)
+                    eq("household_id", context.id)
+                    exact("completed", true)
+                    eq("recurrence", ONE_OFF)
+                }
+            }
+            .decodeList<TaskResponse>()
+        // One that is gone already, as when the answer to an earlier try was lost, is cleared too.
+        if (cleared.isEmpty() && storedTask(id = id) != null) throw TaskError.Changed()
+    }
+
+    private companion object {
+        const val ONE_OFF = "none"
     }
 }

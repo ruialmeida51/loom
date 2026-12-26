@@ -9,21 +9,21 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 
 /** One row of the plan. [day] is null for a chore that can be done any time. */
 @Immutable
-sealed interface PlanItemUi {
+sealed interface PlanItemUi : PersonalUi {
     val key: String
     val day: PlanDayUi?
     val mark: CalendarMarkUi
 
-    // Whose it is; null for nobody in particular.
-    val personId: String?
-
-    /** Whether it is on show for [id]; what nobody has is only everyone's. */
-    fun isFor(id: String?): Boolean = id == null || personId == id
+    /** What another page plans for a day, there to be read. */
+    @Immutable
+    sealed interface Glance : PlanItemUi {
+        override val day: PlanDayUi
+    }
 
     @Immutable
     data class Chore(val row: TaskRowUi) : PlanItemUi {
         override val key: String = "chore-${row.task.id}"
-        override val personId: String? = row.task.assigneeId
+        override val personId: String? = row.personId
         override val mark: CalendarMarkUi = choreMark(
             assigneeId = row.assignee?.id,
             isMine = row.isMine,
@@ -53,7 +53,7 @@ sealed interface PlanItemUi {
     }
 
     /**
-     * What is planned for dinner, there to be read.
+     * What is planned for dinner.
      *
      * @param cook Null when nobody cooks, or whoever did has left the home since.
      */
@@ -63,20 +63,20 @@ sealed interface PlanItemUi {
         val cook: MemberDomain?,
         val isMine: Boolean,
         override val day: PlanDayUi,
-    ) : PlanItemUi {
+    ) : Glance {
         override val key: String = "dinner-${day.date}"
         override val personId: String? = planned.cookId
         override val mark: CalendarMarkUi = CalendarMarkUi.Other
     }
 
-    /** A repeating expense on a day it is due, there to be read. It is the whole home's. */
+    /** A repeating expense on a day it is due. It is the whole home's. */
     @Immutable
     data class Bill(
         val billId: String,
         val title: String,
         val amount: String,
         override val day: PlanDayUi,
-    ) : PlanItemUi {
+    ) : Glance {
         override val key: String = "bill-$billId-${day.date}"
         override val personId: String? = null
         override val mark: CalendarMarkUi = CalendarMarkUi.Other

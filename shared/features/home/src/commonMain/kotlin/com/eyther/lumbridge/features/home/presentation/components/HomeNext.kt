@@ -26,15 +26,14 @@ import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.dinner.presentation.mapper.cookText
 import com.eyther.lumbridge.features.home.generated.resources.Res
 import com.eyther.lumbridge.features.home.generated.resources.home_coming_up
 import com.eyther.lumbridge.features.home.generated.resources.home_next_any_time
-import com.eyther.lumbridge.features.home.generated.resources.home_next_cooks
 import com.eyther.lumbridge.features.home.generated.resources.home_next_day_time
 import com.eyther.lumbridge.features.home.generated.resources.home_next_detail
 import com.eyther.lumbridge.features.home.generated.resources.home_next_tonight
 import com.eyther.lumbridge.features.home.generated.resources.home_next_turn
-import com.eyther.lumbridge.features.home.generated.resources.home_next_you_cook
 import com.eyther.lumbridge.features.home.generated.resources.home_next_your_turn
 import com.eyther.lumbridge.features.home.generated.resources.home_today
 import com.eyther.lumbridge.features.home.generated.resources.home_today_chores
@@ -165,11 +164,8 @@ private fun DinnerRow(dinner: HomeNextUi.Dinner, onClick: () -> Unit) {
         glyph = Glyph.CUP,
         tone = LoomTone.PEACH,
         title = dinner.title,
-        detail = when {
-            dinner.mine -> stringResource(Res.string.home_next_you_cook)
-            dinner.cook != null -> stringResource(Res.string.home_next_cooks, dinner.cook.name)
-            else -> stringResource(Res.string.home_next_tonight)
-        },
+        detail = cookText(cook = dinner.cook, isMine = dinner.mine)
+            ?: stringResource(Res.string.home_next_tonight),
         detailColor = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick = onClick,
     ) {

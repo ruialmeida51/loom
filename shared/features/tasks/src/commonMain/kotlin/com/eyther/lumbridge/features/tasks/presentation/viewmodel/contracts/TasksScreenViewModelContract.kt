@@ -32,7 +32,7 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onNotificationEnabledChanged(value: Boolean)
 
-    abstract fun onCompletedVisibilityChanged(value: Boolean)
+    abstract fun onShowAllDoneChanged(value: Boolean)
 
     abstract fun onDismissError()
 

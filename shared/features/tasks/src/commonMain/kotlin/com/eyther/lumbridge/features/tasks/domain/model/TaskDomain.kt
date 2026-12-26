@@ -32,6 +32,9 @@ data class TaskDomain(
 ) {
     val takesTurns: Boolean = rotation.isNotEmpty()
 
+    // Finished and not coming back, so clearing may delete it.
+    val canBeCleared: Boolean = completed && recurrence == TaskRecurrenceDomain.NONE
+
     /** Whose turn comes after the current one, among [activeIds]; null without turns. */
     fun nextAssignee(activeIds: Set<String>): String? {
         if (!takesTurns) return null

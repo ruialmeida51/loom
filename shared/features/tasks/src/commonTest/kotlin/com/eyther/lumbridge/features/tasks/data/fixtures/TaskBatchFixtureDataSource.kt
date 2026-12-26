@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.onStart
 internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSource {
     val items = MutableStateFlow<AppResult<List<TaskDomain>>>(AppResult.Success(tasks.toList()))
     val removedIds = mutableListOf<String>()
+    val clearedIds = mutableListOf<String>()
     val completedIds = mutableListOf<String>()
     var failingIds = emptySet<String>()
     var changedIds = emptySet<String>()
@@ -43,6 +44,12 @@ internal class TaskBatchFixtureDataSource(vararg tasks: TaskDomain) : TaskDataSo
 
     override suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>> =
         ids.associateWith { removeTask(it) }
+
+    /** Only what was asked to be cleared; deleting by hand never lands here. */
+    override suspend fun clearTasks(ids: List<String>): Map<String, AppResult<Unit>> {
+        clearedIds += ids
+        return removeTasks(ids)
+    }
 
     override suspend fun addTask(task: TaskDomain): AppResult<Unit> {
         addedTasks += task

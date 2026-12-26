@@ -23,7 +23,7 @@ internal fun TaskPeopleChips(
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         GroupLabel(text = stringResource(Res.string.task_who))
         PersonPills(
-            nobodyLabel = stringResource(Res.string.task_anyone),
+            noPersonLabel = stringResource(Res.string.task_anyone),
             members = members,
             userId = userId,
             selectedId = assigneeId,

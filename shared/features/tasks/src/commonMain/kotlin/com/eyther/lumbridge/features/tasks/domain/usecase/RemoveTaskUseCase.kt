@@ -12,4 +12,8 @@ class RemoveTaskUseCase(
     /** Deletes several at once; the answer says by id how each went. */
     suspend fun removeAll(ids: List<String>): Map<String, AppResult<Unit>> =
         taskDataSource.removeTasks(ids)
+
+    /** Deletes the finished ones; one that was reopened meanwhile stays and says it changed. */
+    suspend fun clearAll(ids: List<String>): Map<String, AppResult<Unit>> =
+        taskDataSource.clearTasks(ids)
 }

@@ -39,7 +39,7 @@ class TaskSelectionTest {
             model.onSelectAllToggled()
             assertEquals(open + setOf("done1", "done2", "done3"), model.state.value.chosen)
             assertTrue(model.state.value.allSelected)
-            model.onCompletedVisibilityChanged(true)
+            model.onShowAllDoneChanged(true)
             assertFalse(model.state.value.allSelected)
             model.onSelectAllToggled()
             assertEquals(open + done.map { it.id }, model.state.value.chosen)
