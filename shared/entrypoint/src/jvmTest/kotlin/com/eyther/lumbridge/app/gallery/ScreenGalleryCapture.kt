@@ -177,6 +177,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("shopping-lists") { save ->
             open("shopping", "shopping_content")
+            onNodeWithTag("shopping_new_list").tap()
+            onNodeWithText("Name").performTextInput("Pharmacy")
+            onNodeWithTag("save_shopping_list").tap()
             onNodeWithTag("manage_lists").tap()
             save("shopping-lists")
         },
@@ -215,6 +218,12 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("pay-back")
             onNodeWithTag("pay_iban").tap()
             save("pay-back-iban-copied")
+        },
+        householdTour("money-accounts") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("balances_actions").tap()
+            onNodeWithText("All accounts").tap()
+            save("money-accounts")
         },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
@@ -283,10 +292,16 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         householdTour("dinner") { save ->
             openTile("dinner", "dinner_content")
             save("dinner")
-            onNodeWithTag("tab_week").tap()
-            save("dinner-week")
-            // At the weekend this week may have no empty day left.
-            onNodeWithTag("next_week").tap()
+            onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("more_dinners"))
+            save("dinner-more")
+            onNodeWithTag("earlier_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-earlier")
+            onNodeWithContentDescription("Back").tap()
+            awaitTag("later_dinners")
+            onNodeWithTag("later_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-later")
             onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(7, DateTimeUnit.DAY)}")
                 .performScrollTo()
                 .tap()
@@ -295,7 +310,6 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("dinner-meals") { save ->
             openTile("dinner", "dinner_content")
-            onNodeWithTag("tab_week").tap()
             onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
             onNodeWithTag("all_meals").tap()
             awaitTag("meals_content")

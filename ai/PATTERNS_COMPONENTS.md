@@ -43,6 +43,7 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Brief dialog footer | core DialogActions, equally weighted Cancel and Save/confirm |
 | Optional task date | tasks TaskDueDate + TaskDateUi (feature-owned) |
 | Checklist, drag to reorder | shopping row components and ShoppingReorderState (feature-owned) |
+| Pills or sheet rows in somebody's own order | core components/reorder: rememberReorderState with holdToReorder on a pill or ReorderHandle in a row; DeviceOrderStorage and inSavedOrder keep it on the device |
 
 A reusable component has no ViewModel, UseCase or route. Transient picker drafts belong to the
 component state holder; the committed value/error belongs to the owning feature VM. Core remains generic.

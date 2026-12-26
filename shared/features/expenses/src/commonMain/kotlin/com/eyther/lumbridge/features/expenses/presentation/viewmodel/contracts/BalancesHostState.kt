@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.core.domain.inSavedOrder
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginationUi
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -53,6 +54,7 @@ data class BalancesHostState(
     val preparingShare: Boolean = false,
     val account: ExpenseAccountDomain? = null,
     val accounts: List<ExpenseAccountDomain> = emptyList(),
+    val accountOrder: List<String> = emptyList(),
     val expenses: List<ExpenseDomain> = emptyList(),
     val settlements: List<SettlementDomain> = emptyList(),
     val members: List<MemberDomain> = emptyList(),
@@ -113,6 +115,7 @@ data class BalancesHostState(
             compareByDescending<ExpenseAccountDomain> { it.isDefault }
                 .thenBy { it.name.lowercase() },
         )
+        .inSavedOrder(order = accountOrder) { it.id }
         .toImmutableList()
     val archivedAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filter { it.archived }

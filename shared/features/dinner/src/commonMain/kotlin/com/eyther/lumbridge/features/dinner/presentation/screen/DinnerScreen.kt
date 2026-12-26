@@ -1,22 +1,27 @@
 package com.eyther.lumbridge.features.dinner.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.ActionProgress
+import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
-import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SegmentedTab
-import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -26,27 +31,39 @@ import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.IngredientDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
-import com.eyther.lumbridge.features.dinner.generated.resources.dinner_this_week
-import com.eyther.lumbridge.features.dinner.generated.resources.dinner_tonight
-import com.eyther.lumbridge.features.dinner.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.dinner.presentation.components.tonightItems
-import com.eyther.lumbridge.features.dinner.presentation.components.weekItems
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_all_meals
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_earlier
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_fill_for_us
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_meals_count
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_next_days
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_plan_ahead
+import com.eyther.lumbridge.features.dinner.presentation.components.DinnerDays
+import com.eyther.lumbridge.features.dinner.presentation.components.DinnerWeek
+import com.eyther.lumbridge.features.dinner.presentation.components.NeedsCard
+import com.eyther.lumbridge.features.dinner.presentation.components.TonightCard
+import com.eyther.lumbridge.features.dinner.presentation.components.noticeItems
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerActionUi
-import com.eyther.lumbridge.features.dinner.presentation.model.MealNeedsUi
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerPeriodUi
 import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.DinnerScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val TONIGHT_TAB = 0
-private const val WEEK_TAB = 1
+private val HeadingMinimumHeight = 44.dp // The same with and without its link.
 
+/**
+ * Tonight on top, the days after it below, and the way to what came before or comes later. Those
+ * other days open this page again, a week at a time.
+ */
 @Composable
 fun DinnerScreen(
     viewModel: DinnerScreenViewModelContract,
     onMeal: (mealKey: String) -> Unit,
     onMeals: () -> Unit,
+    onEarlier: () -> Unit,
+    onLater: () -> Unit,
     onPlanDay: (day: LocalDate) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -57,16 +74,45 @@ fun DinnerScreen(
             SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
         },
     ) {
-        InnerDinnerScreen(
+        if (state.period == DinnerPeriodUi.NEXT) {
+            InnerDinnerScreen(
+                book = state.book,
+                people = state.people,
+                userId = state.userId,
+                today = state.today,
+                tonight = state.tonight,
+                tonightMeal = state.tonightMeal,
+                days = state.days,
+                needs = state.needs,
+                hasEmptyDays = state.emptyDays.isNotEmpty(),
+                listName = state.list?.name,
+                loading = state.loading,
+                acting = state.acting,
+                loadError = state.loadError,
+                actionError = state.actionError,
+                onRetry = viewModel::onRefresh,
+                onDismissError = viewModel::onDismissError,
+                onCook = viewModel::onCookTonight,
+                onShuffle = viewModel::onShuffle,
+                onAddToList = viewModel::onAddToList,
+                onDay = onPlanDay,
+                onFill = viewModel::onFillDays,
+                onMeal = onMeal,
+                onMeals = onMeals,
+                onEarlier = onEarlier,
+                onLater = onLater,
+            )
+            return@PullToRefreshContentContainer
+        }
+        DinnerWeek(
             book = state.book,
             people = state.people,
             userId = state.userId,
             today = state.today,
-            tonight = state.tonight,
-            tonightMeal = state.tonightMeal,
-            tonightNeeds = state.tonightNeeds,
-            week = state.week,
-            weekNeeds = state.weekNeeds,
+            days = state.days,
+            needs = state.needs,
+            canGoBack = state.canGoBack,
+            canGoAhead = state.canGoAhead,
             hasEmptyDays = state.emptyDays.isNotEmpty(),
             listName = state.list?.name,
             loading = state.loading,
@@ -75,15 +121,10 @@ fun DinnerScreen(
             actionError = state.actionError,
             onRetry = viewModel::onRefresh,
             onDismissError = viewModel::onDismissError,
-            onCook = viewModel::onCookTonight,
-            onShuffle = viewModel::onShuffle,
-            onToggle = viewModel::onIngredientToggled,
-            onAddToList = viewModel::onAddToList,
             onWeek = viewModel::onWeekMoved,
+            onAddToList = viewModel::onAddToList,
             onDay = onPlanDay,
-            onFill = viewModel::onFillWeek,
-            onMeal = onMeal,
-            onMeals = onMeals,
+            onFill = viewModel::onFillDays,
         )
     }
 }
@@ -96,9 +137,8 @@ private fun InnerDinnerScreen(
     today: LocalDate,
     tonight: DinnerDayDomain?,
     tonightMeal: MealDomain?,
-    tonightNeeds: MealNeedsUi,
-    week: ImmutableList<LocalDate>,
-    weekNeeds: ImmutableList<IngredientDomain>,
+    days: ImmutableList<LocalDate>,
+    needs: ImmutableList<IngredientDomain>,
     hasEmptyDays: Boolean,
     listName: String?,
     loading: Boolean,
@@ -109,89 +149,132 @@ private fun InnerDinnerScreen(
     onDismissError: () -> Unit,
     onCook: () -> Unit,
     onShuffle: () -> Unit,
-    onToggle: (ingredient: IngredientDomain, atHome: Boolean) -> Unit,
     onAddToList: (ingredients: List<IngredientDomain>) -> Unit,
-    onWeek: (weeks: Int) -> Unit,
     onDay: (day: LocalDate) -> Unit,
     onFill: () -> Unit,
     onMeal: (mealKey: String) -> Unit,
     onMeals: () -> Unit,
+    onEarlier: () -> Unit,
+    onLater: () -> Unit,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(TONIGHT_TAB) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("dinner_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
-        item(key = "tabs") {
-            SegmentedTabs(
-                tabs = listOf(
-                    SegmentedTab(
-                        label = stringResource(Res.string.dinner_tonight),
-                        tag = "tab_tonight",
-                    ),
-                    SegmentedTab(
-                        label = stringResource(Res.string.dinner_this_week),
-                        tag = "tab_week",
-                    ),
-                ),
-                selectedIndex = tab,
-                onSelect = { tab = it },
+        noticeItems(
+            loadError = loadError,
+            actionError = actionError,
+            onRetry = onRetry,
+            onDismissError = onDismissError,
+        )
+        if (loading) item(key = "loading") { LoadingRows() }
+        // A failed first load has nothing to plan with.
+        if (loading || book.meals.isEmpty()) return@LazyColumn
+        item(key = "tonight") {
+            TonightCard(
+                tonight = tonight,
+                meal = tonightMeal,
+                book = book,
+                people = people,
+                userId = userId,
+                today = today,
+                acting = acting,
+                onCook = onCook,
+                onShuffle = onShuffle,
+                onChange = { onDay(today) },
+                onMeal = onMeal,
             )
         }
-        loadError?.let { message ->
-            item(key = "load_error") {
-                RetryNotice(
-                    message = message,
-                    onRetry = onRetry,
-                    retryText = stringResource(Res.string.ui_try_again),
-                )
-            }
-        }
-        actionError?.let { message ->
-            item(key = "action_error") {
-                ErrorNotice(message = message, onDismiss = onDismissError)
-            }
-        }
-        when {
-            loading -> item(key = "loading") { LoadingRows() }
-            // A failed first load has nothing to plan with.
-            book.meals.isEmpty() -> Unit
-            tab == WEEK_TAB ->
-                weekItems(
-                    week = week,
+        item(key = "next_days") {
+            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
+                NextDaysHeading(hasEmptyDays = hasEmptyDays, acting = acting, onFill = onFill)
+                DinnerDays(
+                    days = days,
                     book = book,
                     people = people,
                     userId = userId,
                     today = today,
-                    needs = weekNeeds,
-                    hasEmptyDays = hasEmptyDays,
-                    listName = listName,
-                    acting = acting,
-                    onWeek = onWeek,
                     onDay = onDay,
-                    onAddToList = onAddToList,
-                    onFill = onFill,
-                    onMeals = onMeals,
                 )
-            else ->
-                tonightItems(
-                    tonight = tonight,
-                    meal = tonightMeal,
-                    needs = tonightNeeds,
-                    book = book,
-                    people = people,
-                    userId = userId,
-                    today = today,
+            }
+        }
+        if (needs.isNotEmpty() && listName != null)
+            item(key = "needs") {
+                NeedsCard(
+                    count = needs.size,
                     listName = listName,
-                    acting = acting,
-                    onCook = onCook,
-                    onShuffle = onShuffle,
-                    onChange = { onDay(today) },
-                    onMeal = onMeal,
-                    onToggle = onToggle,
-                    onAddToList = onAddToList,
+                    loading = acting == DinnerActionUi.ADD_TO_LIST,
+                    enabled = acting == null,
+                    onAdd = { onAddToList(needs) },
+                )
+            }
+        item(key = "more_dinners") {
+            MoreDinners(
+                mealCount = book.meals.size,
+                onLater = onLater,
+                onMeals = onMeals,
+                onEarlier = onEarlier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NextDaysHeading(hasEmptyDays: Boolean, acting: DinnerActionUi?, onFill: () -> Unit) {
+    Row(
+        modifier = Modifier.heightIn(min = HeadingMinimumHeight),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GroupLabel(
+            modifier = Modifier.weight(1f),
+            text = stringResource(Res.string.dinner_next_days),
+        )
+        when {
+            acting == DinnerActionUi.FILL_DAYS -> ActionProgress()
+            hasEmptyDays ->
+                HeaderLink(
+                    modifier = Modifier.testTag("fill_days"),
+                    text = stringResource(Res.string.dinner_fill_for_us),
+                    enabled = acting == null,
+                    onClick = onFill,
                 )
         }
+    }
+}
+
+@Composable
+private fun MoreDinners(
+    mealCount: Int,
+    onLater: () -> Unit,
+    onMeals: () -> Unit,
+    onEarlier: () -> Unit,
+) {
+    GroupedSurface(Modifier.testTag("more_dinners")) {
+        NavigationRow(
+            modifier = Modifier.testTag("later_dinners"),
+            title = stringResource(Res.string.dinner_plan_ahead),
+            glyph = Glyph.CALENDAR,
+            onClick = onLater,
+        )
+        LoomDivider()
+        NavigationRow(
+            modifier = Modifier.testTag("all_meals"),
+            title = stringResource(Res.string.dinner_all_meals),
+            description = pluralStringResource(
+                Res.plurals.dinner_meals_count,
+                mealCount,
+                mealCount,
+            ),
+            glyph = Glyph.DOCUMENT,
+            onClick = onMeals,
+        )
+        LoomDivider()
+        NavigationRow(
+            modifier = Modifier.testTag("earlier_dinners"),
+            title = stringResource(Res.string.dinner_earlier),
+            glyph = Glyph.CLOCK,
+            onClick = onEarlier,
+        )
     }
 }

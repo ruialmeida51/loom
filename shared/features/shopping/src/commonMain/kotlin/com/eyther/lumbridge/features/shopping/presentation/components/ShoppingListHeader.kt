@@ -26,6 +26,7 @@ internal fun ShoppingListHeader(
     selectedListId: String,
     actionsEnabled: Boolean,
     onSelect: (listId: String) -> Unit,
+    onReorder: (listIds: List<String>) -> Unit,
     onManage: () -> Unit,
     onCreate: () -> Unit,
     onFavorites: () -> Unit,
@@ -62,6 +63,7 @@ internal fun ShoppingListHeader(
             lists = lists,
             selectedListId = selectedListId,
             onSelect = onSelect,
+            onReorder = onReorder,
             onCreate = onCreate,
         )
     }

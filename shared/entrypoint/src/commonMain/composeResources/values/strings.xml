@@ -27,6 +27,8 @@
     <string name="flow_admin">Loom admin</string>
     <string name="toolbar_dinner">What’s for dinner?</string>
     <string name="toolbar_all_meals">All meals</string>
+    <string name="toolbar_earlier_dinners">Earlier dinners</string>
+    <string name="toolbar_later_dinners">Plan further ahead</string>
     <string name="toolbar_new_meal">New meal</string>
     <string name="toolbar_edit_meal">Edit meal</string>
     <string name="toolbar_savings">Savings goals</string>

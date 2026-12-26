@@ -269,4 +269,5 @@
     <string name="bill_monthly_pays">Every month, %1$s pays</string>
     <string name="already_saved">This was already saved before Loom closed. Check it, as later changes may be missing.</string>
     <string name="already_saved_photo">This was already saved before Loom closed. Check it, as later changes and the photo may be missing.</string>
+    <string name="account_order_note">The order is only for this phone</string>
 </resources>
