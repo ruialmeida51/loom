@@ -70,11 +70,11 @@ data class HomeState(
         )
     }
 
-    // Null until tasks load, so the greeting never claims a free day too early.
-    val choresLeft: Int? = taskItems?.count { task ->
+    // Late ones included, however many of them fit the page.
+    val choresLeft: Int = taskItems.orEmpty().count { task ->
         task.dueAt?.let { dueDate(dueAt = it) <= date } == true
     }
-    val next: ImmutableList<HomeNextUi> = homeNextUi(
+    val next: HomeNextUi = homeNextUi(
         tasks = taskItems.orEmpty(),
         bill = nextBill,
         dinner = dinner,

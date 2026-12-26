@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
@@ -24,6 +25,8 @@ import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.math.abs
+import com.eyther.lumbridge.core.domain.today
+import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -48,19 +51,17 @@ class TasksUiTest {
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
             onNodeWithText("Fix hallway lamp completed").assertExists()
-            onNodeWithContentDescription("Fix hallway lamp").assertDoesNotExist()
-            // The completion snackbar can sit over the Completed header; let it clear first.
+            // The completion snackbar can sit over the done chores; let it clear first.
             waitUntil(timeoutMillis = 6_000) {
                 onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
             }
-            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_completed"))
-            onNodeWithTag("tasks_completed").performClick()
-            // Completed rows are lazy: scroll the list until the reopened task is composed.
+            onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("tasks_done"))
+            // Done rows are lazy: scroll the list until the finished task is composed.
             onNodeWithTag("tasks_content")
                 .performScrollToNode(hasContentDescription("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").performClick()
             onNodeWithText("Fix hallway lamp reopened").assertExists()
-            onNodeWithTag("tasks_completed").assertDoesNotExist()
+            onNodeWithTag("tasks_done").assertDoesNotExist()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Fix hallway lamp"))
             onNodeWithContentDescription("Fix hallway lamp").assertIsDisplayed()
             capture("tasks-light")
@@ -132,15 +133,49 @@ class TasksUiTest {
         }
 
     @Test
-    fun planHoldsChoresAndNoBills() =
+    fun planAlsoTellsTheDinnerOfTheDayAndOpensIt() =
         runSkikoComposeUiTest(size = Size(440f, 1800f)) {
             startApp()
             onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
-            onNodeWithText("Water the plants").assertIsDisplayed()
-            onNodeWithText("Internet").assertDoesNotExist()
-            onNodeWithText("Bills").assertDoesNotExist()
-            capture("plan-chores")
+            val dinner = "plan_dinner_${today("Europe/Lisbon")}"
+            onNodeWithTag(dinner).assertIsDisplayed()
+            onNodeWithText("Alex cooks").assertExists()
+            capture("plan-dinner")
+
+            onNodeWithTag("plan_person_You").performClick()
+            onNodeWithTag(dinner).assertDoesNotExist()
+            onNodeWithTag("plan_person_Alex").performClick()
+            onNodeWithTag("tasks_select").performClick()
+            onNodeWithTag(dinner).assertIsNotEnabled()
+            onNodeWithTag("tasks_selection_close").performClick()
+
+            onNodeWithTag(dinner).performClick()
+            awaitLoadedDestination("dinner_content")
+        }
+
+    @Test
+    fun aBillShowsOnTheDayItIsDueAndOpensMoneysBills() =
+        runSkikoComposeUiTest(size = Size(440f, 1400f)) {
+            startApp()
+            onNodeWithTag("navigation_plan").performClick()
+            awaitLoadedDestination("tasks_content")
+            // The sample bill comes a month from today.
+            val today = today("Europe/Lisbon")
+            val due = MonthlyRecurrenceDomain.nextAfter(date = today, anchorDay = today.day)
+            onNodeWithTag("calendar_toggle").performClick()
+            onNodeWithTag("calendar_next").performClick()
+            onNodeWithTag("calendar_day_$due").performClick()
+            onNodeWithTag("plan_bill_Internet").assertIsDisplayed()
+            onNodeWithText("€39.90").assertExists()
+            capture("plan-bill")
+
+            onNodeWithTag("plan_person_Alex").performClick()
+            onNodeWithTag("plan_bill_Internet").assertDoesNotExist()
+            onNodeWithTag("plan_person_no_person").performClick()
+            onNodeWithTag("plan_bill_Internet").performClick()
+            awaitLoadedDestination("expenses_content")
+            onNodeWithTag("money_bills").assertIsSelected()
         }
 
     private fun SkikoComposeUiTest.startApp(theme: String = "LIGHT") {

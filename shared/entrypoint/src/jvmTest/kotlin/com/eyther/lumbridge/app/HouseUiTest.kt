@@ -5,14 +5,17 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
@@ -63,6 +66,39 @@ class HouseUiTest {
                 onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithTag("success_snackbar").assertIsDisplayed()
+        }
+
+    @Test
+    fun yourOwnFaceOpensYourPageAndSomeoneElsesOpensTheirs() =
+        runSkikoComposeUiTest(size = Size(440f, 860f)) {
+            openHouse()
+            onNodeWithTag("house_person_${DemoHouseholdStore.USER}").performClick()
+            awaitLoadedDestination("account_content")
+            onNodeWithContentDescription("Back").performClick()
+            awaitLoadedDestination("house_content")
+            onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").performClick()
+            awaitLoadedDestination("member_profile")
+        }
+
+    @Test
+    fun everyOtherTabHasYourPictureInItsHeading() =
+        runSkikoComposeUiTest(size = Size(320f, 740f), density = Density(1f, fontScale = 1.6f)) {
+            openHouse()
+            listOf(
+                "shopping" to "shopping_content",
+                "plan" to "tasks_content",
+                "money" to "expenses_content",
+            ).forEach { (tab, content) ->
+                onNodeWithTag("navigation_$tab").performClick()
+                awaitLoadedDestination(content)
+                onNodeWithTag("open_my_account")
+                    .assertIsDisplayed()
+                    .assertWidthIsAtLeast(48.dp)
+                    .performClick()
+                awaitLoadedDestination("account_content")
+                onNodeWithContentDescription("Back").performClick()
+                awaitLoadedDestination(content)
+            }
         }
 
     @Test

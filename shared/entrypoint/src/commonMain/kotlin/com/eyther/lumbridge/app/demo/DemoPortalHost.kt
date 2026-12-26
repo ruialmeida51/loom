@@ -17,6 +17,7 @@ import com.eyther.lumbridge.app.demo.data.DemoDiagnosticsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoDinnerDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExchangeRateDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseAccountDataSource
+import com.eyther.lumbridge.app.demo.data.DemoExpenseAccountOrderDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoExpenseReceiptDataSource
 import com.eyther.lumbridge.app.demo.data.DemoFeedDataSource
@@ -34,6 +35,7 @@ import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSavingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingDataSource
+import com.eyther.lumbridge.app.demo.data.DemoShoppingListOrderDataSource
 import com.eyther.lumbridge.app.demo.data.DemoShoppingSelectionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoStarterMealsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoTaskDataSource
@@ -123,8 +125,12 @@ internal fun DemoPortalHost(
                     analyticsDataSource = analytics,
                     shoppingDataSource = DemoShoppingDataSource(store = store),
                     shoppingSelectionDataSource = DemoShoppingSelectionDataSource(store = store),
+                    shoppingListOrderDataSource = DemoShoppingListOrderDataSource(store = store),
                     taskDataSource = DemoTaskDataSource(store = store),
                     expenseAccountDataSource = DemoExpenseAccountDataSource(store = store),
+                    expenseAccountOrderDataSource = DemoExpenseAccountOrderDataSource(
+                        store = store,
+                    ),
                     expenseDataSource = DemoExpenseDataSource(store = store),
                     expenseReceiptDataSource = DemoExpenseReceiptDataSource(store = store),
                     recurringExpenseDataSource = DemoRecurringExpenseDataSource(store = store),
@@ -179,23 +185,25 @@ internal fun DemoPortalHost(
             onRedirectHandled = hostViewModel::onNavigationHandled,
         )
         var showHomes by remember { mutableStateOf(false) }
-        val portalToolbar: @Composable () -> Unit = {
+        val openAccount = { navigator.navigateTo(PortalDestination.Account) }
+        val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
+            AccountAvatarButton(
+                userId = store.context.userId,
+                avatarPath = accountState.profile?.avatarPath,
+                nickname = accountState.profile?.nickname.orEmpty(),
+                loadingProfile = accountState.loading,
+                onAccount = openAccount,
+            )
+        }
+        val portalToolbar: @Composable () -> Unit = {
             val householdPicture by store.picturePath.collectAsState()
             PortalToolbar(
                 householdId = store.context.id,
                 householdPicturePath = householdPicture,
                 householdName = store.context.name,
                 onHousehold = { showHomes = true },
-                accountAction = {
-                    AccountAvatarButton(
-                        userId = store.context.userId,
-                        avatarPath = accountState.profile?.avatarPath,
-                        nickname = accountState.profile?.nickname.orEmpty(),
-                        loadingProfile = accountState.loading,
-                        onAccount = { navigator.navigateTo(PortalDestination.Account) },
-                    )
-                },
+                accountAction = accountAction,
             )
         }
         val controller = rememberBottomSheetController()
@@ -241,6 +249,8 @@ internal fun DemoPortalHost(
                                     HouseholdHost(
                                         context = store.context,
                                         portalToolbar = portalToolbar,
+                                        accountAction = accountAction,
+                                        onAccount = openAccount,
                                         onSwitchHousehold = { showHomes = true },
                                         onHouseholdExited = { _, _ ->
                                             val next = stores.values.firstOrNull { it.isMine() }

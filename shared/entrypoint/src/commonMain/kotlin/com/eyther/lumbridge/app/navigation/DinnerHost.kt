@@ -22,6 +22,7 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBot
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.features.dinner.presentation.model.DinnerPeriodUi
 import com.eyther.lumbridge.features.dinner.presentation.screen.DinnerScreen
 import com.eyther.lumbridge.features.dinner.presentation.screen.MealFormScreen
 import com.eyther.lumbridge.features.dinner.presentation.screen.MealScreen
@@ -34,18 +35,22 @@ import com.eyther.lumbridge.features.dinner.presentation.viewmodel.contracts.Mea
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_all_meals
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_dinner
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_earlier_dinners
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_edit_meal
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_later_dinners
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_new_meal
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Tonight and the week, every meal, one meal, and the form that changes it. */
+/** The dinner page, the dinners before and after it, every meal, one meal and its form. */
 @Composable
 internal fun DinnerHost(onBack: () -> Unit) {
     val state = rememberNavigationState(startRoot = DinnerDestination.Overview) {
         subclass(DinnerDestination.Overview::class)
+        subclass(DinnerDestination.Earlier::class)
+        subclass(DinnerDestination.Later::class)
         subclass(DinnerDestination.Meals::class)
         subclass(DinnerDestination.Meal::class)
         subclass(DinnerDestination.MealForm::class)
@@ -78,19 +83,35 @@ internal fun DinnerHost(onBack: () -> Unit) {
         ) {
             HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
                 when (key) {
-                    DinnerDestination.Overview -> {
-                        val viewModel: DinnerScreenViewModelContract = koinViewModel()
+                    DinnerDestination.Overview,
+                    DinnerDestination.Earlier,
+                    DinnerDestination.Later -> {
+                        val period = when (key) {
+                            DinnerDestination.Earlier -> DinnerPeriodUi.EARLIER
+                            DinnerDestination.Later -> DinnerPeriodUi.LATER
+                            else -> DinnerPeriodUi.NEXT
+                        }
+                        val isRoot = period == DinnerPeriodUi.NEXT
+                        val viewModel = dinnerViewModel(period = period)
                         val dinnerState by viewModel.state.platformCollectAsStateOnStart()
                         FlowScaffold(
-                            title = stringResource(Res.string.toolbar_dinner),
-                            onBack = onBack,
+                            title = stringResource(
+                                when (period) {
+                                    DinnerPeriodUi.NEXT -> Res.string.toolbar_dinner
+                                    DinnerPeriodUi.EARLIER -> Res.string.toolbar_earlier_dinners
+                                    DinnerPeriodUi.LATER -> Res.string.toolbar_later_dinners
+                                },
+                            ),
+                            onBack = if (isRoot) onBack else navigator::goBack,
                             backEnabled = !dinnerState.busy,
-                            actions = addMeal,
+                            actions = if (isRoot) addMeal else ({}),
                         ) {
                             DinnerScreen(
                                 viewModel = viewModel,
                                 onMeal = { navigator.navigateTo(DinnerDestination.Meal(it)) },
                                 onMeals = { navigator.navigateTo(DinnerDestination.Meals) },
+                                onEarlier = { navigator.navigateTo(DinnerDestination.Earlier) },
+                                onLater = { navigator.navigateTo(DinnerDestination.Later) },
                                 onPlanDay = { day ->
                                     hostViewModel.onPlanDay(
                                         day = day,
@@ -187,3 +208,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun dinnerViewModel(period: DinnerPeriodUi): DinnerScreenViewModelContract =
+    koinViewModel { parametersOf(DinnerScreenViewModelContract.Params(period = period)) }

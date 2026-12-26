@@ -9,6 +9,7 @@ import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesData
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExchangeRateDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
+import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountOrderDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseReceiptDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.MemberAccountPositionDataSource
@@ -24,6 +25,7 @@ import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSourc
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
+import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrderDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingSelectionDataSource
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.wishlists.domain.datasource.WishlistsDataSource
@@ -40,8 +42,10 @@ class ProvidedHouseholdDataSourceModule(
     private val analyticsDataSource: AnalyticsDataSource,
     private val shoppingSelectionDataSource: ShoppingSelectionDataSource,
     private val shoppingDataSource: ShoppingDataSource,
+    private val shoppingListOrderDataSource: ShoppingListOrderDataSource,
     private val taskDataSource: TaskDataSource,
     private val expenseAccountDataSource: ExpenseAccountDataSource,
+    private val expenseAccountOrderDataSource: ExpenseAccountOrderDataSource,
     private val expenseDataSource: ExpenseDataSource,
     private val expenseReceiptDataSource: ExpenseReceiptDataSource,
     private val recurringExpenseDataSource: RecurringExpenseDataSource,
@@ -87,6 +91,10 @@ class ProvidedHouseholdDataSourceModule(
 
     @Single fun provideShoppingDataSource(): ShoppingDataSource = shoppingDataSource
 
+    @Single
+    fun provideShoppingListOrderDataSource(): ShoppingListOrderDataSource =
+        shoppingListOrderDataSource
+
     @Single fun provideTaskDataSource(): TaskDataSource = taskDataSource
 
     @Single
@@ -94,6 +102,10 @@ class ProvidedHouseholdDataSourceModule(
 
     @Single
     fun provideExpenseReceiptDataSource(): ExpenseReceiptDataSource = expenseReceiptDataSource
+
+    @Single
+    fun provideExpenseAccountOrderDataSource(): ExpenseAccountOrderDataSource =
+        expenseAccountOrderDataSource
 
     @Single fun provideExpenseDataSource(): ExpenseDataSource = expenseDataSource
 

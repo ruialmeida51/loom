@@ -108,4 +108,8 @@
     <string name="icon_music">Música</string>
     <string name="icon_sound">Som</string>
     <string name="icon_undo">Anular</string>
+    <string name="move_earlier">Mover para antes</string>
+    <string name="move_later">Mover para depois</string>
+    <string name="reorder_item">Reordenar %1$s</string>
+    <string name="icon_search">Procurar</string>
 </resources>

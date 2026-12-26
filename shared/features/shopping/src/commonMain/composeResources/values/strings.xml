@@ -94,4 +94,5 @@
       <item quantity="other">%1$d in the basket</item>
   </plurals>
   <string name="item_add">Add</string>
+    <string name="lists_order_note">The order is only for this phone</string>
 </resources>

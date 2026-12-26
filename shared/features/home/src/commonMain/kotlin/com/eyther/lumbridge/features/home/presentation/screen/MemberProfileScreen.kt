@@ -21,11 +21,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.IconTile
+import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
@@ -40,15 +43,16 @@ import com.eyther.lumbridge.features.home.generated.resources.house_owner
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_from_account
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_gone
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_payment
+import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_payment_detail
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_tasks
+import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_tasks_detail
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes_you
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_payment
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled
+import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled_detail
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_tasks
-import com.eyther.lumbridge.features.home.generated.resources.member_profile_you
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_you_owe
-import com.eyther.lumbridge.features.home.generated.resources.member_profile_your_tasks
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HomeTaskRow
 import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
@@ -58,6 +62,7 @@ import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 private val ProfileAvatarSize = 104.dp
+private val RowTileSize = 40.dp // As in the rows of the cards below.
 
 /**
  * A housemate's profile from household details: their picture, how to pay them, where they stand
@@ -73,7 +78,6 @@ fun MemberProfileScreen(viewModel: MemberProfileScreenViewModelContract, onTasks
             name = profile?.member?.name.orEmpty(),
             avatarPath = profile?.member?.avatarPath,
             isOwner = profile?.member?.isOwner == true,
-            isCurrentUser = state.isCurrentUser,
             loading = state.loading,
             missing = state.missing,
             error = state.loadError,
@@ -92,7 +96,6 @@ private fun InnerMemberProfileScreen(
     name: String,
     avatarPath: String?,
     isOwner: Boolean,
-    isCurrentUser: Boolean,
     loading: Boolean,
     missing: Boolean,
     error: TextResource?,
@@ -117,7 +120,7 @@ private fun InnerMemberProfileScreen(
             }
         }
         when {
-            loading -> item(key = "loading") { LoadingRows(rows = 4) }
+            loading -> item(key = "loading") { LoadingCard() }
             missing ->
                 item(key = "missing") {
                     Text(
@@ -133,7 +136,6 @@ private fun InnerMemberProfileScreen(
                         name = name,
                         avatarPath = avatarPath,
                         isOwner = isOwner,
-                        isCurrentUser = isCurrentUser,
                     )
                 }
                 item(key = "balance") {
@@ -144,17 +146,9 @@ private fun InnerMemberProfileScreen(
                         settlements = settlements,
                     )
                 }
-                if (!isCurrentUser)
-                    item(key = "payment") {
-                        PaymentSection(name = name, payOptions = payOptions)
-                    }
+                item(key = "payment") { PaymentSection(name = name, payOptions = payOptions) }
                 item(key = "tasks") {
-                    TasksSection(
-                        name = name,
-                        isCurrentUser = isCurrentUser,
-                        tasks = tasks,
-                        onTasks = onTasks,
-                    )
+                    TasksSection(name = name, tasks = tasks, onTasks = onTasks)
                 }
             }
         }
@@ -167,7 +161,6 @@ private fun ProfileHeader(
     name: String,
     avatarPath: String?,
     isOwner: Boolean,
-    isCurrentUser: Boolean,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -183,7 +176,7 @@ private fun ProfileHeader(
         )
         Text(
             modifier = Modifier.semantics { heading() },
-            text = if (isCurrentUser) stringResource(Res.string.member_profile_you) else name,
+            text = name,
             style = MaterialTheme.typography.headlineLarge,
         )
         Text(
@@ -215,15 +208,23 @@ private fun BalanceSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            MemberAvatar(memberId = memberId, name = name, picturePath = avatarPath)
+            if (settlements.isEmpty())
+                IconTile(
+                    glyph = Glyph.MONEY,
+                    size = RowTileSize,
+                    tone = LoomTone.MINT,
+                    raised = true,
+                )
+            else
+                MemberAvatar(memberId = memberId, name = name, picturePath = avatarPath)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             ) {
                 if (settlements.isEmpty())
-                    Text(
-                        text = stringResource(Res.string.member_profile_settled),
-                        style = MaterialTheme.typography.titleMedium,
+                    RowText(
+                        title = stringResource(Res.string.member_profile_settled),
+                        detail = stringResource(Res.string.member_profile_settled_detail),
                     )
                 settlements.forEach { settlement -> SettlementRow(settlement = settlement) }
             }
@@ -250,14 +251,11 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = text, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = stringResource(Res.string.member_profile_from_account),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        RowText(
+            modifier = Modifier.weight(1f),
+            title = text,
+            detail = stringResource(Res.string.member_profile_from_account),
+        )
         Text(
             text = settlement.amount,
             style = MaterialTheme.typography.titleLarge,
@@ -266,6 +264,18 @@ private fun SettlementRow(settlement: MemberSettlementUi) {
                 settlement.toIsYou -> LoomColors.positive
                 else -> MaterialTheme.colorScheme.onSurface
             },
+        )
+    }
+}
+
+@Composable
+private fun RowText(title: String, detail: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -283,41 +293,53 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
                 hint = null,
             )
         else
-            Text(
-                stringResource(Res.string.member_profile_no_payment, name),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            GroupedSurface(modifier = Modifier.testTag("member_no_payment")) {
+                Row(
+                    modifier = Modifier.padding(
+                        horizontal = LoomSpacing.content,
+                        vertical = LoomSpacing.medium,
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+                ) {
+                    IconTile(
+                        glyph = Glyph.MONEY,
+                        size = RowTileSize,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    RowText(
+                        title = stringResource(Res.string.member_profile_no_payment),
+                        detail = stringResource(Res.string.member_profile_no_payment_detail, name),
+                    )
+                }
+            }
     }
 }
 
 @Composable
 private fun TasksSection(
     name: String,
-    isCurrentUser: Boolean,
     tasks: ImmutableList<HomeTaskUi>,
     onTasks: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(
-            text = if (isCurrentUser) {
-                stringResource(Res.string.member_profile_your_tasks)
-            } else {
-                stringResource(Res.string.member_profile_tasks, name)
-            },
-        )
-        if (tasks.isEmpty())
-            Text(
-                stringResource(Res.string.member_profile_no_tasks),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        else
-            GroupedSurface(modifier = Modifier.testTag("member_tasks")) {
-                tasks.forEachIndexed { index, task ->
-                    if (index > 0) LoomDivider()
-                    HomeTaskRow(task = task, onClick = onTasks)
-                }
+        GroupLabel(text = stringResource(Res.string.member_profile_tasks, name))
+        GroupedSurface(modifier = Modifier.testTag("member_tasks")) {
+            if (tasks.isEmpty())
+                NavigationRow(
+                    title = stringResource(Res.string.member_profile_no_tasks),
+                    description = stringResource(
+                        Res.string.member_profile_no_tasks_detail,
+                        name,
+                    ),
+                    glyph = Glyph.TASKS,
+                    glyphTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = onTasks,
+                )
+            tasks.forEachIndexed { index, task ->
+                if (index > 0) LoomDivider()
+                HomeTaskRow(task = task, onClick = onTasks)
             }
+        }
     }
 }

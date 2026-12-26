@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
@@ -35,20 +34,17 @@ import com.eyther.lumbridge.features.home.generated.resources.home_news_empty
 import com.eyther.lumbridge.features.home.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.home.presentation.components.HomeFirstSteps
 import com.eyther.lumbridge.features.home.presentation.components.HomeHero
-import com.eyther.lumbridge.features.home.presentation.components.HomeNextCard
+import com.eyther.lumbridge.features.home.presentation.components.HomeNext
 import com.eyther.lumbridge.features.home.presentation.components.HomeNextLoading
 import com.eyther.lumbridge.features.home.presentation.components.HomeTiles
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
-
-// Tighter than the shared section gap: Home's blocks are cards that read as one overview.
-private val HomeSectionSpacing = 12.dp
 
 @Composable
 fun HomeScreen(
@@ -83,7 +79,8 @@ fun HomeScreen(
             date = state.date,
             choresLeft = state.choresLeft,
             firstSteps = state.firstSteps,
-            next = state.next,
+            dueToday = state.next.dueToday,
+            comingUp = state.next.comingUp,
             tasksLoading = state.tasksLoading,
             tasksRefreshing = state.tasksRefreshing,
             tasksError = state.tasksError,
@@ -123,9 +120,10 @@ fun HomeScreen(
 private fun InnerHomeScreen(
     greeting: HomeGreetingUi,
     date: LocalDate,
-    choresLeft: Int?,
+    choresLeft: Int,
     firstSteps: ImmutableList<HomeFirstStepUi>,
-    next: ImmutableList<HomeNextUi>,
+    dueToday: ImmutableList<HomeNextRowUi>,
+    comingUp: ImmutableList<HomeNextRowUi>,
     tasksLoading: Boolean,
     tasksRefreshing: Boolean,
     tasksError: TextResource?,
@@ -162,13 +160,12 @@ private fun InnerHomeScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("home_content"),
         contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
-        verticalArrangement = Arrangement.spacedBy(HomeSectionSpacing),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         item(key = "hero") {
             HomeHero(
                 greeting = greeting,
                 date = date,
-                choresLeft = choresLeft,
                 firstStepCount = firstSteps.size,
             )
         }
@@ -184,14 +181,16 @@ private fun InnerHomeScreen(
         when {
             firstDay -> Unit
             tasksLoading -> item(key = "next_loading") { HomeNextLoading() }
-            next.isNotEmpty() ->
+            dueToday.isNotEmpty() || comingUp.isNotEmpty() ->
                 item(key = "next") {
                     RefreshSkeletonContent(
                         isRefreshing = tasksRefreshing,
                         skeleton = { HomeNextLoading(Modifier.fillMaxSize()) },
                     ) {
-                        HomeNextCard(
-                            next = next,
+                        HomeNext(
+                            dueToday = dueToday,
+                            comingUp = comingUp,
+                            choresLeft = choresLeft,
                             onPlan = onPlan,
                             onBills = onBills,
                             onDinner = onDinner,

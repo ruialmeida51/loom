@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerCursorDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerPageDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
+import com.eyther.lumbridge.features.expenses.domain.model.LedgerSearchDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
@@ -92,19 +93,35 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         after: LedgerCursorDomain,
         limit: Int,
     ): AppResult<LedgerPageDomain> = safeCall {
+        page(accountId = accountId, limit = limit) { it.isAfter(cursor = after) }
+    }
+
+    override suspend fun searchLedger(
+        accountId: String,
+        search: LedgerSearchDomain,
+        after: LedgerCursorDomain?,
+        limit: Int,
+    ): AppResult<LedgerPageDomain> = safeCall {
+        page(accountId = accountId, limit = limit) { record ->
+            search.matches(record = record) && (after == null || record.isAfter(cursor = after))
+        }
+    }
+
+    private fun page(
+        accountId: String,
+        limit: Int,
+        includes: (record: LedgerRecordDomain) -> Boolean,
+    ): LedgerPageDomain =
         LedgerPageDomain.merge(
             expenses = accountExpenses(expenses = store.expenses.value, accountId = accountId)
-                .filter {
-                    LedgerRecordDomain.Purchase(expense = it).isAfter(cursor = after)
-                },
+                .filter { includes(LedgerRecordDomain.Purchase(expense = it)) },
             settlements = accountSettlements(
                 settlements = store.settlements.value,
                 accountId = accountId,
             )
-                .filter { LedgerRecordDomain.Repayment(settlement = it).isAfter(cursor = after) },
+                .filter { includes(LedgerRecordDomain.Repayment(settlement = it)) },
             limit = limit,
         )
-    }
 
     private fun accountExpenses(
         expenses: List<ExpenseDomain>,

@@ -261,7 +261,8 @@ private fun taskPeopleText(row: TaskRowUi, userId: String, namesAssignee: Boolea
     val next = row.next?.let { if (it.id == userId) you else it.name }
     return when {
         row.assigneeMissing -> stringResource(Res.string.task_former_member)
-        assignee == null -> stringResource(Res.string.task_nobody_yet)
+        assignee == null ->
+            if (row.task.completed) null else stringResource(Res.string.task_nobody_yet)
         !namesAssignee ->
             if (next == null) null else stringResource(Res.string.task_takes_turns)
         next == null -> if (row.isMine) you else assignee.name

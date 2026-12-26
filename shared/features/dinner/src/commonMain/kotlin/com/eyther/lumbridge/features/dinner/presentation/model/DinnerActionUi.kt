@@ -4,6 +4,6 @@ package com.eyther.lumbridge.features.dinner.presentation.model
 enum class DinnerActionUi {
     COOK,
     ADD_TO_LIST,
-    FILL_WEEK,
+    FILL_DAYS,
     DELETE,
 }

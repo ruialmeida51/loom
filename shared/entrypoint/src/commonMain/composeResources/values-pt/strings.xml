@@ -21,12 +21,15 @@
     <string name="bill_edit_title">Editar despesa fixa</string>
     <string name="toolbar_balances">Saldos</string>
     <string name="toolbar_settle_up">Acertar contas</string>
+    <string name="toolbar_search_expenses">Procurar despesas</string>
     <string name="toolbar_share">Partilhar</string>
     <string name="household_details">Detalhes da casa</string>
     <string name="flow_you">Tu</string>
     <string name="flow_admin">Administração do Loom</string>
     <string name="toolbar_dinner">O que é o jantar?</string>
     <string name="toolbar_all_meals">Todos os pratos</string>
+    <string name="toolbar_earlier_dinners">Jantares anteriores</string>
+    <string name="toolbar_later_dinners">Planear mais à frente</string>
     <string name="toolbar_new_meal">Novo prato</string>
     <string name="toolbar_edit_meal">Editar prato</string>
     <string name="toolbar_savings">Objetivos de poupança</string>

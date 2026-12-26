@@ -18,22 +18,31 @@ import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.household.data.network.selectHouseholdRows
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.PostgrestFilterBuilder
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 class CommonDinnerDataSource(
     private val access: SupabaseAccess,
     private val context: HouseholdContextDomain,
 ) : DinnerDataSource {
-    override fun stream(): Flow<AppResult<DinnerBookDomain>> =
+    override fun stream(dates: ClosedRange<LocalDate>?): Flow<AppResult<DinnerBookDomain>> =
         access
             .watch {
                 coroutineScope {
                     val meals = async { rows<MealResponse>(table = "dinner_meals") }
-                    val days = async { rows<DinnerDayResponse>(table = "dinner_days") }
+                    val days = async {
+                        rows<DinnerDayResponse>(table = "dinner_days") {
+                            dates?.let {
+                                gte("day", it.start.toString())
+                                lte("day", it.endInclusive.toString())
+                            }
+                        }
+                    }
                     DinnerBookDomain(
                         meals = meals.await().map { it.toDomain() },
                         days = days.await().map { it.toDomain() },
@@ -85,6 +94,9 @@ class CommonDinnerDataSource(
             Unit
         }
 
-    private suspend inline fun <reified T> rows(table: String): List<T> =
-        access.selectHouseholdRows<T>(table = table, householdId = context.id)
+    private suspend inline fun <reified T> rows(
+        table: String,
+        crossinline where: PostgrestFilterBuilder.() -> Unit = {},
+    ): List<T> =
+        access.selectHouseholdRows<T>(table = table, householdId = context.id, where = where)
 }

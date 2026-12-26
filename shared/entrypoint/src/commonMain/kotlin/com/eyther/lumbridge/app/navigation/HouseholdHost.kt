@@ -48,10 +48,16 @@ import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * The tabs of one household. [accountAction] is the way to the user's own page, at the end of every
+ * tab's heading; [onAccount] opens the same page from their face in House.
+ */
 @Composable
 fun HouseholdHost(
     context: HouseholdContextDomain,
     portalToolbar: @Composable () -> Unit,
+    accountAction: @Composable () -> Unit,
+    onAccount: () -> Unit,
     onSwitchHousehold: () -> Unit,
     onHouseholdExited: (householdId: String, explicit: Boolean) -> Unit,
 ) {
@@ -172,9 +178,13 @@ fun HouseholdHost(
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
-                        ShoppingPage(onShown = { showTabs = true })
+                        ShoppingPage(
+                            accountAction = accountAction,
+                            onShown = { showTabs = true },
+                        )
                     HouseholdDestination.Balances ->
                         BalancesHost(
+                            accountAction = accountAction,
                             redirectTo = hostState.redirectTo,
                             onRedirectHandled = hostViewModel::onNavigationHandled,
                             onRootChanged = { showTabs = it },
@@ -182,7 +192,10 @@ fun HouseholdHost(
                     HouseholdDestination.Tasks ->
                         TasksPage(
                             context = context,
+                            accountAction = accountAction,
                             onShown = { showTabs = true },
+                            onDinner = hostViewModel::onOpenDinner,
+                            onBills = hostViewModel::onOpenBills,
                         )
                     HouseholdDestination.More ->
                         MoreHost(
@@ -191,6 +204,7 @@ fun HouseholdHost(
                             },
                             context = context,
                             onSwitchHousehold = onSwitchHousehold,
+                            onAccount = onAccount,
                             onRootChanged = { showTabs = it },
                             onTasks = { navigator.navigateTo(HouseholdDestination.Tasks) },
                             redirectTo = hostState.redirectTo,

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -34,7 +35,7 @@ class ChoreTurnsUiTest {
         }
 
     @Test
-    fun aNewChoreCanTakeTurnsAndMineShowsOnlyYours() =
+    fun aNewChoreCanTakeTurnsAndThePillsShowOnePersonsChores() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
             onNodeWithTag("add_task").performClick()
@@ -46,10 +47,17 @@ class ChoreTurnsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Every week, takes turns").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("tasks_filter_mine").performClick()
+            onNodeWithTag("plan_person_no_person").assertIsSelected()
+            onNodeWithTag("plan_person_You").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty()
             }
+            onNodeWithText("Clean the bathroom").assertExists()
+            capture("plan-person")
+            onNodeWithTag("plan_person_Alex").performClick()
+            onNodeWithText("Take the recycling out").assertExists()
+            onNodeWithText("Clean the bathroom").assertDoesNotExist()
+            onNodeWithTag("plan_person_no_person").performClick()
             onNodeWithText("Clean the bathroom").assertExists()
         }
 

@@ -7,9 +7,13 @@ import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
 
 class DemoDinnerDataSource(private val store: DemoHouseholdStore) : DinnerDataSource {
-    override fun stream() = store.dinner.map { AppResult.Success(it) }
+    override fun stream(dates: ClosedRange<LocalDate>?) = store.dinner.map { book ->
+        val days = book.days.filter { dates == null || it.day in dates }
+        AppResult.Success(book.copy(days = days))
+    }
 
     override suspend fun saveMeal(meal: MealDomain) = safeCall {
         val saved = meal.copy(version = meal.version + 1, tags = emptyList())

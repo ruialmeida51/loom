@@ -6,14 +6,13 @@ import com.eyther.lumbridge.features.feed.domain.model.ArticleDomain
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceStatusUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -21,7 +20,7 @@ import kotlinx.datetime.LocalDate
 class HomeOverviewTest {
 
     @Test
-    fun whatIsNextMixesChoresAndTheBillByDay() {
+    fun todayIsKeptApartFromChoresAndBillsStillToCome() {
         val home = home(
             tasks = listOf(
                 task(id = "late", dueAt = "2026-12-20T10:00:00Z"),
@@ -32,38 +31,46 @@ class HomeOverviewTest {
             nextBill = bill(nextOn = "2026-12-23"),
         )
 
+        assertEquals(listOf("late"), home.next.dueToday.map { it.name() })
         assertEquals(
-            listOf("late", "tomorrow", "Internet", "next week"),
-            home.next.map { next ->
-                when (next) {
-                    is HomeNextUi.Chore -> next.task.title
-                    is HomeNextUi.Bill -> next.title
-                    is HomeNextUi.Dinner -> error("Nothing is planned for tonight.")
-                }
-            },
+            listOf("tomorrow", "Internet", "next week"),
+            home.next.comingUp.map { it.name() },
         )
+        assertEquals(1, home.choresLeft)
+    }
+
+    @Test
+    fun aDayWithNothingToDoHasNoTodaySection() {
+        val home = home(tasks = listOf(task(id = "tomorrow", dueAt = "2026-12-23T08:00:00Z")))
+
+        assertEquals(0, home.next.dueToday.size)
+        assertEquals(0, home.choresLeft)
+    }
+
+    @Test
+    fun aBusyDayKeepsRoomForTheBillThatIsDue() {
+        val home = home(
+            tasks = List(6) { index -> task(id = "$index", dueAt = "2026-12-22T1$index:00:00Z") },
+            nextBill = bill(nextOn = "2026-12-22"),
+        )
+
+        assertEquals(listOf("0", "1", "2", "Internet"), home.next.dueToday.map { it.name() })
     }
 
     @Test
     fun aBillMoreThanAWeekAwayStaysInMoney() {
-        assertEquals(1, home(nextBill = bill(nextOn = "2026-12-29")).next.size)
-        assertEquals(0, home(nextBill = bill(nextOn = "2026-12-30")).next.size)
+        assertEquals(1, home(nextBill = bill(nextOn = "2026-12-29")).next.comingUp.size)
+        assertEquals(0, home(nextBill = bill(nextOn = "2026-12-30")).next.comingUp.size)
     }
 
     @Test
-    fun aBusyWeekStopsAtFourRowsButCountsEveryChoreOfTheDay() {
+    fun aBusyDayStopsAtFourRowsButCountsEveryChoreOfTheDay() {
         val home = home(
             tasks = List(6) { index -> task(id = "$index", dueAt = "2026-12-22T1$index:00:00Z") },
         )
 
-        assertEquals(4, home.next.size)
+        assertEquals(4, home.next.dueToday.size)
         assertEquals(6, home.choresLeft)
-    }
-
-    @Test
-    fun theDayIsNotCalledFreeBeforeTheChoresLoad() {
-        assertNull(home(tasks = null).choresLeft)
-        assertEquals(0, home(tasks = emptyList()).choresLeft)
     }
 
     @Test
@@ -121,6 +128,13 @@ class HomeOverviewTest {
         assertEquals(List(6) { "$it" }, home.articles.map { it.id })
         assertTrue(home.copy(feedItems = null).articles.isEmpty())
     }
+
+    private fun HomeNextRowUi.name(): String =
+        when (this) {
+            is HomeNextRowUi.Chore -> task.title
+            is HomeNextRowUi.Bill -> title
+            is HomeNextRowUi.Dinner -> title
+        }
 
     private fun home(
         tasks: List<TaskDomain>? = emptyList(),

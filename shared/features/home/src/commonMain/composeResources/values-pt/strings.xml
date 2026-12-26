@@ -13,13 +13,16 @@
     <string name="home_former_member">Um antigo membro</string>
     <string name="member_profile_you">Tu</string>
     <string name="member_profile_settled">Contas acertadas</string>
+    <string name="member_profile_settled_detail">Nada a pagar nem a receber</string>
     <string name="member_profile_owes_you">%1$s deve-te</string>
     <string name="member_profile_you_owe">Deves a %1$s</string>
     <string name="member_profile_owes">%1$s deve a %2$s</string>
     <string name="member_profile_payment">Pagar a %1$s com</string>
-    <string name="member_profile_no_payment">%1$s ainda não partilhou dados de pagamento.</string>
+    <string name="member_profile_no_payment">Ainda sem dados</string>
+    <string name="member_profile_no_payment_detail">%1$s pode adicionar MB Way, Revolut, PayPal ou um IBAN</string>
     <string name="member_profile_tasks">Tarefas de %1$s</string>
-    <string name="member_profile_no_tasks">Nada atribuído de momento.</string>
+    <string name="member_profile_no_tasks">Sem tarefas</string>
+    <string name="member_profile_no_tasks_detail">Dá uma a %1$s no Plano</string>
     <string name="member_profile_gone">Esta pessoa já não faz parte desta casa.</string>
     <string name="home_add_expense">Adicionar despesa</string>
     <string name="home_add_item">Adicionar artigo</string>
@@ -30,7 +33,6 @@
     <string name="home_first_list">Escreve a primeira lista</string>
     <string name="home_first_list_detail">Adiciona o que faz falta</string>
     <string name="home_first_expense_detail">O Loom faz as contas de quem deve o quê</string>
-    <string name="home_chores_none">Nada por fazer hoje</string>
     <string name="home_next_day_time">%1$s, %2$s</string>
     <string name="home_next_detail">%1$s, %2$s</string>
     <string name="home_to_buy_none">Nada a comprar</string>
@@ -40,9 +42,12 @@
     <string name="home_you_owe_one">Deves a %1$s</string>
     <string name="home_you_owe_two">Deves a %1$s e %2$s</string>
     <string name="home_add_chore">Adicionar tarefa</string>
-    <plurals name="home_chores_left">
-        <item quantity="one">Dia calmo: falta %1$d tarefa</item>
-        <item quantity="other">Faltam %1$d tarefas hoje</item>
+    <string name="home_today">Hoje</string>
+    <string name="home_coming_up">A seguir</string>
+    <string name="home_next_any_time">A qualquer hora</string>
+    <plurals name="home_today_chores">
+        <item quantity="one">Hoje, falta %1$d tarefa</item>
+        <item quantity="other">Hoje, faltam %1$d tarefas</item>
     </plurals>
     <plurals name="home_to_buy">
         <item quantity="one">%1$d por comprar</item>
@@ -58,7 +63,6 @@
     <string name="house_games_description">Para descontrair um bocadinho</string>
     <string name="house_games_play">Jogar</string>
     <string name="house_details">Detalhes da casa</string>
-    <string name="member_profile_your_tasks">As tuas tarefas</string>
     <string name="home_tile_unavailable">Não foi possível carregar</string>
     <string name="home_first_summary_two">Duas coisas para começar</string>
     <string name="home_next_turn">%1$s, vez de %2$s</string>
@@ -66,10 +70,7 @@
     <string name="member_profile_from_account">Do Dia a dia</string>
     <string name="house_menu">Opções da casa</string>
     <string name="house_invite_someone">Convidar alguém</string>
-    <string name="home_next_dinner">Jantar: %1$s</string>
-    <string name="home_next_you_cook">Cozinhas tu</string>
-    <string name="home_next_cooks">Cozinha %1$s</string>
-    <string name="home_next_tonight">Hoje</string>
+    <string name="home_next_tonight">Para o jantar</string>
     <string name="house_dinner">Jantar</string>
     <string name="house_savings">Poupanças</string>
     <string name="house_wishlists">Desejos</string>

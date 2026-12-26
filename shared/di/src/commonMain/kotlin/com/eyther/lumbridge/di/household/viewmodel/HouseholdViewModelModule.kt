@@ -30,9 +30,12 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCas
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountPeopleUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountOrderStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
@@ -50,16 +53,19 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveExpenseReceip
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.ResolveExpenseSplitUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountOrderUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SearchLedgerUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseAccountFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseDetailsScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseFormScreenViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseSearchScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseSplitViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.MemberAccountPositionsScreenViewModel
@@ -72,6 +78,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.B
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseSearchScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseSplitViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.MemberAccountPositionsScreenViewModelContract
@@ -138,11 +145,13 @@ import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.Sa
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingListOrderStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingSelectionStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.RemoveCompletedShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.ReorderShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
@@ -209,6 +218,8 @@ class HouseholdViewModelModule {
     fun provideBalancesHostViewModel(
         getAccountLedgerStreamUseCase: GetAccountLedgerStreamUseCase,
         getExpenseAccountsStreamUseCase: GetExpenseAccountsStreamUseCase,
+        getExpenseAccountOrderStreamUseCase: GetExpenseAccountOrderStreamUseCase,
+        saveExpenseAccountOrderUseCase: SaveExpenseAccountOrderUseCase,
         selectExpenseAccountUseCase: SelectExpenseAccountUseCase,
         saveExpenseAccountUseCase: SaveExpenseAccountUseCase,
         deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
@@ -232,6 +243,8 @@ class HouseholdViewModelModule {
             ),
             getAccountLedgerStreamUseCase = getAccountLedgerStreamUseCase,
             getExpenseAccountsStreamUseCase = getExpenseAccountsStreamUseCase,
+            getExpenseAccountOrderStreamUseCase = getExpenseAccountOrderStreamUseCase,
+            saveExpenseAccountOrderUseCase = saveExpenseAccountOrderUseCase,
             selectExpenseAccountUseCase = selectExpenseAccountUseCase,
             saveExpenseAccountUseCase = saveExpenseAccountUseCase,
             deleteExpenseAccountUseCase = deleteExpenseAccountUseCase,
@@ -324,6 +337,8 @@ class HouseholdViewModelModule {
         removeTaskUseCase: RemoveTaskUseCase,
         assignTaskUseCase: AssignTaskUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+        getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
         savedStateHandle: SavedStateHandle,
@@ -337,6 +352,8 @@ class HouseholdViewModelModule {
             removeTaskUseCase = removeTaskUseCase,
             assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
+            getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,
             logManager = logManager,
             savedStateHandle = savedStateHandle,
         )
@@ -417,6 +434,8 @@ class HouseholdViewModelModule {
     fun provideShoppingScreenViewModel(
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
+        getShoppingListOrderStreamUseCase: GetShoppingListOrderStreamUseCase,
+        saveShoppingListOrderUseCase: SaveShoppingListOrderUseCase,
         selectShoppingListUseCase: SelectShoppingListUseCase,
         addShoppingItemsUseCase: AddShoppingItemsUseCase,
         reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
@@ -430,6 +449,8 @@ class HouseholdViewModelModule {
         ShoppingScreenViewModel(
             getShoppingStreamUseCase = getShoppingStreamUseCase,
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
+            getShoppingListOrderStreamUseCase = getShoppingListOrderStreamUseCase,
+            saveShoppingListOrderUseCase = saveShoppingListOrderUseCase,
             selectShoppingListUseCase = selectShoppingListUseCase,
             addShoppingItemsUseCase = addShoppingItemsUseCase,
             reorderShoppingItemsUseCase = reorderShoppingItemsUseCase,
@@ -599,6 +620,22 @@ class HouseholdViewModelModule {
             logManager = logManager,
         )
 
+    @KoinViewModel(binds = [ExpenseSearchScreenViewModelContract::class])
+    fun provideExpenseSearchScreenViewModel(
+        @InjectedParam params: ExpenseSearchScreenViewModelContract.Params,
+        getAccountPeopleUseCase: GetAccountPeopleUseCase,
+        searchLedgerUseCase: SearchLedgerUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): ExpenseSearchScreenViewModelContract =
+        ExpenseSearchScreenViewModel(
+            params = params,
+            getAccountPeopleUseCase = getAccountPeopleUseCase,
+            searchLedgerUseCase = searchLedgerUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
     @KoinViewModel(binds = [NotesScreenViewModelContract::class])
     fun provideNotesScreenViewModel(
         getHouseNotesStreamUseCase: GetHouseNotesStreamUseCase,
@@ -719,24 +756,24 @@ class HouseholdViewModelModule {
 
     @KoinViewModel(binds = [DinnerScreenViewModelContract::class])
     fun provideDinnerScreenViewModel(
+        @InjectedParam params: DinnerScreenViewModelContract.Params,
         getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
         getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
-        setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
         planEmptyDaysUseCase: PlanEmptyDaysUseCase,
         addIngredientsToListUseCase: AddIngredientsToListUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): DinnerScreenViewModelContract =
         DinnerScreenViewModel(
+            params = params,
             getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getShoppingStreamUseCase = getShoppingStreamUseCase,
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
             getKitchenChoicesStreamUseCase = getKitchenChoicesStreamUseCase,
-            setIngredientAtHomeUseCase = setIngredientAtHomeUseCase,
             planEmptyDaysUseCase = planEmptyDaysUseCase,
             addIngredientsToListUseCase = addIngredientsToListUseCase,
             context = context,
