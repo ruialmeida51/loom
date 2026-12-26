@@ -65,6 +65,7 @@
     <string name="leave">Sair da lavandaria</string>
     <string name="points">%1$s pontos</string>
     <string name="board">A pilha de meias e o estendal</string>
+    <string name="take_for_me">Tirar uma boa meia</string>
     <string name="hint_tap">Toca numa meia do cimo</string>
     <string name="streak">%1$d seguidos. Nunca volta a zero</string>
     <string name="multiplier">×%1$d</string>

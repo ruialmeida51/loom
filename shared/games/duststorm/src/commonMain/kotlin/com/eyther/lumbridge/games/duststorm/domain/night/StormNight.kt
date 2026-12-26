@@ -116,7 +116,9 @@ class StormNight(
         if (page == StormPage.Walking) learn()
     }
 
+    /** Two fingers can choose at once, but a level gives one thing. */
     fun onPick(pick: StormPickDomain) {
+        if (page !is StormPage.Level) return
         progress = progress.taking(pick = pick, upgrades = upgrades)
         walkOn()
     }
@@ -128,6 +130,7 @@ class StormNight(
     }
 
     fun onSkip() {
+        if (page !is StormPage.Level) return
         progress = progress.copy(buttons = progress.buttons + StormTuning.SKIP_BUTTONS)
         walkOn()
     }
@@ -139,6 +142,7 @@ class StormNight(
 
     /** Closes the curtains: the night goes on for as long as the hero does. */
     fun onNoDawn() {
+        if (page != StormPage.Dawn) return
         progress = progress.copy(endless = true)
         crownIn = 12f
         room.news += StormNews.NoDawn

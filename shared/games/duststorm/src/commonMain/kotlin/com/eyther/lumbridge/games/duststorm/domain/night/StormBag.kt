@@ -6,8 +6,6 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 private const val KNOWN_WEAPON = 3f
 private const val NEW_WEAPON = 2f

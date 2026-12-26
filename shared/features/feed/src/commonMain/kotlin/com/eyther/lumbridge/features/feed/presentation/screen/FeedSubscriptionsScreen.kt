@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.AddRow
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -37,7 +38,9 @@ fun FeedSubscriptionsScreen(viewModel: FeedSubscriptionsScreenViewModelContract)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = state.feedback) },
+        snackbarHost = {
+            SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
+        },
     ) {
         InnerFeedSubscriptionsScreen(
             items = state.sources,
@@ -52,6 +55,15 @@ fun FeedSubscriptionsScreen(viewModel: FeedSubscriptionsScreenViewModelContract)
             onRemove = viewModel::onRemoveFeed,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
+        )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_remove_feed",
+            onConfirm = viewModel::onConfirmRemoval,
+            onDismiss = viewModel::onDismissRemoval,
         )
     }
 }

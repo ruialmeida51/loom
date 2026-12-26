@@ -23,7 +23,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.components.DisguiseRow
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunnerRow
 import com.eyther.lumbridge.games.catrunner.presentation.components.ShopTabs
 import com.eyther.lumbridge.games.catrunner.presentation.components.UpgradeRow
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import org.jetbrains.compose.resources.stringResource
@@ -32,7 +32,7 @@ private enum class ShopShelf { UPGRADES, RUNNERS, DISGUISES }
 
 @Composable
 fun ShopScreen(
-    viewModel: CatRunnerScreenViewModelContract,
+    viewModel: CatRunnerHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

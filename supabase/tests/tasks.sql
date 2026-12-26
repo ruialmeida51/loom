@@ -9,7 +9,7 @@ insert into public.tasks(id,household_id,title,due_at,recurrence,notification_en
 ('00000000-0000-4000-8000-000000008011',current_setting('loom.test.task_home')::uuid,'Fix shelf',null,'none',false,auth.uid()),
 ('00000000-0000-4000-8000-000000008012',current_setting('loom.test.task_home')::uuid,'Parcel',now(),'none',false,auth.uid());
 insert into public.reminders(id,household_id,title,due_at,recurrence,created_by) values
-('00000000-0000-4000-8000-000000008013',current_setting('loom.test.task_home')::uuid,'Water plants','2026-03-28T09:00:00Z','daily',auth.uid());
+('00000000-0000-4000-8000-000000008013',current_setting('loom.test.task_home')::uuid,'Water plants','2099-03-28T09:00:00Z','daily',auth.uid());
 do $$begin
     assert (select count(*) from public.tasks)=3,'Tasks include undated and non-notifying records';
     assert (select count(*) from public.reminders)=1,'Legacy workers only see dated notification-enabled records';
@@ -35,10 +35,10 @@ select public.complete_task('00000000-0000-4000-8000-000000008011',true,null);
 do $$begin
     assert not (select completed from public.tasks where id='00000000-0000-4000-8000-000000008011'),'A stale null-date completion cannot change a newly scheduled task';
 end;$$;
-select public.complete_reminder('00000000-0000-4000-8000-000000008013',true,'2026-03-28T09:00:00Z');
-select public.complete_reminder('00000000-0000-4000-8000-000000008013',true,'2026-03-28T09:00:00Z');
+select public.complete_reminder('00000000-0000-4000-8000-000000008013',true,'2099-03-28T09:00:00Z');
+select public.complete_reminder('00000000-0000-4000-8000-000000008013',true,'2099-03-28T09:00:00Z');
 do $$begin
-    assert (select due_at='2026-03-29T08:00:00Z'::timestamptz and not completed from public.tasks where id='00000000-0000-4000-8000-000000008013'),'Repeat keeps wall-clock time and duplicate completion is idempotent';
+    assert (select due_at='2099-03-29T08:00:00Z'::timestamptz and not completed from public.tasks where id='00000000-0000-4000-8000-000000008013'),'Repeat keeps wall-clock time and duplicate completion is idempotent';
 end;$$;
 -- Scheduled workers must ignore tasks without notification consent.
 insert into public.tasks(id,household_id,title,due_at,recurrence,notification_enabled,created_by) values

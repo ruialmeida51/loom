@@ -33,7 +33,7 @@ class StairsBalanceTest {
     }
 
     @Test
-    fun somebodySensibleReachesTheTopAboutOnceInThree() = runTest {
+    fun somebodySensibleReachesTheTopAboutOnceInThree() = runTest(timeout = 5.minutes) {
         val climbs = climbs(skill = Skill.SENSIBLE, each = 40)
 
         // Over 640 climbs it was 36, and this few can be ten off by luck alone.

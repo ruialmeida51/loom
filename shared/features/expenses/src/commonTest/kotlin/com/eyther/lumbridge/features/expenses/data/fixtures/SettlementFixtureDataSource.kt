@@ -24,12 +24,6 @@ class SettlementFixtureDataSource : ExpenseDataSource {
     val savedPayments = mutableListOf<SettlementDomain>()
     val removedPayments = mutableListOf<SettlementDomain>()
 
-    override fun streamExpenses(accountId: String): Flow<AppResult<List<ExpenseDomain>>> =
-        error("Not used")
-
-    override fun streamSettlements(accountId: String): Flow<AppResult<List<SettlementDomain>>> =
-        error("Not used")
-
     override fun streamBalances(accountId: String): Flow<AppResult<Map<String, Long>>> =
         error("Not used")
 

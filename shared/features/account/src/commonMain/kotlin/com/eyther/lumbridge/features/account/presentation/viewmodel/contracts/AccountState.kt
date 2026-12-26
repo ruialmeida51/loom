@@ -26,6 +26,7 @@ data class AccountState(
     val mbwayPhone: String = "",
     val revolutUsername: String = "",
     val paypalUsername: String = "",
+    val iban: String = "",
     val paymentError: TextResource? = null,
     val showSignOutConfirmation: Boolean = false,
     val nicknameError: TextResource? = null,

@@ -15,6 +15,12 @@ import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.shedwar.domain.battle.ShedBattle
 import kotlin.math.sin
 
+private val BeamOfLight = Brush.verticalGradient(
+    colors = listOf(Color(0xCCD8FFE0), Color(0x33D8FFE0)),
+    startY = -80f,
+    endY = Garden.GROUND,
+)
+
 /**
  * The garden while two sheds fight over it.
  *
@@ -113,11 +119,7 @@ internal class ShedScene(
         )
         if (leaver.taken) {
             drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xCCD8FFE0), Color(0x33D8FFE0)),
-                    startY = -80f,
-                    endY = Garden.GROUND,
-                ),
+                brush = BeamOfLight,
                 topLeft = Offset(x = leaver.from - 24, y = -80f),
                 size = Size(width = 48f, height = Garden.GROUND + 80),
                 alpha = leaver.fade,

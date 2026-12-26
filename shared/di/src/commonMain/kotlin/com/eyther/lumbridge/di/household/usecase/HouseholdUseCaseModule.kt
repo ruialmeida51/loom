@@ -3,14 +3,15 @@ package com.eyther.lumbridge.di.household.usecase
 import com.eyther.lumbridge.core.domain.features.FeatureGate
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
-import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.DinnerDataSource
+import com.eyther.lumbridge.features.dinner.domain.datasource.KitchenChoicesDataSource
 import com.eyther.lumbridge.features.dinner.domain.datasource.StarterMealsDataSource
 import com.eyther.lumbridge.features.dinner.domain.usecase.AddIngredientsToListUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.DeleteMealUseCase
-import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetKitchenChoicesStreamUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.PlanDinnersUseCase
+import com.eyther.lumbridge.features.dinner.domain.usecase.PlanEmptyDaysUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SaveMealUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetIngredientAtHomeUseCase
 import com.eyther.lumbridge.features.dinner.domain.usecase.SetMealServingsUseCase
@@ -34,10 +35,8 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFo
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
@@ -46,7 +45,6 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpense
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSelectedExpenseAccountStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.PrepareReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveAccountGuestUseCase
@@ -78,7 +76,6 @@ import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSo
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdManagementDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.ChangeHouseholdMemberUseCase
-import com.eyther.lumbridge.features.household.domain.usecase.CreateInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.DeleteHouseholdUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdManagementStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStreamUseCase
@@ -86,13 +83,9 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUs
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
-import com.eyther.lumbridge.features.household.domain.usecase.RevokeInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
-import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.insights.domain.usecase.ExportStatementUseCase
-import com.eyther.lumbridge.features.insights.domain.usecase.GetMonthlyStatementStreamUseCase
-import com.eyther.lumbridge.features.insights.domain.usecase.SaveStatementUseCase
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
 import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
@@ -258,18 +251,6 @@ class HouseholdUseCaseModule {
         )
 
     @Single
-    fun provideGetExpenseLedgerStreamUseCase(
-        getSelectedExpenseAccountStreamUseCase: GetSelectedExpenseAccountStreamUseCase,
-        getExpensesStreamUseCase: GetExpensesStreamUseCase,
-        getSettlementsStreamUseCase: GetSettlementsStreamUseCase,
-    ): GetExpenseLedgerStreamUseCase =
-        GetExpenseLedgerStreamUseCase(
-            getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
-            getExpensesStreamUseCase = getExpensesStreamUseCase,
-            getSettlementsStreamUseCase = getSettlementsStreamUseCase,
-        )
-
-    @Single
     fun provideGetAccountBalancesStreamUseCase(
         expenseDataSource: ExpenseDataSource,
     ): GetAccountBalancesStreamUseCase =
@@ -287,14 +268,6 @@ class HouseholdUseCaseModule {
             expenseDataSource = expenseDataSource,
             getAccountBalancesStreamUseCase = getAccountBalancesStreamUseCase,
             getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
-        )
-
-    @Single
-    fun provideGetExpensesStreamUseCase(
-        expenseDataSource: ExpenseDataSource,
-    ): GetExpensesStreamUseCase =
-        GetExpensesStreamUseCase(
-            expenseDataSource = expenseDataSource,
         )
 
     @Single
@@ -319,14 +292,6 @@ class HouseholdUseCaseModule {
     ): GetNextBillStreamUseCase =
         GetNextBillStreamUseCase(
             getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,
-        )
-
-    @Single
-    fun provideGetSettlementsStreamUseCase(
-        expenseDataSource: ExpenseDataSource,
-    ): GetSettlementsStreamUseCase =
-        GetSettlementsStreamUseCase(
-            expenseDataSource = expenseDataSource,
         )
 
     @Single
@@ -394,14 +359,6 @@ class HouseholdUseCaseModule {
         )
 
     @Single
-    fun provideCreateInvitationUseCase(
-        householdDataSource: HouseholdDataSource,
-    ): CreateInvitationUseCase =
-        CreateInvitationUseCase(
-            householdDataSource = householdDataSource,
-        )
-
-    @Single
     fun provideGetMembersStreamUseCase(
         householdDataSource: HouseholdDataSource,
     ): GetMembersStreamUseCase =
@@ -415,24 +372,6 @@ class HouseholdUseCaseModule {
     ): ExportStatementUseCase =
         ExportStatementUseCase(
             statementExportDataSource = statementExportDataSource,
-        )
-
-    @Single
-    fun provideGetMonthlyStatementStreamUseCase(
-        getExpenseLedgerStreamUseCase: GetExpenseLedgerStreamUseCase,
-        context: HouseholdContextDomain,
-    ): GetMonthlyStatementStreamUseCase =
-        GetMonthlyStatementStreamUseCase(
-            getExpenseLedgerStreamUseCase = getExpenseLedgerStreamUseCase,
-            context = context,
-        )
-
-    @Single
-    fun provideSaveStatementUseCase(
-        statementDataSource: StatementDataSource,
-    ): SaveStatementUseCase =
-        SaveStatementUseCase(
-            statementDataSource = statementDataSource,
         )
 
     @Single
@@ -665,11 +604,6 @@ class HouseholdUseCaseModule {
         RemoveCompletedShoppingItemsUseCase(shoppingDataSource = shoppingDataSource)
 
     @Single
-    fun provideRevokeInvitationUseCase(
-        householdDataSource: HouseholdDataSource,
-    ): RevokeInvitationUseCase = RevokeInvitationUseCase(householdDataSource = householdDataSource)
-
-    @Single
     fun provideGetFeedSubscriptionsStreamUseCase(
         feedSubscriptionDataSource: FeedSubscriptionDataSource,
     ): GetFeedSubscriptionsStreamUseCase =
@@ -827,7 +761,12 @@ class HouseholdUseCaseModule {
     @Single
     fun provideAddSavingsEntryUseCase(
         savingsDataSource: SavingsDataSource,
-    ): AddSavingsEntryUseCase = AddSavingsEntryUseCase(savingsDataSource = savingsDataSource)
+        context: HouseholdContextDomain,
+    ): AddSavingsEntryUseCase =
+        AddSavingsEntryUseCase(
+            savingsDataSource = savingsDataSource,
+            context = context,
+        )
 
     @Single
     fun provideDeleteSavingsEntryUseCase(
@@ -901,6 +840,11 @@ class HouseholdUseCaseModule {
     fun providePlanDinnersUseCase(
         dinnerDataSource: DinnerDataSource,
     ): PlanDinnersUseCase = PlanDinnersUseCase(dinnerDataSource = dinnerDataSource)
+
+    @Single
+    fun providePlanEmptyDaysUseCase(
+        dinnerDataSource: DinnerDataSource,
+    ): PlanEmptyDaysUseCase = PlanEmptyDaysUseCase(dinnerDataSource = dinnerDataSource)
 
     @Single
     fun provideSaveMealUseCase(

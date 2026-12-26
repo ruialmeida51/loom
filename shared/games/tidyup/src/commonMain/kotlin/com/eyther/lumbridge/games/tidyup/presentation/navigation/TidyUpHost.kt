@@ -14,7 +14,7 @@ import com.eyther.lumbridge.games.tidyup.presentation.screen.TidyFindsScreen
 import com.eyther.lumbridge.games.tidyup.presentation.screen.TidyFrontScreen
 import com.eyther.lumbridge.games.tidyup.presentation.theme.ParlourDay
 import com.eyther.lumbridge.games.tidyup.presentation.theme.ParlourNight
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -27,7 +27,7 @@ fun TidyUpHost(onBack: () -> Unit) {
         subclass(TidyUpDestination.Finds::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: TidyUpScreenViewModelContract = koinViewModel()
+    val viewModel: TidyUpHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = TIDY_SPRITES, read = Res::readBytes)
     GameTheme(light = ParlourDay, dark = ParlourNight) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->

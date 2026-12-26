@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import kotlinx.coroutines.flow.first
 
 /** Two numbers side by side, such as how much dust a night was. */
 @Composable

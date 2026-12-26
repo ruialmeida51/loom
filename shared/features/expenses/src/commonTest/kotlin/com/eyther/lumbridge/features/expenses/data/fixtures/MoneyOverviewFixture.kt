@@ -1,12 +1,12 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
-import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
@@ -21,12 +21,15 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUse
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 
 /** The Money overview over an in-memory ledger, so writes reach its balances as on the server. */
@@ -37,15 +40,37 @@ class MoneyOverviewFixture {
     /** Whether the server saves the repayment even though its reply is lost. */
     var savesDespiteFailure = false
 
+    /** Somewhere else the money can be, which this person may archive. */
+    val trip = ExpenseAccountDomain(
+        id = "trip",
+        name = "Trip",
+        currency = "EUR",
+        memberIds = setOf("you", "alex"),
+        createdBy = "you",
+    )
+
+    /** What archiving an account answers, once it does. */
+    val archiveResult = CompletableDeferred<AppResult<ExpenseAccountDomain>>()
+    private val selection = MutableStateFlow("home")
     private val references = ExpenseFormFixture().apply {
         accountResult.complete(AppResult.Success(account))
         membersResult.complete(AppResult.Success(members))
     }
     private val accounts = object : ExpenseAccountDataSource by references.accounts {
         override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
-            flowOf(AppResult.Success(listOf(references.account)))
+            flowOf(AppResult.Success(listOf(references.account, trip)))
 
-        override suspend fun selectAccount(id: String): AppResult<Unit> = AppResult.Success(Unit)
+        override fun streamSelection(): StateFlow<String> = selection
+
+        override suspend fun selectAccount(id: String): AppResult<Unit> {
+            selection.value = id
+            return AppResult.Success(Unit)
+        }
+
+        override suspend fun saveAccount(
+            account: ExpenseAccountDomain,
+            newIcon: ExpenseAccountIconDomain?,
+        ): AppResult<ExpenseAccountDomain> = archiveResult.await()
     }
     private val household = object : HouseholdDataSource by references.household {
         override fun streamMembers(householdId: String): Flow<AppResult<List<MemberDomain>>> =
@@ -76,12 +101,10 @@ class MoneyOverviewFixture {
         }
     }
 
-    fun viewModel(
-        savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    ): ExpensesScreenViewModel {
+    fun viewModel(): BalancesHostViewModel {
         val getSelectedAccount = GetSelectedExpenseAccountStreamUseCase(accounts)
         val getMembers = GetMembersUseCase(household)
-        return ExpensesScreenViewModel(
+        return BalancesHostViewModel(
             getAccountLedgerStreamUseCase = GetAccountLedgerStreamUseCase(
                 expenseDataSource = expenses,
                 getAccountBalancesStreamUseCase = GetAccountBalancesStreamUseCase(expenses),
@@ -113,7 +136,6 @@ class MoneyOverviewFixture {
             ),
             context = references.context,
             logManager = LogManager(),
-            savedStateHandle = savedStateHandle,
         )
     }
 

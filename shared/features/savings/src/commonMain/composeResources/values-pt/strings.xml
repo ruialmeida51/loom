@@ -2,6 +2,7 @@
     <string name="ui_try_again">Tentar outra vez</string>
     <string name="error_name_missing">Dá primeiro um nome à meta.</string>
     <string name="error_invalid_amount">Indica um valor acima de zero.</string>
+    <string name="error_future_date">Escolhe hoje ou um dia anterior.</string>
     <string name="error_not_enough">Não há tanto dinheiro nesta meta.</string>
     <string name="error_changed">Alguém alterou esta meta. Atualiza e tenta outra vez.</string>
     <string name="error_not_found">Esta meta já não existe. Atualiza para ver as restantes.</string>
@@ -18,6 +19,7 @@
     <string name="savings_overdue">O plano era %1$s. Ainda faltam %2$s.</string>
     <string name="savings_whenever">Adiciona quando quiseres</string>
     <string name="savings_reached">Alcançadas</string>
+    <string name="savings_goal_reached">Alcançada</string>
     <string name="savings_reached_on">%1$s, alcançada em %2$s</string>
     <string name="savings_counting_note">O Loom só faz as contas. O dinheiro fica no teu banco.</string>
     <string name="savings_empty_title">Poupem juntos para alguma coisa</string>

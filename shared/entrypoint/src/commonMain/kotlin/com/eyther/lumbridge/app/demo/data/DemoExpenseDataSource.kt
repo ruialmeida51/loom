@@ -26,16 +26,6 @@ import kotlinx.datetime.LocalDate
 
 class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseDataSource {
 
-    override fun streamExpenses(accountId: String) =
-        store.expenses.map { expenses ->
-            AppResult.Success(accountExpenses(expenses = expenses, accountId = accountId))
-        }
-
-    override fun streamSettlements(accountId: String) =
-        store.settlements.map { settlements ->
-            AppResult.Success(accountSettlements(settlements = settlements, accountId = accountId))
-        }
-
     /** Adds the account up in memory, as the server's balances view does. */
     override fun streamBalances(accountId: String): Flow<AppResult<Map<String, Long>>> =
         combine(store.expenses, store.settlements) { expenses, settlements ->

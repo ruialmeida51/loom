@@ -32,11 +32,11 @@ import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStor
 import com.eyther.lumbridge.games.duststorm.presentation.text.deedText
 import com.eyther.lumbridge.games.duststorm.presentation.text.evolvedText
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun StormFindsScreen(viewModel: StormScreenViewModelContract, onBack: () -> Unit) {
+fun StormFindsScreen(viewModel: StormHostViewModelContract, onBack: () -> Unit) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     StormFindsInnerScreen(save = state.save, sprites = rememberStormSprites(), onBack = onBack)
 }

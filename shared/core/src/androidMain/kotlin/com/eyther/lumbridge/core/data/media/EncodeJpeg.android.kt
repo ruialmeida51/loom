@@ -21,7 +21,7 @@ actual suspend fun encodeJpeg(
         throw IllegalArgumentException(UNREADABLE_IMAGE)
     }
     var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maximumEdge) sample *= 2
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maximumEdge) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
     val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         ?: throw IllegalArgumentException(UNREADABLE_IMAGE)
@@ -54,6 +54,9 @@ actual suspend fun encodeJpeg(
                 }
                 ExifInterface.ORIENTATION_ROTATE_270 -> setRotate(270f)
             }
+            // Sampling only halves; this takes the rest off exactly.
+            val scale = maximumEdge.toFloat() / maxOf(decoded.width, decoded.height)
+            if (scale < 1f) postScale(scale, scale)
         }
         oriented = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
         // Decode and orient once; each quality only re-encodes the same pixels.

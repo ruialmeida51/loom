@@ -9,15 +9,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterFeedBottomSheets
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterFeedSubscriptionsBottomSheets
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.model.FeedDestination
-import com.eyther.lumbridge.app.navigation.sheet.FeedSheetHost
-import com.eyther.lumbridge.app.navigation.sheet.FeedSubscriptionsSheetHost
+import com.eyther.lumbridge.app.navigation.model.sheet.FeedSheets
+import com.eyther.lumbridge.app.navigation.model.sheet.FeedSubscriptionSheets
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedScreen
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedSubscriptionsScreen
 import com.eyther.lumbridge.features.feed.presentation.viewmodel.contracts.FeedScreenViewModelContract
@@ -48,6 +54,13 @@ internal fun FeedHost(onBack: () -> Unit) {
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { destination ->
         when (destination) {
             FeedDestination.Articles -> {
+                val feedState by feedViewModel.state.platformCollectAsStateOnStart()
+                val controller = rememberBottomSheetController()
+                RegisterFeedBottomSheets(controller = controller, viewModel = feedViewModel)
+                HandleBottomSheet(
+                    controller = controller,
+                    sheet = if (feedState.showFollow) FeedSheets.FollowFeed else null,
+                )
                 FlowScaffold(
                     title = stringResource(Res.string.toolbar_feed),
                     onBack = onBack,
@@ -60,23 +73,41 @@ internal fun FeedHost(onBack: () -> Unit) {
                         )
                     },
                 ) {
-                    FeedSheetHost(viewModel = feedViewModel) {
+                    BottomSheetLayout(
+                        controller = controller,
+                        dismissEnabled = !feedState.busy,
+                        onDismissed = { feedViewModel.onFollowSheetVisibilityChanged(false) },
+                    ) {
                         FeedScreen(
                             viewModel = feedViewModel,
-                            onOpen = uriHandler::openUri,
+                            onOpen = { link -> runCatching { uriHandler.openUri(link) } },
                         )
                     }
                 }
             }
             FeedDestination.Subscriptions -> {
                 val viewModel: FeedSubscriptionsScreenViewModelContract = koinViewModel()
+                val subscriptionsState by viewModel.state.platformCollectAsStateOnStart()
+                val controller = rememberBottomSheetController()
+                RegisterFeedSubscriptionsBottomSheets(
+                    controller = controller,
+                    viewModel = viewModel,
+                )
+                HandleBottomSheet(
+                    controller = controller,
+                    sheet = if (subscriptionsState.showForm) FeedSubscriptionSheets.Form else null,
+                )
                 FlowScaffold(
                     title = stringResource(
                         Res.string.toolbar_feed_subscriptions,
                     ),
                     onBack = navigator::goBack,
                 ) {
-                    FeedSubscriptionsSheetHost(viewModel = viewModel) {
+                    BottomSheetLayout(
+                        controller = controller,
+                        dismissEnabled = !subscriptionsState.busy,
+                        onDismissed = viewModel::onCloseForm,
+                    ) {
                         FeedSubscriptionsScreen(viewModel = viewModel)
                     }
                 }

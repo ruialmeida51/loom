@@ -25,7 +25,7 @@
     <string name="picture_description">A tua fotografia, visível nas tuas casas</string>
     <string name="notifications_blocked_description">Desligadas nas definições do telemóvel. Liga-as para resolver.</string>
     <string name="payment_details_title">Como te pagam</string>
-    <string name="payment_details_empty">MB Way, Revolut ou PayPal</string>
+    <string name="payment_details_empty">MB Way, Revolut, PayPal ou IBAN</string>
     <string name="payment_details_help">Só quem partilha casa contigo vê isto. Preenche os que usas.</string>
     <string name="payment_details_mbway">Número MB Way</string>
     <string name="payment_details_mbway_hint">Por exemplo 912 345 678</string>
@@ -33,6 +33,9 @@
     <string name="payment_details_revolut_hint">O teu @utilizador ou link revolut.me</string>
     <string name="payment_details_paypal">Nome PayPal.me</string>
     <string name="payment_details_paypal_hint">Do teu link paypal.me</string>
+    <string name="payment_details_iban">IBAN</string>
+    <string name="payment_details_iban_hint">Por exemplo PT50 0002 0123 1234 5678 9015 4</string>
+    <string name="invalid_iban">Verifica o teu IBAN: há algo que não bate certo. Copia-o outra vez da app do teu banco.</string>
     <string name="invalid_payment_handle">Verifica estes dados: um número de telemóvel com o indicativo do país e nomes de utilizador sem espaços.</string>
     <string name="nickname_change">Mudar o teu nome</string>
     <string name="privacy_title">Privacidade</string>

@@ -25,9 +25,5 @@ class MembersFixture(names: List<String>) : HouseholdDataSource {
 
     override suspend fun joinHousehold(token: String): AppResult<Unit> = unused()
 
-    override suspend fun revokeInvitation(householdId: String): AppResult<Unit> = unused()
-
-    override suspend fun createInvitation(householdId: String): AppResult<String> = unused()
-
     private fun unused(): Nothing = error("Only the people at home are needed here.")
 }

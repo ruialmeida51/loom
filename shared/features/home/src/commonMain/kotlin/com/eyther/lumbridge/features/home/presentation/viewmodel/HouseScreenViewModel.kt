@@ -50,7 +50,7 @@ class HouseScreenViewModel(
         .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
-                    getMembersStreamUseCase(householdId = context.id)
+                    getMembersStreamUseCase(householdId = context.id, includeInactive = true)
                         .delayFirstAtLeast(
                             enabled = state.value.loading || state.value.refreshing,
                         )

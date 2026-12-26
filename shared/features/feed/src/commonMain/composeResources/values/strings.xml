@@ -22,6 +22,7 @@
   <string name="feed_rate_limited">This feed was just refreshed. Try again in a minute.</string>
   <string name="feed_changed">Someone changed this feed. Refresh before editing it again.</string>
   <string name="feed_not_found">This feed was removed. Refresh your subscriptions.</string>
+  <string name="feed_too_many">Your household already follows 50 feeds. Remove one to follow another.</string>
   <string name="feed_saved">Feed saved</string>
   <string name="feed_saved_pending">Feed saved. Its first update failed; you can retry or edit it here.</string>
   <string name="feed_refreshed">Feed updated</string>

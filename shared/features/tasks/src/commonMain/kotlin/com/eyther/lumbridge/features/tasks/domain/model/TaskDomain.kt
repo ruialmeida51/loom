@@ -2,10 +2,13 @@ package com.eyther.lumbridge.features.tasks.domain.model
 
 import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
+import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -46,21 +49,32 @@ data class TaskDomain(
                 rotation.distinct().size == rotation.size &&
                 rotation.size <= MAXIMUM_ROTATION)
 
-    /** A repeat stays at the household's wall-clock time across daylight-saving changes. */
-    fun nextDue(zone: String): Instant? {
+    /**
+     * When this is due once it is done on [today]: the first of its own dates after both the one it
+     * has and today, so a chore missed for days catches up in one tick. It stays at the household's
+     * wall-clock time across daylight-saving changes. The server's `next_task_due` decides; this
+     * gives the same answer, except for a time that comes twice when the clocks go back: the server
+     * takes the later one.
+     */
+    fun nextDue(zone: String, today: LocalDate): Instant? {
         val timeZone = TimeZone.of(zone)
         val local = dueAt?.toLocalDateTime(timeZone) ?: return null
-        val date = nextDate(local.date) ?: return null
+        val date = datesAfter(due = local.date, today = today).firstOrNull() ?: return null
         return LocalDateTime(date = date, time = local.time).toInstant(timeZone)
     }
 
     /**
-     * The days this repeats on after the one it is due now, up to and including [until]. Turns go
-     * round the people in [activeIds].
+     * The days this comes back on after both the one it is due now and [today], up to and including
+     * [until]. Turns go round the people in [activeIds].
      */
-    fun repeats(until: LocalDate, zone: String, activeIds: Set<String>): List<TaskRepeatDomain> {
+    fun repeats(
+        until: LocalDate,
+        zone: String,
+        today: LocalDate,
+        activeIds: Set<String>,
+    ): List<TaskRepeatDomain> {
         val due = dueAt?.toLocalDateTime(TimeZone.of(zone))?.date ?: return emptyList()
-        val dates = generateSequence(nextDate(due)) { nextDate(it) }.takeWhile { it <= until }
+        val dates = datesAfter(due = due, today = today).takeWhile { it <= until }
         val turns = generateSequence(this) { it.withNextTurn(activeIds) }.drop(1)
         return dates
             .zip(turns) { date, turn ->
@@ -72,13 +86,25 @@ data class TaskDomain(
     private fun withNextTurn(activeIds: Set<String>): TaskDomain =
         copy(assigneeId = nextAssignee(activeIds) ?: assigneeId)
 
-    private fun nextDate(date: LocalDate): LocalDate? {
-        val period = recurrence.period ?: return null
-        if (!recurrence.followsTheMonth) return date.plus(period)
-        val month = LocalDate(year = date.year, month = date.month, day = 1).plus(period)
+    private fun datesAfter(due: LocalDate, today: LocalDate): Sequence<LocalDate> {
+        val period = recurrence.period ?: return emptySequence()
+        // Counted from the due date, so a chore missed for years takes no step per missed date.
+        val passed = if (recurrence.followsTheMonth) {
+            due.firstOfMonth().monthsUntil(today.firstOfMonth()) / period.inMonths()
+        } else {
+            due.daysUntil(today) / period.days
+        }
+        return generateSequence(maxOf(passed, 1)) { it + 1 }
+            .map { steps -> dateAfter(due = due, period = period, steps = steps) }
+            .dropWhile { it <= today }
+    }
+
+    private fun dateAfter(due: LocalDate, period: DatePeriod, steps: Int): LocalDate {
+        if (!recurrence.followsTheMonth) return due.plus(steps * period.days, DateTimeUnit.DAY)
+        val month = due.firstOfMonth().plus(steps * period.inMonths(), DateTimeUnit.MONTH)
         // The remembered day only counts while the date still follows from it.
-        val monthEnd = date.day == date.lastDayOfMonth()
-        val day = if (monthEnd) maxOf(repeatDay ?: 0, date.day) else date.day
+        val monthEnd = due.day == due.lastDayOfMonth()
+        val day = if (monthEnd) maxOf(repeatDay ?: 0, due.day) else due.day
         return LocalDate(
             year = month.year,
             month = month.month,
@@ -86,21 +112,37 @@ data class TaskDomain(
         )
     }
 
+    private fun DatePeriod.inMonths(): Int = years * MONTHS_IN_YEAR + months
+
+    private fun LocalDate.firstOfMonth(): LocalDate = LocalDate(year = year, month = month, day = 1)
+
     private fun LocalDate.lastDayOfMonth(): Int =
-        LocalDate(year = year, month = month, day = 1)
+        firstOfMonth()
             .plus(DatePeriod(months = 1))
             .minus(DatePeriod(days = 1))
             .day
 
     companion object {
         const val MAXIMUM_ROTATION = 20
+        private const val MONTHS_IN_YEAR = 12
 
         /**
          * Everyone in [memberIds] takes turns, in that order, when [takesTurns] and someone is
          * assigned; otherwise no rotation.
+         *
+         * @param current Stays as it is while [memberIds] lacks the person whose turn it is,
+         *   because they left or the members have not loaded: turns cannot be worked out then.
          */
-        fun rotationFor(assigneeId: String?, takesTurns: Boolean, memberIds: List<String>) =
-            if (takesTurns && assigneeId != null) (memberIds + assigneeId).distinct()
-            else emptyList()
+        fun rotationFor(
+            assigneeId: String?,
+            takesTurns: Boolean,
+            memberIds: List<String>,
+            current: List<String> = emptyList(),
+        ): List<String> =
+            when {
+                !takesTurns || assigneeId == null -> emptyList()
+                assigneeId in current && assigneeId !in memberIds -> current
+                else -> (memberIds + assigneeId).distinct()
+            }
     }
 }

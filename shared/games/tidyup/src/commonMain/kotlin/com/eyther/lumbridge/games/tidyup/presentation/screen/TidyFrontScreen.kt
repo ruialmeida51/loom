@@ -38,14 +38,14 @@ import com.eyther.lumbridge.games.tidyup.generated.resources.wall_text
 import com.eyther.lumbridge.games.tidyup.presentation.components.ParlourPicture
 import com.eyther.lumbridge.games.tidyup.presentation.theme.InkColour
 import com.eyther.lumbridge.games.tidyup.presentation.theme.colours
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TidyFrontScreen(
-    viewModel: TidyUpScreenViewModelContract,
+    viewModel: TidyUpHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onCupboard: () -> Unit,

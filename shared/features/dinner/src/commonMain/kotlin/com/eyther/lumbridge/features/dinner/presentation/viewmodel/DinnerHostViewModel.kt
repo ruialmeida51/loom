@@ -131,7 +131,7 @@ class DinnerHostViewModel(
         }
         launch {
             // The sheet shows what the day already has, so saving it may replace that.
-            val result = planDinnersUseCase(days = listOf(day), onlyIfEmpty = false)
+            val result = planDinnersUseCase(days = listOf(day))
             mutableState.update { oldState ->
                 oldState.copy(
                     busy = false,

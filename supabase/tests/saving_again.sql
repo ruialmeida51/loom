@@ -59,6 +59,84 @@ begin
     assert (select value from public.house_notes where household_id = home) = 'four', 'Added again once';
 end $$;
 
+-- An edit whose answer was lost is sent again with the version it was made on.
+do $$
+declare
+    home uuid := current_setting('loom.test.home')::uuid;
+    ana uuid := '00000000-0000-4000-8000-00000000f5a1';
+    ben uuid := '00000000-0000-4000-8000-00000000f5a2';
+    trip uuid := gen_random_uuid();
+    dinner uuid := gen_random_uuid();
+    goal uuid := gen_random_uuid();
+begin
+    perform pg_temp.sign_in(ana);
+    perform public.save_expense_account(home, trip, 'Porto', 'EUR', array[ana, ben], false, 0);
+    for n in 1..2 loop
+        perform public.save_expense_account(home, trip, ' Porto trip ', 'EUR', array[ben, ana], false, 1);
+    end loop;
+    assert (select version from public.expense_accounts where id = trip) = 2, 'One rename';
+    begin
+        perform public.save_expense_account(home, trip, 'Another name', 'EUR', array[ana, ben], false, 1);
+        raise exception 'A different name was taken for the same edit';
+    exception when raise_exception then if sqlerrm <> 'expenses.record_changed' then raise; end if; end;
+    perform public.save_expense_account(home, trip, 'Lisbon', 'EUR', array[ana, ben], false, 2);
+    begin
+        perform public.save_expense_account(home, trip, 'Porto trip', 'EUR', array[ana, ben], false, 1);
+        raise exception 'A later edit was hidden';
+    exception when raise_exception then if sqlerrm <> 'expenses.record_changed' then raise; end if; end;
+
+    -- Paid in pounds, and handed over to somebody else by the person who had paid.
+    perform public.save_account_expense(dinner, home, trip, 'Dinner', 5542, ben, 'Food', current_date, false,
+        jsonb_build_object(ana, 2771, ben, 2771), 0, 'equal', '{}', 'GBP', 4800, 1.1546);
+    perform pg_temp.sign_in(ben);
+    for n in 1..2 loop
+        perform public.save_account_expense(dinner, home, trip, 'Late dinner', 5542, ana, 'Food', current_date, false,
+            jsonb_build_object(ana, 2771, ben, 2771), 1, 'equal', '{}', 'GBP', 4800, 1.1546);
+    end loop;
+    assert (select version = 2 and paid_by = ana from public.expenses where id = dinner), 'One edit';
+    for n in 1..4 loop
+        begin
+            perform public.save_account_expense(dinner, home, trip, case n when 1 then 'Lunch' else 'Late dinner' end, 5542, ana,
+                'Food', case n when 2 then current_date - 1 else current_date end, false,
+                case n when 3 then jsonb_build_object(ana, 5542) else jsonb_build_object(ana, 2771, ben, 2771) end,
+                1, 'equal', '{}', case when n <> 4 then 'GBP' end, case when n <> 4 then 4800 end, case when n <> 4 then 1.1546 end);
+            raise exception 'A different expense was taken for the same edit';
+        exception when raise_exception then
+            if sqlerrm not in ('expenses.record_changed', 'expenses.account_access_denied') then raise; end if;
+        end;
+    end loop;
+
+    perform pg_temp.sign_in(ana);
+    perform public.save_savings_goal(home, goal, 0, 'Sofa', 'home', null, null, false);
+    for n in 1..2 loop
+        perform public.save_savings_goal(home, goal, 1, 'Big sofa', 'home', null, null, true);
+    end loop;
+    assert (select version from public.savings_goals where id = goal) = 2, 'One edit';
+    begin
+        perform public.save_savings_goal(home, goal, 1, 'Big sofa', 'home', 90000, null, true);
+        raise exception 'A different target was taken for the same edit';
+    exception when raise_exception then if sqlerrm <> 'savings.changed' then raise; end if; end;
+    begin
+        perform public.delete_savings_goal(home, goal, 1);
+        raise exception 'A goal somebody changed was deleted';
+    exception when raise_exception then if sqlerrm <> 'savings.changed' then raise; end if; end;
+    perform public.delete_savings_goal(home, goal, 2);
+    perform public.delete_savings_goal(home, goal, 2);
+    assert not exists (select 1 from public.savings_goals where id = goal), 'Deleting it twice is harmless';
+
+    -- The last goal there is room for can be asked for again; one more cannot be added.
+    perform public.save_savings_goal(home, gen_random_uuid(), 0, 'Goal ' || n, 'gift', null, null, false)
+    from generate_series(1, 49 - (select count(*)::integer from public.savings_goals where household_id = home)) as n;
+    for n in 1..2 loop
+        perform public.save_savings_goal(home, goal, 0, 'The fiftieth', 'gift', null, null, false);
+    end loop;
+    assert (select count(*) from public.savings_goals where household_id = home) = 50;
+    begin
+        perform public.save_savings_goal(home, gen_random_uuid(), 0, 'One more', 'gift', null, null, false);
+        raise exception 'A 51st goal was added';
+    exception when raise_exception then if sqlerrm <> 'savings.too_many' then raise; end if; end;
+end $$;
+
 -- The app knows a chore that arrived before by the name of its key.
 do $$
 declare

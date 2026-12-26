@@ -3,7 +3,6 @@ package com.eyther.lumbridge.games.buttonbox.domain.play
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMoveDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
-import kotlinx.coroutines.flow.map
 
 /** Every swap that makes a match, and every tool that can be used. */
 internal fun BoxBoard.findMoves(): List<BoxMoveDomain> = shape.cells.flatMap { cell ->

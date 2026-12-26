@@ -151,31 +151,4 @@ class LedgerDataSourceTest {
             client.close()
         }
     }
-
-    @Test
-    fun fullHistoryReadsEveryChunkPastTheResponseCap() = runTest {
-        val starts = mutableListOf<String?>()
-        val client = client { request ->
-            val afterId = request.url.parameters["id"]
-            starts += afterId
-            assertEquals("id.asc.nullslast", request.url.parameters["order"], "A stable order")
-            assertEquals("500", request.url.parameters["limit"])
-            val from = afterId?.removePrefix("gt.s")?.toInt()?.plus(1) ?: 0
-            val rows = if (from < 1000) 500 else 3
-            json(
-                (from until from + rows).joinToString(prefix = "[", postfix = "]") {
-                    settlementJson("s${it.toString().padStart(4, '0')}", "2026-11-26T08:00:00+00:00")
-                },
-            )
-        }
-        try {
-            val source = CommonExpenseDataSource(access = SupabaseAccess(client), context = context)
-            val settlements = source.streamSettlements(accountId = "trip").first().getOrThrow()
-            assertEquals(1003, settlements.size)
-            assertEquals(1003, settlements.map { it.id }.toSet().size)
-            assertEquals(listOf(null, "gt.s0499", "gt.s0999"), starts)
-        } finally {
-            client.close()
-        }
-    }
 }

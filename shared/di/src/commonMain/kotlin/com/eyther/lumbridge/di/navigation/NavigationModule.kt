@@ -4,31 +4,13 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.navigation.presentation.viewmodel.HouseholdHostViewModel
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract
-import com.eyther.lumbridge.navigation.push.data.CommonPendingPushDataSource
-import com.eyther.lumbridge.navigation.push.domain.datasource.PendingPushDataSource
 import com.eyther.lumbridge.navigation.push.domain.usecase.ClearPendingPushUseCase
 import com.eyther.lumbridge.navigation.push.domain.usecase.GetPendingPushStreamUseCase
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
-import org.koin.core.annotation.Single
 
-@Module
+@Module(includes = [PendingPushModule::class])
 class NavigationModule {
-    @Single
-    fun providePendingPushDataSource(): PendingPushDataSource = CommonPendingPushDataSource()
-
-    @Single
-    fun provideGetPendingPushStreamUseCase(
-        pendingPushDataSource: PendingPushDataSource,
-    ): GetPendingPushStreamUseCase =
-        GetPendingPushStreamUseCase(pendingPushDataSource = pendingPushDataSource)
-
-    @Single
-    fun provideClearPendingPushUseCase(
-        pendingPushDataSource: PendingPushDataSource,
-    ): ClearPendingPushUseCase =
-        ClearPendingPushUseCase(pendingPushDataSource = pendingPushDataSource)
-
     @KoinViewModel(binds = [HouseholdHostViewModelContract::class])
     fun provideHouseholdHostViewModel(
         getPendingPushStreamUseCase: GetPendingPushStreamUseCase,

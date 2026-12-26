@@ -3,7 +3,10 @@
 Adapted from Plannot `ai/PATTERNS_NAVIGATION.md`.
 
 A Host owns a Navigator, its serializable typed routes and, per route, the ViewModel and the sheet
-controller. Something without a navigator is a Screen or a component, not a Host. Each page owns its
+controller. Something without a navigator is a Page, a Screen or a component, not a Host. A `…Page` in
+`navigation/page` is a destination with its own ViewModel or sheets whose wiring would crowd its Host, or
+that two Hosts show: toolbar, ViewModel, sheets and Screen, with callbacks instead of the Navigator. What
+is no destination but owns a sheet, as `TaskSheetsLayout` and `StartupConsent` do, is a component. Each page owns its
 Screen/contract/VM and loads its own data; ordinary filters and create/edit variants can share a form.
 An `…HostViewModel` holds only what crosses pages, such as a sheet opened from two of them or what a
 closed form reports. `Register…BottomSheets` in `navigation/bottomsheet` registers a page's sheets, and

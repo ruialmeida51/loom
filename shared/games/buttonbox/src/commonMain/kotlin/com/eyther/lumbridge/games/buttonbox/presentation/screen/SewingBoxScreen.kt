@@ -29,7 +29,7 @@ import com.eyther.lumbridge.games.buttonbox.presentation.components.DrawerCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.KeepsakesCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.drawSewingBox
 import com.eyther.lumbridge.games.buttonbox.presentation.components.rememberBoxSprites
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SewingBoxScreen(
-    viewModel: ButtonBoxScreenViewModelContract,
+    viewModel: ButtonBoxHostViewModelContract,
     onBack: () -> Unit,
     onDrawer: () -> Unit,
     onBottomless: () -> Unit,

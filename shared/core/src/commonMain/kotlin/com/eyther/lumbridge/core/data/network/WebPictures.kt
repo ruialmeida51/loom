@@ -3,14 +3,18 @@ package com.eyther.lumbridge.core.data.network
 import com.eyther.lumbridge.core.data.media.encodeJpeg
 import com.eyther.lumbridge.core.domain.media.PictureLoader
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.cancel
 import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.io.readByteArray
 
 // Story pictures fill a card about 264–360dp wide, so 800px stays sharp on a 3x screen.
@@ -40,13 +44,15 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
             }
         }
         val picture = try {
-            download(path = path)?.let { bytes ->
-                encodeJpeg(
-                    bytes = bytes,
-                    maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
-                    jpegQualities = WebPictureJpegQualities,
-                    maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
-                )
+            withContext(Dispatchers.IO) {
+                download(path = path)?.let { bytes ->
+                    encodeJpeg(
+                        bytes = bytes,
+                        maximumEdge = WEB_PICTURE_MAXIMUM_EDGE,
+                        jpegQualities = WebPictureJpegQualities,
+                        maximumBytes = WEB_PICTURE_MAXIMUM_BYTES,
+                    )
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -61,16 +67,17 @@ class WebPictures(private val client: HttpClient) : PictureLoader {
         return picture
     }
 
-    private suspend fun download(path: String): ByteArray? {
-        val response = client.get(path)
-        if (!response.status.isSuccess()) return null
-        if ((response.contentLength() ?: 0) > WEB_PICTURE_SOURCE_BYTES) return null
-        val bytes = response
-            .bodyAsChannel()
-            .readRemaining(WEB_PICTURE_SOURCE_BYTES + 1)
-            .readByteArray()
-        val isUsable = bytes.isNotEmpty() && bytes.size <= WEB_PICTURE_SOURCE_BYTES
+    /** Reads while it arrives and stops at the limit, whatever length the server claims. */
+    private suspend fun download(path: String): ByteArray? =
+        client.prepareGet(path).execute { response ->
+            val tooLong = (response.contentLength() ?: 0) > WEB_PICTURE_SOURCE_BYTES
+            if (!response.status.isSuccess() || tooLong) return@execute null
+            val body = response.bodyAsChannel()
+            val bytes = body.readRemaining(WEB_PICTURE_SOURCE_BYTES + 1).readByteArray()
+            // Leaving the call waits for the rest of the body unless it is told to stop.
+            body.cancel()
+            val isUsable = bytes.isNotEmpty() && bytes.size <= WEB_PICTURE_SOURCE_BYTES
 
-        return if (isUsable) bytes else null
-    }
+            if (isUsable) bytes else null
+        }
 }

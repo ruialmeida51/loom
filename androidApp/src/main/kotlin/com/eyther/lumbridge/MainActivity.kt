@@ -48,11 +48,14 @@ class MainActivity : AppCompatActivity() {
         }
         // An activity that comes back still holds what first opened it, long since handled. Only a
         // notification that was tapped and not shown yet still counts.
-        if (savedInstanceState == null) {
-            handlePush(intent)
-            intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
-        } else {
-            PendingPush.restore(saved = savedInstanceState.getStringArrayList(PUSH).orEmpty())
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        when {
+            savedInstanceState != null ->
+                PendingPush.restore(saved = savedInstanceState.getStringArrayList(PUSH).orEmpty())
+            !fromRecents -> {
+                handlePush(intent)
+                intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+            }
         }
         enableEdgeToEdge()
         setContent { LoomApp() }

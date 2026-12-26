@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.games.shedwar.domain.model
 
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
-
 enum class AgeDomain(val special: SpecialDomain) {
     STONE(SpecialDomain.BOULDERS),
     HAUNT(SpecialDomain.MIDNIGHT),

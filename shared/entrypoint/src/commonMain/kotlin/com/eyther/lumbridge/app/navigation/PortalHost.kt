@@ -9,14 +9,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterHouseholdsBottomSheets
 import com.eyther.lumbridge.app.navigation.components.AccountAvatarButton
+import com.eyther.lumbridge.app.navigation.components.HandlePortalRedirects
 import com.eyther.lumbridge.app.navigation.components.PortalToolbar
 import com.eyther.lumbridge.app.navigation.model.PortalDestination
-import com.eyther.lumbridge.app.navigation.sheet.HouseholdsSheetHost
+import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdsSheets
+import com.eyther.lumbridge.app.navigation.page.AccountPage
+import com.eyther.lumbridge.app.navigation.page.AdminPage
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
+import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.core.viewmodel.rememberScopedViewModelStoreOwner
@@ -34,7 +42,7 @@ import com.eyther.lumbridge.features.household.presentation.screen.CreateHouseho
 import com.eyther.lumbridge.features.household.presentation.screen.JoinHouseholdScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdScreenViewModelContract
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
-import com.eyther.lumbridge.navigation.push.data.PendingPush
+import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.PortalHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -115,12 +123,18 @@ internal fun PortalHost(
             subclass(PortalDestination.Admin::class)
         }
         val navigator = remember(state) { Navigator(state = state) }
-        val pendingPush by PendingPush.destination.collectAsState()
-        LaunchedEffect(pendingPush, context?.id) {
-            if (pendingPush != null && pendingPush?.householdId == context?.id) {
-                navigator.navigateAndPopTo(PortalDestination.Household)
-            }
+        val hostViewModel: PortalHostViewModelContract = koinViewModel(
+            viewModelStoreOwner = accountViewModelScope,
+        )
+        val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+        LaunchedEffect(hostViewModel, context?.id) {
+            hostViewModel.onHouseholdOpened(householdId = context?.id)
         }
+        HandlePortalRedirects(
+            redirectTo = hostState.redirectTo,
+            navigator = navigator,
+            onRedirectHandled = hostViewModel::onNavigationHandled,
+        )
         val accountAction: @Composable () -> Unit = {
             val accountState by accountViewModel.state.collectAsState()
             AccountAvatarButton(
@@ -145,8 +159,9 @@ internal fun PortalHost(
             )
         }
         val chooserState by householdsViewModel.state.collectAsState()
-        HouseholdsSheetHost(
-            visible = chooserState.showChooser,
+        val controller = rememberBottomSheetController()
+        RegisterHouseholdsBottomSheets(
+            controller = controller,
             choices = chooserState.choices,
             currentHouseholdId = context?.id,
             loading = chooserState.loading || chooserState.refreshing,
@@ -165,7 +180,14 @@ internal fun PortalHost(
             },
             onRetry = householdsViewModel::onRefresh,
             onDismissError = householdsViewModel::onDismissError,
-            onDismiss = householdsViewModel::onChooserClosed,
+        )
+        HandleBottomSheet(
+            controller = controller,
+            sheet = if (chooserState.showChooser) HouseholdsSheets.Chooser else null,
+        )
+        BottomSheetLayout(
+            controller = controller,
+            onDismissed = householdsViewModel::onChooserClosed,
         ) {
             DefaultNavDisplay(navigator = navigator, navigationState = state) { destination ->
                 when (destination) {
@@ -219,9 +241,9 @@ internal fun PortalHost(
                             },
                             onBack = navigator::goBack,
                         )
-                    PortalDestination.Admin -> AdminHost(onBack = navigator::goBack)
+                    PortalDestination.Admin -> AdminPage(onBack = navigator::goBack)
                     PortalDestination.Account ->
-                        AccountHost(
+                        AccountPage(
                             viewModel = accountViewModel,
                             email = email,
                             onBack = navigator::goBack,

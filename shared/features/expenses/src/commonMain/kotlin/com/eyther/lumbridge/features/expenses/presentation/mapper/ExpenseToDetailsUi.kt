@@ -3,7 +3,6 @@ package com.eyther.lumbridge.features.expenses.presentation.mapper
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
-import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseShareUi
 import kotlinx.collections.immutable.toImmutableList

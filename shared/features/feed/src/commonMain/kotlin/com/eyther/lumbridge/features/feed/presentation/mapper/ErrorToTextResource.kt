@@ -11,6 +11,7 @@ import com.eyther.lumbridge.features.feed.generated.resources.error_refresh_fail
 import com.eyther.lumbridge.features.feed.generated.resources.feed_changed
 import com.eyther.lumbridge.features.feed.generated.resources.feed_not_found
 import com.eyther.lumbridge.features.feed.generated.resources.feed_rate_limited
+import com.eyther.lumbridge.features.feed.generated.resources.feed_too_many
 
 fun AppError.toFeedTextResource(): TextResource =
     when (this) {
@@ -20,5 +21,6 @@ fun AppError.toFeedTextResource(): TextResource =
         is FeedError.RefreshRateLimited -> TextResource.Resource(Res.string.feed_rate_limited)
         is FeedError.SubscriptionChanged -> TextResource.Resource(Res.string.feed_changed)
         is FeedError.SubscriptionNotFound -> TextResource.Resource(Res.string.feed_not_found)
+        is FeedError.TooManyFeeds -> TextResource.Resource(Res.string.feed_too_many)
         else -> toTextResource()
     }

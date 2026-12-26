@@ -30,7 +30,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.title
 import com.eyther.lumbridge.games.catrunner.presentation.board.PowerBadge
 import com.eyther.lumbridge.games.catrunner.presentation.components.RoofPicture
 import com.eyther.lumbridge.games.catrunner.presentation.text.text
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CatFrontScreen(
-    viewModel: CatRunnerScreenViewModelContract,
+    viewModel: CatRunnerHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onRun: () -> Unit,

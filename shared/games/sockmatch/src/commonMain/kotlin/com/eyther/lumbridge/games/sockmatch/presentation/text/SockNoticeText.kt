@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.games.sockmatch.presentation.text
 
 import androidx.compose.runtime.Composable
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
 import com.eyther.lumbridge.games.sockmatch.generated.resources.note_cat_1

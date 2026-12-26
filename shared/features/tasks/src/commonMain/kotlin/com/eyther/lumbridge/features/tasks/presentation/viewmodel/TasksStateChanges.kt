@@ -8,7 +8,6 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.collections.immutable.toPersistentSet
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
 /** Moves on to a new day, taking the calendar along unless the user is looking at another one. */

@@ -23,7 +23,7 @@ import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHos
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.hub.presentation.screen.HighScoresScreen
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
@@ -52,7 +52,7 @@ fun GamesHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val hostViewModel: GamesHostViewModelContract = koinViewModel()
-    val viewModel: GamesScreenViewModelContract = koinViewModel()
+    val viewModel: GamesOverviewHostViewModelContract = koinViewModel()
     val haptics = LocalHapticFeedback.current
     val sounds = remember(hostViewModel, haptics) {
         GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = hostViewModel::play)

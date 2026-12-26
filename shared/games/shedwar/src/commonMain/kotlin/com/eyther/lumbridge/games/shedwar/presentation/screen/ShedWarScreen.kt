@@ -12,14 +12,14 @@ import com.eyther.lumbridge.games.shedwar.domain.model.WarDomain
 import com.eyther.lumbridge.games.shedwar.presentation.components.ResultPage
 import com.eyther.lumbridge.games.shedwar.presentation.components.WarActions
 import com.eyther.lumbridge.games.shedwar.presentation.components.WarPage
-import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedScreenViewModelContract
+import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.ShedHostViewModelContract
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.WarGlance
 import com.eyther.lumbridge.games.shedwar.presentation.viewmodel.contracts.WarResult
 
 /** The war itself, and how it ended. */
 @Composable
 fun ShedWarScreen(
-    viewModel: ShedScreenViewModelContract,
+    viewModel: ShedHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
 ) {

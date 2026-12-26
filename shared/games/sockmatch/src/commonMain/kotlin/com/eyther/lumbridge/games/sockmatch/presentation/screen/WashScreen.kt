@@ -31,13 +31,13 @@ import com.eyther.lumbridge.games.sockmatch.presentation.components.WashBoard
 import com.eyther.lumbridge.games.sockmatch.presentation.components.WashResults
 import com.eyther.lumbridge.games.sockmatch.presentation.text.buttonText
 import com.eyther.lumbridge.games.sockmatch.presentation.text.text
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun WashScreen(
-    viewModel: SockMatchScreenViewModelContract,
+    viewModel: SockMatchHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
 ) {

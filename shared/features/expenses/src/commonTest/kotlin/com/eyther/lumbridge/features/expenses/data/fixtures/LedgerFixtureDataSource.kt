@@ -96,12 +96,6 @@ class LedgerFixtureDataSource : ExpenseDataSource {
             limit = limit,
         )
 
-    override fun streamExpenses(accountId: String): Flow<AppResult<List<ExpenseDomain>>> =
-        error("Not used")
-
-    override fun streamSettlements(accountId: String): Flow<AppResult<List<SettlementDomain>>> =
-        error("Not used")
-
     override suspend fun saveExpense(expense: ExpenseDomain): AppResult<Unit> = error("Not used")
 
     override suspend fun getExpense(id: String, accountId: String): AppResult<ExpenseDomain> =
@@ -171,6 +165,7 @@ class LedgerFixtureDataSource : ExpenseDataSource {
 
                 override suspend fun saveAccount(
                     account: ExpenseAccountDomain,
+                    newIcon: ExpenseAccountIconDomain?,
                 ): AppResult<ExpenseAccountDomain> = error("Not used")
 
                 override suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit> =
@@ -179,11 +174,6 @@ class LedgerFixtureDataSource : ExpenseDataSource {
                 override suspend fun saveGuest(
                     accountId: String,
                     guest: ExpenseGuestDomain,
-                ): AppResult<ExpenseAccountDomain> = error("Not used")
-
-                override suspend fun setIcon(
-                    accountId: String,
-                    icon: ExpenseAccountIconDomain?,
                 ): AppResult<ExpenseAccountDomain> = error("Not used")
 
                 override suspend fun removeGuest(

@@ -27,12 +27,12 @@ import com.eyther.lumbridge.games.upstairs.presentation.components.PlayingPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.ShopPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.TopPage
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 
 /** The climb itself: a stair, what it pays, the shop, and the end. */
 @Composable
 fun StairsClimbScreen(
-    viewModel: StairsScreenViewModelContract,
+    viewModel: StairsHostViewModelContract,
     sprites: SpriteSheet?,
     onLeave: () -> Unit,
 ) {

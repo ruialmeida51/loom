@@ -7,7 +7,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseStandingUi
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,7 +32,7 @@ class BalancePresentationTest {
                 createdAt = createdAt,
             )
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = fixture.account,
                 members = fixture.members,
@@ -69,7 +69,7 @@ class BalancePresentationTest {
     fun oneTransferShowsTheCounterpartyAndKeepsTheActualPaymentDirection() {
         val fixture = ExpenseFormFixture()
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = fixture.account,
                 members = fixture.members,
@@ -93,7 +93,7 @@ class BalancePresentationTest {
     fun severalCounterpartiesKeepAnAggregatePersonalPosition() {
         val fixture = ExpenseFormFixture()
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = fixture.account,
                 members = fixture.members,
@@ -109,7 +109,7 @@ class BalancePresentationTest {
     fun aSettledUserSeesTheirStatusWithoutAnActionToRecordOtherPeoplesPayment() {
         val fixture = ExpenseFormFixture()
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = fixture.account,
                 members = fixture.members,
@@ -133,7 +133,7 @@ class BalancePresentationTest {
                 occurredOn = LocalDate.parse("2026-11-20"),
                 shares = shares,
             )
-        val state = ExpensesState(
+        val state = BalancesHostState(
             userId = "you",
             account = fixture.account,
             members = fixture.members,
@@ -161,7 +161,7 @@ class BalancePresentationTest {
 
     @Test
     fun aNewMonthNeverShowsWhatTheLastOneSpent() {
-        val december = ExpensesState(
+        val december = BalancesHostState(
             today = LocalDate(2026, 12, 30),
             monthSpending = MonthSpendingDomain(shares = mapOf("me" to 800L)),
         )

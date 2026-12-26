@@ -50,12 +50,12 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_delete
 import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_note
 import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_options
 import com.eyther.lumbridge.features.savings.generated.resources.savings_former
+import com.eyther.lumbridge.features.savings.generated.resources.savings_goal_reached
 import com.eyther.lumbridge.features.savings.generated.resources.savings_gone
 import com.eyther.lumbridge.features.savings.generated.resources.savings_in_and_out
 import com.eyther.lumbridge.features.savings.generated.resources.savings_monthly_by
 import com.eyther.lumbridge.features.savings.generated.resources.savings_no_entries
 import com.eyther.lumbridge.features.savings.generated.resources.savings_of
-import com.eyther.lumbridge.features.savings.generated.resources.savings_reached
 import com.eyther.lumbridge.features.savings.generated.resources.savings_schedule_next
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_out
 import com.eyther.lumbridge.features.savings.generated.resources.savings_took
@@ -310,7 +310,7 @@ private fun GoalProgress(goal: SavingsGoalDomain, currency: String, today: Local
         )
         Text(
             text = when {
-                goal.reached -> stringResource(Res.string.savings_reached)
+                goal.reached -> stringResource(Res.string.savings_goal_reached)
                 overdue != null -> overdue
                 monthly != null && month != null ->
                     stringResource(

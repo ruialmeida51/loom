@@ -43,6 +43,7 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTit
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 private val AccountTileSize = 40.dp
@@ -72,10 +73,16 @@ fun ExpenseDetailsScreen(
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = state.successMessage) },
+        snackbarHost = {
+            SuccessSnackbar(
+                message = state.successMessage,
+                onDismiss = viewModel::onFeedbackDismissed,
+            )
+        },
     ) {
         InnerExpenseDetailsScreen(
             details = state.details,
+            today = state.today,
             loading = state.loading,
             savedWhileAway = savedWhileAway,
             photoMayBeMissing = photoMayBeMissing,
@@ -127,6 +134,7 @@ fun ExpenseDetailsScreen(
 @Composable
 private fun InnerExpenseDetailsScreen(
     details: ExpenseDetailsUi?,
+    today: LocalDate?,
     loading: Boolean,
     savedWhileAway: Boolean,
     photoMayBeMissing: Boolean,
@@ -205,7 +213,7 @@ private fun InnerExpenseDetailsScreen(
                         onDelete = onReceiptDelete,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
-                        header = { PayerAndAccountRows(expense = expense) },
+                        header = { PayerAndAccountRows(expense = expense, today = today) },
                     )
                 }
                 item(key = "split_header") {
@@ -228,13 +236,13 @@ private fun InnerExpenseDetailsScreen(
 
 /** Who paid and from which account, above the receipt in the same card. */
 @Composable
-private fun PayerAndAccountRows(expense: ExpenseDetailsUi) {
+private fun PayerAndAccountRows(expense: ExpenseDetailsUi, today: LocalDate?) {
     DetailRow(
         title = paidText(
             name = expense.payerName,
             isYou = expense.isPayerCurrentUser,
         ),
-        description = recordDayText(expense.occurredOn),
+        description = recordDayText(day = expense.occurredOn, today = today),
         leading = {
             MemberAvatar(
                 memberId = expense.payerId,

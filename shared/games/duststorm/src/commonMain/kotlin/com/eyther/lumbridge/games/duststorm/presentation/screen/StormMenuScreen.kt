@@ -58,12 +58,12 @@ import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
 import com.eyther.lumbridge.games.duststorm.presentation.text.duration
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
 import com.eyther.lumbridge.games.duststorm.presentation.text.nightTime
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StormMenuScreen(
-    viewModel: StormScreenViewModelContract,
+    viewModel: StormHostViewModelContract,
     onBack: () -> Unit,
     onNight: () -> Unit,
     onShop: () -> Unit,

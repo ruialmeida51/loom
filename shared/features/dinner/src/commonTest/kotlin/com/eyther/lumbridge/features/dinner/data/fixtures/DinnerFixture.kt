@@ -14,6 +14,9 @@ class DinnerFixture(
 ) : DinnerDataSource {
     private val book = MutableStateFlow(AppResult.Success(DinnerBookDomain(meals = meals)))
 
+    // What another person plans before this app has loaded it.
+    var plannedByOthers: List<DinnerDayDomain> = emptyList()
+
     override fun stream() = book
 
     override suspend fun saveMeal(meal: MealDomain) = AppResult.Success(Unit)
@@ -25,6 +28,14 @@ class DinnerFixture(
         onlyIfEmpty: Boolean,
     ): AppResult<Unit> {
         plans += days to onlyIfEmpty
+        val known = book.value.value.let { it.copy(days = it.days + plannedByOthers) }
+        val changed = days.filterNot { onlyIfEmpty && known.day(it.day) != null }
+        val kept = known.days.filterNot { day -> changed.any { it.day == day.day } }
+        book.value = AppResult.Success(
+            known.copy(
+                days = kept + changed,
+            ),
+        )
         return AppResult.Success(Unit)
     }
 }

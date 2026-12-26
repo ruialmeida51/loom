@@ -44,6 +44,8 @@ loom:
     active: true
   NoSharedViewModelInScreen:
     active: true
+  HostOwnsNavigator:
+    active: true
   NoInstantParse:
     active: true
   NoRepository:

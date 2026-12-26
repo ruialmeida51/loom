@@ -242,17 +242,17 @@ class ExpenseAccountFormScreenViewModel(
         }
         launch {
             val result = safeCall {
-                val account = before?.copy(name = input.name, icon = input.icon)
+                val account = before?.copy(name = input.name)
                     ?: ExpenseAccountDomain(
                         id = accountId,
                         name = input.name,
                         currency = input.currency,
                         memberIds = input.selected,
                         createdBy = context.userId,
-                        icon = input.icon,
                     )
                 val saved = saveExpenseAccountUseCase(
                     account = account,
+                    newIcon = if (input.icon == before?.displayIcon) null else input.icon,
                     newGuests = if (before == null) input.guests else emptyList(),
                 )
                     .getOrThrow()

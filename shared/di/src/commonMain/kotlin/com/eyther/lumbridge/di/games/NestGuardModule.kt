@@ -7,8 +7,8 @@ import com.eyther.lumbridge.games.nestguard.data.local.LocalNestSaveDataSource
 import com.eyther.lumbridge.games.nestguard.domain.datasource.NestSaveDataSource
 import com.eyther.lumbridge.games.nestguard.domain.usecase.GetNestSaveUseCase
 import com.eyther.lumbridge.games.nestguard.domain.usecase.SaveNestUseCase
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.NestGuardScreenViewModel
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.NestGuardHostViewModel
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -37,13 +37,13 @@ class NestGuardModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @KoinViewModel(binds = [NestGuardScreenViewModelContract::class])
-    fun provideNestGuardScreenViewModel(
+    @KoinViewModel(binds = [NestGuardHostViewModelContract::class])
+    fun provideNestGuardHostViewModel(
         getNestSaveUseCase: GetNestSaveUseCase,
         saveNestUseCase: SaveNestUseCase,
         logManager: LogManager,
-    ): NestGuardScreenViewModelContract =
-        NestGuardScreenViewModel(
+    ): NestGuardHostViewModelContract =
+        NestGuardHostViewModel(
             getNestSaveUseCase = getNestSaveUseCase,
             saveNestUseCase = saveNestUseCase,
             logManager = logManager,

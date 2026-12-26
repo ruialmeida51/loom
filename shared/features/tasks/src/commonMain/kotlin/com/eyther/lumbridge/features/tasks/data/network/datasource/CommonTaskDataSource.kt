@@ -11,15 +11,16 @@ import com.eyther.lumbridge.features.tasks.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toTaskError
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toUpdateRequest
-import com.eyther.lumbridge.features.tasks.data.network.model.request.AssignTaskRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.request.CompleteTaskRequest
 import com.eyther.lumbridge.features.tasks.data.network.model.response.TaskResponse
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
+import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.PostgrestFilterBuilder
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.flow.Flow
 
@@ -27,6 +28,9 @@ class CommonTaskDataSource(
     private val access: SupabaseAccess,
     private val context: HouseholdContextDomain,
 ) : TaskDataSource {
+    // Versions of one chore that were sent and not answered yet. Any of them may be what the server
+    // has, so finding one there is not somebody else's change.
+    private var sentTasks: List<TaskDomain> = emptyList()
 
     override fun stream(): Flow<AppResult<List<TaskDomain>>> {
         return access
@@ -43,6 +47,7 @@ class CommonTaskDataSource(
             mapError = Exception::toTaskError,
         ) {
             val request = task.toRequest(householdId = context.id, userId = context.userId)
+            rememberSent(task)
 
             access.write { client ->
                 try {
@@ -50,10 +55,10 @@ class CommonTaskDataSource(
                 } catch (error: PostgrestRestException) {
                     if (!error.isDuplicateTask()) throw error
                     // An earlier try did arrive: only what was corrected since is left to save.
-                    client.saveChanges(task)
+                    client.saveChanges(task = task, expected = sentTasks)
                 }
             }
-            Unit
+            sentTasks = emptyList()
         }
     }
 
@@ -85,36 +90,54 @@ class CommonTaskDataSource(
             client.deleteTask(id)
         }
 
-    override suspend fun assignTask(task: TaskDomain): AppResult<Unit> {
-        return safeApiCall(
-            mapError = Exception::toTaskError,
-        ) {
+    override suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit> =
+        safeApiCall(mapError = Exception::toTaskError) {
+            val expected = sentTasks.filter { it.id == task.id } + previous
+            rememberSent(task)
+
             access.write { client ->
-                client.from("tasks").update(
-                    AssignTaskRequest(assigneeId = task.assigneeId, rotation = task.rotation),
-                ) {
-                    filter {
-                        eq("id", task.id)
-                        eq("household_id", context.id)
-                    }
-                }
+                client.saveChanges(task = task, expected = expected)
             }
-            Unit
+            sentTasks = emptyList()
         }
+
+    private fun rememberSent(task: TaskDomain) {
+        sentTasks = sentTasks.filter { it.id == task.id } + task
     }
 
-    override suspend fun updateTask(task: TaskDomain): AppResult<Unit> =
-        safeApiCall(mapError = Exception::toTaskError) {
-            access.write { client -> client.saveChanges(task) }
-        }
-
-    private suspend fun SupabaseClient.saveChanges(task: TaskDomain) {
-        from("tasks").update(task.toUpdateRequest()) {
-            filter {
-                eq("id", task.id)
-                eq("household_id", context.id)
+    /** Saves [task] only while the server still has one of [expected], or has it saved already. */
+    private suspend fun SupabaseClient.saveChanges(task: TaskDomain, expected: List<TaskDomain>) {
+        val stored = from("tasks")
+            .select {
+                filter {
+                    eq("id", task.id)
+                    eq("household_id", context.id)
+                }
             }
-        }
+            .decodeSingleOrNull<TaskResponse>()
+            ?.toDomain()
+        // Only the answer to an earlier try was lost.
+        if (stored == task) return
+        if (stored == null || stored !in expected) throw TaskError.Changed()
+
+        val saved = from("tasks")
+            .update(task.toUpdateRequest()) {
+                select()
+                filter {
+                    eq("id", task.id)
+                    eq("household_id", context.id)
+                    // What completing changes, in case somebody does since the read above.
+                    exact("completed", stored.completed)
+                    isStill(column = "due_at", value = stored.dueAt?.toString())
+                    isStill(column = "assignee_id", value = stored.assigneeId)
+                }
+            }
+            .decodeList<TaskResponse>()
+        if (saved.isEmpty()) throw TaskError.Changed()
+    }
+
+    private fun PostgrestFilterBuilder.isStill(column: String, value: String?) {
+        if (value == null) exact(column, null) else eq(column, value)
     }
 
     private suspend fun SupabaseClient.toggleCompletion(task: TaskDomain) {
@@ -124,7 +147,8 @@ class CommonTaskDataSource(
             expectedDueAt = task.dueAt?.toString(),
         )
 
-        postgrest.rpc("complete_task", request)
+        val applied = postgrest.rpc("set_task_completed", request).decodeAs<Boolean>()
+        if (!applied) throw TaskError.Changed()
     }
 
     private suspend fun SupabaseClient.deleteTask(id: String) {

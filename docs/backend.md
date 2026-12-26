@@ -21,7 +21,7 @@ Deploy `refresh-feed` and `household-worker`. Both implement their own authentic
 
 Apply `supabase/schedules.sql` after setting the SQL session variable `loom.project_url` to the project’s HTTPS API URL. It creates/retains a random secret in Vault, registers its hash, stores the two function URLs in Vault, and schedules household work every minute and feed refresh every 30 minutes. No worker secret is committed or returned.
 
-The worker creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts.
+The worker looks only at bills due on the household's own date, and deletes notifications older than 30 days, at most 500 a run. Those that said a wish was removed stay: their event key keeps `let_go_of_hidden_wishes` from saying it again. It creates due recurring expenses, saves closed-month statements, and processes push deliveries. Duplicate runs preserve expense/notification identity. The feed worker processes the oldest subscriptions first, with bounded batches and fetch timeouts. A household can follow 50 feeds. Stories older than 90 days are not saved, and a feed that refreshed loses those it has, except the ones it still lists (up to 100, as many as are read), so that none comes back as unread. A source that publishes rarely can look empty.
 
 ## Google sign-in
 
@@ -105,13 +105,13 @@ already read.
 ## Tasks and existing reminder clients
 
 Apply the household-tasks migration before distributing a build with the Tasks tab. The migration
-renames the existing table to `public.tasks`, retaining its row policies, scope trigger, grants and
-realtime publication. Existing records keep notifications enabled. New tasks may omit a date, and
-Loom explicitly disables notifications by default. A notification or repeat requires a date.
+renames the existing table to `public.tasks`, retaining its row policies, scope trigger and
+grants. A later migration stopped publishing tables for realtime. Existing records keep notifications
+enabled. New tasks may omit a date, and Loom explicitly disables notifications by default. A notification or repeat requires a date.
 
 `public.reminders` remains a security-invoker compatibility view restricted to dated, notifying
-tasks. Existing mobile clients and push queue workers continue to use that view; legacy realtime
-subscriptions fall back to the existing polling path. `complete_reminder` delegates to the new
+tasks. Existing mobile clients and push queue workers continue to use that view; without
+realtime they fall back to their existing polling path. `complete_reminder` delegates to the new
 locked/expected-date `complete_task` RPC. Keep both compatibility endpoints until old builds are
 retired. The local SQL suite tests old/new completion, membership isolation, daylight saving and
 notification queue cancellation using disposable fixtures, never hosted household records.
@@ -120,6 +120,55 @@ notification queue cancellation using disposable fixtures, never hosted househol
 tasks. Apply it before distributing a build that offers monthly chores. Older builds fail on a
 recurrence they do not know, so those chores keep `recurrence = 'weekly'` for them; completing one
 from any build still moves it by its real interval.
+
+`set_task_completed` completes or reopens a task and answers whether it applied. False means the
+date sent is no longer the task's: somebody moved it, or completed that occurrence of a repeating
+task. The person who completed it gets true when they ask again after a lost answer. Completing a
+one-off task does not change its date, so ticking one that somebody else already ticked also answers
+true. `complete_task` does the same without an answer, for builds up to 4.0.35. Reopening a task
+takes back its latest completion.
+
+Completing a repeating task moves it to the first of its own dates after both the one it had and today
+in the household's time zone, whichever function is called. Done early or on its day it moves one step;
+missed several times it catches up at once, with one completion recorded and the turn passed once. The
+weekday, the day of the month (the 31st, 29 February) and the time on the household's clock stay, except
+that a time the clocks skip in spring moves an hour later and stays there. The
+skipped dates are never due, so no reminder goes out for them. A repeating task is never left completed,
+so there is nothing to reopen and its date does not go back. `loom_private.next_task_due` works the date
+out, `TaskDomain.nextDue` gives the same answer in the app (but for a time that comes twice in autumn, where
+the server takes the later one), and both are tested with the rows in
+`supabase/tests/task_catch_up.sql`.
+
+## Writing at the same time
+
+Two writes that lock the same rows in a different order can each wait for the other. These functions
+lock the household first, and then their own rows:
+
+- Shopping: saving and deleting lists, saving items and groups, `insert_shopping_item_after`,
+  `reorder_shopping_items` and `remove_completed_shopping_items`.
+- Money: `save_expense_account`, `save_expense_account_with_icon`, `save_account_expense`,
+  `record_account_settlement`, `save_account_settlement`, `save_account_guest`, `remove_account_guest`,
+  and saving, pausing, resuming, cancelling and deleting a recurring bill. The worker does the same for
+  a household with a bill due.
+- The household: its picture, members, invitations and deletion.
+
+These do not lock the household themselves, and start with their own rows: `delete_expense_account`,
+`delete_account_expense`, `delete_account_settlement`, `save_expense_receipt`, `set_expense_account_icon`,
+`set_task_completed`, `complete_reminder`, and those of savings, wishlists, dinners, house notes and feeds.
+Lock the household first in a new function that changes several kinds of rows, and never lock it after
+an account, bill, list or item.
+
+An edit sent again after a lost answer succeeds for expense accounts, expenses, recurring bills and
+savings goals when the stored version is the next one and nothing else differs. Payments, guests,
+shopping lists and items accept one that is already as asked, whatever its version. Wishes, gift ideas,
+house notes and meals do not: there the person is told that it changed. `save_expense_account_with_icon`
+refuses a repeated save whose icon is not the stored one.
+
+`save_expense_account_with_icon` saves an account's name and icon together; `save_expense_account`
+and `set_expense_account_icon` stay for builds up to 4.0.35.
+
+Apply `20261225090000_audit_fixes.sql` before deploying `refresh-feed` and before distributing a
+build newer than 4.0.35, which completes chores and saves accounts through the new functions.
 
 ## Shopping groups and receipts
 
@@ -179,6 +228,14 @@ rules that include them. See [docs/plans/account-guests.md](plans/account-guests
 means on. The server reads it with `loom_private.feature_enabled`, the client through
 `FeatureGate`. `account_guests` is the first feature: off blocks new guests only.
 
+## Payment details
+
+`payment_handles` holds how each person likes to be paid back: an MB Way number, Revolut and PayPal
+usernames and an IBAN. Its policies let only the owner write the row and only people who currently
+share a household with them read it. `loom_private.is_iban` checks an IBAN's shape and check digits.
+Apply the `payment_iban` migration before distributing a build with the IBAN field, which cannot
+save without the column.
+
 ## Dinner, savings, wishlists and notes
 
 House notes (`house_notes`), savings (`savings_goals`, `savings_entries`, `savings_schedules`) and
@@ -193,9 +250,9 @@ who took an owner's wish, and that anyone did, until the givers choose to show i
 Anything new that touches `wish_claims` must keep that true for errors, notifications and activity as
 well.
 
-`game_scores` holds one number for each person and game, their best, readable by the household. It is
-written through `save_game_score`, which never lowers it. Nothing else about playing is stored. Apply
-it before distributing a build with high scores.
+`game_scores` holds one number for each household, person and game, their best there, readable by
+the household. It is written through `save_game_score`, which never lowers it. Nothing else about
+playing is stored. Apply it before distributing a build with high scores.
 
 `household_activity` gathers What's new from records the household can already read, and never from
 wishlists. The household worker also books monthly savings and sends savings and birthday reminders,

@@ -10,7 +10,6 @@ import com.eyther.lumbridge.games.tidyup.domain.model.RoomDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.ShelfDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.StoodThingDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.ThingDomain
-import kotlinx.coroutines.flow.firstOrNull
 
 /** Fills a cupboard and makes a mess of it. Every one of them can be tidied. */
 internal class CupboardFiller(private val seed: Int) {

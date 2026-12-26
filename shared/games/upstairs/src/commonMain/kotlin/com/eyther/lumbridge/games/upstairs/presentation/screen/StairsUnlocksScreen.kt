@@ -21,7 +21,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.components.DrawnPicture
 import com.eyther.lumbridge.games.upstairs.presentation.text.charmDoes
 import com.eyther.lumbridge.games.upstairs.presentation.text.goalText
 import com.eyther.lumbridge.games.upstairs.presentation.text.unlockName
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 private const val PERCENT = 100
@@ -29,7 +29,7 @@ private const val PERCENT = 100
 /** Everything the house can give up, and how close each of them is. */
 @Composable
 fun StairsUnlocksScreen(
-    viewModel: StairsScreenViewModelContract,
+    viewModel: StairsHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

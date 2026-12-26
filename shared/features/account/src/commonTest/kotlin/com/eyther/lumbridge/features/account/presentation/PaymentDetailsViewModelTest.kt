@@ -28,6 +28,7 @@ class PaymentDetailsViewModelTest {
         userId = "member",
         mbwayPhone = "+351912345678",
         revolutUsername = "sample",
+        iban = "PT50000201231234567890154",
     )
 
     @Test
@@ -58,11 +59,42 @@ class PaymentDetailsViewModelTest {
             assertTrue(viewModel.state.value.paymentDetailsReady)
             assertNull(viewModel.state.value.paymentError)
             assertEquals("+351912345678", viewModel.state.value.mbwayPhone)
+            assertEquals("PT50000201231234567890154", viewModel.state.value.iban)
             viewModel.onPaypalUsernameChanged("Sample")
+            viewModel.onIbanChanged("DE89 3704 0044 0532 0130 00")
             viewModel.onSavePaymentDetails()
             runCurrent()
-            assertEquals(saved.copy(paypalUsername = "Sample"), handles.stored)
+            assertEquals(
+                saved.copy(paypalUsername = "Sample", iban = "DE89370400440532013000"),
+                handles.stored,
+            )
             assertFalse(viewModel.state.value.showPaymentDetails)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aMistypedIbanStaysInTheFieldToBeCorrected() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val handles = FakePaymentHandlesDataSource(stored = saved)
+        val store = ViewModelStore()
+        val viewModel = AccountViewModelFixture(paymentHandles = handles).viewModel()
+        store.put("account", viewModel)
+        try {
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect {}
+            }
+            viewModel.onEditPaymentDetails()
+            runCurrent()
+            viewModel.onIbanChanged("PT51 0002 0123 1234 5678 9015 4")
+            viewModel.onSavePaymentDetails()
+            runCurrent()
+            assertEquals(0, handles.saveCalls)
+            assertTrue(viewModel.state.value.showPaymentDetails)
+            assertNotNull(viewModel.state.value.paymentError)
+            assertEquals("PT51 0002 0123 1234 5678 9015 4", viewModel.state.value.iban)
         } finally {
             store.clear()
             Dispatchers.resetMain()

@@ -18,12 +18,14 @@ import com.eyther.lumbridge.features.expenses.presentation.mapper.toDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseDetailsUi
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import kotlinx.datetime.LocalDate
 
 data class ExpenseDetailsState(
     val userId: String,
     val account: ExpenseAccountDomain? = null,
     val expense: ExpenseDomain? = null,
     val members: List<MemberDomain> = emptyList(),
+    val today: LocalDate? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val busy: Boolean = false,

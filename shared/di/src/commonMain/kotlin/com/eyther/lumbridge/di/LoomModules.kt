@@ -30,7 +30,6 @@ import com.eyther.lumbridge.features.feed.domain.datasource.FeedSubscriptionData
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdDataSource
 import com.eyther.lumbridge.features.household.domain.datasource.HouseholdManagementDataSource
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.features.insights.domain.datasource.StatementDataSource
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
@@ -81,7 +80,6 @@ fun providedHouseholdModules(
     recurringExpenseDataSource: RecurringExpenseDataSource,
     feedDataSource: FeedDataSource,
     feedSubscriptionDataSource: FeedSubscriptionDataSource,
-    statementDataSource: StatementDataSource,
     statementExportDataSource: StatementExportDataSource,
     settingsDataSource: SettingsDataSource,
     paymentHandlesDataSource: PaymentHandlesDataSource,
@@ -111,7 +109,6 @@ fun providedHouseholdModules(
                 recurringExpenseDataSource = recurringExpenseDataSource,
                 feedDataSource = feedDataSource,
                 feedSubscriptionDataSource = feedSubscriptionDataSource,
-                statementDataSource = statementDataSource,
                 statementExportDataSource = statementExportDataSource,
                 settingsDataSource = settingsDataSource,
                 paymentHandlesDataSource = paymentHandlesDataSource,

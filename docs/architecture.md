@@ -52,7 +52,7 @@ Sharing a model does not change which domain owns it. A feature imports another 
 | `di` | Central annotated providers and application/household graph assembly; no domain models or feature logic |
 | `core` | Generic results, clock/ID utilities, Supabase transport, native storage, Compose components, theme rendering, flow helpers, and navigation machinery |
 
-For example, expenses depends on household for its context and currency policy; insights depends on expenses for money and ledger models. Authentication coordinates device registration through settings' `PushDeviceDataSource` domain port. `LoomDemoApp` is a dedicated preview entry point with its own graph. Production authentication, models, screens, and Common DataSources contain no demo mode or fixtures. Core has no dependency on any feature and provides no aliases for feature models.
+For example, expenses depends on household for its context and currency policy; home depends on expenses for balances. Authentication coordinates device registration through settings' `PushDeviceDataSource` domain port. `LoomDemoApp` is a dedicated preview entry point with its own graph. Production authentication, models, screens, and Common DataSources contain no demo mode or fixtures. Core has no dependency on any feature and provides no aliases for feature models.
 
 ## State and navigation
 
@@ -70,7 +70,7 @@ All provider declarations live in `shared/di`, organized by application/account/
 
 `PortalHost` retains the selected household graph while You or the household chooser is open. Its user graph provides profile, preferences and notification registration even before the first household exists. A Host-owned ViewModel store scopes the account ViewModel to that authenticated user. The nickname editor belongs to account; membership and invitations belong to household.
 
-`HouseholdHost` owns five peer tabs: Home, Shopping, Plan, Money and House. Each has a feature Host that owns its toolbar and child stack. Home renders a compact portal toolbar with household selector and profile avatar, and House draws to the top edge with the selector in its heading; child destinations replace it with Back/title/actions. Home opens task creation in place and its expense shortcut within its own stack. TasksHost owns Plan, which lays chores around a calendar; MoreHost owns House, whose root and household details share one details ViewModel so the invitation sheet opens over either; it introduces no shared feature models or domain module. Notes opens from a tile in House, and so do `DinnerHost`, `SavingsHost` and `WishlistsHost`, each a Host with its own navigator and one ViewModel per page. `DinnerHostViewModel`, `SavingsHostViewModel` and `WishlistsHostViewModel` hold only what crosses pages: the plan and gift-idea sheets, and what a closed form reports. `HouseholdHostViewModel` turns a tapped notification, or a request from Home, into a typed redirect that the target tab opens and then reports as handled. Balances owns account management, expense details/editing and recurrence. Its root page has two ViewModels: `ExpensesScreenViewModel` for the account, its ledger and which list is open (kept in its `SavedStateHandle`), and `RecurringExpensesViewModel` for the bills in the other list. `ExpenseFormHost` owns split and date sheets. Payment details and create/edit forms have their own Hosts and expenses-feature Screen/contract/ViewModel; the overview owns neither payment inputs nor payment sheets. Both record details refresh silently when returning from a child form. Each split opening gets a scoped ViewModel store; dismissing it destroys only the unconfirmed split draft. Core owns only generic toolbar, sheet and navigation infrastructure.
+`HouseholdHost` owns five peer tabs: Home, Shopping, Plan, Money and House. Those with pages behind them have a feature Host that owns their toolbar and child stack. Home renders a compact portal toolbar with household selector and profile avatar, and House draws to the top edge with the selector in its heading; child destinations replace it with Back/title/actions. Home opens task creation in place and its expense shortcut within its own stack. Shopping and Plan have no pages of their own to move between, so each is a `…Page` rather than a Host: `ShoppingPage`, and `TasksPage`, which lays chores around a calendar. A `…Page` is a destination with its own ViewModel or sheets whose wiring would crowd its Host, or that two Hosts show. `MoreHost` owns House, whose root and household details share one details ViewModel so the invitation sheet opens over either; it introduces no shared feature models or domain module. Notes opens from a tile in House, and so do `DinnerHost`, `SavingsHost` and `WishlistsHost`, each a Host with its own navigator and one ViewModel per page. `DinnerHostViewModel`, `SavingsHostViewModel` and `WishlistsHostViewModel` hold only what crosses pages: the plan and gift-idea sheets, and what a closed form reports. `HouseholdHostViewModel` turns a tapped notification, or a request from Home, into a typed redirect that the target tab opens and then reports as handled. `PortalHostViewModel` brings the open household in front of You when a notification is for it. `BalancesHost` owns account management, expense details/editing and recurrence. `BalancesHostViewModel` holds the chosen account and its ledger, which the overview, Settle up and Balances show together: opening one of them loads nothing again, and a repayment tried again keeps its id. The overview adds `ExpensesScreenViewModel` for which list is open (kept in its `SavedStateHandle`) and the account picker, and `RecurringExpensesViewModel` for the bills in the other list. `ExpenseFormPage`, which Home shows too, has split and date sheets. Payment details and create/edit forms are pages with their own expenses-feature Screen/contract/ViewModel; the overview owns neither payment inputs nor payment sheets. Both record details refresh silently when returning from a child form. Each split opening gets a scoped ViewModel store; dismissing it destroys only the unconfirmed split draft. Core owns only generic toolbar, sheet and navigation infrastructure.
 
 Android Back pops a child first, then returns the Shopping, Plan, Money and House roots to Home. Only Home root leaves the app. Tab transitions fade; child transitions slide in the appropriate forward/back direction. Navigation decorators retain per-tab stores, and the household graph stays alive through account/chooser visits. Safe-area padding is applied and consumed once by the owning scaffold.
 
@@ -80,7 +80,7 @@ DataSource operations return `AppResult.Failure(error: AppError)` at the I/O bou
 
 Network request/response classes each have their own file in `data/network/model/request` or `response`. Every wire property declares `@SerialName`. Pure `DomainToRequest` and `ResponseToDomain` mappings live in `data/network/mapper`, separate from DTOs and Common DataSources. Sources receive Supabase access through the composition root; transport tests inject a client using Ktor's MockEngine.
 
-Read streams use `stream()` or a descriptive variant when a port offers several streams, consumed by `Get…StreamUseCase`. Fallible streams expose `Flow<AppResult<T>>`, so stream errors follow the same typed boundary as writes. Cached session/settings streams expose their current domain state. The Money overview pages its ledger with a `(created_at, id)` keyset through `GetAccountLedgerStreamUseCase` and reads balances from the server's `account_balances` view, so neither depends on how much history is loaded; `GetExpenseLedgerStreamUseCase` streams an account's full history, which insights uses to build monthly statements in its own stream use case.
+Read streams use `stream()` or a descriptive variant when a port offers several streams, consumed by `Get…StreamUseCase`. Fallible streams expose `Flow<AppResult<T>>`, so stream errors follow the same typed boundary as writes. Cached session/settings streams expose their current domain state. The Money overview pages its ledger with a `(created_at, id)` keyset through `GetAccountLedgerStreamUseCase` and reads balances from the server's `account_balances` view, so neither depends on how much history is loaded.
 
  Streams load when collected (a screen opening or pull-to-refresh) and reload after the app's own writes through `SupabaseAccess.write`. There are no realtime subscriptions or polling, to stay within free-tier limits; other members' changes appear on the next load or refresh. Household's data package supplies keyset pagination so the Data API's row cap does not truncate balances.
 
@@ -106,7 +106,7 @@ Run `./gradlew detekt` for the house rules and `python3 tools/audit_project.py` 
 
 ## Screen and sheet ownership
 
-The [screen language](design-language.md) defines hierarchy, grouping, empty states and motion. Entry-point sheet hosts own per-destination controllers and connect existing ViewModel contracts to pure feature form components. Core supplies the generic sheet layout, scrolling/action footer, grouped rows and transitions. Feature forms never create modal windows themselves.
+The [screen language](design-language.md) defines hierarchy, grouping, empty states and motion. Hosts and their pages own per-destination controllers, and so do the two components that own a sheet without being a destination: `TaskSheetsLayout`, the task form over Plan and Home, and `StartupConsent`, the usage-data question at launch. `Register…BottomSheets` functions connect existing ViewModel contracts to pure feature form components. Core supplies the generic sheet layout, scrolling/action footer, grouped rows and transitions. Feature forms never create modal windows themselves.
 
 Account owns global profiles and nickname editing. Updating a nickname writes only the caller's `profiles.display_name` through self-update RLS. Household consumes the account domain port to refresh membership display names without resetting drafts. Profile transport and resources belong to account; member/invitation transport and resources belong to household. Settings remains responsible for local preferences and device registration.
 
@@ -134,14 +134,14 @@ GetFeedPageUseCase. Source IDs and unread status filter server-side before a 20-
 published-at/ID cursor has matching indexes and avoids OFFSET. The data adapter parses timestamps
 to Instant and reads one extra row to determine whether another page exists. Request generations
 discard stale filter/page results; append errors retain existing rows and cursor. The reader is a
-stable snapshot refreshed explicitly or on return from management, and Home shows the latest three
+stable snapshot refreshed explicitly or on return from management, and Home shows the latest six
 in their own bounded read. Both use the existing authenticated session/recovery gate. A
 security-invoker subscription view obtains publisher titles under existing household RLS; no
 privileged function, new writes or customer data duplication is introduced.
 
 The current account position is the financial overview. Monthly statement navigation is retired; old
-saved routes/push links redirect to balances. Historical statement storage/export code remains in its
-own insights feature for compatibility, and existing records are not rewritten.
+saved routes/push links redirect to balances. The scheduled worker still saves closed months, and
+existing records are not rewritten. In the app only the CSV sharing remains, in the insights feature.
 
 ## Tasks and reminder compatibility
 
@@ -150,7 +150,7 @@ depends on that feature for its preview. Domain dates are typed `Instant?`; raw 
 strings are parsed only in data. The VM owns confirmed optional schedule inputs; picker drafts stay
 in the component. Task creation stays on Home or Tasks and shows mutation feedback in the owning Host.
 
-The canonical `public.tasks` table retains household RLS, scope guards and realtime publication. A
+The canonical `public.tasks` table retains household RLS and scope guards; no table is published for realtime. A
 security-invoker `public.reminders` compatibility view exposes only dated notification-enabled tasks
 to old clients and scheduled workers. Existing reminders keep their notification intent. New app
 writes explicitly choose notification intent. Completion locks the task and checks the expected
@@ -171,7 +171,7 @@ only transient zoom/pan. See the backend guide for RLS, version checks and Stora
 
 
 Session presentation belongs to authentication. `SessionScreenViewModel` coordinates the existing
-household restore/selection UseCases and authentication stream; `LauncherHost` composes navigation
+household restore/selection UseCases and authentication stream; `LoomLauncher` composes navigation
 graphs and platform legal links. Authentication depends explicitly on household; household domain
 models remain in household. Same-user refresh/reconnection keeps the portal and its drafts alive.
 An identity change cancels the old restoration and persistence work. Failed restoration has explicit

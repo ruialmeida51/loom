@@ -20,7 +20,11 @@ interface ExpenseAccountDataSource {
 
     suspend fun selectAccount(id: String): AppResult<Unit>
 
-    suspend fun saveAccount(account: ExpenseAccountDomain): AppResult<ExpenseAccountDomain>
+    /** Saves the account and, unless [newIcon] is null, its icon, both or neither. */
+    suspend fun saveAccount(
+        account: ExpenseAccountDomain,
+        newIcon: ExpenseAccountIconDomain?,
+    ): AppResult<ExpenseAccountDomain>
 
     suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit>
 
@@ -28,12 +32,6 @@ interface ExpenseAccountDataSource {
     suspend fun saveGuest(
         accountId: String,
         guest: ExpenseGuestDomain,
-    ): AppResult<ExpenseAccountDomain>
-
-    /** Sets the account's icon, or restores the default when [icon] is null. */
-    suspend fun setIcon(
-        accountId: String,
-        icon: ExpenseAccountIconDomain?,
     ): AppResult<ExpenseAccountDomain>
 
     /** Removes a guest whose account balance is zero; returns the saved account. */

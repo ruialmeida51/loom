@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.sockmatch.presentation.screen.SockFrontScreen
 import com.eyther.lumbridge.games.sockmatch.presentation.screen.WashScreen
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.SockDay
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.SockNight
-import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchScreenViewModelContract
+import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -29,7 +29,7 @@ fun SockMatchHost(onBack: () -> Unit) {
         subclass(SockMatchDestination.Launderette::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: SockMatchScreenViewModelContract = koinViewModel()
+    val viewModel: SockMatchHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = SOCK_SPRITES, read = Res::readBytes)
     GameTheme(light = SockDay, dark = SockNight) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->

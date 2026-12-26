@@ -38,7 +38,7 @@
     <string name="wish_own_idea">Add your own idea for %1$s</string>
     <string name="wish_own_idea_text">Private, or shared with %1$s</string>
     <string name="wish_own_idea_alone">Only you will see it</string>
-    <string name="wish_deleted_note">If %1$s deletes a wish you took, only you are told.</string>
+    <string name="wish_deleted_note">If %1$s deletes a wish you took, only those giving it are told.</string>
     <string name="wish_their_empty">%1$s hasn’t asked for anything yet.</string>
     <string name="wish_received">Received</string>
     <string name="wish_taken_down">No longer on the list</string>
@@ -95,7 +95,7 @@
     <string name="wish_reveal_title">Show who gave this?</string>
     <string name="wish_reveal_message">%1$s will see everyone who took part. This can’t be undone.</string>
     <string name="wish_reveal_confirm">Show</string>
-    <string name="wish_removed_notice">%1$s took this off the list. Only you were told.</string>
+    <string name="wish_removed_notice">%1$s took this off the list. Only those giving it were told.</string>
     <string name="wish_let_go">Let it go</string>
     <string name="wish_gone">This wish is gone.</string>
     <string name="wish_your_part">Your part</string>
@@ -127,7 +127,7 @@
     <string name="wish_claimed">Yours to get. It stays a secret.</string>
     <string name="wish_released">Free again</string>
     <string name="wish_part_saved">Your part is saved</string>
-    <string name="wish_reminded">Reminder sent</string>
+    <string name="wish_reminded">Reminder sent today</string>
     <string name="wish_idea_saved">Idea saved</string>
     <string name="wish_idea_deleted">Idea deleted</string>
     <string name="wish_shown">Now they can see it</string>

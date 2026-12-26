@@ -7,8 +7,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.eyther.lumbridge.app.navigation.LauncherHost
-import com.eyther.lumbridge.app.navigation.StartupConsentHost
+import com.eyther.lumbridge.app.navigation.LoomLauncher
+import com.eyther.lumbridge.app.navigation.components.StartupConsent
 import com.eyther.lumbridge.core.domain.media.PictureLoader
 import com.eyther.lumbridge.core.presentation.components.picture.LocalPictureLoader
 import com.eyther.lumbridge.core.presentation.language.ProvideAppLanguage
@@ -35,7 +35,7 @@ fun LoomApp() {
         // Avatars and household badges anywhere load stored pictures through this one loader.
         ProvideAppLanguage(language) {
             CompositionLocalProvider(LocalPictureLoader provides koinInject<PictureLoader>()) {
-                LoomTheme(theme) { Surface { StartupConsentHost { LauncherHost() } } }
+                LoomTheme(theme) { Surface { StartupConsent { LoomLauncher() } } }
             }
         }
     }

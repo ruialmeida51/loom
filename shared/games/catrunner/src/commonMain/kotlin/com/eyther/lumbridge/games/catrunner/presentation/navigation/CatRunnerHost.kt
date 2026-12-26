@@ -10,10 +10,10 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.presentation.board.CAT_SPRITES
 import com.eyther.lumbridge.games.catrunner.presentation.screen.CatFrontScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.ChargeSheetScreen
-import com.eyther.lumbridge.games.catrunner.presentation.screen.ShopScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.RunScreen
+import com.eyther.lumbridge.games.catrunner.presentation.screen.ShopScreen
 import com.eyther.lumbridge.games.catrunner.presentation.theme.Noir
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerScreenViewModelContract
+import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
 import com.eyther.lumbridge.games.common.presentation.theme.GameTheme
 import kotlinx.serialization.modules.subclass
@@ -29,7 +29,7 @@ fun CatRunnerHost(onBack: () -> Unit) {
         subclass(CatRunnerDestination.Charges::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: CatRunnerScreenViewModelContract = koinViewModel()
+    val viewModel: CatRunnerHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = CAT_SPRITES, read = Res::readBytes)
     val current = state.getActiveBackStack()?.lastOrNull()
     // However somebody got back here, the run they left counts.

@@ -86,6 +86,7 @@
     <string name="dinner_which_day">Que dia</string>
     <string name="dinner_planned">Jantar planeado</string>
     <string name="dinner_week_planned">Semana planeada</string>
+    <string name="dinner_already_planned">Outra pessoa planeou primeiro</string>
     <string name="dinner_day_cleared">Dia livre</string>
     <string name="dinner_meal_saved">Prato guardado</string>
     <string name="dinner_meal_deleted">Prato apagado</string>

@@ -63,12 +63,6 @@ internal class SessionFixture {
 
             override suspend fun getMembers(householdId: String): AppResult<List<MemberDomain>> =
                 error("Not used")
-
-            override suspend fun revokeInvitation(householdId: String): AppResult<Unit> =
-                error("Not used")
-
-            override suspend fun createInvitation(householdId: String): AppResult<String> =
-                error("Not used")
         }
     private val selectionDataSource =
         object : HouseholdSelectionDataSource {

@@ -168,7 +168,7 @@ fun PillRowAction(
     glyphRotation: () -> Float = { 0f },
 ) {
     Surface(
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier.heightIn(min = 44.dp).semantics { role = Role.Button },
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,

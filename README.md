@@ -33,17 +33,21 @@ Nested shopping and receipts: [Shopping groups](docs/screenshots/shopping-nested
 - Home, Shopping, Plan, Money and House tabs, with one-tap adding on Home, chores by day in Plan, everyone at home in House and News from Home. Household selection and the You page follow Plannot’s portal pattern.
 - Multiple households, owner invitations, quick switching, and restoring the last accessible household. You is available before the first household exists.
 - Named shared shopping lists with aligned Enter-to-add, completed-item selection and bulk deletion, Keep-style swipe nesting, optional editing, undo, favorites, moving items, and list rename/archive/restore/delete.
+- Dinner planning with the home's own meals, a week at a glance and missing ingredients added to the shopping list.
+- Savings goals, birthday wishlists with secret gift claims, and house notes with recent activity.
+- Small offline games with no timers or pressure, and high scores shared by the household.
 - Household tasks with optional dates/notifications, daily/weekly/monthly/yearly repeats and completion feedback.
 - Short skeleton transitions for first loads and pull-to-refresh, preserving drafts and scroll underneath, compact Home shopping previews and six-character household invitations.
 - Independent Everyday and trip/event accounts with one currency each and household-member participants.
 - Dedicated expense entry/detail/editing, equal/weighted-share/exact-amount/percentage splits with steppers, who-pays-whom balances and repayments. Attach one private receipt photo from the camera/gallery, retry an upload without repeating the expense, and zoom to read or confirm deletion.
 - One optional receipt photo per expense from camera/gallery, with private household access, retry without duplicate expenses, replacement, confirmed deletion and a zoomable viewer.
-- Monthly recurring expense schedules with payment dates and pause/resume/cancel controls. Balances prioritizes the account's current position; historical reporting/export code remains for compatibility.
+- Monthly recurring expense schedules with payment dates and pause/resume/cancel controls. Balances prioritizes the account's current position.
 - RSS/Atom subscriptions with multi-source/unread filters, stable paginated reading, scheduled/manual refreshes and separate source management, including feeds that have not loaded articles yet.
-- Light, dark, and system themes using the Loom gold and yarn branding.
+- Light, dark, and system themes on a warm ground with one teal accent.
 - Supabase Edge Functions for FCM/APNs push delivery, retries, device rotation, and scheduled household work.
 - A dedicated desktop preview with isolated demo data sources and sample households. Production screens and data sources contain no demo branches.
 - Feature-owned string/plural resources, localized validation messages, accessibility labels, and named Gradle project references.
+- Optional crash reports, off until allowed.
 - Optional Android Firebase Analytics with explicit consent, no household content in events, and advertising identifiers disabled.
 - Public privacy, terms and account-deletion pages linked from authentication and You, plus signed Firebase builds and explicit Play internal-draft releases with GitHub release tags.
 

@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.errors.AppError
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
@@ -19,6 +21,7 @@ import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
+import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -531,6 +534,7 @@ class TasksScreenViewModel(
                         )
                 }
             }
+            result.errorOrNull()?.let { reloadIfChanged(error = it) }
         }
     }
 
@@ -598,15 +602,22 @@ class TasksScreenViewModel(
                     )
                 }
 
-                is AppResult.Failure ->
+                is AppResult.Failure -> {
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,
                             formError = result.error.toTasksTextResource(),
                         )
                     }
+                    reloadIfChanged(error = result.error)
+                }
             }
         }
+    }
+
+    /** Opening the chore again then starts from what somebody else made of it. */
+    private fun reloadIfChanged(error: AppError) {
+        if (error is TaskError.Changed) refreshRequests.update { oldState -> oldState + 1 }
     }
 
     override fun onRefresh() {
@@ -659,8 +670,8 @@ class TasksScreenViewModel(
                         args = listOf(item.title),
                     ),
                 )
-                refreshRequests.update { oldState -> oldState + 1 }
             }
+            if (result.needsReload()) refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -738,6 +749,17 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onDismissUndo()")
 
         deleteSwipedTask()
+    }
+
+    override fun onFeedbackDismissed() {
+        logManager.debug(TAG, "📝 onFeedbackDismissed()")
+
+        feedbackJob?.cancel()
+        mutableState.update { oldState ->
+            oldState.copy(
+                successMessage = null,
+            )
+        }
     }
 
     override fun onCleared() {
@@ -819,15 +841,17 @@ class TasksScreenViewModel(
             mutableState.update { oldState -> oldState.withCompleted(results) }
 
             val completed = tasks.size - results.failedIds().size
-            if (completed == 0) return@launch
-            showSuccess(
-                TextResource.Plural(
-                    res = Res.plurals.tasks_done,
-                    quantity = completed,
-                    args = listOf(completed),
-                ),
-            )
-            refreshRequests.update { oldState -> oldState + 1 }
+            if (completed > 0) {
+                showSuccess(
+                    TextResource.Plural(
+                        res = Res.plurals.tasks_done,
+                        quantity = completed,
+                        args = listOf(completed),
+                    ),
+                )
+            }
+            if (results.values.any { it.needsReload() })
+                refreshRequests.update { oldState -> oldState + 1 }
         }
     }
 
@@ -875,6 +899,10 @@ class TasksScreenViewModel(
             }
         }
     }
+
+    /** The chore was changed on the server, by this tick or by somebody else before it. */
+    private fun AppResult<Unit>.needsReload(): Boolean =
+        this is AppResult.Success || errorOrNull() is TaskError.Changed
 
     private fun deletedMessage(count: Int): TextResource =
         if (count == 1) TextResource.Resource(Res.string.task_removed)

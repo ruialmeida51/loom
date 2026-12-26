@@ -10,7 +10,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveAccountGuestUseCase
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -98,7 +98,7 @@ class AccountGuestsTest {
     @Test
     fun guestBalancesShowBesideMembersWithTheirNames() {
         val state =
-            ExpensesState(
+            BalancesHostState(
                 userId = "you",
                 account = trip,
                 members = members,
@@ -137,18 +137,16 @@ class AccountGuestsTest {
 
         override suspend fun selectAccount(id: String): AppResult<Unit> = error("Not used")
 
-        override suspend fun saveAccount(account: ExpenseAccountDomain) = AppResult.Success(account)
+        override suspend fun saveAccount(
+            account: ExpenseAccountDomain,
+            newIcon: ExpenseAccountIconDomain?,
+        ) = AppResult.Success(account)
 
         override suspend fun deleteAccount(account: ExpenseAccountDomain): AppResult<Unit> =
             error("Not used")
 
         override suspend fun saveGuest(accountId: String, guest: ExpenseGuestDomain) =
             AppResult.Success(account).also { saved += guest }
-
-        override suspend fun setIcon(accountId: String, icon: ExpenseAccountIconDomain?): AppResult<ExpenseAccountDomain> =
-
-            error("Not used")
-
 
         override suspend fun removeGuest(accountId: String, guest: ExpenseGuestDomain) =
             AppResult.Success(account)

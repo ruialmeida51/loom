@@ -26,6 +26,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SleepingCatDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
+import com.eyther.lumbridge.games.sockmatch.domain.wash.bestSock
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.GoldColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.InkColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.NeonColour
@@ -53,6 +54,13 @@ private const val LOWEST_START = 60f
 private const val HALF_TURN = 57.29578f
 
 private val GoldScraps = listOf(Color(0xFFF2B632), Color(0xFFFFE9A0), Color.White)
+
+private val MultiplierPlace = Offset(x = 346f, y = 742f)
+private val NeonGlow = Brush.radialGradient(
+    colors = listOf(NeonColour.copy(alpha = 0.75f), Color.Transparent),
+    center = MultiplierPlace,
+    radius = 50f,
+)
 
 /**
  * The pile, the line and the chair. The rules live elsewhere: this only lets the eye follow
@@ -86,6 +94,8 @@ internal class SockScene(
     private var left = 0f
     private var gliding = true
     private var shown: WashDomain? = null
+    private var rope = Path()
+    private var ropeArea: Rect? = null
 
     // The drums, the sign and the washing on the line never stand still.
     override val restsFor: Duration
@@ -146,9 +156,20 @@ internal class SockScene(
             places[sock.id]?.let { place -> place.turn += 14 }
             sounds.play(GameSoundDomain.TAP)
         } else {
-            sounds.play(sound = GameSoundDomain.PICK_UP, step = current.line.size)
-            onSock(sock.id)
+            take(sock)
         }
+    }
+
+    /** For somebody who cannot see the pile. False when no sock is left. */
+    fun takeBestSock(): Boolean {
+        val sock = wash().bestSock() ?: return false
+        take(sock)
+        return true
+    }
+
+    private fun take(sock: SockDomain) {
+        sounds.play(sound = GameSoundDomain.PICK_UP, step = wash().line.size)
+        onSock(sock.id)
     }
 
     private fun show(news: SockNewsDomain) {
@@ -280,13 +301,7 @@ internal class SockScene(
             size = Size(width = 374f, height = 78f),
             cornerRadius = CornerRadius(18f),
         )
-        val rope = Path().apply {
-            moveTo(area.left, 640f)
-            lineTo(-4f, 640f)
-            quadraticTo(195f, 660f, 394f, 640f)
-            lineTo(area.right, 640f)
-        }
-        drawPath(path = rope, color = RopeColour, style = Stroke(width = 3f))
+        drawPath(path = ropeAcross(area), color = RopeColour, style = Stroke(width = 3f))
         repeat(SockTuning.PEGS) { peg ->
             val x = SockPlace.pegX(peg)
             drawSprite(
@@ -301,6 +316,20 @@ internal class SockScene(
             val swing = if (pair) 6 else 2
             drawHung(sock = sock, wobble = sin(seconds * pace + sock.id) * swing)
         }
+    }
+
+    // Only another screen width changes how far it goes.
+    private fun ropeAcross(area: Rect): Path {
+        if (area != ropeArea) {
+            ropeArea = area
+            rope = Path().apply {
+                moveTo(area.left, 640f)
+                lineTo(-4f, 640f)
+                quadraticTo(195f, 660f, 394f, 640f)
+                lineTo(area.right, 640f)
+            }
+        }
+        return rope
     }
 
     private fun DrawScope.drawChair() {
@@ -321,21 +350,10 @@ internal class SockScene(
 
     private fun DrawScope.drawMultiplier() {
         val lit = isLit(seconds)
-        val middle = Offset(x = 346f, y = 742f)
-        if (lit) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(NeonColour.copy(alpha = 0.75f), Color.Transparent),
-                    center = middle,
-                    radius = 50f,
-                ),
-                radius = 50f,
-                center = middle,
-            )
-        }
+        if (lit) drawCircle(brush = NeonGlow, radius = 50f, center = MultiplierPlace)
         write(
             text = shouts().multiplier,
-            at = middle,
+            at = MultiplierPlace,
             size = 26 + wash().multiplier * 2.2f,
             colour = if (lit) PinkColour else Color(0xFF8A4A68),
             outline = RaspberryColour,

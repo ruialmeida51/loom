@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.tidyup.presentation.board
 
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -99,6 +98,13 @@ internal class TidyScene(
     private val confetti = Confetti()
     private val words = FloatingWords(letters = letters, outline = InkColour)
     private val standing = mutableMapOf<Int, StandingThing>()
+    private val glows = cupboard().shelves.indices.map { shelf ->
+        Brush.radialGradient(
+            colors = listOf(CandleGlow, Color(0x14FFBE5A)),
+            center = Offset(x = 195f, y = lightTop(shelf) + 50),
+            radius = 190f,
+        )
+    }
     private val lights = FloatArray(cupboard().shelves.size)
     private val hops = FloatArray(cupboard().shelves.size) { HOP_ENDS }
     private var seconds = 0f
@@ -456,15 +462,13 @@ internal class TidyScene(
         )
     }
 
+    private fun lightTop(shelf: Int): Float = places.floor(shelf) - places.apart + 13
+
     private fun DrawScope.drawLight(shelf: Int, lit: Float) {
         if (lit < 0.02f) return
-        val top = places.floor(shelf) - places.apart + 13
+        val top = lightTop(shelf)
         drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(CandleGlow, Color(0x14FFBE5A)),
-                center = Offset(x = 195f, y = top + 50),
-                radius = 190f,
-            ),
+            brush = glows[shelf],
             topLeft = Offset(x = 27f, y = top),
             size = Size(width = 336f, height = places.apart - 13),
             alpha = lit * 0.75f,

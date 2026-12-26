@@ -8,8 +8,6 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 private const val DRAWERS = 40
 private const val EVENINGS = 5

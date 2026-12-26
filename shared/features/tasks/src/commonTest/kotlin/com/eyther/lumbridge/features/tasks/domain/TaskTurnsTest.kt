@@ -49,6 +49,24 @@ class TaskTurnsTest {
     }
 
     @Test
+    fun turnsStayAsTheyAreWhileTheirPersonIsNotAMember() = runTest {
+        val source = TaskCreationFixtureDataSource()
+        // Nobody has loaded yet, and then the person whose turn it is has left.
+        listOf(emptyList(), listOf("you", "sam")).forEach { memberIds ->
+            val result = AssignTaskUseCase(source)(
+                task = bins,
+                assigneeId = "alex",
+                takesTurns = true,
+                memberIds = memberIds,
+            )
+            assertEquals(
+                bins.rotation,
+                assertIs<AppResult.Success<TaskDomain>>(result).value.rotation,
+            )
+        }
+    }
+
+    @Test
     fun onlyRepeatingTasksTakeTurns() = runTest {
         val source = TaskCreationFixtureDataSource()
         val context =

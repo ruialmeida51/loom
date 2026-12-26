@@ -9,8 +9,8 @@ import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.StairsScreenViewModel
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.StairsHostViewModel
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -49,15 +49,15 @@ class UpTheStairsModule {
     fun provideStartDailyClimbUseCase(): StartDailyClimbUseCase =
         StartDailyClimbUseCase()
 
-    @KoinViewModel(binds = [StairsScreenViewModelContract::class])
-    fun provideStairsScreenViewModel(
+    @KoinViewModel(binds = [StairsHostViewModelContract::class])
+    fun provideStairsHostViewModel(
         getStairsSaveUseCase: GetStairsSaveUseCase,
         saveStairsUseCase: SaveStairsUseCase,
         startClimbUseCase: StartClimbUseCase,
         startDailyClimbUseCase: StartDailyClimbUseCase,
         logManager: LogManager,
-    ): StairsScreenViewModelContract =
-        StairsScreenViewModel(
+    ): StairsHostViewModelContract =
+        StairsHostViewModel(
             getStairsSaveUseCase = getStairsSaveUseCase,
             saveStairsUseCase = saveStairsUseCase,
             startClimbUseCase = startClimbUseCase,

@@ -15,9 +15,9 @@ import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesScreenViewModel
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesOverviewHostViewModel
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesScreenViewModelContract
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -64,16 +64,16 @@ class GamesModule {
             logManager = logManager,
         )
 
-    @KoinViewModel(binds = [GamesScreenViewModelContract::class])
-    fun provideGamesScreenViewModel(
+    @KoinViewModel(binds = [GamesOverviewHostViewModelContract::class])
+    fun provideGamesOverviewHostViewModel(
         getHighScoresStreamUseCase: GetHighScoresStreamUseCase,
         getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
         turnSoundUseCase: TurnSoundUseCase,
         getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
         turnMusicUseCase: TurnMusicUseCase,
         logManager: LogManager,
-    ): GamesScreenViewModelContract =
-        GamesScreenViewModel(
+    ): GamesOverviewHostViewModelContract =
+        GamesOverviewHostViewModel(
             getHighScoresStreamUseCase = getHighScoresStreamUseCase,
             getSoundOnStreamUseCase = getSoundOnStreamUseCase,
             turnSoundUseCase = turnSoundUseCase,

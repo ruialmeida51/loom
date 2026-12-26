@@ -19,9 +19,9 @@ interface TaskDataSource {
     /** Deletes the tasks with these [ids] as one batch, and says by id how each went. */
     suspend fun removeTasks(ids: List<String>): Map<String, AppResult<Unit>>
 
-    /** Sets whose job [task] is and who takes turns at it. */
-    suspend fun assignTask(task: TaskDomain): AppResult<Unit>
-
-    /** Saves an edited [task]: its title, due date, repeat, reminder and people. */
-    suspend fun updateTask(task: TaskDomain): AppResult<Unit>
+    /**
+     * Saves an edited [task]: its title, due date, repeat, reminder and people. It fails when the
+     * chore is not [previous] any more, so nobody undoes what someone else did meanwhile.
+     */
+    suspend fun updateTask(task: TaskDomain, previous: TaskDomain): AppResult<Unit>
 }

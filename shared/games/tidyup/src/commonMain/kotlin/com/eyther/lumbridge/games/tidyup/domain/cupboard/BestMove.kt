@@ -5,7 +5,6 @@ import com.eyther.lumbridge.games.tidyup.domain.model.IdeaDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.ShelfDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.StoodThingDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.TidyMoveDomain
-import kotlinx.coroutines.flow.firstOrNull
 
 /** The move that helps most, or null when everything is tidy. Bram uses it, and so does the bot. */
 internal fun CupboardDomain.bestMove(): TidyMoveDomain? {

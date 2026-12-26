@@ -75,8 +75,12 @@ private fun TaskRowUi.toRepeats(
     userId: String,
 ): List<PlanItemUi.Repeat> =
     task
-        .repeats(until = until, zone = zone, activeIds = members.map { it.id }.toSet())
-        .filter { it.date > today }
+        .repeats(
+            until = until,
+            zone = zone,
+            today = today,
+            activeIds = members.map { it.id }.toSet(),
+        )
         .map { repeat ->
             val assignee = members.firstOrNull { it.id == repeat.assigneeId }
             PlanItemUi.Repeat(

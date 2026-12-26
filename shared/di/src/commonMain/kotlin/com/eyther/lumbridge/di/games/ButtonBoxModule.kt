@@ -5,8 +5,8 @@ import com.eyther.lumbridge.games.buttonbox.data.local.LocalBoxSaveDataSource
 import com.eyther.lumbridge.games.buttonbox.domain.datasource.BoxSaveDataSource
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.GetBoxSaveUseCase
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.SaveBoxUseCase
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.ButtonBoxScreenViewModel
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.ButtonBoxHostViewModel
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import org.koin.core.annotation.KoinViewModel
@@ -37,13 +37,13 @@ class ButtonBoxModule {
             keepBestUseCase = keepBestUseCase,
         )
 
-    @KoinViewModel(binds = [ButtonBoxScreenViewModelContract::class])
-    fun provideButtonBoxScreenViewModel(
+    @KoinViewModel(binds = [ButtonBoxHostViewModelContract::class])
+    fun provideButtonBoxHostViewModel(
         getBoxSaveUseCase: GetBoxSaveUseCase,
         saveBoxUseCase: SaveBoxUseCase,
         logManager: LogManager,
-    ): ButtonBoxScreenViewModelContract =
-        ButtonBoxScreenViewModel(
+    ): ButtonBoxHostViewModelContract =
+        ButtonBoxHostViewModel(
             getBoxSaveUseCase = getBoxSaveUseCase,
             saveBoxUseCase = saveBoxUseCase,
             logManager = logManager,

@@ -6,14 +6,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterInvitationBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterNotesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.HouseholdConfirmation
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.MoreDestination
+import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdDetailsSheets
 import com.eyther.lumbridge.app.navigation.model.sheet.NotesSheets
-import com.eyther.lumbridge.app.navigation.sheet.HouseholdDetailsSheetHost
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
@@ -30,7 +31,8 @@ import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.House
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostState
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import com.eyther.lumbridge.features.notes.presentation.screen.NotesScreen
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesHost
@@ -66,10 +68,10 @@ internal fun MoreHost(
         subclass(MoreDestination.HouseholdDetails::class)
         subclass(MoreDestination.MemberProfile::class)
     }
-    // The invitation opens from House and from the details, over one shared state. It belongs to
-    // the tab, so rotating the phone or changing tab does not cut off a change being saved.
-    val detailsOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val navigator = remember(state) { Navigator(state = state) }
+    // The invitation opens from House and from the details, over one shared state. It belongs to
+    // the tab, so changing tab does not cut off a change being saved.
+    val detailsViewModel: HouseholdDetailsHostViewModelContract = koinViewModel()
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == MoreDestination.Overview) }
     HandleRedirects(
@@ -95,18 +97,17 @@ internal fun MoreHost(
         when (key) {
             MoreDestination.Overview -> {
                 val viewModel: HouseScreenViewModelContract = koinViewModel()
-                val detailsViewModel: HouseholdDetailsScreenViewModelContract = koinViewModel(
-                    viewModelStoreOwner = detailsOwner,
-                )
                 val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
-                HouseholdDetailsSheetHost(
+                InvitationSheetLayout(
                     viewModel = detailsViewModel,
-                    onExited = onHouseholdExited,
+                    state = detailsState,
+                    onHouseholdExited = onHouseholdExited,
                 ) {
                     HouseScreen(
                         viewModel = viewModel,
                         householdName = context.name,
                         successMessage = detailsState.successMessage,
+                        onFeedbackDismissed = detailsViewModel::onFeedbackDismissed,
                         onSwitch = onSwitchHousehold,
                         onPerson = { memberId ->
                             navigator.navigateTo(MoreDestination.MemberProfile(memberId))
@@ -123,21 +124,19 @@ internal fun MoreHost(
                 }
             }
             MoreDestination.HouseholdDetails -> {
-                val viewModel: HouseholdDetailsScreenViewModelContract = koinViewModel(
-                    viewModelStoreOwner = detailsOwner,
-                )
-                val detailsState by viewModel.state.platformCollectAsStateOnStart()
+                val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
                 FlowScaffold(
                     title = stringResource(Res.string.household_details),
                     onBack = navigator::goBack,
                     backEnabled = !detailsState.busy,
                 ) {
-                    HouseholdDetailsSheetHost(
-                        viewModel = viewModel,
-                        onExited = onHouseholdExited,
+                    InvitationSheetLayout(
+                        viewModel = detailsViewModel,
+                        state = detailsState,
+                        onHouseholdExited = onHouseholdExited,
                     ) {
                         HouseholdDetailsScreen(
-                            viewModel = viewModel,
+                            viewModel = detailsViewModel,
                             context = context,
                             onMember = { memberId ->
                                 navigator.navigateTo(MoreDestination.MemberProfile(memberId))
@@ -232,4 +231,40 @@ private fun HandleRedirects(
             onRedirectHandled()
         }
     }
+}
+
+/** What House and the household details share: the invitation, its questions and leaving. */
+@Composable
+private fun InvitationSheetLayout(
+    viewModel: HouseholdDetailsHostViewModelContract,
+    state: HouseholdDetailsHostState,
+    onHouseholdExited: (explicit: Boolean) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val controller = rememberBottomSheetController()
+    RegisterInvitationBottomSheets(controller = controller, viewModel = viewModel)
+    HandleBottomSheet(
+        controller = controller,
+        sheet = if (state.invitationVisible) HouseholdDetailsSheets.Invitation else null,
+    )
+    HandleHouseholdExit(state = state, onExited = onHouseholdExited)
+    BottomSheetLayout(
+        controller = controller,
+        dismissEnabled = !state.busy,
+        onDismissed = {
+            // The code makes room for a question about it, and comes back after.
+            if (state.confirmation == null) viewModel.onInviteClosed()
+        },
+        content = content,
+    )
+    HouseholdConfirmation(viewModel = viewModel)
+}
+
+/** Someone left or deleted the household, or can't see it any more: nothing here is theirs. */
+@Composable
+private fun HandleHouseholdExit(
+    state: HouseholdDetailsHostState,
+    onExited: (explicit: Boolean) -> Unit,
+) {
+    LaunchedEffect(state.exited) { if (state.exited) onExited(state.exitExplicit) }
 }

@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.shedwar.domain.battle
 
-import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.games.shedwar.domain.ShedTuning
 import com.eyther.lumbridge.games.shedwar.domain.model.FighterDomain
 import com.eyther.lumbridge.games.shedwar.domain.model.RoleDomain

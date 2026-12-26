@@ -17,7 +17,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetHouseholdsStrea
 import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
-import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsScreenViewModel
+import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -252,11 +252,29 @@ class InvitationConfirmationTest {
         assertTrue(source.creations.isEmpty())
     }
 
+    @Test
+    fun aSwipedAwayMessageDoesNotCutTheNextOneShort() = withModel { model, _ ->
+        fun promote() {
+            model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.PROMOTE)
+            model.onConfirm()
+            runCurrent()
+            assertNotNull(model.state.value.successMessage)
+        }
+        promote()
+        advanceTimeBy(2_000)
+        model.onFeedbackDismissed()
+        assertNull(model.state.value.successMessage)
+        promote()
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertNotNull(model.state.value.successMessage)
+    }
+
     private fun withModel(
         initial: AppResult<HouseholdManagementDomain>? = null,
         block:
             suspend TestScope.(
-                HouseholdDetailsScreenViewModel,
+                HouseholdDetailsHostViewModel,
                 FakeHouseholdManagementDataSource,
             ) -> Unit,
     ) = runTest {
@@ -265,7 +283,7 @@ class InvitationConfirmationTest {
         initial?.let { source.snapshot.value = it }
         val store = ViewModelStore()
         val model =
-            HouseholdDetailsScreenViewModel(
+            HouseholdDetailsHostViewModel(
                     context =
                         HouseholdContextDomain(
                             id = "home",

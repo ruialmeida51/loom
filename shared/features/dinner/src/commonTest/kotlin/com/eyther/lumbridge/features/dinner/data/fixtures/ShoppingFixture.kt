@@ -8,18 +8,22 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Two lists whose new items never show, as if the reload after adding them were still going. */
+/** Two lists whose new items only show once [snapshot] has them, as with a slow reload. */
 class ShoppingFixture : ShoppingDataSource {
     val added = mutableListOf<List<ShoppingItemDomain>>()
     var offline = false
-    private val snapshot = ShoppingSnapshotDomain(
-        lists = listOf(
-            ShoppingListDomain(id = "groceries", name = "Groceries"),
-            ShoppingListDomain(id = "market", name = "Market"),
+    val snapshot = MutableStateFlow(
+        AppResult.Success(
+            ShoppingSnapshotDomain(
+                lists = listOf(
+                    ShoppingListDomain(id = "groceries", name = "Groceries"),
+                    ShoppingListDomain(id = "market", name = "Market"),
+                ),
+            ),
         ),
     )
 
-    override fun stream() = MutableStateFlow(AppResult.Success(snapshot))
+    override fun stream() = snapshot
 
     override suspend fun addItems(
         items: List<ShoppingItemDomain>,

@@ -41,13 +41,13 @@ import com.eyther.lumbridge.features.household.generated.resources.management_re
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdMemberRow
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdPictureHeader
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdMemberUi
-import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsScreenViewModelContract
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HouseholdDetailsScreen(
-    viewModel: HouseholdDetailsScreenViewModelContract,
+    viewModel: HouseholdDetailsHostViewModelContract,
     context: HouseholdContextDomain,
     onMember: (memberId: String) -> Unit,
 ) {
@@ -59,7 +59,12 @@ fun HouseholdDetailsScreen(
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = state.successMessage) },
+        snackbarHost = {
+            SuccessSnackbar(
+                message = state.successMessage,
+                onDismiss = viewModel::onFeedbackDismissed,
+            )
+        },
     ) {
         InnerHouseholdDetailsScreen(
             householdId = context.id,

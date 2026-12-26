@@ -10,7 +10,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.common.domain.chance.Dice
-import kotlinx.coroutines.flow.map
 
 /** Plays one move out to the end. Nothing here waits: the board shows the steps in its own time. */
 internal class BoxPlay(start: BoxRoundDomain) {

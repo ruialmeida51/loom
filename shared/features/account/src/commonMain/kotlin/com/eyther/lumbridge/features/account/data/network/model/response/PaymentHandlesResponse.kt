@@ -9,4 +9,5 @@ internal data class PaymentHandlesResponse(
     @SerialName("mbway_phone") val mbwayPhone: String? = null,
     @SerialName("revolut_username") val revolutUsername: String? = null,
     @SerialName("paypal_username") val paypalUsername: String? = null,
+    @SerialName("iban") val iban: String? = null,
 )

@@ -33,6 +33,8 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.model.HouseholdDestination
 import com.eyther.lumbridge.app.navigation.model.HouseholdTab
+import com.eyther.lumbridge.app.navigation.page.ShoppingPage
+import com.eyther.lumbridge.app.navigation.page.TasksPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
@@ -170,7 +172,7 @@ fun HouseholdHost(
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
-                        ShoppingHost(onRootChanged = { showTabs = it })
+                        ShoppingPage(onShown = { showTabs = true })
                     HouseholdDestination.Balances ->
                         BalancesHost(
                             redirectTo = hostState.redirectTo,
@@ -178,9 +180,9 @@ fun HouseholdHost(
                             onRootChanged = { showTabs = it },
                         )
                     HouseholdDestination.Tasks ->
-                        TasksHost(
+                        TasksPage(
                             context = context,
-                            onRootChanged = { showTabs = it },
+                            onShown = { showTabs = true },
                         )
                     HouseholdDestination.More ->
                         MoreHost(

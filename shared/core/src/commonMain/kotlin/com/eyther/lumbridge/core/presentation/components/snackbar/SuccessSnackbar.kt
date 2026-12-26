@@ -20,6 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -48,7 +53,7 @@ private val SnackbarActionMinimumSize = 44.dp // Touch target for the text-only 
 private val SnackbarIconSize = 16.dp
 private val SnackbarProgressSize = 16.dp
 private val SnackbarShape = RoundedCornerShape(14.dp)
-private const val SnackbarDismissDragPx = 24f
+private val SnackbarDismissDrag = 24.dp
 
 /**
  * Compact transient feedback: one dark pill centred above the navigation or add button. Its
@@ -64,13 +69,21 @@ fun SuccessSnackbar(
     onAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
+    // Kept while the pill leaves, so it does not go blank or change size on its way out.
+    var shownMessage by remember { mutableStateOf(message) }
+    var shownAction by remember { mutableStateOf(actionText) }
+    if (message != null) {
+        shownMessage = message
+        shownAction = actionText
+    }
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             visible = message != null,
             enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
             exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
         ) {
-            val hasAction = actionText != null && onAction != null
+            val hasAction = shownAction != null && onAction != null
             Surface(
                 modifier = Modifier
                     .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -79,10 +92,16 @@ fun SuccessSnackbar(
                     .then(
                         if (onDismiss == null) Modifier
                         else
-                            Modifier.pointerInput(onDismiss) {
-                                detectVerticalDragGestures { _, dragAmount ->
-                                    if (dragAmount > SnackbarDismissDragPx) onDismiss()
-                                }
+                            Modifier.pointerInput(Unit) {
+                                var dragged = 0f
+                                detectVerticalDragGestures(
+                                    onDragStart = { dragged = 0f },
+                                    onDragEnd = {
+                                        if (dragged > SnackbarDismissDrag.toPx())
+                                            currentOnDismiss?.invoke()
+                                    },
+                                    onVerticalDrag = { _, dragAmount -> dragged += dragAmount },
+                                )
                             },
                     )
                     .semantics { liveRegion = LiveRegionMode.Polite }
@@ -110,7 +129,7 @@ fun SuccessSnackbar(
                     }
                     Text(
                         modifier = Modifier.padding(vertical = 12.dp).weight(1f, fill = false),
-                        text = message?.getString().orEmpty(),
+                        text = shownMessage?.getString().orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -122,7 +141,7 @@ fun SuccessSnackbar(
                                 .heightIn(min = SnackbarActionMinimumSize)
                                 .widthIn(min = SnackbarActionMinimumSize)
                                 .clickable(
-                                    enabled = actionEnabled && !actionLoading,
+                                    enabled = message != null && actionEnabled && !actionLoading,
                                     role = Role.Button,
                                     onClick = { onAction?.invoke() },
                                 )
@@ -138,7 +157,7 @@ fun SuccessSnackbar(
                                 )
                             else
                                 Text(
-                                    text = actionText.orEmpty(),
+                                    text = shownAction.orEmpty(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (actionEnabled) {

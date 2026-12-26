@@ -41,6 +41,7 @@ fun HouseScreen(
     viewModel: HouseScreenViewModelContract,
     householdName: String,
     successMessage: TextResource?,
+    onFeedbackDismissed: () -> Unit,
     onSwitch: () -> Unit,
     onPerson: (memberId: String) -> Unit,
     onInvite: () -> Unit,
@@ -56,7 +57,9 @@ fun HouseScreen(
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
-        snackbarHost = { SuccessSnackbar(message = successMessage) },
+        snackbarHost = {
+            SuccessSnackbar(message = successMessage, onDismiss = onFeedbackDismissed)
+        },
     ) {
         InnerHouseScreen(
             householdName = householdName,

@@ -9,7 +9,10 @@ import java.io.File
 actual object PlatformExport {
     actual fun shareCsv(filename: String, content: String, title: String) {
         val context = PlatformStorage.applicationContext
-        val directory = File(context.cacheDir, "statements").apply { mkdirs() }
+        val directory = File(context.cacheDir, "statements").apply {
+            deleteRecursively()
+            mkdirs()
+        }
         val file = File(directory, filename.replace(Regex("[^A-Za-z0-9._-]"), "_")).apply {
             writeText(content)
         }

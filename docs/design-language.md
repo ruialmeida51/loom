@@ -19,7 +19,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   have compact internal spacing and unrelated sections have 24dp separation where appropriate.
 - Shared surfaces use Material shapes, with large shapes for groups/cards and medium shapes for
   nested controls. Open rows use quiet separators; cards represent distinct summaries or articles.
-- Preserve at least 48dp touch targets, including visually small checkboxes and stepper icons.
+- Preserve at least 48dp touch targets for controls, including visually small checkboxes and
+  stepper icons. The text-styled header links and the snackbar's Undo keep 44dp.
   Density comes from hierarchy and grouping, not smaller hit areas.
 - Labelled actions use one Plannot-style pill renderer for primary, secondary and destructive
   appearances. Preserve label geometry while showing progress. Brief date/time and confirmation

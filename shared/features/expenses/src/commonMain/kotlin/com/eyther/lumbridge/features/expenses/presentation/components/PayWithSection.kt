@@ -21,6 +21,9 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_hint
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban_copied
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban_number_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_number_copied
@@ -43,8 +46,9 @@ internal fun formatPhone(phone: String): String =
 /**
  * Sends the money in another app: PayPal opens with the amount filled in (or their page when there
  * is no amount), Revolut opens the profile, and MB Way, which has no link that fills anything in,
- * copies the number and opens the app. The payment form passes its own [hint] about coming back
- * to record the payment; a profile passes null for [title] and puts its own section heading above.
+ * copies the number and opens the app. An IBAN is only copied, since banks share no link. The
+ * payment form passes its own [hint] about coming back to record the payment; a profile passes null
+ * for [title] and puts its own section heading above.
  */
 @Composable
 fun PayWithSection(
@@ -55,7 +59,8 @@ fun PayWithSection(
 ) {
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
-    var copied by remember { mutableStateOf<String?>(null) }
+    // Belongs to these details: somebody else's number or IBAN is not what was copied.
+    var copied by remember(options.handles) { mutableStateOf<String?>(null) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
         title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         GroupedSurface {
@@ -101,7 +106,7 @@ fun PayWithSection(
                                     clipboard.setText(AnnotatedString(it))
                                     copied = "amount"
                                 }
-                                uriHandler.openUri(link)
+                                runCatching { uriHandler.openUri(link) }
                             },
                         )
                     }
@@ -120,7 +125,29 @@ fun PayWithSection(
                                 options.handles.paypalUsername
                             },
                             glyph = Glyph.MONEY,
-                            onClick = { uriHandler.openUri(link) },
+                            onClick = { runCatching { uriHandler.openUri(link) } },
+                        )
+                    }
+                },
+                options.handles.iban?.let { iban ->
+                    @Composable {
+                        NavigationRow(
+                            modifier = Modifier.testTag("pay_iban"),
+                            title = stringResource(Res.string.pay_iban),
+                            description = when {
+                                copied != "iban" -> options.handles.formattedIban()
+                                options.amount != null ->
+                                    stringResource(
+                                        Res.string.pay_iban_copied,
+                                        options.amountLabel,
+                                    )
+                                else -> stringResource(Res.string.pay_iban_number_copied)
+                            },
+                            glyph = Glyph.MONEY,
+                            onClick = {
+                                clipboard.setText(AnnotatedString(iban))
+                                copied = "iban"
+                            },
                         )
                     }
                 },

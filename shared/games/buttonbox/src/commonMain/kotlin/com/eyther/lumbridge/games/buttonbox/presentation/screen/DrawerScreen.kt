@@ -37,7 +37,7 @@ import com.eyther.lumbridge.games.buttonbox.presentation.board.BoxScene
 import com.eyther.lumbridge.games.buttonbox.presentation.components.BoxStatus
 import com.eyther.lumbridge.games.buttonbox.presentation.components.DoneCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.rememberBoxSprites
-import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxScreenViewModelContract
+import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxState
 import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DrawerScreen(
-    viewModel: ButtonBoxScreenViewModelContract,
+    viewModel: ButtonBoxHostViewModelContract,
     bottomless: Boolean,
     onLeave: () -> Unit,
 ) {

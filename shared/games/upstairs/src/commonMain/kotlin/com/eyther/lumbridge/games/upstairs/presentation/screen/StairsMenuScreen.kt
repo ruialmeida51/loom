@@ -47,13 +47,13 @@ import com.eyther.lumbridge.games.upstairs.presentation.components.StaircasePict
 import com.eyther.lumbridge.games.upstairs.presentation.text.bigNumber
 import com.eyther.lumbridge.games.upstairs.presentation.text.goalText
 import com.eyther.lumbridge.games.upstairs.presentation.text.words
-import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsScreenViewModelContract
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StairsMenuScreen(
-    viewModel: StairsScreenViewModelContract,
+    viewModel: StairsHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
     onPlay: () -> Unit,

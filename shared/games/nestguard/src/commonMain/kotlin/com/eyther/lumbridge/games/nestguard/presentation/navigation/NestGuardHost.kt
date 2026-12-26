@@ -14,7 +14,7 @@ import com.eyther.lumbridge.games.nestguard.presentation.screen.RoomsScreen
 import com.eyther.lumbridge.games.nestguard.presentation.screen.UpgradesScreen
 import com.eyther.lumbridge.games.nestguard.presentation.theme.NestDark
 import com.eyther.lumbridge.games.nestguard.presentation.theme.NestLight
-import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardScreenViewModelContract
+import com.eyther.lumbridge.games.nestguard.presentation.viewmodel.contracts.NestGuardHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -29,7 +29,7 @@ fun NestGuardHost(onBack: () -> Unit) {
         subclass(NestGuardDestination.Upgrades::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val viewModel: NestGuardScreenViewModelContract = koinViewModel()
+    val viewModel: NestGuardHostViewModelContract = koinViewModel()
     val sprites = rememberSpriteSheet(file = SPRITES, read = Res::readBytes)
     val current = state.getActiveBackStack()?.lastOrNull()
     // However somebody got back here, the round they left is put away.

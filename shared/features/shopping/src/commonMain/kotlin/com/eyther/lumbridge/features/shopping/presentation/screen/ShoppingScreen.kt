@@ -107,7 +107,11 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
                 actionEnabled = !state.busy && state.savingItemIds.isEmpty(),
                 actionLoading = state.busy,
                 onAction = viewModel::onUndo,
-                onDismiss = viewModel::onDismissUndo,
+                onDismiss = if (state.undoMessage != null) {
+                    viewModel::onDismissUndo
+                } else {
+                    viewModel::onFeedbackDismissed
+                },
             )
         },
     ) {
@@ -194,6 +198,15 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
             confirmationTag = "confirm_delete_grocery",
             onConfirm = viewModel::onRemoveItemConfirmed,
             onDismiss = viewModel::onRemoveItemCancelled,
+        )
+    }
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_list",
+            onConfirm = viewModel::onConfirmDeleteList,
+            onDismiss = viewModel::onCancelDeleteList,
         )
     }
 }

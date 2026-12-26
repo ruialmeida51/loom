@@ -33,6 +33,7 @@ class LoomRuleSetProvider : RuleSetProvider {
             ::NoModalBottomSheet,
             ::NoViewModelInInnerScreen,
             ::NoSharedViewModelInScreen,
+            ::HostOwnsNavigator,
             ::NoInstantParse,
             ::NoRepository,
             ::HandlerOpensWithLog,

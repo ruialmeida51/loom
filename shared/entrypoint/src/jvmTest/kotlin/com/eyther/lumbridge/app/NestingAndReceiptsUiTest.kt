@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.app
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
@@ -90,6 +92,10 @@ class NestingAndReceiptsUiTest {
             onNodeWithTag("confirm_delete_receipt").performClick()
             onNodeWithTag("confirm_delete_receipt").assertDoesNotExist()
             onNodeWithText("Receipt deleted").assertExists()
+            onNodeWithTag("success_snackbar").performTouchInput {
+                swipe(start = center, end = center + Offset(x = 0f, y = 200f))
+            }
+            onNodeWithText("Receipt deleted").assertDoesNotExist()
             onNodeWithText("Add receipt").assertExists()
         }
 

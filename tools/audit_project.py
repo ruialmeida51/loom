@@ -94,9 +94,11 @@ for source in (ROOT / 'shared').rglob('*.kt'):
             if screens != [source.stem]:
                 issues.append(f'Each destination needs its own matching screen file: {path}')
             viewmodels = source.parent.parent / 'viewmodel'
-            # Screens over one overview may share its ViewModel; the contract they take names it.
-            contract = re.search(r'viewModel:\s*(\w+Screen)ViewModelContract\b', text)
+            # Its own, or the one of the Host whose pages show the same thing.
+            contract = re.search(r'\bviewModel:\s*(\w+)ViewModelContract\b', text)
             owner = contract[1] if contract else source.stem
+            if owner != source.stem and not owner.endswith('Host'):
+                issues.append(f"Screen takes another screen's ViewModel; share a HostViewModel: {path}")
             if not (viewmodels / f'{owner}ViewModel.kt').is_file() or not (viewmodels / 'contracts' / f'{owner}ViewModelContract.kt').is_file():
                 issues.append(f'Screen needs a ViewModel and contract in its own feature: {path}')
             if re.search(r'\b(?:registering|historyOnly|attentionOnly|screenMode)\s*:', text):
@@ -142,6 +144,11 @@ for source in (ROOT / 'shared').rglob('*.kt'):
         # Data identifiers, symbols and dynamic user content are not UI copy.
         if re.search(r'\b(?:Text|PageHeading|LoomButton|SectionTitle|EmptyNotice)\s*\(\s*"[^"\n]*[A-Za-z]', text):
             issues.append(f'Hardcoded UI copy: {path}')
+        elif re.search(
+            r'\b(?:text|title|label|contentDescription)\s*=\s*"[^"\n]*[A-Za-z]',
+            re.sub(r'\$\{[^}]*\}|\$\w+', '', text),
+        ):
+            issues.append(f'Hardcoded UI copy: {path}')
 
 visiting = set()
 visited = set()
@@ -186,6 +193,8 @@ locales = set()
 for english in (ROOT / 'shared').glob('**/src/commonMain/composeResources/values/strings.xml'):
     if 'worktrees' in str(english):
         continue
+    if not (english.parent.parent / 'values-pt/strings.xml').exists():
+        issues.append(f'No Portuguese catalog beside {english.relative_to(ROOT)}')
     source = catalog(english)
     for translated in english.parent.parent.glob('values-*/strings.xml'):
         locales.add(translated.parent.name.removeprefix('values-'))
@@ -203,6 +212,22 @@ ios_info = plistlib.loads((ROOT / 'iosApp/iosApp/Info.plist').read_bytes())
 if ios_info.get('CADisableMinimumFrameDurationOnPhone') is not True:
     issues.append('iosApp/iosApp/Info.plist: Compose needs CADisableMinimumFrameDurationOnPhone set to true')
 
+# Pages keep what they show while the phone is turned. The rest (theme, language, font size) has to
+# start the activity again. The device tests turn a stand-in that must handle the same changes.
+ANDROID = '{http://schemas.android.com/apk/res/android}'
+KEPT_CHANGES = {
+    'orientation', 'screenSize', 'smallestScreenSize', 'screenLayout', 'keyboard', 'keyboardHidden', 'navigation',
+}
+for manifest, activity in (('main', '.MainActivity'), ('debug', '.demo.UsabilityTestActivity')):
+    path = f'androidApp/src/{manifest}/AndroidManifest.xml'
+    handled = [
+        set(node.get(f'{ANDROID}configChanges', '').split('|'))
+        for node in ET.parse(ROOT / path).iter('activity')
+        if node.get(f'{ANDROID}name') == activity
+    ]
+    if handled != [KEPT_CHANGES]:
+        issues.append(f'{path}: {activity} needs configChanges to be exactly {"|".join(sorted(KEPT_CHANGES))}')
+
 if issues:
     raise SystemExit('\n'.join(issues))
 print(f'PASS: {source_count} Kotlin files; feature ownership and package paths match.')
@@ -213,7 +238,7 @@ print('PASS: Games know only the shared games module, and only the hub knows eve
 print('PASS: DI providers stay in shared/di; feature modules do not depend on composition.')
 print('PASS: typed domain failures, resource-backed UI messages, stream naming and explicit imports.')
 print('PASS: screens receive prepared collections; exports and permission decisions stay outside composables.')
-print(f'PASS: {screen_count} destination screens have ViewModel implementations and contracts.')
+print(f'PASS: {screen_count} destination screens take their own ViewModel or a HostViewModel, with its contract.')
 print(f'PASS: {transport_count} transport models have separate files/packages and explicit wire field names.')
 print(f'PASS: UI copy resource checks; {catalogs} catalogs with {resource_count} string/plural resources.')
 print(f'PASS: translations ({", ".join(sorted(locales)) or "none"}) mirror every English key and placeholder.')

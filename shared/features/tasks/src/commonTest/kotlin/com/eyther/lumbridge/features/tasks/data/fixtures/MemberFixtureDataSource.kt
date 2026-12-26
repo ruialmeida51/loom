@@ -33,9 +33,4 @@ internal class MemberFixtureDataSource(
     ): AppResult<HouseholdDomain> = error("Not used")
 
     override suspend fun joinHousehold(token: String): AppResult<Unit> = error("Not used")
-
-    override suspend fun revokeInvitation(householdId: String): AppResult<Unit> = error("Not used")
-
-    override suspend fun createInvitation(householdId: String): AppResult<String> =
-        error("Not used")
 }

@@ -39,6 +39,7 @@ internal class StormCrowd(private val field: StormField, private val dice: Dice)
     }
 
     fun add(night: StormNightDomain, crowned: Boolean = false) {
+        if (crowned) sendOneHome(night)
         val angle = dice.roll() * TURN
         val kind = if (crowned) {
             dice.pick(StormKindDomain.entries - StormKindDomain.ZIGZAG)
@@ -55,6 +56,7 @@ internal class StormCrowd(private val field: StormField, private val dice: Dice)
     }
 
     fun addBoss(night: StormNightDomain, boss: StormBossDomain) {
+        sendOneHome(night)
         field.foes += StormFoe(
             kind = StormKindDomain.HEAVY,
             company = StormCompanyDomain.DUST,
@@ -156,6 +158,7 @@ internal class StormCrowd(private val field: StormField, private val dice: Dice)
         x: Float,
         y: Float,
     ) {
+        if (field.foes.size >= StormTuning.mostFoes(night)) return
         val size = if (crowned) StormTuning.CROWNED_SIZE else 1f
         field.foes += StormFoe(
             kind = kind,
@@ -171,6 +174,14 @@ internal class StormCrowd(private val field: StormField, private val dice: Dice)
             x = x,
             y = y,
         )
+    }
+
+    // A full room still has a place for a crown or a boss: whoever is furthest off gives up theirs.
+    private fun sendOneHome(night: StormNightDomain) {
+        if (field.foes.size < StormTuning.mostFoes(night)) return
+        field.foes.filter { it.boss == null && !it.crowned }
+            .maxByOrNull { hypot(it.x - field.x, it.y - field.y) }
+            ?.let(field.foes::remove)
     }
 
     // Whoever is left far behind turns up again ahead.

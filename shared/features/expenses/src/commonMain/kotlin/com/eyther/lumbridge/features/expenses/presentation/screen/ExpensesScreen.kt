@@ -62,6 +62,7 @@ import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryU
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringExpenseUi
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
 import kotlinx.collections.immutable.ImmutableList
@@ -71,7 +72,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ExpensesScreen(
     viewModel: ExpensesScreenViewModelContract,
+    hostViewModel: BalancesHostViewModelContract,
     billsViewModel: RecurringExpensesViewModelContract,
+    onSelectAccount: (accountId: String) -> Unit,
     onAddExpense: () -> Unit,
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
@@ -83,29 +86,30 @@ fun ExpensesScreen(
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     val billsState by billsViewModel.state.platformCollectAsStateOnStart()
     val onRefresh = {
-        viewModel.onRefresh()
+        hostViewModel.onRefresh()
         billsViewModel.onRetry()
     }
     val listState = rememberLazyListState()
-    HandleBalanceShare(state = state, onHandled = viewModel::onShareHandled)
+    HandleBalanceShare(state = hostState, onHandled = hostViewModel::onShareHandled)
     PullToRefreshContentContainer(
-        isRefreshing = state.refreshing || billsState.showsRefresh,
+        isRefreshing = hostState.refreshing || billsState.showsRefresh,
         onRefresh = onRefresh,
         snackbarHost = {
             MoneySnackbar(
-                message = state.successMessage,
-                canUndo = state.undoPayment != null,
-                busy = state.busy,
-                onUndo = viewModel::onUndoSettle,
-                onDismiss = viewModel::onDismissFeedback,
+                message = hostState.successMessage,
+                canUndo = hostState.undoPayment != null,
+                busy = hostState.busy,
+                onUndo = hostViewModel::onUndoSettle,
+                onDismiss = hostViewModel::onDismissFeedback,
             )
         },
         floatingActionButton = {
             MoneyFab(
                 section = state.section,
-                canAddExpense = state.canCreateExpense,
+                canAddExpense = hostState.canCreateExpense,
                 billAccountId = billsState.newBillAccountId,
                 onAddExpense = onAddExpense,
                 onAddBill = onAddBill,
@@ -114,9 +118,9 @@ fun ExpensesScreen(
     ) {
         InnerExpensesScreen(
             listState = listState,
-            account = state.account,
-            accounts = state.activeAccounts,
-            onSelectAccount = viewModel::onAccountSelected,
+            account = hostState.account,
+            accounts = hostState.activeAccounts,
+            onSelectAccount = onSelectAccount,
             onCreateAccount = onCreateAccount,
             section = state.section,
             onSection = viewModel::onSectionSelected,
@@ -131,32 +135,44 @@ fun ExpensesScreen(
             onEditBill = onEditBill,
             onDeleteBill = billsViewModel::onDeleteRequested,
             onControlBill = billsViewModel::onControlSchedule,
-            historyDays = state.historyDays,
-            today = state.today,
-            historyPagination = state.historyPagination,
-            onLoadMoreHistory = viewModel::onLoadMoreHistory,
-            onRetryLoadMoreHistory = viewModel::onRetryLoadMoreHistory,
-            ownBalance = state.ownBalance,
-            canSettleUp = state.canSettleUp,
+            historyDays = hostState.historyDays,
+            today = hostState.today,
+            historyPagination = hostState.paginationFor(section = state.section),
+            onLoadMoreHistory = hostViewModel::onLoadMoreHistory,
+            onRetryLoadMoreHistory = hostViewModel::onRetryLoadMoreHistory,
+            ownBalance = hostState.ownBalance,
+            canSettleUp = hostState.canSettleUp,
             onSettleUp = onSettleUp,
             onBalances = onBalances,
-            onShareBalances = viewModel::onShareBalances,
-            preparingShare = state.preparingShare,
-            loading = state.loading,
-            error = state.displayError ?: billsState.displayError,
+            onShareBalances = hostViewModel::onShareBalances,
+            preparingShare = hostState.preparingShare,
+            loading = hostState.loading,
+            error = hostState.displayError ?: billsState.displayError,
             onOpenExpense = onOpenExpense,
             onOpenPayment = onOpenPayment,
-            busy = state.busy,
-            onManage = { viewModel.onAccountsVisibilityChanged(true) },
-            canManageAccount = state.account?.id in state.manageableAccountIds,
+            busy = hostState.busy,
+            onManage = {
+                if (hostState.canManageAccounts) viewModel.onAccountsVisibilityChanged(true)
+            },
+            canManageAccount = hostState.account?.id in hostState.manageableAccountIds,
             onEditAccount = onEditAccount,
-            onArchiveAccount = viewModel::onArchiveAccount,
-            onDeleteAccount = viewModel::onDeleteAccountRequested,
+            onArchiveAccount = hostViewModel::onArchiveAccount,
+            onDeleteAccount = hostViewModel::onDeleteAccountRequested,
             onDismiss = {
-                viewModel.onDismissError()
+                hostViewModel.onDismissError()
                 billsViewModel.onDismissError()
             },
             onRetry = onRefresh,
+        )
+    }
+    hostState.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = hostState.busy,
+            confirmationTag = "confirm_delete_account",
+            error = hostState.error,
+            onConfirm = hostViewModel::onConfirmDeleteAccount,
+            onDismiss = hostViewModel::onCancelDeleteAccount,
         )
     }
     billsState.deletionConfirmation?.let { confirmation ->
@@ -419,6 +435,7 @@ private fun LazyListScope.historySection(
                 first = index == 0,
                 last = index == group.items.lastIndex,
                 day = group.day,
+                today = today,
                 onOpen = onOpen,
                 onOpenPayment = onOpenPayment,
                 enabled = !busy,

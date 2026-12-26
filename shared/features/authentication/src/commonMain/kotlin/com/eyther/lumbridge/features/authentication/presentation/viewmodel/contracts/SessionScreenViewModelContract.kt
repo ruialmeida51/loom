@@ -23,6 +23,8 @@ abstract class SessionScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDismissSelectionError()
 
+    abstract fun onFeedbackDismissed()
+
     abstract fun onSignOutDismissed()
 
     abstract fun onSignOut()

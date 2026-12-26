@@ -8,8 +8,8 @@ import com.eyther.lumbridge.games.duststorm.domain.datasource.StormSaveDataSourc
 import com.eyther.lumbridge.games.duststorm.domain.usecase.GetStormSaveUseCase
 import com.eyther.lumbridge.games.duststorm.domain.usecase.SaveStormUseCase
 import com.eyther.lumbridge.games.duststorm.domain.usecase.StartNightUseCase
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.StormScreenViewModel
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.StormHostViewModel
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
@@ -41,14 +41,14 @@ class DustStormModule {
     @Single
     fun provideStartNightUseCase(): StartNightUseCase = StartNightUseCase()
 
-    @KoinViewModel(binds = [StormScreenViewModelContract::class])
-    fun provideStormScreenViewModel(
+    @KoinViewModel(binds = [StormHostViewModelContract::class])
+    fun provideStormHostViewModel(
         getStormSaveUseCase: GetStormSaveUseCase,
         saveStormUseCase: SaveStormUseCase,
         startNightUseCase: StartNightUseCase,
         logManager: LogManager,
-    ): StormScreenViewModelContract =
-        StormScreenViewModel(
+    ): StormHostViewModelContract =
+        StormHostViewModel(
             getStormSaveUseCase = getStormSaveUseCase,
             saveStormUseCase = saveStormUseCase,
             startNightUseCase = startNightUseCase,

@@ -19,12 +19,12 @@ import com.eyther.lumbridge.games.tidyup.generated.resources.finds
 import com.eyther.lumbridge.games.tidyup.generated.resources.finds_text
 import com.eyther.lumbridge.games.tidyup.presentation.text.isText
 import com.eyther.lumbridge.games.tidyup.presentation.text.nameText
-import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpScreenViewModelContract
+import com.eyther.lumbridge.games.tidyup.presentation.viewmodel.contracts.TidyUpHostViewModelContract
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TidyFindsScreen(
-    viewModel: TidyUpScreenViewModelContract,
+    viewModel: TidyUpHostViewModelContract,
     sprites: SpriteSheet?,
     onBack: () -> Unit,
 ) {

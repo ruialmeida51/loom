@@ -11,7 +11,6 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBoard
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxDrawers
-import kotlinx.coroutines.flow.map
 
 internal fun SavedBox.toDomain(): BoxSaveDomain = BoxSaveDomain(
     drawer = drawer,

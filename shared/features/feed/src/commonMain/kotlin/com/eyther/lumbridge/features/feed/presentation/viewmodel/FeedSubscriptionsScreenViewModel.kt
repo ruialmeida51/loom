@@ -312,6 +312,7 @@ class FeedSubscriptionsScreenViewModel(
     override fun onFeedbackDismissed() {
         logManager.debug(TAG, "📝 onFeedbackDismissed()")
 
+        feedbackJob?.cancel()
         clearFeedback()
     }
 

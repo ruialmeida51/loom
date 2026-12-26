@@ -2,6 +2,7 @@
     <string name="ui_try_again">Try again</string>
     <string name="error_name_missing">Give the goal a name first.</string>
     <string name="error_invalid_amount">Enter an amount above zero.</string>
+    <string name="error_future_date">Choose today or an earlier day.</string>
     <string name="error_not_enough">There isn’t that much in this goal.</string>
     <string name="error_changed">Someone changed this goal. Refresh and try again.</string>
     <string name="error_not_found">This goal is gone. Refresh to see what is left.</string>
@@ -18,6 +19,7 @@
     <string name="savings_overdue">%1$s was the plan. You still need %2$s.</string>
     <string name="savings_whenever">Add whenever you like</string>
     <string name="savings_reached">Reached</string>
+    <string name="savings_goal_reached">Reached</string>
     <string name="savings_reached_on">%1$s, reached in %2$s</string>
     <string name="savings_counting_note">Loom keeps count. The money stays in your own bank.</string>
     <string name="savings_empty_title">Save for something together</string>

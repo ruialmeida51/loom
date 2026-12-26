@@ -38,7 +38,7 @@
     <string name="wish_own_idea">Junta uma ideia tua para %1$s</string>
     <string name="wish_own_idea_text">Só tua, ou partilhada com %1$s</string>
     <string name="wish_own_idea_alone">Só tu a vês</string>
-    <string name="wish_deleted_note">Se %1$s apagar um desejo com que ficaste, só tu és avisado.</string>
+    <string name="wish_deleted_note">Se %1$s apagar um desejo com que ficaste, só quem o oferece é avisado.</string>
     <string name="wish_their_empty">%1$s ainda não pediu nada.</string>
     <string name="wish_received">Recebidos</string>
     <string name="wish_taken_down">Já não está na lista</string>
@@ -95,7 +95,7 @@
     <string name="wish_reveal_title">Mostrar quem ofereceu?</string>
     <string name="wish_reveal_message">%1$s vai ver toda a gente que participou. Não dá para desfazer.</string>
     <string name="wish_reveal_confirm">Mostrar</string>
-    <string name="wish_removed_notice">%1$s tirou isto da lista. Só tu foste avisado.</string>
+    <string name="wish_removed_notice">%1$s tirou isto da lista. Só quem o oferece foi avisado.</string>
     <string name="wish_let_go">Deixar ir</string>
     <string name="wish_gone">Este desejo já não existe.</string>
     <string name="wish_your_part">A tua parte</string>
@@ -127,7 +127,7 @@
     <string name="wish_claimed">Fica contigo. É segredo.</string>
     <string name="wish_released">Livre outra vez</string>
     <string name="wish_part_saved">A tua parte está guardada</string>
-    <string name="wish_reminded">Lembrete enviado</string>
+    <string name="wish_reminded">Lembrete enviado hoje</string>
     <string name="wish_idea_saved">Ideia guardada</string>
     <string name="wish_idea_deleted">Ideia apagada</string>
     <string name="wish_shown">Já podem ver</string>

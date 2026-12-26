@@ -21,7 +21,7 @@ import com.eyther.lumbridge.games.hub.data.fixtures.ScoresFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.SoundsFixture
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
-import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesScreenViewModel
+import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesOverviewHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -77,9 +77,28 @@ class GamesViewModelsTest {
         after.cancel()
     }
 
+    // It tries again and again without signal, so a phone in a pocket has to stop it.
+    @Test
+    fun bestsAreSentOnlyWhileGamesIsOnTheScreen() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val host = host()
+        try {
+            val looking = launch { host.state.collect {} }
+            advanceTimeBy(A_WHILE)
+            assertEquals(1, bests.unsentWatchers)
+
+            looking.cancel()
+            advanceTimeBy(A_WHILE)
+            assertEquals(0, bests.unsentWatchers)
+        } finally {
+            host.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
     private fun gamesOpen(
         pageShown: Boolean = true,
-        block: suspend TestScope.(GamesScreenViewModel, GamesHostViewModel) -> Unit,
+        block: suspend TestScope.(GamesOverviewHostViewModel, GamesHostViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val page = page()
@@ -96,7 +115,7 @@ class GamesViewModelsTest {
         }
     }
 
-    private fun page() = GamesScreenViewModel(
+    private fun page() = GamesOverviewHostViewModel(
         getHighScoresStreamUseCase = GetHighScoresStreamUseCase(
             context = HouseholdContextDomain(
                 id = "home",

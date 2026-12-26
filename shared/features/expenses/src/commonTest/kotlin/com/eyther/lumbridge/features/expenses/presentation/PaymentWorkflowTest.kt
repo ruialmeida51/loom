@@ -5,7 +5,7 @@ import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.expenses.data.fixtures.PaymentWorkflowFixture
 import com.eyther.lumbridge.features.expenses.domain.errors.SettlementError
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
-import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentFormScreenViewModelContract
 import kotlin.test.Test
@@ -33,7 +33,7 @@ class PaymentWorkflowTest {
     fun archivedAccountsKeepBalancesReadableWithoutOfferingARecordPaymentAction() {
         val fixture = PaymentWorkflowFixture()
         val active =
-            ExpensesState(
+            BalancesHostState(
                 userId = fixture.references.context.userId,
                 account = fixture.references.account,
                 members = fixture.references.members,
@@ -141,6 +141,26 @@ class PaymentWorkflowTest {
             advanceTimeBy(350)
             runCurrent()
             assertFalse(viewModel.state.value.refreshing)
+        } finally {
+            viewModel.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aChangeSavedWhileDetailsAreReadIsReadAfterwards() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val fixture = PaymentWorkflowFixture()
+        val viewModel = fixture.details()
+        try {
+            backgroundScope.launch { viewModel.state.collect() }
+            runCurrent()
+            assertTrue(viewModel.state.value.loading)
+            fixture.source.payment = fixture.payment.copy(amountMinor = 4200, version = 4)
+            viewModel.onContentChanged()
+            advanceTimeBy(350)
+            runCurrent()
+            assertEquals(4200, viewModel.state.value.payment?.amountMinor)
         } finally {
             viewModel.viewModelScope.cancel()
             Dispatchers.resetMain()

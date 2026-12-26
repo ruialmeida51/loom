@@ -1,0 +1,5 @@
+<resources>
+    <string name="household_notification_channel">A tua casa</string>
+    <string name="notification_fallback_title">Um toque do Loom</string>
+    <string name="notification_fallback_body">Há novidades em tua casa.</string>
+</resources>

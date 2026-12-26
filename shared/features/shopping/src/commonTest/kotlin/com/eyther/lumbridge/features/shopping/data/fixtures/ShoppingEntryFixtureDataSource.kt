@@ -12,6 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.yield
 
 class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     var removalError: AppError? = null
@@ -30,8 +31,8 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
                 ShoppingSnapshotDomain(
                     lists =
                         listOf(
-                            ShoppingListDomain(id = "groceries", name = "Groceries"),
-                            ShoppingListDomain(id = "holiday", name = "Holiday"),
+                            ShoppingListDomain(id = "groceries", name = "Groceries", version = 1),
+                            ShoppingListDomain(id = "holiday", name = "Holiday", version = 1),
                         ),
                 ),
             ),
@@ -76,8 +77,16 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
         items.map { saveItem(it).getOrThrow() }
     }
 
-    override suspend fun saveList(list: ShoppingListDomain): AppResult<ShoppingListDomain> =
-        AppResult.Success(list)
+    /** Answers after the lists were read again, as writing to the server does. */
+    override suspend fun saveList(list: ShoppingListDomain): AppResult<ShoppingListDomain> {
+        val saved = list.copy(version = list.version + 1)
+        val current = (snapshot.value as AppResult.Success).value
+        snapshot.value = AppResult.Success(
+            current.copy(lists = current.lists.filterNot { it.id == list.id } + saved),
+        )
+        yield()
+        return AppResult.Success(saved)
+    }
 
     override suspend fun removeCompletedItems(
         items: List<ShoppingItemDomain>,

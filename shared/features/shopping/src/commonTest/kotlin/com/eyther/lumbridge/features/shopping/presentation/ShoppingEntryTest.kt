@@ -36,6 +36,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -1079,6 +1080,145 @@ class ShoppingEntryTest {
             runCurrent()
             assertEquals(listOf("nails", "glue"), viewModel.state.value.uncheckedItems.map { it.id })
             assertNotNull(viewModel.state.value.error)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun aTickedItemSomebodyElseRemovedIsGoneAfterTheNextLoad() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk", "bread")
+        runCurrent()
+        viewModel.onToggleItem(viewModel.state.value.uncheckedItems.first { it.id == "milk" })
+        runCurrent()
+        val removed = seeded.items.first().copy(removed = true, version = 5)
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(items = seeded.items.drop(1), history = listOf(removed)),
+        )
+        runCurrent()
+        assertTrue(viewModel.state.value.completedItems.isEmpty())
+    }
+
+    @Test
+    fun aRemovedItemTooOldForTheHistoryIsGoneAfterRefreshing() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk", "bread")
+        runCurrent()
+        viewModel.onToggleItem(viewModel.state.value.uncheckedItems.first { it.id == "milk" })
+        runCurrent()
+        source.snapshot.value = AppResult.Success(seeded.copy(items = seeded.items.drop(1)))
+        runCurrent()
+        assertEquals(1, viewModel.state.value.completedItems.size, "This may be an older load")
+        viewModel.onRetry()
+        runCurrent()
+        advanceTimeBy(301)
+        runCurrent()
+        assertTrue(viewModel.state.value.completedItems.isEmpty())
+    }
+
+    @Test
+    fun aRenameWaitsForItsGroupToFinishSaving() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("groceries", "milk")
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(
+                items = seeded.items.map {
+                    if (it.id == "milk") it.copy(parentId = "groceries") else it
+                },
+            ),
+        )
+        runCurrent()
+        val milk = viewModel.state.value.snapshot.items.first { it.id == "milk" }
+        viewModel.onStartEditing(milk)
+        viewModel.onEditingNameChanged("Oat milk")
+        source.deferItemWrites = true
+        viewModel.onToggleFavorite(
+            viewModel.state.value.snapshot.items.first { it.id == "groceries" },
+        )
+        viewModel.onEditingFinished("milk")
+        runCurrent()
+        source.deferItemWrites = false
+        source.itemWrites.values.forEach { it.complete(AppResult.Success(seeded.items.first())) }
+        runCurrent()
+        assertEquals(
+            "Oat milk",
+            viewModel.state.value.snapshot.items.first { it.id == "milk" }.name,
+        )
+    }
+
+    @Test
+    fun aTickRightAfterARenameIsNotLost() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        val milk = viewModel.state.value.uncheckedItems.single()
+        viewModel.onStartEditing(milk)
+        viewModel.onEditingNameChanged("Oat milk")
+        source.deferItemWrites = true
+        viewModel.onEditingFinished("milk")
+        viewModel.onToggleItem(milk)
+        runCurrent()
+        source.deferItemWrites = false
+        source.itemWrites.getValue("milk").complete(
+            AppResult.Success(seeded.items.single().copy(name = "Oat milk", version = 2)),
+        )
+        runCurrent()
+        val saved = viewModel.state.value.completedItems.single()
+        assertEquals("Oat milk", saved.name)
+    }
+
+    @Test
+    fun changingAnotherListKeepsTheOneBeingViewed() = shopping { source, viewModel ->
+        val holiday = (source.snapshot.value as AppResult.Success).value.lists.last()
+        viewModel.onListSelected("groceries")
+        viewModel.onArchiveList(holiday)
+        runCurrent()
+        assertEquals("groceries", viewModel.state.value.selectedListId)
+        viewModel.onArchiveList(holiday.copy(archived = true))
+        runCurrent()
+        assertEquals("groceries", viewModel.state.value.selectedListId)
+
+        viewModel.onOpenListForm(null)
+        viewModel.onListNameChanged("Pharmacy")
+        viewModel.onSaveList()
+        runCurrent()
+        assertEquals("Pharmacy", viewModel.state.value.selectedList?.name)
+    }
+
+    @Test
+    fun itemsFromTheFormSurviveALoadThatStartedBeforeThem() = shopping { source, viewModel ->
+        viewModel.onAddSheetVisibilityChanged(true)
+        viewModel.onItemNameChanged("Milk")
+        viewModel.onSaveItem()
+        runCurrent()
+        source.responses.send(
+            AppResult.Success(source.requests.single().map { it.copy(version = 1) }),
+        )
+        runCurrent()
+        val before = (source.snapshot.value as AppResult.Success).value
+        source.snapshot.value = AppResult.Success(
+            before.copy(lists = before.lists.map { it.copy(version = 2) }),
+        )
+        runCurrent()
+        assertEquals(listOf("Milk"), viewModel.state.value.uncheckedItems.map { it.name })
+    }
+
+    private fun shopping(
+        test: suspend TestScope.(
+            source: ShoppingEntryFixtureDataSource,
+            viewModel: ShoppingScreenViewModel,
+        ) -> Unit,
+    ) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val source = ShoppingEntryFixtureDataSource()
+        val store = ViewModelStore()
+        try {
+            val viewModel = createViewModel(source = source).also { store.put("shopping", it) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.state.collect()
+            }
+            runCurrent()
+            advanceTimeBy(301)
+            runCurrent()
+            test(source, viewModel)
         } finally {
             store.clear()
             Dispatchers.resetMain()

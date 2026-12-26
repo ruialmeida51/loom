@@ -53,7 +53,12 @@ internal fun taskFromInput(
         completed = completed,
         notificationEnabled = notificationEnabled,
         assigneeId = assigneeId,
-        rotation = TaskDomain.rotationFor(assigneeId, takesTurns, memberIds),
+        rotation = TaskDomain.rotationFor(
+            assigneeId = assigneeId,
+            takesTurns = takesTurns,
+            memberIds = memberIds,
+            current = previous?.rotation.orEmpty(),
+        ),
         repeatDay = when {
             !recurrence.followsTheMonth -> null
             keepsDay -> previous?.repeatDay

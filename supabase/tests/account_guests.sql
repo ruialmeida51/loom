@@ -70,6 +70,16 @@ begin
     assert (select removed_at is not null from public.expense_account_guests where id = marta), 'A settled guest is removed';
     assert (select count(*) from public.recurring_expenses where account_id = trip and active) = 0,
         'Recurring bills with a removed guest pause';
+    begin
+        perform public.control_recurring_expense(home, id, 'resume', version) from public.recurring_expenses where account_id = trip;
+        raise exception 'A bill resumed that charges a removed guest';
+    exception when raise_exception then
+        if sqlerrm <> 'expenses.message_all_participants_must_be_current_household_members' then raise; end if;
+    end;
+    perform public.save_recurring_expense(home, id, version, title, amount_minor, paid_by, next_on,
+        jsonb_build_object(owner_id::text, 1200), 'equal', '{}'::jsonb) from public.recurring_expenses where account_id = trip;
+    assert (select (public.control_recurring_expense(home, id, 'resume', version)).active
+        from public.recurring_expenses where account_id = trip), 'It resumes once they are off it';
     assert (select count(*) from public.account_expenses_with_shares where account_id = trip and paid_by = marta) = 1,
         'The removed guest stays on their past records';
     begin

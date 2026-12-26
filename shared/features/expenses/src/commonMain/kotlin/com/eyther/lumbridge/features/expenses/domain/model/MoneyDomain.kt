@@ -88,9 +88,8 @@ data class MoneyDomain(val minorUnits: Long, val currency: String) {
             val whole = pieces.first().toLongOrNull() ?: throw ExpenseError.AmountTooLarge()
             requireDomain(whole <= MAX_MINOR_UNITS / 100) { ExpenseError.AmountTooLarge() }
             val minor = whole * 100 + pieces.getOrElse(1) { "" }.padEnd(2, '0').toLong()
-            requireDomain(minor in 1..MAX_MINOR_UNITS) {
-                ExpenseError.AmountNotPositive()
-            }
+            requireDomain(minor <= MAX_MINOR_UNITS) { ExpenseError.AmountTooLarge() }
+            requireDomain(minor > 0) { ExpenseError.AmountNotPositive() }
             return MoneyDomain(minorUnits = minor, currency = currency)
         }
     }

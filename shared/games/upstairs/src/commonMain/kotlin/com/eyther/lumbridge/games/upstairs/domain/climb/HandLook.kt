@@ -3,7 +3,6 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.hands.CardSight
 import com.eyther.lumbridge.games.upstairs.domain.hands.readHand
-import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain

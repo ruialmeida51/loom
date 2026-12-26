@@ -43,21 +43,22 @@ import com.eyther.lumbridge.games.duststorm.presentation.components.OverPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.PausePage
 import com.eyther.lumbridge.games.duststorm.presentation.components.StormStatus
 import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
-import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormScreenViewModelContract
+import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NightScreen(
-    viewModel: StormScreenViewModelContract,
+    viewModel: StormHostViewModelContract,
+    onHidden: () -> Unit,
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    val opened = state.night != null
-    LaunchedEffect(viewModel, opened) { if (!opened) viewModel.onNightOpened() }
+    val currentHidden by rememberUpdatedState(onHidden)
+    LaunchedEffect(viewModel) { viewModel.onNightOpened() }
     // However somebody leaves, the night is kept.
-    DisposableEffect(viewModel) { onDispose(viewModel::onNightLeft) }
+    DisposableEffect(viewModel) { onDispose { currentHidden() } }
     NightInnerScreen(
         state = state,
         sprites = rememberStormSprites(),

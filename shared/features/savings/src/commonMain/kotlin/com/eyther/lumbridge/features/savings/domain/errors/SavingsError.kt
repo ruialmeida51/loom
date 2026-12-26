@@ -7,6 +7,8 @@ sealed class SavingsError(cause: Throwable? = null) : AppError(cause) {
 
     class InvalidAmount(cause: Throwable? = null) : SavingsError(cause)
 
+    class FutureDate(cause: Throwable? = null) : SavingsError(cause)
+
     class NotEnough(cause: Throwable? = null) : SavingsError(cause)
 
     class Changed(cause: Throwable? = null) : SavingsError(cause)

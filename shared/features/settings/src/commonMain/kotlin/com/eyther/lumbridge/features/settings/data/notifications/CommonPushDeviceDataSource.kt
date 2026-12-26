@@ -41,7 +41,7 @@ class CommonPushDeviceDataSource(
             platform = platform,
         )
 
-        access.requireClient().postgrest.rpc("register_push_device", request)
+        access.write { it.postgrest.rpc("register_push_device", request) }
         Unit
     }
 
@@ -50,7 +50,7 @@ class CommonPushDeviceDataSource(
         val deviceId = PlatformStorage.get("device-$userId") ?: return@safeApiCall
         val request = PushDeviceRequest(deviceId = deviceId)
 
-        access.requireClient().postgrest.rpc("unregister_push_device", request)
+        access.write { it.postgrest.rpc("unregister_push_device", request) }
         Unit
     }
 }

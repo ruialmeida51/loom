@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.nestguard.presentation.board
 
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
