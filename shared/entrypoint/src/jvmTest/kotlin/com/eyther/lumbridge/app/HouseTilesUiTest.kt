@@ -39,6 +39,8 @@ class HouseTilesUiTest {
         onNodeWithText("Add 3 to list").performClick()
         await { onAllNodesWithText("Add 3 to list").isGone() }
         onNodeWithTag("tab_week").performClick()
+        // The sample home has planned what is left of this week when it is a weekend.
+        onNodeWithTag("next_week").performClick()
         onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("fill_week"))
         onNodeWithTag("fill_week").performClick()
         await { onAllNodesWithTag("fill_week").isGone() }
