@@ -388,14 +388,14 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitTag("payment_mbway")
             save("account-payment-details")
             onNodeWithTag("payment_iban").performScrollTo()
-            onNodeWithTag("payment_iban").performTextInput("PT51 0002 0123 1234 5678 9015 4")
+            onNodeWithTag("payment_iban").performTextInput("PT50 0002 0123 1234 5678 9015 4")
+            save("account-payment-details-iban")
+            onNodeWithTag("payment_iban")
+                .performTextReplacement("PT51 0002 0123 1234 5678 9015 4")
             onNodeWithTag("save_payment_details").tap()
             awaitText("Check your IBAN", substring = true)
             onNodeWithText("Check your IBAN", substring = true).performScrollTo()
             save("account-payment-details-iban-error")
-            onNodeWithTag("payment_iban")
-                .performTextReplacement("PT50 0002 0123 1234 5678 9015 4")
-            save("account-payment-details-iban")
         },
         householdTour("admin") { save ->
             onNodeWithTag("open_my_account").tap()
