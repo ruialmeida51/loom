@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:usesCleartextTraffic="true">
-        <activity android:name=".demo.UsabilityTestActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <!-- Handles the same changes as MainActivity, whose check is tools/audit_project.py. -->
+        <activity android:name=".demo.UsabilityTestActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

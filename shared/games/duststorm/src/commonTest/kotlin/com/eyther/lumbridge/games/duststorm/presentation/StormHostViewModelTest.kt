@@ -35,7 +35,7 @@ class StormHostViewModelTest {
     private val dataSource = LocalStormSaveDataSource(gameSaveDataSource = GameSaveFixture())
 
     @Test
-    fun aTurnedPhoneLeavesThePausedNightAlone() = atNight { viewModel ->
+    fun aPageBuiltAgainLeavesThePausedNightAlone() = atNight { viewModel ->
         viewModel.advance(seconds = 0.1f, way = StormWay.Still)
         viewModel.onPaused(true)
         val before = viewModel.state.value
@@ -49,7 +49,7 @@ class StormHostViewModelTest {
     }
 
     @Test
-    fun aTurnedPhoneStillShowsHowTheNightWent() = atNight { viewModel ->
+    fun aPageBuiltAgainStillShowsHowTheNightWent() = atNight { viewModel ->
         viewModel.onBed()
         val end = assertNotNull(viewModel.state.value.end)
 

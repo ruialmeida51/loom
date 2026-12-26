@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 import org.koin.compose.koinInject
 import org.koin.core.context.stopKoin
 
-/** Android recreates the activity when it is turned, while its ViewModels live on. */
+/** Android recreates the activity for a new theme or language, while its ViewModels live on. */
 @OptIn(ExperimentalTestApi::class)
 class ApplicationGraphTest {
     @AfterTest

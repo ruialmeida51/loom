@@ -31,7 +31,7 @@ abstract class StormHostViewModelContract : LoomViewModel() {
     /**
      * The night is off the screen and kept as it is, to carry on later.
      *
-     * @param leaving somebody went to another page. A phone that was turned shows this one again.
+     * @param leaving somebody went to another page. A page that is built again is not left.
      */
     abstract fun onNightHidden(leaving: Boolean)
 

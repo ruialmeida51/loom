@@ -61,7 +61,7 @@ class ButtonBoxHostViewModel(
             loaded.await()
             val finished = current
             if (!bottomless && done != null && finished != null) {
-                // A phone that was turned still shows how the drawer went.
+                // A page that is built again still shows how the drawer went.
                 lay(round = finished, done = done)
                 return@launch
             }

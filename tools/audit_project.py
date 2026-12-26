@@ -205,6 +205,22 @@ ios_info = plistlib.loads((ROOT / 'iosApp/iosApp/Info.plist').read_bytes())
 if ios_info.get('CADisableMinimumFrameDurationOnPhone') is not True:
     issues.append('iosApp/iosApp/Info.plist: Compose needs CADisableMinimumFrameDurationOnPhone set to true')
 
+# Pages keep what they show while the phone is turned. The rest (theme, language, font size) has to
+# start the activity again. The device tests turn a stand-in that must handle the same changes.
+ANDROID = '{http://schemas.android.com/apk/res/android}'
+KEPT_CHANGES = {
+    'orientation', 'screenSize', 'smallestScreenSize', 'screenLayout', 'keyboard', 'keyboardHidden', 'navigation',
+}
+for manifest, activity in (('main', '.MainActivity'), ('debug', '.demo.UsabilityTestActivity')):
+    path = f'androidApp/src/{manifest}/AndroidManifest.xml'
+    handled = [
+        set(node.get(f'{ANDROID}configChanges', '').split('|'))
+        for node in ET.parse(ROOT / path).iter('activity')
+        if node.get(f'{ANDROID}name') == activity
+    ]
+    if handled != [KEPT_CHANGES]:
+        issues.append(f'{path}: {activity} needs configChanges to be exactly {"|".join(sorted(KEPT_CHANGES))}')
+
 if issues:
     raise SystemExit('\n'.join(issues))
 print(f'PASS: {source_count} Kotlin files; feature ownership and package paths match.')

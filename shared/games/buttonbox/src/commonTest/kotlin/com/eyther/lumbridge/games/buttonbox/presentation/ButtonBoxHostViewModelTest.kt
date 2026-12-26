@@ -31,7 +31,7 @@ class ButtonBoxHostViewModelTest {
     private val dataSource = LocalBoxSaveDataSource(gameSaveDataSource = GameSaveFixture())
 
     @Test
-    fun aTurnedPhoneStillShowsHowTheDrawerWent() = drawerFinished { viewModel ->
+    fun aPageBuiltAgainStillShowsHowTheDrawerWent() = drawerFinished { viewModel ->
         val done = assertNotNull(viewModel.state.value.done)
 
         viewModel.onBoardOpened(bottomless = false)
