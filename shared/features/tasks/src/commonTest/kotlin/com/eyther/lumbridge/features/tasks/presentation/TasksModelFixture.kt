@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
+import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
@@ -34,6 +35,7 @@ internal fun runTasksTest(
     source: TaskDataSource,
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
     members: MemberFixtureDataSource = MemberFixtureDataSource(),
+    extras: PlanExtrasFixture = PlanExtrasFixture(),
     test: suspend TestScope.(model: TasksScreenViewModel, store: ViewModelStore) -> Unit,
 ) = runTest {
     Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -54,6 +56,8 @@ internal fun runTasksTest(
         removeTaskUseCase = RemoveTaskUseCase(source),
         assignTaskUseCase = AssignTaskUseCase(source),
         getMembersStreamUseCase = members.useCase,
+        getDinnerBookStreamUseCase = extras.dinnerBook,
+        getActiveBillsStreamUseCase = extras.activeBills,
         logManager = LogManager(),
         savedStateHandle = savedStateHandle,
     )

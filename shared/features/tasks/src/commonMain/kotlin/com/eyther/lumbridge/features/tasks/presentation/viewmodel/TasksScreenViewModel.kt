@@ -19,6 +19,8 @@ import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.SavedDraft
 import com.eyther.lumbridge.core.viewmodel.lifecycle.launch
+import com.eyther.lumbridge.features.dinner.domain.usecase.GetDinnerBookStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
@@ -48,8 +50,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -73,6 +79,8 @@ class TasksScreenViewModel(
     private val removeTaskUseCase: RemoveTaskUseCase,
     private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
+    private val getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+    private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
     private val logManager: LogManager,
     savedStateHandle: SavedStateHandle,
 ) : TasksScreenViewModelContract() {
@@ -91,6 +99,7 @@ class TasksScreenViewModel(
     )
 
     private val refreshRequests = MutableStateFlow(0)
+    private val planShown = MutableStateFlow(false)
     private var feedbackJob: Job? = null
     private var undoExpiryJob: Job? = null
 
@@ -118,6 +127,7 @@ class TasksScreenViewModel(
             timeZone = context.timeZone,
             today = todayIso(context.timeZone),
             userId = context.userId,
+            currency = context.currency,
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -174,8 +184,38 @@ class TasksScreenViewModel(
                     }
                 }
         }
+        .observeWith(viewModelScope) { state ->
+            // Dinners and bills are a glance at other pages; chores stand without them.
+            planRequests()
+                .combine(state.map { it.planDates }.distinctUntilChanged()) { _, dates -> dates }
+                .flatMapLatest { dates -> getDinnerBookStreamUseCase(dates = dates) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            dinnerBook = result.value,
+                        )
+                        is AppResult.Failure -> this
+                    }
+                }
+        }
+        .observeWith(viewModelScope) { state ->
+            planRequests()
+                .flatMapLatest { getActiveBillsStreamUseCase(accountId = context.id) }
+                .updateState(state) { result ->
+                    when (result) {
+                        is AppResult.Success -> copy(
+                            bills = result.value,
+                        )
+                        is AppResult.Failure -> this
+                    }
+                }
+        }
 
     override val state = mutableState.asStateFlow()
+
+    /** Asks for Plan's own data once it is on show, and again with every refresh. */
+    private fun planRequests(): Flow<Int> =
+        planShown.filter { it }.flatMapLatest { refreshRequests }
 
     override fun onAddRequested() {
         logManager.debug(TAG, "📝 onAddRequested()")
@@ -630,6 +670,12 @@ class TasksScreenViewModel(
             )
         }
         refreshRequests.update { oldState -> oldState + 1 }
+    }
+
+    override fun onPlanShown() {
+        logManager.debug(TAG, "📝 onPlanShown()")
+
+        planShown.value = true
     }
 
     override fun onCompleteTask(item: TaskDomain) {

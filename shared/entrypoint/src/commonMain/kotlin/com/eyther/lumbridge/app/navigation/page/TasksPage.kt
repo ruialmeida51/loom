@@ -25,6 +25,8 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun TasksPage(
     context: HouseholdContextDomain,
     onShown: () -> Unit,
+    onDinner: () -> Unit,
+    onBills: () -> Unit,
 ) {
     val viewModel: TasksScreenViewModelContract = koinViewModel()
     LaunchedEffect(Unit) { onShown() }
@@ -43,7 +45,7 @@ internal fun TasksPage(
                 snackbarBottomPadding = FloatingActionContentPadding,
                 primeOnOpen = true,
             ) {
-                TasksScreen(viewModel = viewModel)
+                TasksScreen(viewModel = viewModel, onDinner = onDinner, onBills = onBills)
             }
         }
     }

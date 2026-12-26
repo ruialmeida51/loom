@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.model
 import androidx.compose.runtime.Immutable
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 
@@ -13,9 +14,16 @@ sealed interface PlanItemUi {
     val day: PlanDayUi?
     val mark: CalendarMarkUi
 
+    // Whose it is; null for nobody in particular.
+    val personId: String?
+
+    /** Whether it is on show for [id]; what nobody has is only everyone's. */
+    fun isFor(id: String?): Boolean = id == null || personId == id
+
     @Immutable
     data class Chore(val row: TaskRowUi) : PlanItemUi {
         override val key: String = "chore-${row.task.id}"
+        override val personId: String? = row.task.assigneeId
         override val mark: CalendarMarkUi = choreMark(
             assigneeId = row.assignee?.id,
             isMine = row.isMine,
@@ -40,7 +48,38 @@ sealed interface PlanItemUi {
         override val day: PlanDayUi,
     ) : PlanItemUi {
         override val key: String = "repeat-$taskId-${day.date}"
+        override val personId: String? = assignee?.id
         override val mark: CalendarMarkUi = choreMark(assigneeId = assignee?.id, isMine = isMine)
+    }
+
+    /**
+     * What is planned for dinner, there to be read.
+     *
+     * @param cook Null when nobody cooks, or whoever did has left the home since.
+     */
+    @Immutable
+    data class Dinner(
+        val planned: DinnerDayDomain,
+        val cook: MemberDomain?,
+        val isMine: Boolean,
+        override val day: PlanDayUi,
+    ) : PlanItemUi {
+        override val key: String = "dinner-${day.date}"
+        override val personId: String? = planned.cookId
+        override val mark: CalendarMarkUi = CalendarMarkUi.Other
+    }
+
+    /** A repeating expense on a day it is due, there to be read. It is the whole home's. */
+    @Immutable
+    data class Bill(
+        val billId: String,
+        val title: String,
+        val amount: String,
+        override val day: PlanDayUi,
+    ) : PlanItemUi {
+        override val key: String = "bill-$billId-${day.date}"
+        override val personId: String? = null
+        override val mark: CalendarMarkUi = CalendarMarkUi.Other
     }
 }
 

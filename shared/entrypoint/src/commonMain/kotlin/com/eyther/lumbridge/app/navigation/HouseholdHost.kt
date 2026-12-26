@@ -183,6 +183,8 @@ fun HouseholdHost(
                         TasksPage(
                             context = context,
                             onShown = { showTabs = true },
+                            onDinner = hostViewModel::onOpenDinner,
+                            onBills = hostViewModel::onOpenBills,
                         )
                     HouseholdDestination.More ->
                         MoreHost(

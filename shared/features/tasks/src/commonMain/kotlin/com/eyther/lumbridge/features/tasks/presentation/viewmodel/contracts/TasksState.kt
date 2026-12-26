@@ -2,7 +2,10 @@ package com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.domain.todayIso
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
+import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
+import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
@@ -20,6 +23,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_titl
 import com.eyther.lumbridge.features.tasks.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.tasks.presentation.mapper.planUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toDateUi
+import com.eyther.lumbridge.features.tasks.presentation.mapper.toPlanItems
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.ImmutableList
@@ -35,6 +39,8 @@ import kotlinx.datetime.LocalTime
  * @param members Current household members, in the order turns go round.
  * @param personId Whose chores are on show; null for everyone's, those nobody has included.
  * @param selectedDay The day whose plans are listed; [anchorDay] is what the calendar shows.
+ * @param dinnerBook The dinners planned within [planDates]; empty until Plan is on show.
+ * @param bills The repeating expenses still recorded, soonest first.
  * @param assigningTask The task whose people are being changed, with the draft choice.
  * @param editingTask The task the form is editing; null while it adds a new one.
  * @param deletingTasks What the open confirmation would delete, as it was when it was asked.
@@ -49,6 +55,9 @@ data class TasksState(
     val userId: String = "",
     val members: List<MemberDomain> = emptyList(),
     val personId: String? = null,
+    val dinnerBook: DinnerBookDomain = DinnerBookDomain(),
+    val bills: List<RecurringExpenseDomain> = emptyList(),
+    val currency: String = "EUR",
     val assigneeId: String? = null,
     val takesTurns: Boolean = false,
     val assigningTask: TaskDomain? = null,
@@ -183,8 +192,25 @@ data class TasksState(
     val canCompleteSelection: Boolean = selectedTasks.any { !it.completed }
     val selectionBusy: Boolean = completingSelection || deleting
 
+    // The days dinners are asked for: those the calendar shows, and the chosen one.
+    private val shownDates = calendarDates(anchor = anchorDay, expanded = monthOpen)
+    val planDates: ClosedRange<LocalDate> = minOf(shownDates.first(), selectedDay)..
+        maxOf(shownDates.last(), selectedDay)
+
     val plan: PlanUi = planUi(
         chores = rows.filterNot { it.task.completed },
+        dinners = dinnerBook.toPlanItems(
+            members = members,
+            userId = userId,
+            today = LocalDate.parse(today),
+        ),
+        bills = bills.flatMap {
+            it.toPlanItems(
+                until = planDates.endInclusive,
+                today = LocalDate.parse(today),
+                currency = currency,
+            )
+        },
         personId = personId,
         members = members,
         userId = userId,

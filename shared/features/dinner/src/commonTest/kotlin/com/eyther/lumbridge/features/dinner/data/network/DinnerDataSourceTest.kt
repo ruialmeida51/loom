@@ -15,10 +15,12 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -51,8 +53,25 @@ class DinnerDataSourceTest {
         assertEquals(DinnerKindDomain.AWAY, book.day(date = LocalDate(2026, 12, 24))?.kind)
     }
 
+    @Test
+    fun onlyTheDaysAskedForAreRead() = runTest {
+        val asked = mutableListOf<Url>()
+        answering(
+            answers = mapOf("dinner_meals" to "[]", "dinner_days" to "[]"),
+            onRequest = { asked += it },
+        ) { source ->
+            source.stream(dates = LocalDate(2026, 12, 21)..LocalDate(2026, 12, 27)).first()
+        }
+
+        val days = asked.single { it.encodedPath.endsWith("dinner_days") }
+        assertEquals(listOf("gte.2026-12-21", "lte.2026-12-27"), days.parameters.getAll("day"))
+        val meals = asked.single { it.encodedPath.endsWith("dinner_meals") }
+        assertNull(meals.parameters["day"])
+    }
+
     private suspend fun <T> answering(
         answers: Map<String, String>,
+        onRequest: (url: Url) -> Unit = {},
         action: suspend (source: CommonDinnerDataSource) -> AppResult<T>,
     ): AppResult<T> {
         val client =
@@ -64,6 +83,7 @@ class DinnerDataSourceTest {
                 }
                 install(Postgrest)
                 httpEngine = MockEngine { request ->
+                    onRequest(request.url)
                     respond(
                         content = answers.getValue(request.url.encodedPath.substringAfterLast('/')),
                         status = HttpStatusCode.OK,

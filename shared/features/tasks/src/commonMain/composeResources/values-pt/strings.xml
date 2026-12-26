@@ -74,6 +74,9 @@
     <string name="token_monthly">Todos os meses</string>
     <string name="token_yearly">Todos os anos</string>
     <string name="task_new_title">Nova tarefa</string>
+    <string name="plan_dinner">Jantar: %1$s</string>
+    <string name="plan_dinner_you_cook">Cozinhas tu</string>
+    <string name="plan_dinner_cooks">Cozinha %1$s</string>
     <string name="plan_done">Feitas</string>
     <string name="plan_done_clear">Limpar</string>
     <string name="plan_done_all">Mostrar todas (%1$d)</string>
@@ -89,7 +92,7 @@
         <item quantity="one">%1$d selecionada</item>
         <item quantity="other">%1$d selecionadas</item>
     </plurals>
-    <string name="tasks_select_all">Selecionar tudo</string>
+    <string name="tasks_select_all">Todas</string>
     <string name="tasks_select_stop">Parar de selecionar</string>
     <string name="tasks_mark_done">Concluir</string>
     <string name="tasks_delete_selected">Eliminar %1$d</string>

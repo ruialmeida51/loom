@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -55,7 +56,9 @@ import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
 import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
 import com.eyther.lumbridge.features.tasks.presentation.components.PersonPills
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanBillRow
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanDinnerRow
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDoneHeading
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
@@ -71,7 +74,12 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TasksScreen(viewModel: TasksScreenViewModelContract) {
+fun TasksScreen(
+    viewModel: TasksScreenViewModelContract,
+    onDinner: () -> Unit,
+    onBills: () -> Unit,
+) {
+    LaunchedEffect(viewModel) { viewModel.onPlanShown() }
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleUndoLeftBehind(onLeave = viewModel::onDismissUndo)
     PullToRefreshContentContainer(
@@ -132,6 +140,8 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
             onSelectionCompleted = viewModel::onSelectionCompleted,
             onSelectionRemoved = viewModel::onSelectionRemoved,
             onDoneCleared = viewModel::onDoneCleared,
+            onDinner = onDinner,
+            onBills = onBills,
         )
     }
     state.deleteConfirmation?.let { confirmation ->
@@ -200,6 +210,8 @@ private fun InnerTasksScreen(
     onSelectionCompleted: () -> Unit,
     onSelectionRemoved: () -> Unit,
     onDoneCleared: () -> Unit,
+    onDinner: () -> Unit,
+    onBills: () -> Unit,
 ) {
     val choreRow: @Composable (
         row: TaskRowUi,
@@ -244,6 +256,26 @@ private fun InnerTasksScreen(
                     last = last,
                     gap = PlanRowSpacing,
                     enabled = !selecting,
+                )
+            is PlanItemUi.Dinner ->
+                PlanDinnerRow(
+                    dinner = item,
+                    showsDay = dayPlacement == PlanDayPlacement.END,
+                    first = first,
+                    last = last,
+                    gap = PlanRowSpacing,
+                    enabled = !selecting,
+                    onClick = onDinner,
+                )
+            is PlanItemUi.Bill ->
+                PlanBillRow(
+                    bill = item,
+                    showsDay = dayPlacement == PlanDayPlacement.END,
+                    first = first,
+                    last = last,
+                    gap = PlanRowSpacing,
+                    enabled = !selecting,
+                    onClick = onBills,
                 )
         }
     }

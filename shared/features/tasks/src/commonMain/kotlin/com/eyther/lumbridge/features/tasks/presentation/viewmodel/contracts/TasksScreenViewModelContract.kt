@@ -13,6 +13,9 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRefresh()
 
+    /** Plan itself is on show, so its dinners and bills load; Home only adds chores. */
+    abstract fun onPlanShown()
+
     abstract fun onAddRequested()
 
     abstract fun onFormClosed()

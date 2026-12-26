@@ -31,6 +31,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpe
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
@@ -324,6 +325,8 @@ class HouseholdViewModelModule {
         removeTaskUseCase: RemoveTaskUseCase,
         assignTaskUseCase: AssignTaskUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
+        getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
+        getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
         savedStateHandle: SavedStateHandle,
@@ -337,6 +340,8 @@ class HouseholdViewModelModule {
             removeTaskUseCase = removeTaskUseCase,
             assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
+            getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
+            getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,
             logManager = logManager,
             savedStateHandle = savedStateHandle,
         )

@@ -15,10 +15,13 @@ import kotlinx.datetime.daysUntil
 
 /**
  * Lays open [chores] out around the [selected] day. They arrive soonest first. With a
- * [personId], a chore that goes round shows on the days it is that person's turn.
+ * [personId], a chore that goes round shows on the days it is that person's turn. [dinners] and
+ * [bills] sit after the chores of their day.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
+    dinners: List<PlanItemUi.Dinner>,
+    bills: List<PlanItemUi.Bill>,
     personId: String?,
     members: List<MemberDomain>,
     userId: String,
@@ -28,26 +31,31 @@ internal fun planUi(
     anchor: LocalDate,
     monthOpen: Boolean,
 ): PlanUi {
-    val horizon = maxOf(calendarDates(anchor = anchor, expanded = monthOpen).last(), selected)
+    val shown = calendarDates(anchor = anchor, expanded = monthOpen)
     val open = chores
-        .filter { it.isFor(personId) }
         .map { PlanItemUi.Chore(row = it) }
+        .filter { it.isFor(personId) }
     val repeats = chores
         .flatMap {
             it.toRepeats(
-                until = horizon,
+                until = maxOf(shown.last(), selected),
                 zone = timeZone,
                 today = today,
                 members = members,
                 userId = userId,
             )
         }
-        .filter { personId == null || it.assignee?.id == personId }
-    val dated = (open + repeats).filter { it.day != null }
+        .filter { it.isFor(personId) }
+    val others = (dinners + bills).filter { it.isFor(personId) }
+    val dated = (open + repeats + others).filter { it.day != null }
     // Each thing once: a repeat only shows on its own day.
     val otherDays = open
         .filter { it.day?.date != selected }
         .sortedBy { it.day?.date }
+    val otherComing = others
+        .filter { it.day?.date in shown && !it.isBeforeToday() }
+        .distinctBy { if (it is PlanItemUi.Bill) it.billId else it.key }
+        .filter { it.day?.date != selected }
 
     return PlanUi(
         calendar = calendarUi(
@@ -61,6 +69,8 @@ internal fun planUi(
         onDay = dated.filter { it.day?.date == selected }.toImmutableList(),
         comingUp = otherDays
             .filter { it.day != null && !it.isBeforeToday() }
+            .plus(otherComing)
+            .sortedBy { it.day?.date }
             .toImmutableList(),
         anytime = open.filter { it.day == null }.toImmutableList(),
     )
