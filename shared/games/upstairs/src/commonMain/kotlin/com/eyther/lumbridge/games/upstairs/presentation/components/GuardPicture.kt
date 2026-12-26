@@ -1,10 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import com.eyther.lumbridge.games.common.presentation.board.rememberDriftSeconds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
@@ -23,7 +21,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.board.picture
 import kotlin.math.sin
 
 private const val SPAN = 100f
-private const val BREATH_MILLIS = 1_400
+private const val BREATH_SECONDS = 1.4f
 private const val SHUDDER_MILLIS = 420
 
 /**
@@ -38,14 +36,7 @@ internal fun GuardPicture(
     sprites: SpriteSheet,
     modifier: Modifier = Modifier,
 ) {
-    val breath by rememberInfiniteTransition().animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(BREATH_MILLIS),
-            repeatMode = RepeatMode.Reverse,
-        ),
-    )
+    val seconds by rememberDriftSeconds()
     val shudder = remember { Animatable(0f) }
     LaunchedEffect(hurt > 0) {
         if (hurt > 0) {
@@ -55,6 +46,7 @@ internal fun GuardPicture(
     }
     val picture = stair.rule?.picture ?: stair.guard.picture
     SpriteImage(modifier = modifier, span = SPAN) { middle ->
+        val breath = breath(seconds)
         val shake = sin(shudder.value * 26) * shudder.value * (4 + 10 * hurt.coerceAtMost(1f))
         drawOval(
             color = Track,
@@ -68,4 +60,10 @@ internal fun GuardPicture(
             scale = 1.05f + breath * 0.03f,
         )
     }
+}
+
+// In and out again, slowest at both ends.
+private fun breath(seconds: Float): Float {
+    val part = (seconds / BREATH_SECONDS) % 2
+    return FastOutSlowInEasing.transform(if (part > 1) 2 - part else part)
 }

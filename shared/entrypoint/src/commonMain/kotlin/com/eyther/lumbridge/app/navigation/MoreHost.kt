@@ -213,6 +213,8 @@ private fun RedirectTo.toHousePage(): MoreDestination? =
         is RedirectTo.Tasks,
         is RedirectTo.Money,
         is RedirectTo.Balances,
+        is RedirectTo.Bills,
+        is RedirectTo.SavedExpense,
         -> null
     }
 

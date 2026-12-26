@@ -13,6 +13,15 @@ abstract class HouseholdHostViewModelContract : LoomViewModel() {
 
         @Stable data class Balances(val accountId: String) : RedirectTo
 
+        @Stable data class Bills(val accountId: String) : RedirectTo
+
+        @Stable
+        data class SavedExpense(
+            val accountId: String,
+            val expenseId: String,
+            val photoMayBeMissing: Boolean,
+        ) : RedirectTo
+
         @Stable data object Dinner : RedirectTo
 
         @Stable data object Savings : RedirectTo
@@ -23,6 +32,16 @@ abstract class HouseholdHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<HouseholdHostState>
 
     abstract fun onOpenDinner()
+
+    /** Opens the regular bills of the everyday account, which is the one Home tells about. */
+    abstract fun onOpenBills()
+
+    /** Opens an expense added on Home that had been saved before the app was closed over it. */
+    abstract fun onOpenSavedExpense(
+        accountId: String,
+        expenseId: String,
+        photoMayBeMissing: Boolean,
+    )
 
     abstract fun onNavigationHandled()
 }

@@ -110,7 +110,8 @@ class CommonAuthenticationDataSource(
                             auth.startAutoRefreshForCurrentSession()
                     }
                     !auth.loadFromStorage() -> {
-                        auth.clearSession()
+                        // The phone may only be unable to read it for now, so nothing is deleted.
+                        mutableSession.value = AuthenticationStateDomain.SignedOut
                         throw CommonError.NotAuthenticated()
                     }
                 }

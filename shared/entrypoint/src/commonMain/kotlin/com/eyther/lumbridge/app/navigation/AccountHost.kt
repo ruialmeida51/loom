@@ -92,11 +92,13 @@ internal fun AccountHost(
             mbwayPhone = state.mbwayPhone,
             revolutUsername = state.revolutUsername,
             paypalUsername = state.paypalUsername,
+            ready = state.paymentDetailsReady,
             error = state.paymentError,
             busy = state.busy,
             onMbwayPhone = viewModel::onMbwayPhoneChanged,
             onRevolutUsername = viewModel::onRevolutUsernameChanged,
             onPaypalUsername = viewModel::onPaypalUsernameChanged,
+            onRetry = viewModel::onRetryPaymentDetails,
             onSave = viewModel::onSavePaymentDetails,
             onClose = viewModel::onClosePaymentDetails,
         )

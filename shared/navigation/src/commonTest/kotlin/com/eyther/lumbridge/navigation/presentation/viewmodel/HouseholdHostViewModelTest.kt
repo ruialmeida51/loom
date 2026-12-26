@@ -67,6 +67,65 @@ class HouseholdHostViewModelTest {
     }
 
     @Test
+    fun aBillOnHomeOpensTheEverydayAccountsBills() = runTest {
+        withHost { viewModel ->
+            PendingPush.open(householdId = OTHER_HOME, route = "savings")
+            viewModel.onOpenBills()
+            runCurrent()
+            assertEquals(RedirectTo.Bills(accountId = HOME), viewModel.state.value.redirectTo)
+
+            viewModel.onNavigationHandled()
+            runCurrent()
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(PendingPush.destination.value)
+        }
+    }
+
+    @Test
+    fun anExpenseSavedFromHomeLeavesANotificationWaiting() = runTest {
+        withHost { viewModel ->
+            PendingPush.open(householdId = OTHER_HOME, route = "savings")
+            viewModel.onOpenSavedExpense(
+                accountId = HOME,
+                expenseId = "fish",
+                photoMayBeMissing = true,
+            )
+            runCurrent()
+            assertEquals(
+                RedirectTo.SavedExpense(
+                    accountId = HOME,
+                    expenseId = "fish",
+                    photoMayBeMissing = true,
+                ),
+                viewModel.state.value.redirectTo,
+            )
+            viewModel.onNavigationHandled()
+            runCurrent()
+            assertNull(viewModel.state.value.redirectTo)
+            assertNotNull(PendingPush.destination.value)
+        }
+    }
+
+    @Test
+    fun aNotificationNotShownYetOutlivesTheApp() {
+        PendingPush.open(householdId = HOME, route = "money", accountId = OTHER_HOME)
+        val waiting = PendingPush.destination.value
+        val saved = PendingPush.saved()
+        PendingPush.clear()
+        assertEquals(emptyList(), PendingPush.saved(), "One that was shown never comes back")
+
+        PendingPush.restore(saved = saved)
+        assertEquals(waiting, PendingPush.destination.value)
+        PendingPush.open(householdId = HOME, route = "tasks")
+        val newer = PendingPush.destination.value
+        PendingPush.restore(saved = saved)
+        assertEquals(newer, PendingPush.destination.value)
+        PendingPush.clear()
+        PendingPush.restore(saved = emptyList())
+        assertNull(PendingPush.destination.value)
+    }
+
+    @Test
     fun whatLoomCannotOpenIsIgnored() = runTest {
         PendingPush.open(householdId = HOME, route = "calendar")
         assertNull(PendingPush.destination.value)

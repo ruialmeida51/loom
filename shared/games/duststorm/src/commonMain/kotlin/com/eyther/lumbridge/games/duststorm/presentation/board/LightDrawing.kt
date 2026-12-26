@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
@@ -16,27 +17,37 @@ import kotlin.math.sin
 
 private const val DARK_FROM = 60f
 private const val DARK_AT = 380f
+private const val DARK_CLOSER = 0.12f
+private const val DARK_BREATH = 0.006f
 private const val BEAM_LENGTH = 330f
 private const val DEGREES = 180 / PI.toFloat()
+
+// Kept, because working a gradient out is slow. It is stretched instead when the light breathes.
+private val Dark = Brush.radialGradient(
+    0f to Color(0x21FFC460),
+    DARK_FROM / DARK_AT to Color(0x21FFC460),
+    0.42f to Color(0x293C1850),
+    0.68f to Color(0xBD0E0820),
+    1f to Color(0xF2060310),
+    center = HeroPlace,
+    radius = DARK_AT,
+)
+
 private val LampGold = Color(0xFFFFDE78)
 
 /** The dark comes closer as the night goes on, and breathes a little. */
 internal fun DrawScope.drawDark(night: StormNight, area: Rect, seconds: Float) {
     val late = (night.progress.seconds / StormTuning.DAWN).coerceAtMost(1f)
-    val reach = DARK_AT * (1 - late * 0.12f + sin(seconds * 7) * 0.006f)
-    drawRect(
-        brush = Brush.radialGradient(
-            0f to Color(0x21FFC460),
-            DARK_FROM / DARK_AT to Color(0x21FFC460),
-            0.42f to Color(0x293C1850),
-            0.68f to Color(0xBD0E0820),
-            1f to Color(0xF2060310),
-            center = HeroPlace,
-            radius = reach,
-        ),
-        topLeft = area.topLeft,
-        size = area.size,
-    )
+    val reach = 1 - late * DARK_CLOSER + sin(seconds * 7) * DARK_BREATH
+    scale(scale = reach, pivot = HeroPlace) {
+        // Always as large as when it is closest, because the gradient is only kept for one size.
+        val closest = 1 - DARK_CLOSER - DARK_BREATH
+        drawRect(
+            brush = Dark,
+            topLeft = HeroPlace + (area.topLeft - HeroPlace) / closest,
+            size = area.size / closest,
+        )
+    }
 }
 
 /** The ring of light, for whoever carries it. It lies on the floor. */

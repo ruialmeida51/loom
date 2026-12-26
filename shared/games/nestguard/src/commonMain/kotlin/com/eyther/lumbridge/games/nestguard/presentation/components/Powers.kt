@@ -31,7 +31,10 @@ internal fun Powers(
             armed = armed == power,
             sprites = sprites,
             onTapped = { actions.onPowerTapped(power) },
-            onAtFront = { actions.onPowerAtFront(power) },
+            onAtFront = {
+                actions.onPowerAtFront(power)
+                scene.showChange()
+            },
             onDragged = { finger ->
                 val board = boardAt()
                 landing = scene.aim(

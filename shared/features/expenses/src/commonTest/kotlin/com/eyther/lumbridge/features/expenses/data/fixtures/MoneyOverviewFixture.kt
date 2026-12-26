@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
@@ -13,7 +14,6 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStr
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSelectedExpenseAccountStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
@@ -44,6 +44,8 @@ class MoneyOverviewFixture {
     private val accounts = object : ExpenseAccountDataSource by references.accounts {
         override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
             flowOf(AppResult.Success(listOf(references.account)))
+
+        override suspend fun selectAccount(id: String): AppResult<Unit> = AppResult.Success(Unit)
     }
     private val household = object : HouseholdDataSource by references.household {
         override fun streamMembers(householdId: String): Flow<AppResult<List<MemberDomain>>> =
@@ -74,7 +76,9 @@ class MoneyOverviewFixture {
         }
     }
 
-    fun viewModel(): ExpensesScreenViewModel {
+    fun viewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ): ExpensesScreenViewModel {
         val getSelectedAccount = GetSelectedExpenseAccountStreamUseCase(accounts)
         val getMembers = GetMembersUseCase(household)
         return ExpensesScreenViewModel(
@@ -94,10 +98,6 @@ class MoneyOverviewFixture {
             deleteExpenseAccountUseCase = DeleteExpenseAccountUseCase(accounts),
             removeSettlementUseCase = RemoveSettlementUseCase(expenses),
             getMembersStreamUseCase = GetMembersStreamUseCase(household),
-            getRecurringExpensesStreamUseCase = GetRecurringExpensesStreamUseCase(
-                recurringExpenseDataSource = RecurringExpenseFixtureDataSource(),
-                getSelectedExpenseAccountStreamUseCase = getSelectedAccount,
-            ),
             getPaymentHandlesUseCase = GetPaymentHandlesUseCase(PaymentHandlesFixtureDataSource()),
             getAccountSpendingUseCase = GetAccountSpendingUseCase(expenses),
             getMonthSpendingStreamUseCase = GetMonthSpendingStreamUseCase(
@@ -113,6 +113,7 @@ class MoneyOverviewFixture {
             ),
             context = references.context,
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
     }
 

@@ -54,7 +54,7 @@ private val DarkRoom = RoomColours(
 private val BrightRoom = RoomColours(
     floor = Color(0xFFE6CFAE),
     gap = Color(0xFFD6B992),
-    edge = Color(0xFF2B2723),
+    edge = Color(0xFF2A1B2E),
     rugs = listOf(
         RugColours(wool = Color(0xFFC9705C), pattern = Color(0xFFF0D3B6)),
         RugColours(wool = Color(0xFF6F9C94), pattern = Color(0xFFDCEBE4)),

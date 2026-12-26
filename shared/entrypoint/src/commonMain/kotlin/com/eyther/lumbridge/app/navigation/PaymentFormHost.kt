@@ -27,6 +27,7 @@ internal fun PaymentFormHost(
     suggestion: SuggestedSettlementDomain?,
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    onAlreadySaved: (accountId: String, paymentId: String) -> Unit,
 ) {
     val viewModel: PaymentFormScreenViewModelContract = koinViewModel {
         parametersOf(
@@ -61,6 +62,7 @@ internal fun PaymentFormHost(
             PaymentFormScreen(
                 viewModel = viewModel,
                 onSaved = onSaved,
+                onAlreadySaved = onAlreadySaved,
                 onChooseDate = { sheets.showBottomSheet(PaymentFormSheets.Date) },
             )
         }

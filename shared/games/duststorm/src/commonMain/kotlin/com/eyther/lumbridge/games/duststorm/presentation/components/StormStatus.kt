@@ -29,6 +29,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
+import com.eyther.lumbridge.games.common.presentation.components.HudLine
+import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
@@ -80,11 +82,12 @@ internal fun StormStatus(
             LevelPill(modifier = Modifier.weight(1f), tonight = tonight)
             FloatingSurface(Modifier.height(FloatingControlSize)) {
                 ButtonCount(
-                    modifier = Modifier.padding(horizontal = LoomSpacing.medium),
+                    modifier = Modifier.padding(horizontal = LoomSpacing.small),
                     sprites = sprites,
                     buttons = tonight.buttons,
                 )
             }
+            SoundControl()
         }
         Row {
             Held(modifier = Modifier.weight(1f), tonight = tonight, sprites = sprites)
@@ -100,25 +103,17 @@ internal fun StormStatus(
 private fun LevelPill(tonight: StormNightDomain, modifier: Modifier = Modifier) {
     FloatingSurface(modifier.height(FloatingControlSize)) {
         Column(
-            modifier = Modifier.padding(horizontal = LoomSpacing.content),
+            modifier = Modifier.padding(horizontal = LoomSpacing.medium),
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(Res.string.level, tonight.level),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = if (tonight.endless) {
-                        duration(tonight.seconds)
-                    } else {
-                        nightTime(tonight.seconds)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            HudLine(
+                title = stringResource(Res.string.level, tonight.level),
+                detail = if (tonight.endless) {
+                    duration(tonight.seconds)
+                } else {
+                    nightTime(tonight.seconds)
+                },
+            )
             StormBar(
                 part = tonight.crumbs / StormTuning.crumbsFor(tonight.level),
                 colour = MaterialTheme.colorScheme.primary,

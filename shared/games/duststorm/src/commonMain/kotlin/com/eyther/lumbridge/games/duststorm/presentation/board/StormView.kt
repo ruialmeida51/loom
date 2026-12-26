@@ -12,5 +12,9 @@ internal class StormView(private val night: StormNight, private val area: Rect) 
     fun place(x: Float, y: Float): Offset =
         Offset(x = x - night.x + HeroPlace.x, y = y - night.y + HeroPlace.y)
 
-    fun shows(place: Offset, around: Float = 60f): Boolean = area.inflate(around).contains(place)
+    // Asked for everything on every frame, so it makes no new rectangle to ask.
+    fun shows(place: Offset, around: Float = 60f): Boolean {
+        val across = place.x >= area.left - around && place.x < area.right + around
+        return across && place.y >= area.top - around && place.y < area.bottom + around
+    }
 }

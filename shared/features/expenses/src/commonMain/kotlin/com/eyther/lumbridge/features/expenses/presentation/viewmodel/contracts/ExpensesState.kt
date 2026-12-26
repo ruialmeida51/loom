@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.HouseholdLedgerDomain
 import com.eyther.lumbridge.features.expenses.domain.model.LedgerRecordDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
-import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SuggestedSettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -24,8 +23,8 @@ import com.eyther.lumbridge.features.expenses.presentation.model.BalanceSummaryU
 import com.eyther.lumbridge.features.expenses.presentation.model.ExpenseHistoryItemUi
 import com.eyther.lumbridge.features.expenses.presentation.model.HistoryDayUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MemberBalanceUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.model.MonthSpendingUi
-import com.eyther.lumbridge.features.expenses.presentation.model.RecurringSummaryUi
 import com.eyther.lumbridge.features.expenses.presentation.model.SuggestedRepaymentUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.collections.immutable.ImmutableList
@@ -41,6 +40,7 @@ import kotlinx.datetime.LocalDate
  * @param shareRequest A share the screen should send now, and whether its trip summary is still
  *   loading.
  * @param balances Everyone's balance over the account's whole history, as the server adds it up.
+ * @param section The list under the balance. It stays open when another account is chosen.
  * @param settling The repayment being recorded from its card.
  * @param undoPayment The repayment just recorded from its card, while it can still be undone.
  * @param hasMoreHistory Older ledger records exist beyond the loaded pages.
@@ -61,7 +61,7 @@ data class ExpensesState(
     val hasMoreHistory: Boolean = false,
     val loadingMoreHistory: Boolean = false,
     val loadMoreHistoryError: TextResource? = null,
-    val recurring: List<RecurringExpenseDomain> = emptyList(),
+    val section: MoneySectionUi = MoneySectionUi.EXPENSES,
     val monthSpending: MonthSpendingDomain? = null,
     val settling: SuggestedSettlementDomain? = null,
     val undoPayment: SettlementDomain? = null,
@@ -103,12 +103,17 @@ data class ExpensesState(
     val displayError: TextResource? = error ?: loadError
 
     // Only the history pages; balances and suggestions come whole from the server.
-    val historyPagination: PaginationUi = PaginationUi(
-        hasMore = hasMoreHistory,
-        loadingMore = loadingMoreHistory,
-        loadMoreError = loadMoreHistoryError,
-        enabled = !loading && loadError == null,
-    )
+    val historyPagination: PaginationUi = when (section) {
+        MoneySectionUi.EXPENSES ->
+            PaginationUi(
+                hasMore = hasMoreHistory,
+                loadingMore = loadingMoreHistory,
+                loadMoreError = loadMoreHistoryError,
+                enabled = !loading && loadError == null,
+            )
+        // Bills come whole; reaching their end must not load older expenses.
+        MoneySectionUi.BILLS -> PaginationUi()
+    }
     val activeAccounts: ImmutableList<ExpenseAccountDomain> = accounts
         .filterNot { it.archived }
         .sortedWith(
@@ -171,12 +176,6 @@ data class ExpensesState(
             ownShare = MoneyDomain(monthSpending.shares[userId] ?: 0L, currency).formatted(),
         )
     }
-    // How many bills repeat here and which comes next; an archived account without any has nothing
-    // to open.
-    val recurringSummary: RecurringSummaryUi? = account
-        ?.let { RecurringSummaryUi.from(rules = recurring, currency = currency) }
-        ?.let { bills -> if (account.archived && bills.billCount == 0) null else bills }
-
     // Everyone in the account, then anyone who left with something still owed.
     private val balanceIds: Set<String> = account?.memberIds.orEmpty() +
         account?.guests.orEmpty().filterNot { it.removed }.map { it.id } +

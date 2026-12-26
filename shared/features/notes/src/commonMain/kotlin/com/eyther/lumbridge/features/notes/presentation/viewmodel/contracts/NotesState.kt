@@ -34,6 +34,7 @@ data class NotesState(
     val loadError: TextResource? = null,
     val activityError: TextResource? = null,
     val formError: TextResource? = null,
+    val formNotice: TextResource? = null,
     val deleteError: TextResource? = null,
     val feedback: TextResource? = null,
 ) {

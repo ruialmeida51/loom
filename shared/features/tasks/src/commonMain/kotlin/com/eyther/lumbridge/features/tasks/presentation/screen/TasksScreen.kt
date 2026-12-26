@@ -51,15 +51,12 @@ import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_title
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_only_mine
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
-import com.eyther.lumbridge.features.tasks.presentation.components.PlanBillRow
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
-import com.eyther.lumbridge.features.tasks.presentation.components.PlanKindChips
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskSelectionActions
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskSelectionHeading
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
-import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
@@ -70,7 +67,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
+fun TasksScreen(viewModel: TasksScreenViewModelContract) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleUndoLeftBehind(onLeave = viewModel::onDismissUndo)
     PullToRefreshContentContainer(
@@ -81,14 +78,12 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
                 AddFab(
                     modifier = Modifier.testTag("add_task"),
                     label = stringResource(Res.string.plan_add_chore),
-                    onClick = { viewModel.onAddSheetVisibilityChanged(true) },
+                    onClick = viewModel::onAddRequested,
                 )
         },
     ) {
         InnerTasksScreen(
             plan = state.plan,
-            kind = state.shownKind,
-            showsKinds = state.showsKinds,
             onlyMine = state.onlyMine,
             showsPeople = state.showsPeople,
             showsReturnToToday = state.showsReturnToToday,
@@ -101,7 +96,6 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
             loading = state.loading,
             showEmpty = state.showEmpty,
             error = state.displayError,
-            onKind = viewModel::onKindChanged,
             onOnlyMine = viewModel::onOnlyMineChanged,
             onDay = viewModel::onDaySelected,
             onCalendarMoved = viewModel::onCalendarMoved,
@@ -113,7 +107,6 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract, onMoney: () -> Unit) {
             onRemove = viewModel::onRemoveTask,
             onAssign = viewModel::onAssignRequested,
             onEdit = viewModel::onEditRequested,
-            onMoney = onMoney,
             onSwiped = viewModel::onTaskSwiped,
             selecting = state.selecting,
             selectedIds = state.selectedIds,
@@ -152,8 +145,6 @@ private fun HandleUndoLeftBehind(onLeave: () -> Unit) {
 @Composable
 private fun InnerTasksScreen(
     plan: PlanUi,
-    kind: PlanKindUi,
-    showsKinds: Boolean,
     onlyMine: Boolean,
     showsPeople: Boolean,
     showsReturnToToday: Boolean,
@@ -166,7 +157,6 @@ private fun InnerTasksScreen(
     loading: Boolean,
     showEmpty: Boolean,
     error: TextResource?,
-    onKind: (kind: PlanKindUi) -> Unit,
     onOnlyMine: (onlyMine: Boolean) -> Unit,
     onDay: (date: LocalDate) -> Unit,
     onCalendarMoved: (forward: Boolean) -> Unit,
@@ -178,7 +168,6 @@ private fun InnerTasksScreen(
     onRemove: (taskId: String) -> Unit,
     onAssign: (task: TaskDomain) -> Unit,
     onEdit: (task: TaskDomain) -> Unit,
-    onMoney: () -> Unit,
     onSwiped: (taskId: String) -> Unit,
     selecting: Boolean,
     selectedIds: ImmutableSet<String>,
@@ -238,16 +227,6 @@ private fun InnerTasksScreen(
                     gap = PlanRowSpacing,
                     enabled = !selecting,
                 )
-            is PlanItemUi.Bill ->
-                PlanBillRow(
-                    bill = item,
-                    first = first,
-                    last = last,
-                    gap = PlanRowSpacing,
-                    showsDay = dayPlacement != PlanDayPlacement.NONE,
-                    enabled = !selecting,
-                    onClick = onMoney,
-                )
         }
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -280,14 +259,6 @@ private fun InnerTasksScreen(
                             )
                     }
                 }
-                if (showsKinds)
-                    item(key = "kinds") {
-                        PlanKindChips(
-                            modifier = Modifier.padding(top = LoomSpacing.small),
-                            selected = kind,
-                            onKind = onKind,
-                        )
-                    }
                 item(key = "calendar") {
                     CalendarCard(
                         modifier = Modifier.padding(top = LoomSpacing.small),

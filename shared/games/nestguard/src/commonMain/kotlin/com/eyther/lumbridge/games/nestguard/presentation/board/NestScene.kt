@@ -1,5 +1,9 @@
 package com.eyther.lumbridge.games.nestguard.presentation.board
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -20,11 +24,14 @@ import com.eyther.lumbridge.games.nestguard.domain.battle.NestBattle
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestEffect
 import com.eyther.lumbridge.games.nestguard.domain.battle.NestFoe
 import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
+import kotlin.time.Duration
 
 /**
  * The room as it is played. Fingers on it are told to [onTapped], in the units of the game.
  *
  * @param look what the player is busy with right now.
+ * @param held whether the battle waits, because it is paused or something covers the room.
+ * @param finished whether how it ended is on show.
  * @param onPlayed moves the battle on and says what happened. The scene only shows it.
  */
 internal class NestScene(
@@ -34,6 +41,8 @@ internal class NestScene(
     letters: BoardLetters,
     private val sounds: GameSounds,
     private val look: () -> BoardLook,
+    private val held: () -> Boolean,
+    private val finished: () -> Boolean,
     private val onPlayed: (seconds: Float) -> List<NestEffect>,
     private val onTapped: (at: BoardSpot) -> Unit,
 ) : GameScene, BoardTouch {
@@ -56,9 +65,35 @@ internal class NestScene(
     private var area = view.room
 
     // Where a power is about to land, while it is dragged.
-    private var aim: Aim? = null
+    private var aim by mutableStateOf<Aim?>(null)
+    private var shownLook: BoardLook? = null
+    private var shownAim: Aim? = null
+    private var asked by mutableIntStateOf(0)
+    private var shownAsked = 0
+
+    override val restsFor: Duration
+        get() {
+            val finished = finished()
+            // After its end the battle still counts down to the page that says how it ended.
+            val waiting = finished || held() && battle.over == null
+            val changed = look() != shownLook || aim != shownAim || asked != shownAsked
+            return when {
+                changed || !effects.settled || !spots.settled -> Duration.ZERO
+                waiting -> Duration.INFINITE
+                battle.foes.isEmpty() -> GameScene.DRIFT
+                else -> Duration.ZERO
+            }
+        }
+
+    /** Shows what a control changed in the battle, also while the battle waits. */
+    fun showChange() {
+        asked++
+    }
 
     override fun onFrame(seconds: Float) {
+        shownLook = look()
+        shownAim = aim
+        shownAsked = asked
         this.seconds += seconds
         for (effect in onPlayed(seconds)) {
             effects.add(effect)
@@ -79,7 +114,7 @@ internal class NestScene(
         val look = look()
         val shaken = effects.shaken(seconds)
         translate(left = shaken.x, top = shaken.y) {
-            with(floor) { draw(area.inflate(SHAKE_MARGIN)) }
+            with(floor) { draw(area = area, margin = SHAKE_MARGIN) }
             with(ground) { drawUnder(battle = battle, seconds = seconds) }
             drawFreeSpots(look)
             drawPrize(

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.data.fixtures
 
+import androidx.lifecycle.SavedStateHandle
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
@@ -66,6 +67,8 @@ class ExpenseFormFixture {
         )
     val members =
         listOf(MemberDomain("you", "You", "owner"), MemberDomain("alex", "Alex", "member"))
+    // Another account a new expense can go to.
+    var otherAccount: ExpenseAccountDomain? = null
     var accountResult = CompletableDeferred<AppResult<ExpenseAccountDomain>>()
     var membersResult = CompletableDeferred<AppResult<List<MemberDomain>>>()
     var saveResult: AppResult<Unit> = AppResult.Success(Unit)
@@ -82,12 +85,16 @@ class ExpenseFormFixture {
         object : ExpenseAccountDataSource {
             // Without the list the form still opens, for the account it was asked for.
             override fun stream(): Flow<AppResult<List<ExpenseAccountDomain>>> =
-                flowOf(AppResult.Failure(CommonError.NoConnection()))
+                flowOf(
+                    otherAccount?.let { AppResult.Success(listOf(account, it)) }
+                        ?: AppResult.Failure(CommonError.NoConnection()),
+                )
 
             override fun streamSelection(): StateFlow<String> = MutableStateFlow("home")
 
             override suspend fun getReferenceAccount(id: String): AppResult<ExpenseAccountDomain> {
                 referenceAccountRequests++
+                otherAccount?.let { if (it.id == id) return AppResult.Success(it) }
                 return accountResult.await()
             }
 
@@ -218,7 +225,7 @@ class ExpenseFormFixture {
             override suspend fun recordSettlement(settlement: SettlementDomain): AppResult<Unit> =
                 error("Not used")
         }
-    private val analytics =
+    val analytics: AnalyticsDataSource =
         object : AnalyticsDataSource {
             override fun stream(): StateFlow<AnalyticsPreferencesDomain> =
                 MutableStateFlow(AnalyticsPreferencesDomain())
@@ -234,12 +241,18 @@ class ExpenseFormFixture {
 
     /** One pound buys €1.1546 unless a test says otherwise. */
     var rateResult: AppResult<String> = AppResult.Success("1.1546")
+    // Rates that answer when a test says so, by "from-to".
+    val slowRates = mutableMapOf<String, CompletableDeferred<AppResult<String>>>()
     val rates: ExchangeRateDataSource =
         object : ExchangeRateDataSource {
-            override suspend fun latestRate(from: String, to: String): AppResult<String> = rateResult
+            override suspend fun latestRate(from: String, to: String): AppResult<String> =
+                slowRates["$from-$to"]?.await() ?: rateResult
         }
 
-    fun viewModel(): ExpenseFormScreenViewModel =
+    fun viewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        expenseId: String? = null,
+    ): ExpenseFormScreenViewModel =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase =
                 GetExpenseReceiptUseCase(expenseReceiptDataSource = receipts),
@@ -247,7 +260,10 @@ class ExpenseFormFixture {
                 PrepareReceiptPhotoUseCase(expenseReceiptDataSource = receipts),
             saveExpenseReceiptUseCase =
                 SaveExpenseReceiptUseCase(expenseReceiptDataSource = receipts),
-            params = ExpenseFormScreenViewModelContract.Params(accountId = account.id),
+            params = ExpenseFormScreenViewModelContract.Params(
+                accountId = account.id,
+                expenseId = expenseId,
+            ),
             getExpenseFormUseCase =
                 GetExpenseFormUseCase(
                     expenseAccountDataSource = accounts,
@@ -267,6 +283,7 @@ class ExpenseFormFixture {
             trackAnalyticsEventUseCase =
                 TrackAnalyticsEventUseCase(analyticsDataSource = analytics),
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
 
     fun detailsViewModel(): ExpenseDetailsScreenViewModel =

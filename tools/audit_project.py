@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check Loom's feature ownership, demo isolation, localization and Gradle boundaries."""
 from pathlib import Path
+import plistlib
 import re
 import xml.etree.ElementTree as ET
 
@@ -104,7 +105,11 @@ for source in (ROOT / 'shared').rglob('*.kt'):
                 issues.append(f'Prepare filtered/grouped/ordered collections in presentation state: {path}')
             if re.search(r'\.(?:csv|canManage)\s*\(', text):
                 issues.append(f'Export generation and domain permissions do not belong in screens: {path}')
-        if '@Serializable' in text and not any(imp.endswith('.NavDestination') for imp in imports):
+        # A form's saved draft (core's SavedDraft) stays in the app's own saved state, never on a wire.
+        saved_draft = source.name == 'SavedDraft.kt' or '/presentation/viewmodel/draft/' in str(source) or (
+            '/presentation/viewmodel/' in str(source) and 'com.eyther.lumbridge.core.viewmodel.SavedDraft' in imports)
+        navigation = any(imp.endswith('.NavDestination') for imp in imports)
+        if '@Serializable' in text and not navigation and not saved_draft:
             transport_count += 1
             # What a phone keeps for itself has no server on the other side to agree names with.
             local = '/data/local/model/' in str(source)
@@ -192,6 +197,11 @@ for english in (ROOT / 'shared').glob('**/src/commonMain/composeResources/values
         for key in set(source) & set(target):
             if source[key] != target[key]:
                 issues.append(f'{name}: placeholders differ for {key}')
+
+# Compose closes the app soon after launch without this key, and no iOS build notices.
+ios_info = plistlib.loads((ROOT / 'iosApp/iosApp/Info.plist').read_bytes())
+if ios_info.get('CADisableMinimumFrameDurationOnPhone') is not True:
+    issues.append('iosApp/iosApp/Info.plist: Compose needs CADisableMinimumFrameDurationOnPhone set to true')
 
 if issues:
     raise SystemExit('\n'.join(issues))

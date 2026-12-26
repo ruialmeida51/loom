@@ -16,11 +16,9 @@
     <string name="error_no_participants">Escolhe com quem dividir.</string>
     <string name="error_invalid_share">Cada parte tem de estar entre zero e o total.</string>
     <string name="error_incorrect_split_total">As partes têm de somar o valor total.</string>
-    <string name="ui_recurring_expenses">Despesas fixas</string>
     <string name="ui_you_re_owed">Devem-te</string>
     <string name="ui_you_owe">Deves</string>
     <string name="ui_cancel">Cancelar</string>
-    <string name="ui_refresh_and_retry">Atualizar e tentar novamente</string>
     <string name="ui_no_recurring_expenses_yet">Ainda não há despesas fixas.</string>
     <string name="ui_rent_internet_and_subscriptions_can_live_here">A renda, a internet e as subscrições podem ficar aqui.</string>
     <string name="ui_paused">Em pausa</string>
@@ -95,11 +93,6 @@
     <string name="pay_mbway_copied">Número copiado. No MB Way, escolhe Enviar dinheiro, cola o número e envia %1$s</string>
     <string name="pay_mbway_number_copied">Número copiado</string>
     <string name="pay_hint">Depois de enviares o dinheiro, volta e guarda para registar o pagamento.</string>
-    <string name="recurring_summary_empty">Renda e subscrições, adicionadas automaticamente todos os meses</string>
-    <plurals name="recurring_summary_paused">
-        <item quantity="one">%1$d em pausa</item>
-        <item quantity="other">%1$d em pausa</item>
-    </plurals>
     <string name="form_recurring_unchanged">As alterações aplicam-se a esta despesa. As próximas despesas mantêm a programação atual.</string>
     <string name="form_save">Guardar</string>
     <string name="detail_delete">Eliminar</string>
@@ -159,6 +152,8 @@
     <string name="receipt_saved">Recibo guardado</string>
     <string name="receipt_deleted">Recibo eliminado</string>
     <string name="receipt_photo_description">Fotografia do recibo</string>
+    <string name="people_left">Alguém que tinhas escolhido já saiu. Confirma quem fica antes de guardar.</string>
+    <string name="receipt_not_kept">A foto não ficou guardada enquanto estiveste fora. Adiciona-a de novo.</string>
     <string name="receipt_pending">Despesa guardada. Tenta enviar a fotografia novamente ou mantém a despesa como está.</string>
     <string name="receipt_keep_expense">Manter despesa</string>
     <string name="receipt_error_invalid">Escolhe uma fotografia legível.</string>
@@ -210,7 +205,6 @@
     <string name="money_month_spent">%1$s gastos em %2$s, a tua parte %3$s</string>
     <string name="settle_up">Acertar contas</string>
     <string name="see_balances">Ver saldos</string>
-    <string name="bills_next">Próxima: %1$s, %2$s</string>
     <string name="settle_for_account">De %1$s</string>
     <string name="settle_for_shared">Por despesas partilhadas</string>
     <string name="settle_remind">Lembrar</string>
@@ -220,10 +214,6 @@
     <string name="settle_done_own_message">Não deves nada a ninguém e ninguém te deve.</string>
     <string name="everyone_title">Todos</string>
     <string name="reminder_share_text">Olá %1$s! Só para lembrar: deves-me %2$s de “%3$s” no Loom.</string>
-    <plurals name="bills_regular">
-        <item quantity="one">%1$d despesa fixa</item>
-        <item quantity="other">%1$d despesas fixas</item>
-    </plurals>
     <string name="ui_undo">Anular</string>
     <string name="form_description_hint">Para que foi?</string>
     <string name="form_save_amount">Guardar %1$s</string>
@@ -245,7 +235,6 @@
     <string name="payment_when">Quando</string>
     <string name="payment_record_hint">Isto fica só registado. Não move dinheiro.</string>
     <string name="bill_add">Despesa fixa</string>
-    <string name="bills_monthly_total">%1$s por mês</string>
     <string name="bills_explained">O Loom adiciona cada uma no seu dia. Não a paga.</string>
     <string name="bill_day">Dia %1$d de cada mês</string>
     <string name="bill_next_on">Próxima a %1$s</string>
@@ -269,4 +258,12 @@
     <string name="standing_owe">deves</string>
     <string name="standing_only_yours">só para ti</string>
     <string name="standing_not_involved">não é contigo</string>
+    <string name="bills_not_loaded">As despesas fixas não carregaram.</string>
+    <string name="bills_monthly_total">%1$s por mês, a tua parte %2$s</string>
+    <string name="money_section_expenses">Despesas</string>
+    <string name="money_section_bills">Fixas</string>
+    <string name="bill_monthly_you_pay">Todos os meses, pagas tu</string>
+    <string name="bill_monthly_pays">Todos os meses, paga %1$s</string>
+    <string name="already_saved">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações podem faltar.</string>
+    <string name="already_saved_photo">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações e a foto podem faltar.</string>
 </resources>

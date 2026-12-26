@@ -73,8 +73,9 @@ internal fun TasksSheetHost(
             recurrence = state.recurrence,
             busy = state.busy,
             formError = state.formError,
+            formNotice = state.formNotice,
             timeZone = timeZone,
-            onShowAdd = viewModel::onAddSheetVisibilityChanged,
+            onClose = viewModel::onFormClosed,
             onTitle = viewModel::onTitleChanged,
             onDate = viewModel::onDateChanged,
             onTime = viewModel::onTimeChanged,
@@ -118,7 +119,7 @@ internal fun TasksSheetHost(
         dismissEnabled = !state.busy && !state.assigning && !notificationState.busy,
         onDismissed = {
             when (requestedSheet) {
-                TasksSheets.Task -> viewModel.onAddSheetVisibilityChanged(false)
+                TasksSheets.Task -> viewModel.onFormClosed()
                 TasksSheets.Assign -> viewModel.onAssignDismissed()
                 TasksSheets.Notifications -> notificationViewModel.onNotNow()
                 null -> Unit

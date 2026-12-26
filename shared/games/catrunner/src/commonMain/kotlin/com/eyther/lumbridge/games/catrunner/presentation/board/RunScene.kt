@@ -23,6 +23,7 @@ import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import kotlin.math.sin
+import kotlin.time.Duration
 
 private const val GETS_READY = 0.6f
 private const val CAT_SCALE = 1.12f
@@ -30,6 +31,9 @@ private const val STRIDE = 17f
 private const val FLASHES = 12
 private const val TRAIL_HOLDS = 0.7f
 private const val SHADOWS = 3
+
+// By then the cat is out of sight, behind the page that says how it went.
+private const val TUMBLES_FOR = 2f
 
 /**
  * One run. A press jumps, and holding it jumps higher.
@@ -75,6 +79,9 @@ internal class RunScene(
     init {
         camera.follow(cat = run.cat, seconds = 1f, chased = false)
     }
+
+    override val restsFor: Duration
+        get() = if (paused() || overFor > TUMBLES_FOR) Duration.INFINITE else Duration.ZERO
 
     override fun onFrame(seconds: Float) {
         if (paused()) return

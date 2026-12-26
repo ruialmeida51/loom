@@ -1,6 +1,5 @@
 <resources>
     <string name="ui_loom">Loom</string>
-    <string name="toolbar_recurring_expenses">Regular bills</string>
     <string name="toolbar_switch_household">Switch household: %1$s</string>
     <string name="ui_shopping">Shopping</string>
     <string name="ui_loom_preview_sample_data">Loom preview · Sample data</string>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title">War of the Sheds</string>
-    <string name="card_description">The neighbour has your ladder. Take it back, from the Stone Age to the stars.</string>
-    <string name="intro">The neighbour borrowed your ladder.\nThat was forty thousand years ago.</string>
+    <string name="card_description">The neighbour has your ladder. Take it back, one petty age at a time.</string>
+    <string name="intro">The neighbour borrowed your ladder.
+That was forty thousand years ago.</string>
     <string name="fighter_damp_newt">Damp newt</string>
     <string name="fighter_sling_frog">Sling frog</string>
     <string name="fighter_woolly_aunt">Woolly aunt</string>
@@ -15,7 +16,7 @@
     <string name="fighter_eight_bit_hen">Pixel hen</string>
     <string name="fighter_player_two">Player two</string>
     <string name="fighter_angry_cabinet">Angry cabinet</string>
-    <string name="fighter_spoon_visitor">Visitor</string>
+    <string name="fighter_spoon_visitor">Tourist</string>
     <string name="fighter_agent_nobody">Agent Nobody</string>
     <string name="fighter_long_legs">Long legs</string>
     <string name="role_quick">Quick, good against throwers</string>
@@ -34,18 +35,18 @@
     <string name="feud_squabble">A squabble</string>
     <string name="feud_squabble_text">He is mostly shouting</string>
     <string name="feud_feud">A proper feud</string>
-    <string name="feud_feud_text">He has been planning this</string>
+    <string name="feud_feud_text">He has a folder about you</string>
     <string name="feud_war">All-out war</string>
-    <string name="feud_war_text">He has not slept since spring</string>
-    <string name="line_start">That was always my ladder</string>
-    <string name="line_his_age">New shed. Jealous?</string>
-    <string name="line_your_age">Show-off</string>
-    <string name="line_his_half">Mind the paint!</string>
-    <string name="line_his_last">We can talk about this</string>
-    <string name="line_your_half">Timber!</string>
-    <string name="line_his_special">You did not see that</string>
-    <string name="line_your_special">That is cheating</string>
-    <string name="line_crumbling">Both roofs are going</string>
+    <string name="feud_war_text">He has not slept, or blinked, since spring</string>
+    <string name="line_start">Finders keepers</string>
+    <string name="line_his_age">New shed. You hate to see it</string>
+    <string name="line_your_age">Who are you impressing?</string>
+    <string name="line_his_half">I have a lawyer!</string>
+    <string name="line_his_last">Let us be adults about this</string>
+    <string name="line_your_half">That looked expensive</string>
+    <string name="line_his_special">Prove it was me</string>
+    <string name="line_your_special">I am telling the council</string>
+    <string name="line_crumbling">Neither of us had planning permission</string>
     <string name="first_note">Tap a fighter to send them out</string>
     <string name="place">More room</string>
     <string name="turret">Turret</string>
@@ -65,7 +66,7 @@
     <string name="age_part">%1$s, %2$d%% there</string>
     <string name="board">Your shed has %1$d%% left and is in %2$s. His has %3$d%% left and is in %4$s. %5$d of yours are out, and %6$d of his.</string>
     <string name="street">The whole street</string>
-    <string name="street_text">Every neighbour wants the ladder now. How far do you get?</string>
+    <string name="street_text">Every neighbour wants the ladder now. You made this street worse.</string>
     <string name="street_next">Neighbour %1$d is waiting. Most so far: %2$d</string>
     <string name="street_best">Most neighbours so far: %1$d</string>
     <string name="street_closed">Opens when the first neighbour gives up</string>
@@ -80,10 +81,10 @@
     <string name="won_title">You got the ladder back</string>
     <string name="won_text">It is two rungs short. He says it always was.</string>
     <string name="won_street_title">Neighbour %1$d gives up</string>
-    <string name="won_street_text">Some of your shed was put right overnight. The next door is already open.</string>
+    <string name="won_street_text">You mended the shed overnight, with his planks. The next door is already open.</string>
     <string name="lost_title">He keeps the ladder</string>
-    <string name="lost_text">He waves at you from the top of it.</string>
-    <string name="lost_street_text">You got past %1$d of them. The street will remember.</string>
+    <string name="lost_text">He waves at you from the top of it. Every morning.</string>
+    <string name="lost_street_text">You got past %1$d of them. The rest have started a group chat.</string>
     <string name="took">Time</string>
     <string name="best">Best</string>
     <string name="again">Again</string>

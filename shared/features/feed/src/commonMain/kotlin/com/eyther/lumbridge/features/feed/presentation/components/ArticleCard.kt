@@ -118,7 +118,12 @@ internal fun ArticlePicture(path: String?, modifier: Modifier) {
         shape = RectangleShape,
     ) {
         Box(
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(
+                    if (path == null) Modifier else Modifier.testTag("article_picture_loading"),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             LoomIcon(

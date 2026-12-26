@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Loom reopens where you were, with what you typed.
+- Money: regular bills beside expenses, with their monthly cost.
+- Home: swipe through the news. Plan: only chores.
+- Games: grown-up cast, sound buttons, less battery, 12 new pictures.
+- Editing an expense in another currency keeps its amount.
+- Payment details are kept when they fail to load.
+- Fewer surprise sign-outs on Android.
+- Button Box drawers can always be finished. Tidy Up no longer closes by itself.
+
 ## [4.0.34] - 2026-12-24
 
 - Money is easier to read: your balance, then what you lent or owe on each expense.

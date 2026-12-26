@@ -22,6 +22,7 @@ private const val RIM = 2.6f
 private const val LEG = 5f
 private const val DEGREES = 57.3f
 private const val STRIPE = 2.6f
+private const val STRAIGHT_DOWN = 90f
 private val StripesAt = listOf(-11f, -4f, 3f)
 private val EyesAt = listOf(18.5f, 26.5f)
 
@@ -58,6 +59,17 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         quadraticTo(15f, -22f, 15f, -29f)
         close()
     }
+    private val mask = Path().apply {
+        moveTo(9.5f, -29f)
+        quadraticTo(21f, -31.5f, 31.5f, -28f)
+        lineTo(31.5f, -20f)
+        quadraticTo(27f, -17f, 22.5f, -20f)
+        quadraticTo(16f, -16.5f, 9.8f, -20f)
+        lineTo(3f, -18f)
+        lineTo(6f, -24f)
+        lineTo(2f, -28f)
+        close()
+    }
     private val stripes = Path()
 
     /** @param turn in degrees, for when it loses its footing. */
@@ -78,6 +90,7 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
             val alpha = pose.alpha * look.alpha
             drawSilhouette(look, colour = look.rim ?: pose.rim, wider = RIM, alpha = alpha)
             drawSilhouette(look, colour = look.fur, wider = 0f, alpha = alpha)
+            look.jumper?.let { drawPath(path = body, color = it, alpha = alpha) }
             look.stripes?.let { colour ->
                 drawPath(path = stripes, color = colour, alpha = alpha, style = round(STRIPE))
             }
@@ -90,6 +103,7 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         if (look.floppy) {
             drawPath(path = dogEar, color = lerp(look.fur, Color.Black, 0.35f), alpha = alpha)
         }
+        look.mask?.let { drawPath(path = mask, color = it, alpha = alpha) }
         drawEyes(pose = pose, colour = pose.eyes ?: look.eyes, alpha = alpha)
         look.wears?.let { worn ->
             drawSprite(sprite = sprites[worn], at = Offset.Zero, alpha = pose.alpha)
@@ -145,8 +159,9 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         stripes.rewind()
         for (x in StripesAt) {
             stripes.moveTo(x, -23f)
-            stripes.lineTo(x - 2, -15f)
+            stripes.lineTo(x - 2, if (pose.look.jumper == null) -15f else -11f)
         }
+        if (pose.look.jumper != null) return
         stripes.moveTo(21f, -31f)
         stripes.lineTo(21f, -28f)
     }
@@ -181,8 +196,9 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
     private fun DrawScope.drawEyes(pose: CatPose, colour: Color, alpha: Float) {
-        // Rounder when there is nothing under its feet.
-        val tall = if (pose.inAir) 4f else 3.2f
+        val tall = if (pose.inAir) 4f else 3.6f
+        // Wide open when there is nothing under its feet, and unimpressed when there is.
+        val openDegrees = if (pose.inAir) 300f else 205f
         for (x in EyesAt) {
             if (pose.blinks) {
                 drawLine(
@@ -193,8 +209,22 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
                 )
             } else {
                 val at = Offset(x = x, y = -23.5f)
-                drawEye(at = at, wide = 3.2f, tall = tall, colour = colour, alpha = alpha)
-                drawEye(at = at.copy(x = x + 0.9f), wide = 1f, tall = 2.6f, FurColour, alpha)
+                drawEye(
+                    at = at,
+                    wide = 3.6f,
+                    tall = tall,
+                    openDegrees = openDegrees,
+                    colour = colour,
+                    alpha = alpha,
+                )
+                drawEye(
+                    at = at.copy(x = x + 1),
+                    wide = 1f,
+                    tall = 2.8f,
+                    openDegrees = openDegrees,
+                    colour = FurColour,
+                    alpha = alpha,
+                )
             }
         }
     }
@@ -203,10 +233,14 @@ internal class CatDrawing(private val sprites: SpriteSheet) {
         at: Offset,
         wide: Float,
         tall: Float,
+        openDegrees: Float,
         colour: Color,
         alpha: Float,
-    ) = drawOval(
+    ) = drawArc(
         color = colour,
+        startAngle = STRAIGHT_DOWN - openDegrees / 2,
+        sweepAngle = openDegrees,
+        useCenter = false,
         topLeft = at - Offset(x = wide, y = tall),
         size = Size(width = wide * 2, height = tall * 2),
         alpha = alpha,

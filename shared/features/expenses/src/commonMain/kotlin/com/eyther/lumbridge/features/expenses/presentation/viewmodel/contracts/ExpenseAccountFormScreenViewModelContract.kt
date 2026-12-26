@@ -10,6 +10,9 @@ abstract class ExpenseAccountFormScreenViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
         /** The account was saved; it is now the selected one. */
         @Stable data class Saved(val accountId: String) : RedirectTo
+
+        /** It had been saved before the app was closed, perhaps without the last changes. */
+        @Stable data class AlreadySaved(val accountId: String) : RedirectTo
     }
 
     data class Params(val accountId: String? = null)

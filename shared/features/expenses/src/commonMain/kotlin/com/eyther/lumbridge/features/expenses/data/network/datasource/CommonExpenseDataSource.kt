@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.data.network.datasource
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.data.network.asApiResult
 import com.eyther.lumbridge.core.data.network.safeApiCall
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toBalances
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toDomain
@@ -249,8 +250,9 @@ class CommonExpenseDataSource(
                         eq("id", id)
                     }
                 }
-                .decodeSingle<ExpenseResponse>()
-                .toDomain()
+                .decodeSingleOrNull<ExpenseResponse>()
+                ?.toDomain()
+                ?: throw CommonError.NotFound()
         }
 
     override suspend fun getSettlement(id: String, accountId: String): AppResult<SettlementDomain> =
@@ -265,8 +267,9 @@ class CommonExpenseDataSource(
                         eq("id", id)
                     }
                 }
-                .decodeSingle<SettlementResponse>()
-                .toDomain()
+                .decodeSingleOrNull<SettlementResponse>()
+                ?.toDomain()
+                ?: throw CommonError.NotFound()
         }
 
     override suspend fun saveExpense(expense: ExpenseDomain): AppResult<Unit> =

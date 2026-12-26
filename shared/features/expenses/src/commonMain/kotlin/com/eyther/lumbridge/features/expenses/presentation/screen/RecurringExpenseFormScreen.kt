@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -83,6 +84,7 @@ fun RecurringExpenseFormScreen(
         busy = state.busy,
         canSave = state.canSave,
         error = state.error,
+        notice = state.notice,
         splitEnabled = state.amountMinor != null,
         onTitle = viewModel::onTitleChanged,
         onAmount = viewModel::onAmountChanged,
@@ -113,6 +115,7 @@ private fun InnerRecurringExpenseFormScreen(
     canSave: Boolean,
     splitEnabled: Boolean,
     error: TextResource?,
+    notice: TextResource?,
     onTitle: (title: String) -> Unit,
     onAmount: (amount: String) -> Unit,
     onPayer: (memberId: String) -> Unit,
@@ -197,6 +200,7 @@ private fun InnerRecurringExpenseFormScreen(
                     )
                 }
             }
+            notice?.let { DraftNotice(message = it) }
             error?.let { ErrorNotice(message = it, onDismiss = if (ready) onDismiss else null) }
             if (!ready && !loading)
                 LoomSecondaryButton(

@@ -300,11 +300,9 @@ class HouseholdUseCaseModule {
     @Single
     fun provideGetRecurringExpensesStreamUseCase(
         recurringExpenseDataSource: RecurringExpenseDataSource,
-        getSelectedExpenseAccountStreamUseCase: GetSelectedExpenseAccountStreamUseCase,
     ): GetRecurringExpensesStreamUseCase =
         GetRecurringExpensesStreamUseCase(
             recurringExpenseDataSource = recurringExpenseDataSource,
-            getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
         )
 
     @Single

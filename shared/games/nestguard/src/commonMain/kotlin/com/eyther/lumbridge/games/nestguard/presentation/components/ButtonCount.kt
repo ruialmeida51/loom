@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,8 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.text.FittingText
+import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.buttons_label
 import org.jetbrains.compose.resources.pluralStringResource
@@ -39,6 +40,9 @@ internal fun ButtonCount(
         SpriteImage(modifier = Modifier.size(size), span = 16f) { middle ->
             drawSprite(sprite = sprites["button"], at = middle)
         }
-        Text(text = buttons.toString(), style = style, maxLines = 1)
+        FittingText(
+            text = gameNumber(buttons.toDouble()),
+            style = style,
+        )
     }
 }

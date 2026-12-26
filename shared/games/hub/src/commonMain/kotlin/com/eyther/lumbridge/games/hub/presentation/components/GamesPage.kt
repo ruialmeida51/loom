@@ -60,6 +60,8 @@ internal fun GamesPage(
     GameScaffold(
         title = stringResource(Res.string.games),
         onBack = onBack,
+        // Here the noises and the music have a switch each.
+        showsSoundControl = false,
         actions = {
             MusicSwitch(on = state.musicOn, onTurned = viewModel::onMusicTurned)
             SoundSwitch(on = state.soundOn, onTurned = viewModel::onSoundTurned)

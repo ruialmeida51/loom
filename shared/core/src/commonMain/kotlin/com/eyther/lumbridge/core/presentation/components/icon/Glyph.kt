@@ -59,4 +59,5 @@ enum class Glyph {
     MUSIC,
     MUSIC_OFF,
     CLOSE,
+    UNDO,
 }

@@ -40,11 +40,11 @@ class ExpensePresentationTest {
             version = 1,
             shares = mapOf("payer" to 4000),
         )
-        val state = RecurringExpensesState(userId = "other-member", rules = listOf(rule), role = "member")
+        val state = RecurringExpensesState(userId = "other-member", bills = listOf(rule), role = "member")
 
         assertFalse(state.rows.single().canManage)
         assertTrue(state.copy(role = "owner").rows.single().canManage)
-        assertFalse(state.copy(role = "owner", rules = listOf(rule.copy(cancelled = true))).rows.single().canManage)
-        assertTrue(state.copy(rules = listOf(rule.copy(active = false))).rows.single().isPaused)
+        assertFalse(state.copy(role = "owner", bills = listOf(rule.copy(cancelled = true))).rows.single().canManage)
+        assertTrue(state.copy(bills = listOf(rule.copy(active = false))).rows.single().isPaused)
     }
 }

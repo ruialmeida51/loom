@@ -164,7 +164,9 @@ fun HouseholdHost(
                             onShopping = { navigator.navigateTo(HouseholdDestination.Shopping) },
                             onPlan = { navigator.navigateTo(HouseholdDestination.Tasks) },
                             onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
+                            onBills = hostViewModel::onOpenBills,
                             onDinner = hostViewModel::onOpenDinner,
+                            onSavedExpense = hostViewModel::onOpenSavedExpense,
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
@@ -178,7 +180,6 @@ fun HouseholdHost(
                     HouseholdDestination.Tasks ->
                         TasksHost(
                             context = context,
-                            onMoney = { navigator.navigateTo(HouseholdDestination.Balances) },
                             onRootChanged = { showTabs = it },
                         )
                     HouseholdDestination.More ->
@@ -217,6 +218,8 @@ private fun HandleRedirects(
             }
             is RedirectTo.Money,
             is RedirectTo.Balances,
+            is RedirectTo.Bills,
+            is RedirectTo.SavedExpense,
             -> onOpenTab(HouseholdDestination.Balances)
             is RedirectTo.Dinner,
             is RedirectTo.Savings,

@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
@@ -39,8 +40,9 @@ fun TaskBottomSheet(
     recurrence: TaskRecurrenceDomain,
     busy: Boolean,
     formError: TextResource?,
+    formNotice: TextResource?,
     timeZone: String,
-    onShowAdd: (show: Boolean) -> Unit,
+    onClose: () -> Unit,
     onTitle: (title: String) -> Unit,
     onDate: (date: LocalDate) -> Unit,
     onTime: (time: LocalTime) -> Unit,
@@ -64,7 +66,7 @@ fun TaskBottomSheet(
             if (editing) Res.string.task_edit_title else Res.string.task_new_title,
         ),
         onAction = onAdd,
-        onDismiss = { onShowAdd(false) },
+        onDismiss = onClose,
         busy = busy,
         actionModifier = Modifier.testTag("save_task"),
     ) {
@@ -122,6 +124,7 @@ fun TaskBottomSheet(
                         onNotificationEnabled = onNotificationEnabled,
                     )
             }
+        formNotice?.let { message -> DraftNotice(message = message) }
         formError?.let { message -> ErrorNotice(message = message, onDismiss = onDismiss) }
     }
 }

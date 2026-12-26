@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.tasks.domain.usecase
 
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.andThen
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -15,7 +14,9 @@ class AddTaskUseCase(
     private val context: HouseholdContextDomain,
 ) {
 
+    /** @param id Stays the same when trying again, so a lost answer never adds it twice. */
     suspend operator fun invoke(
+        id: String,
         title: String,
         date: LocalDate?,
         time: LocalTime,
@@ -26,7 +27,7 @@ class AddTaskUseCase(
         memberIds: List<String> = emptyList(),
     ): AppResult<TaskDomain> =
         taskFromInput(
-                id = newId(),
+                id = id,
                 title = title,
                 date = date,
                 time = time,

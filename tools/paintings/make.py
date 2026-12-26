@@ -7,14 +7,28 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from brushes import Brush
+from flowers import FLOWERS
+from japan import JAPAN
 from pieces import cut, lines
+from rivers import RIVERS
 from scenes import SCENES, paint
+
+# Painted flat, each from its own box of colours.
+BOXED = JAPAN | RIVERS | FLOWERS
 
 
 def make(task):
     folder, name = task
-    _, colours, count = SCENES[name]
-    image = paint(name)
+    if name in BOXED:
+        scene, box, count = BOXED[name]
+        colours = list(box.values())
+        brush = Brush(seed=7, background=colours[0])
+        scene(brush)
+        image = brush.image
+    else:
+        _, colours, count = SCENES[name]
+        image = paint(name)
     labels, numbers, palette = cut(image, colours, count)
     (folder / f"{name}.txt").write_text("\n".join(lines(labels, numbers)) + "\n")
     Image.fromarray(image.astype("uint8")).save(folder / f"{name}-painted.png")
@@ -29,7 +43,7 @@ def make(task):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    names = sys.argv[2:] or list(SCENES)
+    names = sys.argv[2:] or [*SCENES, *BOXED]
     with ProcessPoolExecutor(3) as pool:
         for told in pool.map(make, [(folder, name) for name in names]):
             print(told)

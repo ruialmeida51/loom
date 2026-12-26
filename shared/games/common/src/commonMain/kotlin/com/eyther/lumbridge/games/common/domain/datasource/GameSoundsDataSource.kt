@@ -12,6 +12,12 @@ interface GameSoundsDataSource {
 
     suspend fun turn(on: Boolean)
 
+    /** Off until [unmute], unless it was off already. */
+    suspend fun mute()
+
+    /** @return whether it was [mute] that had turned it off, and it is on again. */
+    suspend fun unmute(): Boolean
+
     /** @param step how far up the scale, from 0. Something that keeps going climbs. */
     fun play(sound: GameSoundDomain, step: Int, volume: Float)
 }

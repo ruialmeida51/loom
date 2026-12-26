@@ -1,9 +1,9 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.features.tasks.data.fixtures.BillFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCreationFixtureDataSource
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -61,8 +61,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
-                    getActiveBillsStreamUseCase = BillFixtureDataSource().useCase,
                     logManager = LogManager(),
+                    savedStateHandle = SavedStateHandle(),
                 )
                 .also { store.put("tasks", it) }
         try {
@@ -72,7 +72,7 @@ class TaskDraftTest {
             runCurrent()
             advanceTimeBy(300)
             runCurrent()
-            viewModel.onAddSheetVisibilityChanged(true)
+            viewModel.onAddRequested()
             viewModel.onTitleChanged("Fix the kitchen shelf")
             viewModel.onDateChanged(LocalDate(2026, 11, 20))
             viewModel.onNotificationEnabledChanged(true)
@@ -128,8 +128,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
-                    getActiveBillsStreamUseCase = BillFixtureDataSource().useCase,
                     logManager = LogManager(),
+                    savedStateHandle = SavedStateHandle(),
                 )
                 .also { store.put("tasks", it) }
         val task =
@@ -198,8 +198,8 @@ class TaskDraftTest {
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
                     assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
-                    getActiveBillsStreamUseCase = BillFixtureDataSource().useCase,
                     logManager = LogManager(),
+                    savedStateHandle = SavedStateHandle(),
                 )
                 .also { store.put("tasks", it) }
         try {
@@ -210,7 +210,7 @@ class TaskDraftTest {
             advanceTimeBy(300)
             runCurrent()
             viewModel.onDaySelected(LocalDate(2099, 1, 31))
-            viewModel.onAddSheetVisibilityChanged(true)
+            viewModel.onAddRequested()
             viewModel.onTitleChanged("Clean the filters")
             viewModel.onRecurrenceChanged(TaskRecurrenceDomain.MONTHLY)
             runCurrent()

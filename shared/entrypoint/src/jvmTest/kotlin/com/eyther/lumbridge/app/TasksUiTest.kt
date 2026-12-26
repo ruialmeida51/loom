@@ -129,12 +129,18 @@ class TasksUiTest {
             onNodeWithTag("calendar_next").performClick()
             onNodeWithTag("calendar_today").performClick()
             onNodeWithTag("calendar_today").assertDoesNotExist()
-            onNodeWithTag("plan_kind_bills").performClick()
-            onNodeWithText("Water the plants").assertDoesNotExist()
-            onNodeWithTag("tasks_content").performScrollToNode(hasText("Internet"))
-            capture("plan-bills")
-            onNodeWithText("Internet").performClick()
-            awaitLoadedDestination("expenses_content")
+        }
+
+    @Test
+    fun planHoldsChoresAndNoBills() =
+        runSkikoComposeUiTest(size = Size(440f, 1800f)) {
+            startApp()
+            onNodeWithTag("navigation_plan").performClick()
+            awaitLoadedDestination("tasks_content")
+            onNodeWithText("Water the plants").assertIsDisplayed()
+            onNodeWithText("Internet").assertDoesNotExist()
+            onNodeWithText("Bills").assertDoesNotExist()
+            capture("plan-chores")
         }
 
     private fun SkikoComposeUiTest.startApp(theme: String = "LIGHT") {

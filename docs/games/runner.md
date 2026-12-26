@@ -1,5 +1,5 @@
 # The Cat Did It (Everyone)
-Built in `shared/games/catrunner`. Endless runner: a black cat with a stolen fish crosses the rooftops and knocks things off, and the fishmonger wants it back. One thumb: tap to jump, hold to go higher, tap again in the air.
+Built in `shared/games/catrunner`. Endless runner: a black cat with a stolen fish crosses the rooftops and knocks things off, and Fátima the fishmonger wants it back. One thumb: tap to jump, hold to go higher, tap again in the air.
 
 - **Every number that sets the difficulty is in `domain/RunTuning.kt`, `PlaceTuning.kt` and `PowerTuning.kt`.** Prices stay with what they buy, in `UpgradeDomain`, `RunnerDomain` and `DisguiseDomain`. `RunBalanceTest` prints how far bots get, so run it after changing one.
 - `domain/run/RoofRun.kt` is one run without a screen, on seeded luck and in fixed steps of 1/60 s. `RoofBuilder` builds the town, `RoofFurnisher` and `FishTrails` fill it, `CatMotion` moves the cat and `CatGame` keeps what it earned. 40 points is one metre.
@@ -21,7 +21,7 @@ A new one every 240 m, in this order and then round again, faster and with obsta
 | Harbour | Crates on cranes that go up and down | Landing site |
 | Winter Street | Ice that carries you off faster than you meant | Winter Street |
 
-- The last 65 m of a place are a chase. The fishmonger runs behind you and throws crates to jump, each with a mark where it lands. Getting away pays 20 to 60 fish, double without a mistake.
+- The last 65 m of a place are a chase. Fátima runs behind you with her cleaver and throws crates to jump, each with a mark where it lands. Getting away pays 20 to 60 fish, double without a mistake.
 - What stands on a roof keeps its size in every district, so only the looks and the loot change there. A new one needs an entry in `DistrictDomain` and `DistrictLook` and its drawings.
 
 ## Powers

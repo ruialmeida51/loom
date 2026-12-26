@@ -23,6 +23,8 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.tidyup.domain.cupboard.after
+import com.eyther.lumbridge.games.tidyup.domain.cupboard.moveTo
+import com.eyther.lumbridge.games.tidyup.domain.cupboard.shelfOf
 import com.eyther.lumbridge.games.tidyup.domain.model.CupboardDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.IdeaDomain
 import com.eyther.lumbridge.games.tidyup.domain.model.StoodThingDomain
@@ -36,6 +38,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
+import kotlin.time.Duration
 
 private const val CATCH_UP = 11.5f
 private const val HOLD_UP = 26f
@@ -44,6 +47,7 @@ private const val REACH = 40f
 private const val FIND_REACH = 32f
 private const val DOORS_START = 0.9f
 private const val DOORS_TAKE = 0.75f
+private const val DOORS_SHUT = DOORS_START + DOORS_TAKE
 private const val HOP_PACE = 1.5f
 private const val HOP_ENDS = 1.6f
 private const val SHOWS_CHAIN_FROM = 3
@@ -52,6 +56,8 @@ private const val MOVES_IN_SECONDS = 0.42f
 private const val BOARD_WIDTH = 390f
 private const val CUT_LEFT = 20f
 private const val CUT_WIDTH = 350f
+private const val LIGHT_STEP = 0.01f
+private const val NEAR_ENOUGH = 0.1f
 
 private val Sparks = listOf(Color(0xFFFFE9A0), Color.White, Color(0xFFE8A62C))
 private val Party = listOf(
@@ -101,19 +107,35 @@ internal class TidyScene(
     private var touched = Offset(x = 195f, y = 300f)
     private var findAt: Float = 195f
     private var cut = 0.5f
+    private var settling = true
+    private var shown: CupboardDomain? = null
+
+    override val restsFor: Duration
+        get() {
+            val current = cupboard()
+            val shutting = current.finished && !comparing() && finishedFor < DOORS_SHUT
+            val movingIn = seconds < MOVES_IN_SECONDS
+            val busy = shutting || movingIn || settling || current !== shown
+            return when {
+                busy || !confetti.settled || !words.settled -> Duration.ZERO
+                isAnythingAlive(current) -> GameScene.DRIFT
+                else -> Duration.INFINITE
+            }
+        }
 
     override fun onFrame(seconds: Float) {
         this.seconds += seconds
         takeNews().forEach(::show)
         val current = cupboard()
+        shown = current
+        settling = false
         current.shelves.indices.forEach { shelf -> settle(current, shelf, seconds) }
         confetti.onFrame(seconds)
         words.onFrame(seconds)
         if (!current.finished || comparing()) return
         val before = finishedFor
         finishedFor += seconds
-        val end = DOORS_START + DOORS_TAKE
-        if (before < end && finishedFor >= end) {
+        if (before < DOORS_SHUT && finishedFor >= DOORS_SHUT) {
             sounds.play(GameSoundDomain.WIN)
             onShut()
         }
@@ -127,7 +149,10 @@ internal class TidyScene(
         // A new cupboard is pushed in from the side.
         val away = (1 - seconds / MOVES_IN_SECONDS).coerceIn(0f, 1f)
         translate(left = away * away * BOARD_WIDTH, top = 0f) {
-            drawCupboard(area.translate(translateX = -away * away * BOARD_WIDTH, translateY = 0f))
+            drawCupboard(
+                area = area.translate(translateX = -away * away * BOARD_WIDTH, translateY = 0f),
+                movingIn = away > 0,
+            )
         }
         if (away > 0) return
         val shut = ((finishedFor - DOORS_START) / DOORS_TAKE).coerceIn(0f, 1f)
@@ -187,7 +212,8 @@ internal class TidyScene(
             return
         }
         val shelf = places.shelfAt(at.y)
-        val others = cupboard().shelves[shelf].things - current.thing
+        // Bram may have turned or moved it meanwhile, so only its id still counts.
+        val others = cupboard().shelves[shelf].things.filter { it.id != current.thing.id }
         held = current.copy(
             at = at,
             moved = true,
@@ -200,7 +226,8 @@ internal class TidyScene(
         val current = held ?: return
         held = null
         sounds.play(GameSoundDomain.PUT_DOWN)
-        val shelf = cupboard().shelves.indexOfFirst { current.thing in it.things }
+        val shelf = cupboard().shelfOf(current.thing.id)
+        if (shelf < 0) return
         if (cupboard().hidden.behind == current.thing.id && cupboard().hidden.shelf == null) {
             findAt = current.from.x.coerceIn(50f, 340f)
         }
@@ -210,22 +237,21 @@ internal class TidyScene(
             return
         }
         touched = Offset(x = at.x, y = places.floor(current.shelf))
-        // The place was counted without the thing itself, so it moves up behind it.
-        val own = cupboard().shelves[shelf].things.indexOf(current.thing)
-        val behind = shelf == current.shelf && current.place > own
-        val place = if (behind) current.place + 1 else current.place
-        if (shelf == current.shelf && current.place == own) return
-        onMove(
-            TidyMoveDomain.Stand(
-                thing = current.thing.id,
-                shelf = current.shelf,
-                place = place,
-            ),
-        )
+        cupboard()
+            .moveTo(thing = current.thing.id, shelf = current.shelf, place = current.place)
+            ?.let(onMove)
     }
 
     override fun onCancel() {
         held = null
+    }
+
+    private fun isAnythingAlive(current: CupboardDomain): Boolean {
+        val hidden = current.hidden
+        val shining = hidden.shelf != null && !hidden.taken
+        return shining || current.shelves.indices.any { shelf ->
+            current.shelves[shelf].things.any { drawing.isAlive(thing = it, lit = lights[shelf]) }
+        }
     }
 
     private fun moveCut(at: Offset) {
@@ -287,7 +313,9 @@ internal class TidyScene(
     private fun settle(current: CupboardDomain, shelf: Int, seconds: Float) {
         val goal = if (current.isTidy(shelf)) 1f else 0f
         lights[shelf] += (goal - lights[shelf]) * (seconds * 5).coerceAtMost(1f)
+        if (abs(goal - lights[shelf]) < LIGHT_STEP) lights[shelf] = goal else settling = true
         hops[shelf] = (hops[shelf] + seconds * HOP_PACE).coerceAtMost(HOP_ENDS)
+        if (hops[shelf] < HOP_ENDS) settling = true
         val part = 1 - exp(-CATCH_UP * seconds)
         val carried = held?.let { if (it.moved) it else null }
         val things = current.shelves[shelf].things.filter { it.id != carried?.thing?.id }
@@ -299,20 +327,24 @@ internal class TidyScene(
         val floor = places.floor(shelf)
         things.forEachIndexed { index, thing ->
             val at = Offset(x = across[index], y = floor)
-            standing.getOrPut(thing.id) { StandingThing(at = at, tilt = thing.tilt) }
-                .glideTo(at = at, tilt = thing.tilt, part = part)
+            val stands = standing.getOrPut(thing.id) {
+                StandingThing(at = at, tilt = thing.tilt)
+            }
+            if (stands.glideTo(at = at, tilt = thing.tilt, part = part)) settling = true
         }
         if (carried != null) {
-            standing[carried.thing.id]?.glideTo(
+            val stands = standing[carried.thing.id] ?: return
+            val moves = stands.glideTo(
                 at = carried.at + Offset(x = 0f, y = HOLD_UP),
                 tilt = carried.thing.tilt,
                 part = (part * 1.8f).coerceAtMost(1f),
             )
+            if (moves) settling = true
         }
     }
 
-    private fun DrawScope.drawCupboard(area: Rect) {
-        with(case) { draw(area) }
+    private fun DrawScope.drawCupboard(area: Rect, movingIn: Boolean = false) {
+        with(case) { if (movingIn) paint(area) else draw(area) }
         val current = cupboard()
         current.shelves.forEachIndexed { index, shelf ->
             drawLight(shelf = index, lit = lights[index])
@@ -488,9 +520,12 @@ internal class TidyScene(
         with(letters) { write(text = text, at = at, size = size, colour = colour) }
 
     private class StandingThing(var at: Offset, var tilt: Float) {
-        fun glideTo(at: Offset, tilt: Float, part: Float) {
+        /** @return whether it still has some way to go that can be seen. */
+        fun glideTo(at: Offset, tilt: Float, part: Float): Boolean {
             this.at += (at - this.at) * part
             this.tilt += (tilt - this.tilt) * part
+            val left = maxOf((at - this.at).getDistance(), abs(tilt - this.tilt))
+            return left > NEAR_ENOUGH
         }
     }
 }

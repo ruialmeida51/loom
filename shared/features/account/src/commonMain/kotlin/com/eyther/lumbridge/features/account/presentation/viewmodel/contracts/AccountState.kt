@@ -4,7 +4,6 @@ import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
-import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.account.domain.model.ProfileDomain
 import com.eyther.lumbridge.features.account.generated.resources.Res
 import com.eyther.lumbridge.features.account.generated.resources.sign_out
@@ -14,15 +13,16 @@ import com.eyther.lumbridge.features.account.generated.resources.sign_out_title
 import com.eyther.lumbridge.features.settings.domain.model.SettingsDomain
 
 /**
- * @param paymentHandles What this person shares for being paid back, and the sheet's draft of it.
+ * @param paymentDetailsReady The stored payment details are in the sheet's fields, so they can be
+ *   changed and saved.
  */
 data class AccountState(
     val isAdmin: Boolean = false,
     val profile: ProfileDomain? = null,
     val nickname: String = "",
     val showNickname: Boolean = false,
-    val paymentHandles: PaymentHandlesDomain? = null,
     val showPaymentDetails: Boolean = false,
+    val paymentDetailsReady: Boolean = false,
     val mbwayPhone: String = "",
     val revolutUsername: String = "",
     val paypalUsername: String = "",

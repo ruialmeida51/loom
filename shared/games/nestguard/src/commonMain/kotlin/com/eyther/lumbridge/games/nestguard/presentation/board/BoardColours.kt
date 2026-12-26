@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.games.nestguard.domain.model.HelperDomain
 import com.eyther.lumbridge.games.nestguard.domain.model.PowerDomain
 
-internal val InkColour = Color(0xFF2B2723)
+internal val InkColour = Color(0xFF2A1B2E)
 internal val LightColour = Color(0xFFFFD75E)
 internal val StarColour = Color(0xFFF2B01E)
 internal val HeartColour = Color(0xFFC2483E)

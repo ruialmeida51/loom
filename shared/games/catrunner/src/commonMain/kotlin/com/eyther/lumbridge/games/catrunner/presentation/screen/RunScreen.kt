@@ -3,15 +3,19 @@ package com.eyther.lumbridge.games.catrunner.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -37,7 +41,9 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
+import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -50,6 +56,10 @@ fun RunScreen(
     onShop: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose what to play.
+    LaunchedEffect(state.ready) {
+        if (state.ready && state.run == null) onLeave()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onPaused() }
     RunInnerScreen(
         run = state.run,
@@ -119,6 +129,7 @@ private fun RunInnerScreen(
                         fish = fish,
                         best = best,
                         notice = notice,
+                        sprites = sprites,
                         onLeave = onLeave,
                     )
                 }
@@ -143,6 +154,7 @@ private fun RunHud(
     fish: Int,
     best: Int,
     notice: RunNotice?,
+    sprites: SpriteSheet,
     onLeave: () -> Unit,
 ) = Column(
     // Below the lives and the combo, which the board draws.
@@ -156,22 +168,33 @@ private fun RunHud(
         leaveLabel = stringResource(Res.string.leave),
         onLeave = onLeave,
         extra = {
-            FishCount(fish)
+            FishCount(fish = fish, sprites = sprites)
         },
     )
     notice?.let { GameNote(it.text()) }
 }
 
 @Composable
-private fun FishCount(fish: Int) = FloatingSurface(Modifier.height(FloatingControlSize)) {
-    Box(
-        modifier = Modifier.fillMaxHeight().padding(horizontal = LoomSpacing.content),
-        contentAlignment = Alignment.Center,
+private fun FishCount(fish: Int, sprites: SpriteSheet) {
+    val spoken = pluralStringResource(Res.plurals.fish_count, fish, fish)
+    FloatingSurface(
+        Modifier
+            .height(FloatingControlSize)
+            .clearAndSetSemantics { contentDescription = spoken },
     ) {
-        Text(
-            text = pluralStringResource(Res.plurals.fish_count, fish, fish),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = LoomSpacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SpriteImage(modifier = Modifier.size(22.dp), span = 22f) { middle ->
+                drawSprite(sprite = sprites["fish"], at = middle)
+            }
+            Text(
+                text = fish.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
     }
 }

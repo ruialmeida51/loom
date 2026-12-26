@@ -5,14 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.DemoPortalHost
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
@@ -48,9 +43,6 @@ class HouseholdSwitchUiTest {
             awaitLoadedDestination("home_content")
             openRecurringBills()
             awaitBill("Nest internet")
-            onNodeWithContentDescription("Back").performClick()
-            awaitLoadedDestination("expenses_content")
-
             runOnIdle { selected = flat.context.id }
             awaitLoadedDestination("home_content")
             openRecurringBills()
@@ -60,8 +52,8 @@ class HouseholdSwitchUiTest {
 
     /**
      * The household graph is rebuilt whenever the household's details change, even when its id
-     * stays the same. Screens must move to the new graph together, so the Money summary and the
-     * Regular bills it opens never read different copies of the household.
+     * stays the same. Screens must move to the new graph together, so the ledger and the
+     * bills on Money never read different copies of the household.
      */
     @Test
     fun aRebuiltHouseholdGraphResetsEveryScreenTogether() =
@@ -83,38 +75,19 @@ class HouseholdSwitchUiTest {
                 }
             }
             awaitLoadedDestination("home_content")
-            onNodeWithTag("navigation_money").performClick()
-            awaitLoadedDestination("expenses_content")
-            onNodeWithTag("see_balances").performClick()
-            awaitLoadedDestination("balances_content")
-            onNodeWithTag("balances_content")
-                .performScrollToNode(hasTestTag("recurring_bills_row"))
-            onNodeWithText("Next: Old internet", substring = true).assertExists()
+            openRecurringBills()
+            awaitBill("Old internet")
 
             runOnIdle { store = after }
             waitForIdle()
-            onNodeWithTag("navigation_money").performClick()
-            awaitLoadedDestination("expenses_content")
-            onNodeWithTag("see_balances").performClick()
-            awaitLoadedDestination("balances_content")
-            onNodeWithTag("balances_content")
-                .performScrollToNode(hasTestTag("recurring_bills_row"))
-            waitUntil(timeoutMillis = 5_000) {
-                onAllNodesWithText("Next: New internet", substring = true)
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
-            onNodeWithTag("recurring_bills_row").performClick()
-            awaitLoadedDestination("recurring_content")
+            openRecurringBills()
             awaitBill("New internet")
         }
 
     private fun androidx.compose.ui.test.ComposeUiTest.openRecurringBills() {
         onNodeWithTag("navigation_money").performClick()
         awaitLoadedDestination("expenses_content")
-        onNodeWithTag("balances_actions").performClick()
-        onNodeWithText("Regular bills").performClick()
-        awaitLoadedDestination("recurring_content")
+        onNodeWithTag("money_bills").performClick()
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.awaitBill(title: String) {

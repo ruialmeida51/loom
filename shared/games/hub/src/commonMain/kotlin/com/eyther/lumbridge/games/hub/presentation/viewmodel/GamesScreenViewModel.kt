@@ -7,14 +7,8 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.mapper.toTextResource
-import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
-import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.domain.usecase.GetMusicOnStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
@@ -28,18 +22,13 @@ import kotlinx.coroutines.flow.update
 
 private const val TAG = "GamesScreenViewModel"
 
-/** Lives for as long as Games is open, whichever game that is. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GamesScreenViewModel(
     private val getHighScoresStreamUseCase: GetHighScoresStreamUseCase,
     private val getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
     private val turnSoundUseCase: TurnSoundUseCase,
-    private val playSoundUseCase: PlaySoundUseCase,
     private val getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
     private val turnMusicUseCase: TurnMusicUseCase,
-    private val playMusicUseCase: PlayMusicUseCase,
-    private val runSoundsUseCase: RunSoundsUseCase,
-    private val sendBestsUseCase: SendBestsUseCase,
     private val logManager: LogManager,
 ) : GamesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
@@ -89,11 +78,6 @@ class GamesScreenViewModel(
 
     override val state = mutableState.asStateFlow()
 
-    init {
-        launch { runSoundsUseCase() }
-        launch { sendBestsUseCase() }
-    }
-
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
 
@@ -116,13 +100,4 @@ class GamesScreenViewModel(
 
         launch { turnMusicUseCase(on = !state.value.musicOn) }
     }
-
-    override fun onMusicChanged(music: GameMusicDomain?) {
-        logManager.debug(TAG, "📝 onMusicChanged($music)")
-
-        playMusicUseCase(music = music)
-    }
-
-    override fun play(sound: GameSoundDomain, step: Int, volume: Float) =
-        playSoundUseCase(sound = sound, step = step, volume = volume)
 }

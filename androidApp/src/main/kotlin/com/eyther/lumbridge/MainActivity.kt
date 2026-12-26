@@ -46,8 +46,14 @@ class MainActivity : AppCompatActivity() {
                 notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        handlePush(intent)
-        intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+        // An activity that comes back still holds what first opened it, long since handled. Only a
+        // notification that was tapped and not shown yet still counts.
+        if (savedInstanceState == null) {
+            handlePush(intent)
+            intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+        } else {
+            PendingPush.restore(saved = savedInstanceState.getStringArrayList(PUSH).orEmpty())
+        }
         enableEdgeToEdge()
         setContent { LoomApp() }
     }
@@ -57,6 +63,11 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         handlePush(intent)
         intent.dataString?.let { url -> openAuthenticationCallback(url = url) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(PUSH, ArrayList(PendingPush.saved()))
     }
 
     private fun handlePush(intent: Intent) {
@@ -72,5 +83,9 @@ class MainActivity : AppCompatActivity() {
         permissionCallback?.invoke(false)
         permissionCallback = null
         super.onDestroy()
+    }
+
+    private companion object {
+        const val PUSH = "pending_push"
     }
 }

@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.card_name
 import com.eyther.lumbridge.games.upstairs.generated.resources.card_trimmed
 import org.jetbrains.compose.resources.stringResource
 
-/** Seven of Moss, and what was done to it. */
+/** Seven of Spike, and what was done to it. */
 @Composable
 internal fun cardName(card: CardDomain): String {
     val name = stringResource(

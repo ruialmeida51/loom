@@ -78,6 +78,49 @@ class CommonTaskDataSourceTest {
     }
 
     @Test
+    fun aChoreThatDidArriveIsCorrectedInsteadOfAddedAgain() = runTest {
+        val requests = mutableListOf<HttpMethod>()
+        val answers = mutableListOf("reminders_pkey", "tasks_other_key")
+        val client =
+            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
+                install(Postgrest)
+                httpEngine = MockEngine { request ->
+                    requests += request.method
+                    if (request.method == HttpMethod.Post)
+                        respond(
+                            content = """
+                                {"code":"23505","details":"","hint":"","message":
+                                "duplicate key value violates unique constraint
+                                \"${answers.removeFirst()}\""}
+                            """
+                                .trimIndent()
+                                .replace("\n", " "),
+                            status = HttpStatusCode.Conflict,
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    else {
+                        val body = Json
+                            .parseToJsonElement(request.body.toByteArray().decodeToString())
+                            .jsonObject
+                        assertEquals("Fix shelf", body.getValue("title").jsonPrimitive.content)
+                        assertFalse("completed" in body)
+                        assertEquals("eq.shelf", request.url.parameters["id"])
+                        respond(content = "", status = HttpStatusCode.NoContent)
+                    }
+                }
+            }
+        try {
+            val source = CommonTaskDataSource(access = SupabaseAccess(client), context = context)
+            assertIs<AppResult.Success<Unit>>(source.addTask(task))
+            assertEquals(listOf(HttpMethod.Post, HttpMethod.Patch), requests)
+            assertIs<AppResult.Failure>(source.addTask(task))
+            assertEquals(3, requests.size)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun aMonthlyChoreIsStillWeeklyToOlderApps() = runTest {
         val client =
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {

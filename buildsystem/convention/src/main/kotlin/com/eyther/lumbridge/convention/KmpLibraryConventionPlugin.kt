@@ -7,9 +7,13 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.ExtensionAware
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 /**
  * Sets up the targets every shared module compiles for: Android, JVM and iOS (device and
@@ -46,6 +50,26 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<KotlinMultiplatformAndroidComponentsExtension> {
             finalizeDsl { dsl -> dsl.namespace = androidNamespace }
+        }
+
+        pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") { configureCompose() }
+    }
+
+    // See what Compose can skip and what it calls unstable with -PloomComposeReports=true.
+    private fun Project.configureCompose() {
+        val stability = rootProject.layout.projectDirectory.file("config/compose-stability.conf")
+        val wanted = providers.gradleProperty("loomComposeReports").getOrElse("false").toBoolean()
+        val reports = rootProject.layout.buildDirectory.dir("compose-reports")
+        extensions.configure<ComposeCompilerGradlePluginExtension> {
+            stabilityConfigurationFiles.add(stability)
+            if (wanted) {
+                reportsDestination.set(reports)
+                metricsDestination.set(reports)
+            }
+        }
+        // The Compose plugin does not compile again by itself when that file changes.
+        tasks.withType<KotlinCompilationTask<*>>().configureEach {
+            inputs.file(stability).withPathSensitivity(PathSensitivity.RELATIVE)
         }
     }
 

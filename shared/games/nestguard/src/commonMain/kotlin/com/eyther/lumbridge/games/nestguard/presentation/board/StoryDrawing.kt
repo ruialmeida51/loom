@@ -20,7 +20,11 @@ private const val STRIPE = 60f
 private const val STRIPE_WIDTH = 22f
 private const val HOP = 22f
 private const val HOPS = 5f
-private val HelperPlace = Offset(x = 86f, y = 484f)
+
+// From the middle of a portrait down to its feet, in the units of the portrait.
+private const val FEET = 156f
+private val HelperFeet = Offset(x = 86f, y = 558f)
+private val DukeFeet = Offset(x = 260f, y = 540f)
 private val BossPlace = Offset(x = 258f, y = 432f)
 
 /** One moment of the story: whoever speaks is bigger, and hops when they start. */
@@ -43,11 +47,10 @@ internal class StoryDrawing(
         boss?.let { drawBoss(boss = it, hop = if (speaking?.boss != null) hop else 0f) }
         helper?.let { speaker ->
             val talking = speaking?.helper != null
-            drawHelper(
-                sprites = sprites,
-                helper = speaker,
-                at = HelperPlace - Offset(x = 0f, y = if (talking) hop else 0f),
-                scale = if (talking) 4.1f else 3.5f,
+            drawPortrait(
+                name = speaker.portrait,
+                feet = HelperFeet - Offset(x = 0f, y = if (talking) hop else 0f),
+                scale = if (talking) 0.7f else 0.6f,
             )
         }
         if (scene == StorySceneDomain.OPENING && boss != null) {
@@ -90,6 +93,14 @@ internal class StoryDrawing(
             size = Size(width = 184f, height = 40f),
             alpha = 0.13f,
         )
+        if (boss == DustDomain.DUKE && !asleep) {
+            drawPortrait(
+                name = DukePortrait,
+                feet = DukeFeet - Offset(x = 0f, y = hop),
+                scale = if (talking) 0.72f else 0.62f,
+            )
+            return
+        }
         drawSprite(
             sprite = sprites[if (beaten) boss.calmSprite else boss.sprite],
             at = BossPlace - Offset(x = 0f, y = hop),
@@ -97,6 +108,12 @@ internal class StoryDrawing(
         )
         if (asleep) drawSnores()
     }
+
+    private fun DrawScope.drawPortrait(name: String, feet: Offset, scale: Float) = drawSprite(
+        sprite = sprites[name],
+        at = feet - Offset(x = 0f, y = FEET * scale),
+        scale = scale,
+    )
 
     private fun DrawScope.drawSnores() = repeat(3) { index ->
         with(letters) {

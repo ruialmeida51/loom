@@ -15,6 +15,17 @@ Prefer persistent UI lists/maps/sets and stable keys. Mark sealed UI interfaces 
 never annotate mutable types as immutable. Filtering/mapping belongs outside composition. Small
 resource resolution stays in composition so language changes update copy immediately.
 
+`config/compose-stability.conf` tells Compose which types from other libraries never change, such as
+dates, and that read-only collections are compared by what they hold. `-PloomComposeReports=true` on any compile writes what Compose can skip, and what it calls
+unstable, to `build/compose-reports`. Look there before restructuring a screen for speed. Nothing
+may ask for frames once a page is still: animate while loading or while something happens only.
+Games follow [their own rules](../docs/games/shared-kit.md#battery) for decoration.
+
+Read what changes with every letter or frame (typed text, an animation, the keyboard's height) where
+it shows: in the one row, in layout or in drawing. Read by a whole list, it composes every row again.
+`RecompositionUiTest` counts this for typing, ticking and the calendar's arrow; the keyboard needs a
+phone.
+
 Checkbox/composer/pending rows reserve identical leading and text geometry. Keep one composer
 node across commits; writes are serial in entry order. Insets and focus are behavior, not decoration.
 

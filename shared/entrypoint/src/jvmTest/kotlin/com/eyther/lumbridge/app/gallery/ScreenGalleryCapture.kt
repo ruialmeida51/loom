@@ -31,6 +31,7 @@ import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.household.data.HouseholdSetupFixtureDataSource
 import com.eyther.lumbridge.app.navigation.AuthenticationHost
 import com.eyther.lumbridge.app.navigation.HouseholdSetupHost
+import com.eyther.lumbridge.app.testutil.awaitArticlePictures
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
@@ -120,6 +121,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
                 onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
             }
         }
+        awaitArticlePictures()
         // Long enough for the tap's ripple and any selection animation to finish.
         mainClock.advanceTimeBy(SETTLE_MILLIS)
         waitForIdle()
@@ -232,8 +234,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("recurring") { save ->
             open("money", "expenses_content")
-            onNodeWithTag("balances_actions").tap()
-            onNodeWithText("Regular bills").tap()
+            onNodeWithTag("money_bills").tap()
             awaitTag("recurring_bill_Internet")
             save("recurring")
             onNodeWithTag("recurring_actions_Internet").tap()
@@ -369,6 +370,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitLoadedDestination("account_content")
             save("account")
             onNodeWithTag("edit_payment_details").performScrollTo().tap()
+            awaitTag("payment_mbway")
             save("account-payment-details")
         },
         householdTour("admin") { save ->

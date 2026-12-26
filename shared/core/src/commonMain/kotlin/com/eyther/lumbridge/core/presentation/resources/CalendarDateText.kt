@@ -35,6 +35,9 @@ import kotlinx.datetime.Month
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
 
+// The first three letters say which one in English and Portuguese alike.
+private const val SHORT_NAME = 3
+
 /** A calendar label whose ordering and month names follow the selected resource language. */
 @Composable
 fun calendarDateText(date: LocalDate): String =
@@ -51,7 +54,7 @@ fun weekdayDateText(date: LocalDate): String =
 
 /** The first letters of a weekday, for a calendar's columns. */
 @Composable
-fun shortWeekdayText(day: DayOfWeek): String = weekdayName(day).take(3)
+fun shortWeekdayText(day: DayOfWeek): String = weekdayName(day).take(SHORT_NAME)
 
 /** The month a calendar shows, such as "December 2026". */
 @Composable
@@ -62,6 +65,10 @@ fun monthYearText(date: LocalDate): String =
 /** A month's own name, such as "December". */
 @Composable
 fun calendarMonthText(date: LocalDate): String = monthName(date.month)
+
+/** The first letters of a month, such as "Dec", for a tile with a day in it. */
+@Composable
+fun shortMonthText(date: LocalDate): String = monthName(date.month).take(SHORT_NAME)
 
 /** A week in words, such as "21–27 December", naming both months when it crosses into another. */
 @Composable
@@ -114,7 +121,7 @@ fun recentDayText(day: LocalDate, today: LocalDate?): String? =
  */
 @Composable
 fun calendarShortDateText(date: LocalDate, currentYear: Int): String {
-    val month = monthName(date.month).take(3)
+    val month = monthName(date.month).take(SHORT_NAME)
     return if (date.year == currentYear)
         stringResource(Res.string.calendar_date_without_year, date.dayOfMonth, month)
     else stringResource(Res.string.calendar_date, date.dayOfMonth, month, date.year)

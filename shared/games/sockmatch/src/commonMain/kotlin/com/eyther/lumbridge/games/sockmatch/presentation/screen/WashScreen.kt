@@ -1,12 +1,18 @@
 package com.eyther.lumbridge.games.sockmatch.presentation.screen
 
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.common.presentation.components.FloatingAction
+import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
@@ -36,6 +42,10 @@ fun WashScreen(
     onLeave: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
+    // A phone that closed the app opens it here again, before anybody chose what to play.
+    LaunchedEffect(state.ready) {
+        if (state.ready && state.wash == null) onLeave()
+    }
     WashInnerScreen(
         state = state,
         sprites = sprites,
@@ -106,10 +116,12 @@ private fun WashHud(wash: WashDomain, onUndo: () -> Unit, onLeave: () -> Unit) {
         leaveLabel = stringResource(Res.string.leave),
         onLeave = onLeave,
     ) {
-        FloatingAction(
+        FloatingControl(
             modifier = Modifier.testTag("sock_undo"),
-            text = stringResource(Res.string.undo),
+            label = stringResource(Res.string.undo),
             onClick = onUndo,
-        )
+        ) {
+            LoomIcon(modifier = Modifier.size(22.dp), glyph = Glyph.UNDO, decorative = true)
+        }
     }
 }

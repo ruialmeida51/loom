@@ -3,21 +3,28 @@ package com.eyther.lumbridge.games.quietcolours.presentation.mapper
 import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.games.quietcolours.domain.model.PictureTitleDomain
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_alley
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_aurora
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_autumn
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bathroom
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_behind_the_shed
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_big_plate
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bouquet
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_button_tin
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_calm_explosion
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_canyon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cardigan
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_carp
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_castle
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ceiling
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cove
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_doily
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_douro
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_falls
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_garden
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_irises
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_island
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_kitchen_floor
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lake
@@ -27,12 +34,17 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lightho
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_microscope
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_moon_garden
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_nobody_mows
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pagoda
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pond
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_poppies
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_roof_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_stairwell
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_terraces
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_too_many_plates
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_torii
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_tram
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_tulips
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_village
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_wallpaper
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_weeds
 import org.jetbrains.compose.resources.StringResource
@@ -54,6 +66,18 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.CANYON -> Res.string.title_canyon
     PictureTitleDomain.TULIPS -> Res.string.title_tulips
     PictureTitleDomain.AUTUMN -> Res.string.title_autumn
+    PictureTitleDomain.PAGODA -> Res.string.title_pagoda
+    PictureTitleDomain.TORII -> Res.string.title_torii
+    PictureTitleDomain.ALLEY -> Res.string.title_alley
+    PictureTitleDomain.CARP -> Res.string.title_carp
+    PictureTitleDomain.VILLAGE -> Res.string.title_village
+    PictureTitleDomain.CASTLE -> Res.string.title_castle
+    PictureTitleDomain.TERRACES -> Res.string.title_terraces
+    PictureTitleDomain.FALLS -> Res.string.title_falls
+    PictureTitleDomain.POPPIES -> Res.string.title_poppies
+    PictureTitleDomain.DOURO -> Res.string.title_douro
+    PictureTitleDomain.BOUQUET -> Res.string.title_bouquet
+    PictureTitleDomain.IRISES -> Res.string.title_irises
     PictureTitleDomain.CEILING -> Res.string.title_ceiling
     PictureTitleDomain.CALM_EXPLOSION -> Res.string.title_calm_explosion
     PictureTitleDomain.BIG_PLATE -> Res.string.title_big_plate

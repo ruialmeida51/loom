@@ -15,6 +15,10 @@ import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.datetime.LocalDate
 
+/**
+ * @param opensAtOnce The first fields can be typed in while the rest loads. What was kept from
+ * before the app was closed has to load first, or it would replace what is typed.
+ */
 data class ExpenseFormState(
     val userId: String,
     val today: LocalDate? = null,
@@ -22,6 +26,7 @@ data class ExpenseFormState(
     val accounts: List<ExpenseAccountDomain> = emptyList(),
     val switchingAccount: Boolean = false,
     val editing: Boolean = false,
+    val opensAtOnce: Boolean = true,
     val expense: ExpenseDomain? = null,
     val members: List<MemberDomain> = emptyList(),
     val title: String = "",
@@ -40,6 +45,7 @@ data class ExpenseFormState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val error: TextResource? = null,
+    val notice: TextResource? = null,
     val receipt: ExpenseReceiptDomain? = null,
     val receiptPhoto: ReceiptPhotoDomain? = null,
     val receiptLoading: Boolean = false,
@@ -47,8 +53,14 @@ data class ExpenseFormState(
     val receiptPreparing: Boolean = false,
     val receiptError: TextResource? = null,
     val receiptPending: Boolean = false,
+    val photoNotKept: Boolean = false,
     val redirectTo: ExpenseFormScreenViewModelContract.RedirectTo? = null,
 ) {
+    val readyForInput: Boolean = opensAtOnce || account != null
+
+    // Shown until the receipt has loaded: a chosen photo can't be saved before that.
+    val receiptLoadError: TextResource? = if (receiptReady || receiptLoading) null else receiptError
+
     val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {
         ReceiptPhotoUi(id = it.id, data = it.data)
     }
@@ -104,6 +116,7 @@ data class ExpenseFormState(
     // The day of the month a repeating expense recurs on, from its date.
     val repeatDay: Int? = occurredOn?.day
     val canSave: Boolean = !receiptPreparing &&
+        (receiptPhoto == null || receiptReady) &&
         !loading &&
         !busy &&
         !switchingAccount &&

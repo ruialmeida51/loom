@@ -7,14 +7,12 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.DemoPortalHost
@@ -74,20 +72,15 @@ class MoneySettleUpUiTest {
         }
 
     @Test
-    fun theBalanceCardOpensBalancesWithTheMonthAndRegularBills() =
+    fun theBalanceCardOpensBalancesWithTheMonth() =
         runSkikoComposeUiTest(size = Size(440f, 860f)) {
             openMoney()
             onNodeWithTag("month_spending").assertDoesNotExist()
             onNodeWithTag("see_balances").assertHasClickAction().performClick()
             awaitLoadedDestination("balances_content")
             onNodeWithTag("month_spending").assertIsDisplayed()
-            onNodeWithTag("balances_content")
-                .performScrollToNode(hasTestTag("recurring_bills_row"))
-            capture("balances-month-and-bills")
-            onNodeWithTag("recurring_bills_row").performClick()
-            awaitLoadedDestination("recurring_content")
-            onNodeWithContentDescription("Back").performClick()
-            onNodeWithTag("balances_content").assertIsDisplayed()
+            onNodeWithText("Regular bills").assertDoesNotExist()
+            capture("balances-month")
         }
 
     @Test

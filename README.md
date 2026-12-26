@@ -30,7 +30,7 @@ Nested shopping and receipts: [Shopping groups](docs/screenshots/shopping-nested
 
 - Google sign-in, separate email login/registration/verification screens, password visibility controls, and code resend with a cooldown. Existing accounts can also request an email sign-in code.
 - Separate household selection, creation and invitation-joining screens, each with its own ViewModel.
-- Home, Shopping, Plan, Money and House tabs, with one-tap adding on Home, chores and bills by day in Plan, everyone at home in House and News from Home. Household selection and the You page follow Plannot’s portal pattern.
+- Home, Shopping, Plan, Money and House tabs, with one-tap adding on Home, chores by day in Plan, everyone at home in House and News from Home. Household selection and the You page follow Plannot’s portal pattern.
 - Multiple households, owner invitations, quick switching, and restoring the last accessible household. You is available before the first household exists.
 - Named shared shopping lists with aligned Enter-to-add, completed-item selection and bulk deletion, Keep-style swipe nesting, optional editing, undo, favorites, moving items, and list rename/archive/restore/delete.
 - Household tasks with optional dates/notifications, daily/weekly/monthly/yearly repeats and completion feedback.

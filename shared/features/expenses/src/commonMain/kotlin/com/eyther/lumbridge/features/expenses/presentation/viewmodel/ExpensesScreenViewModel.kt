@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
@@ -26,7 +27,6 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStr
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RecordSettlementUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.RemoveSettlementUseCase
@@ -38,6 +38,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.payment_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_saved
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.model.BalanceShareRequestUi
+import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesState
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -56,6 +57,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
 private const val TAG = "ExpensesScreenViewModel"
+private const val SECTION_KEY = "money_section"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExpensesScreenViewModel(
@@ -66,7 +68,6 @@ class ExpensesScreenViewModel(
     private val deleteExpenseAccountUseCase: DeleteExpenseAccountUseCase,
     private val removeSettlementUseCase: RemoveSettlementUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
-    private val getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
     private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
     private val getAccountSpendingUseCase: GetAccountSpendingUseCase,
     private val getMonthSpendingStreamUseCase: GetMonthSpendingStreamUseCase,
@@ -74,6 +75,7 @@ class ExpensesScreenViewModel(
     private val recordSettlementUseCase: RecordSettlementUseCase,
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
+    private val savedStateHandle: SavedStateHandle,
 ) : ExpensesScreenViewModelContract() {
     private val refreshRequests = MutableStateFlow(0)
     private val loadMoreRequests = MutableSharedFlow<Unit>(
@@ -90,6 +92,7 @@ class ExpensesScreenViewModel(
             userId = context.userId,
             timeZone = context.timeZone,
             today = today(context.timeZone),
+            section = restoredSection(),
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -166,19 +169,6 @@ class ExpensesScreenViewModel(
                             copy(
                                 error = result.error.toHouseholdTextResource(),
                             )
-                    }
-                }
-        }
-        .observeWith(viewModelScope) { state ->
-            // The regular bills summary is a shortcut; failing to load it hides it quietly.
-            refreshRequests
-                .flatMapLatest { getRecurringExpensesStreamUseCase() }
-                .updateState(state) { result ->
-                    when (result) {
-                        is AppResult.Success -> copy(
-                            recurring = result.value.rules,
-                        )
-                        is AppResult.Failure -> this
                     }
                 }
         }
@@ -313,6 +303,23 @@ class ExpensesScreenViewModel(
                     }
             }
         }
+    }
+
+    override fun onSectionSelected(section: MoneySectionUi) {
+        logManager.debug(TAG, "📝 onSectionSelected(section($section))")
+
+        savedStateHandle[SECTION_KEY] = section.name
+        mutableState.update { oldState ->
+            oldState.copy(
+                section = section,
+            )
+        }
+    }
+
+    /** The section outlives the app being closed in the background, as the pages over it do. */
+    private fun restoredSection(): MoneySectionUi {
+        val name = savedStateHandle.get<String>(SECTION_KEY)
+        return MoneySectionUi.entries.firstOrNull { it.name == name } ?: MoneySectionUi.EXPENSES
     }
 
     override fun onDeleteAccountRequested(account: ExpenseAccountDomain) {

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -204,12 +203,11 @@ class FinancialFlowsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Cottage rent").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("balances_actions").performClick()
-            onNodeWithText("Regular bills").performClick()
+            onNodeWithTag("money_bills").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("£90.00", substring = true).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("bills_monthly_total").assertTextEquals("£90.00 a month")
+            onNodeWithTag("bills_monthly_total").assertTextContains("£90.00 a month", substring = true)
             onNodeWithTag("recurring_actions_Cottage rent").performScrollTo().performClick()
             onNodeWithText("Pause").performClick()
             onNodeWithText("Paused").assertExists()
@@ -219,7 +217,7 @@ class FinancialFlowsUiTest {
             onNodeWithTag("expense_amount").performTextReplacement("100.00")
             capture("recurring-edit-paused-light")
             onNodeWithTag("save_recurring").performClick()
-            awaitLoadedDestination(tag = "recurring_content")
+            awaitLoadedDestination(tag = "expenses_content")
             onNodeWithText("Paused").assertExists()
             onNodeWithText("£100.00", substring = true).assertExists()
             onNodeWithTag("recurring_actions_Cottage rent").performClick()
@@ -232,8 +230,8 @@ class FinancialFlowsUiTest {
             onNodeWithTag("recurring_actions_Cottage rent").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_recurring").performClick()
-            onNodeWithText("Cottage rent").assertDoesNotExist()
-            onNodeWithContentDescription("Back").performClick()
+            onNodeWithTag("recurring_bill_Cottage rent").assertDoesNotExist()
+            onNodeWithTag("money_expenses").performClick()
             onNodeWithText("Cottage rent").assertExists()
             onNodeWithText("You paid £90.00", substring = true).assertExists()
             selectAccount("Everyday")

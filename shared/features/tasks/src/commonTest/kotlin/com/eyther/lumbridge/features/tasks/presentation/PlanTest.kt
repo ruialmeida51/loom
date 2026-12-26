@@ -2,20 +2,15 @@ package com.eyther.lumbridge.features.tasks.presentation
 
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
-import com.eyther.lumbridge.features.tasks.data.fixtures.billFixture
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_updated
-import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
-import com.eyther.lumbridge.features.tasks.presentation.model.PlanKindUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -30,7 +25,6 @@ class PlanTest {
                 .copy(assigneeId = "alex"),
             chore(id = "shelf", dueAt = null),
         ),
-        bills = listOf(billFixture(id = "internet", nextOn = LocalDate(2026, 12, 24))),
         userId = "you",
         members = listOf(
             MemberDomain("you", "You", "owner"),
@@ -45,11 +39,9 @@ class PlanTest {
         val plan = state.plan
         assertEquals(listOf("chore-late"), plan.overdue.map { it.key })
         assertEquals(listOf("chore-plants"), plan.onDay.map { it.key })
-        assertEquals(
-            listOf("chore-bins", "bill-internet-2026-12-24"),
-            plan.comingUp.map { it.key },
-        )
+        assertEquals(listOf("chore-bins"), plan.comingUp.map { it.key })
         assertEquals(listOf("chore-shelf"), plan.anytime.map { it.key })
+        assertEquals(tuesday, state.selectedDay)
         assertFalse(state.showsReturnToToday)
     }
 
@@ -64,7 +56,7 @@ class PlanTest {
     }
 
     @Test
-    fun theMonthDotsChoresAndBillsButNotEveryDayOfADailyChore() {
+    fun theMonthDotsChoresButNotEveryDayOfADailyChore() {
         val days = state
             .copy(anchorDay = LocalDate(2027, 1, 10), monthOpen = true)
             .plan
@@ -73,18 +65,13 @@ class PlanTest {
             .flatten()
             .associateBy { it.date }
         assertEquals(listOf(CalendarMarkUi.Person(memberId = "alex")), days[LocalDate(2027, 1, 6)]?.marks?.toList())
-        assertEquals(listOf(CalendarMarkUi.Kind(tone = LoomTone.SKY)), days[LocalDate(2027, 1, 24)]?.marks?.toList())
         assertEquals(emptyList(), days[LocalDate(2027, 1, 8)]?.marks?.toList())
     }
 
     @Test
-    fun filtersNarrowWhatIsShown() {
-        val bills = state.copy(kind = PlanKindUi.BILLS).plan
-        assertEquals(listOf("bill-internet-2026-12-24"), bills.comingUp.map { it.key })
-        assertTrue(bills.overdue.isEmpty() && bills.onDay.isEmpty() && bills.anytime.isEmpty())
-
+    fun onlyMineLeavesOutWhatSomebodyElseOrAnyoneDoes() {
         val mine = state.copy(onlyMine = true).plan
-        assertTrue(mine.comingUp.all { it is PlanItemUi.Bill })
+        assertTrue(mine.comingUp.isEmpty())
         assertTrue(mine.anytime.isEmpty())
     }
 
@@ -92,7 +79,7 @@ class PlanTest {
     fun onlyMineFollowsTheTurnsOfAChoreThatGoesRound() {
         val shared = chore(id = "bins", "2026-12-23T09:00:00Z", TaskRecurrenceDomain.WEEKLY)
             .copy(assigneeId = "alex", rotation = listOf("you", "alex"))
-        val mine = state.copy(items = listOf(shared), bills = emptyList(), onlyMine = true)
+        val mine = state.copy(items = listOf(shared), onlyMine = true)
         assertTrue(mine.plan.comingUp.isEmpty(), "The current turn is Alex's")
         val nextWeek = mine.copy(selectedDay = LocalDate(2026, 12, 30)).plan
         assertEquals(listOf("repeat-bins-2026-12-30"), nextWeek.onDay.map { it.key })
@@ -100,15 +87,13 @@ class PlanTest {
     }
 
     @Test
-    fun anEmptyPlanWaitsForTheBillsBeforeItSaysSo() {
-        val offline = TextResource.Resource(Res.string.task_updated)
-        val empty = TasksState(loading = false)
-        assertFalse(empty.showEmpty)
-        assertTrue(empty.copy(billsLoaded = true).showEmpty)
-        val failed = empty.copy(billsError = offline)
+    fun anEmptyPlanSaysSoOnceItHasLoadedWithoutAProblem() {
+        val problem = TextResource.Resource(Res.string.task_updated)
+        assertFalse(TasksState(loading = true).showEmpty)
+        assertTrue(TasksState(loading = false).showEmpty)
+        val failed = TasksState(loading = false, loadError = problem)
         assertFalse(failed.showEmpty)
-        assertEquals(offline, failed.displayError)
-        assertNull(state.copy(billsError = offline).displayError)
+        assertEquals(problem, failed.displayError)
     }
 
     @Test
@@ -118,13 +103,6 @@ class PlanTest {
             .plan
         assertEquals(listOf("chore-plants"), plan.overdue.map { it.key })
         assertTrue(plan.onDay.isEmpty())
-    }
-
-    @Test
-    fun withNoBillsThereIsNothingToFilterByKind() {
-        assertTrue(state.showsKinds)
-        assertFalse(state.copy(bills = emptyList()).showsKinds)
-        assertEquals(tuesday, state.selectedDay)
     }
 
     private fun chore(

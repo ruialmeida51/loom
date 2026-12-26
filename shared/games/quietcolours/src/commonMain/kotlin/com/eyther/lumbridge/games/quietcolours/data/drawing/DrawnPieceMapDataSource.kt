@@ -63,7 +63,7 @@ class DrawnPieceMapDataSource(
     private companion object {
         const val POINTS_PER_UNIT = 2
         // Every drawn picture, a page of patterns and the one being coloured.
-        const val KEPT_MAPS = 28
+        const val KEPT_MAPS = 32
         const val OPAQUE = 0xFF shl 24
         const val COLOUR_BITS = 0xFFFFFF
     }

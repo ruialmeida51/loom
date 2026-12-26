@@ -35,12 +35,14 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingAction
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.nestguard.domain.model.WayDomain
 import com.eyther.lumbridge.games.nestguard.generated.resources.Res
 import com.eyther.lumbridge.games.nestguard.generated.resources.pick_way
 import com.eyther.lumbridge.games.nestguard.generated.resources.sell_for
 import com.eyther.lumbridge.games.nestguard.generated.resources.way_label
 import com.eyther.lumbridge.games.nestguard.presentation.board.drawHelper
+import com.eyther.lumbridge.games.nestguard.presentation.board.portrait
 import com.eyther.lumbridge.games.nestguard.presentation.text.doesText
 import com.eyther.lumbridge.games.nestguard.presentation.text.nameText
 import com.eyther.lumbridge.games.nestguard.presentation.text.titleText
@@ -88,13 +90,8 @@ internal fun WayPage(
                 sprites = sprites,
                 onWay = onWay,
             )
-            SpriteImage(modifier = Modifier.size(HelperSize), span = 60f) { middle ->
-                drawHelper(
-                    sprites = sprites,
-                    helper = choice.built.helper,
-                    at = middle,
-                    scale = 1.2f,
-                )
+            SpriteImage(modifier = Modifier.size(HelperSize), span = 390f) { middle ->
+                drawSprite(sprite = sprites[choice.built.helper.portrait], at = middle)
             }
             WayCard(
                 modifier = Modifier.weight(1f),

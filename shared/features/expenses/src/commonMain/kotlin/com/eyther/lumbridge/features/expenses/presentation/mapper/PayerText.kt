@@ -2,6 +2,8 @@ package com.eyther.lumbridge.features.expenses.presentation.mapper
 
 import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_monthly_pays
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_monthly_you_pay
 import com.eyther.lumbridge.features.expenses.generated.resources.former_member
 import com.eyther.lumbridge.features.expenses.generated.resources.payer_paid
 import com.eyther.lumbridge.features.expenses.generated.resources.payer_paid_amount
@@ -40,4 +42,16 @@ internal fun paysText(name: String?, isYou: Boolean): String =
         stringResource(Res.string.payer_you_pay)
     } else {
         stringResource(Res.string.payer_pays, name ?: stringResource(Res.string.former_member))
+    }
+
+/** Who pays it and how often: "Every month, you pay" or "Every month, Alex pays". */
+@Composable
+internal fun monthlyPayerText(name: String?, isYou: Boolean): String =
+    if (isYou) {
+        stringResource(Res.string.bill_monthly_you_pay)
+    } else {
+        stringResource(
+            Res.string.bill_monthly_pays,
+            name ?: stringResource(Res.string.former_member),
+        )
     }

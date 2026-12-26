@@ -33,6 +33,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
+import com.eyther.lumbridge.games.common.presentation.components.SoundControl
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.shedwar.generated.resources.Res
@@ -102,6 +103,7 @@ internal fun WarStatus(
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
+            SoundControl()
         }
         Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
             ShedLife(

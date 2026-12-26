@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.notes.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -71,7 +72,126 @@ class NotesScreenViewModelTest {
         }
     }
 
+    @Test
+    fun aTypedPasswordIsNeverKeptAndThePersonIsTold() = runTest {
+        val phone = SavedStateHandle()
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = WIFI)
+            viewModel.onTitleChanged("Home and garden")
+            viewModel.onValueChanged("new secret")
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals("Home and garden", form.title)
+            assertEquals("secret", form.value)
+            assertNotNull(viewModel.state.value.formNotice)
+        }
+    }
+
+    @Test
+    fun aPasswordIsNotKeptUnderAnotherKindEither() = runTest {
+        val phone = SavedStateHandle()
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = WIFI)
+            viewModel.onValueChanged("hunter22")
+            viewModel.onKindChanged(HouseNoteKindDomain.CONTACT)
+            viewModel.onValueChanged("hunter2")
+            runCurrent()
+        }
+        assertFalse("hunter" in phone.savedStateProvider().saveState().toString())
+        val after = closeApp(phone)
+        withViewModel(savedStateHandle = after) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals(HouseNoteKindDomain.CONTACT, form.kind)
+            assertEquals("secret", form.value, "What the home already has comes from the server")
+            assertNotNull(viewModel.state.value.formNotice)
+
+            // Something else typed over it is no password.
+            viewModel.onValueChanged("912 000 000")
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(after)) { viewModel ->
+            assertEquals("912 000 000", viewModel.state.value.form?.value)
+        }
+    }
+
+    @Test
+    fun aNumberTurnedIntoAPasswordIsNamedAsLost() = runTest {
+        val phone = SavedStateHandle()
+        val plumber = HouseNoteDomain(
+            id = "plumber",
+            kind = HouseNoteKindDomain.CONTACT,
+            title = "Plumber",
+            value = "912 000 000",
+            version = 1,
+        )
+        notes.notes = listOf(plumber)
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onEditNote(note = plumber)
+            viewModel.onKindChanged(HouseNoteKindDomain.WIFI)
+            runCurrent()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertEquals(HouseNoteKindDomain.WIFI, viewModel.state.value.form?.kind)
+            assertEquals("", viewModel.state.value.form?.value)
+            assertNotNull(viewModel.state.value.formNotice)
+        }
+    }
+
+    @Test
+    fun aNoteThatHadBeenSavedIsCorrected() = runTest {
+        val phone = SavedStateHandle()
+        var id = ""
+        notes.result = AppResult.Failure(CommonError.NoConnection())
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onAddNote()
+            viewModel.onTitleChanged("Boiler")
+            runCurrent()
+            viewModel.onSaveNote()
+            runCurrent()
+            id = viewModel.state.value.form?.id.orEmpty()
+        }
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertEquals("Boiler", viewModel.state.value.form?.title)
+            assertEquals(id, viewModel.state.value.form?.id)
+        }
+        // A housemate has changed it since, so only its newest version can be saved over.
+        notes.notes = listOf(WIFI.copy(id = id, title = "Heating", version = 2))
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            assertEquals("Boiler", viewModel.state.value.form?.title)
+            assertEquals(2, viewModel.state.value.form?.version)
+            assertNotNull(viewModel.state.value.formNotice)
+        }
+    }
+
+    @Test
+    fun aNewContactKeepsItsNumberWhateverANewNoteStartsAsNow() = runTest {
+        val phone = SavedStateHandle()
+        notes.notes = listOf(WIFI)
+        withViewModel(savedStateHandle = phone) { viewModel ->
+            viewModel.onAddNote()
+            viewModel.onTitleChanged("Plumber")
+            viewModel.onValueChanged("912 000 000")
+            runCurrent()
+        }
+        // Without a Wi-Fi note, a new one would start as that.
+        notes.notes = emptyList()
+        withViewModel(savedStateHandle = closeApp(phone)) { viewModel ->
+            val form = assertNotNull(viewModel.state.value.form)
+            assertEquals(HouseNoteKindDomain.CONTACT, form.kind)
+            assertEquals("912 000 000", form.value)
+        }
+    }
+
+    private fun closeApp(phone: SavedStateHandle): SavedStateHandle =
+        SavedStateHandle.createHandle(
+            restoredState = phone.savedStateProvider().saveState(),
+            defaultState = null,
+        )
+
     private suspend fun TestScope.withViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
         block: suspend TestScope.(viewModel: NotesScreenViewModel) -> Unit,
     ) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -84,6 +204,7 @@ class NotesScreenViewModelTest {
             deleteHouseNoteUseCase = DeleteHouseNoteUseCase(notes),
             context = context,
             logManager = LogManager(),
+            savedStateHandle = savedStateHandle,
         )
         store.put("notes", viewModel)
         try {
@@ -114,6 +235,7 @@ class NotesScreenViewModelTest {
             kind = HouseNoteKindDomain.WIFI,
             title = "Home",
             value = "secret",
+            version = 1,
         )
     }
 }

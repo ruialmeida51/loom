@@ -21,9 +21,15 @@ internal sealed interface BalancesDestination : NavDestination {
 
     @Stable @Serializable data object Insights : BalancesDestination
 
+    /** @param savedWhileAway The app was closed while it was being added. */
     @Stable
     @Serializable
-    data class Expense(val accountId: String, val expenseId: String) : BalancesDestination
+    data class Expense(
+        val accountId: String,
+        val expenseId: String,
+        val savedWhileAway: Boolean = false,
+        val photoMayBeMissing: Boolean = false,
+    ) : BalancesDestination
 
     @Stable
     @Serializable
@@ -37,9 +43,14 @@ internal sealed interface BalancesDestination : NavDestination {
         val recurring: Boolean = false,
     ) : BalancesDestination
 
+    /** @param savedWhileAway The app was closed while it was being added. */
     @Stable
     @Serializable
-    data class Payment(val accountId: String, val paymentId: String) : BalancesDestination
+    data class Payment(
+        val accountId: String,
+        val paymentId: String,
+        val savedWhileAway: Boolean = false,
+    ) : BalancesDestination
 
     @Stable
     @Serializable
@@ -51,7 +62,11 @@ internal sealed interface BalancesDestination : NavDestination {
         val suggestedAmountMinor: Long? = null,
     ) : BalancesDestination
 
+    /** @param savedWhileAway The app was closed while it was being added. */
     @Stable
     @Serializable
-    data class AccountForm(val accountId: String? = null) : BalancesDestination
+    data class AccountForm(
+        val accountId: String? = null,
+        val savedWhileAway: Boolean = false,
+    ) : BalancesDestination
 }

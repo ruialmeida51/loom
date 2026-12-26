@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.data.network.safeApiCall
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.household.data.network.selectHouseholdRows
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.tasks.data.network.mapper.isDuplicateTask
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.tasks.data.network.mapper.toTaskError
@@ -16,6 +17,7 @@ import com.eyther.lumbridge.features.tasks.data.network.model.response.TaskRespo
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
@@ -43,7 +45,13 @@ class CommonTaskDataSource(
             val request = task.toRequest(householdId = context.id, userId = context.userId)
 
             access.write { client ->
-                client.from("tasks").insert(request)
+                try {
+                    client.from("tasks").insert(request)
+                } catch (error: PostgrestRestException) {
+                    if (!error.isDuplicateTask()) throw error
+                    // An earlier try did arrive: only what was corrected since is left to save.
+                    client.saveChanges(task)
+                }
             }
             Unit
         }
@@ -97,16 +105,17 @@ class CommonTaskDataSource(
 
     override suspend fun updateTask(task: TaskDomain): AppResult<Unit> =
         safeApiCall(mapError = Exception::toTaskError) {
-            access.write { client ->
-                client.from("tasks").update(task.toUpdateRequest()) {
-                    filter {
-                        eq("id", task.id)
-                        eq("household_id", context.id)
-                    }
-                }
-            }
-            Unit
+            access.write { client -> client.saveChanges(task) }
         }
+
+    private suspend fun SupabaseClient.saveChanges(task: TaskDomain) {
+        from("tasks").update(task.toUpdateRequest()) {
+            filter {
+                eq("id", task.id)
+                eq("household_id", context.id)
+            }
+        }
+    }
 
     private suspend fun SupabaseClient.toggleCompletion(task: TaskDomain) {
         val request = CompleteTaskRequest(

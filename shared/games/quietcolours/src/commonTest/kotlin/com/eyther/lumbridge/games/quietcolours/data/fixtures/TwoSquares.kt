@@ -17,7 +17,7 @@ internal object TwoSquares : PictureDataSource, PieceMapDataSource {
     )
 
     override suspend fun getPieceMap(picture: PictureDomain): PieceMapDomain = PieceMapDomain(
-        owners = shortArrayOf(1, 2, 3, 0),
+        owners = intArrayOf(1, 2, 3, 0),
         width = 2,
         pointsPerUnit = 1,
         spots = listOf(9f, 5f, 7f).map { PieceSpotDomain(radius = it) },
