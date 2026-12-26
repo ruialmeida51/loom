@@ -27,6 +27,7 @@ import com.eyther.lumbridge.features.settings.data.local.LanguagePreferences
 import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
@@ -136,6 +137,27 @@ class SafetyAndDetailsUiTest {
             onNodeWithTag("pay_paypal").assertExists()
             onNodeWithText("Alex’s chores").assertExists()
             capture("member-profile-light")
+        }
+
+    @Test
+    fun aProfileWithNothingInItStillHasACardForEverySection() =
+        runSkikoComposeUiTest(size = Size(440f, 900f)) {
+            startApp()
+            onNodeWithTag("navigation_house").performClick()
+            awaitLoadedDestination("house_content")
+            onNodeWithTag("house_person_${DemoHouseholdStore.SAM}").performClick()
+            awaitLoadedDestination("member_profile")
+            val cards = listOf("member_balance", "member_no_payment", "member_tasks")
+                .map { onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+            assertEquals(1, cards.map { it.left to it.right }.distinct().size)
+            assertEquals(
+                cards[1].top - cards[0].bottom,
+                cards[2].top - cards[1].bottom,
+                absoluteTolerance = 1f,
+            )
+            capture("member-profile-empty")
+            onNodeWithText("No chores").performClick()
+            awaitLoadedDestination("tasks_content")
         }
 
     @Test

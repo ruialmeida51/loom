@@ -381,6 +381,10 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").tap()
             awaitTag("member_profile")
             save("member-profile")
+            onNodeWithContentDescription("Back").tap()
+            onNodeWithTag("house_person_${DemoHouseholdStore.SAM}").tap()
+            awaitTag("member_no_payment")
+            save("member-profile-empty")
         },
         householdTour("account") { save ->
             onNodeWithTag("open_my_account").tap()
