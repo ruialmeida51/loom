@@ -181,6 +181,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Give the native linker room
         run: echo 'org.gradle.jvmargs=-Xmx9g -Dfile.encoding=UTF-8' >> "$HOME/.gradle/gradle.properties"
+      - name: Download the Swift packages
+        run: ./tools/resolve_ios_packages.sh
       - run: ./gradlew :shared:entrypoint:compileKotlinIosSimulatorArm64
       - run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme Loom -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
   ios-release:
@@ -214,6 +216,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Give the native linker room
         run: echo 'org.gradle.jvmargs=-Xmx9g -Dfile.encoding=UTF-8' >> "$HOME/.gradle/gradle.properties"
+      - name: Download the Swift packages
+        if: steps.firebase.outputs.configured == 'true'
+        run: ./tools/resolve_ios_packages.sh -derivedDataPath "$RUNNER_TEMP/loom-ios-release"
       - name: Validate iOS release archive and Crashlytics symbols
         if: steps.firebase.outputs.configured == 'true'
         run: >-
