@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.36] - 2026-12-26
+
 - Add your IBAN to how people pay you.
 - One tick catches up a missed chore and passes the turn once.
 - Editing a chore no longer undoes what somebody else changed.
