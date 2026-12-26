@@ -38,7 +38,8 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onTakesTurnsChanged(value: Boolean)
 
-    abstract fun onOnlyMineChanged(value: Boolean)
+    /** Shows only what this person does, or what everyone does when [id] is null. */
+    abstract fun onPersonSelected(id: String?)
 
     abstract fun onDaySelected(value: LocalDate)
 

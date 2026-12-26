@@ -23,6 +23,7 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentSet
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
@@ -31,6 +32,7 @@ import kotlinx.datetime.LocalTime
 
 /**
  * @param members Current household members, in the order turns go round.
+ * @param personId Whose chores are on show; null for everyone's, those nobody has included.
  * @param selectedDay The day whose plans are listed; [anchorDay] is what the calendar shows.
  * @param assigningTask The task whose people are being changed, with the draft choice.
  * @param editingTask The task the form is editing; null while it adds a new one.
@@ -45,7 +47,7 @@ data class TasksState(
     val items: List<TaskDomain> = emptyList(),
     val userId: String = "",
     val members: List<MemberDomain> = emptyList(),
-    val onlyMine: Boolean = false,
+    val personId: String? = null,
     val assigneeId: String? = null,
     val takesTurns: Boolean = false,
     val assigningTask: TaskDomain? = null,
@@ -122,6 +124,13 @@ data class TasksState(
     // People are worth showing once someone else shares the household.
     val showsPeople: Boolean = members.size > 1
 
+    // Who the plan can be narrowed to, you first.
+    val people: ImmutableList<MemberDomain> = if (showsPeople) {
+        members.sortedByDescending { it.id == userId }.toImmutableList()
+    } else {
+        persistentListOf()
+    }
+
     private val activeIds = members.map { it.id }.toSet()
     private val rows: List<TaskRowUi> = orderedTasks.map { task ->
         val assignee = members.firstOrNull { it.id == task.assigneeId }
@@ -143,12 +152,12 @@ data class TasksState(
         assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
     val completedRows: ImmutableList<TaskRowUi> = rows
-        .filter { it.task.completed && (!onlyMine || it.isMine) }
+        .filter { it.task.completed && it.isFor(personId) }
         .toImmutableList()
 
     // Only what is on show can be chosen. Later repeats are not chores to act on.
     private val selectableTasks: List<TaskDomain> = rows
-        .filter { (!it.task.completed || showCompleted) && (!onlyMine || it.isMine) }
+        .filter { (!it.task.completed || showCompleted) && it.isFor(personId) }
         .map { it.task }
     val selectableIds: PersistentSet<String> = selectableTasks.map { it.id }.toPersistentSet()
     val selectedTasks: List<TaskDomain> = if (selecting) {
@@ -163,7 +172,7 @@ data class TasksState(
 
     val plan: PlanUi = planUi(
         chores = rows.filterNot { it.task.completed },
-        onlyMine = onlyMine,
+        personId = personId,
         members = members,
         userId = userId,
         timeZone = timeZone,

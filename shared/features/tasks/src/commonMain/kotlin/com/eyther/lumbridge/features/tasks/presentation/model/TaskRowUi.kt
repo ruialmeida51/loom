@@ -16,4 +16,7 @@ data class TaskRowUi(
     val assigneeMissing: Boolean = false,
     val next: MemberDomain? = null,
     val isMine: Boolean = false,
-)
+) {
+    /** Whether it is on show for [personId]; a chore nobody has is only everyone's. */
+    fun isFor(personId: String?): Boolean = personId == null || task.assigneeId == personId
+}

@@ -139,9 +139,7 @@ class TasksScreenViewModel(
                 .flatMapLatest { getMembersStreamUseCase(householdId = context.id) }
                 .updateState(state) { result ->
                     when (result) {
-                        is AppResult.Success -> copy(
-                            members = result.value,
-                        )
+                        is AppResult.Success -> withMembers(members = result.value)
                         is AppResult.Failure -> this
                     }
                 }
@@ -388,12 +386,12 @@ class TasksScreenViewModel(
         }
     }
 
-    override fun onOnlyMineChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onOnlyMineChanged(value($value))")
+    override fun onPersonSelected(id: String?) {
+        logManager.debug(TAG, "📝 onPersonSelected(id($id))")
 
         mutableState.update { oldState ->
             oldState.copy(
-                onlyMine = value,
+                personId = id,
             )
         }
     }

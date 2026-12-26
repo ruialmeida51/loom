@@ -16,7 +16,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.eyther.lumbridge.core.presentation.components.AddFab
@@ -26,7 +25,6 @@ import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
-import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.SelectorButton
 import com.eyther.lumbridge.core.presentation.components.calendar.CalendarActions
 import com.eyther.lumbridge.core.presentation.components.calendar.CalendarCard
@@ -39,6 +37,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_add_chore
@@ -48,9 +47,10 @@ import com.eyther.lumbridge.features.tasks.generated.resources.plan_completed
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_day_empty
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_message
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_title
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_only_mine
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_everyone
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
+import com.eyther.lumbridge.features.tasks.presentation.components.PersonPills
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
@@ -84,7 +84,8 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
     ) {
         InnerTasksScreen(
             plan = state.plan,
-            onlyMine = state.onlyMine,
+            people = state.people,
+            personId = state.personId,
             showsPeople = state.showsPeople,
             showsReturnToToday = state.showsReturnToToday,
             selectedDay = state.selectedDay,
@@ -96,7 +97,7 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
             loading = state.loading,
             showEmpty = state.showEmpty,
             error = state.displayError,
-            onOnlyMine = viewModel::onOnlyMineChanged,
+            onPerson = viewModel::onPersonSelected,
             onDay = viewModel::onDaySelected,
             onCalendarMoved = viewModel::onCalendarMoved,
             onMonthToggled = viewModel::onMonthToggled,
@@ -145,7 +146,8 @@ private fun HandleUndoLeftBehind(onLeave: () -> Unit) {
 @Composable
 private fun InnerTasksScreen(
     plan: PlanUi,
-    onlyMine: Boolean,
+    people: ImmutableList<MemberDomain>,
+    personId: String?,
     showsPeople: Boolean,
     showsReturnToToday: Boolean,
     selectedDay: LocalDate,
@@ -157,7 +159,7 @@ private fun InnerTasksScreen(
     loading: Boolean,
     showEmpty: Boolean,
     error: TextResource?,
-    onOnlyMine: (onlyMine: Boolean) -> Unit,
+    onPerson: (memberId: String?) -> Unit,
     onDay: (date: LocalDate) -> Unit,
     onCalendarMoved: (forward: Boolean) -> Unit,
     onMonthToggled: () -> Unit,
@@ -247,17 +249,7 @@ private fun InnerTasksScreen(
         ) {
             if (!selecting) {
                 item(key = "header") {
-                    RootHeading(title = stringResource(Res.string.plan_title)) {
-                        if (showsPeople)
-                            PillChip(
-                                modifier = Modifier.testTag("tasks_filter_mine"),
-                                text = stringResource(Res.string.plan_only_mine),
-                                selected = onlyMine,
-                                outlined = true,
-                                role = Role.Checkbox,
-                                onClick = { onOnlyMine(!onlyMine) },
-                            )
-                    }
+                    RootHeading(title = stringResource(Res.string.plan_title))
                 }
                 item(key = "calendar") {
                     CalendarCard(
@@ -277,6 +269,18 @@ private fun InnerTasksScreen(
                         onToggle = onMonthToggled,
                     )
                 }
+                if (people.isNotEmpty())
+                    item(key = "people") {
+                        PersonPills(
+                            modifier = Modifier.padding(top = LoomSpacing.extraSmall),
+                            nobodyLabel = stringResource(Res.string.plan_everyone),
+                            members = people,
+                            userId = userId,
+                            selectedId = personId,
+                            tag = "plan_person",
+                            onPerson = onPerson,
+                        )
+                    }
             }
             error?.let { message ->
                 item(key = "error") { ErrorNotice(message = message, onDismiss = onDismiss) }

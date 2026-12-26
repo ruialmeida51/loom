@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.viewmodel
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toTasksTextResource
@@ -18,6 +19,15 @@ internal fun TasksState.withToday(value: String): TasksState {
         today = value,
         selectedDay = if (selectedDay == old) new else selectedDay,
         anchorDay = if (anchorDay == old) new else anchorDay,
+    )
+}
+
+/** Goes back to everyone's chores once the chosen person has left, or nobody else is there. */
+internal fun TasksState.withMembers(members: List<MemberDomain>): TasksState {
+    val canStay = members.size > 1 && members.any { it.id == personId }
+    return copy(
+        members = members,
+        personId = if (canStay) personId else null,
     )
 }
 

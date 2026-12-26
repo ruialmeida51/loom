@@ -69,17 +69,41 @@ class PlanTest {
     }
 
     @Test
-    fun onlyMineLeavesOutWhatSomebodyElseOrAnyoneDoes() {
-        val mine = state.copy(onlyMine = true).plan
-        assertTrue(mine.comingUp.isEmpty())
-        assertTrue(mine.anytime.isEmpty())
+    fun onePersonLeavesOutWhatSomebodyElseOrAnyoneDoes() {
+        val lamp = chore(id = "lamp", dueAt = null)
+        val everything = state.copy(
+            items = state.items + lamp.copy(assigneeId = "you") +
+                lamp.copy(id = "bulb", assigneeId = "alex", completed = true) +
+                lamp.copy(id = "rug", completed = true),
+        )
+        assertEquals(listOf("bulb", "rug"), everything.completedRows.map { it.task.id })
+
+        val mine = everything.copy(personId = "you")
+        assertTrue(mine.plan.overdue.isEmpty())
+        assertTrue(mine.plan.comingUp.isEmpty())
+        assertEquals(listOf("chore-lamp"), mine.plan.anytime.map { it.key })
+        assertTrue(mine.completedRows.isEmpty())
+
+        val alexs = everything.copy(personId = "alex")
+        assertEquals(listOf("chore-bins"), alexs.plan.comingUp.map { it.key })
+        assertTrue(alexs.plan.anytime.isEmpty())
+        assertEquals(listOf("bulb"), alexs.completedRows.map { it.task.id })
+        val dotted = alexs.plan.calendar.weeks.flatten().filter { it.marks.isNotEmpty() }
+        assertEquals(listOf(LocalDate(2026, 12, 23)), dotted.map { it.date })
     }
 
     @Test
-    fun onlyMineFollowsTheTurnsOfAChoreThatGoesRound() {
+    fun youComeFirstAndSomebodyAloneHasNobodyToPick() {
+        val turns = state.copy(members = state.members.reversed())
+        assertEquals(listOf("you", "alex"), turns.people.map { it.id })
+        assertTrue(state.copy(members = state.members.take(1)).people.isEmpty())
+    }
+
+    @Test
+    fun onePersonFollowsTheTurnsOfAChoreThatGoesRound() {
         val shared = chore(id = "bins", "2026-12-23T09:00:00Z", TaskRecurrenceDomain.WEEKLY)
             .copy(assigneeId = "alex", rotation = listOf("you", "alex"))
-        val mine = state.copy(items = listOf(shared), onlyMine = true)
+        val mine = state.copy(items = listOf(shared), personId = "you")
         assertTrue(mine.plan.comingUp.isEmpty(), "The current turn is Alex's")
         val nextWeek = mine.copy(selectedDay = LocalDate(2026, 12, 30)).plan
         assertEquals(listOf("repeat-bins-2026-12-30"), nextWeek.onDay.map { it.key })

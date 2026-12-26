@@ -33,6 +33,7 @@ import kotlinx.coroutines.test.setMain
 internal fun runTasksTest(
     source: TaskDataSource,
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    members: MemberFixtureDataSource = MemberFixtureDataSource(),
     test: suspend TestScope.(model: TasksScreenViewModel, store: ViewModelStore) -> Unit,
 ) = runTest {
     Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -52,7 +53,7 @@ internal fun runTasksTest(
         completeTaskUseCase = CompleteTaskUseCase(source),
         removeTaskUseCase = RemoveTaskUseCase(source),
         assignTaskUseCase = AssignTaskUseCase(source),
-        getMembersStreamUseCase = MemberFixtureDataSource().useCase,
+        getMembersStreamUseCase = members.useCase,
         logManager = LogManager(),
         savedStateHandle = savedStateHandle,
     )

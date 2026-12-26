@@ -14,12 +14,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 /**
- * Lays open [chores] out around the [selected] day. They arrive soonest first. With [onlyMine], a
- * chore that goes round shows on the days it is this person's turn.
+ * Lays open [chores] out around the [selected] day. They arrive soonest first. With a
+ * [personId], a chore that goes round shows on the days it is that person's turn.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
-    onlyMine: Boolean,
+    personId: String?,
     members: List<MemberDomain>,
     userId: String,
     timeZone: String,
@@ -30,7 +30,7 @@ internal fun planUi(
 ): PlanUi {
     val horizon = maxOf(calendarDates(anchor = anchor, expanded = monthOpen).last(), selected)
     val open = chores
-        .filter { !onlyMine || it.isMine }
+        .filter { it.isFor(personId) }
         .map { PlanItemUi.Chore(row = it) }
     val repeats = chores
         .flatMap {
@@ -42,7 +42,7 @@ internal fun planUi(
                 userId = userId,
             )
         }
-        .filter { !onlyMine || it.isMine }
+        .filter { personId == null || it.assignee?.id == personId }
     val dated = (open + repeats).filter { it.day != null }
     // Each thing once: a repeat only shows on its own day.
     val otherDays = open

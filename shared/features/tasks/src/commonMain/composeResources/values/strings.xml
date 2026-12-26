@@ -45,7 +45,7 @@
     <string name="task_edit_action">Edit</string>
     <string name="task_updated">Chore updated</string>
     <string name="plan_title">Plan</string>
-    <string name="plan_only_mine">Only mine</string>
+    <string name="plan_everyone">Everyone</string>
     <string name="plan_add_chore">Add a chore</string>
     <string name="plan_overdue">Overdue</string>
     <string name="plan_coming_up">Coming up</string>
