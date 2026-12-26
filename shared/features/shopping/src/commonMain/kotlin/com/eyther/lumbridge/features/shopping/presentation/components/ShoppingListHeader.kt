@@ -9,6 +9,9 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
+import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
@@ -31,6 +34,7 @@ internal fun ShoppingListHeader(
     onCreate: () -> Unit,
     onFavorites: () -> Unit,
     onShare: () -> Unit,
+    accountAction: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -45,19 +49,22 @@ internal fun ShoppingListHeader(
                 onClick = onFavorites,
                 enabled = actionsEnabled,
             )
-            HeadingAction(
-                modifier = Modifier.testTag("shopping_share"),
-                glyph = Glyph.SHARE,
-                label = stringResource(Res.string.share_list),
-                onClick = onShare,
-                enabled = actionsEnabled,
+            ActionMenu(
+                modifier = Modifier.testTag("shopping_actions"),
+                heading = true,
+                items = listOf(
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.share_list),
+                        onClick = onShare,
+                        enabled = actionsEnabled,
+                    ),
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.ui_shopping_lists),
+                        onClick = onManage,
+                    ),
+                ),
             )
-            HeadingAction(
-                modifier = Modifier.testTag("manage_lists"),
-                glyph = Glyph.MORE,
-                label = stringResource(Res.string.ui_shopping_lists),
-                onClick = onManage,
-            )
+            accountAction()
         }
         ShoppingListChips(
             lists = lists,

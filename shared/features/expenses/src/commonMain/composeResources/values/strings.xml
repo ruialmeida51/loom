@@ -270,4 +270,11 @@
     <string name="already_saved">This was already saved before Loom closed. Check it, as later changes may be missing.</string>
     <string name="already_saved_photo">This was already saved before Loom closed. Check it, as later changes and the photo may be missing.</string>
     <string name="account_order_note">The order is only for this phone</string>
+    <string name="search_open">Search expenses</string>
+    <string name="search_field">Expense or person</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_prompt">Find an old expense by its name or who paid. A person’s name finds their payments too.</string>
+    <string name="search_nothing">Nothing found</string>
+    <string name="search_nothing_body">Try another word or a person’s name.</string>
+    <string name="search_you">You</string>
 </resources>

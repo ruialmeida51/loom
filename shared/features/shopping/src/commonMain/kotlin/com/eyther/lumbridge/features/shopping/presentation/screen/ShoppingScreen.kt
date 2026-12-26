@@ -89,7 +89,10 @@ private val ChecklistRowSpacing = 0.dp // Rows join into one card; sections pad 
 private val CardInset = 8.dp
 
 @Composable
-fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
+fun ShoppingScreen(
+    viewModel: ShoppingScreenViewModelContract,
+    accountAction: @Composable () -> Unit,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val share = rememberTextSharer()
     val scope = rememberCoroutineScope()
@@ -118,6 +121,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
         },
     ) {
         InnerShoppingScreen(
+            accountAction = accountAction,
             lists = state.activeLists,
             selectedListId = state.selectedList?.id.orEmpty(),
             onSelectList = viewModel::onListSelected,
@@ -216,6 +220,7 @@ fun ShoppingScreen(viewModel: ShoppingScreenViewModelContract) {
 
 @Composable
 private fun InnerShoppingScreen(
+    accountAction: @Composable () -> Unit,
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
     onSelectList: (listId: String) -> Unit,
@@ -313,6 +318,7 @@ private fun InnerShoppingScreen(
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
                 onShare = onShare,
+                accountAction = accountAction,
             )
             if (!loading && hasList)
                 ShoppingSummaryCard(

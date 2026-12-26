@@ -38,8 +38,9 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
   push/pop slides. Android Back from a non-Home root returns Home; only Home root exits.
-- Home carries household selection and the way to You. House opens the same chooser from its name;
-  Shopping, Plan and Money start with their own heading. Selectors use a label-adjacent
+- Home carries household selection. House opens the same chooser from its name; Shopping, Plan and
+  Money start with their own heading. The user's picture leads to You from the end of Home's,
+  Shopping's, Plan's and Money's heading, and so does their own face or row in House. Selectors use a label-adjacent
   caret and generous touch areas. Child Hosts own Back, title and contextual actions. Global account
   remains outside household scope; sign-out belongs there.
 - Forward and backward navigation use one direction policy, including system/predictive Back and
@@ -85,8 +86,10 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 ## Daily workflows
 
 Home informs; it never ticks anything off. It leads with `HomeHero`, the little house under a sky that
-follows the clock (`HouseScene`), with the date, a greeting and how many chores are left today. Below
-sit up to four dated things in one card, chores and bills together (a bill only in its last week),
+follows the clock (`HouseScene`), a low card with a greeting and the date. Below sits what is due
+today, late chores first and tonight's dinner last, under a label that counts the chores left, then
+Coming up with later chores and bills together (a bill only in its last week). A part with nothing in
+it is left out. Then come
 two `ToneCard` tiles for Shopping and Money, and News: up to six stories in a row that bleeds to the screen edges, with equal cards and the next
 one peeking; a single story takes the whole width. Tapping a block opens its tab, and a bill opens Bills on Money. Adding
 stays one tap away: a `ToneIconButton` plus on each tile and the round add FAB. A household with
@@ -128,8 +131,8 @@ stays inside its group. The new order shows at once and is saved when the row is
 moves exist as accessibility actions. A row shows its add button only while it is being edited; its
 overflow menu is always there, except in the basket. Checked items sit under In the basket with one
 Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
-an All bought picture, with the add row still below it, when nothing is left. Favourites, Share and
-Your lists are `HeadingAction` icons beside the title; the pills switch lists. Confirmed clearing freezes record
+an All bought picture, with the add row still below it, when nothing is left. Favourites is an
+icon beside the title and its menu holds Share list and Your lists; the pills only switch lists. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 Shopping lists and Money accounts take the order each person likes. Hold a pill and drag it along its
@@ -149,6 +152,13 @@ total and the reader's share, then the next bill first, each with its day in a s
 Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
 A due bill on Home opens this list, and the floating button adds to whichever list is open. A
 reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
+
+The magnifying glass in Money's heading searches the chosen account's whole history on the server,
+not only the rows already loaded. An expense matches by its name or who paid, a payment by who was
+in it. Accents do not matter, and the word the app uses for the reader finds the reader. Results use
+the ledger's own rows and open the same details, and the words typed stay on the way back. A new
+search keeps the last matches in view until it answers.
+
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
 or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
 Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or

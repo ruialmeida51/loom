@@ -29,6 +29,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpe
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountBalancesStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountPeopleUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetActiveBillsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
@@ -60,6 +61,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptU
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SearchLedgerUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedDataSource
 import com.eyther.lumbridge.features.feed.domain.datasource.FeedSubscriptionDataSource
@@ -275,6 +277,25 @@ class HouseholdUseCaseModule {
             getAccountBalancesStreamUseCase = getAccountBalancesStreamUseCase,
             getSelectedExpenseAccountStreamUseCase = getSelectedExpenseAccountStreamUseCase,
         )
+
+    @Single
+    fun provideGetAccountPeopleUseCase(
+        expenseAccountDataSource: ExpenseAccountDataSource,
+        householdDataSource: HouseholdDataSource,
+        context: HouseholdContextDomain,
+    ): GetAccountPeopleUseCase =
+        GetAccountPeopleUseCase(
+            expenseAccountDataSource = expenseAccountDataSource,
+            householdDataSource = householdDataSource,
+            context = context,
+        )
+
+    @Single
+    fun provideSearchLedgerUseCase(
+        expenseDataSource: ExpenseDataSource,
+        context: HouseholdContextDomain,
+    ): SearchLedgerUseCase =
+        SearchLedgerUseCase(expenseDataSource = expenseDataSource, context = context)
 
     @Single
     fun provideGetRecurringExpensesStreamUseCase(

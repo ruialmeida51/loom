@@ -8,11 +8,11 @@ import com.eyther.lumbridge.features.feed.presentation.mapper.toPreviewUi
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.mapper.homeBalanceUi
-import com.eyther.lumbridge.features.home.presentation.mapper.homeNextUi
+import com.eyther.lumbridge.features.home.presentation.mapper.homeAgendaUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeAgendaUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import kotlin.time.Instant
@@ -70,11 +70,11 @@ data class HomeState(
         )
     }
 
-    // Null until tasks load, so the greeting never claims a free day too early.
-    val choresLeft: Int? = taskItems?.count { task ->
+    // Late ones included, however many of them fit the page.
+    val choresLeft: Int = taskItems.orEmpty().count { task ->
         task.dueAt?.let { dueDate(dueAt = it) <= date } == true
     }
-    val next: ImmutableList<HomeNextUi> = homeNextUi(
+    val agenda: HomeAgendaUi = homeAgendaUi(
         tasks = taskItems.orEmpty(),
         bill = nextBill,
         dinner = dinner,

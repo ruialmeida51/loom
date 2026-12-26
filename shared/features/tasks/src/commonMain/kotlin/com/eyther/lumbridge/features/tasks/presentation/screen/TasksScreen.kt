@@ -67,7 +67,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TasksScreen(viewModel: TasksScreenViewModelContract) {
+fun TasksScreen(
+    viewModel: TasksScreenViewModelContract,
+    accountAction: @Composable () -> Unit,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandleUndoLeftBehind(onLeave = viewModel::onDismissUndo)
     PullToRefreshContentContainer(
@@ -83,6 +86,7 @@ fun TasksScreen(viewModel: TasksScreenViewModelContract) {
         },
     ) {
         InnerTasksScreen(
+            accountAction = accountAction,
             plan = state.plan,
             onlyMine = state.onlyMine,
             showsPeople = state.showsPeople,
@@ -144,6 +148,7 @@ private fun HandleUndoLeftBehind(onLeave: () -> Unit) {
 
 @Composable
 private fun InnerTasksScreen(
+    accountAction: @Composable () -> Unit,
     plan: PlanUi,
     onlyMine: Boolean,
     showsPeople: Boolean,
@@ -257,6 +262,7 @@ private fun InnerTasksScreen(
                                 role = Role.Checkbox,
                                 onClick = { onOnlyMine(!onlyMine) },
                             )
+                        accountAction()
                     }
                 }
                 item(key = "calendar") {

@@ -180,7 +180,8 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("shopping_new_list").tap()
             onNodeWithText("Name").performTextInput("Pharmacy")
             onNodeWithTag("save_shopping_list").tap()
-            onNodeWithTag("manage_lists").tap()
+            onNodeWithTag("shopping_actions").tap()
+            onNodeWithText("Your lists").tap()
             save("shopping-lists")
         },
         householdTour("shopping-list-form") { save ->
@@ -224,6 +225,18 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("balances_actions").tap()
             onNodeWithText("All accounts").tap()
             save("money-accounts")
+        },
+        householdTour("money-search") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("search_expenses").tap()
+            awaitTag("expense_search_field")
+            save("money-search-start")
+            onNodeWithTag("expense_search_field").performTextReplacement("alex")
+            awaitText("Internet")
+            save("money-search")
+            onNodeWithTag("expense_search_field").performTextReplacement("sushi")
+            awaitText("Nothing found")
+            save("money-search-nothing")
         },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
@@ -395,6 +408,10 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("house_person_${DemoHouseholdStore.ALEX}").tap()
             awaitTag("member_profile")
             save("member-profile")
+            onNodeWithContentDescription("Back").tap()
+            onNodeWithTag("house_person_${DemoHouseholdStore.SAM}").tap()
+            awaitTag("member_no_payment")
+            save("member-profile-empty")
         },
         householdTour("account") { save ->
             onNodeWithTag("open_my_account").tap()

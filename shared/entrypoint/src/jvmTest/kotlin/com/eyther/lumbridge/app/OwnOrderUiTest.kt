@@ -47,7 +47,8 @@ class OwnOrderUiTest {
             onNodeWithTag("list_chip_Pharmacy").assertIsSelected()
             onNodeWithTag("list_chip_Groceries").performClick().assertIsSelected()
 
-            onNodeWithTag("manage_lists").performClick()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Your lists").performClick()
             onNodeWithText("The order is only for this phone").assertExists()
             assertEquals(listOf("Ikea", "Groceries", "Pharmacy"), tagged("list_actions_", down))
             val row = heightOf("list_Ikea")

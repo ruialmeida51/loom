@@ -52,6 +52,7 @@ internal fun HousePeople(
     people: ImmutableList<HousePersonUi>,
     canInvite: Boolean,
     onPerson: (memberId: String) -> Unit,
+    onAccount: () -> Unit,
     onInvite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,7 +71,9 @@ internal fun HousePeople(
                     person.member.name
                 },
                 detail = personDetail(person = person),
-                onClick = { onPerson(person.member.id) },
+                onClick = {
+                    if (person.isCurrentUser) onAccount() else onPerson(person.member.id)
+                },
             ) {
                 MemberAvatar(
                     memberId = person.member.id,

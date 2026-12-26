@@ -270,4 +270,11 @@
     <string name="already_saved">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações podem faltar.</string>
     <string name="already_saved_photo">Isto já tinha ficado guardado antes de o Loom fechar. Confirma, porque as últimas alterações e a foto podem faltar.</string>
     <string name="account_order_note">A ordem é só para este telemóvel</string>
+    <string name="search_open">Procurar despesas</string>
+    <string name="search_field">Despesa ou pessoa</string>
+    <string name="search_clear">Limpar pesquisa</string>
+    <string name="search_prompt">Encontra uma despesa antiga pelo nome ou por quem pagou. O nome de uma pessoa também encontra os seus pagamentos.</string>
+    <string name="search_nothing">Nada encontrado</string>
+    <string name="search_nothing_body">Experimenta outra palavra ou o nome de uma pessoa.</string>
+    <string name="search_you">Tu</string>
 </resources>

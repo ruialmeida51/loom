@@ -30,6 +30,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteExpenseUseCas
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DownloadReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountLedgerStreamUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountPeopleUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetAccountSpendingUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountFormUseCase
@@ -57,11 +58,13 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptU
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveSettlementUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.SearchLedgerUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SelectExpenseAccountUseCase
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.BalancesHostViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseAccountFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseDetailsScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseFormScreenViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseSearchScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpenseSplitViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ExpensesScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.MemberAccountPositionsScreenViewModel
@@ -74,6 +77,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.B
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseSearchScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseSplitViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.MemberAccountPositionsScreenViewModelContract
@@ -607,6 +611,22 @@ class HouseholdViewModelModule {
             params = params,
             getSettlementFormUseCase = getSettlementFormUseCase,
             removeSettlementUseCase = removeSettlementUseCase,
+            context = context,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [ExpenseSearchScreenViewModelContract::class])
+    fun provideExpenseSearchScreenViewModel(
+        @InjectedParam params: ExpenseSearchScreenViewModelContract.Params,
+        getAccountPeopleUseCase: GetAccountPeopleUseCase,
+        searchLedgerUseCase: SearchLedgerUseCase,
+        context: HouseholdContextDomain,
+        logManager: LogManager,
+    ): ExpenseSearchScreenViewModelContract =
+        ExpenseSearchScreenViewModel(
+            params = params,
+            getAccountPeopleUseCase = getAccountPeopleUseCase,
+            searchLedgerUseCase = searchLedgerUseCase,
             context = context,
             logManager = logManager,
         )
