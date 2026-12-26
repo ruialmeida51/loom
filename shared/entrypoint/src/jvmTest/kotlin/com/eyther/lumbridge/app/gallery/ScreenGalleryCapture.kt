@@ -283,10 +283,16 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         householdTour("dinner") { save ->
             openTile("dinner", "dinner_content")
             save("dinner")
-            onNodeWithTag("tab_week").tap()
-            save("dinner-week")
-            // At the weekend this week may have no empty day left.
-            onNodeWithTag("next_week").tap()
+            onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("more_dinners"))
+            save("dinner-more")
+            onNodeWithTag("earlier_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-earlier")
+            onNodeWithContentDescription("Back").tap()
+            awaitTag("later_dinners")
+            onNodeWithTag("later_dinners").tap()
+            awaitTag("dinner_days_content")
+            save("dinner-later")
             onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(7, DateTimeUnit.DAY)}")
                 .performScrollTo()
                 .tap()
@@ -295,7 +301,6 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("dinner-meals") { save ->
             openTile("dinner", "dinner_content")
-            onNodeWithTag("tab_week").tap()
             onNodeWithTag("dinner_content").performScrollToNode(hasTestTag("all_meals"))
             onNodeWithTag("all_meals").tap()
             awaitTag("meals_content")

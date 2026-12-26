@@ -719,24 +719,24 @@ class HouseholdViewModelModule {
 
     @KoinViewModel(binds = [DinnerScreenViewModelContract::class])
     fun provideDinnerScreenViewModel(
+        @InjectedParam params: DinnerScreenViewModelContract.Params,
         getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getShoppingStreamUseCase: GetShoppingStreamUseCase,
         getShoppingSelectionStreamUseCase: GetShoppingSelectionStreamUseCase,
         getKitchenChoicesStreamUseCase: GetKitchenChoicesStreamUseCase,
-        setIngredientAtHomeUseCase: SetIngredientAtHomeUseCase,
         planEmptyDaysUseCase: PlanEmptyDaysUseCase,
         addIngredientsToListUseCase: AddIngredientsToListUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
     ): DinnerScreenViewModelContract =
         DinnerScreenViewModel(
+            params = params,
             getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getShoppingStreamUseCase = getShoppingStreamUseCase,
             getShoppingSelectionStreamUseCase = getShoppingSelectionStreamUseCase,
             getKitchenChoicesStreamUseCase = getKitchenChoicesStreamUseCase,
-            setIngredientAtHomeUseCase = setIngredientAtHomeUseCase,
             planEmptyDaysUseCase = planEmptyDaysUseCase,
             addIngredientsToListUseCase = addIngredientsToListUseCase,
             context = context,

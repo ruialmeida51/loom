@@ -62,7 +62,7 @@ Member departures must preserve historical expenses and outstanding balances. Sw
 
 ## Delivered: what the home keeps together
 
-House holds four tiles: Dinner (tonight, the week and the home's own meals), Savings (shared goals),
+House holds four tiles: Dinner (tonight, the days after it and the home's own meals), Savings (shared goals),
 Wishlists (secret claims, chipping in, gift ideas and birthdays) and Notes, with What's new below.
 
 ## Further improvements

@@ -166,9 +166,13 @@ its own button. Removing someone stays a sheet, not a dialog, because it lists w
 Under the faces, `HouseTiles` opens what the home keeps together, two by two: each `ToneCard` says how
 its feature stands before it is opened, and says what it is for when there is nothing to tell. Add a
 tile only for a feature that works. What's new follows, with the last three things people did.
-Dinner proposes a meal for tonight until one is planned; planned days that have passed count as
-cooked, so nothing needs ticking. Ingredients already on the shopping list say so and are never added
-twice. Savings only counts: every page that takes an amount says that no money moves.
+Dinner is one page: a compact card for tonight, the six days after it, what all of them still need
+from the shop, and the ways to the meals and to other weeks. The card proposes a meal until one is
+planned, and Fill for us never replaces a day somebody planned. Earlier dinners and Plan further
+ahead open the same rows seven days at a time, so the days follow each other across a week's end.
+Planned days that have passed count as cooked, so nothing needs ticking. A recipe lists its
+ingredients; those already on the shopping list say so and are never added twice. Savings only
+counts: every page that takes an amount says that no money moves.
 Wishlists keep a secret from the person who wrote the wish. Never show, notify, log or count anything
 about claims where the owner could see it, and never let an owner's action answer differently because
 of one. Chipping in is settled inside the wish, not in Money, which everyone at home can read.
