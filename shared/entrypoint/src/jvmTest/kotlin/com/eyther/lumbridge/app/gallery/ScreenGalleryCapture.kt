@@ -285,7 +285,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("dinner")
             onNodeWithTag("tab_week").tap()
             save("dinner-week")
-            onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(2, DateTimeUnit.DAY)}")
+            // At the weekend this week may have no empty day left.
+            onNodeWithTag("next_week").tap()
+            onNodeWithTag("dinner_day_${today("Europe/Lisbon").plus(7, DateTimeUnit.DAY)}")
                 .performScrollTo()
                 .tap()
             awaitTag("save_plan")
