@@ -60,7 +60,7 @@ SHARED EXPENSES
 • Split equally, by shares, by amount or by percentage
 • Categories, receipts and recurring bills
 • Separate accounts for trips and events, in any currency
-• Balances and settling up with MB Way, Revolut or PayPal
+• Balances and settling up with MB Way, Revolut, PayPal or IBAN
 
 CHORES
 • Tasks with due dates, repeats and reminders
@@ -117,7 +117,7 @@ DESPESAS PARTILHADAS
 • Divide por igual, por partes, por valor ou por percentagem
 • Categorias, talões e contas recorrentes
 • Contas à parte para viagens e eventos, em qualquer moeda
-• Saldos e acertos de contas com MB Way, Revolut ou PayPal
+• Saldos e acertos de contas com MB Way, Revolut, PayPal ou IBAN
 
 TAREFAS
 • Tarefas com prazos, repetições e lembretes
@@ -173,7 +173,7 @@ Suggested screenshot order, which follows the description:
 2. A shared shopping list.
 3. Money: expense history with category icons.
 4. Add expense: amount, categories and the split.
-5. Balances and settle up with MB Way, Revolut or PayPal.
+5. Balances and settle up with MB Way, Revolut, PayPal or IBAN.
 6. Tasks with turns and reminders.
 7. Recurring bills.
 8. House: members and invite.

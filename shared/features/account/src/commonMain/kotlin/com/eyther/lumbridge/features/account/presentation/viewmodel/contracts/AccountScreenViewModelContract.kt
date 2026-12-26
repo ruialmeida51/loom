@@ -32,6 +32,8 @@ abstract class AccountScreenViewModelContract : LoomViewModel() {
 
     abstract fun onPaypalUsernameChanged(value: String)
 
+    abstract fun onIbanChanged(value: String)
+
     abstract fun onSavePaymentDetails()
 
     abstract fun onClosePaymentDetails()

@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.mapper
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_share_pay_me
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut
@@ -36,4 +37,5 @@ internal suspend fun PaymentHandlesDomain.payMeLines(): List<String> = listOfNot
     paypalProfileLink()?.let {
         "${getString(Res.string.pay_paypal)}: ${it.removePrefix("https://")}"
     },
+    formattedIban()?.let { "${getString(Res.string.pay_iban)}: $it" },
 )

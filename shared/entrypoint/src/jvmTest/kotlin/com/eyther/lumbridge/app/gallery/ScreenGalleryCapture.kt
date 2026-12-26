@@ -11,7 +11,9 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.test.swipeUp
@@ -201,6 +204,18 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitTag("payment_form_content")
             save("payment-form")
         },
+        householdTour("pay-back") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("settle_up").tap()
+            onAllNodesWithTag("record_payment").onFirst().tap()
+            awaitTag("payment_sender")
+            pickMember(row = "payment_sender", name = "You")
+            pickMember(row = "payment_recipient", name = "Alex")
+            onNodeWithTag("pay_iban").performScrollTo()
+            save("pay-back")
+            onNodeWithTag("pay_iban").tap()
+            save("pay-back-iban-copied")
+        },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
             onNodeWithTag("account_chip_Porto weekend").tap()
@@ -372,6 +387,15 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("edit_payment_details").performScrollTo().tap()
             awaitTag("payment_mbway")
             save("account-payment-details")
+            onNodeWithTag("payment_iban").performScrollTo()
+            onNodeWithTag("payment_iban").performTextInput("PT50 0002 0123 1234 5678 9015 4")
+            save("account-payment-details-iban")
+            onNodeWithTag("payment_iban")
+                .performTextReplacement("PT51 0002 0123 1234 5678 9015 4")
+            onNodeWithTag("save_payment_details").tap()
+            awaitText("Check your IBAN", substring = true)
+            onNodeWithText("Check your IBAN", substring = true).performScrollTo()
+            save("account-payment-details-iban-error")
         },
         householdTour("admin") { save ->
             onNodeWithTag("open_my_account").tap()
@@ -487,9 +511,14 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         waitForIdle()
     }
 
-    private fun SkikoComposeUiTest.awaitText(text: String) {
+    private fun SkikoComposeUiTest.pickMember(row: String, name: String) {
+        onNodeWithTag(row).performScrollTo().tap()
+        onNode(hasText(name) and hasAnyAncestor(hasTestTag("member_menu"))).tap()
+    }
+
+    private fun SkikoComposeUiTest.awaitText(text: String, substring: Boolean = false) {
         waitUntil(timeoutMillis = 10_000) {
-            onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
     }

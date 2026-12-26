@@ -38,6 +38,7 @@ class CommonPaymentHandlesDataSource(
                                 mbwayPhone = handles.mbwayPhone,
                                 revolutUsername = handles.revolutUsername,
                                 paypalUsername = handles.paypalUsername,
+                                iban = handles.iban,
                             ),
                         )
             }

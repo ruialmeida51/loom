@@ -92,6 +92,9 @@
     <string name="pay_mbway">MB Way</string>
     <string name="pay_mbway_copied">Number copied. In MB Way, Send money and paste it, then send %1$s</string>
     <string name="pay_mbway_number_copied">Number copied</string>
+    <string name="pay_iban">IBAN</string>
+    <string name="pay_iban_copied">IBAN copied. In your bank’s app, make a transfer, paste it and send %1$s</string>
+    <string name="pay_iban_number_copied">IBAN copied</string>
     <string name="pay_hint">After sending the money, come back and save to record the payment.</string>
     <string name="form_recurring_unchanged">Edits apply to this expense. Upcoming bills keep their existing schedule.</string>
     <string name="form_save">Save</string>

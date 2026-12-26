@@ -7,7 +7,10 @@ import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Payment details for the preview: Alex can be paid with MB Way, Revolut and PayPal. */
+/**
+ * Payment details for the preview: Alex can be paid with MB Way, Revolut, PayPal and the published
+ * example of a Portuguese IBAN.
+ */
 class DemoPaymentHandlesDataSource : PaymentHandlesDataSource {
     private val handles = MutableStateFlow(
         mapOf(
@@ -17,6 +20,7 @@ class DemoPaymentHandlesDataSource : PaymentHandlesDataSource {
                     mbwayPhone = "+351912345678",
                     revolutUsername = "alexsample",
                     paypalUsername = "AlexSample",
+                    iban = "PT50000201231234567890154",
                 ),
         ),
     )

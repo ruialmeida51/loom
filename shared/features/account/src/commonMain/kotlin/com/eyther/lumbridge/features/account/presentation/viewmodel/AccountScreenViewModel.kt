@@ -57,6 +57,7 @@ class AccountScreenViewModel(
         val mbwayPhone: String = "",
         val revolutUsername: String = "",
         val paypalUsername: String = "",
+        val iban: String = "",
     )
 
     private val inputState = MutableStateFlow(InnerInputState())
@@ -70,6 +71,7 @@ class AccountScreenViewModel(
                     mbwayPhone = input.mbwayPhone,
                     revolutUsername = input.revolutUsername,
                     paypalUsername = input.paypalUsername,
+                    iban = input.iban,
                 )
             }
         }
@@ -206,7 +208,7 @@ class AccountScreenViewModel(
         loadPaymentDetails()
     }
 
-    // Saving writes all three at once, so nothing can be typed or saved before they are here.
+    // Saving writes all of them at once, so nothing can be typed or saved before they are here.
     private fun loadPaymentDetails() {
         mutableState.update { oldState ->
             oldState.copy(
@@ -224,6 +226,7 @@ class AccountScreenViewModel(
                         mbwayPhone = handles?.mbwayPhone.orEmpty(),
                         revolutUsername = handles?.revolutUsername.orEmpty(),
                         paypalUsername = handles?.paypalUsername.orEmpty(),
+                        iban = handles?.iban.orEmpty(),
                     )
                 }
             }
@@ -266,6 +269,16 @@ class AccountScreenViewModel(
         }
     }
 
+    override fun onIbanChanged(value: String) {
+        logManager.debug(TAG, "📝 onIbanChanged()")
+
+        inputState.update { oldState ->
+            oldState.copy(
+                iban = value,
+            )
+        }
+    }
+
     override fun onClosePaymentDetails() {
         logManager.debug(TAG, "📝 onClosePaymentDetails()")
 
@@ -296,6 +309,7 @@ class AccountScreenViewModel(
                     mbwayPhone = input.mbwayPhone,
                     revolutUsername = input.revolutUsername,
                     paypalUsername = input.paypalUsername,
+                    iban = input.iban,
                 ),
             )
             mutableState.update { oldState ->

@@ -14,4 +14,5 @@ internal fun PaymentHandlesResponse.toDomain(): PaymentHandlesDomain =
         mbwayPhone = mbwayPhone,
         revolutUsername = revolutUsername,
         paypalUsername = paypalUsername,
+        iban = iban,
     )

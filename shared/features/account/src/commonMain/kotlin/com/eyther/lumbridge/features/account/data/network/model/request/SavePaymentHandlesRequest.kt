@@ -9,4 +9,5 @@ internal data class SavePaymentHandlesRequest(
     @SerialName("mbway_phone") val mbwayPhone: String?,
     @SerialName("revolut_username") val revolutUsername: String?,
     @SerialName("paypal_username") val paypalUsername: String?,
+    @SerialName("iban") val iban: String?,
 )

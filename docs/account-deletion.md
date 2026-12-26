@@ -34,7 +34,7 @@ Tables are in `public` unless a schema is named. Several have no foreign key to 
 | Where | What |
 | --- | --- |
 | `push_devices` (`loom_private.notification_deliveries` follow), `notification_preferences`, `notifications` | Phones, choices and messages sent to them. Also delete the birthday reminders others received about them: their `event_key` is `birthday:<the person's UUID>:…`. The worker removes those after 30 days |
-| `payment_handles` | MB Way phone number, Revolut and PayPal usernames |
+| `payment_handles` | MB Way phone number, Revolut and PayPal usernames, IBAN |
 | `wishlist_profiles` | Birthday, reminder choice and who may not see their list. Also take their UUID out of `hidden_from` on other people's rows |
 | `wishes` by them (`wish_claims` on those follow), `wish_claims` by them on other people's wishes | Their wishes, and what they took |
 | `gift_ideas` where they are `author_id` or `for_user_id` | Ideas they wrote, and ideas about them |
