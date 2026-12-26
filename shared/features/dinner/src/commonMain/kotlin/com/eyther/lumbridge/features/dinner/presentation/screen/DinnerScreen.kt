@@ -102,30 +102,30 @@ fun DinnerScreen(
                 onEarlier = onEarlier,
                 onLater = onLater,
             )
-            return@PullToRefreshContentContainer
+        } else {
+            DinnerWeek(
+                book = state.book,
+                people = state.people,
+                userId = state.userId,
+                today = state.today,
+                days = state.days,
+                needs = state.needs,
+                canGoBack = state.canGoBack,
+                canGoAhead = state.canGoAhead,
+                hasEmptyDays = state.emptyDays.isNotEmpty(),
+                listName = state.list?.name,
+                loading = state.loading,
+                acting = state.acting,
+                loadError = state.loadError,
+                actionError = state.actionError,
+                onRetry = viewModel::onRefresh,
+                onDismissError = viewModel::onDismissError,
+                onWeek = viewModel::onWeekMoved,
+                onAddToList = viewModel::onAddToList,
+                onDay = onPlanDay,
+                onFill = viewModel::onFillDays,
+            )
         }
-        DinnerWeek(
-            book = state.book,
-            people = state.people,
-            userId = state.userId,
-            today = state.today,
-            days = state.days,
-            needs = state.needs,
-            canGoBack = state.canGoBack,
-            canGoAhead = state.canGoAhead,
-            hasEmptyDays = state.emptyDays.isNotEmpty(),
-            listName = state.list?.name,
-            loading = state.loading,
-            acting = state.acting,
-            loadError = state.loadError,
-            actionError = state.actionError,
-            onRetry = viewModel::onRefresh,
-            onDismissError = viewModel::onDismissError,
-            onWeek = viewModel::onWeekMoved,
-            onAddToList = viewModel::onAddToList,
-            onDay = onPlanDay,
-            onFill = viewModel::onFillDays,
-        )
     }
 }
 

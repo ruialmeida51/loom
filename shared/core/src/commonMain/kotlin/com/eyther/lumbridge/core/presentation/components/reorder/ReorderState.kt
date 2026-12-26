@@ -55,10 +55,16 @@ class ReorderState internal constructor(
     internal var dragOffset: Float by mutableFloatStateOf(0f)
         private set
 
+    // How far the held item has gone on screen since it was picked up. Passing a neighbour or
+    // scrolling under it changes dragOffset but not this, so it tells which edge it was taken to.
+    internal var travelled: Float by mutableFloatStateOf(0f)
+        private set
+
     internal var viewport: LayoutCoordinates? = null
 
     // The held item keeps its lift while it settles into its place.
     private var dragging = false
+    private var pickedUpAt = 0f
     private var savedIds: List<String> by mutableStateOf(emptyList())
     private var preview: List<String>? by mutableStateOf(null)
     private val places = mutableMapOf<String, LayoutCoordinates>()
@@ -98,12 +104,15 @@ class ReorderState internal constructor(
         preview = savedIds
         heldId = id
         dragOffset = 0f
+        travelled = 0f
+        pickedUpAt = startOf(id = id)
         dragging = true
     }
 
     internal fun onDrag(amount: Float) {
         if (!dragging) return
         dragOffset += amount
+        travelled += amount
         swapPassedItems()
     }
 
@@ -122,20 +131,29 @@ class ReorderState internal constructor(
         settle()
     }
 
-    /** How many whole pixels the held item reaches past the comfortable part of the viewport. */
+    /**
+     * How many whole pixels the held item reaches past the comfortable part of the viewport, on the
+     * side it was taken to. One that was picked up out there and only trembles reaches nowhere.
+     */
     internal fun overshoot(): Float {
         val held = heldId ?: return 0f
-        val offset = dragOffset
         val bounds = viewport ?: return 0f
         val item = places[held] ?: return 0f
-        if (!dragging || !bounds.isAttached || !item.isAttached) return 0f
-        val start = bounds.localPositionOf(item, Offset.Zero).along() + offset
+        if (!dragging || !bounds.isAttached) return 0f
+        val start = pickedUpAt + travelled
         val before = start - scrollEdge
         val after = start + sizeOf(item) - sizeOf(bounds) + scrollEdge
         return when {
-            before < -1f && offset <= 0f && scrollState.canScrollBackward -> before
-            after > 1f && offset >= 0f && scrollState.canScrollForward -> after
+            travelled < -scrollStep && before < -1f && scrollState.canScrollBackward -> before
+            travelled > scrollStep && after > 1f && scrollState.canScrollForward -> after
             else -> 0f
+        }
+    }
+
+    internal suspend fun scrollWhileAtEdge() {
+        while (overshoot() != 0f) {
+            withFrameNanos {}
+            scrollTowardsEdge()
         }
     }
 
@@ -152,6 +170,8 @@ class ReorderState internal constructor(
             val before = preview ?: return
             val after = before.movedOneStep(id = held, later = later)
             if (after == null) {
+                // Nothing is left to pass: the item stays at the end, whatever the finger does.
+                travelled -= dragOffset
                 dragOffset = 0f
                 return
             }
@@ -191,6 +211,13 @@ class ReorderState internal constructor(
         dragOffset = 0f
     }
 
+    private fun startOf(id: String): Float {
+        val bounds = viewport ?: return 0f
+        val item = places[id] ?: return 0f
+        if (!bounds.isAttached || !item.isAttached) return 0f
+        return bounds.localPositionOf(item, Offset.Zero).along()
+    }
+
     private fun Offset.along(): Float = if (orientation == Orientation.Horizontal) x else y
 
     private fun sizeOf(coordinates: LayoutCoordinates): Float =
@@ -227,12 +254,7 @@ fun rememberReorderState(
     LaunchedEffect(state, state.heldId) {
         if (state.heldId == null) return@LaunchedEffect
         // Each move of the finger may reach an edge; what is there scrolls until it has been seen.
-        snapshotFlow { state.dragOffset }.collect {
-            while (state.overshoot() != 0f) {
-                withFrameNanos {}
-                state.scrollTowardsEdge()
-            }
-        }
+        snapshotFlow { state.travelled }.collect { state.scrollWhileAtEdge() }
     }
     return state
 }
