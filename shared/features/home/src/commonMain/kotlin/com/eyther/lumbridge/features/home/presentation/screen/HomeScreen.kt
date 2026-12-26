@@ -40,7 +40,7 @@ import com.eyther.lumbridge.features.home.presentation.components.HomeTiles
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HomeScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
@@ -79,8 +79,8 @@ fun HomeScreen(
             date = state.date,
             choresLeft = state.choresLeft,
             firstSteps = state.firstSteps,
-            dueToday = state.agenda.dueToday,
-            comingUp = state.agenda.comingUp,
+            dueToday = state.next.dueToday,
+            comingUp = state.next.comingUp,
             tasksLoading = state.tasksLoading,
             tasksRefreshing = state.tasksRefreshing,
             tasksError = state.tasksError,
@@ -122,8 +122,8 @@ private fun InnerHomeScreen(
     date: LocalDate,
     choresLeft: Int,
     firstSteps: ImmutableList<HomeFirstStepUi>,
-    dueToday: ImmutableList<HomeNextUi>,
-    comingUp: ImmutableList<HomeNextUi>,
+    dueToday: ImmutableList<HomeNextRowUi>,
+    comingUp: ImmutableList<HomeNextRowUi>,
     tasksLoading: Boolean,
     tasksRefreshing: Boolean,
     tasksError: TextResource?,

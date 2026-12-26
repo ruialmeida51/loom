@@ -4,8 +4,8 @@ import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
-import com.eyther.lumbridge.features.home.presentation.model.HomeAgendaUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextRowUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import kotlinx.collections.immutable.toImmutableList
@@ -23,7 +23,7 @@ private const val BILL_NOTICE_DAYS = 7
  * on a shared day they come before dinner and the bill. On a busy day the chores give way: the page
  * counts them all, while dinner and a due bill are said nowhere else.
  */
-internal fun homeAgendaUi(
+internal fun homeNextUi(
     tasks: List<TaskDomain>,
     bill: RecurringExpenseDomain?,
     dinner: DinnerBookDomain?,
@@ -32,11 +32,11 @@ internal fun homeAgendaUi(
     members: List<MemberDomain>,
     userId: String,
     currency: String,
-): HomeAgendaUi {
+): HomeNextUi {
     val chores = tasks.mapNotNull { task ->
         val row = task.toHomeUi(today = today, timeZone = timeZone, members = members)
         row.date?.let { date ->
-            HomeNextUi.Chore(
+            HomeNextRowUi.Chore(
                 task = row,
                 mine = task.assigneeId == userId,
                 takesTurns = task.takesTurns,
@@ -44,7 +44,7 @@ internal fun homeAgendaUi(
             )
         }
     }
-    val bills = listOfNotNull(bill?.toNextUi(today = today, currency = currency))
+    val bills = listOfNotNull(bill?.toNextRowUi(today = today, currency = currency))
         .filter { it.daysFromToday <= BILL_NOTICE_DAYS }
 
     val tonight = listOfNotNull(
@@ -55,7 +55,7 @@ internal fun homeAgendaUi(
     val (billsToday, billsLater) = bills.partition { it.daysFromToday <= 0 }
     val besideChores = tonight + billsToday
 
-    return HomeAgendaUi(
+    return HomeNextUi(
         dueToday = (choresToday.take(TODAY_ROWS - besideChores.size) + besideChores)
             .toImmutableList(),
         comingUp = (choresLater + billsLater)
@@ -69,18 +69,21 @@ private fun DinnerBookDomain.tonightUi(
     today: LocalDate,
     members: List<MemberDomain>,
     userId: String,
-): HomeNextUi.Dinner? {
+): HomeNextRowUi.Dinner? {
     val planned = day(today) ?: return null
     if (planned.kind != DinnerKindDomain.MEAL) return null
-    return HomeNextUi.Dinner(
+    return HomeNextRowUi.Dinner(
         title = nameOf(day = planned),
         cook = members.firstOrNull { it.id == planned.cookId },
         mine = planned.cookId == userId,
     )
 }
 
-private fun RecurringExpenseDomain.toNextUi(today: String, currency: String): HomeNextUi.Bill =
-    HomeNextUi.Bill(
+private fun RecurringExpenseDomain.toNextRowUi(
+    today: String,
+    currency: String,
+): HomeNextRowUi.Bill =
+    HomeNextRowUi.Bill(
         title = title,
         amount = MoneyDomain(minorUnits = amountMinor, currency = currency).formattedMagnitude(),
         daysFromToday = LocalDate.parse(today).daysUntil(nextOn),

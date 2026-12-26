@@ -8,8 +8,8 @@ import com.eyther.lumbridge.features.feed.presentation.mapper.toPreviewUi
 import com.eyther.lumbridge.features.feed.presentation.model.ArticlePreviewUi
 import com.eyther.lumbridge.features.home.domain.model.HomeShoppingDomain
 import com.eyther.lumbridge.features.home.presentation.mapper.homeBalanceUi
-import com.eyther.lumbridge.features.home.presentation.mapper.homeAgendaUi
-import com.eyther.lumbridge.features.home.presentation.model.HomeAgendaUi
+import com.eyther.lumbridge.features.home.presentation.mapper.homeNextUi
+import com.eyther.lumbridge.features.home.presentation.model.HomeNextUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeBalanceUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeFirstStepUi
 import com.eyther.lumbridge.features.home.presentation.model.HomeGreetingUi
@@ -74,7 +74,7 @@ data class HomeState(
     val choresLeft: Int = taskItems.orEmpty().count { task ->
         task.dueAt?.let { dueDate(dueAt = it) <= date } == true
     }
-    val agenda: HomeAgendaUi = homeAgendaUi(
+    val next: HomeNextUi = homeNextUi(
         tasks = taskItems.orEmpty(),
         bill = nextBill,
         dinner = dinner,

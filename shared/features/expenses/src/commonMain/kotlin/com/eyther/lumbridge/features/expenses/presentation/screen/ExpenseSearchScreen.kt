@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,46 +63,50 @@ fun ExpenseSearchScreen(
     val state by viewModel.state.platformCollectAsStateOnStart()
     val readerWord = stringResource(Res.string.search_you)
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
-    PullToRefreshContentContainer(
-        modifier = Modifier.imePadding(),
-        isRefreshing = state.refreshing,
-        onRefresh = viewModel::onRefresh,
-        coverContentOnRefresh = false,
-        snackbarHost = {
-            MoneySnackbar(
-                message = hostState.successMessage,
-                canUndo = hostState.undoPayment != null,
-                busy = hostState.busy,
-                onUndo = hostViewModel::onUndoSettle,
-                onDismiss = hostViewModel::onDismissFeedback,
-            )
-        },
-    ) {
-        InnerExpenseSearchScreen(
+    val listState = rememberLazyListState()
+    Column(modifier = Modifier.fillMaxSize().imePadding()) {
+        SearchField(
             query = state.query,
             onQueryChanged = { query ->
                 viewModel.onQueryChanged(query = query, readerWord = readerWord)
             },
-            days = state.days,
-            today = state.today,
-            showsPrompt = state.showsPrompt,
-            showsLoading = state.showsLoading,
-            showsNothingFound = state.showsNothingFound,
-            error = state.error,
-            onRetry = viewModel::onRefresh,
-            pagination = state.pagination,
-            onLoadMore = viewModel::onLoadMore,
-            onRetryLoadMore = viewModel::onRetryLoadMore,
-            onOpenExpense = onOpenExpense,
-            onOpenPayment = onOpenPayment,
         )
+        PullToRefreshContentContainer(
+            modifier = Modifier.weight(1f),
+            isRefreshing = state.refreshing,
+            onRefresh = viewModel::onRefresh,
+            snackbarHost = {
+                MoneySnackbar(
+                    message = hostState.successMessage,
+                    canUndo = hostState.undoPayment != null,
+                    busy = hostState.busy,
+                    onUndo = hostViewModel::onUndoSettle,
+                    onDismiss = hostViewModel::onDismissFeedback,
+                )
+            },
+        ) {
+            InnerExpenseSearchScreen(
+                listState = listState,
+                days = state.days,
+                today = state.today,
+                showsPrompt = state.showsPrompt,
+                showsLoading = state.showsLoading,
+                showsNothingFound = state.showsNothingFound,
+                error = state.error,
+                onRetry = viewModel::onRefresh,
+                pagination = state.pagination,
+                onLoadMore = viewModel::onLoadMore,
+                onRetryLoadMore = viewModel::onRetryLoadMore,
+                onOpenExpense = onOpenExpense,
+                onOpenPayment = onOpenPayment,
+            )
+        }
     }
 }
 
 @Composable
 private fun InnerExpenseSearchScreen(
-    query: String,
-    onQueryChanged: (query: String) -> Unit,
+    listState: LazyListState,
     days: ImmutableList<HistoryDayUi>,
     today: LocalDate,
     showsPrompt: Boolean,
@@ -115,43 +120,40 @@ private fun InnerExpenseSearchScreen(
     onOpenExpense: (expense: ExpenseDomain) -> Unit,
     onOpenPayment: (settlement: SettlementDomain) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        SearchField(query = query, onQueryChanged = onQueryChanged)
-        PaginatedLazyColumn(
-            modifier = Modifier.weight(1f).testTag("expense_search_content"),
-            listState = rememberLazyListState(),
-            pagination = pagination,
-            onLoadMore = onLoadMore,
-            onRetryLoadMore = onRetryLoadMore,
-            contentPadding = rootContentPadding(),
-        ) {
-            error?.let { message ->
-                item(key = "error") { RetryNotice(message = message, onRetry = onRetry) }
-            }
-            if (showsPrompt)
-                item(key = "prompt") {
-                    Text(
-                        text = stringResource(Res.string.search_prompt),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            if (showsLoading) item(key = "loading") { LoadingCard() }
-            if (showsNothingFound)
-                item(key = "nothing_found") {
-                    EmptyNotice(
-                        title = stringResource(Res.string.search_nothing),
-                        description = stringResource(Res.string.search_nothing_body),
-                    )
-                }
-            historySection(
-                days = days,
-                today = today,
-                busy = false,
-                onOpen = onOpenExpense,
-                onOpenPayment = onOpenPayment,
-            )
+    PaginatedLazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("expense_search_content"),
+        listState = listState,
+        pagination = pagination,
+        onLoadMore = onLoadMore,
+        onRetryLoadMore = onRetryLoadMore,
+        contentPadding = rootContentPadding(),
+    ) {
+        error?.let { message ->
+            item(key = "error") { RetryNotice(message = message, onRetry = onRetry) }
         }
+        if (showsPrompt)
+            item(key = "prompt") {
+                Text(
+                    text = stringResource(Res.string.search_prompt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        if (showsLoading) item(key = "loading") { LoadingCard() }
+        if (showsNothingFound)
+            item(key = "nothing_found") {
+                EmptyNotice(
+                    title = stringResource(Res.string.search_nothing),
+                    description = stringResource(Res.string.search_nothing_body),
+                )
+            }
+        historySection(
+            days = days,
+            today = today,
+            busy = false,
+            onOpen = onOpenExpense,
+            onOpenPayment = onOpenPayment,
+        )
     }
 }
 

@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalDate
 /**
  * @param accountPeople Whose names can be searched, once they are loaded.
  * @param found The matches loaded so far; null until a search has answered.
- * @param reading A search or a reload of its matches is on its way.
+ * @param searching A search or a reload of its matches is on its way.
  * @param error The search failed; matches it already had are still in [found].
  */
 data class ExpenseSearchState(
@@ -23,7 +23,7 @@ data class ExpenseSearchState(
     val query: String = "",
     val accountPeople: AccountPeopleDomain? = null,
     val found: LedgerPageDomain? = null,
-    val reading: Boolean = false,
+    val searching: Boolean = false,
     val refreshing: Boolean = false,
     val loadingMore: Boolean = false,
     val loadMoreError: TextResource? = null,
@@ -46,12 +46,12 @@ data class ExpenseSearchState(
         }
         .toHistoryDays()
     val showsPrompt: Boolean = query.isBlank()
-    val showsLoading: Boolean = !showsPrompt && reading && days.isEmpty()
-    val showsNothingFound: Boolean = !showsPrompt && !reading && found != null && days.isEmpty()
+    val showsLoading: Boolean = !showsPrompt && searching && days.isEmpty()
+    val showsNothingFound: Boolean = !showsPrompt && !searching && found != null && days.isEmpty()
     val pagination: PaginationUi = PaginationUi(
         hasMore = found?.nextCursor != null,
         loadingMore = loadingMore,
         loadMoreError = loadMoreError,
-        enabled = !reading && error == null,
+        enabled = !searching && error == null,
     )
 }

@@ -63,6 +63,25 @@ class RestoredPlaceUiTest {
         awaitLoadedDestination("settle_up_content")
     }
 
+    /** An older version kept your own profile where the others' are. */
+    @Test
+    fun yourOwnSavedProfileOpensYourAccount() = appTest {
+        onNodeWithTag("navigation_house").performClick()
+        awaitLoadedDestination("house_content")
+        onNodeWithTag("house_person_${DemoHouseholdStore.SAM}").performClick()
+        awaitLoadedDestination("member_profile")
+        app.rewriteSaved(
+            test = this,
+            old = DemoHouseholdStore.SAM,
+            new = DemoHouseholdStore.USER,
+        )
+        app.restart(test = this)
+        awaitLoadedDestination("account_content")
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("house_content")
+        onNodeWithTag("member_profile").assertDoesNotExist()
+    }
+
     @Test
     fun billsStayChosen() = appTest {
         openMoney()

@@ -59,8 +59,8 @@ class ExpenseSearchScreenViewModel(
         }
     override val state = mutableState.asStateFlow()
 
-    // Whatever is being read. A newer request cancels it, so a late answer never replaces it.
-    private var readJob: Job? = null
+    // The search on its way. A newer one cancels it, so a late answer never replaces it.
+    private var searchJob: Job? = null
 
     override fun onQueryChanged(query: String, readerWord: String) {
         logManager.debug(TAG, "📝 onQueryChanged()")
@@ -71,39 +71,49 @@ class ExpenseSearchScreenViewModel(
         this.readerWord = readerWord
         if (asksTheSame) return
 
-        readJob?.cancel()
+        searchJob?.cancel()
         if (typed.isBlank()) {
-            mutableState.update { oldState -> oldState.withoutSearch() }
+            mutableState.update { oldState ->
+                oldState.withoutOutcome().copy(
+                    found = null,
+                    searching = false,
+                )
+            }
             return
         }
-        mutableState.update { oldState -> oldState.whileReading() }
-        readJob = launch {
+        startSearching()
+        searchJob = launch {
             delay(TYPING_PAUSE_MILLIS)
-            read(keepsMatches = false)
+            showMatches(result = search(), keepsMatches = false)
         }
     }
 
     override fun onRefresh() {
         logManager.debug(TAG, "📝 onRefresh()")
 
-        if (inputState.value.isBlank() || state.value.reading) return
-        readJob?.cancel()
+        if (inputState.value.isBlank() || state.value.searching) return
+        searchJob?.cancel()
         mutableState.update { oldState ->
-            oldState.whileReading().copy(
-                accountPeople = null,
+            oldState.withoutOutcome().copy(
+                searching = true,
                 refreshing = true,
             )
         }
-        readJob = launch { read(keepsMatches = true, minimumMillis = 300L) }
+        searchJob = launch {
+            val result = delayAtLeast { search(size = sizeOnShow(), rereadsPeople = true) }
+            showMatches(result = result, keepsMatches = true)
+        }
     }
 
     override fun onContentChanged() {
         logManager.debug(TAG, "📝 onContentChanged()")
 
-        if (state.value.found?.records.isNullOrEmpty() || state.value.reading) return
-        readJob?.cancel()
-        mutableState.update { oldState -> oldState.whileReading() }
-        readJob = launch { read(keepsMatches = true) }
+        if (state.value.found?.records.isNullOrEmpty() || state.value.searching) return
+        searchJob?.cancel()
+        startSearching()
+        searchJob = launch {
+            showMatches(result = search(size = sizeOnShow()), keepsMatches = true)
+        }
     }
 
     override fun onLoadMore() {
@@ -126,23 +136,26 @@ class ExpenseSearchScreenViewModel(
                 loadMoreError = null,
             )
         }
-        readJob = launch {
+        searchJob = launch {
             val result = search(after = cursor)
             mutableState.update { oldState -> oldState.withOlder(result = result) }
         }
     }
 
-    /**
-     * Searches from the newest record again.
-     *
-     * @param keepsMatches The query is the same, so its matches stay if this fails and come back
-     *   as many as they were.
-     */
-    private suspend fun read(keepsMatches: Boolean, minimumMillis: Long = 0L) {
-        val shown = if (keepsMatches) state.value.found?.records.orEmpty().size else 0
-        val result = delayAtLeast(timeToWaitInMillis = minimumMillis) {
-            search(size = maxOf(LedgerPageDomain.PAGE_SIZE, shown))
+    private fun startSearching() {
+        mutableState.update { oldState ->
+            oldState.withoutOutcome().copy(
+                searching = true,
+            )
         }
+    }
+
+    /** Enough for a search from the newest record to bring back as many as there were. */
+    private fun sizeOnShow(): Int =
+        maxOf(LedgerPageDomain.PAGE_SIZE, state.value.found?.records.orEmpty().size)
+
+    /** @param keepsMatches The query is the same, so its matches stay if this failed. */
+    private fun showMatches(result: AppResult<Matches>, keepsMatches: Boolean) {
         val day = today(context.timeZone)
         mutableState.update { oldState ->
             oldState
@@ -156,8 +169,10 @@ class ExpenseSearchScreenViewModel(
     private suspend fun search(
         after: LedgerCursorDomain? = null,
         size: Int = LedgerPageDomain.PAGE_SIZE,
+        rereadsPeople: Boolean = false,
     ): AppResult<Matches> = safeCall {
-        val accountPeople = state.value.accountPeople
+        val knownPeople = if (rereadsPeople) null else state.value.accountPeople
+        val accountPeople = knownPeople
             ?: getAccountPeopleUseCase(accountId = params.accountId).getOrThrow()
         val page = searchLedgerUseCase(
             text = inputState.value,
@@ -170,38 +185,32 @@ class ExpenseSearchScreenViewModel(
         Matches(accountPeople = accountPeople, page = page.getOrThrow())
     }
 
-    private fun ExpenseSearchState.whileReading(): ExpenseSearchState =
+    /** Clears what the previous search left behind, except its matches. */
+    private fun ExpenseSearchState.withoutOutcome(): ExpenseSearchState =
         copy(
-            reading = true,
             refreshing = false,
             loadingMore = false,
             loadMoreError = null,
             error = null,
         )
 
-    private fun ExpenseSearchState.withoutSearch(): ExpenseSearchState =
-        whileReading().copy(
-            found = null,
-            reading = false,
-        )
-
     private fun ExpenseSearchState.withMatches(
         result: AppResult<Matches>,
         keepsMatches: Boolean,
     ): ExpenseSearchState {
-        val read = copy(
-            reading = false,
+        val answered = copy(
+            searching = false,
             refreshing = false,
         )
 
         return when (result) {
             is AppResult.Success ->
-                read.copy(
+                answered.copy(
                     accountPeople = result.value.accountPeople,
                     found = result.value.page,
                 )
             is AppResult.Failure ->
-                read.copy(
+                answered.copy(
                     found = if (keepsMatches) found else null,
                     error = result.error.toExpensesTextResource(),
                 )

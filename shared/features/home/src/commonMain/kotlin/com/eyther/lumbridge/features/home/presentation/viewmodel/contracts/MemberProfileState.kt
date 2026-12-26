@@ -23,8 +23,6 @@ data class MemberProfileState(
     val refreshing: Boolean = false,
     val loadError: TextResource? = null,
 ) {
-    val isCurrentUser: Boolean = profile?.member?.id == userId
-
     val settlements: ImmutableList<MemberSettlementUi> = profile
         ?.let { profile ->
             val names = profile.members.associate { it.id to it.name.ifBlank { null } }
@@ -41,9 +39,9 @@ data class MemberProfileState(
         .orEmpty()
         .toImmutableList()
 
-    // Ways to pay this member, offered to everyone else. When you owe them on the everyday account
-    // PayPal opens with that amount filled in; otherwise it opens their page.
-    val payOptions: PayOptionsUi? = if (profile?.handles != null && !isCurrentUser) {
+    // When you owe them on the everyday account PayPal opens with that amount filled in; otherwise
+    // it opens their page.
+    val payOptions: PayOptionsUi? = if (profile?.handles != null) {
         PayOptionsUi(
             recipientName = profile.member.name,
             handles = profile.handles,
