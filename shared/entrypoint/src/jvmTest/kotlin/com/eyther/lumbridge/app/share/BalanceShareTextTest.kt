@@ -39,6 +39,7 @@ class BalanceShareTextTest {
             mbwayPhone = "+351912345678",
             revolutUsername = "rui",
             paypalUsername = "RuiA",
+            iban = "PT50000201231234567890154",
         )
 
     @BeforeTest fun english() = Locale.setDefault(Locale.UK)
@@ -77,6 +78,7 @@ class BalanceShareTextTest {
             MB Way: +351 912 345 678
             Revolut: revolut.me/rui
             PayPal: paypal.me/RuiA
+            IBAN: PT50 0002 0123 1234 5678 9015 4
 
             Shared from Loom
             """
