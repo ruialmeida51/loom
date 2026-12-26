@@ -86,21 +86,20 @@ internal fun DinnerHost(onBack: () -> Unit) {
                     DinnerDestination.Overview,
                     DinnerDestination.Earlier,
                     DinnerDestination.Later -> {
-                        val isRoot = key == DinnerDestination.Overview
-                        val viewModel = dinnerViewModel(
-                            period = when (key) {
-                                DinnerDestination.Earlier -> DinnerPeriodUi.EARLIER
-                                DinnerDestination.Later -> DinnerPeriodUi.LATER
-                                else -> DinnerPeriodUi.NEXT
-                            },
-                        )
+                        val period = when (key) {
+                            DinnerDestination.Earlier -> DinnerPeriodUi.EARLIER
+                            DinnerDestination.Later -> DinnerPeriodUi.LATER
+                            else -> DinnerPeriodUi.NEXT
+                        }
+                        val isRoot = period == DinnerPeriodUi.NEXT
+                        val viewModel = dinnerViewModel(period = period)
                         val dinnerState by viewModel.state.platformCollectAsStateOnStart()
                         FlowScaffold(
                             title = stringResource(
-                                when (key) {
-                                    DinnerDestination.Earlier -> Res.string.toolbar_earlier_dinners
-                                    DinnerDestination.Later -> Res.string.toolbar_later_dinners
-                                    else -> Res.string.toolbar_dinner
+                                when (period) {
+                                    DinnerPeriodUi.NEXT -> Res.string.toolbar_dinner
+                                    DinnerPeriodUi.EARLIER -> Res.string.toolbar_earlier_dinners
+                                    DinnerPeriodUi.LATER -> Res.string.toolbar_later_dinners
                                 },
                             ),
                             onBack = if (isRoot) onBack else navigator::goBack,

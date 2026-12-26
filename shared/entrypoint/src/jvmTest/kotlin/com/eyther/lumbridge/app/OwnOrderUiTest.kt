@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -91,6 +92,50 @@ class OwnOrderUiTest {
         }
 
     @Test
+    fun aPillHeldStillAtAnEdgeTravelsToTheEndOfTheRowAndBack() =
+        runSkikoComposeUiTest(size = Size(320f, 760f)) {
+            openShoppingWithLists(*MANY_LISTS)
+            val first = MANY_LISTS.first()
+            val others = MANY_LISTS.drop(1) + "Groceries"
+
+            onNodeWithTag("list_chip_$first").performScrollTo().performTouchInput {
+                hold()
+                repeat(times = DRAG_STEPS) { moveBy(Offset(x = 260f / DRAG_STEPS, y = 0f)) }
+            }
+            waitUntil(timeoutMillis = 10_000) { listPills() == others + first }
+            // The finger has not moved off the pill, so the same one goes all the way back.
+            onNodeWithTag("list_chip_$first").performTouchInput {
+                repeat(times = DRAG_STEPS) { moveBy(Offset(x = -290f / DRAG_STEPS, y = 0f)) }
+            }
+            waitUntil(timeoutMillis = 10_000) { listPills() == listOf(first) + others }
+            onNodeWithTag("list_chip_$first").performTouchInput { up() }
+            waitForIdle()
+            assertEquals(listOf(first) + others, listPills())
+        }
+
+    @Test
+    fun aRowHeldStillAtTheEdgeOfALongSheetTravelsToItsEnd() =
+        runSkikoComposeUiTest(size = Size(320f, 560f)) {
+            openShoppingWithLists(*MANY_LISTS)
+            val first = MANY_LISTS.first()
+            val others = MANY_LISTS.drop(1) + "Groceries"
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Your lists").performClick()
+            waitForIdle()
+
+            onNodeWithTag("reorder_list_$first").performTouchInput {
+                down(center)
+                repeat(times = DRAG_STEPS) { moveBy(Offset(x = 0f, y = 420f / DRAG_STEPS)) }
+            }
+            waitUntil(timeoutMillis = 10_000) {
+                tagged("list_actions_", down) == others + first
+            }
+            onNodeWithTag("reorder_list_$first").performTouchInput { up() }
+            waitForIdle()
+            assertEquals(others + first, tagged("list_actions_", down))
+        }
+
+    @Test
     fun aHeldAccountPillIsDraggedAndCanBeMovedWithoutDragging() =
         runSkikoComposeUiTest(size = PHONE) {
             startApp()
@@ -132,7 +177,7 @@ class OwnOrderUiTest {
         onNodeWithTag("navigation_shopping").performClick()
         awaitLoadedDestination("shopping_content")
         names.forEach { name ->
-            onNodeWithTag("shopping_new_list").performClick()
+            onNodeWithTag("shopping_new_list").performScrollTo().performClick()
             onNodeWithText("Name").performTextInput(name)
             onNodeWithTag("save_shopping_list").performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -196,6 +241,8 @@ class OwnOrderUiTest {
 
     private companion object {
         val PHONE = Size(440f, 900f)
+        // Before Groceries in the alphabet, so the household's own list starts out last.
+        val MANY_LISTS = arrayOf("Attic", "Baby", "Camping", "Dog", "Easter", "Farm", "Garden")
         const val DRAG_STEPS = 20
         const val TRIP = "account_chip_Porto weekend"
     }

@@ -7,8 +7,8 @@ import kotlinx.datetime.plus
 
 internal const val WEEK_DAYS = 7
 
-internal fun LocalDate.daysOfWeek(): List<LocalDate> =
-    List(WEEK_DAYS) { index -> plus(index, DateTimeUnit.DAY) }
+internal fun sevenDaysFrom(first: LocalDate): List<LocalDate> =
+    List(WEEK_DAYS) { index -> first.plus(index, DateTimeUnit.DAY) }
 
 /** The seven days of a page, [weeksMoved] weeks before or after the ones it opens on. */
 internal fun DinnerPeriodUi.daysFrom(today: LocalDate, weeksMoved: Int): List<LocalDate> {
@@ -17,5 +17,5 @@ internal fun DinnerPeriodUi.daysFrom(today: LocalDate, weeksMoved: Int): List<Lo
         DinnerPeriodUi.EARLIER -> weeksMoved - 1
         DinnerPeriodUi.LATER -> weeksMoved + 1
     }
-    return today.plus(weeksAway, DateTimeUnit.WEEK).daysOfWeek()
+    return sevenDaysFrom(first = today.plus(weeksAway, DateTimeUnit.WEEK))
 }
