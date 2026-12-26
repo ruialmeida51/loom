@@ -177,6 +177,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("shopping-lists") { save ->
             open("shopping", "shopping_content")
+            onNodeWithTag("shopping_new_list").tap()
+            onNodeWithText("Name").performTextInput("Pharmacy")
+            onNodeWithTag("save_shopping_list").tap()
             onNodeWithTag("manage_lists").tap()
             save("shopping-lists")
         },
@@ -215,6 +218,12 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("pay-back")
             onNodeWithTag("pay_iban").tap()
             save("pay-back-iban-copied")
+        },
+        householdTour("money-accounts") { save ->
+            open("money", "expenses_content")
+            onNodeWithTag("balances_actions").tap()
+            onNodeWithText("All accounts").tap()
+            save("money-accounts")
         },
         householdTour("money-trip") { save ->
             open("money", "expenses_content")
