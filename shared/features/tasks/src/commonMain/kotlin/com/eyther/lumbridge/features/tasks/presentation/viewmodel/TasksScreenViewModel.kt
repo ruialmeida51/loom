@@ -223,7 +223,13 @@ class TasksScreenViewModel(
         showCurrentDay()
         val waiting = savedDraft.waitingRecord
         when {
-            waiting == null -> addTask(id = newId(), date = plannedDay())
+            // Under one person's plan, a chore starts as theirs, or saving it would hide it.
+            waiting == null ->
+                addTask(
+                    id = newId(),
+                    date = plannedDay(),
+                    assigneeId = state.value.personId,
+                )
             // What was typed before the app was closed comes first.
             waiting.isNew -> restoreForm(items = state.value.items)
             else -> loadWaitingRecord()
@@ -262,11 +268,15 @@ class TasksScreenViewModel(
         editTask(task = task)
     }
 
-    private fun addTask(id: String, date: LocalDate?) {
+    private fun addTask(id: String, date: LocalDate?, assigneeId: String?) {
         openForm(
             id = id,
             task = null,
-            initial = InnerInputState(date = date, hasDueDate = date != null),
+            initial = InnerInputState(
+                date = date,
+                hasDueDate = date != null,
+                assigneeId = assigneeId,
+            ),
         )
     }
 
@@ -297,9 +307,13 @@ class TasksScreenViewModel(
         val task = items.firstOrNull { it.id == waiting.id }
         when {
             task != null -> editTask(task = task)
-            // The day it was being added to stays the one the form starts from.
+            // The day and the person it was being added to stay the ones the form starts from.
             waiting.isNew ->
-                addTask(id = waiting.id, date = if (kept?.hasDueDate == true) kept.date else null)
+                addTask(
+                    id = waiting.id,
+                    date = if (kept?.hasDueDate == true) kept.date else null,
+                    assigneeId = kept?.assigneeId,
+                )
         }
     }
 

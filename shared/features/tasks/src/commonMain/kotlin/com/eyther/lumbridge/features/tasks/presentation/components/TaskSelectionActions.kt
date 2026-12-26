@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
-import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
@@ -55,7 +55,7 @@ internal fun TaskSelectionActions(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
-            LoomSecondaryButton(
+            LoomButton(
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("tasks_mark_done"),
                 text = stringResource(Res.string.tasks_mark_done),
                 enabled = canComplete,
@@ -70,7 +70,6 @@ internal fun TaskSelectionActions(
                     stringResource(Res.string.tasks_delete_selected, count)
                 },
                 enabled = count > 0 && !completing,
-                filled = true,
                 onClick = onRemove,
             )
         }

@@ -10,8 +10,16 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
+
+private const val DAYS_AHEAD = 7
+
+/** Today and the seven days after it, which Coming up covers wherever the calendar ends. */
+internal fun LocalDate.weekAhead(): ClosedRange<LocalDate> =
+    this..plus(DatePeriod(days = DAYS_AHEAD))
 
 /**
  * Lays open [chores] out around the [selected] day. They arrive soonest first. With a
@@ -52,8 +60,10 @@ internal fun planUi(
     val otherDays = open
         .filter { it.day?.date != selected }
         .sortedBy { it.day?.date }
+    val weekAhead = today.weekAhead()
     val otherComing = others
-        .filter { it.day?.date in shown && !it.isBeforeToday() }
+        .filter { item -> item.day?.date?.let { it in shown || it in weekAhead } == true }
+        .filterNot { it.isBeforeToday() }
         .distinctBy { if (it is PlanItemUi.Bill) it.billId else it.key }
         .filter { it.day?.date != selected }
 

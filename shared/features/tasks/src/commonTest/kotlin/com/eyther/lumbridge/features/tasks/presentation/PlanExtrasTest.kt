@@ -20,7 +20,9 @@ import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlanExtrasTest {
@@ -62,7 +64,7 @@ class PlanExtrasTest {
             listOf("chore-oven", "dinner-2026-12-22", "bill-rent-2026-12-22"),
             state.plan.onDay.keys,
         )
-        // Yesterday's dinner is over, and the water bill is beyond the week on show.
+        // Yesterday's dinner is over, and the water bill is more than a week away.
         assertEquals(
             listOf(
                 "dinner-2026-12-23",
@@ -73,6 +75,39 @@ class PlanExtrasTest {
             state.plan.comingUp.keys,
         )
         assertTrue(state.plan.overdue.isEmpty())
+    }
+
+    @Test
+    fun onASundayComingUpStillReachesIntoTheNextWeek() {
+        val sunday = LocalDate(2026, 12, 27)
+        val dinners = listOf(28, 29).map { dinnerFixture(LocalDate(2026, 12, it), cookId = "you") } +
+            listOf(3, 4).map { dinnerFixture(LocalDate(2027, 1, it), cookId = "you") }
+        val weekend = state.copy(
+            items = emptyList(),
+            dinnerBook = DinnerBookDomain(days = dinners),
+            bills = listOf(
+                billFixture(id = "rent", nextOn = LocalDate(2026, 12, 28)),
+                billFixture(id = "water", nextOn = LocalDate(2027, 1, 4)),
+            ),
+            today = sunday.toString(),
+            selectedDay = sunday,
+            anchorDay = sunday,
+        )
+        val weekAhead = listOf(
+            "dinner-2026-12-28",
+            "bill-rent-2026-12-28",
+            "dinner-2026-12-29",
+            "dinner-2027-01-03",
+        )
+        assertEquals(sunday, weekend.plan.calendar.weeks.single().last().date)
+        assertEquals(LocalDate(2026, 12, 21), weekend.planDates.start)
+        assertEquals(LocalDate(2027, 1, 3), weekend.planDates.endInclusive)
+        assertEquals(weekAhead, weekend.plan.comingUp.keys)
+
+        // Looking back a month takes nothing away from it.
+        val november = weekend.copy(anchorDay = LocalDate(2026, 11, 10))
+        assertEquals(LocalDate(2027, 1, 3), november.planDates.endInclusive)
+        assertEquals(weekAhead, november.plan.comingUp.keys)
     }
 
     @Test
@@ -138,7 +173,7 @@ class PlanExtrasTest {
             runCurrent()
             val week = model.state.value.plan.calendar.weeks.single()
             assertEquals(
-                listOf(week.first().date to week.last().date),
+                listOf(week.first().date to today.plus(DatePeriod(days = 7))),
                 extras.askedDates.map { it?.start to it?.endInclusive },
             )
             assertEquals(

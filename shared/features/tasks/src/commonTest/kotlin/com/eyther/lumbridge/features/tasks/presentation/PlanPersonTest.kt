@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
+import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskBatchFixtureDataSource
@@ -35,6 +36,33 @@ class PlanPersonTest {
             runCurrent()
             assertEquals("alex", model.state.value.personId)
             assertEquals(setOf("oven"), model.state.value.shownIds)
+        }
+
+    @Test
+    fun aChoreAddedUnderSomebodysPlanStartsAsTheirsAndStaysInSight() =
+        runTasksTest(source, members = home) { model, _ ->
+            model.onAddRequested()
+            runCurrent()
+            assertNull(model.state.value.assigneeId)
+            model.onFormClosed()
+
+            model.onPersonSelected("alex")
+            model.onAddRequested()
+            runCurrent()
+            assertEquals("alex", model.state.value.assigneeId)
+            model.onTitleChanged("Clean the fridge")
+            model.onSaveTask()
+            runCurrent()
+            val added = source.addedTasks.single()
+            assertEquals("alex", added.assigneeId)
+            source.items.value = AppResult.Success(listOf(added))
+            runCurrent()
+            assertTrue(added.id in model.state.value.shownIds)
+
+            model.onAddRequested()
+            model.onAssigneeChanged(null)
+            runCurrent()
+            assertNull(model.state.value.assigneeId)
         }
 
     @Test

@@ -24,6 +24,7 @@ import com.eyther.lumbridge.features.tasks.generated.resources.ui_cancel
 import com.eyther.lumbridge.features.tasks.presentation.mapper.planUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toDateUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toPlanItems
+import com.eyther.lumbridge.features.tasks.presentation.mapper.weekAhead
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.ImmutableList
@@ -192,10 +193,12 @@ data class TasksState(
     val canCompleteSelection: Boolean = selectedTasks.any { !it.completed }
     val selectionBusy: Boolean = completingSelection || deleting
 
-    // The days dinners are asked for: those the calendar shows, and the chosen one.
+    // The days dinners are asked for: those the calendar shows, the chosen one and the week ahead.
     private val shownDates = calendarDates(anchor = anchorDay, expanded = monthOpen)
-    val planDates: ClosedRange<LocalDate> = minOf(shownDates.first(), selectedDay)..
-        maxOf(shownDates.last(), selectedDay)
+    private val weekAhead = LocalDate.parse(today).weekAhead()
+    private val firstDate = minOf(shownDates.first(), selectedDay, weekAhead.start)
+    private val lastDate = maxOf(shownDates.last(), selectedDay, weekAhead.endInclusive)
+    val planDates: ClosedRange<LocalDate> = firstDate..lastDate
 
     val plan: PlanUi = planUi(
         chores = rows.filterNot { it.task.completed },
