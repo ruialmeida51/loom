@@ -43,7 +43,7 @@ internal class ExpenseFormFixtureViewModel(
 
     override fun onRepeatsChanged(value: Boolean) = Unit
 
-    override fun onBillShownAgain() = Unit
+    override fun onContentChanged() = Unit
 
     override fun onEntryCurrencyChanged(code: String) = Unit
 

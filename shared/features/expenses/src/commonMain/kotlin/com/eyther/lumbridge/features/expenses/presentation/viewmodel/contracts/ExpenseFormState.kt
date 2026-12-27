@@ -118,9 +118,9 @@ data class ExpenseFormState(
 
     val canRepeat: Boolean = !busy && !receiptPending && repeatRefusal == null
 
-    // What saving does to the bill it has already.
+    // What saving does to its regular bill, if it has one.
     private val billNote: TextResource? = when {
-        repeats == expense?.repeats -> null
+        billId == null || repeats == expense?.repeats -> null
         repeats -> TextResource.Resource(Res.string.form_repeat_resumes)
         else -> TextResource.Resource(Res.string.form_repeat_pauses)
     }

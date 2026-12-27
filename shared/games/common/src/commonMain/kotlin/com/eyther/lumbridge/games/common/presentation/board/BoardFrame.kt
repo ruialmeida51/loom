@@ -31,8 +31,6 @@ internal class BoardFrame(
     fun toBoard(pixel: Offset): Offset =
         Offset(x = (pixel.x - left) / unit, y = (pixel.y - top) / unit)
 
-    fun toScreen(at: Offset): Offset = Offset(x = at.x * unit + left, y = at.y * unit + top)
-
     fun place(transform: DrawTransform) = with(transform) {
         translate(left = left, top = top)
         scale(scaleX = unit, scaleY = unit, pivot = Offset.Zero)

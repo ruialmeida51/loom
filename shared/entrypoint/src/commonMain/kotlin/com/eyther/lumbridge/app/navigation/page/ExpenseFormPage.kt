@@ -45,7 +45,7 @@ internal fun ExpenseFormPage(
         )
     }
     val formState by viewModel.state.platformCollectAsStateOnStart()
-    LaunchedEffect(contentRevision) { viewModel.onBillShownAgain() }
+    LaunchedEffect(contentRevision) { viewModel.onContentChanged() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.EXPENSE_FORM)
     val controller = rememberBottomSheetController()
     RegisterExpenseFormBottomSheets(controller = controller, viewModel = viewModel)

@@ -12,9 +12,10 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 /**
  * One housemate as the household sees them: who they are, how they like to be paid, where they
  * stand on the everyday account (the one Home shows) and the tasks waiting on them.
- * [handles] is null when they share no payment details.
+ * [handles] is null when they share no payment details, or when [handlesError] says why they could
+ * not be read.
  *
- * @param handlesError Why their payment details could not be read; null once they were.
+ * @param handlesError Null once their payment details were read.
  * @param members Everyone in the household, to name the other side of each repayment.
  */
 data class MemberProfileDomain(

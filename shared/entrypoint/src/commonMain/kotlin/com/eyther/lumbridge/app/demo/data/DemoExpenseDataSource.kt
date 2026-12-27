@@ -3,6 +3,7 @@ package com.eyther.lumbridge.app.demo.data
 import com.eyther.lumbridge.core.domain.errors.requireDomain
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -18,7 +19,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.MonthSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
-import com.eyther.lumbridge.core.domain.today
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -164,8 +164,9 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         val billId = store.expenses.value.firstOrNull { it.id == expense.id }?.billId
         val bill = liveBill(id = billId)
         if (bill != null) {
+            val changed = bill.repeating(on = repeats, today = today(store.context.timeZone))
             store.recurring.update { rules ->
-                rules.map { if (it.id == bill.id) it.repeating(on = repeats) else it }
+                rules.map { if (it.id == bill.id) changed else it }
             }
         }
         val newBillId = if (bill == null && repeats) addBill(expense) else null
@@ -188,22 +189,22 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
     private fun addBill(expense: ExpenseDomain): String {
         val date = expense.occurredOn
         val bill = RecurringExpenseDomain(
-            newId(),
-            expense.title,
-            expense.amountMinor,
-            expense.paidBy,
-            expense.category,
-            MonthlyRecurrenceDomain.resumeOn(
+            id = newId(),
+            title = expense.title,
+            amountMinor = expense.amountMinor,
+            paidBy = expense.paidBy,
+            category = expense.category,
+            nextOn = MonthlyRecurrenceDomain.resumeOn(
                 nextOn = MonthlyRecurrenceDomain.nextAfter(date, date.day),
                 today = today(store.context.timeZone),
                 anchorDay = date.day,
             ),
-            date.day,
-            true,
-            false,
-            store.context.userId,
-            1,
-            expense.shares,
+            anchorDay = date.day,
+            active = true,
+            cancelled = false,
+            createdBy = store.context.userId,
+            version = 1,
+            shares = expense.shares,
             accountId = expense.accountId,
             splitMethod = expense.splitMethod,
             splitValues = expense.splitValues,
@@ -211,21 +212,6 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
         store.recurring.update { it + bill }
         return bill.id
     }
-
-    private fun RecurringExpenseDomain.repeating(on: Boolean): RecurringExpenseDomain =
-        copy(
-            active = on,
-            version = version + 1,
-            nextOn = if (on) {
-                MonthlyRecurrenceDomain.resumeOn(
-                    nextOn = nextOn,
-                    today = today(store.context.timeZone),
-                    anchorDay = anchorDay,
-                )
-            } else {
-                nextOn
-            },
-        )
 
     private fun liveBill(id: String?): RecurringExpenseDomain? =
         store.recurring.value.firstOrNull { it.id == id && !it.cancelled }

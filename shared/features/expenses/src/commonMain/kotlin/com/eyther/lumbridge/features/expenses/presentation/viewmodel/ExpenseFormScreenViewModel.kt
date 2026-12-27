@@ -655,7 +655,7 @@ class ExpenseFormScreenViewModel(
                             amountMinor = amountMinor,
                             selection = input.split,
                         ),
-                        // What an edit does to its repeating goes beside it.
+                        // An edit keeps it: what it changes goes in `repeats` below.
                         recurring = before?.recurring ?: input.repeats,
                         original = entered.original(),
                         accountId = account.id,
@@ -666,7 +666,7 @@ class ExpenseFormScreenViewModel(
                     )
                     saveExpenseUseCase(
                         expense = expense,
-                        repeats = input.newRepeats(before = before),
+                        repeats = input.repeatChange(before = before),
                     )
                         .getOrThrow()
                     if (photo != null)
@@ -713,13 +713,13 @@ class ExpenseFormScreenViewModel(
         }
     }
 
-    override fun onBillShownAgain() {
-        logManager.debug(TAG, "📝 onBillShownAgain()")
+    override fun onContentChanged() {
+        logManager.debug(TAG, "📝 onContentChanged()")
 
         val before = state.value.expense ?: return
         launch {
             val result = getExpenseUseCase(id = before.id, accountId = before.accountId)
-            // What is shown stays, and saving still checks it.
+            // If it can't be read, the form stays as it is, and the server still checks the save.
             val now = result.getOrNull()
             if (now == null) return@launch
             inputState.update { oldState ->
@@ -731,6 +731,7 @@ class ExpenseFormScreenViewModel(
             mutableState.update { oldState ->
                 oldState.copy(
                     expense = oldState.expense?.copy(
+                        recurring = now.recurring,
                         billId = now.billId,
                         repeats = now.repeats,
                         managesBill = now.managesBill,
@@ -895,7 +896,7 @@ class ExpenseFormScreenViewModel(
     }
 
     /** What an edit changes about the repeating; null when it stays as it was, or is new. */
-    private fun InnerInputState.newRepeats(before: ExpenseDomain?): Boolean? =
+    private fun InnerInputState.repeatChange(before: ExpenseDomain?): Boolean? =
         if (before == null || before.repeats == repeats) null else repeats
 
     private fun newInput(data: ExpenseFormDomain): InnerInputState =

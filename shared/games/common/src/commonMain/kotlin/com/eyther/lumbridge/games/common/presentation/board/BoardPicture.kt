@@ -13,11 +13,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 fun BoardPicture(
     playArea: PlayArea,
     modifier: Modifier = Modifier,
-    margins: BoardMargins = BoardMargins(),
     draw: DrawScope.(area: Rect) -> Unit,
 ) {
     Canvas(modifier.clipToBounds()) {
-        val frame = boardFrame(screen = size, playArea = playArea, margins = margins)
+        val frame = boardFrame(screen = size, playArea = playArea, margins = BoardMargins())
         withTransform(transformBlock = frame::place) { draw(frame.area) }
     }
 }

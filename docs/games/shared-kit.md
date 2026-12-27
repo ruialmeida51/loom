@@ -29,7 +29,6 @@ Grown-up characters in a colourful house. They have debts, exes and opinions, an
 | Big Bun, the Left Sock | His muscle, and a divorced sock who still carries the photograph | `big_bun`, `left_sock` |
 | The ghost of room 6 | Died on stage and still does two shows a night | `ghost` |
 | Fátima | The fishmonger, with a cleaver, in good boots | `monger` |
-| Sir Badger | Scars, an eyepatch and an axe | `paws_big` |
 
 The keys are older than the names and stay, because saves use them. `<key>_full` in `cast.txt` is a large portrait for story pages and choices. The plain key is the small one for boards.
 

@@ -23,7 +23,6 @@ fun FloatingAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    main: Boolean = false,
 ) {
     val colours = MaterialTheme.colorScheme
     Surface(
@@ -33,8 +32,8 @@ fun FloatingAction(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = if (main) colours.primary else colours.surfaceContainerLow,
-        contentColor = if (main) colours.onPrimary else colours.onSurface,
+        color = colours.surfaceContainerLow,
+        contentColor = colours.onSurface,
         shadowElevation = 3.dp,
     ) {
         Box(

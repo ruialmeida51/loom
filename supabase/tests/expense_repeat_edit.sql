@@ -228,6 +228,34 @@ begin
 end;
 $$;
 
+-- Alex hands the expense to somebody else and lets it repeat, and the answer is lost: sent again, it
+-- is still answered.
+do $$
+declare
+    home uuid := current_setting('loom.rp.home')::uuid;
+    you uuid := '00000000-0000-4000-8000-000000000e01';
+    alex uuid := '00000000-0000-4000-8000-000000000e02';
+    hoover uuid := '00000000-0000-4000-8000-000000000e41';
+    v integer;
+begin
+    set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000e01';
+    perform public.save_account_expense(p_id => hoover, p_household_id => home, p_account_id => home,
+        p_title => 'Hoover', p_amount_minor => 1000, p_paid_by => alex, p_category => 'Other',
+        p_occurred_on => current_date, p_recurring => false,
+        p_shares => jsonb_build_object(you::text, 1000), p_version => 0,
+        p_split_method => 'equal', p_split_values => '{}'::jsonb);
+    set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000e02';
+    for v in 1..2 loop
+        perform public.save_expense_and_set_repeat(p_id => hoover, p_household_id => home, p_account_id => home,
+            p_title => 'Hoover', p_amount_minor => 1000, p_paid_by => you, p_category => 'Other',
+            p_occurred_on => current_date, p_repeats => true,
+            p_shares => jsonb_build_object(you::text, 1000), p_version => 1,
+            p_split_method => 'equal', p_split_values => '{}'::jsonb);
+    end loop;
+    assert (select count(*) from public.recurring_expenses where title = 'Hoover') = 1, 'There is one bill';
+end;
+$$;
+
 -- An expense stays in the activity when it became a bill later on.
 reset role;
 update public.recurring_expenses set created_at = created_at + interval '1 minute'

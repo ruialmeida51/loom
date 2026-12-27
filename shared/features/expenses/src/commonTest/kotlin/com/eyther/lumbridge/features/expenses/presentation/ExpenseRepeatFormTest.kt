@@ -96,15 +96,29 @@ class ExpenseRepeatFormTest {
         edit(expense = bill) { fixture, viewModel ->
             viewModel.onTitleChanged("Rent and garage")
             fixture.loadedExpense = bill.copy(repeats = false)
-            viewModel.onBillShownAgain()
+            viewModel.onContentChanged()
             runCurrent()
             assertFalse(viewModel.state.value.repeats)
             assertEquals("Rent and garage", viewModel.state.value.title)
 
             fixture.loadedExpense = bill.copy(billId = null, repeats = false)
-            viewModel.onBillShownAgain()
+            viewModel.onContentChanged()
             runCurrent()
             assertNull(viewModel.state.value.billId)
+        }
+
+    /** The save went through but its answer was lost, so the next one has to say the same. */
+    @Test
+    fun aBillThatAppearsMeanwhileIsKnownWhenSaving() =
+        edit(expense = rent) { fixture, viewModel ->
+            viewModel.onRepeatsChanged(true)
+            fixture.loadedExpense = bill
+            viewModel.onContentChanged()
+            runCurrent()
+            viewModel.onSave()
+            runCurrent()
+            assertEquals(true, fixture.saved?.recurring)
+            assertNull(fixture.savedRepeats)
         }
 
     @Test

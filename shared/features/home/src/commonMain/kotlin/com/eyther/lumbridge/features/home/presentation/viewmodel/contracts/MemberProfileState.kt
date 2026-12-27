@@ -56,7 +56,7 @@ data class MemberProfileState(
         null
     }
 
-    // Said instead of that they share none, when nobody knows.
+    // Shown in place of "nothing added yet" when the details could not be read.
     val paymentError: TextResource? = profile?.handlesError?.toTextResource()
 
     val tasks: ImmutableList<HomeTaskUi> = profile

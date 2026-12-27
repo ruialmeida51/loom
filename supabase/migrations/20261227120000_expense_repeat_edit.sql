@@ -38,6 +38,35 @@ language sql immutable set search_path = '' as $$
         as this_month) dates;
 $$;
 
+-- The same as before, with the next day worked out in one place.
+create or replace function loom_private.control_recurring_expense(p_household_id uuid, p_id uuid, p_action text, p_version bigint)
+returns public.recurring_expenses language plpgsql security definer set search_path = '' as $$
+declare row public.recurring_expenses; v_today date;
+begin
+    perform 1 from public.households where id = p_household_id for update;
+    if auth.uid() is null or not loom_private.is_member(p_household_id) then raise exception 'expenses.message_household_access_denied'; end if;
+    select * into row from public.recurring_expenses where id=p_id and household_id=p_household_id for update;
+    if not found or row.deleted_at is not null then raise exception 'expenses.message_this_recurring_expense_no_longer_exists'; end if;
+    if auth.uid() not in(row.created_by,row.paid_by) and not loom_private.is_owner(p_household_id) then raise exception 'expenses.message_only_the_payer_creator_or_household_owner_can_manage'; end if;
+    if p_action is null or p_action not in('pause','resume','cancel') or p_version is null then raise exception 'expenses.message_choose_a_valid_schedule_action'; end if;
+    if p_action='cancel' and row.cancelled_at is not null or p_action='pause' and not row.active and row.cancelled_at is null or p_action='resume' and row.active then return row; end if;
+    if row.cancelled_at is not null then raise exception 'expenses.message_a_cancelled_schedule_cannot_be_resumed'; end if;
+    if row.version<>p_version then raise exception 'expenses.message_this_schedule_changed_refresh_and_try_again'; end if;
+    if p_action='resume' and exists(select 1 from public.expense_accounts where id=row.account_id and archived) then raise exception 'expenses.account_archived'; end if;
+    if p_action='resume' and exists(
+        select 1 from public.expense_account_guests g
+        where g.account_id=row.account_id and g.removed_at is not null
+            and (g.id=row.paid_by or row.shares ? g.id::text)
+    ) then raise exception 'expenses.message_all_participants_must_be_current_household_members'; end if;
+    if p_action='resume' then
+        select (now() at time zone time_zone)::date into v_today from public.households where id=p_household_id;
+        if row.next_on<=v_today then row.next_on:=loom_private.next_day_after(v_today,row.anchor_day); end if;
+    end if;
+    update public.recurring_expenses set active=(p_action='resume'),cancelled_at=case when p_action='cancel' then now() else null end,next_on=row.next_on where id=p_id returning * into row;
+    return row;
+end;
+$$;
+
 -- Saves an edit and starts or stops the repeating with it, or does neither. Stopping pauses the
 -- bill, so starting again carries on with the same one. A new bill starts after today: the months
 -- since an older expense may have been written down by hand.
@@ -49,7 +78,7 @@ create function loom_private.save_expense_and_set_repeat(p_id uuid, p_household_
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
     v_expense public.expenses;
-    v_rule uuid;
+    v_bill_id uuid;
     v_bill public.recurring_expenses;
     v_day integer := extract(day from p_occurred_on);
     v_today date;
@@ -67,23 +96,15 @@ begin
     end if;
     select * into v_expense from public.expenses
         where id = p_id and household_id = p_household_id and account_id = p_account_id;
-    if not found or v_expense.voided_at is not null then
-        raise exception 'expenses.record_changed';
-    end if;
-    -- An edit sent again is answered below before this is asked, and here it could still start a bill.
-    if auth.uid() not in (v_expense.created_by, v_expense.paid_by)
-        and not loom_private.is_owner(p_household_id) then
-        raise exception 'expenses.account_access_denied';
-    end if;
-    v_rule := v_expense.recurring_rule_id;
-    -- Checks that it is still the version that was read, and everything about the amount.
+    v_bill_id := v_expense.recurring_rule_id;
+    -- Checks who may, that it is still the version that was read, and everything about the amount.
     perform loom_private.save_account_expense(p_id, p_household_id, p_account_id, p_title,
-        p_amount_minor, p_paid_by, p_category, p_occurred_on, v_rule is not null, p_shares,
+        p_amount_minor, p_paid_by, p_category, p_occurred_on, v_bill_id is not null, p_shares,
         p_version, p_split_method, p_split_values, p_original_currency, p_original_amount_minor,
         p_exchange_rate);
 
     select * into v_bill from public.recurring_expenses
-        where id = v_rule and deleted_at is null and cancelled_at is null for update;
+        where id = v_bill_id and deleted_at is null and cancelled_at is null for update;
     if found then
         -- Sent again, it is as it should be already and nothing happens.
         perform loom_private.control_recurring_expense(p_household_id, v_bill.id,
@@ -91,6 +112,12 @@ begin
         return p_id;
     end if;
     if not p_repeats then return p_id; end if;
+
+    -- save_account_expense answers an edit that is sent again before it asks who sends it.
+    if auth.uid() not in (v_expense.created_by, v_expense.paid_by)
+        and not loom_private.is_owner(p_household_id) then
+        raise exception 'expenses.account_access_denied';
+    end if;
 
     -- Somebody who has left can stay in an old expense, but not in a new bill.
     if exists(
@@ -110,8 +137,8 @@ begin
         category, shares, anchor_day, next_on, created_by, split_method, split_values)
     values (p_household_id, p_account_id, trim(p_title), p_amount_minor, p_paid_by, p_category,
         p_shares, v_day, v_next, auth.uid(), p_split_method, p_split_values)
-    returning id into v_rule;
-    update public.expenses set recurring_rule_id = v_rule where id = p_id;
+    returning id into v_bill_id;
+    update public.expenses set recurring_rule_id = v_bill_id where id = p_id;
     return p_id;
 end;
 $$;
