@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.app.navigation.page
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterExpenseFormBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
@@ -31,6 +32,8 @@ internal fun ExpenseFormPage(
     onSaved: () -> Unit,
     onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onViewReceipt: () -> Unit = {},
+    contentRevision: Int = 0,
+    onViewBill: (billId: String) -> Unit = {},
 ) {
     val viewModel: ExpenseFormScreenViewModelContract = koinViewModel {
         parametersOf(
@@ -42,6 +45,7 @@ internal fun ExpenseFormPage(
         )
     }
     val formState by viewModel.state.platformCollectAsStateOnStart()
+    LaunchedEffect(contentRevision) { viewModel.onBillChanged() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.EXPENSE_FORM)
     val controller = rememberBottomSheetController()
     RegisterExpenseFormBottomSheets(controller = controller, viewModel = viewModel)
@@ -63,6 +67,7 @@ internal fun ExpenseFormPage(
                 onSaved = onSaved,
                 onAlreadySaved = onAlreadySaved,
                 onViewReceipt = onViewReceipt,
+                onViewBill = onViewBill,
                 onEditSplit = { amount ->
                     controller.showBottomSheet(ExpenseFormSheets.Split(amountMinor = amount))
                 },

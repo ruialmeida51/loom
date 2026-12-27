@@ -49,6 +49,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
         const val SAM = "00000000-0000-4000-8000-000000000003"
         const val TRIP = "00000000-0000-4000-8000-000000000101"
         const val MARTA = "00000000-0000-4000-8000-000000000201"
+        private const val INTERNET = "00000000-0000-4000-8000-000000000301"
         val households
             get() = listOf(
                 HouseholdContextDomain(
@@ -195,6 +196,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
                 splitMethod = ExpenseSplitMethodDomain.EQUAL,
                 splitValues = emptyMap(),
                 recurring = true,
+                billId = INTERNET,
                 createdAt = (Clock.System.now() - 2.hours).toString(),
             ),
             ExpenseDomain(
@@ -239,7 +241,7 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
     val recurring = MutableStateFlow(
         listOf(
             RecurringExpenseDomain(
-                newId(),
+                INTERNET,
                 "Internet",
                 3990,
                 ALEX,

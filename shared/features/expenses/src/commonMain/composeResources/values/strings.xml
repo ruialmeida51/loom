@@ -94,7 +94,11 @@
     <string name="pay_iban_copied">IBAN copied. In your bank’s app, make a transfer, paste it and send %1$s</string>
     <string name="pay_iban_number_copied">IBAN copied</string>
     <string name="pay_hint">After sending the money, come back and save to record the payment.</string>
-    <string name="form_recurring_unchanged">Edits apply to this expense. Upcoming bills keep their existing schedule.</string>
+    <string name="form_repeat_resumes">Continues its regular bill</string>
+    <string name="form_repeat_pauses">Pauses its regular bill. Expenses already added stay.</string>
+    <string name="form_repeat_currency">Only in the account’s currency</string>
+    <string name="form_bill">Regular bill</string>
+    <string name="form_bill_description">Amount, split and day of the next ones</string>
     <string name="form_save">Save</string>
     <string name="detail_delete">Delete</string>
     <string name="detail_delete_title">Delete this expense?</string>

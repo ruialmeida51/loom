@@ -3,13 +3,10 @@
     <string name="games_description">Just for fun. Every game keeps your place on this phone.</string>
     <string name="games_engine">Some games run on Kubriko, which is open source under the Mozilla Public License 2.0. Its code is at github.com/pandulapeter/kubriko</string>
     <string name="game_quiet_colours">Quiet Colours</string>
-    <string name="game_nest_guard">Little Nest Guard</string>
     <string name="game_button_box">Button Box</string>
     <string name="game_dust_storm">Dust Storm</string>
     <string name="game_up_the_stairs">Up the Stairs</string>
-    <string name="game_war_of_the_sheds">War of the Sheds</string>
     <string name="game_sock_match">Sock Match</string>
-    <string name="game_tidy_up">Tidy Up</string>
     <string name="game_cat_runner">The Cat Did It</string>
     <string name="high_scores">High scores</string>
     <string name="high_scores_text">The best anybody at home has done in each game.</string>
@@ -25,10 +22,6 @@
         <item quantity="one">%1$s picture</item>
         <item quantity="other">%1$s pictures</item>
     </plurals>
-    <plurals name="best_waves">
-        <item quantity="one">%1$s wave</item>
-        <item quantity="other">%1$s waves</item>
-    </plurals>
     <plurals name="best_points">
         <item quantity="one">%1$s point</item>
         <item quantity="other">%1$s points</item>
@@ -37,17 +30,9 @@
         <item quantity="one">%1$s stair</item>
         <item quantity="other">%1$s stairs</item>
     </plurals>
-    <plurals name="best_neighbours">
-        <item quantity="one">%1$s neighbour</item>
-        <item quantity="other">%1$s neighbours</item>
-    </plurals>
     <plurals name="best_sets">
         <item quantity="one">%1$s set</item>
         <item quantity="other">%1$s sets</item>
-    </plurals>
-    <plurals name="best_things">
-        <item quantity="one">%1$s thing tidied</item>
-        <item quantity="other">%1$s things tidied</item>
     </plurals>
     <plurals name="best_metres">
         <item quantity="one">%1$s m</item>

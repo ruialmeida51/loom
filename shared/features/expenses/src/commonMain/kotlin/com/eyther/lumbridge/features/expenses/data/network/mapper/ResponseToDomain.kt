@@ -28,6 +28,8 @@ internal fun ExpenseResponse.toDomain(): ExpenseDomain =
         createdAt = createdAt,
         hasReceipt = hasReceipt,
         original = originalAmount(),
+        billId = billId,
+        repeats = repeats,
     )
 
 // Without a rate that can be read, the account's own amount is all there is to go by.

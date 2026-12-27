@@ -10,6 +10,11 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDom
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
+import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_currency
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_pauses
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_resumes
 import com.eyther.lumbridge.features.expenses.presentation.mapper.equalShareText
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -95,7 +100,26 @@ data class ExpenseFormState(
     }
 
     // Other currencies are for one-off expenses; recurring bills stay in the account's.
-    val canChooseCurrency: Boolean = !recurring && !busy && !receiptPending
+    val canChooseCurrency: Boolean = !recurring &&
+        expense?.recurring != true &&
+        !busy &&
+        !receiptPending
+
+    // What a saved expense was paid in is part of it, so that one can't become a bill.
+    val canRepeat: Boolean = !busy && !receiptPending && (!editing || entryCurrency == null)
+
+    // Its regular bill, which has a page of its own.
+    val billId: String? = expense?.billId
+
+    val repeatNote: TextResource? = when {
+        editing && entryCurrency != null -> TextResource.Resource(Res.string.form_repeat_currency)
+        billId != null && recurring == expense?.repeats -> null
+        billId != null && recurring -> TextResource.Resource(Res.string.form_repeat_resumes)
+        billId != null -> TextResource.Resource(Res.string.form_repeat_pauses)
+        recurring && occurredOn != null ->
+            TextResource.Resource(Res.string.form_repeat_on, listOf(occurredOn.day))
+        else -> null
+    }
 
     // Each person's share while splitting equally, once an amount is typed.
     val equalShare: String? = split.equalShareText(
@@ -113,8 +137,6 @@ data class ExpenseFormState(
         !switchingAccount &&
         accounts.size > 1
 
-    // The day of the month a repeating expense recurs on, from its date.
-    val repeatDay: Int? = occurredOn?.day
     val canSave: Boolean = !receiptPreparing &&
         (receiptPhoto == null || receiptReady) &&
         !loading &&

@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
@@ -32,6 +33,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.PrepareReceiptPhotoUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseReceiptUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
@@ -58,6 +60,7 @@ class ExpenseFormScreenViewModel(
     private val saveExpenseReceiptUseCase: SaveExpenseReceiptUseCase,
     private val params: ExpenseFormScreenViewModelContract.Params,
     private val getExpenseFormUseCase: GetExpenseFormUseCase,
+    private val getExpenseUseCase: GetExpenseUseCase,
     private val saveExpenseUseCase: SaveExpenseUseCase,
     private val context: HouseholdContextDomain,
     private val trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
@@ -396,7 +399,7 @@ class ExpenseFormScreenViewModel(
         logManager.debug(TAG, "📝 onRecurringChanged(value($value))")
 
         if (state.value.receiptPending || state.value.busy) return
-        if (state.value.expense != null) return
+        if (!state.value.canRepeat) return
         // Recurring bills repeat in the account's currency, where a rate cannot go stale.
         if (value) stopLoadingRate()
         inputState.update { oldState ->
@@ -651,7 +654,8 @@ class ExpenseFormScreenViewModel(
                             amountMinor = amountMinor,
                             selection = input.split,
                         ),
-                        recurring = input.recurring,
+                        // What an edit does to its repeating goes beside it.
+                        recurring = before?.recurring ?: input.recurring,
                         original = entered.original(),
                         accountId = account.id,
                         version = before?.version ?: 0,
@@ -659,7 +663,11 @@ class ExpenseFormScreenViewModel(
                         splitMethod = input.split.method,
                         splitValues = input.split.values,
                     )
-                    saveExpenseUseCase(expense = expense).getOrThrow()
+                    saveExpenseUseCase(
+                        expense = expense,
+                        repeats = input.newRepeats(before = before),
+                    )
+                        .getOrThrow()
                     if (photo != null)
                         mutableState.update { oldState ->
                             oldState.copy(
@@ -700,6 +708,34 @@ class ExpenseFormScreenViewModel(
                             },
                         )
                 }
+            }
+        }
+    }
+
+    override fun onBillChanged() {
+        logManager.debug(TAG, "📝 onBillChanged()")
+
+        val before = state.value.expense ?: return
+        launch {
+            val now = getExpenseUseCase(id = before.id, accountId = before.accountId).getOrNull()
+                ?: return@launch
+            // A choice made here and not saved yet stays.
+            inputState.update { oldState ->
+                oldState.copy(
+                    recurring = if (oldState.recurring == before.repeats) {
+                        now.repeats
+                    } else {
+                        oldState.recurring
+                    },
+                )
+            }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    expense = oldState.expense?.copy(
+                        billId = now.billId,
+                        repeats = now.repeats,
+                    ),
+                )
             }
         }
     }
@@ -858,6 +894,10 @@ class ExpenseFormScreenViewModel(
             loadRate(from = input.entryCurrency, to = data.account.currency)
     }
 
+    /** What an edit changes about the repeating; null when it stays as it was, or is new. */
+    private fun InnerInputState.newRepeats(before: ExpenseDomain?): Boolean? =
+        if (before == null || before.repeats == recurring) null else recurring
+
     private fun newInput(data: ExpenseFormDomain): InnerInputState =
         InnerInputState(
             accountId = data.account.id,
@@ -884,7 +924,7 @@ class ExpenseFormScreenViewModel(
             paidBy = paidBy,
             occurredOn = occurredOn,
             category = category,
-            recurring = recurring,
+            recurring = repeats,
             split = ExpenseSplitSelectionDomain(
                 method = splitMethod,
                 participants = shares.keys,

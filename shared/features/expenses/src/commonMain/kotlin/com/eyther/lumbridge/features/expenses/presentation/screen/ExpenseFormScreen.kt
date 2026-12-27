@@ -23,6 +23,7 @@ import com.eyther.lumbridge.core.presentation.components.LoadingRow
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -34,9 +35,9 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
-import com.eyther.lumbridge.features.expenses.generated.resources.form_recurring_unchanged
+import com.eyther.lumbridge.features.expenses.generated.resources.form_bill
+import com.eyther.lumbridge.features.expenses.generated.resources.form_bill_description
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat
-import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_keep_expense
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_kept
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
@@ -69,6 +70,7 @@ fun ExpenseFormScreen(
     onEditSplit: (amountMinor: Long) -> Unit,
     onChooseDate: () -> Unit,
     onViewReceipt: () -> Unit = {},
+    onViewBill: (billId: String) -> Unit = {},
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val pickers = rememberReceiptPickers(
@@ -125,14 +127,16 @@ fun ExpenseFormScreen(
                 error = state.rateError,
             )
         },
-        repeatDay = state.repeatDay,
+        canRepeat = state.canRepeat,
+        repeatNote = state.repeatNote,
+        billId = state.billId,
+        onBill = onViewBill,
         accounts = state.accounts,
         canChooseAccount = state.canChooseAccount,
         onAccount = viewModel::onAccountChanged,
         split = state.split,
         equalShare = state.equalShare,
         onSplitParticipant = viewModel::onSplitParticipantToggled,
-        editing = state.editing,
         readyForInput = state.readyForInput,
         loading = state.loading,
         busy = state.busy,
@@ -187,14 +191,16 @@ private fun InnerExpenseFormScreen(
     onCurrency: (currency: String) -> Unit,
     onRate: (rate: String) -> Unit,
     conversion: ConversionUi?,
-    repeatDay: Int?,
+    canRepeat: Boolean,
+    repeatNote: TextResource?,
+    billId: String?,
+    onBill: (billId: String) -> Unit,
     accounts: List<ExpenseAccountDomain>,
     canChooseAccount: Boolean,
     onAccount: (accountId: String) -> Unit,
     split: ExpenseSplitSelectionDomain,
     equalShare: String?,
     onSplitParticipant: (memberId: String) -> Unit,
-    editing: Boolean,
     readyForInput: Boolean,
     loading: Boolean,
     busy: Boolean,
@@ -329,13 +335,22 @@ private fun InnerExpenseFormScreen(
                             onDay = onDay,
                             onPickDay = onPickDay,
                         )
-                        if (!editing) {
+                        LoomDivider()
+                        RepeatRow(
+                            recurring = recurring,
+                            note = repeatNote,
+                            enabled = canRepeat,
+                            onRecurring = onRecurring,
+                        )
+                        if (billId != null) {
                             LoomDivider()
-                            RepeatRow(
-                                recurring = recurring,
-                                day = repeatDay,
+                            NavigationRow(
+                                modifier = Modifier.testTag("expense_bill"),
+                                title = stringResource(Res.string.form_bill),
+                                description = stringResource(Res.string.form_bill_description),
+                                glyph = Glyph.CALENDAR,
                                 enabled = !busy && !receiptPending,
-                                onRecurring = onRecurring,
+                                onClick = { onBill(billId) },
                             )
                         }
                     },
@@ -351,11 +366,6 @@ private fun InnerExpenseFormScreen(
                         onClick = onKeepExpense,
                     )
                 }
-                if (editing && recurring)
-                    Text(
-                        stringResource(Res.string.form_recurring_unchanged),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
             }
         }
         LoomButton(
@@ -371,11 +381,11 @@ private fun InnerExpenseFormScreen(
     }
 }
 
-/** @param day The day of the month it would be added again. */
+/** @param note What saving it like this does. */
 @Composable
 private fun RepeatRow(
     recurring: Boolean,
-    day: Int?,
+    note: TextResource?,
     enabled: Boolean,
     onRecurring: (enabled: Boolean) -> Unit,
 ) {
@@ -387,11 +397,7 @@ private fun RepeatRow(
         label = { monthly ->
             stringResource(if (monthly) Res.string.repeat_monthly else Res.string.repeat_never)
         },
-        description = if (recurring && day != null) {
-            stringResource(Res.string.form_repeat_on, day)
-        } else {
-            null
-        },
+        description = note?.getString(),
         glyph = Glyph.REPEAT,
         enabled = enabled,
         onSelected = onRecurring,

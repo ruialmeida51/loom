@@ -78,6 +78,7 @@ class ExpenseFormFixture {
     var accountRequests = 0
     var memberRequests = 0
     var saved: ExpenseDomain? = null
+    var savedRepeats: Boolean? = null
     var loadedExpense: ExpenseDomain? = null
     var deleteResult: AppResult<Unit> = AppResult.Success(Unit)
     val deletedExpenses = mutableListOf<ExpenseDomain>()
@@ -158,6 +159,14 @@ class ExpenseFormFixture {
                 saveCalls++
                 saved = expense
                 return saveResult
+            }
+
+            override suspend fun saveExpenseAndRepeat(
+                expense: ExpenseDomain,
+                repeats: Boolean,
+            ): AppResult<Unit> {
+                savedRepeats = repeats
+                return saveExpense(expense = expense)
             }
 
             override suspend fun getSettlement(
@@ -262,6 +271,7 @@ class ExpenseFormFixture {
                     householdDataSource = household,
                     context = context,
                 ),
+            getExpenseUseCase = GetExpenseUseCase(expenseDataSource = expenses),
             saveExpenseUseCase =
                 SaveExpenseUseCase(
                     expenseDataSource = expenses,

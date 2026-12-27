@@ -8,7 +8,9 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemberProfileStateTest {
     private val you = MemberDomain(id = "you", name = "You", role = "owner")
@@ -91,5 +93,24 @@ class MemberProfileStateTest {
                 )
                 .tasks
         assertEquals(listOf("bins"), tasks.map { it.id })
+    }
+
+    @Test
+    fun paymentDetailsStayWhenTheyCannotBeReadAgain() {
+        val shown = state(member = alex, balances = emptyMap())
+        val unread = shown.profile!!.copy(handles = null, handlesLoaded = false)
+
+        val again = shown.copy(profile = unread.keepingHandlesOf(before = shown.profile))
+        assertEquals(shown.payOptions, again.payOptions)
+        assertFalse(again.paymentFailed)
+
+        // With nothing from before, it says so instead of that Alex shares none.
+        val first = shown.copy(profile = unread.keepingHandlesOf(before = null))
+        assertNull(first.payOptions)
+        assertTrue(first.paymentFailed)
+
+        // Details Alex really took away are gone.
+        val removed = unread.copy(handlesLoaded = true).keepingHandlesOf(before = shown.profile)
+        assertNull(removed.handles)
     }
 }

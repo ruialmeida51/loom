@@ -17,9 +17,11 @@ class CommonPaymentHandlesDataSource(
     override suspend fun get(userIds: Collection<String>): AppResult<List<PaymentHandlesDomain>> =
         safeApiCall {
             access
-                .requireClient()
-                .from("payment_handles")
-                .select { filter { isIn("user_id", userIds.toList()) } }
+                .read { client ->
+                    client.from("payment_handles").select {
+                        filter { isIn("user_id", userIds.toList()) }
+                    }
+                }
                 .decodeList<PaymentHandlesResponse>()
                 .map { it.toDomain() }
         }

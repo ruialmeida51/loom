@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -126,6 +127,78 @@ class FinancialFlowsUiTest {
             onNodeWithText("Electrician final").assertDoesNotExist()
             onNodeWithContentDescription("Back").assertDoesNotExist()
         }
+
+    @Test
+    fun anExpenseStartsAndStopsRepeatingFromItsOwnForm() =
+        runSkikoComposeUiTest(size = Size(440f, 860f)) {
+            startApp()
+            onNodeWithTag("navigation_money").performClick()
+            editExpense(title = "Friday night dinner")
+            onNodeWithTag("expense_bill").assertDoesNotExist()
+            onNodeWithTag("expense_recurring").performScrollTo().assertTextContains("Never")
+            chooseRepeat(option = "Every month")
+            onNodeWithTag("expense_recurring").assertTextContains("on day", substring = true)
+            onNodeWithText("Edit expense").assertExists()
+            capture("expense-repeat-start")
+            saveExpense()
+
+            // From now on it has a bill, which can also be paused on its own page.
+            editExpense(title = null)
+            onNodeWithTag("expense_recurring").performScrollTo().assertTextContains("Every month")
+            chooseRepeat(option = "Never")
+            onNodeWithTag("expense_recurring").assertTextContains("Pauses", substring = true)
+            capture("expense-repeat-stop")
+            chooseRepeat(option = "Every month")
+            onNodeWithTag("expense_bill").performScrollTo().performClick()
+            awaitLoadedDestination(tag = "recurring_form_content")
+            onNodeWithTag("record_menu").performClick()
+            onNodeWithText("Pause").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithText("Paused").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithContentDescription("Back").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodes(hasTestTag("expense_recurring") and hasText("Never"))
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+
+            chooseRepeat(option = "Every month")
+            onNodeWithTag("expense_recurring").assertTextContains("Continues", substring = true)
+            saveExpense()
+            onNodeWithContentDescription("Back").performClick()
+            awaitLoadedDestination(tag = "expenses_content")
+            onNodeWithTag("money_bills").performClick()
+            onNodeWithTag("recurring_bill_Friday night dinner").assertExists()
+            onNodeWithText("Paused").assertDoesNotExist()
+        }
+
+    /** @param title The expense to open first; null when it is open. */
+    private fun SkikoComposeUiTest.editExpense(title: String?) {
+        if (title != null) {
+            awaitLoadedDestination(tag = "expenses_content")
+            onNodeWithTag("expenses_content").performScrollToNode(hasText(title))
+            onNodeWithText(title).performClick()
+        }
+        awaitLoadedDestination(tag = "expense_details_content")
+        onNodeWithTag("record_menu").performClick()
+        onNodeWithText("Edit").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("expense_recurring").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun SkikoComposeUiTest.chooseRepeat(option: String) {
+        onNodeWithTag("expense_recurring").performScrollTo().performClick()
+        onNode(hasText(option) and hasTestTag("expense_recurring").not()).performClick()
+    }
+
+    private fun SkikoComposeUiTest.saveExpense() {
+        onNodeWithTag("save_expense").performClick()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("save_expense").fetchSemanticsNodes().isEmpty()
+        }
+    }
 
     @Test
     fun percentagesAndExactAmountsHaveFocusedEditorsAndPreserveTheDraft() =

@@ -39,6 +39,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountOr
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseAccountsStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMemberAccountPositionsUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetMonthSpendingStreamUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetNextBillStreamUseCase
@@ -466,6 +467,7 @@ class HouseholdViewModelModule {
         saveExpenseReceiptUseCase: SaveExpenseReceiptUseCase,
         @InjectedParam params: ExpenseFormScreenViewModelContract.Params,
         getExpenseFormUseCase: GetExpenseFormUseCase,
+        getExpenseUseCase: GetExpenseUseCase,
         saveExpenseUseCase: SaveExpenseUseCase,
         context: HouseholdContextDomain,
         trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
@@ -479,6 +481,7 @@ class HouseholdViewModelModule {
             saveExpenseReceiptUseCase = saveExpenseReceiptUseCase,
             params = params,
             getExpenseFormUseCase = getExpenseFormUseCase,
+            getExpenseUseCase = getExpenseUseCase,
             saveExpenseUseCase = saveExpenseUseCase,
             context = context,
             trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,

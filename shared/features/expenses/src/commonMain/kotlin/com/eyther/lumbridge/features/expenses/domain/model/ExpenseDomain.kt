@@ -6,6 +6,9 @@ import kotlinx.datetime.LocalDate
  * @param createdAt ISO-8601 instant the record was entered; empty until the server stores it.
  * @param original Set when the expense was paid in another currency; [amountMinor] is then its
  *   conversion.
+ * @param recurring It came from a regular bill, or starts one when it is new.
+ * @param billId The bill it belongs to, as long as there is one.
+ * @param repeats Whether that bill adds new expenses. False while it is paused.
  */
 data class ExpenseDomain(
     val id: String,
@@ -24,6 +27,8 @@ data class ExpenseDomain(
     val createdAt: String = "",
     val original: OriginalAmountDomain? = null,
     val hasReceipt: Boolean = false,
+    val billId: String? = null,
+    val repeats: Boolean = false,
 ) {
     fun canManage(userId: String, isOwner: Boolean): Boolean =
         userId == createdBy || userId == paidBy || isOwner

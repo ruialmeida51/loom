@@ -46,13 +46,13 @@ class CommonRecurringExpenseDataSource(
     override suspend fun getRule(id: String, accountId: String): AppResult<RecurringExpenseDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access
-                .requireClient()
-                .from("recurring_expenses")
-                .select {
-                    filter {
-                        eq("household_id", context.id)
-                        eq("account_id", accountId)
-                        eq("id", id)
+                .read { client ->
+                    client.from("recurring_expenses").select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("account_id", accountId)
+                            eq("id", id)
+                        }
                     }
                 }
                 .decodeList<RecurringExpenseResponse>()

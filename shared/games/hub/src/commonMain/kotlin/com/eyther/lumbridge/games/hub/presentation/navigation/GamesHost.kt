@@ -24,12 +24,9 @@ import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.hub.presentation.screen.HighScoresScreen
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
-import com.eyther.lumbridge.games.nestguard.presentation.navigation.NestGuardHost
 import com.eyther.lumbridge.games.quietcolours.presentation.navigation.QuietColoursHost
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
-import com.eyther.lumbridge.games.shedwar.presentation.navigation.WarOfTheShedsHost
 import com.eyther.lumbridge.games.sockmatch.presentation.navigation.SockMatchHost
-import com.eyther.lumbridge.games.tidyup.presentation.navigation.TidyUpHost
 import com.eyther.lumbridge.games.upstairs.presentation.navigation.UpTheStairsHost
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -41,13 +38,10 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.Overview::class)
         subclass(GamesDestination.HighScores::class)
         subclass(GamesDestination.QuietColours::class)
-        subclass(GamesDestination.NestGuard::class)
         subclass(GamesDestination.DustStorm::class)
         subclass(GamesDestination.ButtonBox::class)
         subclass(GamesDestination.UpTheStairs::class)
-        subclass(GamesDestination.WarOfTheSheds::class)
         subclass(GamesDestination.SockMatch::class)
-        subclass(GamesDestination.TidyUp::class)
         subclass(GamesDestination.CatRunner::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
@@ -86,13 +80,10 @@ fun GamesHost(onBack: () -> Unit) {
                     onBack = navigator::goBack,
                 )
                 GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
-                GamesDestination.NestGuard -> NestGuardHost(onBack = navigator::goBack)
                 GamesDestination.DustStorm -> DustStormHost(onBack = navigator::goBack)
                 GamesDestination.ButtonBox -> ButtonBoxHost(onBack = navigator::goBack)
                 GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
-                GamesDestination.WarOfTheSheds -> WarOfTheShedsHost(onBack = navigator::goBack)
                 GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
-                GamesDestination.TidyUp -> TidyUpHost(onBack = navigator::goBack)
                 GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
             }
         }
@@ -101,13 +92,10 @@ fun GamesHost(onBack: () -> Unit) {
 
 private fun NavKey?.music(): GameMusicDomain? = when (this) {
     GamesDestination.QuietColours -> GameMusicDomain.CALM
-    GamesDestination.NestGuard -> GameMusicDomain.MARCH
     GamesDestination.DustStorm -> GameMusicDomain.QUEST
     GamesDestination.ButtonBox -> GameMusicDomain.MERRY
     GamesDestination.UpTheStairs -> GameMusicDomain.LANTERNS
-    GamesDestination.WarOfTheSheds -> GameMusicDomain.FEAST
     GamesDestination.SockMatch -> GameMusicDomain.EASY
-    GamesDestination.TidyUp -> GameMusicDomain.TIDY
     GamesDestination.CatRunner -> GameMusicDomain.RUNNING
     else -> null
 }

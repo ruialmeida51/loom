@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.network
 
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.features.expenses.data.fixtures.signedInClient
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseAccountDataSource
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -49,29 +50,26 @@ class ExpenseAccountSaveTest {
     fun savingAnAccountCallsTheFunctionThatTakesBoth() = runTest {
         val written = mutableListOf<String>()
         val client =
-            createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
-                install(Postgrest)
-                httpEngine = MockEngine { request ->
-                    if (request.url.encodedPath == "/rest/v1/expense_accounts_with_members") {
-                        respond(
-                            content = """
-                                [{"id":"trip","name":"Porto","currency":"EUR","member_ids":["you"],
-                                "is_default":false,"archived":false,"version":4,"created_by":"you",
-                                "icon":"gift"}]
-                            """
-                                .trimIndent(),
-                            status = HttpStatusCode.OK,
-                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                        )
-                    } else {
-                        written += request.url.encodedPath
-                        val body =
-                            Json.parseToJsonElement(request.body.toByteArray().decodeToString())
-                                .jsonObject
-                        assertEquals("trip", body.getValue("p_id").jsonPrimitive.content)
-                        assertEquals("gift", body.getValue("p_icon").jsonPrimitive.content)
-                        respond(content = "\"trip\"", status = HttpStatusCode.OK)
-                    }
+            signedInClient { request ->
+                if (request.url.encodedPath == "/rest/v1/expense_accounts_with_members") {
+                    respond(
+                        content = """
+                            [{"id":"trip","name":"Porto","currency":"EUR","member_ids":["you"],
+                            "is_default":false,"archived":false,"version":4,"created_by":"you",
+                            "icon":"gift"}]
+                        """
+                            .trimIndent(),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                } else {
+                    written += request.url.encodedPath
+                    val body =
+                        Json.parseToJsonElement(request.body.toByteArray().decodeToString())
+                            .jsonObject
+                    assertEquals("trip", body.getValue("p_id").jsonPrimitive.content)
+                    assertEquals("gift", body.getValue("p_icon").jsonPrimitive.content)
+                    respond(content = "\"trip\"", status = HttpStatusCode.OK)
                 }
             }
         try {

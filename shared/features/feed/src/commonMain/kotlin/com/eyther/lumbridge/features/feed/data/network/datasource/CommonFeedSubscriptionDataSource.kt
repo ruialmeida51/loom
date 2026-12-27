@@ -40,10 +40,12 @@ class CommonFeedSubscriptionDataSource(
 
     override suspend fun refresh(id: String): AppResult<Unit> =
         safeApiCall(mapError = Exception::toFeedError) {
-            access
-                .requireClient()
-                .functions
-                .invoke(function = "refresh-feed", body = RefreshFeedRequest(subscriptionId = id))
+            access.read { client ->
+                client.functions.invoke(
+                    function = "refresh-feed",
+                    body = RefreshFeedRequest(subscriptionId = id),
+                )
+            }
             Unit
         }
 

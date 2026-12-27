@@ -55,6 +55,9 @@ data class MemberProfileState(
         null
     }
 
+    // Said instead of that they share none, when nobody knows.
+    val paymentFailed: Boolean = profile?.handlesLoaded == false
+
     val tasks: ImmutableList<HomeTaskUi> = profile
         ?.openTasks
         ?.map { it.toHomeUi(today = today, timeZone = timeZone) }

@@ -50,7 +50,7 @@ class MemberProfileScreenViewModel(
                     when (result) {
                         is AppResult.Success ->
                             copy(
-                                profile = result.value,
+                                profile = result.value?.keepingHandlesOf(before = profile),
                                 missing = result.value == null,
                                 loading = false,
                                 refreshing = false,

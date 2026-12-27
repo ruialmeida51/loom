@@ -10,7 +10,7 @@ Authority: [engineering conventions](../AGENTS.md). Adapted from Plannot's
 - Screens collect state and own effects. InnerScreens take individual values/callbacks, never VMs/state bags.
 - Hosts own a navigator with its routes, one VM per screen and the sheet controllers. Pages that
   share data share its stream, not a ViewModel. The exceptions share their Host's: a game, which is
-  one running thing (`NestGuardHostViewModel`), the Games page with its high scores
+  one running thing (`DustStormHostViewModel`), the Games page with its high scores
   (`GamesOverviewHostViewModel`), and two whose pages must not load or lock apart from each other:
   Money's chosen account (`BalancesHostViewModel`) and the household with its invitation
   (`HouseholdDetailsHostViewModel`). A Screen takes its own ViewModel or a `…HostViewModel`, which

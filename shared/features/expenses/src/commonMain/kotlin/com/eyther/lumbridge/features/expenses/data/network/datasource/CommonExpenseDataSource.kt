@@ -10,6 +10,7 @@ import com.eyther.lumbridge.features.expenses.data.network.mapper.toDomain
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toExpenseError
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toMonthSpending
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRemoveRequest
+import com.eyther.lumbridge.features.expenses.data.network.mapper.toRepeatRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSaveRequest
 import com.eyther.lumbridge.features.expenses.data.network.mapper.toSearchPattern
@@ -234,13 +235,13 @@ class CommonExpenseDataSource(
     override suspend fun getExpense(id: String, accountId: String): AppResult<ExpenseDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access
-                .requireClient()
-                .from("account_expenses_with_shares")
-                .select {
-                    filter {
-                        eq("household_id", context.id)
-                        eq("account_id", accountId)
-                        eq("id", id)
+                .read { client ->
+                    client.from("account_expenses_with_shares").select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("account_id", accountId)
+                            eq("id", id)
+                        }
                     }
                 }
                 .decodeSingleOrNull<ExpenseResponse>()
@@ -251,13 +252,13 @@ class CommonExpenseDataSource(
     override suspend fun getSettlement(id: String, accountId: String): AppResult<SettlementDomain> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access
-                .requireClient()
-                .from("settlements")
-                .select {
-                    filter {
-                        eq("household_id", context.id)
-                        eq("account_id", accountId)
-                        eq("id", id)
+                .read { client ->
+                    client.from("settlements").select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("account_id", accountId)
+                            eq("id", id)
+                        }
                     }
                 }
                 .decodeSingleOrNull<SettlementResponse>()
@@ -271,6 +272,22 @@ class CommonExpenseDataSource(
                 client
                     .postgrest
                     .rpc("save_account_expense", expense.toRequest(householdId = context.id))
+            }
+            Unit
+        }
+
+    override suspend fun saveExpenseAndRepeat(
+        expense: ExpenseDomain,
+        repeats: Boolean,
+    ): AppResult<Unit> =
+        safeApiCall(mapError = Exception::toExpenseError) {
+            access.write { client ->
+                client
+                    .postgrest
+                    .rpc(
+                        "save_expense_and_repeat",
+                        expense.toRepeatRequest(householdId = context.id, repeats = repeats),
+                    )
             }
             Unit
         }

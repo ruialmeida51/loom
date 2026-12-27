@@ -13,6 +13,7 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
  * stand on the everyday account (the one Home shows) and the tasks waiting on them.
  * [handles] is null when they share no payment details.
  *
+ * @param handlesLoaded False when their payment details could not be read, so nobody knows.
  * @param members Everyone in the household, to name the other side of each repayment.
  */
 data class MemberProfileDomain(
@@ -21,6 +22,7 @@ data class MemberProfileDomain(
     val handles: PaymentHandlesDomain?,
     val balances: Map<String, Long>,
     val tasks: List<TaskDomain>,
+    val handlesLoaded: Boolean = true,
 ) {
     // The repayments that would settle the everyday account and involve this member.
     val settlements: List<SuggestedSettlementDomain> = safeCall {
@@ -36,4 +38,12 @@ data class MemberProfileDomain(
         .sortedWith(
             compareBy<TaskDomain> { it.dueAt == null }.thenBy { it.dueAt }.thenBy { it.id },
         )
+
+    /** Keeps the payment details that [before] had when these could not be read again. */
+    fun keepingHandlesOf(before: MemberProfileDomain?): MemberProfileDomain =
+        if (handlesLoaded || before?.handlesLoaded != true || before.member.id != member.id) {
+            this
+        } else {
+            copy(handles = before.handles, handlesLoaded = true)
+        }
 }

@@ -105,12 +105,12 @@ class CommonExpenseAccountDataSource(
 
     private suspend fun loadAccount(id: String): ExpenseAccountDomain =
         access
-            .requireClient()
-            .from("expense_accounts_with_members")
-            .select {
-                filter {
-                    eq("household_id", context.id)
-                    eq("id", id)
+            .read { client ->
+                client.from("expense_accounts_with_members").select {
+                    filter {
+                        eq("household_id", context.id)
+                        eq("id", id)
+                    }
                 }
             }
             .decodeSingleOrNull<ExpenseAccountResponse>()

@@ -38,12 +38,9 @@ import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_off
 import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_on
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
-import com.eyther.lumbridge.games.nestguard.presentation.components.NestGuardCard
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
 import com.eyther.lumbridge.games.quietcolours.presentation.viewmodel.contracts.GalleryScreenViewModelContract
-import com.eyther.lumbridge.games.shedwar.presentation.components.WarOfTheShedsCard
 import com.eyther.lumbridge.games.sockmatch.presentation.components.SockMatchCard
-import com.eyther.lumbridge.games.tidyup.presentation.components.TidyUpCard
 import com.eyther.lumbridge.games.upstairs.presentation.components.UpTheStairsCard
 import org.jetbrains.compose.resources.stringResource
 
@@ -97,11 +94,6 @@ internal fun GamesPage(
                     )
                 }
             }
-            item(key = "nest_guard") {
-                WithRecord(game = GameDomain.NEST_GUARD, records = records) {
-                    NestGuardCard(onClick = { onGame(GamesDestination.NestGuard) })
-                }
-            }
             item(key = "button_box") {
                 WithRecord(game = GameDomain.BUTTON_BOX, records = records) {
                     ButtonBoxCard(onClick = { onGame(GamesDestination.ButtonBox) })
@@ -117,19 +109,9 @@ internal fun GamesPage(
                     UpTheStairsCard(onClick = { onGame(GamesDestination.UpTheStairs) })
                 }
             }
-            item(key = "war_of_the_sheds") {
-                WithRecord(game = GameDomain.WAR_OF_THE_SHEDS, records = records) {
-                    WarOfTheShedsCard(onClick = { onGame(GamesDestination.WarOfTheSheds) })
-                }
-            }
             item(key = "sock_match") {
                 WithRecord(game = GameDomain.SOCK_MATCH, records = records) {
                     SockMatchCard(onClick = { onGame(GamesDestination.SockMatch) })
-                }
-            }
-            item(key = "tidy_up") {
-                WithRecord(game = GameDomain.TIDY_UP, records = records) {
-                    TidyUpCard(onClick = { onGame(GamesDestination.TidyUp) })
                 }
             }
             item(key = "cat_runner") {

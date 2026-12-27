@@ -23,9 +23,9 @@ class LocalOwnBestsDataSourceTest {
     @Test
     fun whatWasSentIsNotSentAgainAfterARestart() = runTest {
         val bests = bestsAt("home")
-        bests.keep(game = GameDomain.TIDY_UP, best = 12)
+        bests.keep(game = GameDomain.SOCK_MATCH, best = 12)
         bests.keep(game = GameDomain.BUTTON_BOX, best = 900)
-        bests.markSent(mapOf(GameDomain.TIDY_UP to 12))
+        bests.markSent(mapOf(GameDomain.SOCK_MATCH to 12))
 
         val afterwards = bestsAt("home")
 
@@ -36,12 +36,12 @@ class LocalOwnBestsDataSourceTest {
     @Test
     fun anotherHomeIsToldToo() = runTest {
         val bests = bestsAt("home")
-        bests.keep(game = GameDomain.TIDY_UP, best = 12)
-        bests.markSent(mapOf(GameDomain.TIDY_UP to 12))
+        bests.keep(game = GameDomain.SOCK_MATCH, best = 12)
+        bests.markSent(mapOf(GameDomain.SOCK_MATCH to 12))
 
         val elsewhere = bestsAt("the-coast")
 
-        assertEquals(mapOf(GameDomain.TIDY_UP to 12), elsewhere.streamUnsent().first())
+        assertEquals(mapOf(GameDomain.SOCK_MATCH to 12), elsewhere.streamUnsent().first())
     }
 
     @Test

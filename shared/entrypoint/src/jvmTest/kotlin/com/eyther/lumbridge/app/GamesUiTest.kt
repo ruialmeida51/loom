@@ -184,34 +184,6 @@ class GamesUiTest {
         }
 
     @Test
-    fun littleNestGuardIsBuiltFromTheStoryOn() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = null)
-            openGames(theme = "LIGHT")
-            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
-            capture("games-list")
-            onNodeWithTag("open_nest_guard").performClick()
-            awaitTag("nest_play")
-            capture("games-nest-new")
-            onNodeWithTag("nest_play").performClick()
-            awaitTag("nest_story")
-            onNodeWithTag("nest_story").performClick()
-            mainClock.advanceTimeBy(800)
-            capture("games-nest-story")
-            onNodeWithTag("nest_skip").performClick()
-            awaitTag("nest_board")
-            mainClock.advanceTimeBy(1_000)
-            capture("games-nest-start")
-            buildOnSpot(spot = 1, helper = "moss", picture = "games-nest-ring")
-            buildOnSpot(spot = 2, helper = "pip")
-            onNodeWithTag("nest_next_wave").performClick()
-            mainClock.advanceTimeBy(9_000)
-            capture("games-nest-first-wave")
-            onNodeWithTag("nest_leave").performClick()
-            awaitTag("nest_play")
-        }
-
-    @Test
     fun aDrawerOfTheButtonBoxIsPlayedToTheEnd() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = BOX_KEY, value = """{"drawer":3}""")
@@ -318,79 +290,6 @@ class GamesUiTest {
             }
         }
     }
-
-    @Test
-    fun littleNestGuardPicksAWayAndMeetsABoss() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_AT_THE_PILLOW))
-            openNestRound(theme = "LIGHT")
-            onNodeWithTag("nest_pause").performClick()
-            onNodeWithTag("nest_spot_2").performClick()
-            awaitTag("nest_ways")
-            capture("games-nest-ways")
-            onNodeWithTag("nest_way_pressure").performClick()
-            onNodeWithTag("nest_spot_1").performClick()
-            awaitTag("nest_improve_menu")
-            capture("games-nest-improve")
-            onNodeWithTag("nest_level_up").performClick()
-            onNodeWithTag("nest_next_wave").performClick()
-            mainClock.advanceTimeBy(9_000)
-            capture("games-nest-boss")
-            onNodeWithTag("nest_power_steam").performClick()
-            onNodeWithTag("nest_board").performClick()
-            mainClock.advanceTimeBy(200)
-            capture("games-nest-steam")
-        }
-
-    @Test
-    fun littleNestGuardEndsALevelWithStars() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_ALMOST_CLEAN))
-            openNestRound(theme = "LIGHT", rooms = "games-nest-rooms")
-            repeat(2) { onNodeWithTag("nest_speed").performClick() }
-            onNodeWithTag("nest_next_wave").performClick()
-            var waits = 0
-            while (onAllNodesWithTag("nest_result").fetchSemanticsNodes().isEmpty()) {
-                assertTrue(waits++ < LONGEST_WAVE, "The wave never ends")
-                mainClock.advanceTimeBy(1_000)
-            }
-            capture("games-nest-won")
-            onNodeWithTag("nest_to_rooms").performClick()
-            awaitTag("nest_upgrades")
-            onNodeWithTag("nest_upgrades").performScrollTo()
-            capture("games-nest-rooms-end")
-            onNodeWithTag("nest_upgrades").performClick()
-            awaitTag("nest_buy_spines")
-            onNodeWithTag("nest_buy_spines").performClick()
-            mainClock.advanceTimeBy(500)
-            capture("games-nest-upgrades")
-        }
-
-    @Test
-    fun littleNestGuardHoldsTheStairsOnASmallPhoneInTheDark() =
-        runSkikoComposeUiTest(size = Size(720f, 1280f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_ON_THE_STAIRS))
-            openNestRound(theme = "DARK", rooms = "games-nest-rooms-dark")
-            onNodeWithTag("nest_next_wave").performClick()
-            mainClock.advanceTimeBy(11_000)
-            capture("games-nest-stairs")
-            onNodeWithTag("nest_spot_4").performClick()
-            mainClock.advanceTimeBy(300)
-            capture("games-nest-stairs-ring")
-        }
-
-    @Test
-    fun littleNestGuardLiesDownWithThePhone() =
-        runSkikoComposeUiTest(size = Size(1720f, 824f), density = Density(2f)) {
-            PlatformStorage.put(key = NEST_KEY, value = nestUnderWay(NEST_IN_THE_ATTIC))
-            openNestRound(theme = "LIGHT")
-            onNodeWithTag("nest_next_wave").performClick()
-            mainClock.advanceTimeBy(9_000)
-            capture("games-nest-on-its-side")
-            onNodeWithTag("nest_spot_5").performClick()
-            mainClock.advanceTimeBy(300)
-            capture("games-nest-on-its-side-ring")
-        }
 
     @Test
     fun upTheStairsShowsHowItIsPlayed() =
@@ -504,59 +403,6 @@ class GamesUiTest {
     }
 
     @Test
-    fun warOfTheShedsIsFoughtFromTheMenu() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = SHEDS_KEY, value = null)
-            openSheds(theme = "LIGHT")
-            capture("games-sheds-menu")
-            onNodeWithTag("shed_feud_squabble").performClick()
-            awaitTag("shed_board")
-            mainClock.advanceTimeBy(600)
-            capture("games-sheds-start")
-            repeat(2) { onNodeWithTag("shed_send_quick").performClick() }
-            onNodeWithTag("shed_send_far").performClick()
-            mainClock.advanceTimeBy(9_000)
-            capture("games-sheds-battle")
-            onNodeWithTag("shed_leave").performClick()
-            awaitTag("shed_carry_on")
-            onNodeWithTag("shed_feud_war").performScrollTo().performClick()
-            capture("games-sheds-start-over")
-            onNodeWithTag("dialog_dismiss").performClick()
-            onNodeWithTag("shed_carry_on").performScrollTo().performClick()
-            awaitTag("shed_board")
-        }
-
-    @Test
-    fun theWholeStreetWantsTheLadderInTheDark() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = SHEDS_KEY, value = SHEDS_DOWN_THE_STREET)
-            openSheds(theme = "DARK")
-            onNodeWithTag("shed_street").performScrollTo()
-            capture("games-sheds-menu-dark")
-            onNodeWithTag("shed_street").performClick()
-            awaitTag("shed_board")
-            repeat(2) { onNodeWithTag("shed_send_big").performClick() }
-            onNodeWithTag("shed_send_far").performClick()
-            onNodeWithTag("shed_send_quick").performClick()
-            mainClock.advanceTimeBy(14_000)
-            capture("games-sheds-street")
-            onNodeWithTag("shed_age").performClick()
-            mainClock.advanceTimeBy(600)
-            capture("games-sheds-new-age")
-        }
-
-    private fun SkikoComposeUiTest.openSheds(theme: String) {
-        openGames(theme = theme)
-        onNodeWithTag("games_content")
-            .performScrollToNode(hasTestTag("open_war_of_the_sheds"))
-        waitForPictures()
-        capture("games-list-sheds")
-        onNodeWithTag("open_war_of_the_sheds").performClick()
-        awaitTag("shed_menu_content")
-        waitForPictures()
-    }
-
-    @Test
     fun upTheStairsSpeaksPortuguese() {
         val original = Locale.getDefault()
         Locale.setDefault(Locale.forLanguageTag("pt-PT"))
@@ -665,55 +511,6 @@ class GamesUiTest {
             tapAllOver(tag = "sock_board")
             mainClock.advanceTimeBy(1_000)
             capture("games-sock-endless")
-        }
-
-    @Test
-    fun tidyUpShowsBeforeAndAfter() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = TIDY_KEY, value = null)
-            openGames(theme = "LIGHT")
-            openGame(card = "open_tidy_up", page = "tidy_open")
-            capture("games-tidy-front")
-            onNodeWithTag("tidy_open").performClick()
-            awaitTag("tidy_board")
-            mainClock.advanceTimeBy(1_500)
-            capture("games-tidy-messy")
-            repeat(MOST_HELP_FROM_BRAM) {
-                if (onAllNodesWithTag("tidy_next").fetchSemanticsNodes().isEmpty()) {
-                    onNodeWithTag("tidy_bram").performClick()
-                    mainClock.advanceTimeBy(2_500)
-                }
-            }
-            capture("games-tidy-before-and-after")
-            onNodeWithTag("tidy_next").performClick()
-            mainClock.advanceTimeBy(1_500)
-            onNodeWithTag("tidy_bram").assertIsDisplayed()
-        }
-
-    @Test
-    fun tidyUpKeepsWhatWasFoundAndGoesOnForEver() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = TIDY_KEY, value = CUPBOARDS_UNDER_WAY)
-            openGames(theme = "DARK")
-            openGame(card = "open_tidy_up", page = "tidy_finds")
-            capture("games-tidy-front-dark")
-            onNodeWithTag("tidy_finds").performScrollTo().performClick()
-            awaitTag("tidy_finds_page")
-            capture("games-tidy-finds")
-            onNodeWithContentDescription("Back").performClick()
-            awaitTag("tidy_open")
-            onNodeWithTag("tidy_open").performClick()
-            awaitTag("tidy_board")
-            mainClock.advanceTimeBy(1_500)
-            onNodeWithTag("tidy_bram").performClick()
-            mainClock.advanceTimeBy(600)
-            capture("games-tidy-arcade")
-            onNodeWithTag("game_leave").performClick()
-            awaitTag("tidy_wall")
-            onNodeWithTag("tidy_wall").performScrollTo().performClick()
-            awaitTag("tidy_board")
-            mainClock.advanceTimeBy(1_500)
-            capture("games-tidy-wall")
         }
 
     @Test
@@ -852,73 +649,7 @@ class GamesUiTest {
         }
     }
 
-    private fun SkikoComposeUiTest.openNestRound(theme: String, rooms: String? = null) {
-        openGames(theme = theme)
-        onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_nest_guard"))
-        onNodeWithTag("open_nest_guard").performClick()
-        awaitTag("nest_play")
-        rooms?.let { capture(it) }
-        onNodeWithTag("nest_play").performClick()
-        awaitTag("nest_board")
-        mainClock.advanceTimeBy(1_000)
-    }
-
-    private fun SkikoComposeUiTest.buildOnSpot(
-        spot: Int,
-        helper: String,
-        picture: String? = null,
-    ) {
-        onNodeWithTag("nest_spot_$spot").performClick()
-        awaitTag("nest_build_menu")
-        mainClock.advanceTimeBy(300)
-        picture?.let { capture(it) }
-        onNodeWithTag("nest_build_$helper").performClick()
-        mainClock.advanceTimeBy(600)
-    }
-
-    private fun nestUnderWay(run: String): String {
-        val levels = listOf(
-            "UNDER_THE_TABLE", "BEHIND_THE_FRIDGE", "ROUND_THE_DRAIN", "THE_PILLOW",
-            "UNDER_THE_SOFA", "BOTH_ENDS_OF_THE_RUG", "ROUND_THE_LAMP", "THE_RADIATOR",
-            "NO_BULB", "TWO_WAYS_UP", "ROUND_THE_TRUNK", "THE_PHOTO_BOX",
-        )
-        val won = when (run) {
-            NEST_ON_THE_STAIRS -> levels.size
-            NEST_IN_THE_ATTIC -> levels.indexOf("TWO_WAYS_UP")
-            else -> levels.indexOf("THE_PILLOW")
-        }
-        val stars = levels.take(won).joinToString { """"$it":${if (it.length % 2 == 0) 2 else 3}""" }
-        val told = listOf(
-            "OPENING", "KITCHEN_BOSS", "KITCHEN_CLEAN", "LIVING_ROOM_START", "LIVING_ROOM_BOSS",
-            "LIVING_ROOM_CLEAN", "ATTIC_START", "ATTIC_BOSS", "ATTIC_CLEAN", "STAIRS",
-        ).joinToString { """"$it"""" }
-        return """{"levelStars":{$stars},"told":[$told],"bestWaves":23,"run":$run}"""
-    }
-
     private companion object {
-        const val LONGEST_WAVE = 90
-        const val NEST_AT_THE_PILLOW = """{"level":"THE_PILLOW","wavesCome":8,"lives":17,
-            "buttons":640,"built":[{"spot":0,"helper":"MOSS","level":2,"paid":126},
-            {"spot":1,"helper":"PIP","level":3,"paid":285},
-            {"spot":2,"helper":"BRAM","level":2,"paid":135},
-            {"spot":4,"helper":"MOSS","level":3,"way":"NEEDLE_STORM","paid":390},
-            {"spot":6,"helper":"PIP","level":1,"paid":95}]}"""
-        const val NEST_ALMOST_CLEAN = """{"level":"UNDER_THE_TABLE","wavesCome":7,"lives":20,
-            "buttons":320,"built":[{"spot":0,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"},
-            {"spot":1,"helper":"PIP","level":3,"way":"TEA_RAIN"},
-            {"spot":2,"helper":"MOSS","level":3},{"spot":3,"helper":"PIP","level":3}]}"""
-        const val NEST_ON_THE_STAIRS = """{"wavesCome":14,"lives":16,"buttons":300,"built":[
-            {"spot":0,"helper":"WICK","level":3,"way":"LIGHTHOUSE"},
-            {"spot":1,"helper":"MOSS","level":3,"way":"BIG_THORN"},
-            {"spot":2,"helper":"PIP","level":3,"way":"TEA_RAIN"},
-            {"spot":4,"helper":"BRAM","level":3,"way":"DOORSTOP"},
-            {"spot":5,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"}]}"""
-        const val NEST_IN_THE_ATTIC = """{"level":"TWO_WAYS_UP","wavesCome":6,"lives":19,
-            "buttons":300,"built":[{"spot":0,"helper":"WICK","level":3,"way":"NIGHT_LIGHT"},
-            {"spot":1,"helper":"MOSS","level":3,"way":"NEEDLE_STORM"},
-            {"spot":2,"helper":"PIP","level":3,"way":"PRESSURE"},
-            {"spot":3,"helper":"BRAM","level":3,"way":"WHIRL"}]}"""
-        const val NEST_KEY = "game.${DemoHouseholdStore.USER}.nest-guard"
         const val STORM_KEY = "game.${DemoHouseholdStore.USER}.dust-storm"
         const val STORM_NIGHT = """{"hero":"MOSS","life":150,"seconds":505,"level":31,"crumbs":900,
             "weapons":[{"weapon":"SPINES","level":5,"evolved":true},
@@ -941,12 +672,6 @@ class GamesUiTest {
             "drawer":{"STRIPES":5,"GHOSTS":8,"BATS":11,"PUMPKINS":14,"CATS":17,"FROGS":20,
             "DUCKS":3,"HEARTS":1}}
         """.trimIndent()
-        const val TIDY_KEY = "game.${DemoHouseholdStore.USER}.tidy-up"
-        val CUPBOARDS_UNDER_WAY = """
-            {"nextCupboard":5,"thingsPutRight":81,"wallLength":0,
-            "finds":["DUCK","KEY","TOOTH","MUSIC","EYE"]}
-        """.trimIndent()
-        const val MOST_HELP_FROM_BRAM = 20
         const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
         val CAT_UNDER_WAY = """
             {"fish":3386,"best":1204,"runs":41,"pigeons":17,"missions":[
@@ -958,12 +683,6 @@ class GamesUiTest {
         const val PIECES_OF_ISLAND = 193
         const val DRAWING_ROUNDS = 6
         const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"
-        const val SHEDS_KEY = "game.${DemoHouseholdStore.USER}.war-of-the-sheds"
-        const val SHEDS_DOWN_THE_STREET = """
-            {"wins":{"SQUABBLE":2,"FEUD":1},"quickest":{"SQUABBLE":247,"FEUD":391},"bestStreet":3,
-            "street":{"number":3,"age":"PAWS","coins":2600,"experience":1600,
-            "turrets":["PAWS","HAUNT"],"places":2,"lifePart":0.8}}
-        """
         const val FRAME = 50L
         const val DRAWING_PAUSE = 150L
     }

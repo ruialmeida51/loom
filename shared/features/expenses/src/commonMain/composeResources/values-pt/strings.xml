@@ -94,7 +94,11 @@
     <string name="pay_iban_copied">IBAN copiado. Na app do teu banco, faz uma transferência, cola-o e envia %1$s</string>
     <string name="pay_iban_number_copied">IBAN copiado</string>
     <string name="pay_hint">Depois de enviares o dinheiro, volta e guarda para registar o pagamento.</string>
-    <string name="form_recurring_unchanged">As alterações aplicam-se a esta despesa. As próximas despesas mantêm a programação atual.</string>
+    <string name="form_repeat_resumes">Retoma a sua conta regular</string>
+    <string name="form_repeat_pauses">Põe a conta regular em pausa. As despesas já adicionadas ficam.</string>
+    <string name="form_repeat_currency">Só na moeda da conta</string>
+    <string name="form_bill">Conta regular</string>
+    <string name="form_bill_description">Valor, divisão e dia das próximas</string>
     <string name="form_save">Guardar</string>
     <string name="detail_delete">Eliminar</string>
     <string name="detail_delete_title">Eliminar esta despesa?</string>
