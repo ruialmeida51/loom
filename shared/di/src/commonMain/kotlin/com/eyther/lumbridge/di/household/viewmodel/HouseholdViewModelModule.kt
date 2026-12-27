@@ -157,7 +157,6 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListU
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
@@ -335,7 +334,6 @@ class HouseholdViewModelModule {
         updateTaskUseCase: UpdateTaskUseCase,
         completeTaskUseCase: CompleteTaskUseCase,
         removeTaskUseCase: RemoveTaskUseCase,
-        assignTaskUseCase: AssignTaskUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
@@ -350,7 +348,6 @@ class HouseholdViewModelModule {
             updateTaskUseCase = updateTaskUseCase,
             completeTaskUseCase = completeTaskUseCase,
             removeTaskUseCase = removeTaskUseCase,
-            assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,

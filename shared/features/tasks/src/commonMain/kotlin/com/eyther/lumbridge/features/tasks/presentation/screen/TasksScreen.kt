@@ -1,7 +1,7 @@
 package com.eyther.lumbridge.features.tasks.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,12 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.ViewModel
 import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
@@ -27,17 +24,15 @@ import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPa
 import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.SelectorButton
-import com.eyther.lumbridge.core.presentation.components.calendar.CalendarActions
-import com.eyther.lumbridge.core.presentation.components.calendar.CalendarCard
+import com.eyther.lumbridge.core.presentation.components.calendar.CalendarStrip
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
+import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -45,21 +40,18 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_add_chore
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_any_time
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_coming_up
+import com.eyther.lumbridge.features.tasks.generated.resources.plan_clear_done
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_day_empty
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_done_all
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_done_fewer
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_message
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_empty_title
-import com.eyther.lumbridge.features.tasks.generated.resources.plan_everyone
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_overdue
 import com.eyther.lumbridge.features.tasks.generated.resources.plan_title
 import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
-import com.eyther.lumbridge.features.tasks.presentation.components.PersonPills
-import com.eyther.lumbridge.features.tasks.presentation.components.PlanBillRow
-import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayPlacement
-import com.eyther.lumbridge.features.tasks.presentation.components.PlanDinnerRow
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanDayHeading
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanDoneHeading
+import com.eyther.lumbridge.features.tasks.presentation.components.PlanPersonMenu
 import com.eyther.lumbridge.features.tasks.presentation.components.PlanRepeatRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskListRow
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskSelectionActions
@@ -82,7 +74,6 @@ fun TasksScreen(
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     HandlePlanShown(viewModel = viewModel)
-    HandleUndoLeftBehind(onLeave = viewModel::onDismissUndo)
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
@@ -102,7 +93,6 @@ fun TasksScreen(
             personId = state.personId,
             showsPeople = state.showsPeople,
             showsReturnToToday = state.showsReturnToToday,
-            selectedDay = state.selectedDay,
             shownDoneRows = state.shownDoneRows,
             doneCount = state.doneCount,
             hasMoreDone = state.hasMoreDone,
@@ -124,10 +114,7 @@ fun TasksScreen(
             onShowAllDone = viewModel::onShowAllDoneChanged,
             onDismiss = viewModel::onDismissError,
             onComplete = viewModel::onCompleteTask,
-            onRemove = viewModel::onRemoveTask,
-            onAssign = viewModel::onAssignRequested,
             onEdit = viewModel::onEditRequested,
-            onSwiped = viewModel::onTaskSwiped,
             selecting = state.selecting,
             selectedIds = state.selectedIds,
             selectedCount = state.selectedTasks.size,
@@ -164,13 +151,6 @@ private fun HandlePlanShown(viewModel: TasksScreenViewModelContract) {
     LaunchedEffect(viewModel) { viewModel.onPlanShown() }
 }
 
-/** Undo cannot be reached from elsewhere, so leaving the screen settles the deletion. */
-@Composable
-private fun HandleUndoLeftBehind(onLeave: () -> Unit) {
-    val leave by rememberUpdatedState(onLeave)
-    LifecycleStartEffect(Unit) { onStopOrDispose { leave() } }
-}
-
 @Composable
 private fun InnerTasksScreen(
     accountAction: @Composable () -> Unit,
@@ -179,7 +159,6 @@ private fun InnerTasksScreen(
     personId: String?,
     showsPeople: Boolean,
     showsReturnToToday: Boolean,
-    selectedDay: LocalDate,
     shownDoneRows: ImmutableList<TaskRowUi>,
     doneCount: Int,
     hasMoreDone: Boolean,
@@ -201,10 +180,7 @@ private fun InnerTasksScreen(
     onShowAllDone: (show: Boolean) -> Unit,
     onDismiss: () -> Unit,
     onComplete: (task: TaskDomain) -> Unit,
-    onRemove: (taskId: String) -> Unit,
-    onAssign: (task: TaskDomain) -> Unit,
     onEdit: (task: TaskDomain) -> Unit,
-    onSwiped: (taskId: String) -> Unit,
     selecting: Boolean,
     selectedIds: ImmutableSet<String>,
     selectedCount: Int,
@@ -222,69 +198,36 @@ private fun InnerTasksScreen(
     onDinner: () -> Unit,
     onBills: () -> Unit,
 ) {
-    val choreRow: @Composable (
-        row: TaskRowUi,
-        dayPlacement: PlanDayPlacement,
-        first: Boolean,
-        last: Boolean,
-    ) -> Unit = { row, dayPlacement, first, last ->
-        TaskListRow(
-            row = row,
-            completing = row.task.id in completingIds,
-            removing = row.task.id in removingIds,
-            onComplete = onComplete,
-            onRemove = onRemove,
-            onAssign = onAssign,
-            onEdit = onEdit,
-            onSwiped = onSwiped,
-            onSelect = onSelect,
-            onSelectedToggled = onSelectedToggled,
-            selecting = selecting,
-            selected = row.task.id in selectedIds,
-            showsPeople = showsPeople,
-            userId = userId,
-            dayPlacement = dayPlacement,
-            first = first,
-            last = last,
-            gap = PlanRowSpacing,
-        )
-    }
     val planRow: @Composable (
-        item: PlanItemUi,
-        dayPlacement: PlanDayPlacement,
+        item: PlanItemUi.Row,
+        showsDay: Boolean,
         first: Boolean,
         last: Boolean,
-    ) -> Unit = { item, dayPlacement, first, last ->
+    ) -> Unit = { item, showsDay, first, last ->
         when (item) {
-            is PlanItemUi.Chore -> choreRow(item.row, dayPlacement, first, last)
+            is PlanItemUi.Chore ->
+                TaskListRow(
+                    row = item.row,
+                    completing = item.row.task.id in completingIds,
+                    removing = item.row.task.id in removingIds,
+                    selecting = selecting,
+                    selected = item.row.task.id in selectedIds,
+                    showsPeople = showsPeople,
+                    showsDay = showsDay,
+                    first = first,
+                    last = last,
+                    onComplete = onComplete,
+                    onEdit = onEdit,
+                    onSelect = onSelect,
+                    onSelectedToggled = onSelectedToggled,
+                )
             is PlanItemUi.Repeat ->
                 PlanRepeatRow(
                     repeat = item,
                     userId = userId,
                     first = first,
                     last = last,
-                    gap = PlanRowSpacing,
                     enabled = !selecting,
-                )
-            is PlanItemUi.Dinner ->
-                PlanDinnerRow(
-                    dinner = item,
-                    showsDay = dayPlacement == PlanDayPlacement.END,
-                    first = first,
-                    last = last,
-                    gap = PlanRowSpacing,
-                    enabled = !selecting,
-                    onClick = onDinner,
-                )
-            is PlanItemUi.Bill ->
-                PlanBillRow(
-                    bill = item,
-                    showsDay = dayPlacement == PlanDayPlacement.END,
-                    first = first,
-                    last = last,
-                    gap = PlanRowSpacing,
-                    enabled = !selecting,
-                    onClick = onBills,
                 )
         }
     }
@@ -302,60 +245,59 @@ private fun InnerTasksScreen(
             contentPadding = rootContentPadding(
                 bottom = if (selecting) LoomSpacing.content else FloatingActionContentPadding,
             ),
-            verticalArrangement = Arrangement.spacedBy(PlanRowSpacing),
         ) {
             if (!selecting) {
                 item(key = "header") {
                     RootHeading(title = stringResource(Res.string.plan_title)) {
-                        if (canSelect)
-                            HeadingAction(
-                                modifier = Modifier.testTag("tasks_select"),
-                                glyph = Glyph.TASKS,
-                                label = stringResource(Res.string.task_select_action),
-                                onClick = { onSelect(null) },
-                            )
+                        PlanMenu(
+                            canSelect = canSelect,
+                            canClearDone = canClearDone && !deleting,
+                            onSelect = { onSelect(null) },
+                            onDoneCleared = onDoneCleared,
+                        )
                         accountAction()
                     }
                 }
                 item(key = "calendar") {
-                    CalendarCard(
+                    CalendarStrip(
                         modifier = Modifier.padding(top = LoomSpacing.small),
                         calendar = plan.calendar,
                         onDay = onDay,
                         onPrevious = { onCalendarMoved(false) },
                         onNext = { onCalendarMoved(true) },
-                    )
-                }
-                item(key = "calendar_actions") {
-                    CalendarActions(
-                        modifier = Modifier.padding(top = LoomSpacing.extraSmall),
-                        expanded = plan.calendar.expanded,
+                        onToggle = onMonthToggled,
                         showsReturnToToday = showsReturnToToday,
                         onReturnToToday = onReturnToToday,
-                        onToggle = onMonthToggled,
-                    )
-                }
-                if (people.isNotEmpty())
-                    item(key = "people") {
-                        PersonPills(
-                            modifier = Modifier.padding(top = LoomSpacing.extraSmall),
-                            noPersonLabel = stringResource(Res.string.plan_everyone),
-                            members = people,
-                            userId = userId,
-                            selectedId = personId,
-                            tag = "plan_person",
-                            onPerson = onPerson,
-                        )
+                    ) {
+                        if (people.isNotEmpty())
+                            PlanPersonMenu(
+                                people = people,
+                                userId = userId,
+                                personId = personId,
+                                onPerson = onPerson,
+                            )
                     }
+                }
             }
             error?.let { message ->
-                item(key = "error") { ErrorNotice(message = message, onDismiss = onDismiss) }
+                item(key = "error") {
+                    ErrorNotice(
+                        modifier = Modifier.padding(top = LoomSpacing.content),
+                        message = message,
+                        onDismiss = onDismiss,
+                    )
+                }
             }
-            if (loading) item(key = "loading") { LoadingCard() }
+            if (loading)
+                item(key = "loading") {
+                    LoadingCard(modifier = Modifier.padding(top = LoomSpacing.section))
+                }
             if (showEmpty)
                 item(key = "empty") {
                     DrawnEmptyState(
-                        modifier = Modifier.padding(top = LoomSpacing.small).testTag("plan_empty"),
+                        modifier = Modifier
+                            .padding(top = LoomSpacing.section)
+                            .testTag("plan_empty"),
                         drawing = LoomDrawing.PLANT,
                         tone = LoomTone.SKY,
                         title = stringResource(Res.string.plan_empty_title),
@@ -363,58 +305,51 @@ private fun InnerTasksScreen(
                     )
                 }
             if (!loading) {
-                planSection(
-                    key = "overdue",
-                    items = plan.overdue,
-                    dayPlacement = PlanDayPlacement.DETAIL,
-                    row = planRow,
-                ) {
-                    PlanSectionTitle(
-                        text = stringResource(Res.string.plan_overdue),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-                if (!plan.empty)
-                    item(key = "day_title") {
-                        PlanSectionTitle(text = weekdayDateText(selectedDay))
-                    }
-                if (!plan.empty && plan.onDay.isEmpty())
-                    item(key = "day_empty") {
-                        Text(
-                            modifier = Modifier
-                                .padding(start = LoomSpacing.extraSmall)
-                                .testTag("plan_day_empty"),
-                            text = stringResource(Res.string.plan_day_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (plan.overdue.isNotEmpty())
+                    item(key = "overdue_title") {
+                        GroupHeading(
+                            modifier = Modifier.headsAGroup(),
+                            text = stringResource(Res.string.plan_overdue),
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
-                planSection(
-                    key = "day",
-                    items = plan.onDay,
-                    dayPlacement = PlanDayPlacement.NONE,
-                    row = planRow,
-                )
-                planSection(
-                    key = "coming",
-                    items = plan.comingUp,
-                    dayPlacement = PlanDayPlacement.END,
-                    row = planRow,
-                ) {
-                    PlanSectionTitle(text = stringResource(Res.string.plan_coming_up))
-                }
-                planSection(
-                    key = "anytime",
-                    items = plan.anytime,
-                    dayPlacement = PlanDayPlacement.NONE,
-                    row = planRow,
-                ) {
-                    PlanSectionTitle(text = stringResource(Res.string.plan_any_time))
-                }
+                planRows(items = plan.overdue, showsDay = true, row = planRow)
+                if (!plan.empty)
+                    plan.days.forEach { group ->
+                        item(key = "day_${group.day.date}", contentType = "plan_day") {
+                            PlanDayHeading(
+                                modifier = Modifier.headsAGroup(),
+                                group = group,
+                                enabled = !selecting,
+                                onDinner = onDinner,
+                                onBills = onBills,
+                            )
+                        }
+                        if (group.empty)
+                            item(key = "day_empty") {
+                                Text(
+                                    modifier = Modifier
+                                        .padding(start = LoomSpacing.extraSmall)
+                                        .testTag("plan_day_empty"),
+                                    text = stringResource(Res.string.plan_day_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        planRows(items = group.chores, showsDay = false, row = planRow)
+                    }
+                if (plan.anytime.isNotEmpty())
+                    item(key = "anytime_title") {
+                        GroupHeading(
+                            modifier = Modifier.headsAGroup(),
+                            text = stringResource(Res.string.plan_any_time),
+                        )
+                    }
+                planRows(items = plan.anytime, showsDay = false, row = planRow)
                 if (shownDoneRows.isNotEmpty()) {
                     item(key = "done_title") {
                         PlanDoneHeading(
-                            modifier = Modifier.padding(top = LoomSpacing.small),
+                            modifier = Modifier.headsAGroup(),
                             canClear = canClearDone && !selecting,
                             enabled = !deleting,
                             onClear = onDoneCleared,
@@ -425,9 +360,9 @@ private fun InnerTasksScreen(
                         key = { _, row -> "done-${row.task.id}" },
                         contentType = { _, _ -> "plan_row" },
                     ) { index, row ->
-                        choreRow(
-                            row,
-                            PlanDayPlacement.NONE,
+                        planRow(
+                            PlanItemUi.Chore(row = row),
+                            false,
                             index == 0,
                             index == shownDoneRows.lastIndex,
                         )
@@ -461,40 +396,55 @@ private fun InnerTasksScreen(
     }
 }
 
-private val PlanRowSpacing = LoomSpacing.extraSmall
+/** The room above and below every heading of the plan. */
+private fun Modifier.headsAGroup(): Modifier =
+    padding(top = LoomSpacing.section, bottom = LoomSpacing.small)
 
-/** One joined card of plan rows under its [title]; nothing at all when there are no [items]. */
-private fun LazyListScope.planSection(
-    key: String,
-    items: ImmutableList<PlanItemUi>,
-    dayPlacement: PlanDayPlacement,
+/** One joined card of plan rows; nothing at all when there are no [items]. */
+private fun LazyListScope.planRows(
+    items: ImmutableList<PlanItemUi.Row>,
+    showsDay: Boolean,
     row: @Composable (
-        item: PlanItemUi,
-        dayPlacement: PlanDayPlacement,
+        item: PlanItemUi.Row,
+        showsDay: Boolean,
         first: Boolean,
         last: Boolean,
     ) -> Unit,
-    title: (@Composable () -> Unit)? = null,
 ) {
-    if (items.isEmpty()) return
-    if (title != null) item(key = "${key}_title") { title() }
     itemsIndexed(
         items,
         key = { _, item -> item.key },
         contentType = { _, _ -> "plan_row" },
     ) { index, item ->
-        row(item, dayPlacement, index == 0, index == items.lastIndex)
+        row(item, showsDay, index == 0, index == items.lastIndex)
     }
 }
 
+/** What can be done to the whole plan. Without anything to do there are no dots. */
 @Composable
-private fun PlanSectionTitle(
-    text: String,
-    color: Color = MaterialTheme.colorScheme.onSurface,
+private fun PlanMenu(
+    canSelect: Boolean,
+    canClearDone: Boolean,
+    onSelect: () -> Unit,
+    onDoneCleared: () -> Unit,
 ) {
-    GroupHeading(
-        modifier = Modifier.padding(top = LoomSpacing.medium, bottom = 2.dp),
-        text = text,
-        color = color,
-    )
+    val items = buildList {
+        if (canSelect)
+            add(
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.task_select_action),
+                    onClick = onSelect,
+                ),
+            )
+        if (canClearDone)
+            add(
+                ActionMenuItem(
+                    text = TextResource.Resource(Res.string.plan_clear_done),
+                    onClick = onDoneCleared,
+                    destructive = true,
+                ),
+            )
+    }
+    if (items.isNotEmpty())
+        ActionMenu(modifier = Modifier.testTag("plan_menu"), heading = true, items = items)
 }

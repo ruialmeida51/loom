@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
 import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCompletionFixtureDataSource
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
@@ -58,7 +57,6 @@ class TaskDeletionTest {
                     updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(source),
                     removeTaskUseCase = RemoveTaskUseCase(source),
-                    assignTaskUseCase = AssignTaskUseCase(source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
                     getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
                     getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,

@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.core.presentation.components.calendar
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,16 +26,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,18 +48,16 @@ import com.eyther.lumbridge.core.generated.resources.calendar_next_month
 import com.eyther.lumbridge.core.generated.resources.calendar_next_week
 import com.eyther.lumbridge.core.generated.resources.calendar_previous_month
 import com.eyther.lumbridge.core.generated.resources.calendar_previous_week
-import com.eyther.lumbridge.core.generated.resources.calendar_return_to_today
 import com.eyther.lumbridge.core.generated.resources.calendar_show_month
 import com.eyther.lumbridge.core.generated.resources.calendar_show_week
 import com.eyther.lumbridge.core.generated.resources.calendar_today
-import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.PillRowAction
+import com.eyther.lumbridge.core.presentation.components.HeaderLink
+import com.eyther.lumbridge.core.presentation.components.SelectorButton
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarDayUi
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarUi
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.resources.dateRangeText
+import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
 import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.resources.shortWeekdayText
 import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
@@ -70,7 +68,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private val DayDisc = 36.dp
 private val DotSize = 5.dp
-private val LabelTextSize = 17.sp
 private val DayTextSize = 15.sp
 private val TodayRingWidth = 1.dp
 private val SwipeDistance = 48.dp
@@ -78,25 +75,42 @@ private const val OUT_OF_MONTH_ALPHA = 0.7f
 private const val HALF_TURN = 180f
 
 /**
- * A week that opens into a month. The label says which of the two is on show, because the arrows
- * and a sideways swipe move by whatever that is. They only look around; choosing a day is a tap.
+ * A week that opens into a month from the month's name. A sideways swipe moves by whichever is on
+ * show, and so do the arrows of the open month; they only look around, choosing a day is a tap.
+ * [showsReturnToToday] offers the way back. [trailing] ends the line with the month's name.
  */
 @Composable
-fun CalendarCard(
+fun CalendarStrip(
     calendar: CalendarUi,
     onDay: (date: LocalDate) -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    onToggle: () -> Unit,
+    showsReturnToToday: Boolean,
+    onReturnToToday: () -> Unit,
     modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit = {},
 ) {
-    GroupedSurface(modifier = modifier.testTag("calendar")) {
+    Column(modifier = modifier.testTag("calendar")) {
+        CalendarHeader(
+            calendar = calendar,
+            onPrevious = onPrevious,
+            onNext = onNext,
+            onToggle = onToggle,
+            showsReturnToToday = showsReturnToToday,
+            onReturnToToday = onReturnToToday,
+            trailing = trailing,
+        )
         Column(
             modifier = Modifier
                 .horizontalSwipe(onPrevious = onPrevious, onNext = onNext)
-                .padding(horizontal = LoomSpacing.small, vertical = LoomSpacing.extraSmall)
+                .movesByAction(
+                    calendar = calendar,
+                    onPrevious = onPrevious,
+                    onNext = onNext,
+                )
                 .animateContentSize(),
         ) {
-            CalendarHeader(calendar = calendar, onPrevious = onPrevious, onNext = onNext)
             // Every day announces its full date, so the column names would only repeat it.
             Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
                 calendar.weeks.first().forEach { day ->
@@ -126,79 +140,65 @@ fun CalendarCard(
     }
 }
 
-/**
- * The way back to today, when another day is chosen or today is out of sight, and the switch
- * between week and month.
- */
+/** The arrows only come with the month: a week is a swipe away, and the line is short. */
 @Composable
-fun CalendarActions(
-    expanded: Boolean,
+private fun CalendarHeader(
+    calendar: CalendarUi,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onToggle: () -> Unit,
     showsReturnToToday: Boolean,
     onReturnToToday: () -> Unit,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
 ) {
-    val turn by animateFloatAsState(if (expanded) HALF_TURN else 0f)
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (showsReturnToToday)
-            PillRowAction(
-                modifier = Modifier.testTag("calendar_today"),
-                label = stringResource(Res.string.calendar_return_to_today),
-                onClick = onReturnToToday,
+    val toggleLabel = stringResource(
+        if (calendar.expanded) Res.string.calendar_show_week else Res.string.calendar_show_month,
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            SelectorButton(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .testTag("calendar_toggle")
+                    .semantics { stateDescription = toggleLabel },
+                text = calendarLabel(calendar),
+                color = MaterialTheme.colorScheme.primary,
+                textStyle = MaterialTheme.typography.titleMedium,
+                expanded = calendar.expanded,
+                onClick = onToggle,
             )
-        Spacer(Modifier.weight(1f))
-        PillRowAction(
-            modifier = Modifier.testTag("calendar_toggle"),
-            label = stringResource(
-                if (expanded) Res.string.calendar_show_week else Res.string.calendar_show_month,
-            ),
-            glyph = Glyph.CHEVRON_DOWN,
-            glyphRotation = { turn },
-            onClick = onToggle,
-        )
+            when {
+                calendar.expanded -> {
+                    CalendarArrow(
+                        tag = "calendar_previous",
+                        label = stringResource(Res.string.calendar_previous_month),
+                        rotation = HALF_TURN,
+                        onClick = onPrevious,
+                    )
+                    CalendarArrow(
+                        tag = "calendar_next",
+                        label = stringResource(Res.string.calendar_next_month),
+                        rotation = 0f,
+                        onClick = onNext,
+                    )
+                }
+                showsReturnToToday ->
+                    HeaderLink(
+                        modifier = Modifier.testTag("calendar_today"),
+                        text = stringResource(Res.string.calendar_today),
+                        onClick = onReturnToToday,
+                    )
+            }
+        }
+        trailing()
     }
 }
 
+/** The month on show, with its year when it is not this one's. */
 @Composable
-private fun CalendarHeader(calendar: CalendarUi, onPrevious: () -> Unit, onNext: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CalendarArrow(
-            tag = "calendar_previous",
-            label = stringResource(
-                if (calendar.expanded) Res.string.calendar_previous_month
-                else Res.string.calendar_previous_week,
-            ),
-            rotation = HALF_TURN,
-            onClick = onPrevious,
-        )
-        Text(
-            modifier = Modifier.weight(1f).testTag("calendar_label"),
-            text = if (calendar.expanded) {
-                monthYearText(calendar.anchor)
-            } else {
-                dateRangeText(
-                    first = calendar.weeks.first().first().date,
-                    last = calendar.weeks.first().last().date,
-                )
-            },
-            style = MaterialTheme.typography.titleLarge,
-            fontSize = LabelTextSize,
-            textAlign = TextAlign.Center,
-        )
-        CalendarArrow(
-            tag = "calendar_next",
-            label = stringResource(
-                if (calendar.expanded) Res.string.calendar_next_month
-                else Res.string.calendar_next_week,
-            ),
-            rotation = 0f,
-            onClick = onNext,
-        )
-    }
-}
+private fun calendarLabel(calendar: CalendarUi): String =
+    if (calendar.anchor.year == calendar.today.year) calendarMonthText(calendar.anchor)
+    else monthYearText(calendar.anchor)
 
 @Composable
 private fun CalendarArrow(tag: String, label: String, rotation: Float, onClick: () -> Unit) {
@@ -209,6 +209,7 @@ private fun CalendarArrow(tag: String, label: String, rotation: Float, onClick: 
         LoomIcon(
             modifier = Modifier.size(20.dp).rotate(rotation),
             glyph = Glyph.CHEVRON_RIGHT,
+            tint = MaterialTheme.colorScheme.primary,
             decorative = true,
         )
     }
@@ -226,7 +227,7 @@ private fun CalendarDay(
     val description = listOfNotNull(
         weekdayDateText(day.date),
         if (day.today) stringResource(Res.string.calendar_today) else null,
-        if (day.marks.isEmpty()) null else stringResource(Res.string.calendar_has_plans),
+        if (day.dots == 0) null else stringResource(Res.string.calendar_has_plans),
     )
         .joinToString()
     Column(
@@ -281,24 +282,47 @@ private fun CalendarDay(
             modifier = Modifier.height(DotSize),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            day.marks.forEach { mark ->
+            repeat(day.dots) {
                 Box(
                     Modifier
                         .size(DotSize)
-                        .background(color = markColor(mark), shape = CircleShape),
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
                 )
             }
         }
     }
 }
 
+/** What a swipe does, for whoever cannot swipe. */
 @Composable
-private fun markColor(mark: CalendarMarkUi): Color =
-    when (mark) {
-        is CalendarMarkUi.Kind -> LoomColors.tone(mark.tone).content
-        is CalendarMarkUi.Person -> LoomColors.member(mark.memberId)
-        is CalendarMarkUi.Other -> MaterialTheme.colorScheme.onSurfaceVariant
+private fun Modifier.movesByAction(
+    calendar: CalendarUi,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+): Modifier {
+    val previous = stringResource(
+        if (calendar.expanded) Res.string.calendar_previous_month
+        else Res.string.calendar_previous_week,
+    )
+    val next = stringResource(
+        if (calendar.expanded) Res.string.calendar_next_month
+        else Res.string.calendar_next_week,
+    )
+    val name = calendarLabel(calendar)
+    return semantics {
+        contentDescription = name
+        customActions = listOf(
+            CustomAccessibilityAction(previous) {
+                onPrevious()
+                true
+            },
+            CustomAccessibilityAction(next) {
+                onNext()
+                true
+            },
+        )
     }
+}
 
 private fun Modifier.horizontalSwipe(onPrevious: () -> Unit, onNext: () -> Unit): Modifier =
     composed {

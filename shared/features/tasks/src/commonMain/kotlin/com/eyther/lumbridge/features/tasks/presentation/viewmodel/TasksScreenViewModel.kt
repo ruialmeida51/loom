@@ -14,7 +14,6 @@ import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarDates
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarStep
-import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ACTION_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.viewmodel.SavedDraft
@@ -27,7 +26,6 @@ import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
@@ -45,10 +43,8 @@ import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.Task
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentSet
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +56,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -77,7 +72,6 @@ class TasksScreenViewModel(
     private val updateTaskUseCase: UpdateTaskUseCase,
     private val completeTaskUseCase: CompleteTaskUseCase,
     private val removeTaskUseCase: RemoveTaskUseCase,
-    private val assignTaskUseCase: AssignTaskUseCase,
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
     private val getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
     private val getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
@@ -101,7 +95,6 @@ class TasksScreenViewModel(
     private val refreshRequests = MutableStateFlow(0)
     private val planShown = MutableStateFlow(false)
     private var feedbackJob: Job? = null
-    private var undoExpiryJob: Job? = null
 
     // One id for every try, so a lost answer never adds the chore twice.
     private var formTaskId: String = newId()
@@ -356,12 +349,15 @@ class TasksScreenViewModel(
         }
     }
 
-    override fun onTimeChanged(value: LocalTime) {
-        logManager.debug(TAG, "📝 onTimeChanged()")
+    override fun onReminderChanged(time: LocalTime?) {
+        logManager.debug(TAG, "📝 onReminderChanged(on(${time != null}))")
 
         inputState.update { oldState ->
+            // A reminder needs a day to go out on; the form already holds one to offer.
             oldState.copy(
-                time = value,
+                time = time ?: oldState.time,
+                notificationEnabled = time != null,
+                hasDueDate = oldState.hasDueDate || time != null,
             )
         }
     }
@@ -386,16 +382,6 @@ class TasksScreenViewModel(
                 hasDueDate = value,
                 notificationEnabled = value && oldState.notificationEnabled,
                 recurrence = if (value) oldState.recurrence else TaskRecurrenceDomain.NONE,
-            )
-        }
-    }
-
-    override fun onNotificationEnabledChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onNotificationEnabledChanged(value($value))")
-
-        inputState.update { oldState ->
-            oldState.copy(
-                notificationEnabled = value,
             )
         }
     }
@@ -437,8 +423,11 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onTakesTurnsChanged(value($value))")
 
         inputState.update { oldState ->
+            // Somebody has to go first.
             oldState.copy(
                 takesTurns = value,
+                assigneeId = if (value) oldState.assigneeId ?: context.userId
+                else oldState.assigneeId,
             )
         }
     }
@@ -503,93 +492,6 @@ class TasksScreenViewModel(
                 selectedDay = today,
                 anchorDay = today,
             )
-        }
-    }
-
-    override fun onAssignRequested(task: TaskDomain) {
-        logManager.debug(TAG, "📝 onAssignRequested(task(${task.id}))")
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                assigningTask = task,
-                assignDraftId = task.assigneeId,
-                assignDraftTurns = task.takesTurns,
-                error = null,
-            )
-        }
-    }
-
-    override fun onAssignDraftChanged(id: String?) {
-        logManager.debug(TAG, "📝 onAssignDraftChanged(id($id))")
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                assignDraftId = id,
-                assignDraftTurns = id != null && oldState.assignDraftTurns,
-            )
-        }
-    }
-
-    override fun onAssignDraftTurnsChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onAssignDraftTurnsChanged(value($value))")
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                assignDraftTurns = value,
-            )
-        }
-    }
-
-    override fun onAssignDismissed() {
-        logManager.debug(TAG, "📝 onAssignDismissed()")
-
-        if (state.value.assigning) return
-        mutableState.update { oldState ->
-            oldState.copy(
-                assigningTask = null,
-            )
-        }
-    }
-
-    override fun onAssignConfirmed() {
-        logManager.debug(TAG, "📝 onAssignConfirmed()")
-
-        val current = state.value
-        val task = current.assigningTask ?: return
-        if (current.assigning) return
-        mutableState.update { oldState ->
-            oldState.copy(
-                assigning = true,
-            )
-        }
-        launch {
-            val result = assignTaskUseCase(
-                task = task,
-                assigneeId = current.assignDraftId,
-                takesTurns = current.assignDraftTurns && current.assignCanTakeTurns,
-                memberIds = current.members.map { it.id },
-            )
-            if (result is AppResult.Success)
-                showSuccess(TextResource.Resource(Res.string.task_updated))
-            mutableState.update { oldState ->
-                when (result) {
-                    is AppResult.Success ->
-                        oldState.copy(
-                            assigning = false,
-                            assigningTask = null,
-                            items = oldState.items.map {
-                                if (it.id == result.value.id) result.value else it
-                            },
-                        )
-                    is AppResult.Failure ->
-                        oldState.copy(
-                            assigning = false,
-                            assigningTask = null,
-                            error = result.error.toTasksTextResource(),
-                        )
-                }
-            }
-            result.errorOrNull()?.let { reloadIfChanged(error = it) }
         }
     }
 
@@ -670,6 +572,35 @@ class TasksScreenViewModel(
         }
     }
 
+    override fun onEditedTaskCompleted() {
+        logManager.debug(TAG, "📝 onEditedTaskCompleted()")
+
+        val task = closeEditedTask() ?: return
+        onCompleteTask(item = task)
+    }
+
+    override fun onEditedTaskSelected() {
+        logManager.debug(TAG, "📝 onEditedTaskSelected()")
+
+        val task = closeEditedTask() ?: return
+        onSelectionStarted(id = task.id)
+    }
+
+    override fun onEditedTaskRemoved() {
+        logManager.debug(TAG, "📝 onEditedTaskRemoved()")
+
+        val task = closeEditedTask() ?: return
+        onRemoveTask(id = task.id)
+    }
+
+    /** Leaves the form without saving what was typed; null while there is no chore to act on. */
+    private fun closeEditedTask(): TaskDomain? {
+        if (state.value.busy) return null
+        val task = state.value.editingTask ?: return null
+        onFormClosed()
+        return task
+    }
+
     /** Opening the chore again then starts from what somebody else made of it. */
     private fun reloadIfChanged(error: AppError) {
         if (error is TaskError.Changed) refreshRequests.update { oldState -> oldState + 1 }
@@ -698,7 +629,6 @@ class TasksScreenViewModel(
         logManager.debug(TAG, "📝 onCompleteTask(item(${item.id}))")
 
         if (item.id in state.value.completingIds || item.id in state.value.removingIds) return
-        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 completingIds = oldState.completingIds.add(item.id),
@@ -759,7 +689,6 @@ class TasksScreenViewModel(
         if (ids.isEmpty() || state.value.deleting) return
         if (ids.any { it in state.value.completingIds }) return
 
-        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 removingIds = oldState.removingIds.addAll(ids),
@@ -783,45 +712,6 @@ class TasksScreenViewModel(
         }
     }
 
-    override fun onTaskSwiped(id: String) {
-        logManager.debug(TAG, "📝 onTaskSwiped(id($id))")
-
-        if (id in state.value.completingIds || id in state.value.removingIds) return
-        if (id in state.value.hiddenIds || state.value.items.none { it.id == id }) return
-
-        deleteSwipedTask()
-        mutableState.update { oldState ->
-            oldState.copy(
-                hiddenIds = oldState.hiddenIds.add(id),
-                undoTaskId = id,
-                error = null,
-            )
-        }
-        undoExpiryJob = launch {
-            delay(DEFAULT_ACTION_ALERT_DURATION)
-            deleteSwipedTask()
-        }
-    }
-
-    override fun onUndo() {
-        logManager.debug(TAG, "📝 onUndo()")
-
-        undoExpiryJob?.cancel()
-        val id = state.value.undoTaskId ?: return
-        mutableState.update { oldState ->
-            oldState.copy(
-                hiddenIds = oldState.hiddenIds.remove(id),
-                undoTaskId = null,
-            )
-        }
-    }
-
-    override fun onDismissUndo() {
-        logManager.debug(TAG, "📝 onDismissUndo()")
-
-        deleteSwipedTask()
-    }
-
     override fun onFeedbackDismissed() {
         logManager.debug(TAG, "📝 onFeedbackDismissed()")
 
@@ -831,12 +721,6 @@ class TasksScreenViewModel(
                 successMessage = null,
             )
         }
-    }
-
-    override fun onCleared() {
-        logManager.debug(TAG, "📝 onCleared()")
-
-        deleteSwipedTask()
     }
 
     override fun onSelectionStarted(id: String?) {
@@ -899,7 +783,6 @@ class TasksScreenViewModel(
         }
         if (tasks.isEmpty() || state.value.selectionBusy) return
 
-        deleteSwipedTask()
         mutableState.update { oldState ->
             oldState.copy(
                 completingSelection = true,
@@ -952,33 +835,6 @@ class TasksScreenViewModel(
                 clearingDone = clearingDone,
                 deleteError = null,
             )
-        }
-    }
-
-    /**
-     * Ends Undo by deleting the swiped chore on the server. The user already saw it go, so the
-     * write starts and finishes even when the screen is being closed.
-     */
-    private fun deleteSwipedTask() {
-        undoExpiryJob?.cancel()
-        val id = state.value.undoTaskId ?: return
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                undoTaskId = null,
-            )
-        }
-        launch(start = CoroutineStart.UNDISPATCHED) {
-            withContext(NonCancellable) {
-                val result = removeTaskUseCase(id)
-                if (result is AppResult.Failure)
-                    mutableState.update { oldState ->
-                        oldState.copy(
-                            hiddenIds = oldState.hiddenIds.remove(id),
-                            error = result.error.toTasksTextResource(),
-                        )
-                    }
-            }
         }
     }
 

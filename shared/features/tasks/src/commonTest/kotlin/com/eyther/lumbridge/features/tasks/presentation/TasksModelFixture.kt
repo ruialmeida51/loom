@@ -8,12 +8,13 @@ import com.eyther.lumbridge.features.tasks.data.fixtures.MemberFixtureDataSource
 import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanGroupUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.TasksScreenViewModel
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksState
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +55,6 @@ internal fun runTasksTest(
         updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
         completeTaskUseCase = CompleteTaskUseCase(source),
         removeTaskUseCase = RemoveTaskUseCase(source),
-        assignTaskUseCase = AssignTaskUseCase(source),
         getMembersStreamUseCase = members.useCase,
         getDinnerBookStreamUseCase = extras.dinnerBook,
         getActiveBillsStreamUseCase = extras.activeBills,
@@ -74,9 +74,20 @@ internal fun runTasksTest(
     }
 }
 
+/** What the chosen day holds: its lines first, then its chores. */
+internal val PlanUi.onDay: List<PlanItemUi>
+    get() = days.first().items
+
+/** What the days after the chosen one hold. */
+internal val PlanUi.later: List<PlanItemUi>
+    get() = days.drop(1).flatMap { it.items }
+
+private val PlanGroupUi.items: List<PlanItemUi>
+    get() = glances + chores
+
 /** The open chores on show, by id. */
 internal val TasksState.shownIds: Set<String>
-    get() = (plan.overdue + plan.onDay + plan.comingUp + plan.anytime)
+    get() = (plan.overdue + plan.onDay + plan.later + plan.anytime)
         .filterIsInstance<PlanItemUi.Chore>()
         .map { it.row.task.id }
         .toSet()

@@ -7,12 +7,11 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheet
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.settings.presentation.screen.NotificationsPrimeScreen
 import com.eyther.lumbridge.features.settings.presentation.viewmodel.contracts.NotificationsPrimeScreenViewModelContract
-import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskAssignBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.components.bottomsheet.TaskBottomSheet
 import com.eyther.lumbridge.features.tasks.presentation.viewmodel.contracts.TasksScreenViewModelContract
 import kotlinx.datetime.LocalDate
 
-/** A chore being written, who does it, and whether to be reminded. */
+/** A chore being written, and whether to be reminded. */
 @Composable
 internal fun RegisterTasksBottomSheets(
     controller: BottomSheetController,
@@ -37,9 +36,8 @@ internal fun RegisterTasksBottomSheets(
             onClose = viewModel::onFormClosed,
             onTitle = viewModel::onTitleChanged,
             onDate = viewModel::onDateChanged,
-            onTime = viewModel::onTimeChanged,
-            onDueDateEnabled = viewModel::onDueDateEnabledChanged,
-            onNotificationEnabled = viewModel::onNotificationEnabledChanged,
+            onAnyTime = { viewModel.onDueDateEnabledChanged(false) },
+            onReminder = viewModel::onReminderChanged,
             onRecurrence = viewModel::onRecurrenceChanged,
             onDismiss = viewModel::onDismissError,
             onAdd = viewModel::onSaveTask,
@@ -50,25 +48,11 @@ internal fun RegisterTasksBottomSheets(
             canTakeTurns = state.canTakeTurns,
             onAssignee = viewModel::onAssigneeChanged,
             onTakesTurns = viewModel::onTakesTurnsChanged,
-            editing = state.editingTask != null,
+            editingTask = state.editingTask,
+            onEditedCompleted = viewModel::onEditedTaskCompleted,
+            onEditedSelected = viewModel::onEditedTaskSelected,
+            onEditedRemoved = viewModel::onEditedTaskRemoved,
         )
-    }
-    controller.registerBottomSheet<TasksSheets.Assign> {
-        state.assigningTask?.let { task ->
-            TaskAssignBottomSheet(
-                task = task,
-                members = state.members,
-                userId = state.userId,
-                assigneeId = state.assignDraftId,
-                takesTurns = state.assignDraftTurns,
-                canTakeTurns = state.assignCanTakeTurns,
-                busy = state.assigning,
-                onAssignee = viewModel::onAssignDraftChanged,
-                onTakesTurns = viewModel::onAssignDraftTurnsChanged,
-                onSave = viewModel::onAssignConfirmed,
-                onDismiss = viewModel::onAssignDismissed,
-            )
-        }
     }
     controller.registerBottomSheet<TasksSheets.Notifications> {
         NotificationsPrimeScreen(viewModel = notificationViewModel)

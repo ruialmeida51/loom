@@ -18,7 +18,6 @@ import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.countCompositions
-import com.eyther.lumbridge.core.presentation.components.calendar.CalendarActions
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.feed.presentation.components.ArticleCard
@@ -112,25 +111,6 @@ class RecompositionUiTest {
 
         // Once while it is saved and once in the basket; the two can fall in one frame.
         assertTrue(rows in 1..2, "$rows rows were composed")
-    }
-
-    @Test
-    fun theArrowOfTheCalendarTurnsWithoutComposing() = runComposeUiTest {
-        val expanded = mutableStateOf(false)
-        setContent {
-            LoomTheme(mode = ThemeMode.LIGHT) {
-                CalendarActions(
-                    expanded = expanded.value,
-                    showsReturnToToday = false,
-                    onReturnToToday = {},
-                    onToggle = {},
-                )
-            }
-        }
-
-        val composed = countCompositions(name = "PillRowAction") { expanded.value = true }
-
-        assertEquals(expected = 1, actual = composed)
     }
 
     private fun onShopping(check: SkikoComposeUiTest.() -> Unit) =

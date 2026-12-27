@@ -6,6 +6,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.Text
+import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -50,6 +52,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.eyther.lumbridge.app.demo.data.loadDemoReceiptBytes
 import com.eyther.lumbridge.core.domain.AppLanguage
+import com.eyther.lumbridge.demo.UsabilityTestActivity
 import com.eyther.lumbridge.features.settings.data.local.LanguagePreferences
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -395,7 +398,6 @@ class UsabilityDeviceTest {
         awaitDestination(tag = "home_content")
         compose.onNodeWithTag("home_add_task").performClick()
         compose.onNodeWithTag("task_title").performTextInput(taskTitle)
-        compose.onNodeWithTag("task_notification").assertDoesNotExist()
         // The sheet footer remains usable while its own window holds the IME.
         compose.onNodeWithTag("save_task").assertIsDisplayed().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {

@@ -7,32 +7,25 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_every_day
 import com.eyther.lumbridge.features.tasks.generated.resources.task_every_month
 import com.eyther.lumbridge.features.tasks.generated.resources.task_every_week
 import com.eyther.lumbridge.features.tasks.generated.resources.task_every_year
-import com.eyther.lumbridge.features.tasks.generated.resources.token_daily
-import com.eyther.lumbridge.features.tasks.generated.resources.token_monthly
-import com.eyther.lumbridge.features.tasks.generated.resources.token_no_repeat
-import com.eyther.lumbridge.features.tasks.generated.resources.token_weekly
-import com.eyther.lumbridge.features.tasks.generated.resources.token_yearly
+import com.eyther.lumbridge.features.tasks.generated.resources.task_never
+import com.eyther.lumbridge.features.tasks.generated.resources.task_once
 import org.jetbrains.compose.resources.stringResource
 
+/** How often something repeats, as an answer: Never, or Every week. */
 @Composable
 internal fun taskRecurrenceLabel(value: TaskRecurrenceDomain): String =
+    if (value == TaskRecurrenceDomain.NONE) stringResource(Res.string.task_never)
+    else taskRepeatText(value).replaceFirstChar { it.uppercase() }
+
+/** How often something repeats, to use inside a sentence. */
+@Composable
+internal fun taskRepeatText(value: TaskRecurrenceDomain): String =
     stringResource(
         when (value) {
-            TaskRecurrenceDomain.NONE -> Res.string.token_no_repeat
-            TaskRecurrenceDomain.DAILY -> Res.string.token_daily
-            TaskRecurrenceDomain.WEEKLY -> Res.string.token_weekly
-            TaskRecurrenceDomain.MONTHLY -> Res.string.token_monthly
-            TaskRecurrenceDomain.YEARLY -> Res.string.token_yearly
+            TaskRecurrenceDomain.NONE -> Res.string.task_once
+            TaskRecurrenceDomain.DAILY -> Res.string.task_every_day
+            TaskRecurrenceDomain.WEEKLY -> Res.string.task_every_week
+            TaskRecurrenceDomain.MONTHLY -> Res.string.task_every_month
+            TaskRecurrenceDomain.YEARLY -> Res.string.task_every_year
         },
     )
-
-/** How often something repeats, to use inside a sentence; null when it does not. */
-@Composable
-internal fun taskRepeatText(value: TaskRecurrenceDomain): String? =
-    when (value) {
-        TaskRecurrenceDomain.NONE -> null
-        TaskRecurrenceDomain.DAILY -> stringResource(Res.string.task_every_day)
-        TaskRecurrenceDomain.WEEKLY -> stringResource(Res.string.task_every_week)
-        TaskRecurrenceDomain.MONTHLY -> stringResource(Res.string.task_every_month)
-        TaskRecurrenceDomain.YEARLY -> stringResource(Res.string.task_every_year)
-    }

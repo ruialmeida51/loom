@@ -124,17 +124,6 @@ class ClearDoneTest {
         }
 
     @Test
-    fun aSwipedAwayChoreIsNotCountedAndIsStillDeleted() = runTasksTest(source) { model, _ ->
-        model.onTaskSwiped("shelf")
-        model.onDoneCleared()
-        assertEquals(deleteTitle(count = 3), model.state.value.deleteConfirmation?.title)
-        model.onRemoveTaskConfirmed()
-        runCurrent()
-        assertEquals(setOf("bulb", "rug", "lamp", "shelf"), source.removedIds.toSet())
-        assertEquals(4, source.removedIds.size)
-    }
-
-    @Test
     fun theLatestDoneChoresShowFirst() {
         val done = (1..5).map { day ->
             choreFixture("day$day", completed = true)

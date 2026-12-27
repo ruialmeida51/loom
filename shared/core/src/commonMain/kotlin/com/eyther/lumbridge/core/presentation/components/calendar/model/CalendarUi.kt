@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.core.presentation.components.calendar.model
 
 import androidx.compose.runtime.Immutable
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 
@@ -13,25 +12,18 @@ import kotlinx.datetime.LocalDate
 @Immutable
 data class CalendarUi(
     val anchor: LocalDate,
+    val today: LocalDate,
     val expanded: Boolean,
     val showsToday: Boolean,
     val weeks: ImmutableList<ImmutableList<CalendarDayUi>>,
 )
 
-/** What colours a dot under a day: a kind of thing, the person it is for, or nothing special. */
-@Immutable
-sealed interface CalendarMarkUi {
-    data class Kind(val tone: LoomTone) : CalendarMarkUi
-    data class Person(val memberId: String) : CalendarMarkUi
-    data object Other : CalendarMarkUi
-}
-
-/** @param marks One dot for each different kind of thing, or person, that day holds. */
+/** @param dots One for each thing that day holds, up to a few. */
 @Immutable
 data class CalendarDayUi(
     val date: LocalDate,
     val today: Boolean,
     val selected: Boolean,
     val inMonth: Boolean,
-    val marks: ImmutableList<CalendarMarkUi>,
+    val dots: Int,
 )

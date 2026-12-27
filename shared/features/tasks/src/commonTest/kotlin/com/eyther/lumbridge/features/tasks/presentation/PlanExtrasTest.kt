@@ -1,8 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
 import com.eyther.lumbridge.core.domain.todayIso
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.data.fixtures.PlanExtrasFixture
@@ -59,26 +57,22 @@ class PlanExtrasTest {
         get() = map { it.key }
 
     @Test
-    fun dinnersAndBillsFollowTheChoresOfTheirDay() {
+    fun dinnersAndBillsComeBeforeTheChoresOfTheirDay() {
         assertEquals(
-            listOf("chore-oven", "dinner-2026-12-22", "bill-rent-2026-12-22"),
+            listOf("dinner-2026-12-22", "bill-rent-2026-12-22", "chore-oven"),
             state.plan.onDay.keys,
         )
-        // Yesterday's dinner is over, and the water bill is more than a week away.
+        // Yesterday's dinner is over, tomorrow holds nothing but one, and the water bill is more
+        // than a week away.
         assertEquals(
-            listOf(
-                "dinner-2026-12-23",
-                "chore-bins",
-                "dinner-2026-12-24",
-                "bill-internet-2026-12-24",
-            ),
-            state.plan.comingUp.keys,
+            listOf("dinner-2026-12-24", "bill-internet-2026-12-24", "chore-bins"),
+            state.plan.later.keys,
         )
         assertTrue(state.plan.overdue.isEmpty())
     }
 
     @Test
-    fun onASundayComingUpStillReachesIntoTheNextWeek() {
+    fun onASundayThePlanStillReachesIntoTheNextWeek() {
         val sunday = LocalDate(2026, 12, 27)
         val dinners = listOf(28, 29).map { dinnerFixture(LocalDate(2026, 12, it), cookId = "you") } +
             listOf(3, 4).map { dinnerFixture(LocalDate(2027, 1, it), cookId = "you") }
@@ -93,46 +87,45 @@ class PlanExtrasTest {
             selectedDay = sunday,
             anchorDay = sunday,
         )
-        val weekAhead = listOf(
-            "dinner-2026-12-28",
-            "bill-rent-2026-12-28",
-            "dinner-2026-12-29",
-            "dinner-2027-01-03",
-        )
+        // The other dinners have no chore or bill to go with.
+        val weekAhead = listOf("dinner-2026-12-28", "bill-rent-2026-12-28")
         assertEquals(sunday, weekend.plan.calendar.weeks.single().last().date)
         assertEquals(LocalDate(2026, 12, 21), weekend.planDates.loaded.start)
         assertEquals(LocalDate(2027, 1, 3), weekend.planDates.loaded.endInclusive)
-        assertEquals(weekAhead, weekend.plan.comingUp.keys)
+        assertEquals(weekAhead, weekend.plan.later.keys)
 
         // Looking back a month takes nothing away from it.
         val november = weekend.copy(anchorDay = LocalDate(2026, 11, 10))
         assertEquals(LocalDate(2027, 1, 3), november.planDates.loaded.endInclusive)
-        assertEquals(weekAhead, november.plan.comingUp.keys)
+        assertEquals(weekAhead, november.plan.later.keys)
     }
 
     @Test
     fun aPersonSeesTheDinnersTheyCookAndNoBills() {
         val you = state.copy(personId = "you").plan
         assertTrue(you.onDay.isEmpty())
-        assertEquals(listOf("dinner-2026-12-23"), you.comingUp.keys)
+        assertTrue(you.later.isEmpty(), "A dinner by itself does not list its day")
+        val wednesday = state.copy(personId = "you", selectedDay = LocalDate(2026, 12, 23)).plan
+        assertEquals(listOf("dinner-2026-12-23"), wednesday.onDay.keys)
         assertEquals(listOf("dinner-2026-12-22"), state.copy(personId = "alex").plan.onDay.keys)
     }
 
     @Test
-    fun aDayHasAtMostOneDotForAllOfThem() {
-        val marks = state.plan.calendar.weeks.flatten().associate { it.date to it.marks.toList() }
-        assertEquals(listOf(CalendarMarkUi.Kind(LoomTone.MINT), CalendarMarkUi.Other), marks[tuesday])
-        assertEquals(listOf(CalendarMarkUi.Other), marks[LocalDate(2026, 12, 23)])
-        assertEquals(
-            listOf(CalendarMarkUi.Person("alex"), CalendarMarkUi.Other),
-            marks[LocalDate(2026, 12, 24)],
-        )
+    fun aDayHasADotForEachThingUpToThree() {
+        fun dots(state: TasksState) =
+            state.plan.calendar.weeks.flatten().associate { it.date to it.dots }
+        val quiet = dots(state)
+        assertEquals(3, quiet[tuesday])
+        assertEquals(1, quiet[LocalDate(2026, 12, 23)])
+        assertEquals(3, quiet[LocalDate(2026, 12, 24)])
+        val busy = dots(state.copy(bills = state.bills + billFixture("gym", nextOn = tuesday)))
+        assertEquals(3, busy[tuesday])
     }
 
     @Test
-    fun aBillShowsAgainInLaterMonthsButOnlyOnceInComingUp() {
+    fun aBillShowsAgainInLaterMonthsButIsListedOnlyOnce() {
         val february = state.copy(anchorDay = LocalDate(2027, 2, 10), monthOpen = true).plan
-        val days = february.calendar.weeks.flatten().filter { it.marks.isNotEmpty() }.map { it.date }
+        val days = february.calendar.weeks.flatten().filter { it.dots > 0 }.map { it.date }
         assertTrue(LocalDate(2027, 2, 22) in days)
         val later = state.copy(selectedDay = LocalDate(2027, 2, 22)).plan
         assertEquals(listOf("bill-rent-2027-02-22"), later.onDay.keys)
@@ -148,7 +141,7 @@ class PlanExtrasTest {
         )
         assertEquals(
             listOf("bill-gym-2026-12-02"),
-            december.plan.comingUp.keys.filter { it.startsWith("bill") },
+            december.plan.later.keys.filter { it.startsWith("bill") },
         )
     }
 

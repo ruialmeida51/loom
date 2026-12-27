@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.app
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -13,7 +12,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,44 +41,35 @@ class TasksSelectionUiTest {
     }
 
     @Test
-    fun swipingAChoreDeletesItAndUndoBringsItBack() =
+    fun theFormsDotsMarkDoneSelectAndDeleteTheChore() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startPlan()
-            // A short pull shows what would happen and does nothing.
-            val recycling = "Take the recycling out"
-            onNodeWithContentDescription(recycling).performTouchInput {
-                down(center)
-                repeat(8) { moveBy(Offset(x = -15f, y = 0f)) }
-            }
-            capture("tasks-swipe")
-            onNodeWithContentDescription(recycling).performTouchInput { up() }
-            waitForIdle()
-            onNodeWithContentDescription(recycling).assertIsDisplayed()
-
             val shelf = "Fix the kitchen shelf"
-            swipeAway(shelf)
-            onNodeWithText("Chore deleted").assertIsDisplayed()
-            capture("tasks-swipe-undo")
-            onNodeWithTag("snackbar_action").performClick()
-            onNodeWithTag("tasks_content").performScrollToNode(hasContentDescription(shelf))
-            onNodeWithContentDescription(shelf).assertIsDisplayed()
+            openForm(shelf)
+            onNodeWithTag("task_menu").performClick()
+            capture("task-edit-menu")
+            onNodeWithText("Select more").performClick()
+            onNodeWithText("1 selected").assertIsDisplayed()
+            onNodeWithTag("tasks_selection_close").performClick()
 
-            // Leaving the tab settles it: the chore is gone for good.
-            swipeAway(shelf)
-            onNodeWithTag("navigation_home").performClick()
-            awaitLoadedDestination("home_content")
-            onNodeWithTag("navigation_plan").performClick()
-            awaitLoadedDestination("tasks_content")
-            onNodeWithContentDescription(shelf).assertDoesNotExist()
-            onNodeWithTag("snackbar_action").assertDoesNotExist()
+            openForm(shelf)
+            onNodeWithTag("task_menu").performClick()
+            onNodeWithText("Delete").performClick()
+            onNodeWithTag("confirm_delete_task").performClick()
+            onNodeWithText("Chore deleted").assertIsDisplayed()
+            onNodeWithText(shelf).assertDoesNotExist()
+
+            openForm("Water the plants")
+            onNodeWithTag("task_menu").performClick()
+            onNodeWithText("Mark done").performClick()
+            onNodeWithText("Water the plants completed", substring = true).assertIsDisplayed()
         }
 
     @Test
     fun holdingAChoreSelectsSeveralToDeleteTogether() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startPlan()
-            onNodeWithContentDescription("Take the recycling out")
-                .performTouchInput { longClick() }
+            onNodeWithText("Take the recycling out").performTouchInput { longClick() }
             onNodeWithText("1 selected").assertIsDisplayed()
             onNodeWithContentDescription("Take the recycling out").assertIsOn()
             onNodeWithTag("add_task").assertDoesNotExist()
@@ -94,7 +83,7 @@ class TasksSelectionUiTest {
             onNodeWithTag("tasks_selection_close").assertDoesNotExist()
             onNodeWithTag("add_task").assertIsDisplayed()
             onNodeWithContentDescription("Water the plants").assertIsOff()
-                .performTouchInput { longClick() }
+            onNodeWithText("Water the plants").performTouchInput { longClick() }
 
             onNodeWithTag("tasks_select_all").performClick()
             onNodeWithText("4 selected").assertIsDisplayed()
@@ -110,15 +99,17 @@ class TasksSelectionUiTest {
         }
 
     @Test
-    fun theMenuAlsoSelectsAndMarkDoneFitsLargeTextInTheDark() =
+    fun selectingAndMarkDoneFitLargeTextInTheDark() =
         runSkikoComposeUiTest(size = Size(360f, 640f), density = Density(1f, 1.5f)) {
             startPlan(theme = "DARK")
             // To the very end, where the add button leaves room for the last row.
             onNodeWithTag("tasks_content").performTouchInput { swipeUp() }
-            onNodeWithContentDescription("Chore options: Fix the kitchen shelf").performClick()
-            onNodeWithText("Select chores").performClick()
+            onNodeWithText("Fix the kitchen shelf").performTouchInput { longClick() }
             onNodeWithText("1 selected").assertIsDisplayed()
             capture("tasks-selection-dark-large")
+            // The bars of the selection take room of their own from so small a screen.
+            onNodeWithTag("tasks_content")
+                .performScrollToNode(hasContentDescription("Fix the kitchen shelf"))
             onNodeWithContentDescription("Fix the kitchen shelf").performClick()
             onNodeWithTag("tasks_mark_done").assertIsNotEnabled()
             onNodeWithTag("tasks_delete_selected").assertIsNotEnabled()
@@ -131,10 +122,10 @@ class TasksSelectionUiTest {
         }
 
     @Test
-    fun theSelectButtonStartsEmptyAndClearRemovesWhatIsDone() =
+    fun selectingFromTheDotsStartsEmptyAndClearRemovesWhatIsDone() =
         runSkikoComposeUiTest(size = Size(440f, 1000f)) {
             startPlan()
-            onNodeWithTag("tasks_select").performClick()
+            startSelecting()
             onNodeWithText("Select chores").assertIsDisplayed()
             onNodeWithTag("tasks_mark_done").assertIsNotEnabled()
             onNodeWithTag("tasks_delete_selected").assertIsNotEnabled()
@@ -159,16 +150,10 @@ class TasksSelectionUiTest {
             onNodeWithContentDescription("Water the plants").assertIsOff()
         }
 
-    private fun SkikoComposeUiTest.swipeAway(title: String) {
-        onNodeWithTag("tasks_content").performScrollToNode(hasContentDescription(title))
-        onNodeWithContentDescription(title).performTouchInput {
-            down(center)
-            repeat(15) { moveBy(Offset(x = -20f, y = 0f)) }
-            up()
-        }
-        waitUntil(timeoutMillis = 3_000) {
-            onAllNodesWithContentDescription(title).fetchSemanticsNodes().isEmpty()
-        }
+    private fun SkikoComposeUiTest.openForm(title: String) {
+        onNodeWithTag("tasks_content").performScrollToNode(hasText(title))
+        onNodeWithText(title).performClick()
+        onNodeWithTag("task_title").assertIsDisplayed()
     }
 
     private fun SkikoComposeUiTest.startPlan(theme: String = "LIGHT") {

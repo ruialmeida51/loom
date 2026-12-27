@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -15,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -23,10 +21,10 @@ import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.app.testutil.capture
-import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
-import kotlin.math.abs
 import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
+import com.eyther.lumbridge.features.settings.data.local.ThemePreferences
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -38,8 +36,6 @@ class TasksUiTest {
             startApp()
             onNodeWithTag("home_add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Fix hallway lamp")
-            onNodeWithTag("task_notification").assertDoesNotExist()
-            onNodeWithTag("task_time").assertDoesNotExist()
             capture("task-quick-add-light")
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
@@ -75,22 +71,26 @@ class TasksUiTest {
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Water balcony plants")
+            onNodeWithTag("task_when").performClick()
+            capture("task-when")
+            onNodeWithTag("task_reminder_none").assertDoesNotExist()
             onNodeWithTag("task_date").performClick()
             val saveBounds = onNodeWithTag("confirm_task_date").fetchSemanticsNode().boundsInRoot
             val cancelBounds = onNodeWithTag("dialog_dismiss").fetchSemanticsNode().boundsInRoot
             assertTrue(abs(saveBounds.width - cancelBounds.width) < 1f)
             capture("task-calendar-equal-actions")
             onNodeWithTag("confirm_task_date").performClick()
-            onNodeWithTag("task_notification").assertIsOff()
-            onNodeWithTag("task_repeat_daily").performScrollTo().performClick()
-            onNodeWithTag("task_notification").performScrollTo().performClick()
-            onNodeWithTag("task_time").performScrollTo().performClick()
+            onNodeWithTag("task_repeat").performClick()
+            onNodeWithText("Every day").performClick()
+            onNodeWithTag("task_when").performClick()
+            onNodeWithTag("task_reminder").performClick()
             onNodeWithTag("confirm_task_time").performClick()
+            onNodeWithText("Reminds everyone").assertExists()
             capture("task-schedule-light")
-            onNodeWithTag("task_anytime").performScrollTo().performClick()
-            onNodeWithTag("task_notification").assertDoesNotExist()
-            onNodeWithTag("task_time").assertDoesNotExist()
-            onNodeWithTag("task_repeat_none").assertIsSelected()
+            onNodeWithTag("task_when").performClick()
+            onNodeWithTag("task_anytime").performClick()
+            onNodeWithText("Reminds everyone").assertDoesNotExist()
+            onNodeWithText("Never").assertExists()
             onNodeWithTag("save_task").performClick()
             awaitSheetDismissed()
             onNodeWithTag("tasks_content").performScrollToNode(hasText("Water balcony plants"))
@@ -125,9 +125,11 @@ class TasksUiTest {
             awaitLoadedDestination("tasks_content")
             onNodeWithTag("calendar_today").assertDoesNotExist()
             onNodeWithTag("calendar_toggle").performClick()
-            onNodeWithText("Show week").assertExists()
             capture("plan-month")
             onNodeWithTag("calendar_next").performClick()
+            onNodeWithTag("calendar_today").assertDoesNotExist()
+            onNodeWithTag("calendar_toggle").performClick()
+            onNodeWithTag("calendar_next").assertDoesNotExist()
             onNodeWithTag("calendar_today").performClick()
             onNodeWithTag("calendar_today").assertDoesNotExist()
         }
@@ -140,13 +142,13 @@ class TasksUiTest {
             awaitLoadedDestination("tasks_content")
             val dinner = "plan_dinner_${today("Europe/Lisbon")}"
             onNodeWithTag(dinner).assertIsDisplayed()
-            onNodeWithText("Alex cooks").assertExists()
+            onNodeWithText("Alex cooks", substring = true).assertExists()
             capture("plan-dinner")
 
-            onNodeWithTag("plan_person_You").performClick()
+            choosePerson("You")
             onNodeWithTag(dinner).assertDoesNotExist()
-            onNodeWithTag("plan_person_Alex").performClick()
-            onNodeWithTag("tasks_select").performClick()
+            choosePerson("Alex")
+            startSelecting()
             onNodeWithTag(dinner).assertIsNotEnabled()
             onNodeWithTag("tasks_selection_close").performClick()
 
@@ -167,12 +169,12 @@ class TasksUiTest {
             onNodeWithTag("calendar_next").performClick()
             onNodeWithTag("calendar_day_$due").performClick()
             onNodeWithTag("plan_bill_Internet").assertIsDisplayed()
-            onNodeWithText("€39.90").assertExists()
+            onNodeWithText("Internet, €39.90").assertExists()
             capture("plan-bill")
 
-            onNodeWithTag("plan_person_Alex").performClick()
+            choosePerson("Alex")
             onNodeWithTag("plan_bill_Internet").assertDoesNotExist()
-            onNodeWithTag("plan_person_no_person").performClick()
+            choosePerson("no_person")
             onNodeWithTag("plan_bill_Internet").performClick()
             awaitLoadedDestination("expenses_content")
             onNodeWithTag("money_bills").assertIsSelected()
