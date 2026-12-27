@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.40] - 2026-12-27
+
 - Payment details no longer disappear from a profile when you come back to Loom.
 - Turn Repeat on or off when you edit an expense, or open its regular bill from there.
 - Little Nest Guard, Tidy Up and War of the Sheds are gone, to make room for better versions of the others.
