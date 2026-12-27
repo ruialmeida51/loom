@@ -45,7 +45,7 @@ internal fun ExpenseFormPage(
         )
     }
     val formState by viewModel.state.platformCollectAsStateOnStart()
-    LaunchedEffect(contentRevision) { viewModel.onBillChanged() }
+    LaunchedEffect(contentRevision) { viewModel.onBillShownAgain() }
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.EXPENSE_FORM)
     val controller = rememberBottomSheetController()
     RegisterExpenseFormBottomSheets(controller = controller, viewModel = viewModel)
@@ -55,7 +55,7 @@ internal fun ExpenseFormPage(
                 when {
                     expenseId != null -> Res.string.flow_edit_expense
                     // Repeating an expense makes it a bill.
-                    formState.recurring -> Res.string.bill_new_title
+                    formState.repeats -> Res.string.bill_new_title
                     else -> Res.string.flow_add_expense
                 },
             ),

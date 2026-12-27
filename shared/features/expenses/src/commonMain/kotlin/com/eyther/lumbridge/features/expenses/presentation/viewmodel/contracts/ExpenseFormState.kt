@@ -12,6 +12,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_currency
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_not_yours
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_pauses
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_resumes
@@ -39,7 +40,7 @@ data class ExpenseFormState(
     val occurredOn: LocalDate? = null,
     val paidBy: String = "",
     val category: ExpenseCategoryDomain = ExpenseCategoryDomain.OTHER,
-    val recurring: Boolean = false,
+    val repeats: Boolean = false,
     val entryCurrency: String? = null,
     val rate: String? = null,
     val rateIsCustom: Boolean = false,
@@ -100,23 +101,34 @@ data class ExpenseFormState(
     }
 
     // Other currencies are for one-off expenses; recurring bills stay in the account's.
-    val canChooseCurrency: Boolean = !recurring &&
+    val canChooseCurrency: Boolean = !repeats &&
         expense?.recurring != true &&
         !busy &&
         !receiptPending
 
-    // What a saved expense was paid in is part of it, so that one can't become a bill.
-    val canRepeat: Boolean = !busy && !receiptPending && (!editing || entryCurrency == null)
-
     // Its regular bill, which has a page of its own.
     val billId: String? = expense?.billId
 
-    val repeatNote: TextResource? = when {
+    // Why it can't start or stop repeating. What a saved expense was paid in is part of it.
+    private val repeatRefusal: TextResource? = when {
         editing && entryCurrency != null -> TextResource.Resource(Res.string.form_repeat_currency)
-        billId != null && recurring == expense?.repeats -> null
-        billId != null && recurring -> TextResource.Resource(Res.string.form_repeat_resumes)
-        billId != null -> TextResource.Resource(Res.string.form_repeat_pauses)
-        recurring && occurredOn != null ->
+        expense?.managesBill == false -> TextResource.Resource(Res.string.form_repeat_not_yours)
+        else -> null
+    }
+
+    val canRepeat: Boolean = !busy && !receiptPending && repeatRefusal == null
+
+    // What saving does to the bill it has already.
+    private val billNote: TextResource? = when {
+        repeats == expense?.repeats -> null
+        repeats -> TextResource.Resource(Res.string.form_repeat_resumes)
+        else -> TextResource.Resource(Res.string.form_repeat_pauses)
+    }
+
+    val repeatNote: TextResource? = when {
+        repeatRefusal != null -> repeatRefusal
+        billId != null -> billNote
+        repeats && occurredOn != null ->
             TextResource.Resource(Res.string.form_repeat_on, listOf(occurredOn.day))
         else -> null
     }

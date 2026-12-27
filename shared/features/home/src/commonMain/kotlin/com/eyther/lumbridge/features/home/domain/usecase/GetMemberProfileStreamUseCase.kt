@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.home.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
@@ -39,7 +40,7 @@ class GetMemberProfileStreamUseCase(
                         member = member,
                         members = everyone,
                         handles = handles.getOrNull(),
-                        handlesLoaded = handles is AppResult.Success,
+                        handlesError = handles.errorOrNull(),
                         balances = balances.getOrThrow(),
                         tasks = tasks.getOrThrow(),
                     )

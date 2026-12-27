@@ -111,7 +111,7 @@ fun ExpenseFormScreen(
         userId = state.userId,
         saveAmount = state.saveAmount,
         category = state.category,
-        recurring = state.recurring,
+        repeats = state.repeats,
         amountCurrency = if (state.account != null) state.amountCurrency else null,
         canChooseCurrency = state.canChooseCurrency,
         onCurrency = viewModel::onEntryCurrencyChanged,
@@ -147,7 +147,7 @@ fun ExpenseFormScreen(
         onAmount = viewModel::onAmountChanged,
         onPayer = viewModel::onPayerChanged,
         onCategory = viewModel::onCategoryChanged,
-        onRecurring = viewModel::onRecurringChanged,
+        onRepeats = viewModel::onRepeatsChanged,
         onSplit = viewModel::onEditSplit,
         onDay = viewModel::onDateChanged,
         onPickDay = onChooseDate,
@@ -185,7 +185,7 @@ private fun InnerExpenseFormScreen(
     userId: String,
     saveAmount: String?,
     category: ExpenseCategoryDomain,
-    recurring: Boolean,
+    repeats: Boolean,
     amountCurrency: String?,
     canChooseCurrency: Boolean,
     onCurrency: (currency: String) -> Unit,
@@ -211,7 +211,7 @@ private fun InnerExpenseFormScreen(
     onAmount: (amount: String) -> Unit,
     onPayer: (memberId: String) -> Unit,
     onCategory: (category: ExpenseCategoryDomain) -> Unit,
-    onRecurring: (enabled: Boolean) -> Unit,
+    onRepeats: (enabled: Boolean) -> Unit,
     onSplit: () -> Unit,
     onDay: (day: LocalDate) -> Unit,
     onPickDay: () -> Unit,
@@ -337,10 +337,10 @@ private fun InnerExpenseFormScreen(
                         )
                         LoomDivider()
                         RepeatRow(
-                            recurring = recurring,
+                            repeats = repeats,
                             note = repeatNote,
                             enabled = canRepeat,
-                            onRecurring = onRecurring,
+                            onRepeats = onRepeats,
                         )
                         if (billId != null) {
                             LoomDivider()
@@ -384,22 +384,22 @@ private fun InnerExpenseFormScreen(
 /** @param note What saving it like this does. */
 @Composable
 private fun RepeatRow(
-    recurring: Boolean,
+    repeats: Boolean,
     note: TextResource?,
     enabled: Boolean,
-    onRecurring: (enabled: Boolean) -> Unit,
+    onRepeats: (enabled: Boolean) -> Unit,
 ) {
     ChoiceRow(
         title = stringResource(Res.string.form_repeat),
         tag = "expense_recurring",
         choices = listOf(false, true),
-        selected = recurring,
+        selected = repeats,
         label = { monthly ->
             stringResource(if (monthly) Res.string.repeat_monthly else Res.string.repeat_never)
         },
         description = note?.getString(),
         glyph = Glyph.REPEAT,
         enabled = enabled,
-        onSelected = onRecurring,
+        onSelected = onRepeats,
     )
 }

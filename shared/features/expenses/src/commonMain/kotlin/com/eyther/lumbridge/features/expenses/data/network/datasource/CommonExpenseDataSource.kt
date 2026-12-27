@@ -276,7 +276,7 @@ class CommonExpenseDataSource(
             Unit
         }
 
-    override suspend fun saveExpenseAndRepeat(
+    override suspend fun saveExpenseAndSetRepeat(
         expense: ExpenseDomain,
         repeats: Boolean,
     ): AppResult<Unit> =
@@ -285,7 +285,7 @@ class CommonExpenseDataSource(
                 client
                     .postgrest
                     .rpc(
-                        "save_expense_and_repeat",
+                        "save_expense_and_set_repeat",
                         expense.toRepeatRequest(householdId = context.id, repeats = repeats),
                     )
             }

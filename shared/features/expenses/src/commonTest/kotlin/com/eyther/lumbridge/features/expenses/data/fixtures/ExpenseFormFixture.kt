@@ -161,7 +161,7 @@ class ExpenseFormFixture {
                 return saveResult
             }
 
-            override suspend fun saveExpenseAndRepeat(
+            override suspend fun saveExpenseAndSetRepeat(
                 expense: ExpenseDomain,
                 repeats: Boolean,
             ): AppResult<Unit> {

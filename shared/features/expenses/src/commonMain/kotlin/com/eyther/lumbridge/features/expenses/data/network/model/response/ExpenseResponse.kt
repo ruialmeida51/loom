@@ -23,6 +23,7 @@ internal data class ExpenseResponse(
     @SerialName("has_receipt") val hasReceipt: Boolean = false,
     @SerialName("bill_id") val billId: String? = null,
     @SerialName("repeats") val repeats: Boolean = false,
+    @SerialName("manages_bill") val managesBill: Boolean = true,
     @SerialName("original_currency") val originalCurrency: String? = null,
     @SerialName("original_amount_minor") val originalAmountMinor: Long? = null,
     // A numeric column: kept as its literal text so a rate like 0.0004 never becomes "4.0E-4".

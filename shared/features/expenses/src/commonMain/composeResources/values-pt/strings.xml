@@ -97,6 +97,7 @@
     <string name="form_repeat_resumes">Retoma a sua conta regular</string>
     <string name="form_repeat_pauses">Põe a conta regular em pausa. As despesas já adicionadas ficam.</string>
     <string name="form_repeat_currency">Só na moeda da conta</string>
+    <string name="form_repeat_not_yours">Só quem criou ou paga a conta, ou o dono da casa, pode mudar isto</string>
     <string name="form_bill">Conta regular</string>
     <string name="form_bill_description">Valor, divisão e dia das próximas</string>
     <string name="form_save">Guardar</string>

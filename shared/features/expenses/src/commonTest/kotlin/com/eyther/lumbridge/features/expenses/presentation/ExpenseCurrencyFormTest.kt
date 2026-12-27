@@ -95,7 +95,7 @@ class ExpenseCurrencyFormTest {
             assertTrue(viewModel.state.value.rateIsCustom)
             assertEquals("€19.00", viewModel.state.value.convertedAmount)
             assertTrue(viewModel.state.value.canSave)
-            viewModel.onRecurringChanged(true)
+            viewModel.onRepeatsChanged(true)
             runCurrent()
             assertNull(viewModel.state.value.entryCurrency)
             assertEquals("EUR", viewModel.state.value.amountCurrency)

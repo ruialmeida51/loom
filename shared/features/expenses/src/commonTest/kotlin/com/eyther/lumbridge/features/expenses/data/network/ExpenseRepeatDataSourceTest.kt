@@ -84,9 +84,9 @@ class ExpenseRepeatDataSourceTest {
                 context = context,
             )
             val rent = source.getExpense(id = "rent", accountId = "home").getOrThrow()
-            source.saveExpenseAndRepeat(expense = rent, repeats = false).getOrThrow()
+            source.saveExpenseAndSetRepeat(expense = rent, repeats = false).getOrThrow()
 
-            assertEquals(setOf("/rest/v1/rpc/save_expense_and_repeat"), written.keys)
+            assertEquals(setOf("/rest/v1/rpc/save_expense_and_set_repeat"), written.keys)
             val sent = written.values.single()
             assertEquals("false", sent.getValue("p_repeats").jsonPrimitive.content)
             assertEquals("3", sent.getValue("p_version").jsonPrimitive.content)

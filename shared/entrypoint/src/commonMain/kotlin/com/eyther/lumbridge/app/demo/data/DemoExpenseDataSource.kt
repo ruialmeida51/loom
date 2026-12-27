@@ -153,18 +153,23 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
 
     override suspend fun saveExpense(expense: ExpenseDomain) = safeCall {
         val new = store.expenses.value.none { it.id == expense.id }
-        put(expense = expense, billId = if (new && expense.recurring) addBill(expense) else null)
+        val newBillId = if (new && expense.recurring) addBill(expense) else null
+        put(expense = expense, billId = newBillId)
     }
 
-    override suspend fun saveExpenseAndRepeat(expense: ExpenseDomain, repeats: Boolean) = safeCall {
+    override suspend fun saveExpenseAndSetRepeat(
+        expense: ExpenseDomain,
+        repeats: Boolean,
+    ) = safeCall {
         val billId = store.expenses.value.firstOrNull { it.id == expense.id }?.billId
-        val bill = store.recurring.value.firstOrNull { it.id == billId && !it.cancelled }
+        val bill = liveBill(id = billId)
         if (bill != null) {
             store.recurring.update { rules ->
                 rules.map { if (it.id == bill.id) it.repeating(on = repeats) else it }
             }
         }
-        put(expense = expense, billId = if (bill == null && repeats) addBill(expense) else null)
+        val newBillId = if (bill == null && repeats) addBill(expense) else null
+        put(expense = expense, billId = newBillId)
     }
 
     /** @param billId A bill that was just made from it; null keeps the one it has. */
@@ -222,9 +227,12 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
             },
         )
 
+    private fun liveBill(id: String?): RecurringExpenseDomain? =
+        store.recurring.value.firstOrNull { it.id == id && !it.cancelled }
+
     /** As the server answers: only a bill that is still there, and whether it is running. */
     private fun ExpenseDomain.withBill(): ExpenseDomain {
-        val bill = store.recurring.value.firstOrNull { it.id == billId && !it.cancelled }
+        val bill = liveBill(id = billId)
         return copy(billId = bill?.id, repeats = bill?.active == true)
     }
 

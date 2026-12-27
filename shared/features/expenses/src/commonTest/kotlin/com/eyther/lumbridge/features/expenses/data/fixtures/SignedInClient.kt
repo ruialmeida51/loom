@@ -39,7 +39,7 @@ suspend fun signedInClient(
     return client
 }
 
-fun signedIn(): SessionStatus.Authenticated =
+private fun signedIn(): SessionStatus.Authenticated =
     SessionStatus.Authenticated(
         UserSession(
             accessToken = "test-token",

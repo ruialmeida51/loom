@@ -97,6 +97,7 @@
     <string name="form_repeat_resumes">Continues its regular bill</string>
     <string name="form_repeat_pauses">Pauses its regular bill. Expenses already added stay.</string>
     <string name="form_repeat_currency">Only in the account’s currency</string>
+    <string name="form_repeat_not_yours">Only the bill’s creator, payer or the household owner can change this</string>
     <string name="form_bill">Regular bill</string>
     <string name="form_bill_description">Amount, split and day of the next ones</string>
     <string name="form_save">Save</string>

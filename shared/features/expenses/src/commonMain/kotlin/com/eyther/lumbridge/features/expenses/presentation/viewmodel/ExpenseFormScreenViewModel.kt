@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 private const val TAG = "ExpenseFormScreenViewModel"
@@ -85,7 +86,8 @@ class ExpenseFormScreenViewModel(
         val paidBy: String = "",
         val occurredOn: LocalDate? = null,
         val category: ExpenseCategoryDomain = ExpenseCategoryDomain.OTHER,
-        val recurring: Boolean = false,
+        // The name in forms that were kept before an update.
+        @SerialName("recurring") val repeats: Boolean = false,
         val entryCurrency: String? = null,
         val rate: String? = null,
         val rateIsCustom: Boolean = false,
@@ -102,7 +104,7 @@ class ExpenseFormScreenViewModel(
             accountId = params.accountId,
             paidBy = context.userId,
             occurredOn = today(context.timeZone),
-            recurring = params.recurring && params.expenseId == null,
+            repeats = params.recurring && params.expenseId == null,
         ),
     )
     private val savedDraft = SavedDraft(
@@ -148,7 +150,7 @@ class ExpenseFormScreenViewModel(
             userId = context.userId,
             today = today(context.timeZone),
             editing = params.expenseId != null,
-            recurring = inputState.value.recurring,
+            repeats = inputState.value.repeats,
             receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
             receiptLoading = lookUpId != null,
             receiptReady = lookUpId == null,
@@ -164,7 +166,7 @@ class ExpenseFormScreenViewModel(
                     paidBy = input.paidBy,
                     occurredOn = input.occurredOn,
                     category = input.category,
-                    recurring = input.recurring,
+                    repeats = input.repeats,
                     entryCurrency = input.entryCurrency,
                     rate = input.rate,
                     rateIsCustom = input.rateIsCustom,
@@ -395,16 +397,15 @@ class ExpenseFormScreenViewModel(
         }
     }
 
-    override fun onRecurringChanged(value: Boolean) {
-        logManager.debug(TAG, "📝 onRecurringChanged(value($value))")
+    override fun onRepeatsChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onRepeatsChanged(value($value))")
 
-        if (state.value.receiptPending || state.value.busy) return
         if (!state.value.canRepeat) return
         // Recurring bills repeat in the account's currency, where a rate cannot go stale.
         if (value) stopLoadingRate()
         inputState.update { oldState ->
             oldState.copy(
-                recurring = value,
+                repeats = value,
                 entryCurrency = if (value) null else oldState.entryCurrency,
                 rate = if (value) null else oldState.rate,
             )
@@ -432,7 +433,7 @@ class ExpenseFormScreenViewModel(
                 entryCurrency = code,
                 rate = null,
                 rateIsCustom = false,
-                recurring = false,
+                repeats = false,
             )
         }
         loadRate(from = code, to = accountCurrency)
@@ -655,7 +656,7 @@ class ExpenseFormScreenViewModel(
                             selection = input.split,
                         ),
                         // What an edit does to its repeating goes beside it.
-                        recurring = before?.recurring ?: input.recurring,
+                        recurring = before?.recurring ?: input.repeats,
                         original = entered.original(),
                         accountId = account.id,
                         version = before?.version ?: 0,
@@ -712,21 +713,19 @@ class ExpenseFormScreenViewModel(
         }
     }
 
-    override fun onBillChanged() {
-        logManager.debug(TAG, "📝 onBillChanged()")
+    override fun onBillShownAgain() {
+        logManager.debug(TAG, "📝 onBillShownAgain()")
 
         val before = state.value.expense ?: return
         launch {
-            val now = getExpenseUseCase(id = before.id, accountId = before.accountId).getOrNull()
-                ?: return@launch
-            // A choice made here and not saved yet stays.
+            val result = getExpenseUseCase(id = before.id, accountId = before.accountId)
+            // What is shown stays, and saving still checks it.
+            val now = result.getOrNull()
+            if (now == null) return@launch
             inputState.update { oldState ->
+                val untouched = oldState.repeats == before.repeats
                 oldState.copy(
-                    recurring = if (oldState.recurring == before.repeats) {
-                        now.repeats
-                    } else {
-                        oldState.recurring
-                    },
+                    repeats = if (untouched) now.repeats else oldState.repeats,
                 )
             }
             mutableState.update { oldState ->
@@ -734,6 +733,7 @@ class ExpenseFormScreenViewModel(
                     expense = oldState.expense?.copy(
                         billId = now.billId,
                         repeats = now.repeats,
+                        managesBill = now.managesBill,
                     ),
                 )
             }
@@ -896,14 +896,14 @@ class ExpenseFormScreenViewModel(
 
     /** What an edit changes about the repeating; null when it stays as it was, or is new. */
     private fun InnerInputState.newRepeats(before: ExpenseDomain?): Boolean? =
-        if (before == null || before.repeats == recurring) null else recurring
+        if (before == null || before.repeats == repeats) null else repeats
 
     private fun newInput(data: ExpenseFormDomain): InnerInputState =
         InnerInputState(
             accountId = data.account.id,
             paidBy = context.userId,
             occurredOn = today(context.timeZone),
-            recurring = params.recurring,
+            repeats = params.recurring,
             split = ExpenseSplitSelectionDomain.equal(
                 memberIds = data.members.map { it.id }.toSet(),
             ),
@@ -924,7 +924,7 @@ class ExpenseFormScreenViewModel(
             paidBy = paidBy,
             occurredOn = occurredOn,
             category = category,
-            recurring = repeats,
+            repeats = repeats,
             split = ExpenseSplitSelectionDomain(
                 method = splitMethod,
                 participants = shares.keys,

@@ -1,7 +1,7 @@
 package com.eyther.lumbridge.features.expenses.data.network.mapper
 
 import com.eyther.lumbridge.features.expenses.data.network.model.request.RecordSettlementRequest
-import com.eyther.lumbridge.features.expenses.data.network.model.request.SaveExpenseAndRepeatRequest
+import com.eyther.lumbridge.features.expenses.data.network.model.request.SaveExpenseAndSetRepeatRequest
 import com.eyther.lumbridge.features.expenses.data.network.model.request.SaveExpenseRequest
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
@@ -29,8 +29,8 @@ internal fun ExpenseDomain.toRequest(householdId: String): SaveExpenseRequest =
 internal fun ExpenseDomain.toRepeatRequest(
     householdId: String,
     repeats: Boolean,
-): SaveExpenseAndRepeatRequest =
-    SaveExpenseAndRepeatRequest(
+): SaveExpenseAndSetRepeatRequest =
+    SaveExpenseAndSetRepeatRequest(
         householdId = householdId,
         id = id,
         accountId = accountId.ifBlank { householdId },

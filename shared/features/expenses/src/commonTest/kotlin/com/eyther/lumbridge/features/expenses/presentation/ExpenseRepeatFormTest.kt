@@ -44,8 +44,8 @@ class ExpenseRepeatFormTest {
 
     @Test
     fun aOneOffExpenseCanStartRepeating() = edit(expense = rent) { fixture, viewModel ->
-        assertFalse(viewModel.state.value.recurring)
-        viewModel.onRecurringChanged(true)
+        assertFalse(viewModel.state.value.repeats)
+        viewModel.onRepeatsChanged(true)
         runCurrent()
         assertNotNull(viewModel.state.value.repeatNote)
         viewModel.onSave()
@@ -56,9 +56,9 @@ class ExpenseRepeatFormTest {
 
     @Test
     fun anExpenseFromABillCanStopRepeating() = edit(expense = bill) { fixture, viewModel ->
-        assertTrue(viewModel.state.value.recurring)
+        assertTrue(viewModel.state.value.repeats)
         assertNull(viewModel.state.value.repeatNote)
-        viewModel.onRecurringChanged(false)
+        viewModel.onRepeatsChanged(false)
         runCurrent()
         assertNotNull(viewModel.state.value.repeatNote)
         // Bills stay in the account's currency, paused ones too.
@@ -67,6 +67,19 @@ class ExpenseRepeatFormTest {
         runCurrent()
         assertEquals(false, fixture.savedRepeats)
     }
+
+    @Test
+    fun somebodyElsesBillStaysAsItIs() =
+        edit(expense = bill.copy(managesBill = false)) { fixture, viewModel ->
+            assertFalse(viewModel.state.value.canRepeat)
+            assertNotNull(viewModel.state.value.repeatNote)
+            viewModel.onRepeatsChanged(false)
+            viewModel.onTitleChanged("Rent and garage")
+            viewModel.onSave()
+            runCurrent()
+            assertEquals("Rent and garage", fixture.saved?.title)
+            assertNull(fixture.savedRepeats)
+        }
 
     @Test
     fun anyOtherEditLeavesTheBillAlone() = edit(expense = bill) { fixture, viewModel ->
@@ -83,13 +96,13 @@ class ExpenseRepeatFormTest {
         edit(expense = bill) { fixture, viewModel ->
             viewModel.onTitleChanged("Rent and garage")
             fixture.loadedExpense = bill.copy(repeats = false)
-            viewModel.onBillChanged()
+            viewModel.onBillShownAgain()
             runCurrent()
-            assertFalse(viewModel.state.value.recurring)
+            assertFalse(viewModel.state.value.repeats)
             assertEquals("Rent and garage", viewModel.state.value.title)
 
             fixture.loadedExpense = bill.copy(billId = null, repeats = false)
-            viewModel.onBillChanged()
+            viewModel.onBillShownAgain()
             runCurrent()
             assertNull(viewModel.state.value.billId)
         }
@@ -100,9 +113,9 @@ class ExpenseRepeatFormTest {
         edit(expense = taxi) { _, viewModel ->
             assertFalse(viewModel.state.value.canRepeat)
             assertNotNull(viewModel.state.value.repeatNote)
-            viewModel.onRecurringChanged(true)
+            viewModel.onRepeatsChanged(true)
             runCurrent()
-            assertFalse(viewModel.state.value.recurring)
+            assertFalse(viewModel.state.value.repeats)
         }
     }
 

@@ -94,7 +94,7 @@ The default allowlist includes BBC, The Guardian, Hacker News, Ars Technica, Fee
 
 `shopping_lists_and_recurring_controls` creates per-household lists, backfills existing items into Groceries, and creates a default list for new households. Shopping writes use membership-checked RPCs and server-owned versions so stale edits/undo cannot overwrite an intervening change. Batch insertion is transactional and retry-safe. Archived lists keep their items; at least one list must remain active.
 
-Recurring schedules are readable by household members and manageable by their payer, creator, or the household owner. Pause/cancel stop future entries, resuming schedules the next future monthly occurrence, and cancellation retains expense history. Recorded-payment dates use the household timezone and cannot be in the future. Schedule changes increment a version only when values change, preserving compatibility with the minute worker.
+Recurring schedules are readable by household members and manageable by their payer, creator, or the household owner. Pause/cancel stop future entries, resuming schedules the next future monthly occurrence, and cancellation retains expense history. `save_expense_and_set_repeat` saves an edit of an expense and starts, pauses or resumes its bill with it, or does neither; a new bill starts after today. The expense follows the rule for editing expenses, and its bill the one for schedules, which `account_expenses_with_shares` answers as `manages_bill`. Recorded-payment dates use the household timezone and cannot be in the future. Schedule changes increment a version only when values change, preserving compatibility with the minute worker.
 
 ## Spending this month
 
@@ -147,7 +147,7 @@ lock the household first, and then their own rows:
 - Shopping: saving and deleting lists, saving items and groups, `insert_shopping_item_after`,
   `reorder_shopping_items` and `remove_completed_shopping_items`.
 - Money: `save_expense_account`, `save_expense_account_with_icon`, `save_account_expense`,
-  `record_account_settlement`, `save_account_settlement`, `save_account_guest`, `remove_account_guest`,
+  `save_expense_and_set_repeat`, `record_account_settlement`, `save_account_settlement`, `save_account_guest`, `remove_account_guest`,
   and saving, pausing, resuming, cancelling and deleting a recurring bill. The worker does the same for
   a household with a bill due.
 - The household: its picture, members, invitations and deletion.
@@ -169,6 +169,9 @@ and `set_expense_account_icon` stay for builds up to 4.0.35.
 
 Apply `20261225090000_audit_fixes.sql` before deploying `refresh-feed` and before distributing a
 build newer than 4.0.35, which completes chores and saves accounts through the new functions.
+
+Apply `20261227120000_expense_repeat_edit.sql` before distributing a build newer than 4.0.39, which
+changes the repeating of an expense through `save_expense_and_set_repeat`.
 
 ## Shopping groups and receipts
 

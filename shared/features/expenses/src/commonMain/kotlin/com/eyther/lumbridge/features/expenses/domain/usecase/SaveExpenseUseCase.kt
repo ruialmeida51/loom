@@ -83,7 +83,7 @@ class SaveExpenseUseCase(
             val result = if (repeats == null) {
                 expenseDataSource.saveExpense(expense = trimmed)
             } else {
-                expenseDataSource.saveExpenseAndRepeat(expense = trimmed, repeats = repeats)
+                expenseDataSource.saveExpenseAndSetRepeat(expense = trimmed, repeats = repeats)
             }
             result.getOrThrow()
         }

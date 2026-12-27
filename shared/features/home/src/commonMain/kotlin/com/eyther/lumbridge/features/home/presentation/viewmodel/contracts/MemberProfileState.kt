@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.home.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.core.presentation.mapper.toTextResource
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
@@ -56,7 +57,7 @@ data class MemberProfileState(
     }
 
     // Said instead of that they share none, when nobody knows.
-    val paymentFailed: Boolean = profile?.handlesLoaded == false
+    val paymentError: TextResource? = profile?.handlesError?.toTextResource()
 
     val tasks: ImmutableList<HomeTaskUi> = profile
         ?.openTasks

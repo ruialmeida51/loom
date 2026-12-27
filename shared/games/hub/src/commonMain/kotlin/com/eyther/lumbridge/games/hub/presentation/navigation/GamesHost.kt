@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.hub.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -43,6 +44,8 @@ fun GamesHost(onBack: () -> Unit) {
         subclass(GamesDestination.UpTheStairs::class)
         subclass(GamesDestination.SockMatch::class)
         subclass(GamesDestination.CatRunner::class)
+        subclass(GamesDestination.Removed::class)
+        defaultDeserializer { GamesDestination.Removed.serializer() }
     }
     val navigator = remember(state) { Navigator(state = state) }
     val hostViewModel: GamesHostViewModelContract = koinViewModel()
@@ -85,6 +88,7 @@ fun GamesHost(onBack: () -> Unit) {
                 GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
                 GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
                 GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
+                GamesDestination.Removed -> LaunchedEffect(key) { navigator.goBack() }
             }
         }
     }
