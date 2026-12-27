@@ -29,15 +29,17 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Amount text | expenses Long.toMoney, then formatted, or formattedShort for large round sums; toAmountInput fills a field |
 | On/off setting | core SwitchRow; LoomSwitch alone when the words of the row do something else |
 | Labelled input | core LabelledTextField |
-| Heading over a group of rows | core GroupLabel, or GroupHeading for a group within a page such as a day; SectionTitle when it carries a link (HeaderLink) |
+| Heading over a group of rows | core GroupHeading, whose action is a HeaderLink; TitledGroup keeps it 8dp from its content |
+| Name over one form field | core FieldLabel; LabelledTextField and PickerField bring their own |
+| Pick one of a few in a form | core ChoiceRow; MenuRow when the menu holds more than the choices, such as a date picker |
 | One important way in | core ToneNavigationCard |
 | Pills in one scrolling line | core PillRow |
 | Pick an icon | core IconChoiceGrid |
 | Root content layout | core layout/RootHeading (with HeadingAction icons) and rootContentPadding align static titles/selectors and shared gutters |
-| Shared section layout | core GroupedSurface, NavigationRow, SectionTitle; Privacy & Legal is the preferred row reference |
+| Shared section layout | core GroupedSurface, NavigationRow, GroupHeading; Privacy & Legal is the preferred row reference |
 | Identity | core MemberAvatar / PersonAvatar; feature owns labels, roles and display models |
-| Primary list creation | core AddFab (icon only), or ActionFab when the page needs words, in the refresh container's Scaffold slot; matching FloatingActionContentPadding |
-| Contextual list actions | core ActionMenu + rememberActionMenuState when a related row opens it; feature owns permissions, confirmation and feedback |
+| Adding to a page | core AddFab in the refresh container's Scaffold slot; matching FloatingActionContentPadding |
+| A page's or sheet's other actions | entrypoint RecordMenu for Edit … Delete, or core ActionMenu with heading; FormBottomSheet's menu slot in a sheet. Never on a row; feature owns permissions, confirmation and feedback |
 | Selector | core SelectorButton, label-adjacent caret |
 | Forms / sheets | core FormBottomSheet; omit actions for immediate-selection content, feature owns pure content, Host owns controller |
 | Brief dialog footer | core DialogActions, equally weighted Cancel and Save/confirm |
@@ -50,7 +52,7 @@ component state holder; the committed value/error belongs to the owning feature 
 
 Settings, account actions, source management and list/account selection use compact icon-led rows.
 Group related rows with quiet dividers; show selected state or a concise status. A destructive row
-uses an explicit destructive title/icon and error colour. Overflow menus hold secondary actions,
+uses an explicit destructive title/icon and error colour. The page's or sheet's own dots hold secondary actions,
 whose destructive confirmation uses the shared filled destructive control beside outlined Cancel.
 Confirm sign out and destructive shared actions; disable dismissal/duplicate writes while busy. Keep
 typed failure feedback in context for retry. Routine completion and reversible archive/restore stay direct.

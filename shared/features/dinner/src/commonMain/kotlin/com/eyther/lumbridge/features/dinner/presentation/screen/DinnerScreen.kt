@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
@@ -226,7 +226,7 @@ private fun NextDaysHeading(hasEmptyDays: Boolean, acting: DinnerActionUi?, onFi
         modifier = Modifier.heightIn(min = HeadingMinimumHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GroupLabel(
+        GroupHeading(
             modifier = Modifier.weight(1f),
             text = stringResource(Res.string.dinner_next_days),
         )

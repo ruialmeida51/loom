@@ -3,7 +3,7 @@ package com.eyther.lumbridge.features.tasks.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
@@ -21,7 +21,7 @@ internal fun TaskPeopleChips(
     onAssignee: (memberId: String?) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.task_who))
+        GroupHeading(text = stringResource(Res.string.task_who))
         PersonPills(
             noPersonLabel = stringResource(Res.string.task_anyone),
             members = members,

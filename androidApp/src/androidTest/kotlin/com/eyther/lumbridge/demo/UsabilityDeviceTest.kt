@@ -535,7 +535,7 @@ class UsabilityDeviceTest {
             val open =
                 compose.onAllNodes(choice, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             if (!open) runCatching {
-                compose.onNodeWithTag("language_preference").performScrollTo().performClick()
+                compose.onNodeWithTag("language").performScrollTo().performClick()
             }
             open
         }

@@ -122,7 +122,7 @@ class DesignFlowsUiTest {
             onNodeWithTag("edit_nickname").performScrollTo().performClick()
             onNodeWithTag("nickname_input").assertTextContains("Rui")
             onNodeWithText("Cancel").performClick()
-            onNodeWithTag("appearance_preference").performScrollTo().performClick()
+            onNodeWithTag("appearance").performScrollTo().performClick()
             onNodeWithText("Dark", useUnmergedTree = true).performClick()
             onNodeWithTag("edit_nickname").performScrollTo().performClick()
             capture(name = "nickname-sheet-dark", tag = "modal_sheet")

@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -268,7 +268,7 @@ private fun GivenCard(
     onIdea: (idea: GiftIdeaDomain) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.wish_given_before))
+        GroupHeading(text = stringResource(Res.string.wish_given_before))
         GroupedSurface {
             given.forEachIndexed { index, idea ->
                 if (index > 0) LoomDivider()

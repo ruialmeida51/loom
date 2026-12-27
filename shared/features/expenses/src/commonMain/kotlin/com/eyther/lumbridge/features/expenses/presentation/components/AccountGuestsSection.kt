@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.AddRow
 import com.eyther.lumbridge.core.presentation.components.DialogActions
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -67,7 +67,7 @@ fun AccountGuestsSection(
 ) {
     var naming by remember { mutableStateOf<GuestNaming?>(null) }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLabel(text = stringResource(Res.string.account_guests))
+        GroupHeading(text = stringResource(Res.string.account_guests))
         GroupedSurface {
             guests.forEach { guest ->
                 GuestRow(

@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
@@ -284,7 +284,7 @@ private fun RowText(title: String, detail: String, modifier: Modifier = Modifier
 @Composable
 private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.member_profile_payment, name))
+        GroupHeading(text = stringResource(Res.string.member_profile_payment, name))
         if (payOptions != null)
             PayWithSection(
                 modifier = Modifier.testTag("member_payment"),
@@ -323,7 +323,7 @@ private fun TasksSection(
     onTasks: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.member_profile_tasks, name))
+        GroupHeading(text = stringResource(Res.string.member_profile_tasks, name))
         GroupedSurface(modifier = Modifier.testTag("member_tasks")) {
             if (tasks.isEmpty())
                 NavigationRow(

@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.ActionFab
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
@@ -204,16 +204,16 @@ private fun MoneyFab(
     when (section) {
         MoneySectionUi.EXPENSES ->
             if (canAddExpense)
-                ActionFab(
+                AddFab(
                     modifier = Modifier.testTag("add_expense"),
-                    text = stringResource(Res.string.money_add),
+                    label = stringResource(Res.string.money_add),
                     onClick = onAddExpense,
                 )
         MoneySectionUi.BILLS ->
             if (billAccountId != null)
-                ActionFab(
+                AddFab(
                     modifier = Modifier.testTag("new_recurring_bill"),
-                    text = stringResource(Res.string.bill_add),
+                    label = stringResource(Res.string.bill_add),
                     onClick = { onAddBill(billAccountId) },
                 )
     }

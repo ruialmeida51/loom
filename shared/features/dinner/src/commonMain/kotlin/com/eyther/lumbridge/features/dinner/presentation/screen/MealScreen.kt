@@ -26,13 +26,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -227,7 +227,7 @@ private fun InnerMealScreen(
             if (meal.notes.isNotEmpty())
                 item(key = "notes") {
                     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                        SectionTitle(title = stringResource(Res.string.dinner_notes))
+                        GroupHeading(text = stringResource(Res.string.dinner_notes))
                         LoomCard {
                             Text(text = meal.notes, style = MaterialTheme.typography.bodyLarge)
                         }

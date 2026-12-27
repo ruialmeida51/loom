@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.EmptyNotice
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginatedLazyColumn
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginationUi
@@ -133,7 +133,7 @@ private fun InnerFeedScreen(
                 suggestions.isNotEmpty()
         )
             item {
-                SectionTitle(title = stringResource(Res.string.feed_starter_sources))
+                GroupHeading(text = stringResource(Res.string.feed_starter_sources))
                 GroupedSurface {
                     suggestions.forEach { feed ->
                         NavigationRow(title = feed.publisher, onClick = { onStarterFeed(feed) })

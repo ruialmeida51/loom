@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.presentation.APP_VERSION_NAME
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -28,6 +28,7 @@ import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.components.picture.rememberPicturePicker
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -54,7 +55,6 @@ import com.eyther.lumbridge.features.account.generated.resources.retry
 import com.eyther.lumbridge.features.account.generated.resources.sign_out
 import com.eyther.lumbridge.features.account.generated.resources.usage_data_description
 import com.eyther.lumbridge.features.account.generated.resources.usage_data_title
-import com.eyther.lumbridge.features.account.presentation.components.MenuPreferenceRow
 import com.eyther.lumbridge.features.account.presentation.components.ProfilePictureHeader
 import com.eyther.lumbridge.features.account.presentation.mapper.languageLabel
 import com.eyther.lumbridge.features.account.presentation.mapper.themeLabel
@@ -214,9 +214,9 @@ private fun InnerAccountScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupLabel(text = stringResource(Res.string.preferences_title))
+                GroupHeading(text = stringResource(Res.string.preferences_title))
                 GroupedSurface {
-                    MenuPreferenceRow(
+                    ChoiceRow(
                         title = stringResource(Res.string.appearance_title),
                         glyph = Glyph.MOON,
                         choices = ThemeMode.entries,
@@ -227,7 +227,7 @@ private fun InnerAccountScreen(
                         tag = "appearance",
                     )
                     LoomDivider()
-                    MenuPreferenceRow(
+                    ChoiceRow(
                         title = stringResource(Res.string.language_title),
                         glyph = Glyph.GLOBE,
                         choices = AppLanguage.entries,
@@ -257,7 +257,7 @@ private fun InnerAccountScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupLabel(text = stringResource(Res.string.privacy_title))
+                GroupHeading(text = stringResource(Res.string.privacy_title))
                 GroupedSurface {
                     NavigationRow(
                         modifier = Modifier.testTag("usage_data_settings"),
@@ -275,7 +275,7 @@ private fun InnerAccountScreen(
         if (isAdmin)
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                    GroupLabel(text = stringResource(Res.string.admin_only_you))
+                    GroupHeading(text = stringResource(Res.string.admin_only_you))
                     ToneNavigationCard(
                         modifier = Modifier.testTag("open_admin"),
                         tone = LoomTone.LILAC,

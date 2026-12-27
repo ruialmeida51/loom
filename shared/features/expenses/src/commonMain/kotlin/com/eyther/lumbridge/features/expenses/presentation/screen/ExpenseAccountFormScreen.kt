@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
@@ -155,7 +155,7 @@ private fun InnerExpenseAccountFormScreen(
                     label = stringResource(Res.string.account_name),
                 )
                 AccountIconPicker(selected = icon, enabled = !busy, onSelected = onIcon)
-                GroupLabel(text = stringResource(Res.string.account_currency))
+                GroupHeading(text = stringResource(Res.string.account_currency))
                 FlowRow(
                     modifier = Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
@@ -172,7 +172,7 @@ private fun InnerExpenseAccountFormScreen(
                         )
                     }
                 }
-                GroupLabel(text = stringResource(Res.string.account_participants))
+                GroupHeading(text = stringResource(Res.string.account_participants))
                 PersonChips(
                     members = members,
                     selected = selected,

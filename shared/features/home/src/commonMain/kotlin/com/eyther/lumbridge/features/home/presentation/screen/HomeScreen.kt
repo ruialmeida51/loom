@@ -10,9 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -282,8 +282,7 @@ private fun HomeNews(
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
-        SectionTitle(
-            title = stringResource(Res.string.home_news),
+        GroupHeading(text = stringResource(Res.string.home_news),
             action = stringResource(Res.string.home_all_news),
             onAction = onFeed,
         )

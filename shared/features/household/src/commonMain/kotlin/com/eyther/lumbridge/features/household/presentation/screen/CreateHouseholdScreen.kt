@@ -13,7 +13,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.PillChip
@@ -92,7 +92,7 @@ private fun InnerCreateHouseholdScreen(
                 imeAction = ImeAction.Done,
             ),
         )
-        GroupLabel(text = stringResource(Res.string.ui_household_currency))
+        GroupHeading(text = stringResource(Res.string.ui_household_currency))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),

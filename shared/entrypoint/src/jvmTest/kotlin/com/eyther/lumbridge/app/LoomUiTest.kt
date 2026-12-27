@@ -158,7 +158,7 @@ class LoomUiTest {
             onNodeWithTag("sign_out").assertExists()
             onNodeWithTag("delete_account").assertExists()
             capture("account-actions-light", tag = "loom_app")
-            onNodeWithTag("appearance_preference").performScrollTo().performClick()
+            onNodeWithTag("appearance").performScrollTo().performClick()
             onNodeWithText("Dark", useUnmergedTree = true).performClick()
             onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_money").performClick()

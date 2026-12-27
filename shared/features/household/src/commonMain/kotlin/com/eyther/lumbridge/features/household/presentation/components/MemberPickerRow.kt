@@ -1,19 +1,11 @@
 package com.eyther.lumbridge.features.household.presentation.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
 import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
+import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.member_selector_choose
@@ -35,18 +27,18 @@ fun MemberPickerRow(
     /** A short qualifier shown after a name, such as "Guest" for people outside the household. */
     qualifier: (member: MemberDomain) -> String? = { null },
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val selectedMember = members.firstOrNull { it.id == selectedId }
     val you = stringResource(Res.string.member_selector_you)
     fun nameOf(member: MemberDomain): String {
         val name = if (member.id == currentUserId) you else member.name
         return qualifier(member)?.let { "$name · $it" } ?: name
     }
-    NavigationRow(
+    MenuRow(
         modifier = modifier,
         title = title
             ?: selectedMember?.let { nameOf(it) }
             ?: stringResource(Res.string.member_selector_choose),
+        tag = "member",
         description = label,
         glyph = if (selectedMember == null) Glyph.PERSON else null,
         leading = selectedMember?.let { member ->
@@ -58,28 +50,17 @@ fun MemberPickerRow(
                 )
             }
         },
-        onClick = { expanded = true },
         enabled = enabled,
-        trailingContent = {
-            Box(modifier = Modifier.testTag("member_menu_anchor")) {
-                LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
-                LoomMenu(
-                    modifier = Modifier.testTag("member_menu"),
-                    expanded = expanded && enabled,
-                    onDismiss = { expanded = false },
-                ) {
-                    members.forEach { member ->
-                        LoomMenuItem(
-                            text = nameOf(member),
-                            selected = member.id == selectedId,
-                            onClick = {
-                                expanded = false
-                                onSelected(member.id)
-                            },
-                        )
-                    }
-                }
-            }
-        },
-    )
+    ) { onDismiss ->
+        members.forEach { member ->
+            LoomMenuItem(
+                text = nameOf(member),
+                selected = member.id == selectedId,
+                onClick = {
+                    onDismiss()
+                    onSelected(member.id)
+                },
+            )
+        }
+    }
 }

@@ -70,12 +70,7 @@ fun LabelledTextField(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                FieldLabel(text = label)
                 Box(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     propagateMinConstraints = true,

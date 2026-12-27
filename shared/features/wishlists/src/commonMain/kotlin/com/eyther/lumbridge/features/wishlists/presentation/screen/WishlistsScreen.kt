@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
@@ -352,7 +352,7 @@ private fun BirthdaysSection(
 ) {
     val menu = rememberActionMenuState()
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.wish_birthdays))
+        GroupHeading(text = stringResource(Res.string.wish_birthdays))
         GroupedSurface {
             NavigationRow(
                 modifier = Modifier.testTag("birthday_reminder"),

@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -217,7 +217,7 @@ private fun InnerExpenseDetailsScreen(
                     )
                 }
                 item(key = "split_header") {
-                    GroupLabel(text = splitMethodTitle(expense.splitMethod))
+                    GroupHeading(text = splitMethodTitle(expense.splitMethod))
                 }
                 item(key = "shares") {
                     GroupedSurface {

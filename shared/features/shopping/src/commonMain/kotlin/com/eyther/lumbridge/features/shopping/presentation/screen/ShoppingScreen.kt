@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.eyther.lumbridge.core.presentation.components.CardSegmentRadius
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.GroupLabelWithAction
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
@@ -468,13 +468,13 @@ private fun InnerShoppingScreen(
             }
         if (!loading && completedItems.isNotEmpty()) {
             item(key = "basket_header") {
-                GroupLabelWithAction(
+                GroupHeading(
                     modifier = Modifier
                         .padding(top = LoomSpacing.medium)
                         .testTag("basket_header"),
                     text = stringResource(Res.string.basket_title),
                     action = stringResource(Res.string.basket_clear),
-                    enabled = canClearBasket,
+                    actionEnabled = canClearBasket,
                     onAction = onClearBasket,
                 )
             }

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
@@ -169,7 +169,7 @@ private fun LazyListScope.myWishlistItems(
     if (received.isNotEmpty())
         item(key = "received") {
             Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupLabel(text = stringResource(Res.string.wish_received))
+                GroupHeading(text = stringResource(Res.string.wish_received))
                 GroupedSurface {
                     received.forEachIndexed { index, wish ->
                         if (index > 0) LoomDivider()

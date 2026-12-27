@@ -34,6 +34,25 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 - Debt amounts/status use Material error roles; money owed back uses Loom's semantic green roles in
   light and dark. Keep personal names and textual cues so colour is never the only distinction.
 
+## The same on every page
+
+- **Adding** is the round plus in the bottom right corner (`AddFab` in the refresh container's slot),
+  on tabs and on the pages behind them. It is never in the bar, never has words and never becomes a
+  full-width button. Lists leave `FloatingActionContentPadding` at their end.
+- **Everything else** is behind the dots at the top: Edit first, then what else can be done, Delete
+  last. No pencil, bin or share icons in a bar. A sheet that edits something carries the same dots in
+  its title row. Money's search and Shopping's favourites are ways in, not actions, and keep their icon.
+- **Tapping a row opens it.** Only the circle ticks. Holding a chore selects it, and the sheet it opens
+  has Select more for whoever cannot hold.
+- **Rows have no dots and do not swipe to delete.** What can be done to a thing is on the page or
+  sheet that opens. A row that can only be removed, such as an ingredient, carries a plain remove icon.
+- **Forms pick with rows.** A row names what is set and opens a short menu at its caret, with the
+  current choice ticked. Pills only switch what a page shows: lists, accounts and feed filters.
+- **Spacing**: 16dp gutters and 16dp under the bar; 16dp between blocks, 24dp before a new heading; 8dp
+  from a heading to its card; rows 16dp by 12dp with a 40dp icon tile. Form fields sit 16dp apart.
+- **One heading**, `GroupHeading`, and **one card**: flat, `surfaceContainerLow`, 24dp corners, whether
+  it is a `LoomCard`, a `GroupedSurface` or rows joined by `cardSegment`.
+
 ## Navigation and editing
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play

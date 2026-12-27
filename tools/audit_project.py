@@ -142,7 +142,7 @@ for source in (ROOT / 'shared').rglob('*.kt'):
         issues.append(f'Production source imports demo graph: {path}')
     if common and ('/presentation/screen/' in str(source) or '/presentation/components/' in str(source) or source.name in ('HouseholdHost.kt', 'LoomDemoApp.kt')):
         # Data identifiers, symbols and dynamic user content are not UI copy.
-        if re.search(r'\b(?:Text|PageHeading|LoomButton|SectionTitle|EmptyNotice)\s*\(\s*"[^"\n]*[A-Za-z]', text):
+        if re.search(r'\b(?:Text|PageHeading|LoomButton|GroupHeading|FieldLabel|TitledGroup|EmptyNotice)\s*\(\s*"[^"\n]*[A-Za-z]', text):
             issues.append(f'Hardcoded UI copy: {path}')
         elif re.search(
             r'\b(?:text|title|label|contentDescription)\s*=\s*"[^"\n]*[A-Za-z]',

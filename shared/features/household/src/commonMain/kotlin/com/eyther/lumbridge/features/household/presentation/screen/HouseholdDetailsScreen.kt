@@ -10,7 +10,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -145,7 +145,7 @@ private fun InnerHouseholdDetailsScreen(
         }
         error?.let { item(key = "error") { ErrorNotice(message = it, onDismiss = onDismiss) } }
         item(key = "members_header") {
-            GroupLabel(text = stringResource(Res.string.details_members))
+            GroupHeading(text = stringResource(Res.string.details_members))
         }
         if (loading) item(key = "loading") { LoadingCard() }
         else

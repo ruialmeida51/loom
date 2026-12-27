@@ -39,12 +39,7 @@ fun PickerField(
     menu: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
-            text = label,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        FieldLabel(text = label)
         Surface(
             modifier = Modifier.fillMaxWidth().semantics {
                 // One stop that says what the field is and what it holds.

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AddRow
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
@@ -342,7 +342,7 @@ private fun IngredientLines(
     onRemove: (id: Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.dinner_field_ingredients))
+        GroupHeading(text = stringResource(Res.string.dinner_field_ingredients))
         GroupedSurface {
             ingredients.forEachIndexed { index, line ->
                 key(line.id) {
@@ -477,7 +477,7 @@ private fun WhoLovesIt(
     onToggle: (memberId: String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.dinner_who_loves))
+        GroupHeading(text = stringResource(Res.string.dinner_who_loves))
         PillRow {
             members.forEach { member ->
                 PersonChip(
