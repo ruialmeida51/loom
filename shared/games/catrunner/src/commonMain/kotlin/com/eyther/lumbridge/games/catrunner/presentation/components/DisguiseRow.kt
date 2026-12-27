@@ -2,7 +2,6 @@ package com.eyther.lumbridge.games.catrunner.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.geometry.Offset
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
@@ -10,11 +9,10 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.take_off
 import com.eyther.lumbridge.games.catrunner.generated.resources.wear
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
-import com.eyther.lumbridge.games.catrunner.presentation.board.look
 import com.eyther.lumbridge.games.catrunner.presentation.text.descriptionText
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 /** One disguise, on whoever runs. */
@@ -22,10 +20,12 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DisguiseRow(
     disguise: DisguiseDomain,
     progress: CatProgressDomain,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
     onDisguise: () -> Unit,
 ) {
-    val cat = remember(sprites) { CatDrawing(sprites) }
+    val cat = remember(sheet, progress.runner, disguise) {
+        CatDrawing(sheet = sheet, runner = progress.runner, worn = disguise)
+    }
     val name = stringResource(disguise.nameText)
     val tag = "disguise_${disguise.name}"
     val worn = disguise == progress.worn
@@ -34,13 +34,9 @@ internal fun DisguiseRow(
         text = stringResource(disguise.descriptionText),
         marked = worn,
         picture = { modifier ->
-            SpriteImage(modifier = modifier, span = 76f) { middle ->
+            SpriteImage(modifier = modifier, span = CAT_SPAN) { middle ->
                 with(cat) {
-                    draw(
-                        at = middle + Offset(x = -6f, y = 32f),
-                        scale = 1.05f,
-                        pose = CatPose(stride = 1f, look = progress.runner.look, worn = disguise),
-                    )
+                    draw(at = middle + FeetBelow, pose = CatPose.RUN, scale = 1f)
                 }
             }
         },

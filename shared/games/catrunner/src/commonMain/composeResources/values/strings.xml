@@ -2,6 +2,8 @@
     <string name="title">The Cat Did It</string>
     <string name="card_description">One stolen fish, one long roof and no remorse.</string>
     <string name="front_text">One stolen fish. One long roof. Tap to jump, hold to jump higher.</string>
+    <string name="where">Where to</string>
+    <string name="place_opens">Opens after a run of %1$d m</string>
     <string name="run">Run</string>
     <string name="wear">Wear</string>
     <string name="charges">The charge sheet</string>
@@ -26,7 +28,7 @@
     <string name="mission_combo">Reach a combo of %1$d</string>
     <string name="mission_done">Done. %1$d fish</string>
     <string name="mission_open">Still to do</string>
-    <string name="note_first">Tap to jump. Hold to jump higher. Tap again in the air</string>
+    <string name="note_first">Tap to jump, hold to go higher. A red outline hurts</string>
     <string name="note_done">Done: %1$s</string>
     <string name="disguise_bow">Bow tie</string>
     <string name="disguise_bow_text">For court. 5% more fish</string>
@@ -125,10 +127,6 @@
     <string name="bumped_2">Who put that there</string>
     <string name="bumped_3">That was not there before</string>
     <string name="district_old_town">The old town</string>
-    <string name="district_haunted">The haunted end</string>
-    <string name="district_arcade">Arcade Row</string>
-    <string name="district_space">The landing site</string>
-    <string name="district_film">The film studio</string>
     <string-array name="signs_old_town">
         <item>Number 14</item>
         <item>No cats</item>
@@ -138,34 +136,6 @@
         <item>Dentist. No refunds</item>
         <item>Your ex lives here</item>
         <item>Wanted: cat</item>
-    </string-array>
-    <string-array name="signs_haunted">
-        <item>To let. Haunted</item>
-        <item>Boo. Rent is due</item>
-        <item>Witch, 2nd floor</item>
-        <item>No cats. Not even black ones</item>
-        <item>Vampire dentist. Cash</item>
-    </string-array>
-    <string-array name="signs_arcade">
-        <item>Insert coin</item>
-        <item>Level 2</item>
-        <item>Out of order</item>
-        <item>High score: cat</item>
-        <item>Press start</item>
-    </string-array>
-    <string-array name="signs_space">
-        <item>We come in peace</item>
-        <item>Parking for saucers</item>
-        <item>Humans, use the back</item>
-        <item>Lost: one planet</item>
-        <item>Earth, 3rd floor</item>
-    </string-array>
-    <string-array name="signs_film">
-        <item>Quiet, please</item>
-        <item>Scene 9, take 40</item>
-        <item>The monster is on lunch</item>
-        <item>Stunt cats only</item>
-        <item>The end</item>
     </string-array>
     <string name="mission_escape">Get away from Fátima %1$d× in one run</string>
     <string name="shop">The back-alley shop</string>
@@ -219,7 +189,7 @@
     <string name="hint_rooftops">Mind the chimneys</string>
     <string name="hint_gardens">Washing day. Run under it</string>
     <string name="hint_market">The awnings bounce</string>
-    <string name="hint_harbour">The crates go up and down</string>
+    <string name="hint_harbour">The pallets go up and down</string>
     <string name="hint_snow">Ice. Too late to slow down</string>
     <string name="district_gardens">The back gardens</string>
     <string name="district_market">The night market</string>

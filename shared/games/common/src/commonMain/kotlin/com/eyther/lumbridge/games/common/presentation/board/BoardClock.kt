@@ -8,9 +8,14 @@ private val Frame = 1.seconds / 60
 private val LongestFrame = 50.milliseconds
 private val ShortestDisplayFrame = 4.milliseconds
 
+// Screens are never exactly as fast as they say.
+private const val NEARLY = 0.1
+
 /**
- * Picks the frames of the display on which a board moves: sixty a second however fast the screen
- * is, and fewer when the scene can wait. All times are those of the display's frames.
+ * Picks the frames of the display on which a board moves: at least sixty a second, always the same
+ * number of the screen's own frames apart, and fewer when the scene can wait. Sixty on a screen of
+ * ninety would show one frame for twice as long as the next, and that is seen as stuttering. All
+ * times are those of the display's frames.
  */
 internal class BoardClock {
     private var moved = Duration.ZERO
@@ -19,6 +24,14 @@ internal class BoardClock {
     private var displayFrame = Frame
     // How long the next move counts for, when that is not the time that went by.
     private var length: Duration? = Frame
+
+    // As many whole frames of this screen as fit in a sixtieth of a second. One frame says little
+    // about how fast a screen is, so whatever is close to sixty a second counts as that.
+    private val pace: Duration
+        get() {
+            if (displayFrame > Frame * (1 - NEARLY)) return Frame
+            return displayFrame * (Frame / displayFrame + NEARLY).toInt()
+        }
 
     /**
      * @return how many milliseconds the board moves on at the frame [at], or null when it is not
@@ -47,7 +60,7 @@ internal class BoardClock {
      * @return how long nothing needs to be drawn, or zero to ask for the very next frame.
      */
     fun plan(rest: Duration): Duration {
-        due += rest.coerceAtLeast(Frame)
+        due += rest.coerceAtLeast(pace)
         val spare = due - moved - displayFrame / 2
         if (spare <= displayFrame) return Duration.ZERO
         seen = null
@@ -56,7 +69,7 @@ internal class BoardClock {
 
     /** Something happened, so the board moves as soon as it may. */
     fun hurry() {
-        due = minOf(due, moved + Frame)
+        due = minOf(due, moved + pace)
     }
 
     /**

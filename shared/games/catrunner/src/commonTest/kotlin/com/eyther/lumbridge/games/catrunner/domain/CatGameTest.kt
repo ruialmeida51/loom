@@ -10,8 +10,11 @@ import com.eyther.lumbridge.games.catrunner.domain.model.LooseThingDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PerksDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RoofDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunGearDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
@@ -19,6 +22,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,14 +36,14 @@ class CatGameTest {
         fun highest(holdSteps: Int): Float {
             val run = RoofRun(seed = 1)
             run.onPress()
-            return (1..40).minOf { step ->
+            return (1..80).minOf { step ->
                 if (step == holdSteps) run.onRelease()
                 run.advance(RunTuning.STEP)
                 run.cat.y
             }
         }
 
-        assertTrue(highest(holdSteps = 16) < highest(holdSteps = 2) - 40)
+        assertTrue(highest(holdSteps = 40) < highest(holdSteps = 5) - 40)
     }
 
     @Test
@@ -47,7 +51,7 @@ class CatGameTest {
         val game = CatGame(CatProgressDomain())
         game.onStarted(seed = 4)
         val run = checkNotNull(game.run)
-        repeat(60 * 60) { game.advance(RunTuning.STEP) }
+        repeat(120 * 60) { game.advance(RunTuning.STEP) }
 
         assertTrue(run.over)
         val outcome = checkNotNull(game.onEnded())
@@ -87,7 +91,7 @@ class CatGameTest {
         val run = runUntil { it.has(PowerDomain.SPRINGS) && it.cat.onRoof }
         val jumps = List(5) {
             run.onPress()
-            run.advance(RunTuning.STEP * 8)
+            run.advance(RunTuning.STEP * 12)
             run.onRelease()
             run.takeNews().count { it is RunNewsDomain.JumpedAgain }
         }
@@ -120,6 +124,51 @@ class CatGameTest {
             assertTrue(run.counts.metres >= gear.headStart)
             assertTrue(run.cat.onRoof)
         }
+    }
+
+    @Test
+    fun aFallCarriesItOnWithoutAJump() {
+        val run = RoofRun(seed = 2)
+        while (!run.cat.carried) run.advance(RunTuning.STEP)
+        while (!run.cat.onRoof) {
+            val before = run.cat
+            run.advance(RunTuning.STEP)
+
+            assertTrue(run.cat.x - before.x < 4)
+            assertTrue(abs(run.cat.y - before.y) < 20)
+        }
+
+        assertEquals(RunTuning.LIVES - 1, run.lives)
+    }
+
+    @Test
+    fun itIsDrawnBetweenTwoSteps() {
+        val run = RoofRun(seed = 2)
+        run.advance(RunTuning.STEP * 10.5f)
+
+        assertTrue(run.seen.x < run.cat.x)
+        assertTrue(run.seen.x > run.cat.x - run.speed * RunTuning.STEP)
+    }
+
+    @Test
+    fun aPigeonNeverHurts() {
+        val run = runUntil { run -> run.roofs.any { roof -> pigeonNear(roof, run.cat.x) } }
+        val lives = run.lives
+        while (run.takeNews().none { it is RunNewsDomain.PigeonLeft }) run.advance(RunTuning.STEP)
+
+        assertEquals(lives, run.lives)
+    }
+
+    @Test
+    fun aPlaceOpensOnceYouHaveBeenFarEnough() {
+        val near = CatGame(CatProgressDomain(best = PlaceDomain.GARDENS.opensAt - 1))
+        val far = CatGame(CatProgressDomain(best = PlaceDomain.GARDENS.opensAt))
+
+        assertFalse(near.onPlace(PlaceDomain.GARDENS))
+        assertTrue(far.onPlace(PlaceDomain.GARDENS))
+        far.onStarted(seed = 1)
+
+        assertEquals(PlaceDomain.GARDENS, far.run?.place)
     }
 
     @Test
@@ -217,6 +266,7 @@ class CatGameTest {
             upgrades = mapOf(UpgradeDomain.DASH to 3),
             runners = setOf(RunnerDomain.BLACK_CAT, RunnerDomain.SAUSAGE),
             runner = RunnerDomain.SAUSAGE,
+            place = PlaceDomain.MARKET,
             loot = mapOf(LootDomain.URN to 4),
         )
 
@@ -247,6 +297,10 @@ class CatGameTest {
         assertEquals(emptyMap(), progress.upgrades)
     }
 
+    private fun pigeonNear(roof: RoofDomain, x: Float): Boolean = roof.obstacles.any {
+        it.kind == ObstacleKindDomain.PIGEON && it.x - x in 20f..60f
+    }
+
     private fun nextFish(run: RoofRun): LooseThingDomain? = run.loose
         .filter { it.what is LooseDomain.Fish && it.x > run.cat.x + 60 }
         .minByOrNull { it.x }
@@ -254,7 +308,7 @@ class CatGameTest {
     // Somebody who never forgets runs until it is so.
     private fun runUntil(isSo: (run: RoofRun) -> Boolean): RoofRun {
         for (seed in 1..100) {
-            val run = RoofRun(seed)
+            val run = RoofRun(seed = seed)
             val bot = PersonBot(run = run, seed = seed, misses = 0f, late = 0f)
             while (!run.over && run.counts.metres < 1_000) {
                 bot.step()

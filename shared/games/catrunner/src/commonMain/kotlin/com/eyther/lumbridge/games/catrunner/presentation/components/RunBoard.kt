@@ -15,14 +15,16 @@ import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.board
+import com.eyther.lumbridge.games.catrunner.presentation.board.RunPictures
 import com.eyther.lumbridge.games.catrunner.presentation.board.RunScene
+import com.eyther.lumbridge.games.catrunner.presentation.board.rememberPlaceSheet
 import com.eyther.lumbridge.games.catrunner.presentation.text.runShouts
 import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 private val BoardArea = PlayArea(top = 62f, bottom = 772f)
@@ -31,7 +33,7 @@ private val BoardArea = PlayArea(top = 62f, bottom = 772f)
 @Composable
 internal fun RunBoard(
     run: RoofRun,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
     margins: BoardMargins,
     runner: RunnerDomain,
     worn: DisguiseDomain?,
@@ -41,14 +43,15 @@ internal fun RunBoard(
     onPress: () -> Unit,
     onRelease: () -> Unit,
 ) {
+    val placeSheet = rememberPlaceSheet(run.place) ?: return
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val currentPaused by rememberUpdatedState(paused)
     val shouts by rememberUpdatedState(runShouts())
-    val scene = remember(run, sprites, letters) {
+    val scene = remember(run, sheet, placeSheet, letters) {
         RunScene(
             run = run,
-            sprites = sprites,
+            pictures = RunPictures(things = sheet, place = placeSheet),
             letters = letters,
             sounds = sounds,
             runner = runner,

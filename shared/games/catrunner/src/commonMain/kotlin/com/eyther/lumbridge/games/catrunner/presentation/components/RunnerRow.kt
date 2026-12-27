@@ -4,7 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
@@ -13,11 +12,10 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.runs_now
 import com.eyther.lumbridge.games.catrunner.generated.resources.send_out
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
-import com.eyther.lumbridge.games.catrunner.presentation.board.look
 import com.eyther.lumbridge.games.catrunner.presentation.text.descriptionText
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 /** One of the cats: bought once, and sent out from then on. */
@@ -25,10 +23,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun RunnerRow(
     runner: RunnerDomain,
     progress: CatProgressDomain,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
     onRunner: () -> Unit,
 ) {
-    val cat = remember(sprites) { CatDrawing(sprites) }
+    val cat = remember(sheet, runner) { CatDrawing(sheet = sheet, runner = runner, worn = null) }
     val name = stringResource(runner.nameText)
     val tag = "runner_${runner.name}"
     val runs = runner == progress.runner
@@ -37,15 +35,9 @@ internal fun RunnerRow(
         text = stringResource(runner.descriptionText),
         marked = runs,
         picture = { modifier ->
-            // The long one has to fit as well.
-            val scale = 1.02f - runner.look.longer * 0.008f
-            SpriteImage(modifier = modifier, span = 76f) { middle ->
+            SpriteImage(modifier = modifier, span = CAT_SPAN) { middle ->
                 with(cat) {
-                    draw(
-                        at = middle + Offset(x = 4f, y = 24f),
-                        scale = scale,
-                        pose = CatPose(stride = 1f, look = runner.look),
-                    )
+                    draw(at = middle + FeetBelow, pose = CatPose.RUN, scale = 1f)
                 }
             }
         },

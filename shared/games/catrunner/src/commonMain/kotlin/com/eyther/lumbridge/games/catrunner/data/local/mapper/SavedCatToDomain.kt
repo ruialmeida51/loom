@@ -6,6 +6,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 
@@ -32,6 +33,8 @@ internal fun SavedCat.toDomain(): CatProgressDomain {
             .associateWith { upgrades.getValue(it.name).coerceIn(0, it.prices.size) },
         runners = fresh.runners + runners.mapNotNull(::runner),
         runner = runner?.let(::runner) ?: fresh.runner,
+        place = PlaceDomain.entries.firstOrNull { it.name == place && best >= it.opensAt }
+            ?: fresh.place,
         loot = LootDomain.entries.filter { it.name in loot }
             .associateWith { loot.getValue(it.name) },
     )

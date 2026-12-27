@@ -19,28 +19,28 @@ import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.Cat
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ChargeSheetScreen(
     viewModel: CatRunnerHostViewModelContract,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
-    ChargeSheetInnerScreen(loot = state.progress.loot, sprites = sprites, onBack = onBack)
+    ChargeSheetInnerScreen(loot = state.progress.loot, sheet = sheet, onBack = onBack)
 }
 
 @Composable
 private fun ChargeSheetInnerScreen(
     loot: Map<LootDomain, Int>,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onBack: () -> Unit,
 ) {
-    if (sprites == null) return
+    if (sheet == null) return
     GamePage(
         modifier = Modifier.testTag("cat_charges_page"),
         title = stringResource(Res.string.charges),
@@ -57,10 +57,12 @@ private fun ChargeSheetInnerScreen(
                 },
                 text = stringResource(if (count == 0) Res.string.not_yet else item.nameText),
             ) { modifier ->
-                SpriteImage(modifier = modifier, span = 46f) { middle ->
-                    drawSprite(
-                        sprite = sprites[item.spriteName],
-                        at = middle + Offset(x = 0f, y = 16f),
+                SpriteImage(modifier = modifier, span = 30f) { middle ->
+                    drawPixels(
+                        sheet = sheet,
+                        sprite = sheet[item.spriteName],
+                        at = middle + Offset(x = 0f, y = 13f),
+                        scale = 1f,
                         alpha = if (count == 0) 0.3f else 1f,
                     )
                 }

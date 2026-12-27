@@ -17,15 +17,14 @@ import com.eyther.lumbridge.games.catrunner.domain.model.RoofKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunGearDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.StretchDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import kotlin.math.abs
 import kotlin.math.hypot
 
 private const val SEEN_AHEAD = 2_400f
 private const val KEPT_BEHIND = 1_000f
 private const val NEAR = 60f
-private const val TOO_LOW = 330f
-private const val SET_DOWN_ABOVE = 90f
+private const val TOO_LOW = 170f
 private const val PIGEON_NEEDS_FALL = 60f
 private const val LOOT_WIDTH = 22f
 private const val LOOT_HEIGHT = 28f
@@ -36,10 +35,15 @@ private const val WORTH_TELLING = 3
 /**
  * One run over the roofs, in fixed steps, so the same presses always end the same way.
  *
+ * @param place where it stays the whole time.
  * @param gear what it is set off with.
  */
-class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
-    private val builder = RoofBuilder(seed)
+class RoofRun(
+    seed: Int,
+    val place: PlaceDomain = PlaceDomain.ROOFTOPS,
+    private val gear: RunGearDomain = RunGearDomain(),
+) {
+    private val builder = RoofBuilder(seed = seed, place = place)
     private val powersLeft = PowersLeft(gear)
     private val ahead = mutableListOf<RoofDomain>()
     private val scattered = mutableListOf<LooseThingDomain>()
@@ -47,6 +51,7 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     private val headStartEnds = gear.headStart * RunTuning.METRE
     private var owed = 0f
     private var hurt = 0f
+    private var before = CatDomain()
 
     val roofs: List<RoofDomain> get() = ahead
     val loose: List<LooseThingDomain> get() = scattered
@@ -58,6 +63,16 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
 
     var cat: CatDomain = CatDomain()
         private set
+
+    // Where to draw it: between two steps when a frame falls there, so that it never stutters.
+    val seen: CatDomain
+        get() {
+            val part = (owed / RunTuning.STEP).coerceIn(0f, 1f)
+            return cat.copy(
+                x = before.x + (cat.x - before.x) * part,
+                y = before.y + (cat.y - before.y) * part,
+            )
+        }
 
     var speed: Float = RunTuning.FIRST_SPEED
         private set
@@ -88,7 +103,6 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     var chase: ChaseDomain? = null
         private set
 
-    val stretch: StretchDomain get() = stretchAt(cat.x)
     val over: Boolean get() = lives <= 0
 
     init {
@@ -110,7 +124,7 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     }
 
     fun onRelease() {
-        cat = cat.copy(held = false, holdLeft = 0f)
+        cat = cat.copy(held = false)
     }
 
     fun advance(seconds: Float) {
@@ -124,12 +138,12 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     private fun step() {
         seconds += RunTuning.STEP
         wearOff()
-        val before = cat
+        before = cat
         speed = speedNow()
         cat = before.stepped(speed = speed, roofs = ahead, seconds = seconds)
         points += speed * RunTuning.STEP / RunTuning.METRE
         counts = counts.copy(metres = (cat.x / RunTuning.METRE).toInt())
-        tellAboutJumps(before)
+        tellAboutJumps()
         catchFall()
         for (roof in ahead) {
             val near = roof.x < cat.x + NEAR && roof.end > cat.x - NEAR
@@ -180,31 +194,22 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
         return cat.onRoof && solid && roof.end - cat.x > speedAt(cat.x) * PowerTuning.DASH_NEEDS
     }
 
-    private fun tellAboutJumps(before: CatDomain) {
+    private fun tellAboutJumps() {
         if (cat.airJumps < before.airJumps) news += RunNewsDomain.JumpedAgain
         if (cat.onRoof && !before.onRoof) news += RunNewsDomain.Landed
         if (cat.bounces > before.bounces) news += RunNewsDomain.Bounced
     }
 
     private fun catchFall() {
-        val under = ahead.under(cat.x)
-        if (cat.y <= (under?.y ?: 0f) + TOO_LOW) return
+        if (cat.carried) return
+        val floor = ahead.under(cat.x)?.y ?: ahead.bridgeAt(x = cat.x, seconds = seconds) ?: 0f
+        if (cat.y <= floor + TOO_LOW) return
         hurt(fell = true)
-        val next = ahead.first { roof ->
-            roof.end > cat.x + NEAR && roof.kind != RoofKindDomain.AWNING
-        }
-        cat = cat.copy(
-            x = maxOf(cat.x, next.x + 20),
-            y = next.heightAt(seconds) - SET_DOWN_ABOVE,
-            fall = 0f,
-            airFor = 1f,
-            airJumps = cat.mostAirJumps,
-            slide = 0f,
-        )
+        cat = cat.copy(carried = true, dashes = false)
     }
 
     private fun meet(obstacle: ObstacleDomain, roof: RoofDomain) {
-        if (obstacle.gone || !obstacle.isReachedBy(cat)) return
+        if (obstacle.gone || cat.carried || !obstacle.isReachedBy(cat)) return
         val top = roof.y - obstacle.kind.height
         when {
             obstacle.isBehind(cat) -> leaveBehind(obstacle = obstacle, top = top)
@@ -218,7 +223,7 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
 
     private fun leaveBehind(obstacle: ObstacleDomain, top: Float) {
         val clearance = obstacle.clearance ?: return
-        if (obstacle.passed) return
+        if (obstacle.passed || !obstacle.kind.hurts) return
         obstacle.passed = true
         if (clearance >= RunTuning.CLOSE) return
         counts = counts.copy(closeShaves = counts.closeShaves + 1)
@@ -237,7 +242,7 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
                 obstacle.gone = true
                 cat = cat.copy(
                     fall = -RunTuning.PIGEON_BOUNCE,
-                    holdLeft = 0f,
+                    jumps = false,
                     onRoof = false,
                     airFor = 1f,
                     airJumps = cat.mostAirJumps,
@@ -245,6 +250,10 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
                 counts = counts.copy(pigeons = counts.pigeons + 1)
                 score(RunTuning.PIGEON_POINTS)
                 news += RunNewsDomain.PigeonLandedOn(x = obstacle.x, y = roof.y)
+            }
+            !obstacle.kind.hurts -> {
+                obstacle.gone = true
+                news += RunNewsDomain.PigeonLeft(x = obstacle.x, y = roof.y)
             }
             safeFor <= 0 -> {
                 obstacle.gone = true
@@ -343,15 +352,14 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
     }
 
     private fun followChase() {
-        val here = stretch
-        val begins = cat.x >= here.chaseFrom
+        val roof = ahead.under(cat.x) ?: return
         val current = chase
         when {
-            begins && current == null -> {
-                chase = ChaseDomain(here)
-                news += RunNewsDomain.ChaseBegan(here)
+            roof.chased && current == null -> {
+                chase = ChaseDomain(roof.section)
+                news += RunNewsDomain.ChaseBegan(roof.section)
             }
-            !begins && current != null && !over -> {
+            !roof.chased && current != null && !over -> {
                 chase = null
                 getAway(current)
             }
@@ -360,18 +368,14 @@ class RoofRun(seed: Int, private val gear: RunGearDomain = RunGearDomain()) {
 
     private fun getAway(chase: ChaseDomain) {
         val clean = chase.mistakes == 0
-        val pays = PlaceTuning.ESCAPE_PAYS + chase.stretch.index * PlaceTuning.ESCAPE_PAYS_MORE
+        val pays = PlaceTuning.ESCAPE_PAYS + chase.index * PlaceTuning.ESCAPE_PAYS_MORE
         val pay = pays.coerceAtMost(PlaceTuning.ESCAPE_PAYS_MOST) * (if (clean) 2 else 1) *
             (1 + gear.perks.escape)
         counts = counts.copy(
             fish = counts.fish + pay.toInt(),
             escapes = counts.escapes + 1,
         )
-        news += RunNewsDomain.GotAway(
-            stretch = chase.stretch,
-            pay = pay.toInt(),
-            clean = clean,
-        )
+        news += RunNewsDomain.GotAway(index = chase.index, pay = pay.toInt(), clean = clean)
     }
 
     private fun buildAhead() {

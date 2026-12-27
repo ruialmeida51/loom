@@ -17,11 +17,15 @@ class BoardClockTest {
     }
 
     @Test
-    fun movesSixtyTimesASecondOnAFastScreen() {
-        for (displayPerSecond in listOf(90, 120, 144)) {
+    fun everyMoveTakesAsLongAsTheNextOnAFastScreen() {
+        val expected = mapOf(90 to 90, 120 to 60, 144 to 72)
+        for ((displayPerSecond, wanted) in expected) {
             val moves = play(displayPerSecond = displayPerSecond, rest = Duration.ZERO)
+            // The first few show how fast the screen is.
+            val steady = moves.drop(3)
 
-            assertTrue(moves.size in 58..62, "$displayPerSecond a second gave ${moves.size}")
+            assertTrue(moves.size in wanted - 2..wanted, "$displayPerSecond gave ${moves.size}")
+            assertTrue(steady.max() - steady.min() <= 1, "$displayPerSecond a second gave $steady")
             assertTrue(moves.sum() in 960..1_010, "The time that went by was ${moves.sum()} ms")
         }
     }

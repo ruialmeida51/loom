@@ -25,7 +25,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.components.ShopTabs
 import com.eyther.lumbridge.games.catrunner.presentation.components.UpgradeRow
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 private enum class ShopShelf { UPGRADES, RUNNERS, DISGUISES }
@@ -33,13 +33,13 @@ private enum class ShopShelf { UPGRADES, RUNNERS, DISGUISES }
 @Composable
 fun ShopScreen(
     viewModel: CatRunnerHostViewModelContract,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     ShopInnerScreen(
         progress = state.progress,
-        sprites = sprites,
+        sheet = sheet,
         onUpgrade = viewModel::onUpgrade,
         onRunner = viewModel::onRunner,
         onDisguise = viewModel::onDisguise,
@@ -50,13 +50,13 @@ fun ShopScreen(
 @Composable
 private fun ShopInnerScreen(
     progress: CatProgressDomain,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onUpgrade: (upgrade: UpgradeDomain) -> Unit,
     onRunner: (runner: RunnerDomain) -> Unit,
     onDisguise: (disguise: DisguiseDomain) -> Unit,
     onBack: () -> Unit,
 ) {
-    if (sprites == null) return
+    if (sheet == null) return
     var shelf by rememberSaveable { mutableStateOf(ShopShelf.UPGRADES) }
     GamePage(
         modifier = Modifier.testTag("cat_shop_page"),
@@ -76,13 +76,13 @@ private fun ShopInnerScreen(
         )
         when (shelf) {
             ShopShelf.UPGRADES -> for (upgrade in UpgradeDomain.entries) {
-                UpgradeRow(upgrade, progress, sprites, onBuy = { onUpgrade(upgrade) })
+                UpgradeRow(upgrade, progress, sheet, onBuy = { onUpgrade(upgrade) })
             }
             ShopShelf.RUNNERS -> for (runner in RunnerDomain.entries) {
-                RunnerRow(runner, progress, sprites, onRunner = { onRunner(runner) })
+                RunnerRow(runner, progress, sheet, onRunner = { onRunner(runner) })
             }
             ShopShelf.DISGUISES -> for (disguise in DisguiseDomain.entries) {
-                DisguiseRow(disguise, progress, sprites, onDisguise = { onDisguise(disguise) })
+                DisguiseRow(disguise, progress, sheet, onDisguise = { onDisguise(disguise) })
             }
         }
     }

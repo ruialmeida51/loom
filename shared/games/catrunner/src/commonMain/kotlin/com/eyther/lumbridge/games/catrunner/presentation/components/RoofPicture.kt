@@ -3,95 +3,80 @@ package com.eyther.lumbridge.games.catrunner.presentation.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
+import androidx.compose.ui.graphics.drawscope.translate
+import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.RoofDomain
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
-import com.eyther.lumbridge.games.catrunner.presentation.board.TownLayer
-import com.eyther.lumbridge.games.catrunner.presentation.board.look
-import com.eyther.lumbridge.games.catrunner.presentation.theme.DistrictLook
+import com.eyther.lumbridge.games.catrunner.presentation.board.PlaceDrawing
+import com.eyther.lumbridge.games.catrunner.presentation.board.RoofDrawing
+import com.eyther.lumbridge.games.catrunner.presentation.board.RunCamera
+import com.eyther.lumbridge.games.catrunner.presentation.board.RunPictures
+import com.eyther.lumbridge.games.catrunner.presentation.board.rememberPlaceSheet
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 
 private val PictureArea = PlayArea(top = 0f, bottom = 190f)
-private const val LEFT_ROOF_ENDS = 266f
-private const val RIGHT_ROOF_STARTS = 322f
 
-/** The cat with a stolen fish, over the moon and away from the evidence. */
+// How far down the board this looks.
+private const val LOOKS_AT = 452f
+private const val ALONG = 900f
+private val Roofs = listOf(
+    RoofDomain(x = ALONG - 400f, width = 520f, y = 0f, seed = 0),
+    RoofDomain(x = ALONG + 210f, width = 700f, y = -14f, seed = 4),
+)
+
+/** The cat with a stolen fish, on its way over the roofs of wherever it runs next. */
 @Composable
 internal fun RoofPicture(
-    sprites: SpriteSheet?,
-    runner: RunnerDomain,
-    worn: DisguiseDomain?,
+    sheet: PixelSheet?,
+    progress: CatProgressDomain,
     modifier: Modifier = Modifier,
 ) {
-    val town = remember { TownLayer(apart = 62f, lowest = 20f, varies = 70f, seed = 5) }
-    val night = DistrictLook.OLD_TOWN.colours
-    BoardPicture(modifier = modifier, playArea = PictureArea) { area ->
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(night.top, Color(0xFF7A3A8A)),
-                startY = area.top,
-                endY = area.bottom,
+    val place = progress.place
+    val placeSheet = rememberPlaceSheet(place)
+    val letters = rememberBoardLetters()
+    val scene = remember(sheet, placeSheet, letters, progress.runner, progress.worn) {
+        if (sheet == null || placeSheet == null) return@remember null
+        val pictures = RunPictures(things = sheet, place = placeSheet)
+        FrontScene(
+            pictures = pictures,
+            backdrop = PlaceDrawing(sheet = placeSheet, place = place),
+            roofs = RoofDrawing(pictures = pictures, letters = letters) { emptyList() },
+            cat = CatDrawing(
+                sheet = sheet,
+                runner = progress.runner,
+                worn = progress.worn,
             ),
-            topLeft = area.topLeft,
-            size = area.size,
         )
-        drawCircle(
-            color = Color(0xFFFFF1CC),
-            radius = 62f,
-            center = Offset(x = 250f, y = 82f),
-        )
-        with(town) {
-            draw(
-                area = area,
-                skyline = DistrictLook.OLD_TOWN.skyline,
-                ground = 176f,
-                gone = 40f,
-                colour = night.farTown,
-                lit = Color(0xFFA8763F),
-            )
-        }
-        drawRoof(left = area.left, right = LEFT_ROOF_ENDS, top = 156f, bottom = area.bottom)
-        drawRoof(left = RIGHT_ROOF_STARTS, right = area.right, top = 144f, area.bottom)
-        if (sprites == null) return@BoardPicture
-        drawSprite(sprite = sprites["loot_vase"], at = Offset(x = 40f, y = 156f))
-        drawSprite(sprite = sprites["loot_pumpkin"], at = Offset(x = 76f, y = 156f))
-        drawSprite(sprite = sprites["loot_urn"], at = Offset(x = 116f, y = 150f), turn = 34f)
-        with(CatDrawing(sprites)) {
-            draw(
-                at = Offset(x = 228f, y = 120f),
-                scale = 1.7f,
-                pose = CatPose(
-                    stride = 0.4f,
-                    inAir = true,
-                    fall = -260f,
-                    look = runner.look,
-                    worn = worn,
-                    hasFish = true,
-                ),
-            )
-        }
+    }
+    BoardPicture(modifier = modifier, playArea = PictureArea) { area ->
+        if (scene != null) with(scene) { draw(area) }
     }
 }
 
-private fun DrawScope.drawRoof(left: Float, right: Float, top: Float, bottom: Float) {
-    val night = DistrictLook.OLD_TOWN.colours
-    drawRect(
-        color = night.roof,
-        topLeft = Offset(x = left, y = top),
-        size = Size(width = right - left, height = bottom - top),
-    )
-    drawRect(
-        color = night.trim,
-        topLeft = Offset(x = left - 4, y = top),
-        size = Size(width = right - left + 8, height = 5f),
-    )
+private class FrontScene(
+    private val pictures: RunPictures,
+    private val backdrop: PlaceDrawing,
+    private val roofs: RoofDrawing,
+    private val cat: CatDrawing,
+) {
+    private val camera = RunCamera().apply { follow(ALONG) }
+
+    fun DrawScope.draw(area: Rect) = translate(top = -LOOKS_AT) {
+        val shown = area.translate(translateX = 0f, translateY = LOOKS_AT)
+        with(backdrop) { draw(area = shown, x = ALONG, seconds = 0f) }
+        for (roof in Roofs) with(roofs) { draw(roof, camera, shown, seconds = 0f) }
+        with(pictures) {
+            draw(name = "loot_vase", at = camera.spot(x = ALONG - 66, y = 0f))
+            draw(name = "loot_urn", at = camera.spot(x = ALONG - 24, y = 0f))
+            draw(name = "pigeon_0", at = camera.spot(x = ALONG + 262, y = -14f), flip = true)
+        }
+        val leap = camera.spot(x = ALONG + 146, y = -52f)
+        with(cat) { draw(at = leap, pose = CatPose.RISE) }
+    }
 }

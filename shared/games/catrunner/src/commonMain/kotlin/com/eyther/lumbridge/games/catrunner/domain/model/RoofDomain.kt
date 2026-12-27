@@ -7,6 +7,7 @@ private const val SWAY_PACE = 2f
 /**
  * @param y its height. Smaller is higher up.
  * @param sways how far it goes up and down from there.
+ * @param section how many chases were over before it was reached.
  * @param chased the fishmonger throws things on to it.
  */
 data class RoofDomain(
@@ -14,9 +15,9 @@ data class RoofDomain(
     val width: Float,
     val y: Float,
     val seed: Int,
-    val district: DistrictDomain,
     val kind: RoofKindDomain = RoofKindDomain.ROOF,
     val sways: Float = 0f,
+    val section: Int = 0,
     val chased: Boolean = false,
     val obstacles: List<ObstacleDomain> = emptyList(),
 ) {

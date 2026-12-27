@@ -1,128 +1,90 @@
 package com.eyther.lumbridge.games.catrunner.presentation.board
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerLeftDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
+import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.colour
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
-import kotlin.math.sin
 
-private const val BADGE_FIRST = 30f
-private const val BADGE_APART = 46f
-private const val BADGE_DOWN = 126f
-private const val BADGE_SIZE = 16f
-private const val ENDS_SOON = 1.6f
-private const val WAVES = 3
-private const val STREAKS = 9
-private const val STREAK_APART = 97f
-private val Flames = listOf(Color(0xFFFFE05A), Color(0xFFFF8A3C), Color(0xFFFF4A2B))
+private const val ENDS_WITHIN = 1.4f
+private const val BLINKS = 8f
+private const val FLAMES = 14f
+private const val PULLS_FROM = 84f
+private const val PULLS = 1.4f
+private const val FIRST_AT = 44f
+private const val APART = 58f
+private const val BADGE_DOWN = 128f
+private const val BAR = 44f
+private const val BAR_DOWN = 26f
+private const val BAR_HIGH = 6f
 
-/** What a power looks like while it works, and how long it still does. */
-internal class PowerDrawing(
-    private val sprites: SpriteSheet,
-    private val sky: SkyDrawing,
-    private val badges: PowerBadge,
-) {
-    /** The badges under the lives. One that is nearly over blinks. */
+/** What a power does to the cat, and how much of it is left. */
+internal class PowerDrawing(private val pictures: RunPictures) {
+
+    /**
+     * What goes behind the cat.
+     *
+     * @param feet where the cat stands, and [middle] its middle.
+     */
+    fun DrawScope.drawBehind(run: RoofRun, feet: Offset, middle: Offset, seconds: Float) {
+        for (power in run.powers) {
+            if (!power.shows(seconds)) continue
+            when (power.power) {
+                PowerDomain.DASH -> with(pictures) {
+                    val frame = (seconds * FLAMES).toInt() % 3
+                    draw(name = "flame_$frame", at = middle - Offset(x = 16f, y = 0f))
+                }
+                PowerDomain.SPRINGS -> with(pictures) {
+                    for (x in listOf(-16f, 14f)) draw(name = "coil", at = feet + Offset(x, 8f))
+                }
+                PowerDomain.MAGNET -> repeat(2) { index ->
+                    val part = 1 - (seconds * PULLS + index / 2f) % 1
+                    drawCircle(
+                        color = PowerDomain.MAGNET.colour,
+                        radius = PULLS_FROM * part,
+                        center = middle,
+                        alpha = 1 - part,
+                        style = Stroke(width = PIXEL * 2),
+                    )
+                }
+                PowerDomain.SHIELD -> Unit
+            }
+        }
+    }
+
+    fun DrawScope.drawBubble(run: RoofRun, middle: Offset, seconds: Float) {
+        val shield = run.powers.firstOrNull { it.power == PowerDomain.SHIELD } ?: return
+        if (shield.shows(seconds)) with(pictures) { draw(name = "around", at = middle) }
+    }
+
     fun DrawScope.drawLeft(powers: List<PowerLeftDomain>, seconds: Float) =
         powers.forEachIndexed { index, power ->
-            val blinks = power.left < ENDS_SOON && (seconds * 6).toInt() % 2 == 1
-            if (blinks) return@forEachIndexed
-            with(badges) {
-                draw(
-                    power = power.power,
-                    at = Offset(x = BADGE_FIRST + index * BADGE_APART, y = BADGE_DOWN),
-                    radius = BADGE_SIZE,
-                    left = power.left / power.lasts,
-                )
+            val at = Offset(x = FIRST_AT + index * APART, y = BADGE_DOWN)
+            if (power.shows(seconds)) {
+                with(pictures) { draw(name = power.power.spriteName, at = at) }
             }
-        }
-
-    /** @param at the middle of the cat. */
-    fun DrawScope.drawBehind(
-        run: RoofRun,
-        at: Offset,
-        area: Rect,
-        scale: Float,
-        seconds: Float,
-    ) {
-        if (run.has(PowerDomain.DASH)) drawDash(at, area, scale, seconds)
-        if (run.has(PowerDomain.MAGNET)) drawPull(at, scale, seconds)
-        if (run.has(PowerDomain.SPRINGS)) {
-            for (x in listOf(-12f, 10f)) {
-                drawSprite(
-                    sprite = sprites["coil"],
-                    at = at + Offset(x = x, y = if (run.cat.onRoof) 20f else 24f) * scale,
-                    scale = scale,
-                )
-            }
-        }
-    }
-
-    fun DrawScope.drawShield(at: Offset, scale: Float, seconds: Float) {
-        val radius = (39 + sin(seconds * 5) * 1.5f) * scale
-        val middle = at + Offset(x = 4f, y = 0f) * scale
-        val colour = PowerDomain.SHIELD.colour
-        drawCircle(color = colour, radius = radius, center = middle, alpha = 0.24f)
-        drawCircle(
-            color = Color.White,
-            radius = radius,
-            center = middle,
-            alpha = 0.85f,
-            style = Stroke(width = 2.6f * scale),
-        )
-        drawCircle(
-            color = Color.White,
-            radius = 5 * scale,
-            center = middle - Offset(x = 17f, y = 21f) * scale,
-            alpha = 0.9f,
-        )
-    }
-
-    // Rings that close in on the cat, the way the fish do.
-    private fun DrawScope.drawPull(at: Offset, scale: Float, seconds: Float) =
-        repeat(WAVES) { index ->
-            val way = 1 - (seconds * 0.9f + index / WAVES.toFloat()) % 1
-            drawCircle(
-                color = PowerDomain.MAGNET.colour,
-                radius = (24 + way * 90) * scale,
-                center = at,
-                alpha = (1 - way) * 0.8f,
-                style = Stroke(width = 3.4f * scale),
+            val corner = at + Offset(x = -BAR / 2, y = BAR_DOWN)
+            drawRect(
+                color = OutlineColour,
+                topLeft = corner,
+                size = Size(width = BAR, height = BAR_HIGH),
             )
-        }
-
-    private fun DrawScope.drawDash(at: Offset, area: Rect, scale: Float, seconds: Float) {
-        with(sky) {
-            drawRays(at, seconds * 170, 700f, PowerDomain.DASH.colour.copy(alpha = 0.26f))
-        }
-        repeat(STREAKS) { index ->
-            val width = area.width + 200
-            val x = area.right + 100 - (seconds * (900 + index * 60) + index * 173) % width
-            val y = 300f + index * STREAK_APART % 420
-            drawLine(
+            drawRect(
                 color = Color.White,
-                start = Offset(x = x, y = y),
-                end = Offset(x = x + 90, y = y),
-                strokeWidth = 2.4f,
-                alpha = 0.5f,
+                topLeft = corner + Offset(x = PIXEL, y = PIXEL),
+                size = Size(
+                    width = (BAR - PIXEL * 2) * (power.left / power.lasts).coerceIn(0f, 1f),
+                    height = BAR_HIGH - PIXEL * 2,
+                ),
             )
         }
-        Flames.forEachIndexed { index, colour ->
-            val flicker = sin(seconds * 38 + index * 2) * 5
-            val size = 15f - index * 3
-            drawCircle(
-                color = colour,
-                radius = (size + flicker * 0.4f) * scale,
-                center = at + Offset(x = -20f - index * 17 - flicker, y = 2f) * scale,
-                alpha = 0.85f,
-            )
-        }
-    }
+
+    // It blinks when it is about to end.
+    private fun PowerLeftDomain.shows(seconds: Float): Boolean =
+        left > ENDS_WITHIN || (seconds * BLINKS).toInt() % 2 == 0
 }

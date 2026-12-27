@@ -6,6 +6,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
@@ -23,7 +24,7 @@ class CatGame(start: CatProgressDomain) {
 
     fun onStarted(seed: Int) {
         told.clear()
-        run = RoofRun(seed = seed, gear = progress.gear)
+        run = RoofRun(seed = seed, place = progress.place, gear = progress.gear)
     }
 
     /** Runs on, and says what happened, missions included. */
@@ -65,6 +66,13 @@ class CatGame(start: CatProgressDomain) {
             done = done,
             progress = progress,
         )
+    }
+
+    /** Runs there from now on, once it is open. */
+    fun onPlace(place: PlaceDomain): Boolean {
+        if (!progress.isOpen(place)) return false
+        progress = progress.copy(place = place)
+        return true
     }
 
     /** Buys it when it is not yours yet, and puts it on or takes it off when it is. */

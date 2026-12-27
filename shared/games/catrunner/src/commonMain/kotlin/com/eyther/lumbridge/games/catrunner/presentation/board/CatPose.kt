@@ -1,23 +1,33 @@
 package com.eyther.lumbridge.games.catrunner.presentation.board
 
-import androidx.compose.ui.graphics.Color
-import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.CatDomain
 
-/**
- * How the cat looks at one moment.
- *
- * @param rim the line around it, for a [look] that has none of its own.
- * @param eyes null leaves them to the [look].
- */
-internal data class CatPose(
-    val stride: Float,
-    val look: CatLook = CatLook.BLACK_CAT,
-    val inAir: Boolean = false,
-    val fall: Float = 0f,
-    val worn: DisguiseDomain? = null,
-    val rim: Color = Color(0xFFB9A4F0),
-    val eyes: Color? = null,
-    val blinks: Boolean = false,
-    val hasFish: Boolean = false,
-    val alpha: Float = 1f,
-)
+private const val POINTS_PER_FRAME = 13f
+private const val FRAMES = 8
+private const val NEARLY_STILL = 210f
+
+/** What the cat is doing, as far as there is a drawing for it. */
+internal enum class CatPose {
+    RUN,
+    RISE,
+    TOP,
+    FALL,
+    LAND,
+    HURT,
+    ;
+
+    companion object {
+        /** @param landedFor how long it has been on a roof again. */
+        fun of(cat: CatDomain, landedFor: Float): CatPose = when {
+            cat.onRoof -> if (landedFor < CROUCHES_FOR) LAND else RUN
+            cat.fall < -NEARLY_STILL -> RISE
+            cat.fall < NEARLY_STILL -> TOP
+            else -> FALL
+        }
+
+        /** Which part of a stride it is in at [x], so that its feet never slide. */
+        fun frameAt(x: Float): Int = (x / POINTS_PER_FRAME).toInt() % FRAMES
+
+        private const val CROUCHES_FOR = 0.07f
+    }
+}

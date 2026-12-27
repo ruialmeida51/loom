@@ -7,10 +7,6 @@ internal object PowerTuning {
     // The first is there within ten seconds, and never two at once.
     const val FIRST = 1_900f
     const val APART = 3_600f
-    const val VARY = 2_600f
-
-    // Seconds around one in which there is nothing it could hide.
-    const val ROOM = 0.7f
 
     const val MAGNET_REACH = 250f
     const val MAGNET_PULL = 900f

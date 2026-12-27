@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The Cat Did It is made again, in pixel art. A run stays in one place, jumps are smoother, and everything that hurts looks the part and warns you first.
+
 ## [4.0.40] - 2026-12-27
 
 - Payment details no longer disappear from a profile when you come back to Loom.

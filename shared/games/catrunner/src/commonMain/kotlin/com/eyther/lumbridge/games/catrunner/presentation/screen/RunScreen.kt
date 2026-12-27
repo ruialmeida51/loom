@@ -42,8 +42,8 @@ import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -51,7 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun RunScreen(
     viewModel: CatRunnerHostViewModelContract,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {
@@ -73,7 +73,7 @@ fun RunScreen(
         canBuy = state.progress.canBuy,
         paused = state.paused,
         notice = state.notice,
-        sprites = sprites,
+        sheet = sheet,
         onAdvance = viewModel::advance,
         onPress = viewModel::onPress,
         onRelease = viewModel::onRelease,
@@ -96,7 +96,7 @@ private fun RunInnerScreen(
     canBuy: Boolean,
     paused: Boolean,
     notice: RunNotice?,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onAdvance: (seconds: Float) -> List<RunNewsDomain>,
     onPress: () -> Unit,
     onRelease: () -> Unit,
@@ -104,13 +104,13 @@ private fun RunInnerScreen(
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {
-    if (run == null || sprites == null) return
+    if (run == null || sheet == null) return
     Box {
         GameTable(
             board = { margins ->
                 RunBoard(
                     run = run,
-                    sprites = sprites,
+                    sheet = sheet,
                     margins = margins,
                     runner = runner,
                     worn = worn,
@@ -129,7 +129,7 @@ private fun RunInnerScreen(
                         fish = fish,
                         best = best,
                         notice = notice,
-                        sprites = sprites,
+                        sheet = sheet,
                         onLeave = onLeave,
                     )
                 }
@@ -154,7 +154,7 @@ private fun RunHud(
     fish: Int,
     best: Int,
     notice: RunNotice?,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
     onLeave: () -> Unit,
 ) = Column(
     // Below the lives and the combo, which the board draws.
@@ -168,14 +168,14 @@ private fun RunHud(
         leaveLabel = stringResource(Res.string.leave),
         onLeave = onLeave,
         extra = {
-            FishCount(fish = fish, sprites = sprites)
+            FishCount(fish = fish, sheet = sheet)
         },
     )
     notice?.let { GameNote(it.text()) }
 }
 
 @Composable
-private fun FishCount(fish: Int, sprites: SpriteSheet) {
+private fun FishCount(fish: Int, sheet: PixelSheet) {
     val spoken = pluralStringResource(Res.plurals.fish_count, fish, fish)
     FloatingSurface(
         Modifier
@@ -187,8 +187,8 @@ private fun FishCount(fish: Int, sprites: SpriteSheet) {
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SpriteImage(modifier = Modifier.size(22.dp), span = 22f) { middle ->
-                drawSprite(sprite = sprites["fish"], at = middle)
+            SpriteImage(modifier = Modifier.size(22.dp), span = 12f) { middle ->
+                drawPixels(sheet = sheet, sprite = sheet["fish_0"], at = middle, scale = 1f)
             }
             Text(
                 text = fish.toString(),

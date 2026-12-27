@@ -19,5 +19,6 @@ internal fun CatProgressDomain.toSaved(): SavedCat = SavedCat(
     upgrades = upgrades.mapKeys { (upgrade, _) -> upgrade.name },
     runners = runners.map { it.name },
     runner = runner.name,
+    place = place.name,
     loot = loot.mapKeys { (loot, _) -> loot.name },
 )

@@ -17,5 +17,6 @@ internal data class SavedCat(
     val upgrades: Map<String, Int> = emptyMap(),
     val runners: List<String> = emptyList(),
     val runner: String? = null,
+    val place: String? = null,
     val loot: Map<String, Int> = emptyMap(),
 )
