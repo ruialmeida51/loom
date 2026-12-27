@@ -136,7 +136,7 @@ internal fun CharmForSaleSheet(
         BuyButton(
             price = climb.price(offer),
             affordable = climb.canPay(climb.price(offer)),
-            full = when {
+            refusal = when {
                 climb.has(offer.charm) -> stringResource(Res.string.charm_owned)
                 climb.hasPlace(offer) -> null
                 else -> stringResource(Res.string.places_full)

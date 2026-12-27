@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
+import com.eyther.lumbridge.games.upstairs.domain.effect
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
@@ -11,6 +12,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatEffectDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WaxDomain
 import com.eyther.lumbridge.games.upstairs.domain.rules
@@ -196,5 +198,12 @@ class TreatsTest {
         assertTrue(used.canKeep(item = echo, picked = 0))
         val full = used.copy(treats = List(used.treatPlaces) { TreatDomain.YEAST })
         assertFalse(full.canKeep(item = echo, picked = 0))
+        val hampers = TreatDomain.entries.filter { it.effect is TreatEffectDomain.GivesTreats }
+        assertTrue(hampers.isNotEmpty())
+        for (hamper in hampers) {
+            assertTrue(used.canKeep(item = ParcelItemDomain.Treat(hamper), picked = 0))
+            assertFalse(full.canKeep(item = ParcelItemDomain.Treat(hamper), picked = 0))
+            assertTrue(full.canUse(treat = hamper, picked = 0))
+        }
     }
 }

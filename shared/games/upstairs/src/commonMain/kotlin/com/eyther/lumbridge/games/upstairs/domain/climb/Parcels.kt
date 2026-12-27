@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
+import com.eyther.lumbridge.games.upstairs.domain.effect
 import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
@@ -16,6 +17,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatEffectDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WaxDomain
 
@@ -117,9 +119,10 @@ fun ClimbDomain.canKeep(item: ParcelItemDomain, picked: Int): Boolean = when (it
     is ParcelItemDomain.Card, is ParcelItemDomain.Lesson -> true
     is ParcelItemDomain.Charm -> canTake(item.offer)
     is ParcelItemDomain.Treat -> {
-        // Out of a pocket an echo makes its own room. Out of a parcel it does not.
-        val fits = item.treat != TreatDomain.ECHO || treats.size < treatPlaces
-        fits && canUse(treat = item.treat, picked = picked)
+        // Out of a pocket these make their own room. Out of a parcel they do not.
+        val needsRoom = item.treat.effect is TreatEffectDomain.RepeatsLast ||
+            item.treat.effect is TreatEffectDomain.GivesTreats
+        (!needsRoom || treats.size < treatPlaces) && canUse(treat = item.treat, picked = picked)
     }
 }
 

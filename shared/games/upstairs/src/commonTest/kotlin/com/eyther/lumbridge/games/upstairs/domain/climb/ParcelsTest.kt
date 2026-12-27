@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.upstairs.domain.climb
 
-import androidx.compose.foundation.layout.size
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain

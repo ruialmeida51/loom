@@ -12,6 +12,7 @@ import com.eyther.lumbridge.games.upstairs.domain.effect
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_owned
 import com.eyther.lumbridge.games.upstairs.generated.resources.no_place
 import com.eyther.lumbridge.games.upstairs.generated.resources.parcel_take
 import com.eyther.lumbridge.games.upstairs.generated.resources.parcel_use
@@ -40,7 +41,7 @@ internal fun ItemSheet(
         buttons = {
             LoomButton(
                 modifier = Modifier.fillMaxWidth().testTag("stairs_keep"),
-                text = stringResource(keepText(item = item, possible = possible)),
+                text = stringResource(keepText(climb = climb, item = item, possible = possible)),
                 enabled = possible,
                 onClick = {
                     onClose()
@@ -66,13 +67,20 @@ internal fun ItemSheet(
     }
 }
 
-private fun keepText(item: ParcelItemDomain, possible: Boolean): StringResource = when (item) {
+private fun keepText(
+    climb: ClimbDomain,
+    item: ParcelItemDomain,
+    possible: Boolean,
+): StringResource = when (item) {
     is ParcelItemDomain.Treat -> when {
         possible -> Res.string.parcel_use
         item.treat.effect.cards > 0 -> Res.string.pick_first
         else -> Res.string.no_place
     }
-    is ParcelItemDomain.Charm ->
-        if (possible) Res.string.parcel_take else Res.string.places_full
+    is ParcelItemDomain.Charm -> when {
+        possible -> Res.string.parcel_take
+        climb.has(item.offer.charm) -> Res.string.charm_owned
+        else -> Res.string.places_full
+    }
     is ParcelItemDomain.Card, is ParcelItemDomain.Lesson -> Res.string.parcel_take
 }

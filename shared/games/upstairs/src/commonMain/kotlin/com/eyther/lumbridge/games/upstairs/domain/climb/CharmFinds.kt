@@ -28,7 +28,7 @@ internal fun ClimbDomain.anyCharm(
 ): CharmDomain? {
     val roll = dice.roll()
     val line = dice.shuffle(CharmDomain.entries).filter { it !in locked }
-    val free = line.filter { it !in taken && !has(it) }
+    val free = line.filter { it !in taken && isToBeFound(it) }
     if (rarity != null) return free.firstOrNull { it.rules.rarity == rarity }
     val rarities = line.map { it.rules.rarity }.distinct().sorted()
     val found = rarities.firstWithin(roll = roll * rarities.sumOf(StairsTuning::weight)) { each ->
@@ -80,8 +80,11 @@ internal fun ClimbDomain.withAnyCharm(dice: Dice, rarity: RarityDomain? = null):
 /** Whether any charm of this [rarity] is left to find. */
 internal fun ClimbDomain.findsCharm(rarity: RarityDomain?): Boolean =
     CharmDomain.entries.any { charm ->
-        charm !in locked && !has(charm) && (rarity == null || charm.rules.rarity == rarity)
+        isToBeFound(charm) && (rarity == null || charm.rules.rarity == rarity)
     }
+
+private fun ClimbDomain.isToBeFound(charm: CharmDomain): Boolean =
+    charm !in locked && !has(charm)
 
 /** Whether there is a place for it. One that is see-through needs none. */
 fun ClimbDomain.hasPlace(offer: CharmOfferDomain): Boolean =

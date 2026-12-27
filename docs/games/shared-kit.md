@@ -55,7 +55,7 @@ A frame that is drawn costs battery, so a board only asks for the ones it needs.
 - Losable, never wasted: Up the Stairs (somebody sensible gets to the top a little under half the time, and every loss unlocks something), Dust Storm (something permanent after every night).
 - Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
 - Never: refilling lives, near-miss tricks, countdowns, spikes.
-- Difficulty numbers live in one file per game; bots assert the ranges in tests.
+- Difficulty numbers live in the game's tuning files; bots assert the ranges in tests.
 
 ## One more (user, 23 Dec). Own names, cast and art; mechanics only.
 - Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode.

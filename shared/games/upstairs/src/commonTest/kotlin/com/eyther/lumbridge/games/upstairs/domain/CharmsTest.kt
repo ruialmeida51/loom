@@ -332,6 +332,13 @@ class CharmsTest {
         assertEquals(19, after(CharmDomain.TOAST, played).first().grown)
         assertEquals(1, after(CharmDomain.HONEY, played).first().grown)
         assertEquals(0, after(CharmDomain.HONEY) { played().swapped(hand.take(1)) }.first().grown)
+        assertEquals(
+            2,
+            after(CharmDomain.HONEY) {
+                playedFirst(1).first.playedFirst(1).first.playedFirst(1).first
+                    .let { it.swapped(it.hand.take(3)) }
+            }.first().grown,
+        )
         assertEquals(4, after(CharmDomain.BISCUIT, ::beaten).first().grown)
         assertEquals(1, after(CharmDomain.WHALE, played).first().grown)
         assertEquals(0, after(CharmDomain.WHALE) { played().played(hand) }.first().grown)

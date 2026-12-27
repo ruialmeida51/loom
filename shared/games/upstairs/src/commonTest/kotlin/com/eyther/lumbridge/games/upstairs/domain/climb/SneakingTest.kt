@@ -121,17 +121,23 @@ class SneakingTest {
     }
 
     @Test
-    fun aGuardThatIsPassedByDoesNotWaitOnTheNextFloor() {
-        for (seed in 1..50) {
-            val climb = newClimb(hero = HeroDomain.MOSS, seed = seed).copy(rulesPassed = 1)
-            val rules = (3..21 step 3).map { climb.copy(stair = 1).floorRule(it) }
-            assertEquals(rules.size, rules.toSet().size)
+    fun whoeverTakesThePlaceOfAGuardIsNobodyElseInTheHouse() {
+        for (seed in 1..40) {
+            for (house in 0..1) {
+                val floors = List(StairsTuning.FLOORS - 1) { house * StairsTuning.FLOORS + it }
+                val guards = floors.map { bigGuard(seed = seed, floor = it, passed = 0) }
+                assertEquals(guards.size, guards.toSet().size, "seed $seed, house $house")
+                for (floor in floors) {
+                    val others = (1..5).map { bigGuard(seed = seed, floor = floor, passed = it) }
+                    assertEquals(others.size, (others - guards.toSet()).toSet().size)
+                }
+            }
         }
     }
 
-    private fun ClimbDomain.floorRule(stair: Int): RuleDomain? = stairAt(
+    private fun bigGuard(seed: Int, floor: Int, passed: Int): RuleDomain? = stairAt(
         seed = seed,
-        number = stair,
-        terms = StairTerms(rulesPassed = if (stair == 3) rulesPassed else 0),
+        number = (floor + 1) * StairsTuning.STAIRS_PER_FLOOR,
+        terms = StairTerms(rulesPassed = passed),
     ).rule
 }

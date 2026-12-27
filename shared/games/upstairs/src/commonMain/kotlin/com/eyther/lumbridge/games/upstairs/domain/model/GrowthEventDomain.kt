@@ -6,6 +6,7 @@ enum class GrowthEventDomain {
     HAND_WITH_FACES,
     HAND_WITHOUT_FACES,
     SWAP,
+    CARD_SWAPPED,
     STAIR,
     BIG_STAIR,
     PRACTICE,

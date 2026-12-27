@@ -53,11 +53,11 @@ val ClimbDomain.canSwap: Boolean get() = swaps > 0 && pile.isNotEmpty()
 
 /** Puts the cards [picked] away for others. */
 internal fun ClimbDomain.swapped(picked: List<Int>): ClimbDomain {
-    val events = listOf(GrowthEventDomain.SWAP)
     return copy(
         swaps = swaps - 1,
         hand = hand - picked.toSet(),
-        charms = charms.grownBy(events).shrunkBy(events, times = picked.size),
+        charms = charms.shrunkBy(listOf(GrowthEventDomain.SWAP))
+            .shrunkBy(events = listOf(GrowthEventDomain.CARD_SWAPPED), times = picked.size),
         swappedAway = swappedAway + picked.size,
     ).withTreats(picked.count { card(it).wax == WaxDomain.PURPLE }).drawn()
 }

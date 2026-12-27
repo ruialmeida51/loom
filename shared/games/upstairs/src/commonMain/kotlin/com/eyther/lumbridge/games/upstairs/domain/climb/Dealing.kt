@@ -81,6 +81,7 @@ internal fun ClimbDomain.withTreats(count: Int): ClimbDomain {
     return withTreats(count = count, dice = dice).copy(luck = dice.seed)
 }
 
+/** The same for whoever rolls more than this. What is left of the [dice] is theirs to keep. */
 internal fun ClimbDomain.withTreats(count: Int, dice: Dice): ClimbDomain {
     val room = (treatPlaces - treats.size).coerceIn(0, count)
     return copy(treats = treats + dice.shuffle(OrdinaryTreats).take(room))

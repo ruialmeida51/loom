@@ -1,6 +1,11 @@
 package com.eyther.lumbridge.games.duststorm.domain
 
 import com.eyther.lumbridge.games.duststorm.domain.model.StormArmDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormCrumb
 import kotlin.math.cos
@@ -79,6 +84,26 @@ class StormArmsTest {
         night.fire(seconds = 2f)
 
         assertTrue(crumb.pulled > 0)
+    }
+
+    @Test
+    fun theFloorOnlyHoldsSoMuchCoffee() {
+        val night = TestNight.with(
+            weapon = StormWeaponDomain.PUDDLE,
+            arm = StormArmDomain(level = 5, evolved = true),
+            night = StormNightDomain(
+                hero = StormHeroDomain.PIP,
+                life = 100f,
+                items = StormItemDomain.entries.associateWith { it.most },
+                ideas = setOf(StormIdeaDomain.SLOW_COOKING, StormIdeaDomain.DEEP_BREATH),
+            ),
+            upgrades = StormUpgradeDomain.entries.associateWith { it.most },
+        )
+        night.foe(x = 60f, y = 0f)
+
+        night.fire(seconds = 30f)
+
+        assertEquals(StormTuning.MOST_POOLS, night.field.pools.size)
     }
 
     // A small crowd all around, some of it close.

@@ -49,7 +49,19 @@ private fun ClimbDomain.withShortcut(found: ShortcutDomain): ClimbDomain {
         ShortcutDomain.PRACTICE -> better(kind = favourite, levels = StairsTuning.SHORTCUT_LEVELS)
         ShortcutDomain.TREATS -> withTreats(treatPlaces)
         ShortcutDomain.OTHER_RULE -> copy(rulesPassed = rulesPassed + 1)
-        else -> this
+        // Opened or put aside before it got here.
+        ShortcutDomain.CARD_PARCEL,
+        ShortcutDomain.TREAT_PARCEL,
+        ShortcutDomain.LESSON_PARCEL,
+        ShortcutDomain.CHARM_PARCEL,
+        ShortcutDomain.GHOST_PARCEL,
+        ShortcutDomain.FREE_TABLE,
+        ShortcutDomain.FREE_LOOK,
+        ShortcutDomain.FINISHED_CHARM,
+        ShortcutDomain.MORE_ALTERATIONS,
+        ShortcutDomain.BIG_PAY,
+        ShortcutDomain.MORE_CARDS,
+        ShortcutDomain.TWICE -> this
     }
 }
 

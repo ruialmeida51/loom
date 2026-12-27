@@ -48,7 +48,7 @@ internal class StormHelpers(
 
     /** Coffee, somewhere near. Espresso finds its own way back to whoever spilt it. */
     fun spill(arm: StormArmDomain, reach: Float, harm: Float) {
-        if (field.pools.size >= StormTuning.MOST_POOLS) field.pools.removeFirst()
+        if (field.pools.size >= StormTuning.MOST_POOLS) field.pools.removeAt(0)
         val angle = dice.roll() * TURN
         val away = dice.between(from = 30f, to = 135f)
         field.pools += StormPool(

@@ -31,7 +31,7 @@ A switch on the menu for smaller players: a sunny room, no dark, no eyes. The ru
 
 ## How it is built
 - `domain/night` plays a night without a screen. `StormNight` is the way in, `StormCrowd` walks the enemies and `StormBosses` their bosses, `StormArms` fires (`StormThrown` what flies, `StormHelpers` what stays), `StormFloor` keeps what lies about, `StormCalendar` decides when who comes, `StormBag` decides what is offered.
-- Numbers are in `StormTuning`, `StormWeaponTuning` and `StormRules` only.
+- How long a night takes, who comes and what things are worth is in `StormTuning`, weapons are in `StormWeaponTuning` and what items and upgrades add in `StormRules`. How somebody moves and strikes stays with them, in `StormBosses`, `StormCrowd` and `StormHelpers`.
 - `tools/pixels/storm.py` draws everything into one sheet (`python3 tools/pixels/make.py storm`). `StormSprites` looks it all up once when a night starts. One pixel is 1.5 of the board. `PicturesTest` looks for every name.
 - What hurts from afar is always red and round. What helps is never red.
 - A night is saved every five seconds, and carried on with fresh enemies. Saves from before the rooms open in the living room.

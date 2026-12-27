@@ -219,7 +219,8 @@ object StormTuning {
         night.buttons + (night.seconds / 6 * worth(night)).toInt()
 
     /** What [buttons] come to in the room of this [night]. */
-    fun paid(buttons: Int, night: StormNightDomain): Int = (buttons * worth(night)).roundToInt()
+    fun roomPrize(buttons: Int, night: StormNightDomain): Int =
+        (buttons * worth(night)).roundToInt()
 
     /** How much more a button is worth tonight. */
     fun worth(night: StormNightDomain): Float =

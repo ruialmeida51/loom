@@ -1,13 +1,13 @@
 package com.eyther.lumbridge.games.common.presentation.sprites
 
-import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 
 /** Pixel drawings that share one picture, by name. `tools/pixels` makes them. */
-@Immutable
+@Stable
 class PixelSheet(internal val image: ImageBitmap, private val sprites: Map<String, PixelSprite>) {
     // One for everything faded or tinted, because a new one for each would be hundreds a frame.
     private val paint by lazy { Paint().asPixels() }

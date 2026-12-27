@@ -45,7 +45,7 @@ internal fun AlterationSheet(
         BuyButton(
             price = climb.alterationPrice,
             affordable = climb.canPay(climb.alterationPrice),
-            full = null,
+            refusal = null,
             onBuy = {
                 onClose()
                 onBuy(alteration)
@@ -78,7 +78,7 @@ internal fun ParcelSheet(
         BuyButton(
             price = climb.price(parcel),
             affordable = climb.canPay(climb.price(parcel)),
-            full = null,
+            refusal = null,
             onBuy = {
                 onClose()
                 onBuy(parcel)

@@ -176,7 +176,7 @@ internal class RunScene(
         }
         // It flickers while nothing can hurt it.
         if (run.safeFor > 0 && (seconds * FLASHES).toInt() % 2 == 1) return
-        val middle = at - Offset(x = 0f, y = HALF_CAT)
+        val middle = at - Offset(x = 0f, y = HALF_CAT_HIGH)
         val pose = when {
             hurtFor < HURT_FOR -> CatPose.HURT
             else -> CatPose.of(cat = cat, landedFor = landedFor)

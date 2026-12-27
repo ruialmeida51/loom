@@ -38,7 +38,7 @@ internal fun LessonSheet(
         BuyButton(
             price = climb.lessonPrice,
             affordable = climb.canPay(climb.lessonPrice),
-            full = null,
+            refusal = null,
             onBuy = {
                 onClose()
                 onPractise(kind)

@@ -24,7 +24,7 @@ private const val PIGEON_LEAVES = 1.2f
 private const val NAMED_FOR = 1.1f
 private const val HIT_JOLT = 5f
 private const val LOWEST_WORDS = 660f
-internal const val HALF_CAT = 24f
+internal const val HALF_CAT_HIGH = 24f
 private const val DUST_LASTS = 0.24f
 private const val DUST_FRAMES = 3
 private const val FLAPS = 12f
@@ -207,7 +207,7 @@ internal class RunEffects(
         )
     }
 
-    private fun cat() = Offset(x = run.cat.x, y = run.cat.y - HALF_CAT)
+    private fun cat() = Offset(x = run.cat.x, y = run.cat.y - HALF_CAT_HIGH)
 
     private fun shout(text: String, colour: Color, size: Float) = words.say(
         text = text,

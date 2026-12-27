@@ -78,6 +78,18 @@ class StormNight(
             StormWeaponTuning.reach(StormWeaponDomain.LIGHT, arm) * rules.reach
         }
 
+    // What there is to choose from right now.
+    private val picks: List<StormPickDomain>
+        get() = when (val open = page) {
+            is StormPage.Level -> open.picks
+            else -> emptyList()
+        }
+    private val ideas: List<StormIdeaDomain>
+        get() = when (val open = page) {
+            is StormPage.Idea -> open.ideas
+            else -> emptyList()
+        }
+
     init {
         if (start.seconds == 0f) world.news += StormNews.Started(start.room)
     }
@@ -111,9 +123,9 @@ class StormNight(
         world.puffs.removeAll { it.age >= it.life }
         world.foes.removeAll { !it.alive }
         floor.gather(seconds)
-        if (page == StormPage.Walking) breakDawn(seconds)
         nextPageIn -= seconds
         if (nextPageIn > 0) return
+        if (page == StormPage.Walking) breakDawn(seconds)
         if (page == StormPage.Walking && dawnIn == null) think()
         if (page == StormPage.Walking) learn()
     }
@@ -125,18 +137,6 @@ class StormNight(
         world.night = progress.copy(life = progress.life * rules.mostLife / mostBefore)
         walkOn()
     }
-
-    // What there is to choose from right now.
-    private val picks: List<StormPickDomain>
-        get() = when (val open = page) {
-            is StormPage.Level -> open.picks
-            else -> emptyList()
-        }
-    private val ideas: List<StormIdeaDomain>
-        get() = when (val open = page) {
-            is StormPage.Idea -> open.ideas
-            else -> emptyList()
-        }
 
     /** Two fingers can choose at once, but a level gives one thing. */
     fun onPick(pick: StormPickDomain) {
@@ -318,10 +318,10 @@ class StormNight(
 
     private fun beat(boss: StormBossDomain) {
         val wonBefore = progress.won || progress.endless
-        val paid = StormTuning.paid(buttons = StormTuning.BOSS_BUTTONS, night = progress)
+        val prize = StormTuning.roomPrize(buttons = StormTuning.BOSS_BUTTONS, night = progress)
         world.night = progress.copy(
             beaten = progress.beaten + boss,
-            buttons = progress.buttons + paid,
+            buttons = progress.buttons + prize,
         )
         if (wonBefore || !progress.won) return
 
@@ -357,8 +357,8 @@ class StormNight(
         dawnIn = left - seconds
         if (left > seconds) return
         dawnIn = null
-        val paid = StormTuning.paid(buttons = StormTuning.DAWN_BUTTONS, night = progress)
-        world.night = progress.copy(buttons = progress.buttons + paid)
+        val prize = StormTuning.roomPrize(buttons = StormTuning.DAWN_BUTTONS, night = progress)
+        world.night = progress.copy(buttons = progress.buttons + prize)
         page = StormPage.Dawn
     }
 

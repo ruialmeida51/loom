@@ -8,7 +8,6 @@ import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSprite
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 
-
 /** One of the cats, with whatever it has on. */
 internal class CatDrawing(
     private val sheet: PixelSheet,

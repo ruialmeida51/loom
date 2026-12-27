@@ -76,20 +76,35 @@ private fun ClimbDomain.stairOf(number: Int): StairDomain = stairAt(
     ),
 )
 
-// Every rule comes once before any comes again. One that is passed by makes way for one that no
-// other floor of the same house has.
+// Whoever takes the place of a guard that is passed by is nobody the house would show anyway.
 private fun ruleOf(seed: Int, floor: Int, passed: Int): RuleDomain {
     val house = floor / StairsTuning.FLOORS
-    val last = floor % StairsTuning.FLOORS == StairsTuning.FLOORS - 1
-    val rules = RuleDomain.entries.filter { it.last == last }
+    val step = floor % StairsTuning.FLOORS
+    val last = step == StairsTuning.FLOORS - 1
     val before = if (last) house else floor - house
+    if (passed == 0) return plannedRule(seed = seed, before = before, last = last)
+    val planned = if (last) {
+        listOf(plannedRule(seed = seed, before = before, last = true))
+    } else {
+        List(StairsTuning.FLOORS - 1) { each ->
+            plannedRule(seed = seed, before = before - step + each, last = false)
+        }
+    }
+    val dice = dice(seed = seed, chance = Chance.RULES, stair = house, turn = if (last) 3 else 2)
+    val spare = dice.shuffle(RuleDomain.entries.filter { it.last == last && it !in planned })
+    return spare[(before + passed) % spare.size]
+}
+
+// Every rule comes once before any comes again.
+private fun plannedRule(seed: Int, before: Int, last: Boolean): RuleDomain {
+    val rules = RuleDomain.entries.filter { it.last == last }
     val dice = dice(
         seed = seed,
         chance = Chance.RULES,
         stair = before / rules.size,
         turn = if (last) 1 else 0,
     )
-    return dice.shuffle(rules)[(before + passed * (StairsTuning.FLOORS - 1)) % rules.size]
+    return dice.shuffle(rules)[before % rules.size]
 }
 
 private fun floorTarget(floor: Int, trouble: TroubleDomain): WholeNumber {

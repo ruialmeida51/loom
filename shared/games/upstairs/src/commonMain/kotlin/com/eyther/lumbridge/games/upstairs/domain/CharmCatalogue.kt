@@ -162,7 +162,7 @@ private fun rulesOf(charm: CharmDomain): CharmRules = when (charm) {
     CharmDomain.DOORSTOP -> uncommon(each(CardMatchDomain.BRAM, times = 150, chance = 2))
     CharmDomain.NOODLES -> uncommon(
         effect = hand(per = PerDomain.GROWN, times = 101),
-        GrowthDomain(on = GrowthEventDomain.SWAP, by = -5),
+        GrowthDomain(on = GrowthEventDomain.CARD_SWAPPED, by = -5),
         starts = 100,
         crumbles = true,
     )

@@ -71,7 +71,7 @@ internal fun TreatForSaleSheet(
     BuyButton(
         price = climb.treatPrice,
         affordable = climb.canPay(climb.treatPrice),
-        full = if (climb.treats.size < climb.treatPlaces) {
+        refusal = if (climb.treats.size < climb.treatPlaces) {
             null
         } else {
             stringResource(Res.string.pockets_full)

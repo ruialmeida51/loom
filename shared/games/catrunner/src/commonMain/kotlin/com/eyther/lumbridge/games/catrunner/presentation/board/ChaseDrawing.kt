@@ -45,8 +45,8 @@ internal class ChaseDrawing(private val pictures: RunPictures) {
             for (crate in roof.obstacles) {
                 if (!crate.isCrate) continue
                 val x = crate.middle
-                val isDown = hasLanded(x = x, cat = run.cat.x, speed = run.speed)
-                if (isDown && landed.add(x) && x > run.cat.x) return Offset(x = x, y = roof.y)
+                val isDue = isDue(x = x, cat = run.cat.x, speed = run.speed)
+                if (isDue && landed.add(x) && x > run.cat.x) return Offset(x = x, y = roof.y)
             }
         }
         return null
@@ -121,8 +121,8 @@ internal class ChaseDrawing(private val pictures: RunPictures) {
 
         private val ObstacleDomain.middle: Float get() = x + kind.width / 2
 
-        // Whether what is thrown to [x] is there yet, when the [cat] is still on its way.
-        private fun hasLanded(x: Float, cat: Float, speed: Float): Boolean =
+        // Whether what is thrown to [x] should be there, when the [cat] is still on its way.
+        private fun isDue(x: Float, cat: Float, speed: Float): Boolean =
             x - cat < speed * LANDS_BEFORE
 
         // From 0 in her hand to 1 on the roof.

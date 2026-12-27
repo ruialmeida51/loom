@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.games.upstairs.domain
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import com.eyther.lumbridge.games.upstairs.domain.StairsBot.Skill
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
 import com.eyther.lumbridge.games.upstairs.domain.climb.canKeep
@@ -9,7 +7,6 @@ import com.eyther.lumbridge.games.upstairs.domain.climb.favourite
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
-import com.eyther.lumbridge.games.upstairs.generated.resources.treat
 
 /** Takes the best thing out of a parcel. */
 internal class Unpacker(private val stairs: StairsClimb, private val skill: Skill) {
