@@ -1,6 +1,6 @@
 """Draws the pixel art of the games and packs it into one sheet per file.
 
-    python3 tools/pixels/make.py [cat] [stairs] [storm]
+    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box]
 
 A sheet is a picture and a list of what is where in it: name, x, y, width, height, and the point of
 the sprite that goes where it is put. A cat has one more, for whatever is on its head.
@@ -12,7 +12,9 @@ from PIL import Image
 
 import cat
 import fatima
+import laundry
 import places
+import sewing
 import stairs
 import storm
 import things
@@ -21,6 +23,8 @@ GAMES = Path(__file__).resolve().parents[2] / 'shared' / 'games'
 CAT_FILES = GAMES / 'catrunner/src/commonMain/composeResources/files/pixels'
 STAIRS_FILES = GAMES / 'upstairs/src/commonMain/composeResources/files/pixels'
 STORM_FILES = GAMES / 'duststorm/src/commonMain/composeResources/files/pixels'
+SOCK_FILES = GAMES / 'sockmatch/src/commonMain/composeResources/files/pixels'
+BOX_FILES = GAMES / 'buttonbox/src/commonMain/composeResources/files/pixels'
 EDGE = 1
 
 
@@ -169,6 +173,8 @@ SHEETS = {
     'cat': all_of_cat,
     'stairs': lambda: save(STAIRS_FILES, 'stairs', stairs.sheet(), width=1024),
     'storm': lambda: save(STORM_FILES, 'storm', storm.sheet(), width=1024),
+    'socks': lambda: save(SOCK_FILES, 'socks', laundry.sheet(), width=1024),
+    'box': lambda: save(BOX_FILES, 'box', sewing.sheet(), width=1024),
 }
 
 if __name__ == '__main__':

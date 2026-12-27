@@ -11,10 +11,9 @@ import belongings
 import paths
 
 HERE = Path(__file__).resolve().parent
-COMMON = HERE.parents[1] / 'shared/games/common/src/commonMain/composeResources/files/sprites'
 OLD = {
-    **paths.read(COMMON / 'cast.txt'),
-    **paths.read(COMMON / 'guests.txt'),
+    **paths.read(HERE / 'drawings/cast.txt'),
+    **paths.read(HERE / 'drawings/guests.txt'),
     **paths.read(HERE / 'drawings/stairs.txt'),
 }
 

@@ -1,6 +1,5 @@
 # Shared kit
-The games are moving to pixel art (user, 27 Dec: "Fields of Mistria type"). `tools/pixels` draws it in Python with one palette and packs it into sheets, each a small picture and a text that says where everything is (`composeResources/files/pixels`). A game loads one with `rememberPixelSheet` and draws from it with `drawPixels` and `drawPixelPart`. Never edit a sheet by hand: change `tools/pixels` and run `python3 tools/pixels/make.py`. The Cat Did It is the first to have it.
-What has not moved yet is drawn from paths in small text files (`composeResources/files/sprites`).
+Every game but Quiet Colours, which paints pictures of its own, is in pixel art (user, 27 Dec: "Fields of Mistria type"). `tools/pixels` draws it in Python with one palette and packs it into sheets, each a small picture and a text that says where everything is (`composeResources/files/pixels`). A game loads one with `rememberPixelSheet` and draws from it with `drawPixels`, `drawPixelPart` and `drawPixelTiles`. Never edit a sheet by hand: change `tools/pixels` and run `python3 tools/pixels/make.py`. The shapes many of them start from are paths in small text files (`tools/pixels/drawings`).
 Sounds and music are recordings that are free for any use (CC0), made ready by `tools/sounds/make.py`, which names the page each comes from. `GameSoundDomain` names the sounds and says which can be felt too. `LocalGameSounds` plays one, and each game says which event makes which noise in one `…Sounds.kt`. A noise that keeps coming climbs a scale.
 Music (`GameMusicDomain`) goes round and round behind a game. `GamesHost` says which game has which tune. It stops when the app is left, waits while a game ends, says nothing while the phone plays music of its own, and has its own switch next to the one for sounds.
 Inside every game one `SoundControl` turns noises and music off and on together. It is the last thing in the top bar of play, and in the toolbar of the pages around it (`GameScaffold`). Turning them on again brings back only what was on before (`TurnAllSoundUseCase`). It changes the same two saved switches as the Games page. Vibration is not part of it.
@@ -10,10 +9,11 @@ Dust Storm and Up the Stairs say "For older players" on their card. The rest are
 Not built yet: a filter for small children, and less movement for people who ask their phone for it.
 
 ## Modules (user, 23 Dec)
-shared/games/common (cast, props, sound, saving, engine, bots), hub, and one module per game. A game depends on common only.
+shared/games/common (pixel art, sound, saving, engine, bots), hub, and one module per game. A game depends on common only.
+
+`tools/pixels/drawings/guests.txt` holds the themed cast any game may borrow: ghosts, animals, arcade and unexplained visitors. All our own characters, never copies of protected ones.
 
 Also in common:
-- `guests.txt` holds the themed cast every game may borrow: ghosts, animals, arcade and unexplained visitors. All our own characters, never copies of protected ones.
 - `drawPixels` draws from one `PixelSheet`, and is quick enough for crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
 - `DarkPage` in core gives a game its own dark theme, with the phone's bars to match.
 
@@ -31,7 +31,7 @@ Grown-up characters in a colourful house. They have debts, exes and opinions, an
 | The ghost of room 6 | Died on stage and still does two shows a night | `ghost` |
 | Fátima | The fishmonger, with a cleaver, in good boots | `monger` |
 
-The keys are older than the names and stay, because saves use them. `<key>_full` in `cast.txt` is a large portrait for story pages and choices. The plain key is the small one for boards.
+The keys are older than the names and stay, because saves use them.
 
 **We do**: sarcasm, petty grudges, insults between equals, mild innuendo. Villains who enjoy it. Half-closed eyes, clothes, props and a pose that says something. Bright places. Somebody who is annoyed rather than sad.
 

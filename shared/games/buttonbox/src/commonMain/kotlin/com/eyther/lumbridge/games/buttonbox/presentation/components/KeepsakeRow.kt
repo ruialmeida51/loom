@@ -15,17 +15,14 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
 import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.text.storyText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
-
-private const val SPAN = 58f
 
 @Composable
 internal fun KeepsakeRow(
     keepsake: KeepsakeDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     title: String,
     modifier: Modifier = Modifier,
 ) {
@@ -34,9 +31,7 @@ internal fun KeepsakeRow(
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SpriteImage(modifier = Modifier.size(52.dp), span = SPAN) { middle ->
-            drawSprite(sprite = sprites[keepsake.sprite], at = middle)
-        }
+        PixelPicture(modifier = Modifier.size(52.dp), name = keepsake.sprite, sprites = sprites)
         Column(Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(

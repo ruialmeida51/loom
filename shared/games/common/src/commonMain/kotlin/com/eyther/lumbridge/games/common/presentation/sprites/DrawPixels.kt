@@ -1,14 +1,18 @@
 package com.eyther.lumbridge.games.common.presentation.sprites
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * Draws [sprite] with its anchor at [at], which can be between two pixels, so that it moves
@@ -72,6 +76,33 @@ fun DrawScope.drawPixelPart(
         to = IntOffset.Zero,
         paint = PlainPixels,
     )
+}
+
+/** Repeats [sprite] over all of [area], with the corner of one of them at [corner]. */
+fun DrawScope.drawPixelTiles(
+    sheet: PixelSheet,
+    sprite: PixelSprite,
+    area: Rect,
+    corner: Offset,
+    scale: Float,
+) = clipRect(left = area.left, top = area.top, right = area.right, bottom = area.bottom) {
+    val width = sprite.size.width * scale
+    val height = sprite.size.height * scale
+    val columns = floor((area.left - corner.x) / width).toInt()..<
+        ceil((area.right - corner.x) / width).toInt()
+    val rows = floor((area.top - corner.y) / height).toInt()..<
+        ceil((area.bottom - corner.y) / height).toInt()
+    for (column in columns) {
+        for (row in rows) {
+            drawPixelPart(
+                sheet = sheet,
+                sprite = sprite,
+                part = IntRect(offset = IntOffset.Zero, size = sprite.size),
+                at = corner + Offset(x = column * width, y = row * height),
+                scale = scale,
+            )
+        }
+    }
 }
 
 private val PlainPixels = Paint().asPixels()

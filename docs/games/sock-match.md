@@ -11,5 +11,8 @@ Built in `shared/games/sockmatch`. The launderette at 3 am. Tap socks on top of 
 - Five folds of a kind gives it a name. Buttons buy decorations only.
 - The endless pile opens after wash 3 and refills for ever. Best is sets folded.
 
+## Art
+`tools/pixels/laundry.py` draws everything into one sheet (`python3 tools/pixels/make.py socks`). One pixel is 1.3 of the board. `PicturesTest` looks for every name.
+
 ## What the bot does
 200 washes tapped at random all finish, with about 10 full lines each. Played with care, wash 1 and 3 have none and wash 20 has three. Endless, 20,000 taps: never stuck, at most 52 socks in the pile and 9 on the chair.

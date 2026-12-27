@@ -1,5 +1,8 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -10,7 +13,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxPlay
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -22,7 +25,7 @@ class BoxSceneTest {
     private var restedFrames = 0
     private val scene = BoxScene(
         start = round,
-        sprites = SpriteSheet(emptyMap()),
+        sprites = PixelSheet(image = NoPicture, sprites = emptyMap()),
         letters = BoardLetters(
             measurer = TextMeasurer(
                 defaultFontFamilyResolver = createFontFamilyResolver(),
@@ -63,4 +66,25 @@ class BoxSceneTest {
         assertTrue(frames in 30..1_100, "It took $frames frames")
         assertTrue(scene.restsFor > 1.seconds)
     }
+}
+
+// A real one needs a screen, and nothing gets drawn here.
+private object NoPicture : ImageBitmap {
+    override val width = 1
+    override val height = 1
+    override val colorSpace = ColorSpaces.Srgb
+    override val hasAlpha = true
+    override val config = ImageBitmapConfig.Argb8888
+
+    override fun readPixels(
+        buffer: IntArray,
+        startX: Int,
+        startY: Int,
+        width: Int,
+        height: Int,
+        bufferOffset: Int,
+        stride: Int,
+    ) = Unit
+
+    override fun prepareToDraw() = Unit
 }

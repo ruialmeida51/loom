@@ -29,7 +29,7 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.SoundControl
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.FittingText
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun BoxStatus(
     round: BoxRoundDomain,
     best: Int,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

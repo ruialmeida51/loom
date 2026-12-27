@@ -1,27 +1,22 @@
 package com.eyther.lumbridge.games.sockmatch.presentation.board
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.drawscope.withTransform
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 
-private val Shade = Color(0x80301A3C)
-private val ShadeCorner = Offset(x = -30f, y = -30f)
-private val ShadeSize = Size(width = 60f, height = 60f)
+private const val SHADED = 0.5f
+private val Shade = Color(0xFF301A3C)
 
 /**
- * A sock with its middle at [at]. The pattern is cut to the shape of the sock.
+ * A sock with its middle at [at].
  *
  * @param shaded something lies on top of it.
  */
 internal fun DrawScope.drawSock(
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     kind: SockKindDomain,
     at: Offset,
     scale: Float,
@@ -29,24 +24,30 @@ internal fun DrawScope.drawSock(
     gold: Boolean = false,
     insideOut: Boolean = false,
     shaded: Boolean = false,
-) = withTransform(
-    transformBlock = {
-        translate(left = at.x, top = at.y)
-        rotate(degrees = turn, pivot = Offset.Zero)
-        scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
-    },
 ) {
-    val edge = sprites[if (gold) "sock_edge_gold" else "sock_edge"]
-    clipPath(edge.parts.first().path) {
-        val pattern = if (insideOut) "sock_inside_out" else "sock_${kind.name.lowercase()}"
-        drawSprite(sprite = sprites[pattern], at = Offset.Zero)
-        if (shaded) drawRect(color = Shade, topLeft = ShadeCorner, size = ShadeSize)
+    val pattern = if (insideOut) INSIDE_OUT else kind.sprite
+    val sprite = sprites[if (gold) "$pattern$GOLD" else pattern]
+    drawPixels(sheet = sprites, sprite = sprite, at = at, scale = scale, turn = turn)
+    if (shaded) {
+        drawPixels(
+            sheet = sprites,
+            sprite = sprite,
+            at = at,
+            scale = scale,
+            turn = turn,
+            alpha = SHADED,
+            tint = Shade,
+        )
     }
-    drawSprite(sprite = edge, at = Offset.Zero)
 }
 
 /** Only the outline of a sock nobody has met. */
-internal fun DrawScope.drawUnknownSock(sprites: SpriteSheet, at: Offset, colour: Color) =
-    translate(left = at.x, top = at.y) {
-        drawPath(path = sprites["sock_edge"].parts.first().path, color = colour)
-    }
+internal fun DrawScope.drawUnknownSock(sprites: PixelSheet, at: Offset, colour: Color) =
+    drawPixels(
+        sheet = sprites,
+        sprite = sprites[INSIDE_OUT],
+        at = at,
+        scale = 1f,
+        alpha = colour.alpha,
+        tint = colour.copy(alpha = 1f),
+    )

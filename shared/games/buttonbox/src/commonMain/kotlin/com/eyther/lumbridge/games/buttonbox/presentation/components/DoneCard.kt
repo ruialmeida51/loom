@@ -27,7 +27,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.same_drawer
 import com.eyther.lumbridge.games.buttonbox.presentation.text.nameText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.BoxDone
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DoneCard(
     done: BoxDone,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onNext: () -> Unit,
     onAgain: () -> Unit,
     modifier: Modifier = Modifier,
@@ -79,7 +79,7 @@ internal fun DoneCard(
 }
 
 @Composable
-private fun FoundKeepsake(keepsake: KeepsakeDomain, sprites: SpriteSheet) {
+private fun FoundKeepsake(keepsake: KeepsakeDomain, sprites: PixelSheet) {
     val lilac = LoomColors.tone(LoomTone.LILAC)
     Surface(
         modifier = Modifier.fillMaxWidth(),

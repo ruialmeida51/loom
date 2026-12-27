@@ -1,14 +1,10 @@
 package com.eyther.lumbridge.games.sockmatch.presentation.board
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
@@ -18,8 +14,8 @@ import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SleepingCatDomain
@@ -32,7 +28,6 @@ import com.eyther.lumbridge.games.sockmatch.presentation.theme.InkColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.NeonColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.PinkColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.RaspberryColour
-import com.eyther.lumbridge.games.sockmatch.presentation.theme.RopeColour
 import com.eyther.lumbridge.games.sockmatch.presentation.theme.wool
 import kotlin.math.abs
 import kotlin.math.cos
@@ -56,6 +51,7 @@ private const val HALF_TURN = 57.29578f
 private val GoldScraps = listOf(Color(0xFFF2B632), Color(0xFFFFE9A0), Color.White)
 
 private val MultiplierPlace = Offset(x = 346f, y = 742f)
+private val ChairPlace = Offset(x = 37f, y = 741f)
 private val NeonGlow = Brush.radialGradient(
     colors = listOf(NeonColour.copy(alpha = 0.75f), Color.Transparent),
     center = MultiplierPlace,
@@ -69,7 +65,7 @@ private val NeonGlow = Brush.radialGradient(
  * @param takeNews what happened since the last frame.
  */
 internal class SockScene(
-    private val sprites: SpriteSheet,
+    private val sprites: PixelSheet,
     private val letters: BoardLetters,
     private val sounds: GameSounds,
     private val wash: () -> WashDomain,
@@ -94,8 +90,6 @@ internal class SockScene(
     private var left = 0f
     private var gliding = true
     private var shown: WashDomain? = null
-    private var rope = Path()
-    private var ropeArea: Rect? = null
 
     // The drums, the sign and the washing on the line never stand still.
     override val restsFor: Duration
@@ -295,18 +289,20 @@ internal class SockScene(
 
     private fun DrawScope.drawLine(area: Rect) {
         val current = wash()
-        drawRoundRect(
-            color = Color(0x731E0E28),
-            topLeft = Offset(x = 8f, y = 632f),
-            size = Size(width = 374f, height = 78f),
-            cornerRadius = CornerRadius(18f),
+        drawPixels(
+            sheet = sprites,
+            sprite = sprites["rail"],
+            at = Offset(x = 8f, y = 632f),
+            scale = PIXEL,
         )
-        drawPath(path = ropeAcross(area), color = RopeColour, style = Stroke(width = 3f))
+        drawRope(sprites = sprites, area = area, top = 639f)
         repeat(SockTuning.PEGS) { peg ->
             val x = SockPlace.pegX(peg)
-            drawSprite(
+            drawPixels(
+                sheet = sprites,
                 sprite = sprites[if (peg < current.line.size) "peg" else "peg_free"],
-                at = Offset(x = x - 5, y = 641 + SockPlace.sag(x)),
+                at = Offset(x = x - 5, y = 643 + SockPlace.sag(x)),
+                scale = PIXEL,
             )
         }
         for (sock in current.line) {
@@ -316,20 +312,6 @@ internal class SockScene(
             val swing = if (pair) 6 else 2
             drawHung(sock = sock, wobble = sin(seconds * pace + sock.id) * swing)
         }
-    }
-
-    // Only another screen width changes how far it goes.
-    private fun ropeAcross(area: Rect): Path {
-        if (area != ropeArea) {
-            ropeArea = area
-            rope = Path().apply {
-                moveTo(area.left, 640f)
-                lineTo(-4f, 640f)
-                quadraticTo(195f, 660f, 394f, 640f)
-                lineTo(area.right, 640f)
-            }
-        }
-        return rope
     }
 
     private fun DrawScope.drawChair() {
@@ -344,7 +326,7 @@ internal class SockScene(
             )
             return
         }
-        drawSprite(sprite = sprites["chair"], at = Offset.Zero)
+        drawPixels(sheet = sprites, sprite = sprites["chair"], at = ChairPlace, scale = PIXEL)
         for (sock in chair) drawHung(sock)
     }
 

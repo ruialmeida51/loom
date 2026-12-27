@@ -16,7 +16,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
@@ -39,7 +39,7 @@ private val BoardArea = PlayArea(top = 60f, bottom = 772f)
 internal fun WashBoard(
     wash: WashDomain,
     things: Set<LaunderetteThingDomain>,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     margins: BoardMargins,
     takeNews: () -> List<SockNewsDomain>,
     onSock: (id: Int) -> Unit,
