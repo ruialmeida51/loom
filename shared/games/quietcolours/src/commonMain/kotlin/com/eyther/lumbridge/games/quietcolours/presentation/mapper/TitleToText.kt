@@ -6,12 +6,14 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_alley
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_aurora
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_autumn
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bamboo
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bathroom
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_behind_the_shed
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_big_plate
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bouquet
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_button_tin
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_calm_explosion
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_canal
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_canyon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_cardigan
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_carp
@@ -24,6 +26,7 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_falls
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_garden
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_harbour
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_irises
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_island
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_kitchen_floor
@@ -31,22 +34,29 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lake
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lavender
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_library
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lighthouse
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_lotus
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_microscope
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_moon_garden
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_nobody_mows
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_onsen
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pagoda
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_peonies
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pond
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_poppies
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ribeira
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_roof_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_stairwell
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_street
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_terraces
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_too_many_plates
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_torii
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_tram
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_tulips
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_viaduct
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_village
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_wallpaper
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_weeds
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_wisteria
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -78,6 +88,16 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.DOURO -> Res.string.title_douro
     PictureTitleDomain.BOUQUET -> Res.string.title_bouquet
     PictureTitleDomain.IRISES -> Res.string.title_irises
+    PictureTitleDomain.RIBEIRA -> Res.string.title_ribeira
+    PictureTitleDomain.WISTERIA -> Res.string.title_wisteria
+    PictureTitleDomain.CANAL -> Res.string.title_canal
+    PictureTitleDomain.LOTUS -> Res.string.title_lotus
+    PictureTitleDomain.VIADUCT -> Res.string.title_viaduct
+    PictureTitleDomain.BAMBOO -> Res.string.title_bamboo
+    PictureTitleDomain.HARBOUR -> Res.string.title_harbour
+    PictureTitleDomain.PEONIES -> Res.string.title_peonies
+    PictureTitleDomain.STREET -> Res.string.title_street
+    PictureTitleDomain.ONSEN -> Res.string.title_onsen
     PictureTitleDomain.CEILING -> Res.string.title_ceiling
     PictureTitleDomain.CALM_EXPLOSION -> Res.string.title_calm_explosion
     PictureTitleDomain.BIG_PLATE -> Res.string.title_big_plate

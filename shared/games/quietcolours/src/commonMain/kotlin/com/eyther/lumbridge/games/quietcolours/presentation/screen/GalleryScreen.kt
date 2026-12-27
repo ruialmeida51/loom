@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,8 @@ import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
 import com.eyther.lumbridge.games.quietcolours.domain.model.GalleryDomain
 import com.eyther.lumbridge.games.quietcolours.domain.model.PaintingDomain
 import com.eyther.lumbridge.games.quietcolours.generated.resources.Res
+import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_big
+import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_big_description
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_carry_on
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_finished
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_left_off
@@ -96,20 +99,44 @@ private fun InnerGalleryScreen(
             item(key = "current", span = { GridItemSpan(maxLineSpan) }) {
                 CurrentCard(painting = gallery.current, onPicture = onPicture)
             }
-            item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "big", span = { GridItemSpan(maxLineSpan) }) {
+                BigHeading()
+            }
+            pictures(paintings = gallery.big, onPicture = onPicture)
+            item(key = "small", span = { GridItemSpan(maxLineSpan) }) {
                 GroupHeading(stringResource(Res.string.gallery_pictures))
             }
-            items(items = gallery.others, key = { it.picture.id }) { painting ->
-                PictureCard(
-                    painting = painting,
-                    title = painting.picture.title.getString(),
-                    onClick = { onPicture(painting.picture.id) },
-                )
-            }
+            pictures(paintings = gallery.small, onPicture = onPicture)
             item(key = "patterns", span = { GridItemSpan(maxLineSpan) }) {
                 PatternsCard(sample = sample, onPatterns = onPatterns)
             }
         }
+    }
+}
+
+private fun LazyGridScope.pictures(
+    paintings: List<PaintingDomain>,
+    onPicture: (pictureId: String) -> Unit,
+) {
+    items(items = paintings, key = { it.picture.id }) { painting ->
+        PictureCard(
+            painting = painting,
+            title = painting.picture.title.getString(),
+            onClick = { onPicture(painting.picture.id) },
+        )
+    }
+}
+
+@Composable
+private fun BigHeading() {
+    Column {
+        GroupHeading(stringResource(Res.string.gallery_big))
+        Text(
+            modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
+            text = stringResource(Res.string.gallery_big_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

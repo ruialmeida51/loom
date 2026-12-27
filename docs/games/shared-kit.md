@@ -14,7 +14,7 @@ shared/games/common (cast, props, sound, saving, engine, bots), hub, and one mod
 
 Also in common:
 - `guests.txt` holds the themed cast every game may borrow: ghosts, animals, arcade and unexplained visitors. All our own characters, never copies of protected ones.
-- `SpriteStamps` draws crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
+- `drawPixels` draws from one `PixelSheet`, and is quick enough for crowds of hundreds. `FloatingWords` takes an outline colour, for dark boards.
 - `DarkPage` in core gives a game its own dark theme, with the phone's bars to match.
 
 ## Cast and tone (user, 24 Dec: "cute but not childish", "more edge", no blood)

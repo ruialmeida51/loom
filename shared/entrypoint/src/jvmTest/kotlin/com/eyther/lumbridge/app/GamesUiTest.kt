@@ -91,8 +91,8 @@ class GamesUiTest {
             capture("games-painting")
             onNodeWithTag("quiet_colours_painting").performTouchInput {
                 swipe(
-                    start = Offset(x = centerX, y = height * 0.2f),
-                    end = Offset(x = centerX * 1.6f, y = height * 0.24f),
+                    start = Offset(x = centerX * 0.8f, y = height * 0.83f),
+                    end = Offset(x = centerX * 1.1f, y = height * 0.77f),
                     durationMillis = 600,
                 )
             }

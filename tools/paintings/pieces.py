@@ -12,7 +12,7 @@ from easel import SCALE, rgb
 NARROWEST = 2.3
 
 
-def cut(image, colours, count):
+def cut(image, colours, count, narrowest=NARROWEST):
     """Gives (labels from 1, a colour for each label, the palette). [colours] is how many to find,
     or the colours themselves for a picture painted from a box of them."""
     soft = np.stack([ndimage.median_filter(image[..., c], 5) for c in range(3)], -1) / 255
@@ -32,7 +32,8 @@ def cut(image, colours, count):
         ndimage.uniform_filter((nearest == c).astype(np.float32), 5) for c in range(colours)
     ])
     numbers = votes.argmax(0)
-    labels, numbers = merge(measure.label(numbers + 1, connectivity=1), numbers, palette, count)
+    labels, numbers = merge(
+        measure.label(numbers + 1, connectivity=1), numbers, palette, count, narrowest)
     used = np.unique(numbers)
     order = used[np.argsort(palette[used, 0])]
     place = {c: i + 1 for i, c in enumerate(order)}
@@ -40,7 +41,7 @@ def cut(image, colours, count):
     return labels, {k: place[c] for k, c in enumerate(numbers) if k}, shown
 
 
-def merge(labels, numbers, palette, count):
+def merge(labels, numbers, palette, count, narrowest):
     """Joins the pieces that matter least to the neighbour most like them, until [count] remain."""
     total = labels.max() + 1
     area = np.bincount(labels.ravel(), minlength=total).astype(float) / SCALE ** 2
@@ -67,7 +68,7 @@ def merge(labels, numbers, palette, count):
             return np.inf
         closest = min(likeness(piece, other) for other in borders[piece])
         # Whatever is too narrow goes first, however bright it is.
-        narrow = 1 if room[piece] >= NARROWEST else 1e-4
+        narrow = 1 if room[piece] >= narrowest else 1e-4
         return narrow * min(area[piece], 260) ** 0.75 * closest
 
     alive = total - 1
@@ -78,7 +79,7 @@ def merge(labels, numbers, palette, count):
         cost, piece, seen = heapq.heappop(queue)
         if parent[piece] != piece or seen != version[piece]:
             continue
-        if alive <= count and cost > 0 and room[piece] >= NARROWEST:
+        if alive <= count and cost > 0 and room[piece] >= narrowest:
             break
         if not borders[piece]:
             continue
