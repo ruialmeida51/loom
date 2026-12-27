@@ -47,6 +47,12 @@ interface ExpenseDataSource {
 
     suspend fun saveExpense(expense: ExpenseDomain): AppResult<Unit>
 
+    /**
+     * Saves an edit and starts or stops the repeating with it. Stopping pauses its bill, and
+     * starting carries on with that one or makes a new one from the expense.
+     */
+    suspend fun saveExpenseAndSetRepeat(expense: ExpenseDomain, repeats: Boolean): AppResult<Unit>
+
     suspend fun getExpense(id: String, accountId: String): AppResult<ExpenseDomain>
 
     suspend fun getSettlement(id: String, accountId: String): AppResult<SettlementDomain>

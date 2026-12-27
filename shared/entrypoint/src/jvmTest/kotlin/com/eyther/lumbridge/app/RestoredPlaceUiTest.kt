@@ -415,22 +415,35 @@ class RestoredPlaceUiTest {
         gameTest(card = "open_sock_match", play = "sock_wash", board = "sock_board")
 
     @Test
-    fun aCupboardLeadsBackToTheHouse() =
-        gameTest(card = "open_tidy_up", play = "tidy_open", board = "tidy_board")
-
-    @Test
     fun aRunLeadsBackToTheCat() =
         gameTest(card = "open_cat_runner", play = "cat_run", board = "cat_board")
 
+    /** An update can take a game away while the app is closed on it. */
     @Test
-    fun aWarLeadsBackToItsMenu() = gameTest(
-        card = "open_war_of_the_sheds",
-        play = "shed_feud_squabble",
-        board = "shed_board",
-    )
+    fun aRemovedGameLeadsBackToTheGames() = appTest {
+        openGame(card = "open_cat_runner", play = "cat_run")
+        app.rewriteSaved(
+            test = this,
+            old = "GamesDestination.CatRunner",
+            new = "GamesDestination.WarOfTheSheds",
+        )
+        app.restart(test = this)
+        awaitTag("games_content")
+        onNodeWithTag("cat_run").assertDoesNotExist()
+        onNodeWithContentDescription("Back").performClick()
+        awaitLoadedDestination("house_content")
+    }
 
     /** What was being played is gone, so the page before it is there instead of an empty one. */
     private fun gameTest(card: String, play: String, board: String) = appTest {
+        openGame(card = card, play = play)
+        onNodeWithTag(play).performClick()
+        awaitTag(board)
+        app.restart(test = this)
+        awaitTag(play)
+    }
+
+    private fun ComposeUiTest.openGame(card: String, play: String) {
         onNodeWithTag("navigation_house").performClick()
         awaitLoadedDestination("house_content")
         onNodeWithTag("house_content").performScrollToNode(hasTestTag("open_games"))
@@ -438,10 +451,6 @@ class RestoredPlaceUiTest {
         awaitTag("games_content")
         onNodeWithTag("games_content").performScrollToNode(hasTestTag(card))
         onNodeWithTag(card).performClick()
-        awaitTag(play)
-        onNodeWithTag(play).performClick()
-        awaitTag(board)
-        app.restart(test = this)
         awaitTag(play)
     }
 

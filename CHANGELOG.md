@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Payment details no longer disappear from a profile when you come back to Loom.
+- Turn Repeat on or off when you edit an expense, or open its regular bill from there.
+- Little Nest Guard, Tidy Up and War of the Sheds are gone, to make room for better versions of the others.
+
 ## [4.0.39] - 2026-12-27
 
 - Plan is one page: each day with its chores, dinner and bills.

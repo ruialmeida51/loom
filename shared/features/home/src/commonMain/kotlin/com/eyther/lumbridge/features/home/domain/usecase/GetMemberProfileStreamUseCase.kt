@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.features.home.domain.usecase
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * A member's profile, or null once they have left the household. Payment details are optional
- * decoration: failing to load them shows the rest without them.
+ * decoration: failing to load them shows the rest, and says that they are missing.
  */
 class GetMemberProfileStreamUseCase(
     private val getMembersStreamUseCase: GetMembersStreamUseCase,
@@ -38,7 +39,8 @@ class GetMemberProfileStreamUseCase(
                     MemberProfileDomain(
                         member = member,
                         members = everyone,
-                        handles = handles,
+                        handles = handles.getOrNull(),
+                        handlesError = handles.errorOrNull(),
                         balances = balances.getOrThrow(),
                         tasks = tasks.getOrThrow(),
                     )
@@ -46,11 +48,11 @@ class GetMemberProfileStreamUseCase(
             }
         }
 
-    private suspend fun loadHandles(memberId: String): PaymentHandlesDomain? {
-        val handles = getPaymentHandlesUseCase(userIds = listOf(memberId))
-            .getOrNull()
-            ?.firstOrNull()
-
-        return if (handles?.isEmpty == true) null else handles
-    }
+    /** Null when they share none. */
+    private suspend fun loadHandles(memberId: String): AppResult<PaymentHandlesDomain?> =
+        safeCall {
+            getPaymentHandlesUseCase(userIds = listOf(memberId))
+                .getOrThrow()
+                .firstOrNull { !it.isEmpty }
+        }
 }

@@ -20,12 +20,15 @@ class CommonMemberAccountPositionDataSource(
     override suspend fun get(memberId: String): AppResult<List<MemberAccountPositionDomain>> =
         safeApiCall(mapError = Exception::toExpenseError) {
             access
-                .requireClient()
-                .postgrest
-                .rpc(
-                    "member_account_positions",
-                    MemberAccountPositionRequest(householdId = context.id, memberId = memberId),
-                )
+                .read { client ->
+                    client.postgrest.rpc(
+                        "member_account_positions",
+                        MemberAccountPositionRequest(
+                            householdId = context.id,
+                            memberId = memberId,
+                        ),
+                    )
+                }
                 .decodeList<MemberAccountPositionResponse>()
                 .map { it.toDomain() }
         }

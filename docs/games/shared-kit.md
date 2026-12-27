@@ -2,9 +2,9 @@
 Everything is drawn from paths in small text files (`composeResources/files/sprites`), so there are no image files.
 Sounds and music are recordings that are free for any use (CC0), made ready by `tools/sounds/make.py`, which names the page each comes from. `GameSoundDomain` names the sounds and says which can be felt too. `LocalGameSounds` plays one, and each game says which event makes which noise in one `…Sounds.kt`. A noise that keeps coming climbs a scale.
 Music (`GameMusicDomain`) goes round and round behind a game. `GamesHost` says which game has which tune. It stops when the app is left, waits while a game ends, says nothing while the phone plays music of its own, and has its own switch next to the one for sounds.
-Inside every game one `SoundControl` turns noises and music off and on together. It is the last thing in the top bar of play (Little Nest Guard has it in the side rail when the phone lies on its side), and in the toolbar of the pages around it (`GameScaffold`). Turning them on again brings back only what was on before (`TurnAllSoundUseCase`). It changes the same two saved switches as the Games page. Vibration is not part of it.
+Inside every game one `SoundControl` turns noises and music off and on together. It is the last thing in the top bar of play, and in the toolbar of the pages around it (`GameScaffold`). Turning them on again brings back only what was on before (`TurnAllSoundUseCase`). It changes the same two saved switches as the Games page. Vibration is not part of it.
 Each game keeps one number as its best with `KeepBestUseCase`. It is kept on the phone, sent to the home while Games is open, and never goes down.
-Rules every game follows: solo, offline, no ads, no purchases, no countdown to come back. Stopping saves where you are, except in War of the Sheds, where only finished wars count.
+Rules every game follows: solo, offline, no ads, no purchases, no countdown to come back. Stopping saves where you are.
 Dust Storm and Up the Stairs say "For older players" on their card. The rest are for everyone.
 Not built yet: a filter for small children, and less movement for people who ask their phone for it.
 
@@ -29,7 +29,6 @@ Grown-up characters in a colourful house. They have debts, exes and opinions, an
 | Big Bun, the Left Sock | His muscle, and a divorced sock who still carries the photograph | `big_bun`, `left_sock` |
 | The ghost of room 6 | Died on stage and still does two shows a night | `ghost` |
 | Fátima | The fishmonger, with a cleaver, in good boots | `monger` |
-| Sir Badger | Scars, an eyepatch and an axe | `paws_big` |
 
 The keys are older than the names and stay, because saves use them. `<key>_full` in `cast.txt` is a large portrait for story pages and choices. The plain key is the small one for boards.
 
@@ -40,7 +39,7 @@ The keys are older than the names and stay, because saves use them. `<key>_full`
 - Outlines are dark plum (`2A1B2E`), never black. No blush, no dots for eyes with a little smile under them.
 - A face has to work at 40 dp: eyes, brows and one prop first, everything else after.
 - One joke to a line, and the line still says what the thing does. Portuguese jokes are written, not translated.
-- Button Box, Sock Match, Tidy Up and Quiet Colours stay calm. Things in them may look unimpressed, but nobody shouts.
+- Button Box, Sock Match and Quiet Colours stay calm. Things in them may look unimpressed, but nobody shouts.
 
 ## Battery
 A frame that is drawn costs battery, so a board only asks for the ones it needs. `GameBoard` draws at most sixty a second on any phone, and none while `running` is false or the app is away.
@@ -50,14 +49,12 @@ A frame that is drawn costs battery, so a board only asks for the ones it needs.
 - `GameBoardUiTest` counts the frames. A new game with a board that can be still gets a test that it is.
 
 ## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
-- No fail, only slower: Quiet Colours, Sock Match, Tidy Up.
+- No fail, only slower: Quiet Colours, Sock Match.
 - Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
-- Losable, level by level: Little Nest Guard (the first level forgives anything, later ones need a plan).
 - Losable, never wasted: Up the Stairs (somebody sensible gets to the top about once in three climbs, and every loss unlocks something), Dust Storm (something permanent after every night).
 - Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
 - Never: refilling lives, near-miss tricks, countdowns, spikes.
 - Difficulty numbers live in one file per game; bots assert the ranges in tests.
 
-## Two more (user, 23 Dec). Own names, cast and art; mechanics only.
-- Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode. After Nest Guard.
-- War of the Sheds: built, see `war-of-the-sheds.md`.
+## One more (user, 23 Dec). Own names, cast and art; mechanics only.
+- Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode.

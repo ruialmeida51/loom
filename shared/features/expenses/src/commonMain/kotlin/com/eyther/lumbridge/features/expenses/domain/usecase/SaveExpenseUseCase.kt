@@ -26,7 +26,11 @@ class SaveExpenseUseCase(
     private val context: HouseholdContextDomain,
 ) {
 
-    suspend operator fun invoke(expense: ExpenseDomain): AppResult<Unit> = safeCall {
+    /** @param repeats Starts or stops the repeating of an edited expense; null leaves it alone. */
+    suspend operator fun invoke(
+        expense: ExpenseDomain,
+        repeats: Boolean? = null,
+    ): AppResult<Unit> = safeCall {
         requireDomain(expense.title.trim().length in 1..160) {
             ExpenseError.InvalidTitle()
         }
@@ -49,7 +53,9 @@ class SaveExpenseUseCase(
                 ExpenseAccountError.Archived()
             }
             expense.original?.let { original ->
-                requireDomain(!expense.recurring) { ExpenseError.RecurringSingleCurrency() }
+                requireDomain(!expense.recurring && repeats != true) {
+                    ExpenseError.RecurringSingleCurrency()
+                }
                 requireDomain(
                     original.currency != account.currency &&
                         TravelCurrencyDomain.isSupported(original.currency) &&
@@ -73,7 +79,13 @@ class SaveExpenseUseCase(
             ) {
                 ExpenseAccountError.InvalidMembers()
             }
-            expenseDataSource.saveExpense(expense.copy(title = expense.title.trim())).getOrThrow()
+            val trimmed = expense.copy(title = expense.title.trim())
+            val result = if (repeats == null) {
+                expenseDataSource.saveExpense(expense = trimmed)
+            } else {
+                expenseDataSource.saveExpenseAndSetRepeat(expense = trimmed, repeats = repeats)
+            }
+            result.getOrThrow()
         }
     }
 }

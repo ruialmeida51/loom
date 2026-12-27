@@ -25,12 +25,12 @@ class CommonFeatureGate(
     private suspend fun load(): Set<String> {
         val result = safeApiCall {
             access
-                .requireClient()
-                .from("household_features")
-                .select {
-                    filter {
-                        eq("household_id", context.id)
-                        eq("enabled", false)
+                .read { client ->
+                    client.from("household_features").select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("enabled", false)
+                        }
                     }
                 }
                 .decodeList<HouseholdFeatureResponse>()

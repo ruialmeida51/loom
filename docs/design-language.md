@@ -136,7 +136,9 @@ category for an expense, sky for a bill and mint for a payment. Save names the a
 split and the account share one card; the day, Repeat and Receipt are the rows of a second one below
 it. The day offers Today, Yesterday and Pick a date. People to include are ticked rows
 (`MemberTickRow`), in the split as in an account's form, and an account's currency is a `ChoiceRow`. An
-expense that repeats is a bill, so its page says Add bill.
+expense that repeats is a bill, so its page says Add bill. While editing, Repeat says what saving does to
+the bill, or why it can't change (another currency, somebody else's bill), and a Regular bill row below
+it opens that bill's page.
 Expense capture shows amount and description first, even while a new form's reference data loads.
 Loading/retry never overwrites early typing. Keep payer/date/equal-split defaults and one compact
 split summary. A single split sheet

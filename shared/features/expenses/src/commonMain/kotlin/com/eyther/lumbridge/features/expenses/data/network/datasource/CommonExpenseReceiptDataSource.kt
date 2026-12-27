@@ -85,22 +85,22 @@ class CommonExpenseReceiptDataSource(
             if (photo.data.size !in 1..ReceiptPhotoDomain.MAX_UPLOAD_BYTES)
                 throw ReceiptError.PhotoTooLarge()
             val path = "${context.id}/${receipt.accountId}/${receipt.expenseId}/${photo.id}.jpg"
-            val client = access.requireClient()
             // A stable draft path reconciles a committed upload whose response was lost.
-            val current = client
-                .from("expense_receipts")
-                .select {
-                    filter {
-                        eq("household_id", context.id)
-                        eq("expense_id", receipt.expenseId)
-                        eq("account_id", receipt.accountId)
+            val current = access
+                .read { client ->
+                    client.from("expense_receipts").select {
+                        filter {
+                            eq("household_id", context.id)
+                            eq("expense_id", receipt.expenseId)
+                            eq("account_id", receipt.accountId)
+                        }
                     }
                 }
                 .decodeList<ExpenseReceiptResponse>()
                 .singleOrNull()
                 ?.toDomain()
             if (current?.objectPath == path) return@safeApiCall current
-            val bucket = client.storage[RECEIPT_BUCKET]
+            val bucket = access.requireClient().storage[RECEIPT_BUCKET]
             if (!bucket.exists(path))
                 bucket.upload(path = path, data = photo.data.toByteArray()) {
                     upsert = false

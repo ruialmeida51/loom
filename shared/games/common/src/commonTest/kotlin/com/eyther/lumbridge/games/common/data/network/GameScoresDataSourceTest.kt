@@ -42,13 +42,13 @@ class GameScoresDataSourceTest {
 
     @Test
     fun sendsABestToTheHome() = runTest {
-        val sent = answering("null") { source -> source.send(GameDomain.TIDY_UP, best = 12) }
+        val sent = answering("null") { source -> source.send(GameDomain.SOCK_MATCH, best = 12) }
 
         assertIs<AppResult.Success<Unit>>(sent)
         val (path, body) = requests.single()
         assertEquals(expected = "/rest/v1/rpc/save_game_score", actual = path)
         assertEquals(
-            expected = """{"p_household_id":"home","p_game":"tidy-up","p_best":12}""",
+            expected = """{"p_household_id":"home","p_game":"sock-match","p_best":12}""",
             actual = body,
         )
     }

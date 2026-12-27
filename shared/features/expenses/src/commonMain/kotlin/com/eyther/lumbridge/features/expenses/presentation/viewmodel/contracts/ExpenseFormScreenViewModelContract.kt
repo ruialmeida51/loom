@@ -60,7 +60,10 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onCategoryChanged(value: ExpenseCategoryDomain)
 
-    abstract fun onRecurringChanged(value: Boolean)
+    abstract fun onRepeatsChanged(value: Boolean)
+
+    /** Something was saved elsewhere, such as on the page of its regular bill. */
+    abstract fun onContentChanged()
 
     /**
      * The currency the amount was paid in; today's rate is fetched when it is not the account's.

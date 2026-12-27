@@ -20,6 +20,7 @@
     <string name="member_profile_payment">Pay %1$s with</string>
     <string name="member_profile_no_payment">Nothing added yet</string>
     <string name="member_profile_no_payment_detail">%1$s can add MB Way, Revolut, PayPal or an IBAN</string>
+    <string name="member_profile_payment_failed">Couldn’t load these</string>
     <string name="member_profile_tasks">%1$s’s chores</string>
     <string name="member_profile_no_tasks">No chores</string>
     <string name="member_profile_no_tasks_detail">Give %1$s one from Plan</string>

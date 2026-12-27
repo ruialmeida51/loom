@@ -123,6 +123,11 @@ class LedgerFixtureDataSource : ExpenseDataSource {
 
     override suspend fun saveExpense(expense: ExpenseDomain): AppResult<Unit> = error("Not used")
 
+    override suspend fun saveExpenseAndSetRepeat(
+        expense: ExpenseDomain,
+        repeats: Boolean,
+    ): AppResult<Unit> = error("Not used")
+
     override suspend fun getExpense(id: String, accountId: String): AppResult<ExpenseDomain> =
         error("Not used")
 

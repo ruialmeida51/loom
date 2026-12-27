@@ -13,19 +13,16 @@ internal sealed interface GamesDestination : NavDestination {
 
     @Stable @Serializable data object QuietColours : GamesDestination
 
-    @Stable @Serializable data object NestGuard : GamesDestination
-
     @Stable @Serializable data object DustStorm : GamesDestination
 
     @Stable @Serializable data object ButtonBox : GamesDestination
 
     @Stable @Serializable data object UpTheStairs : GamesDestination
 
-    @Stable @Serializable data object WarOfTheSheds : GamesDestination
-
     @Stable @Serializable data object SockMatch : GamesDestination
 
-    @Stable @Serializable data object TidyUp : GamesDestination
-
     @Stable @Serializable data object CatRunner : GamesDestination
+
+    /** A game that was open when the app closed, and isn't there any more after an update. */
+    @Stable @Serializable data object Removed : GamesDestination
 }

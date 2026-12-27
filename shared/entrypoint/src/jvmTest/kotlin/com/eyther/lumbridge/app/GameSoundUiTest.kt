@@ -53,9 +53,6 @@ class GameSoundUiTest {
     fun theSwitchFitsInQuietColours() = fits(Game.QUIET_COLOURS)
 
     @Test
-    fun theSwitchFitsInLittleNestGuard() = fits(Game.NEST_GUARD)
-
-    @Test
     fun theSwitchFitsInDustStorm() = fits(Game.DUST_STORM)
 
     @Test
@@ -68,16 +65,10 @@ class GameSoundUiTest {
     fun theSwitchFitsInSockMatch() = fits(Game.SOCK_MATCH)
 
     @Test
-    fun theSwitchFitsInTidyUp() = fits(Game.TIDY_UP)
-
-    @Test
     fun theSwitchFitsInTheCatDidIt() = fits(Game.CAT_RUNNER)
 
     @Test
     fun theSwitchFitsInUpTheStairs() = fits(Game.UP_THE_STAIRS)
-
-    @Test
-    fun theSwitchFitsInWarOfTheSheds() = fits(Game.SHEDS)
 
     @Test
     fun theSwitchInAGameAndTheTwoOnTheGamesPageAgree() =
@@ -251,15 +242,6 @@ class GameSoundUiTest {
             start = "open_current_picture",
             board = "colour_1",
         ),
-        NEST_GUARD(
-            key = "nest-guard",
-            card = "open_nest_guard",
-            start = "nest_play",
-            board = "nest_board",
-            save = """{"levelStars":{"UNDER_THE_TABLE":3,"BEHIND_THE_FRIDGE":3,"ROUND_THE_DRAIN":3},
-                "told":["OPENING","KITCHEN_BOSS"],"run":{"level":"THE_PILLOW","wavesCome":8,
-                "lives":17,"buttons":12640}}""",
-        ),
         DUST_STORM(
             key = "dust-storm",
             card = "open_dust_storm",
@@ -290,13 +272,6 @@ class GameSoundUiTest {
             board = "sock_board",
             save = """{"nextWash":128}""",
         ),
-        TIDY_UP(
-            key = "tidy-up",
-            card = "open_tidy_up",
-            start = "tidy_open",
-            board = "tidy_board",
-            save = """{"nextCupboard":128}""",
-        ),
         CAT_RUNNER(
             key = "cat-runner",
             card = "open_cat_runner",
@@ -309,14 +284,6 @@ class GameSoundUiTest {
             start = "stairs_go",
             board = "stairs_hand",
             save = StairsSaves.fullHouse(),
-        ),
-        SHEDS(
-            key = "war-of-the-sheds",
-            card = "open_war_of_the_sheds",
-            start = "shed_street",
-            board = "shed_board",
-            save = """{"wins":{"SQUABBLE":2},"bestStreet":3,"street":{"number":3,"age":"PAWS",
-                "coins":12600,"experience":1600,"turrets":["PAWS"],"places":2,"lifePart":0.8}}""",
         ),
     }
 

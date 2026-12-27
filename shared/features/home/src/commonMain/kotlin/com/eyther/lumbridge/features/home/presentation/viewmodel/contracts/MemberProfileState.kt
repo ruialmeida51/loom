@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.home.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.core.presentation.mapper.toTextResource
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
@@ -54,6 +55,9 @@ data class MemberProfileState(
     } else {
         null
     }
+
+    // Shown in place of "nothing added yet" when the details could not be read.
+    val paymentError: TextResource? = profile?.handlesError?.toTextResource()
 
     val tasks: ImmutableList<HomeTaskUi> = profile
         ?.openTasks

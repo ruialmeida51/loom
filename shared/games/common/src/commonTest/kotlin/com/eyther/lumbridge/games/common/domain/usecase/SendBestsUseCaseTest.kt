@@ -42,12 +42,12 @@ class SendBestsUseCaseTest {
     @Test
     fun everythingWaitingIsSentTogether() = runTest {
         keepBest(game = GameDomain.BUTTON_BOX, best = 40)
-        keepBest(game = GameDomain.TIDY_UP, best = 12)
+        keepBest(game = GameDomain.SOCK_MATCH, best = 12)
         backgroundScope.launch { sendBests() }
 
         advanceTimeBy(4.seconds)
 
-        val expected = listOf(GameDomain.BUTTON_BOX to 40, GameDomain.TIDY_UP to 12)
+        val expected = listOf(GameDomain.BUTTON_BOX to 40, GameDomain.SOCK_MATCH to 12)
         assertEquals(expected, home.told)
     }
 

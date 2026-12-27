@@ -5,7 +5,6 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.RecurringExpenseDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
-import com.eyther.lumbridge.features.expenses.domain.model.MonthlyRecurrenceDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import kotlinx.coroutines.flow.map
@@ -53,20 +52,16 @@ class DemoRecurringExpenseDataSource(private val store: DemoHouseholdStore) :
             ?: throw RecurringExpenseError.NotFound()
         if (current.cancelled) throw RecurringExpenseError.Cancelled()
         if (current.version != rule.version) throw RecurringExpenseError.Changed()
-        val saved = current.copy(
-            active = action == RecurringExpenseActionDomain.RESUME,
-            cancelled = action == RecurringExpenseActionDomain.CANCEL,
-            version = current.version + 1,
-            nextOn = if (action == RecurringExpenseActionDomain.RESUME) {
-                MonthlyRecurrenceDomain.resumeOn(
-                        current.nextOn,
-                        today(store.context.timeZone),
-                        current.anchorDay,
-                    )
-            } else {
-                current.nextOn
-            },
-        )
+        val saved = when (action) {
+            RecurringExpenseActionDomain.CANCEL ->
+                current.copy(active = false, cancelled = true, version = current.version + 1)
+            RecurringExpenseActionDomain.PAUSE,
+            RecurringExpenseActionDomain.RESUME ->
+                current.repeating(
+                    on = action == RecurringExpenseActionDomain.RESUME,
+                    today = today(store.context.timeZone),
+                )
+        }
         store.recurring.update { it.map { old -> if (old.id == saved.id) saved else old } }
         saved
     }

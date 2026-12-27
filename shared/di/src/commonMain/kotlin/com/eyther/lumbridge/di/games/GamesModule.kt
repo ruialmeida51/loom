@@ -27,14 +27,11 @@ import org.koin.core.annotation.Single
         ButtonBoxModule::class,
         CatRunnerModule::class,
         DustStormModule::class,
-        NestGuardModule::class,
         QuietColoursModule::class,
         ScoresModule::class,
         SockMatchModule::class,
         SoundsModule::class,
-        TidyUpModule::class,
         UpTheStairsModule::class,
-        WarOfTheShedsModule::class,
     ],
 )
 class GamesModule {

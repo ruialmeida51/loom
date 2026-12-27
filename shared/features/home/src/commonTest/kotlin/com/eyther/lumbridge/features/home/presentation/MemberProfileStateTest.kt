@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.home.presentation
 
+import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.home.domain.model.MemberProfileDomain
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileState
@@ -8,6 +9,7 @@ import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class MemberProfileStateTest {
@@ -91,5 +93,24 @@ class MemberProfileStateTest {
                 )
                 .tasks
         assertEquals(listOf("bins"), tasks.map { it.id })
+    }
+
+    @Test
+    fun paymentDetailsStayWhenTheyCannotBeReadAgain() {
+        val shown = state(member = alex, balances = emptyMap())
+        val unread = shown.profile!!.copy(handles = null, handlesError = CommonError.NoConnection())
+
+        val again = shown.copy(profile = unread.keepingHandlesOf(before = shown.profile))
+        assertEquals(shown.payOptions, again.payOptions)
+        assertNull(again.paymentError)
+
+        // With nothing from before, it says so instead of that Alex shares none.
+        val first = shown.copy(profile = unread.keepingHandlesOf(before = null))
+        assertNull(first.payOptions)
+        assertNotNull(first.paymentError)
+
+        // Details Alex really took away are gone.
+        val removed = unread.copy(handlesError = null).keepingHandlesOf(before = shown.profile)
+        assertNull(removed.handles)
     }
 }

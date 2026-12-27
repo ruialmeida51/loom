@@ -50,6 +50,7 @@ import com.eyther.lumbridge.features.home.generated.resources.member_profile_no_
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_owes_you
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_payment
+import com.eyther.lumbridge.features.home.generated.resources.member_profile_payment_failed
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_settled_detail
 import com.eyther.lumbridge.features.home.generated.resources.member_profile_tasks
@@ -100,6 +101,7 @@ fun MemberProfileScreen(
             error = state.loadError,
             settlements = state.settlements,
             payOptions = state.payOptions,
+            paymentError = state.paymentError,
             tasks = state.tasks,
             onRetry = viewModel::onRetry,
             onTasks = onTasks,
@@ -118,6 +120,7 @@ private fun InnerMemberProfileScreen(
     error: TextResource?,
     settlements: ImmutableList<MemberSettlementUi>,
     payOptions: PayOptionsUi?,
+    paymentError: TextResource?,
     tasks: ImmutableList<HomeTaskUi>,
     onRetry: () -> Unit,
     onTasks: () -> Unit,
@@ -163,7 +166,9 @@ private fun InnerMemberProfileScreen(
                         settlements = settlements,
                     )
                 }
-                item(key = "payment") { PaymentSection(name = name, payOptions = payOptions) }
+                item(key = "payment") {
+                    PaymentSection(name = name, payOptions = payOptions, error = paymentError)
+                }
                 item(key = "tasks") {
                     TasksSection(name = name, tasks = tasks, onTasks = onTasks)
                 }
@@ -299,7 +304,7 @@ private fun RowText(title: String, detail: String, modifier: Modifier = Modifier
 
 /** How to pay them. When you owe them, PayPal opens with that amount filled in. */
 @Composable
-private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
+private fun PaymentSection(name: String, payOptions: PayOptionsUi?, error: TextResource?) {
     TitledGroup(
         modifier = Modifier.padding(top = LoomSpacing.small),
         title = stringResource(Res.string.member_profile_payment, name),
@@ -326,10 +331,19 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
                         size = RowTileSize,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    RowText(
-                        title = stringResource(Res.string.member_profile_no_payment),
-                        detail = stringResource(Res.string.member_profile_no_payment_detail, name),
-                    )
+                    if (error != null)
+                        RowText(
+                            title = stringResource(Res.string.member_profile_payment_failed),
+                            detail = error.getString(),
+                        )
+                    else
+                        RowText(
+                            title = stringResource(Res.string.member_profile_no_payment),
+                            detail = stringResource(
+                                Res.string.member_profile_no_payment_detail,
+                                name,
+                            ),
+                        )
                 }
             }
     }

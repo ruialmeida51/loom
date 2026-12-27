@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.network
 
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.features.expenses.data.fixtures.signedInClient
 import com.eyther.lumbridge.features.expenses.data.network.datasource.CommonExpenseReceiptDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseReceiptDomain
@@ -150,35 +151,31 @@ class ExpenseReceiptDataSourceTest {
         val versions = mutableListOf<String>()
         val path = "home/account/expense/photo.jpg"
         val client =
-            createSupabaseClient("https://loom.test", "test-key") {
-                install(Postgrest)
-                install(Storage)
-                httpEngine = MockEngine { request ->
-                    when {
-                        request.url.encodedPath == "/rest/v1/expense_receipts" ->
-                            respond(
-                                "[]",
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                            )
-                        request.method == HttpMethod.Head -> respond("")
-                        request.url.encodedPath == "/rest/v1/rpc/save_expense_receipt" -> {
-                            assertEquals(
-                                "application/vnd.pgrst.object+json",
-                                request.headers[HttpHeaders.Accept],
-                            )
-                            val body =
-                                Json.parseToJsonElement(request.body.toByteArray().decodeToString())
-                                    .jsonObject
-                            versions += body.getValue("p_version").jsonPrimitive.content
-                            val removal = body.getValue("p_object_path") == JsonNull
-                            val objectPath = if (removal) "null" else "\"$path\""
-                            respond(
-                                """{"expense_id":"expense","account_id":"account","object_path":$objectPath,"version":${if (removal) 2 else 1}}""",
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                            )
-                        }
-                        else -> error("Unexpected receipt request")
+            signedInClient(install = { install(Storage) }) { request ->
+                when {
+                    request.url.encodedPath == "/rest/v1/expense_receipts" ->
+                        respond(
+                            "[]",
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
+                    request.method == HttpMethod.Head -> respond("")
+                    request.url.encodedPath == "/rest/v1/rpc/save_expense_receipt" -> {
+                        assertEquals(
+                            "application/vnd.pgrst.object+json",
+                            request.headers[HttpHeaders.Accept],
+                        )
+                        val body =
+                            Json.parseToJsonElement(request.body.toByteArray().decodeToString())
+                                .jsonObject
+                        versions += body.getValue("p_version").jsonPrimitive.content
+                        val removal = body.getValue("p_object_path") == JsonNull
+                        val objectPath = if (removal) "null" else "\"$path\""
+                        respond(
+                            """{"expense_id":"expense","account_id":"account","object_path":$objectPath,"version":${if (removal) 2 else 1}}""",
+                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        )
                     }
+                    else -> error("Unexpected receipt request")
                 }
             }
         try {
@@ -325,17 +322,13 @@ class ExpenseReceiptDataSourceTest {
     fun aLostCommitResponseReconcilesTheStablePhotoWithoutAnotherUploadOrWrite() = runTest {
         var calls = 0
         val client =
-            createSupabaseClient("https://loom.test", "test-key") {
-                install(Postgrest)
-                install(Storage)
-                httpEngine = MockEngine { request ->
-                    calls++
-                    assertEquals("/rest/v1/expense_receipts", request.url.encodedPath)
-                    respond(
-                        """[{"expense_id":"expense","account_id":"account","object_path":"home/account/expense/photo.jpg","version":4}]""",
-                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                    )
-                }
+            signedInClient(install = { install(Storage) }) { request ->
+                calls++
+                assertEquals("/rest/v1/expense_receipts", request.url.encodedPath)
+                respond(
+                    """[{"expense_id":"expense","account_id":"account","object_path":"home/account/expense/photo.jpg","version":4}]""",
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
             }
         try {
             val dataSource =

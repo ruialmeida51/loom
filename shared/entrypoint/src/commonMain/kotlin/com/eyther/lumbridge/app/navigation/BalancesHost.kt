@@ -244,6 +244,15 @@ internal fun BalancesHost(
                     expenseId = key.expenseId,
                     recurring = key.recurring,
                     onBack = navigator::goBack,
+                    contentRevision = contentRevision,
+                    onViewBill = { billId ->
+                        navigator.navigateTo(
+                            BalancesDestination.RecurringForm(
+                                accountId = key.accountId,
+                                ruleId = billId,
+                            ),
+                        )
+                    },
                     onViewReceipt = {
                         key.expenseId?.let {
                             navigator.navigateTo(

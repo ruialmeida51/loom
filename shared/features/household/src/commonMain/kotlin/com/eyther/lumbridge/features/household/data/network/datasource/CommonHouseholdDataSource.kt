@@ -42,9 +42,10 @@ class CommonHouseholdDataSource(
         return safeApiCall(
             mapError = Exception::toHouseholdError,
         ) {
-            access.requireClient().from("households").select().decodeList<HouseholdResponse>().map {
-                it.toDomain()
-            }
+            access
+                .read { client -> client.from("households").select() }
+                .decodeList<HouseholdResponse>()
+                .map { it.toDomain() }
         }
     }
 
@@ -69,7 +70,7 @@ class CommonHouseholdDataSource(
 
     override suspend fun getMemberHistory(householdId: String): AppResult<List<MemberDomain>> =
         safeApiCall(mapError = Exception::toHouseholdError) {
-            loadMemberHistory(householdId = householdId)
+            access.read { loadMemberHistory(householdId = householdId) }
         }
 
     private suspend fun loadMemberHistory(householdId: String): List<MemberDomain> =

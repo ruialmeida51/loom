@@ -31,7 +31,6 @@ SOURCES = {
     "cat": ("cat_mewfood.wav", "cat-purr-meow"),
     "ends": ("ogg_cozy_puzzle_jingle_result.zip", "cozy-puzzle-jingle-result"),
     "title": ("cozy_puzzle_title_bpm95_0.ogg", "cozy-puzzle-title"),
-    "select": ("cozy_puzzle_stage_select_bpm100_0.ogg", "cozy-puzzle-stage-select"),
     "first": ("cozy_puzzle_in-game_1_bpm118_0.ogg", "cozy-puzzle-in-game-1"),
     "second": ("cozy_puzzle_in-game_2_bpm90_0.ogg", "cozy-puzzle-in-game-2"),
     "third": ("cozy_puzzle_in-game_3_bpm108_0.ogg", "cozy-puzzle-in-game-3"),
@@ -40,8 +39,6 @@ SOURCES = {
         "lanterns_in_the_hollowed_forest_loop.flac",
         "lanterns-in-the-hollowed-forest",
     ),
-    "march": ("childrens_march_theme.zip", "childrens-march-theme"),
-    "feast": ("Loop_Kings_Feast_0.wav", "medieval-kings-feast"),
 }
 
 # Sound: layers of (source, part of the file name, speed, how loud, filters of ffmpeg).
@@ -83,14 +80,11 @@ SOUNDS = {
 # whole number of bars, where its first half does.
 MUSIC = {
     "calm": ("title", "title", 60.63),
-    "tidy": ("select", "stage_select", 76.8),
     "running": ("first", "in-game_1", 65.08),
     "easy": ("second", "in-game_2", 64.0),
     "merry": ("third", "in-game_3", 62.22),
     "quest": ("quest", "Hallow Quest_2.ogg", 59.08),
     "lanterns": ("lanterns", "lanterns", 38.4),
-    "march": ("march", "Theme.ogg", 64.0),
-    "feast": ("feast", "Kings_Feast", 80.75),
 }
 
 

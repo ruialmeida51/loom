@@ -3,6 +3,7 @@ package com.eyther.lumbridge.app.demo.data
 import com.eyther.lumbridge.core.domain.errors.requireDomain
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.errors.CommonError
+import com.eyther.lumbridge.core.domain.today
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.expenses.domain.datasource.ExpenseDataSource
@@ -151,40 +152,74 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
     }
 
     override suspend fun saveExpense(expense: ExpenseDomain) = safeCall {
-        val previous = store.expenses.value.firstOrNull { it.id == expense.id }
-        val exists = previous != null
-        // Like the server, an edit keeps the original entry time and a new record gets now.
-        val createdAt = previous?.createdAt ?: Clock.System.now().toString()
-        store.expenses.update { expenses ->
-            expenses.filterNot { it.id == expense.id } +
-                expense.copy(version = expense.version + 1, createdAt = createdAt)
-        }
-        if (!exists) {
-            if (expense.recurring) {
-                val date = expense.occurredOn
-                store.recurring.update {
-                    it +
-                        RecurringExpenseDomain(
-                            newId(),
-                            expense.title,
-                            expense.amountMinor,
-                            expense.paidBy,
-                            expense.category,
-                            MonthlyRecurrenceDomain.nextAfter(date, date.day),
-                            date.day,
-                            true,
-                            false,
-                            store.context.userId,
-                            1,
-                            expense.shares,
-                            accountId = expense.accountId,
-                            splitMethod = expense.splitMethod,
-                            splitValues = expense.splitValues,
-                        )
-                }
+        val new = store.expenses.value.none { it.id == expense.id }
+        val newBillId = if (new && expense.recurring) addBill(expense) else null
+        put(expense = expense, billId = newBillId)
+    }
+
+    override suspend fun saveExpenseAndSetRepeat(
+        expense: ExpenseDomain,
+        repeats: Boolean,
+    ) = safeCall {
+        val billId = store.expenses.value.firstOrNull { it.id == expense.id }?.billId
+        val bill = liveBill(id = billId)
+        if (bill != null) {
+            val changed = bill.repeating(on = repeats, today = today(store.context.timeZone))
+            store.recurring.update { rules ->
+                rules.map { if (it.id == bill.id) changed else it }
             }
         }
-        Unit
+        val newBillId = if (bill == null && repeats) addBill(expense) else null
+        put(expense = expense, billId = newBillId)
+    }
+
+    /** @param billId A bill that was just made from it; null keeps the one it has. */
+    private fun put(expense: ExpenseDomain, billId: String?) {
+        val previous = store.expenses.value.firstOrNull { it.id == expense.id }
+        val saved = expense.copy(
+            version = expense.version + 1,
+            // Like the server, an edit keeps the original entry time and a new record gets now.
+            createdAt = previous?.createdAt ?: Clock.System.now().toString(),
+            recurring = expense.recurring || billId != null,
+            billId = billId ?: previous?.billId,
+        )
+        store.expenses.update { expenses -> expenses.filterNot { it.id == saved.id } + saved }
+    }
+
+    private fun addBill(expense: ExpenseDomain): String {
+        val date = expense.occurredOn
+        val bill = RecurringExpenseDomain(
+            id = newId(),
+            title = expense.title,
+            amountMinor = expense.amountMinor,
+            paidBy = expense.paidBy,
+            category = expense.category,
+            nextOn = MonthlyRecurrenceDomain.resumeOn(
+                nextOn = MonthlyRecurrenceDomain.nextAfter(date, date.day),
+                today = today(store.context.timeZone),
+                anchorDay = date.day,
+            ),
+            anchorDay = date.day,
+            active = true,
+            cancelled = false,
+            createdBy = store.context.userId,
+            version = 1,
+            shares = expense.shares,
+            accountId = expense.accountId,
+            splitMethod = expense.splitMethod,
+            splitValues = expense.splitValues,
+        )
+        store.recurring.update { it + bill }
+        return bill.id
+    }
+
+    private fun liveBill(id: String?): RecurringExpenseDomain? =
+        store.recurring.value.firstOrNull { it.id == id && !it.cancelled }
+
+    /** As the server answers: only a bill that is still there, and whether it is running. */
+    private fun ExpenseDomain.withBill(): ExpenseDomain {
+        val bill = liveBill(id = billId)
+        return copy(billId = bill?.id, repeats = bill?.active == true)
     }
 
     override suspend fun getExpense(id: String, accountId: String) = safeCall {
@@ -196,6 +231,7 @@ class DemoExpenseDataSource(private val store: DemoHouseholdStore) : ExpenseData
                     version = maxOf(1, it.version),
                     createdBy = it.createdBy.ifBlank { store.context.userId },
                 )
+                    .withBill()
             }
             ?: throw CommonError.NotFound()
     }
