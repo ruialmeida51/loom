@@ -127,7 +127,8 @@ News is manually scrolled, never auto-advances, and does not gate household cont
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
 Read 20 articles per page with an explicit Load more action; append failures retain existing rows
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
-until refresh or returning from Manage feeds, while Home shows the newest six.
+until refresh or returning from News sources, while Home shows the newest six. Its dots lead to News
+sources and Refresh. A source opens its address, with Refresh and Remove behind that sheet's dots.
 Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
 pending or failed subscriptions remain visible even without articles.
 
@@ -194,7 +195,8 @@ with a filled destructive action. Repayments use personal wording and named Who 
 House opens on `HouseScene`, drawn up to the top edge, with everyone's face over it and what stands
 between each of them and you on the everyday account. The household's name opens the chooser; a face
 opens that person. Owners also see Invite. Household details is its own page: photo, people, invite,
-leaving and deleting. The invitation is one sheet over either page, with the code large in two groups
+leaving and deleting. Its rows only open a person; the dots of their profile hold an owner's Make owner
+or Make member, and Remove, which closes the profile once it is done. The invitation is one sheet over either page, with the code large in two groups
 of three. Making a code shows no snackbar because the code itself is the answer, and Copy confirms on
 its own button. Removing someone stays a sheet, not a dialog, because it lists what is still owed.
 
@@ -207,11 +209,15 @@ planned, and Fill for us never replaces a day somebody planned. Earlier dinners 
 ahead open the same rows seven days at a time, so the days follow each other across a week's end.
 Planned days that have passed count as cooked, so nothing needs ticking. A recipe lists its
 ingredients; those already on the shopping list say so and are never added twice. Savings only
-counts: every page that takes an amount says that no money moves.
+counts: every page that takes an amount says that no money moves. A goal pins Add money and keeps
+Edit, Take out and Delete behind its dots; an entry opens a small sheet that says who, how much and
+when, with Delete behind its own dots. A meal's ingredients are dragged by their handle and carry a
+plain remove icon, and who loves it is a ticked row per person.
 Wishlists keep a secret from the person who wrote the wish. Never show, notify, log or count anything
 about claims where the owner could see it, and never let an owner's action answer differently because
 of one. Chipping in is settled inside the wish, not in Money, which everyone at home can read.
-A note opens by tapping its card; Delete sits in its form. Home shows tonight's dinner among what is
+A wish, a gift idea and a note open by tapping them, with Delete behind the dots of their sheet, where
+a part of a present is also taken back. Home shows tonight's dinner among what is
 next, and opens it in House.
 
 The feed opens only from Home. You groups how people pay you, how Loom looks on this phone, and
