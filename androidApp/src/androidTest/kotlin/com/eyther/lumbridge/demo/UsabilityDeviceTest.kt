@@ -50,7 +50,6 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.eyther.lumbridge.app.demo.data.loadDemoReceiptBytes
 import com.eyther.lumbridge.core.domain.AppLanguage
-import com.eyther.lumbridge.demo.UsabilityTestActivity
 import com.eyther.lumbridge.features.settings.data.local.LanguagePreferences
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -267,6 +266,7 @@ class UsabilityDeviceTest {
         capture(name = "payment-form-keyboard")
         hideKeyboard()
         compose.onNodeWithTag("repayment_date").performScrollTo().performClick()
+        compose.onNodeWithTag("pick_day").performClick()
         compose.onNodeWithTag("form_sheet").assertIsDisplayed()
         pressSystemBack()
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -576,10 +576,13 @@ class UsabilityDeviceTest {
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
-        compose
-            .onNodeWithContentDescription("Chore options: Water the plants")
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("tasks_content")
+            .performScrollToNode(hasText("Water the plants"))
+        compose.onNodeWithText("Water the plants").performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithTag("task_menu").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("task_menu").performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithTag("confirm_delete_task").assertIsDisplayed()
         capture(name = "task-delete-confirmation")
