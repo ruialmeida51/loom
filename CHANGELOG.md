@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.41] - 2026-12-27
+
 - The Cat Did It is made again: one place per run, smoother jumps, and what hurts warns you first.
 - Up the Stairs is much bigger: parcels, alterations, ghost notes, 31 new charms and four new heroes.
 - Dust Storm is much bigger: four rooms, eight heroes, 14 weapons that evolve, bad ideas and wild nights.
