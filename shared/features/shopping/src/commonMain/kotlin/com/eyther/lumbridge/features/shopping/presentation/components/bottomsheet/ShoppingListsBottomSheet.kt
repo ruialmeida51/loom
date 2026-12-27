@@ -21,24 +21,17 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.reorder.ReorderHandle
 import com.eyther.lumbridge.core.presentation.components.reorder.rememberReorderState
 import com.eyther.lumbridge.core.presentation.components.reorder.reorderItem
 import com.eyther.lumbridge.core.presentation.components.reorder.reorderScroll
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.all_bought_title
 import com.eyther.lumbridge.features.shopping.generated.resources.list_archived
-import com.eyther.lumbridge.features.shopping.generated.resources.list_delete
-import com.eyther.lumbridge.features.shopping.generated.resources.list_edit
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_order_note
 import com.eyther.lumbridge.features.shopping.generated.resources.to_buy
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_archive
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_new_list
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_restore
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_shopping_lists
 import com.eyther.lumbridge.features.shopping.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.shopping.presentation.mapper.toTone
@@ -47,16 +40,17 @@ import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Every list, to choose which one Shopping shows. What can be done to one is in the page's own
+ * menu, so an archived list is opened here and reopened there.
+ */
 @Composable
 fun ShoppingListsBottomSheet(
     lists: ImmutableList<ShoppingManagedListUi>,
-    canArchive: Boolean,
     onSelect: (listId: String) -> Unit,
     busy: Boolean,
-    formError: TextResource?,
-    onListForm: (list: ShoppingListDomain?) -> Unit,
-    onArchive: (list: ShoppingListDomain) -> Unit,
-    onDelete: (list: ShoppingListDomain) -> Unit,
+    error: TextResource?,
+    onCreate: () -> Unit,
     onReorder: (listIds: List<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -71,7 +65,7 @@ fun ShoppingListsBottomSheet(
     )
     FormBottomSheet(
         title = stringResource(Res.string.ui_shopping_lists),
-        onAction = { onListForm(null) },
+        onAction = onCreate,
         actionLabel = stringResource(Res.string.ui_new_list),
         busy = busy,
         subtitle = if (canReorder) stringResource(Res.string.lists_order_note) else null,
@@ -123,37 +117,13 @@ fun ShoppingListsBottomSheet(
                                 toBuyText(managed.toBuyCount)
                             },
                             onClick = { onSelect(list.id) },
-                            enabled = !busy && !list.archived,
-                        )
-                        ActionMenu(
-                            modifier = Modifier.testTag("list_actions_${list.name}"),
-                            items = listOf(
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.list_edit),
-                                    onClick = { onListForm(list) },
-                                    enabled = !busy,
-                                ),
-                                ActionMenuItem(
-                                    text = TextResource.Resource(
-                                        if (list.archived) Res.string.ui_restore
-                                        else Res.string.ui_archive,
-                                    ),
-                                    onClick = { onArchive(list) },
-                                    enabled = !busy && (list.archived || canArchive),
-                                ),
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.list_delete),
-                                    onClick = { onDelete(list) },
-                                    enabled = !busy,
-                                    destructive = true,
-                                ),
-                            ),
+                            enabled = !busy,
                         )
                     }
                 }
             }
         }
-        formError?.let { message ->
+        error?.let { message ->
             ErrorNotice(message = message, onDismiss = onDismiss)
         }
     }

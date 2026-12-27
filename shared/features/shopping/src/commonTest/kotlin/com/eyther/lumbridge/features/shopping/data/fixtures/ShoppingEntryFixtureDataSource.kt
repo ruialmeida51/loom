@@ -16,6 +16,7 @@ import kotlinx.coroutines.yield
 
 class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     var removalError: AppError? = null
+    var listError: AppError? = null
     val removals = mutableListOf<List<ShoppingItemDomain>>()
     var deferItemWrites: Boolean = false
     val itemWrites = mutableMapOf<String, CompletableDeferred<AppResult<ShoppingItemDomain>>>()
@@ -79,6 +80,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
 
     /** Answers after the lists were read again, as writing to the server does. */
     override suspend fun saveList(list: ShoppingListDomain): AppResult<ShoppingListDomain> {
+        listError?.let { return AppResult.Failure(it) }
         val saved = list.copy(version = list.version + 1)
         val current = (snapshot.value as AppResult.Success).value
         snapshot.value = AppResult.Success(
@@ -97,6 +99,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     }
 
     override suspend fun deleteList(list: ShoppingListDomain): AppResult<Unit> {
+        listError?.let { return AppResult.Failure(it) }
         val current = (snapshot.value as AppResult.Success).value
         snapshot.value =
             AppResult.Success(

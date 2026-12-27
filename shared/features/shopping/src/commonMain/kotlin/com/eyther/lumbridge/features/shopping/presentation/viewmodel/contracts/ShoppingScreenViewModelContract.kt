@@ -37,6 +37,7 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
 
     abstract fun onFeedbackDismissed()
 
+    /** An archived list is only looked at, so the next visit starts on the last one in use. */
     abstract fun onListSelected(id: String)
 
     abstract fun onReorderLists(ids: List<String>)
@@ -79,6 +80,13 @@ abstract class ShoppingScreenViewModelContract : LoomViewModel() {
     abstract fun onCategoryChanged(value: String)
 
     abstract fun onSaveItem()
+
+    /** Opens the sheet of [item], keeping whatever was being edited in its row. */
+    abstract fun onOpenItem(item: ShoppingItemDomain)
+
+    abstract fun onCloseItem()
+
+    abstract fun onSaveOpenItem()
 
     abstract fun onToggleItem(item: ShoppingItemDomain)
 
