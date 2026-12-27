@@ -84,7 +84,8 @@ def cloud(w, h, seed, cols):
             lumps.append((x + r.uniform(-4, 4), base - q * 1.7, q * .85))
         if .38 < t < .62:
             lumps.append((x + r.uniform(-5, 5), base - q * 2.4, q * .62))
-    lumps = [k for k in lumps if k[1] - k[2] > 1]
+    # Nothing sticks out at the sides, or it would be cut straight.
+    lumps = [(min(max(x, q + 1), w - q - 2), y, q) for x, y, q in lumps if y - q > 1]
     shade, mid, lit, high = cols
     for x, y, q in lumps:
         s.ell(x, y, q, q, shade)
