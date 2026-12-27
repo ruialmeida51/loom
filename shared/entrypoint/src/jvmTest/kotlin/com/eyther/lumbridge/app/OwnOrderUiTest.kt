@@ -51,7 +51,7 @@ class OwnOrderUiTest {
             onNodeWithTag("shopping_actions").performClick()
             onNodeWithText("Your lists").performClick()
             onNodeWithText("The order is only for this phone").assertExists()
-            assertEquals(listOf("Ikea", "Groceries", "Pharmacy"), tagged("list_actions_", down))
+            assertEquals(listOf("Ikea", "Groceries", "Pharmacy"), tagged("reorder_list_", down))
             val row = heightOf("list_Ikea")
             onNodeWithTag("reorder_list_Pharmacy").performTouchInput {
                 down(center)
@@ -60,7 +60,7 @@ class OwnOrderUiTest {
             capture("shopping-lists-dragging")
             onNodeWithTag("reorder_list_Pharmacy").performTouchInput { up() }
             waitForIdle()
-            assertEquals(listOf("Pharmacy", "Ikea", "Groceries"), tagged("list_actions_", down))
+            assertEquals(listOf("Pharmacy", "Ikea", "Groceries"), tagged("reorder_list_", down))
             assertEquals(listOf("Pharmacy", "Ikea", "Groceries"), listPills())
         }
 
@@ -128,11 +128,11 @@ class OwnOrderUiTest {
                 repeat(times = DRAG_STEPS) { moveBy(Offset(x = 0f, y = 420f / DRAG_STEPS)) }
             }
             waitUntil(timeoutMillis = 10_000) {
-                tagged("list_actions_", down) == others + first
+                tagged("reorder_list_", down) == others + first
             }
             onNodeWithTag("reorder_list_$first").performTouchInput { up() }
             waitForIdle()
-            assertEquals(others + first, tagged("list_actions_", down))
+            assertEquals(others + first, tagged("reorder_list_", down))
         }
 
     @Test

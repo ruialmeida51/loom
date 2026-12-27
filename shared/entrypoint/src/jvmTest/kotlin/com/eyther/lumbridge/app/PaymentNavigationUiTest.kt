@@ -75,9 +75,10 @@ class PaymentNavigationUiTest {
             onNodeWithTag("payment_card_payment").performClick()
             awaitLoadedDestination("payment_details_content")
             onNodeWithText("€12.50").assertIsDisplayed()
+            onNodeWithText("Payment").assertIsDisplayed()
             onNodeWithTag("modal_sheet").assertDoesNotExist()
             capture("payment-details-light")
-            onNodeWithTag("payment_details_actions").performClick()
+            onNodeWithTag("record_menu").performClick()
             onNodeWithText("Edit").assertExists()
             onNodeWithText("Edit").performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -85,6 +86,7 @@ class PaymentNavigationUiTest {
             }
             onNodeWithTag("repayment_amount").performTextReplacement("20.00")
             onNodeWithTag("repayment_date").performClick()
+            onNodeWithTag("pick_day").performClick()
             onNodeWithTag("form_sheet").assertIsDisplayed()
             runOnIdle { input.back() }
             onNodeWithTag("repayment_amount").assertTextContains("20.00")
@@ -96,11 +98,11 @@ class PaymentNavigationUiTest {
             }
             onNodeWithTag("payment_details_content").assertIsDisplayed()
             assertEquals(2000, store.settlements.value.single().amountMinor)
-            onNodeWithTag("payment_details_actions").performClick()
+            onNodeWithTag("record_menu").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithText("Cancel").performClick()
             assertEquals(1, store.settlements.value.size)
-            onNodeWithTag("payment_details_actions").performClick()
+            onNodeWithTag("record_menu").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_payment_details").performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -141,7 +143,7 @@ class PaymentNavigationUiTest {
             }
             awaitLoadedDestination("payment_details_content")
             onNodeWithText("€12.50").assertIsDisplayed()
-            onNodeWithTag("payment_details_actions").assertDoesNotExist()
+            onNodeWithTag("record_menu").assertDoesNotExist()
             capture("payment-details-dark-read-only")
         }
 

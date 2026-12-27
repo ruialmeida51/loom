@@ -56,7 +56,7 @@ class ExpenseSearchUiTest {
         val internet = store.expenses.value.single { it.title == "Internet" }
         onNodeWithTag("expense_card_${internet.id}").performClick()
         awaitLoadedDestination("expense_details_content")
-        onNodeWithTag("expense_actions").performClick()
+        onNodeWithTag("record_menu").performClick()
         onNodeWithText("Delete").performClick()
         onNodeWithTag("confirm_delete_expense").performClick()
         waitUntil(timeoutMillis = 5_000) {
