@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.39] - 2026-12-27
+
 - Plan is one page: each day with its chores, dinner and bills.
 - Forms pick from short rows instead of pills.
 - Every page works the same way: round plus to add, dots for everything else, tap a row to open it, only the circle ticks.
