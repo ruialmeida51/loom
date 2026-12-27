@@ -228,6 +228,12 @@ rules that include them. See [docs/plans/account-guests.md](plans/account-guests
 means on. The server reads it with `loom_private.feature_enabled`, the client through
 `FeatureGate`. `account_guests` is the first feature: off blocks new guests only.
 
+## Profile pictures
+
+People who share an active household see each other's picture. A household somebody left keeps their
+name, and `can_read_picture` and `household_member_history` no longer give it their picture. The
+privacy policy says so: apply `former_member_pictures` before publishing it.
+
 ## Payment details
 
 `payment_handles` holds how each person likes to be paid back: an MB Way number, Revolut and PayPal
