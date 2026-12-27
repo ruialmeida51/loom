@@ -9,7 +9,6 @@ import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEven
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
-import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase

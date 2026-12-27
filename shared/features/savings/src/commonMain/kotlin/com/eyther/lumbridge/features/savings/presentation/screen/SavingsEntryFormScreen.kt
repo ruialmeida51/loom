@@ -35,11 +35,11 @@ import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
 import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.resources.monthYearText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.toMoney
+import com.eyther.lumbridge.features.expenses.presentation.components.DayRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneyEntryCard
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
@@ -55,18 +55,14 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_field_n
 import com.eyther.lumbridge.features.savings.generated.resources.savings_from
 import com.eyther.lumbridge.features.savings.generated.resources.savings_from_you
 import com.eyther.lumbridge.features.savings.generated.resources.savings_not_ledger
-import com.eyther.lumbridge.features.savings.generated.resources.savings_pick_date
 import com.eyther.lumbridge.features.savings.generated.resources.savings_saved_of
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_amount
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_out
 import com.eyther.lumbridge.features.savings.generated.resources.savings_usual_amounts
-import com.eyther.lumbridge.features.savings.generated.resources.savings_when
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
 /** Puts money aside for a goal, or takes some back out. Nothing moves between banks. */
@@ -205,11 +201,12 @@ private fun InnerSavingsEntryFormScreen(
                         )
                         LoomDivider()
                         DayRow(
-                            day = happenedOn,
+                            date = happenedOn,
                             today = today,
                             enabled = !busy,
                             onDay = onDate,
-                            onOtherDay = onOtherDate,
+                            onPickDay = onOtherDate,
+                            tag = "savings_date",
                         )
                         if (canRepeat) {
                             LoomDivider()
@@ -305,43 +302,6 @@ private fun UsualAmountRow(
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun DayRow(
-    day: LocalDate,
-    today: LocalDate,
-    enabled: Boolean,
-    onDay: (day: LocalDate) -> Unit,
-    onOtherDay: () -> Unit,
-) {
-    val usual = listOf(today, today.minus(1, DateTimeUnit.DAY))
-    MenuRow(
-        title = stringResource(Res.string.savings_when),
-        tag = "savings_date",
-        value = dayText(day = day, today = today),
-        glyph = Glyph.CALENDAR,
-        enabled = enabled,
-    ) { onDismiss ->
-        usual.forEach { choice ->
-            LoomMenuItem(
-                text = dayText(day = choice, today = today),
-                selected = choice == day,
-                onClick = {
-                    onDismiss()
-                    onDay(choice)
-                },
-            )
-        }
-        LoomMenuItem(
-            text = stringResource(Res.string.savings_pick_date),
-            selected = day !in usual,
-            onClick = {
-                onDismiss()
-                onOtherDay()
-            },
-        )
     }
 }
 

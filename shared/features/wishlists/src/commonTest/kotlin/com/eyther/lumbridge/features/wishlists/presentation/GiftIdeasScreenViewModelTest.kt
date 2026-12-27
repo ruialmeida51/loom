@@ -15,7 +15,6 @@ import com.eyther.lumbridge.features.wishlists.testutil.TestHousehold
 import com.eyther.lumbridge.features.wishlists.testutil.withViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent

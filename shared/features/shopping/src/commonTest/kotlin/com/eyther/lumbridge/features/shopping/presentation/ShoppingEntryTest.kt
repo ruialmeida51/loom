@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.features.shopping.presentation
 
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -15,6 +16,7 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrde
 import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
+import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
@@ -1291,6 +1293,59 @@ class ShoppingEntryTest {
         assertEquals("Dairy & eggs", saved.category)
         assertNotNull(viewModel.state.value.undoMessage)
     }
+
+    @Test
+    fun anItemSomebodyElseChangedCanBeSavedOnTheNextTry() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onOpenItem(seeded.items.single())
+        viewModel.onQuantityChanged("2 l")
+        runCurrent()
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(items = seeded.items.map { it.copy(name = "Oat milk", version = 2) }),
+        )
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertNotNull(viewModel.state.value.formError)
+        assertEquals("Oat milk", viewModel.state.value.name)
+        assertEquals("2 l", viewModel.state.value.quantity)
+
+        source.deferItemWrites = false
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        val saved = viewModel.state.value.items.single()
+        assertEquals("Oat milk", saved.name)
+        assertEquals("2 l", saved.quantity)
+        assertEquals(2, saved.version)
+    }
+
+    @Test
+    fun aListSomebodyElseRenamedKeepsItsNewNameWhenItsIconChanges() =
+        shopping { source, viewModel ->
+            viewModel.onOpenListForm(viewModel.state.value.shownList)
+            viewModel.onListIconChanged(ShoppingListIconDomain.HOME)
+            runCurrent()
+            val loaded = (source.snapshot.value as AppResult.Success).value
+            source.snapshot.value = AppResult.Success(
+                loaded.copy(
+                    lists = loaded.lists.map { list ->
+                        if (list.id == "groceries") list.copy(name = "Weekly", version = 2)
+                        else list
+                    },
+                ),
+            )
+            runCurrent()
+            viewModel.onSaveList()
+            runCurrent()
+            val saved = viewModel.state.value.snapshot.lists.first { it.id == "groceries" }
+            assertEquals("Weekly", saved.name)
+            assertEquals(ShoppingListIconDomain.HOME, saved.icon)
+            assertEquals(3, saved.version)
+        }
 
     @Test
     fun openingASheetKeepsTheRenameAndItsMenuKeepsWhatWasTyped() = shopping { source, viewModel ->

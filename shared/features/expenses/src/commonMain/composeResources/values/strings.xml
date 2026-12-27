@@ -28,7 +28,7 @@
   <string name="recurring_error_not_found">This regular bill no longer exists.</string>
   <string name="recurring_error_permission_denied">Only the payer, creator or household owner can manage this schedule.</string>
   <string name="recurring_error_invalid_action">Choose a valid schedule action.</string>
-  <string name="recurring_error_changed">This schedule changed. Refresh and try again.</string>
+  <string name="recurring_error_changed">Someone changed this bill. Check it and try again.</string>
   <string name="recurring_error_inactive_participants">All participants must be current household members.</string>
   <string name="token_groceries">Groceries</string>
   <string name="token_bills">Bills</string>

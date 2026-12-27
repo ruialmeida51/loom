@@ -15,9 +15,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
-/** The day of a record: today and yesterday at hand, any other day in the date sheet. */
+/**
+ * The day of something that happened: today and yesterday at hand, any other in the date sheet.
+ * [today] is null until it is known.
+ */
 @Composable
-internal fun DayRow(
+fun DayRow(
     date: LocalDate?,
     today: LocalDate?,
     enabled: Boolean,
@@ -26,6 +29,7 @@ internal fun DayRow(
     tag: String,
     modifier: Modifier = Modifier,
 ) {
+    val usualDays = listOfNotNull(today, today?.minus(value = 1, unit = DateTimeUnit.DAY))
     MenuRow(
         modifier = modifier,
         title = stringResource(Res.string.payment_when),
@@ -34,21 +38,20 @@ internal fun DayRow(
         glyph = Glyph.CALENDAR,
         enabled = enabled,
     ) { onDismiss ->
-        today?.let {
-            listOf(it, it.minus(value = 1, unit = DateTimeUnit.DAY)).forEach { day ->
-                LoomMenuItem(
-                    text = dayText(day = day, today = it),
-                    selected = day == date,
-                    onClick = {
-                        onDismiss()
-                        onDay(day)
-                    },
-                )
-            }
+        usualDays.forEach { day ->
+            LoomMenuItem(
+                text = dayText(day = day, today = today),
+                selected = day == date,
+                onClick = {
+                    onDismiss()
+                    onDay(day)
+                },
+            )
         }
         LoomMenuItem(
             modifier = Modifier.testTag("pick_day"),
             text = stringResource(Res.string.day_pick),
+            selected = date != null && date !in usualDays,
             onClick = {
                 onDismiss()
                 onPickDay()

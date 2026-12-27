@@ -149,6 +149,18 @@ class PlanTest {
         assertFalse(plan.empty)
     }
 
+    @Test
+    fun aChoreBeforeTheChosenDayStillLeavesSomethingToDo() {
+        val plan = state
+            .copy(
+                items = listOf(chore("bins", "2026-12-23T09:00:00Z")),
+                selectedDay = LocalDate(2026, 12, 29),
+            )
+            .plan
+        assertTrue(plan.days.single().empty)
+        assertFalse(plan.empty)
+    }
+
     private fun chore(
         id: String,
         dueAt: String?,

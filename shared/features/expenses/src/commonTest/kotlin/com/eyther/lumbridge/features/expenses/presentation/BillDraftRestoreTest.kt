@@ -8,6 +8,7 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
+import com.eyther.lumbridge.features.expenses.domain.errors.RecurringExpenseError
 import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
@@ -105,6 +106,52 @@ class BillDraftRestoreTest {
         after.onSave()
         runCurrent()
         assertEquals(8, source.saves.single().version)
+    }
+
+    @Test
+    fun pausingABillSomebodyElseChangedDoesNotWriteTheirChangeBack() = draftTest {
+        val form = open(phone)
+        form.onTitleChanged("Flat")
+        source.controlResult = AppResult.Success(
+            source.rule.copy(
+                amountMinor = 5000,
+                shares = mapOf("you" to 2500L, "alex" to 2500L),
+                version = 9,
+            ),
+        )
+        form.onPauseToggled()
+        runCurrent()
+        assertEquals("50.00", form.state.value.amount)
+        form.onSave()
+        runCurrent()
+        assertEquals("Flat", source.saves.single().title)
+        assertEquals(5000, source.saves.single().amountMinor)
+        assertEquals(9, source.saves.single().version)
+    }
+
+    @Test
+    fun aBillSomebodyElseChangedCanBeSavedOrDeletedOnTheNextTry() = draftTest {
+        val form = open(phone)
+        form.onAmountChanged("40")
+        runCurrent()
+        source.rule = source.rule.copy(title = "Rent and water", version = 8)
+        source.saveResult = AppResult.Failure(RecurringExpenseError.Changed())
+        form.onSave()
+        runCurrent()
+        assertNotNull(form.state.value.error)
+        assertEquals("Rent and water", form.state.value.title)
+        assertEquals("40", form.state.value.amount)
+
+        source.rule = source.rule.copy(version = 9)
+        source.deleteResult = AppResult.Failure(RecurringExpenseError.Changed())
+        form.onDeleteRequested()
+        form.onDeleteConfirmed()
+        runCurrent()
+        assertEquals(8, source.deletions.last().version)
+        assertNotNull(form.state.value.deleteError)
+        form.onDeleteConfirmed()
+        runCurrent()
+        assertEquals(9, source.deletions.last().version)
     }
 
     @Test

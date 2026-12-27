@@ -15,7 +15,6 @@ data class TaskRowUi(
     val assignee: MemberDomain? = null,
     val assigneeMissing: Boolean = false,
     val next: MemberDomain? = null,
-    val isMine: Boolean = false,
 ) : PersonalUi {
     override val personId: String? = task.assigneeId
 }

@@ -6,7 +6,6 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelection
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 
-
 abstract class RecurringExpenseFormScreenViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
         @Stable data object Saved : RedirectTo

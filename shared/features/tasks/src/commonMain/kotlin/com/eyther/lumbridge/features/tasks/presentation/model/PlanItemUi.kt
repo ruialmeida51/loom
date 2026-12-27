@@ -41,7 +41,6 @@ sealed interface PlanItemUi : PersonalUi {
         val title: String,
         val recurrence: TaskRecurrenceDomain,
         val assignee: MemberDomain?,
-        val isMine: Boolean,
         override val day: PlanDayUi,
     ) : Row {
         override val key: String = "repeat-$taskId-${day.date}"

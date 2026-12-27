@@ -71,8 +71,7 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   Close or replace a sheet rather than stacking sheets.
 - All form sheets stack full-width primary Save above full-width outlined Cancel, with consistent
   spacing. Labels may wrap at larger text sizes; fields scroll above this fixed footer. Read-only sheets say Close; immediate-selection
-  managers omit Cancel/Done. A task due on a day but at no hour picks
-  the Any time pill. Menus anchor to their caret or overflow icon, not the full row.
+  managers omit Cancel/Done. Menus anchor to their caret or overflow icon, not the full row.
 - Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap, on a page titled Expense or Payment, and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
   Dialogs are for brief confirmations. Confirm sign out, destructive shared deletes and invitation
   revocation. Keep retryable failures in context and disable competing dismissal/actions during a write.
@@ -117,7 +116,7 @@ nothing in it yet gets three first steps instead of empty blocks.
 butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
-Plan is one page: the household's days from the chosen one on. `CalendarStrip` sits on the page without a card, folded on one week; the month's name opens it into the month, with arrows while it is open. A sideways swipe moves by whatever is on show and never changes the chosen day; Today, beside the month's name, leads back. Today is a ring, the chosen day a disc, and up to three grey dots say how much a day holds. At the other end of that line, where more than one person lives, a menu shows everyone's plan or one person's: their chores, the turns that will be theirs and the dinners they cook. Below come Late, then a heading for every day with something to do or to pay, then Any time. The chosen day always has its heading. A day's dinner and bills are one quiet line each under it, never rows: they open their own page and cannot be ticked. Later turns of a repeating chore show only on the day that was chosen.
+Plan is one page: the household's days from the chosen one on. `CalendarStrip` sits on the page without a card, folded on one week; the month's name opens it into the month, with arrows while it is open. A sideways swipe moves by whatever is on show and never changes the chosen day; Folded, Today beside the month's name leads back. Today is a ring, the chosen day a disc, and up to three grey dots say how much a day holds. At the other end of that line, where more than one person lives, a menu shows everyone's plan or one person's: their chores, the turns that will be theirs and the dinners they cook. Below come Late, then a heading for every day with something to do or to pay, then Any time. The chosen day always has its heading. A day's dinner and bills are one quiet line each under it, never rows: they open their own page and cannot be ticked. Later turns of a repeating chore show only on the day that was chosen.
 A chore allows title-only capture. When, Repeat and Who are three rows of one card, each showing its answer and opening a menu with the usual answers first and a calendar last. The reminder is part of When, and taking turns part of Who once the chore repeats; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Finished chores sit under Done at the end, the last three until Show all is tapped, and can be reopened. Clear beside the heading deletes all of them for everybody, or only the chosen person's, after a confirmation that counts them. One that somebody reopened meanwhile stays, and the message counts only what was deleted.
 Tapping a chore opens its form, whose dots mark it done, select more or delete it; only its circle ticks it. Holding a chore, Select more, or Select chores in Plan's dots starts choosing several: the title becomes the count, the calendar and add button step aside, and a filled Mark done and an outlined Delete sit below the list. Later repeats, dinners and bills fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
@@ -129,7 +128,7 @@ Read 20 articles per page with an explicit Load more action; append failures ret
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
 until refresh or returning from News sources, while Home shows the newest six. Its dots lead to News
 sources and Refresh. A source opens its address, with Refresh and Remove behind that sheet's dots.
-Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
+Feed management uses compact publisher and status rows;
 pending or failed subscriptions remain visible even without articles.
 
 Money forms start with `MoneyEntryCard`: the amount large in the middle of a soft card, tinted by the

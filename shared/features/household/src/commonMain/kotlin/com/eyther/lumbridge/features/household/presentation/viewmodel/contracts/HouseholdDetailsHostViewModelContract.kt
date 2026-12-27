@@ -7,13 +7,16 @@ import kotlinx.coroutines.flow.StateFlow
 
 abstract class HouseholdDetailsHostViewModelContract : LoomViewModel() {
     sealed interface RedirectTo {
-        /** The person whose profile is open no longer belongs to the household. */
-        data object MemberRemoved : RedirectTo
+        /** [memberId] no longer belongs to the household, so there is no profile left to show. */
+        data class MemberRemoved(val memberId: String) : RedirectTo
     }
 
     abstract val state: StateFlow<HouseholdDetailsHostState>
 
     abstract fun onRefresh()
+
+    /** What may be done about somebody comes from here, so a load that failed is tried again. */
+    abstract fun onProfileOpened()
 
     /** Shows the invitation, making one first when there is none. */
     abstract fun onInviteOpened()

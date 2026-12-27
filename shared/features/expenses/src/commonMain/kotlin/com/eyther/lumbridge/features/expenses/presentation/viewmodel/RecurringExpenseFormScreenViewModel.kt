@@ -7,6 +7,7 @@ import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
+import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.core.logger.LogManager
@@ -183,6 +184,7 @@ class RecurringExpenseFormScreenViewModel(
                 saveRecurringExpenseUseCase(rule = changed).getOrThrow()
             }
             if (result is AppResult.Success) savedDraft.markSaved()
+            takeLatestIfChanged(result = result, before = rule)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(
@@ -219,8 +221,9 @@ class RecurringExpenseFormScreenViewModel(
                     RecurringExpenseActionDomain.RESUME
                 },
             )
+            takeLatestIfChanged(result = result, before = rule)
             if (result is AppResult.Success) {
-                followSchedule(before = rule, after = result.value)
+                followBill(before = rule, after = result.value)
                 trackAnalyticsEventUseCase(
                     event = AnalyticsEventDomain.ActionCompleted(
                         action = AnalyticsActionDomain.RECURRING_EXPENSE_UPDATED,
@@ -242,14 +245,44 @@ class RecurringExpenseFormScreenViewModel(
         }
     }
 
-    /** Resuming skips the paused months, so a day nobody changed here moves along with the bill. */
-    private fun followSchedule(before: RecurringExpenseDomain, after: RecurringExpenseDomain) {
-        inputState.update { oldState ->
+    /** A bill somebody else changed meanwhile is taken as it is now, so trying again can work. */
+    private suspend fun takeLatestIfChanged(
+        result: AppResult<*>,
+        before: RecurringExpenseDomain,
+    ) {
+        if (result.errorOrNull() !is RecurringExpenseError.Changed) return
+        val latest = getRecurringExpenseFormUseCase(
+            id = params.ruleId,
+            accountId = params.accountId,
+        )
+        if (latest !is AppResult.Success) return
+        followBill(before = before, after = latest.value.rule)
+        mutableState.update { oldState ->
             oldState.copy(
-                nextOn = if (oldState.nextOn == before.nextOn) after.nextOn else oldState.nextOn,
+                rule = latest.value.rule,
+                actorIsOwner = latest.value.actorIsOwner,
+                account = latest.value.account,
+                members = latest.value.members.toImmutableList(),
             )
         }
-        savedDraft.startFrom(initial = after.toInput(currency = state.value.currency))
+    }
+
+    /** What nobody touched in the form moves along with the bill; what was typed stays. */
+    private fun followBill(before: RecurringExpenseDomain, after: RecurringExpenseDomain) {
+        val shown = before.toInput(currency = state.value.currency)
+        val latest = after.toInput(currency = state.value.currency)
+        inputState.update { oldState ->
+            // The split is worked out from the amount, so they only move together.
+            val sameMoney = oldState.amount == shown.amount && oldState.split == shown.split
+            oldState.copy(
+                title = if (oldState.title == shown.title) latest.title else oldState.title,
+                amount = if (sameMoney) latest.amount else oldState.amount,
+                split = if (sameMoney) latest.split else oldState.split,
+                paidBy = if (oldState.paidBy == shown.paidBy) latest.paidBy else oldState.paidBy,
+                nextOn = if (oldState.nextOn == shown.nextOn) latest.nextOn else oldState.nextOn,
+            )
+        }
+        savedDraft.startFrom(initial = latest)
     }
 
     override fun onDeleteRequested() {
@@ -288,6 +321,7 @@ class RecurringExpenseFormScreenViewModel(
         launch {
             val result = deleteRecurringExpenseUseCase(rule = rule)
             if (result is AppResult.Success) savedDraft.markSaved()
+            takeLatestIfChanged(result = result, before = rule)
             mutableState.update { oldState ->
                 when (result) {
                     is AppResult.Success -> oldState.copy(

@@ -77,7 +77,7 @@ fun ExpenseAccountsBottomSheet(
                 AccountSelectionGroup(
                     accounts = archived,
                     reorder = null,
-                        selectedId = selectedId,
+                    selectedId = selectedId,
                     busy = busy,
                     onSelect = onSelect,
                 )

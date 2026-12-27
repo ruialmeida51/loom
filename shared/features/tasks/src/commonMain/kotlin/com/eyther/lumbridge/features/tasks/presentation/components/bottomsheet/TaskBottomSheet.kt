@@ -72,6 +72,7 @@ fun TaskBottomSheet(
     onEditedSelected: () -> Unit,
     onEditedRemoved: () -> Unit,
 ) {
+    val goesRound = takesTurns && canTakeTurns
     FormBottomSheet(
         title = stringResource(
             if (editingTask != null) Res.string.task_edit_title else Res.string.task_new_title,
@@ -109,7 +110,7 @@ fun TaskBottomSheet(
                 reminds = remindsText(
                     assignee = members.firstOrNull { it.id == assigneeId },
                     userId = userId,
-                    takesTurns = takesTurns && canTakeTurns,
+                    takesTurns = goesRound,
                 ),
                 timeZone = timeZone,
                 enabled = !busy,
@@ -134,7 +135,7 @@ fun TaskBottomSheet(
                     members = members,
                     userId = userId,
                     assigneeId = assigneeId,
-                    takesTurns = takesTurns && canTakeTurns,
+                    takesTurns = goesRound,
                     repeats = recurrence != TaskRecurrenceDomain.NONE,
                     editing = editingTask != null,
                     enabled = !busy,

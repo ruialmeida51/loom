@@ -83,6 +83,8 @@ internal fun ExpenseReceiptSection(
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+        // A saved receipt that cannot be replaced from here is only opened.
+        val offersMenu = canManage && (canReplace || photo != null || !attached)
         val showsReceipt = loading || canManage || attached || photo != null
         if (header != null || showsReceipt)
             GroupedSurface {
@@ -100,7 +102,7 @@ internal fun ExpenseReceiptSection(
                             attached = attached,
                             preparing = preparing,
                             busy = busy,
-                            offersMenu = canManage && (canReplace || photo != null || !attached),
+                            offersMenu = offersMenu,
                             cameraSupported = cameraSupported,
                             onGallery = onGallery,
                             onCamera = onCamera,

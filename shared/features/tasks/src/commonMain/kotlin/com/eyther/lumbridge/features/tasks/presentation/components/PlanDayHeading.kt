@@ -30,9 +30,8 @@ import com.eyther.lumbridge.features.tasks.presentation.model.PlanGroupUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
 
-private val GlanceLineHeight = 32.dp
+private val GlanceLineHeight = 48.dp
 private val GlanceGlyphSize = 16.dp
-private const val DISABLED_ALPHA = 0.5f
 
 /**
  * A day of the plan, with what there is to know about it in a quiet line each. They only open the
@@ -87,7 +86,7 @@ private fun GlanceLine(
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = GlanceLineHeight)
             .padding(horizontal = LoomSpacing.extraSmall)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA),
+            .alpha(if (enabled) 1f else PLAN_DISABLED_ALPHA),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {

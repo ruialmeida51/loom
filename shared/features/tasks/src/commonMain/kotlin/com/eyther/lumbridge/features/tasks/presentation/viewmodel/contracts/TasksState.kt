@@ -133,7 +133,6 @@ data class TasksState(
             next = task
                 .nextAssignee(activeIds)
                 ?.let { id -> members.firstOrNull { it.id == id } },
-            isMine = task.assigneeId == userId,
         )
     }
 
@@ -178,7 +177,6 @@ data class TasksState(
         },
         personId = personId,
         members = members,
-        userId = userId,
         timeZone = timeZone,
         dates = planDates,
     )

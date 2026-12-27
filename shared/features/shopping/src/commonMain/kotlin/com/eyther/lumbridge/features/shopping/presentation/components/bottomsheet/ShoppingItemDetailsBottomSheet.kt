@@ -114,6 +114,7 @@ private fun ItemActions(
         )
     ActionMenu(
         modifier = Modifier.testTag("item_actions"),
+        heading = true,
         contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
         items = buildList {
             add(

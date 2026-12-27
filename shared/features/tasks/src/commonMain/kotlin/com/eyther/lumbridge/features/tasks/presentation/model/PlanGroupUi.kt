@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.tasks.presentation.model
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 

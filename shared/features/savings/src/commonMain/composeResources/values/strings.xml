@@ -50,8 +50,6 @@
     <string name="savings_field_when">By when, optional</string>
     <string name="savings_field_note">Note, optional</string>
     <string name="savings_usual_amounts">Usual amounts</string>
-    <string name="savings_when">When</string>
-    <string name="savings_pick_date">Pick a date</string>
     <string name="savings_no_date">No date</string>
     <string name="savings_hint_alone">That’s about %1$s a month.</string>
     <string name="savings_hint_shared">That’s about %1$s a month, or %2$s each if %3$s of you save.</string>

@@ -28,7 +28,7 @@
     <string name="recurring_error_not_found">Esta despesa fixa já não existe.</string>
     <string name="recurring_error_permission_denied">Só quem paga, quem criou ou o proprietário da casa pode gerir esta programação.</string>
     <string name="recurring_error_invalid_action">Escolhe uma ação válida para a programação.</string>
-    <string name="recurring_error_changed">Esta programação mudou. Atualiza e tenta novamente.</string>
+    <string name="recurring_error_changed">Alguém alterou esta conta. Verifica-a e tenta novamente.</string>
     <string name="recurring_error_inactive_participants">Todos os participantes têm de ser membros atuais da casa.</string>
     <string name="token_groceries">Supermercado</string>
     <string name="token_bills">Contas</string>

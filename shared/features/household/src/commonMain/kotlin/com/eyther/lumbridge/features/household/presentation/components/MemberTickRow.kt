@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.features.expenses.presentation.components
+package com.eyther.lumbridge.features.household.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -6,55 +6,67 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 
-/** Somebody to tick in or out, for a grouped card. The whole row is the control. */
+private val PersonAvatarSize = 40.dp
+
+/**
+ * Somebody to tick in or out, for a grouped card; `MemberPickerRow` picks just one. The whole row
+ * is the control. [tag] follows the name, such as Guest for people outside the household.
+ */
 @Composable
-internal fun PersonTickRow(
+fun MemberTickRow(
     member: MemberDomain,
     checked: Boolean,
     enabled: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    name: String = member.name,
+    tag: @Composable () -> Unit = {},
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("split_person_${member.name}")
             .toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Checkbox,
                 onValueChange = { onToggle() },
             )
+            // The circle's own touch target brings it to the card's inner edge.
             .padding(
-                end = LoomSpacing.content,
+                start = LoomSpacing.extraSmall,
                 top = LoomSpacing.extraSmall,
+                end = LoomSpacing.content,
                 bottom = LoomSpacing.extraSmall,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
     ) {
-        CheckCircle(checked = checked, onCheckedChange = null, muted = !enabled)
+        CheckCircle(checked = checked, onCheckedChange = null, enabled = enabled, muted = false)
         MemberAvatar(
             memberId = member.id,
             name = member.name,
             picturePath = member.avatarPath,
+            size = PersonAvatarSize,
         )
-        NameWithGuestTag(
-            modifier = Modifier.weight(1f),
-            name = member.name,
-            isGuest = member.isGuest,
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
+            text = name,
             style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+        tag()
     }
 }

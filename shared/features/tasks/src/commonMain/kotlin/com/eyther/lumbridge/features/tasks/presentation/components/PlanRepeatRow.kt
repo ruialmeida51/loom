@@ -18,9 +18,7 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
 
-private val RepeatSlot = 48.dp
 private val RepeatGlyphSize = 18.dp
-private const val DISABLED_ALPHA = 0.5f
 
 /** A repeating chore on a later day, there to be seen rather than done. */
 @Composable
@@ -37,7 +35,7 @@ internal fun PlanRepeatRow(
     TaskRowLayout(
         modifier = Modifier
             .cardSegment(first = first, last = last)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .alpha(if (enabled) 1f else PLAN_DISABLED_ALPHA)
             .semantics(mergeDescendants = true) {},
         title = repeat.title,
         detail = listOfNotNull(taskRepeatText(repeat.recurrence), whose)
@@ -45,7 +43,7 @@ internal fun PlanRepeatRow(
             .replaceFirstChar { it.uppercase() },
         muted = false,
         leading = {
-            Box(modifier = Modifier.size(RepeatSlot), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(TaskLeadingSlot), contentAlignment = Alignment.Center) {
                 LoomIcon(
                     modifier = Modifier.size(RepeatGlyphSize),
                     glyph = Glyph.REPEAT,

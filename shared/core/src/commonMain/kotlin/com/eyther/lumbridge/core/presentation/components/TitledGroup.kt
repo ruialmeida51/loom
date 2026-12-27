@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import kotlin.String
 
 /** A [GroupHeading] at its fixed distance from the card or rows it names. */
 @Composable

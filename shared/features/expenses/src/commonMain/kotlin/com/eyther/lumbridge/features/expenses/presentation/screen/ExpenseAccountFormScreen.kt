@@ -29,6 +29,7 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
+import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_currency
 import com.eyther.lumbridge.features.expenses.generated.resources.account_name
@@ -38,10 +39,11 @@ import com.eyther.lumbridge.features.expenses.generated.resources.already_saved
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountGuestsSection
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountIconPicker
-import com.eyther.lumbridge.features.expenses.presentation.components.PersonTickRow
+import com.eyther.lumbridge.features.expenses.presentation.components.GuestTag
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.household.presentation.components.MemberTickRow
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -156,13 +158,12 @@ private fun InnerExpenseAccountFormScreen(
                     ChoiceRow(
                         title = stringResource(Res.string.account_currency),
                         tag = "account_currency",
-                        choices = HouseholdCurrencyDomain.entries,
-                        selected = HouseholdCurrencyDomain.entries
-                            .firstOrNull { it.name == currency },
-                        label = { choice -> choice?.name ?: currency },
+                        choices = HouseholdCurrencyDomain.supportedCodes.toList(),
+                        selected = currency,
+                        label = { code -> code },
                         glyph = Glyph.MONEY,
                         enabled = !editing && !busy,
-                        onSelected = { choice -> choice?.let { onCurrency(it.name) } },
+                        onSelected = onCurrency,
                     )
                 }
                 TitledGroup(
@@ -173,12 +174,14 @@ private fun InnerExpenseAccountFormScreen(
                         members.forEachIndexed { index, member ->
                             key(member.id) {
                                 if (index > 0) LoomDivider()
-                                PersonTickRow(
+                                MemberTickRow(
+                                    modifier = Modifier.testTag("split_person_${member.name}"),
                                     member = member,
                                     checked = member.id in selected,
                                     // Whoever makes the account is always in it.
                                     enabled = !editing && !busy && member.id != userId,
                                     onToggle = { onParticipant(member.id) },
+                                    tag = { if (member.isGuest) GuestTag() },
                                 )
                             }
                         }

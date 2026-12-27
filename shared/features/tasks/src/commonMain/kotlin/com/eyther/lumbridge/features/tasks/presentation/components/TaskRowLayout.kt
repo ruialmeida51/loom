@@ -16,6 +16,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
+// The room of the circle at the start of a row, for whatever stands in its place.
+internal val TaskLeadingSlot = 48.dp
+
+// For what cannot be chosen while chores are being selected.
+internal const val PLAN_DISABLED_ALPHA = 0.5f
 private val RowMinimumHeight = 60.dp
 
 /** How every chore in the plan is laid out: its circle, what it is and whose it is. */

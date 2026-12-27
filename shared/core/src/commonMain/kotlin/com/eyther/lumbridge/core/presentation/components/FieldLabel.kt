@@ -6,7 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import kotlin.String
 
 /** The name above one field of a form. A group of rows takes a [GroupHeading] instead. */
 @Composable

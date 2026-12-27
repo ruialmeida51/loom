@@ -18,12 +18,14 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
+import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.split_change
 import com.eyther.lumbridge.features.expenses.generated.resources.split_each
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.household.presentation.components.MemberTickRow
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,11 +88,13 @@ internal fun ExpenseSplitSection(
             members.forEach { member ->
                 key(member.id) {
                     LoomDivider()
-                    PersonTickRow(
+                    MemberTickRow(
+                        modifier = Modifier.testTag("split_person_${member.name}"),
                         member = member,
                         checked = member.id in split.participants,
                         enabled = enabled,
                         onToggle = { onToggle(member.id) },
+                        tag = { if (member.isGuest) GuestTag() },
                     )
                 }
             }

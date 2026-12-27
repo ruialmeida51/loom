@@ -24,7 +24,6 @@ internal fun planUi(
     bills: List<PlanItemUi.Bill>,
     personId: String?,
     members: List<MemberDomain>,
-    userId: String,
     timeZone: String,
     dates: PlanDatesUi,
 ): PlanUi {
@@ -38,7 +37,6 @@ internal fun planUi(
                 zone = timeZone,
                 today = dates.today,
                 members = members,
-                userId = userId,
             )
         }
         .filter { it.isFor(personId) }
@@ -62,6 +60,7 @@ internal fun planUi(
             dates = dates,
         ),
         anytime = openChores.filter { it.day == null }.toImmutableList(),
+        hasChores = openChores.isNotEmpty(),
     )
 }
 
@@ -72,16 +71,6 @@ private fun planGroups(
     glances: List<PlanItemUi.Glance>,
     dates: PlanDatesUi,
 ): ImmutableList<PlanGroupUi> {
-    val from = maxOf(dates.today, dates.selected)
-    val comingChores = chores.filter { item -> item.day?.let { it.date >= from } == true }
-    val comingBills = glances
-        .filterIsInstance<PlanItemUi.Bill>()
-        .filter { it.day.date >= from && dates.isAhead(date = it.day.date) }
-        .distinctBy { it.billId }
-    val laterDays = (comingChores.mapNotNull { it.day } + comingBills.map { it.day })
-        .filter { it.date != dates.selected }
-        .distinct()
-        .sortedBy { it.date }
     val chosen = PlanGroupUi(
         day = PlanDayUi(
             date = dates.selected,
@@ -93,13 +82,23 @@ private fun planGroups(
             .filter { it.day?.date == dates.selected }
             .toImmutableList(),
     )
+
+    // Each bill is listed on the next day it is due, not on every one that loaded.
+    val dinners = glances.filterIsInstance<PlanItemUi.Dinner>()
+    val nextBills = glances
+        .filterIsInstance<PlanItemUi.Bill>()
+        .filter { it.day.date >= dates.selected && dates.isAhead(date = it.day.date) }
+        .distinctBy { it.billId }
+    val laterDays = (chores + nextBills)
+        .mapNotNull { it.day }
+        .filter { it.date >= dates.today && it.date > dates.selected }
+        .distinct()
+        .sortedBy { it.date }
     val later = laterDays.map { day ->
         PlanGroupUi(
             day = day,
-            glances = glances
-                .filter { it.day == day && (it !is PlanItemUi.Bill || it in comingBills) }
-                .toImmutableList(),
-            chores = comingChores.filter { it.day == day }.toImmutableList(),
+            glances = (dinners + nextBills).filter { it.day == day }.toImmutableList(),
+            chores = chores.filter { it.day == day }.toImmutableList(),
         )
     }
     return (listOf(chosen) + later).toImmutableList()
@@ -111,7 +110,6 @@ private fun TaskRowUi.toRepeats(
     zone: String,
     today: LocalDate,
     members: List<MemberDomain>,
-    userId: String,
 ): List<PlanItemUi.Repeat> =
     task
         .repeats(
@@ -121,13 +119,11 @@ private fun TaskRowUi.toRepeats(
             activeIds = members.map { it.id }.toSet(),
         )
         .map { repeat ->
-            val assignee = members.firstOrNull { it.id == repeat.assigneeId }
             PlanItemUi.Repeat(
                 taskId = task.id,
                 title = task.title,
                 recurrence = task.recurrence,
-                assignee = assignee,
-                isMine = assignee?.id == userId,
+                assignee = members.firstOrNull { it.id == repeat.assigneeId },
                 day = PlanDayUi(
                     date = repeat.date,
                     daysFromToday = today.daysUntil(repeat.date),

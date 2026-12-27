@@ -50,8 +50,6 @@
     <string name="savings_field_when">Até quando, opcional</string>
     <string name="savings_field_note">Nota, opcional</string>
     <string name="savings_usual_amounts">Valores habituais</string>
-    <string name="savings_when">Quando</string>
-    <string name="savings_pick_date">Escolher uma data</string>
     <string name="savings_no_date">Sem data</string>
     <string name="savings_hint_alone">São cerca de %1$s por mês.</string>
     <string name="savings_hint_shared">São cerca de %1$s por mês, ou %2$s cada se pouparem os %3$s.</string>

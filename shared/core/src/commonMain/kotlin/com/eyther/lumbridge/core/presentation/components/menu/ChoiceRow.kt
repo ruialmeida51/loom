@@ -3,7 +3,6 @@ package com.eyther.lumbridge.core.presentation.components.menu
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import kotlin.String
 
 /** A [MenuRow] for one of a few [choices], with the [selected] one shown and ticked. */
 @Composable

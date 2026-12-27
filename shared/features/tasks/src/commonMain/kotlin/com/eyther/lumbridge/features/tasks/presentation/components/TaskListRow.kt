@@ -97,7 +97,10 @@ internal fun TaskListRow(
                 )
             else
                 // The same room as the circle, so nothing moves while it is being saved.
-                Box(modifier = Modifier.size(TaskCheckSlot), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.size(TaskLeadingSlot),
+                    contentAlignment = Alignment.Center,
+                ) {
                     ActionProgress(size = TaskProgressSize)
                 }
         },
@@ -141,6 +144,5 @@ private fun taskPeopleText(row: TaskRowUi): String? =
         else -> null
     }
 
-private val TaskCheckSlot = 48.dp
 private val TaskProgressSize = 22.dp
 private val TaskAvatarSize = 28.dp

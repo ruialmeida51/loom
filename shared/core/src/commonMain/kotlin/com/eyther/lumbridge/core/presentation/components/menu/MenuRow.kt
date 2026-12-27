@@ -19,8 +19,6 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
-import kotlin.String
 
 private val CaretSize = 18.dp
 
@@ -38,7 +36,6 @@ fun MenuRow(
     value: String? = null,
     description: String? = null,
     glyph: Glyph? = null,
-    glyphTone: LoomTone? = null,
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -51,7 +48,6 @@ fun MenuRow(
         description = description,
         value = value,
         glyph = glyph,
-        glyphTone = glyphTone,
         leading = leading,
         enabled = enabled,
         onClick = { expanded = true },

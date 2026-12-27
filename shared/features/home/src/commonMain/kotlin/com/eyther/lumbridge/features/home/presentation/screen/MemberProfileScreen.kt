@@ -73,6 +73,7 @@ private val RowTileSize = 40.dp // As in the rows of the cards below.
 @Composable
 fun MemberProfileScreen(
     viewModel: MemberProfileScreenViewModelContract,
+    onRefresh: () -> Unit,
     onTasks: () -> Unit,
     feedback: TextResource?,
     onFeedbackDismissed: () -> Unit,
@@ -81,7 +82,10 @@ fun MemberProfileScreen(
     val profile = state.profile
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
-        onRefresh = viewModel::onRetry,
+        onRefresh = {
+            viewModel.onRetry()
+            onRefresh()
+        },
         snackbarHost = {
             SuccessSnackbar(message = feedback, onDismiss = onFeedbackDismissed)
         },

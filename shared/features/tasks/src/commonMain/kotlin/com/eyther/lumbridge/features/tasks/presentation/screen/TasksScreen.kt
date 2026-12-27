@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.tasks.presentation.screen
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -318,7 +317,9 @@ private fun InnerTasksScreen(
                     plan.days.forEach { group ->
                         item(key = "day_${group.day.date}", contentType = "plan_day") {
                             PlanDayHeading(
-                                modifier = Modifier.headsAGroup(),
+                                // The lines under a day bring their own room.
+                                modifier = if (group.glances.isEmpty()) Modifier.headsAGroup()
+                                else Modifier.padding(top = LoomSpacing.section),
                                 group = group,
                                 enabled = !selecting,
                                 onDinner = onDinner,

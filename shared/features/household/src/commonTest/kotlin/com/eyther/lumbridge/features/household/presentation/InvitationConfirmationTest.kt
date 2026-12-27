@@ -263,9 +263,23 @@ class InvitationConfirmationTest {
         model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.REMOVE)
         model.onConfirm()
         runCurrent()
-        assertEquals(RedirectTo.MemberRemoved, model.state.value.redirectTo)
+        assertEquals(RedirectTo.MemberRemoved(memberId = "alex"), model.state.value.redirectTo)
         model.onRedirectHandled()
         assertNull(model.state.value.redirectTo)
+    }
+
+    @Test
+    fun openingAProfileTriesAFailedLoadAgain() = withModel { model, source ->
+        val loaded = source.snapshot.value
+        source.snapshot.value = AppResult.Failure(CommonError.NoConnection())
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        source.snapshot.value = loaded
+        model.onProfileOpened()
+        advanceTimeBy(350)
+        runCurrent()
+        assertNull(model.state.value.loadError)
+        assertTrue(model.state.value.memberRows.any { it.canManage })
     }
 
     @Test

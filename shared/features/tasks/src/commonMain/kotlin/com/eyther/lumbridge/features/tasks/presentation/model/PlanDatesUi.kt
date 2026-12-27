@@ -26,7 +26,7 @@ data class PlanDatesUi(
     // What dinners and bills are asked for, which can hold days that are not on show.
     val loaded: ClosedRange<LocalDate> = first..last
 
-    /** Whether Coming up reaches [date]. */
+    /** Whether a bill due on [date] is close enough to list under a day of its own. */
     fun isAhead(date: LocalDate): Boolean =
         date >= today && (date in calendar || date in weekAhead)
 }

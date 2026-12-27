@@ -162,6 +162,12 @@ class HouseholdDetailsHostViewModel(
         refresh()
     }
 
+    override fun onProfileOpened() {
+        logManager.debug(TAG, "📝 onProfileOpened()")
+
+        if (state.value.loadError != null) refresh()
+    }
+
     private fun refresh() {
         if (state.value.refreshing || state.value.busy) return
         mutableState.update { oldState ->
@@ -439,8 +445,14 @@ class HouseholdDetailsHostViewModel(
                     val exited = target is HouseholdManagementActionUi.Delete ||
                         (target is HouseholdManagementActionUi.MemberChange &&
                             target.action == HouseholdMemberActionDomain.LEAVE)
-                    val removed = target is HouseholdManagementActionUi.MemberChange &&
+                    val removedId = if (
+                        target is HouseholdManagementActionUi.MemberChange &&
                         target.action == HouseholdMemberActionDomain.REMOVE
+                    ) {
+                        target.member.id
+                    } else {
+                        null
+                    }
                     val invitationChanged = target is HouseholdManagementActionUi.InvitationChange
                     val revoked = target is HouseholdManagementActionUi.InvitationChange &&
                         target.revoke
@@ -454,7 +466,7 @@ class HouseholdDetailsHostViewModel(
                             exitExplicit = exited,
                             showInvitation = oldState.showInvitation && !revoked,
                             invitationCopied = false,
-                            redirectTo = if (removed) RedirectTo.MemberRemoved else null,
+                            redirectTo = removedId?.let { RedirectTo.MemberRemoved(memberId = it) },
                             invitation = if (invitationChanged) {
                                 result.value
                             } else {
