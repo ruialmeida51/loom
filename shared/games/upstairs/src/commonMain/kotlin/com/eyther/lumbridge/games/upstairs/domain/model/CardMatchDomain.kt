@@ -17,4 +17,7 @@ enum class CardMatchDomain {
     KINGS_AND_QUEENS,
     FIRST,
     FIRST_FACE,
+    ACES_AND_SMALL_ODDS,
+    TENS_AND_FOURS,
+    GILDED,
 }

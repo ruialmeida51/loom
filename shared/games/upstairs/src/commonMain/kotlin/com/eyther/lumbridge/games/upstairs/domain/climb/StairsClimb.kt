@@ -1,11 +1,15 @@
 package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountedHandDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GoalDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
@@ -33,6 +37,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
         record = record.copy(
             hero = settings.hero,
             bySuit = settings.bySuit,
+            trouble = settings.trouble,
             quick = settings.quick,
         )
     }
@@ -48,7 +53,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
             remember { if (big) plus(GoalDomain.BIG_STAIRS) else this }
         }
         if (after.page is StairsPageDomain.Paid && after.stair == StairsTuning.STAIRS) {
-            remember { plus(GoalDomain.CLIMBS_WON) }
+            remember { won(after) }
         }
         if (after.page is StairsPageDomain.Over) remember { plus(GoalDomain.CLIMBS) }
         return counted
@@ -63,7 +68,48 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
     fun onTreatUsed(treat: TreatDomain, picked: List<Int>) {
         if (treat !in climb.treats || !climb.canUse(treat = treat, picked = picked.size)) return
         climb = climb.used(treat = treat, picked = picked)
-        remember { plus(GoalDomain.TREATS_USED) }
+        remember { usedUp(treat) }
+    }
+
+    /** Starts the stair ahead. */
+    fun onStarted() {
+        if (climb.page !is StairsPageDomain.Choosing) return
+        climb = climb.startStair()
+    }
+
+    fun onParcelBought(parcel: ParcelDomain) {
+        if (!climb.canBuy(parcel)) return
+        climb = climb.bought(parcel)
+        remember { plus(GoalDomain.PARCELS_OPENED).seen(StairsHintDomain.SHOP) }
+    }
+
+    /** Keeps [item] of the open parcel. A treat works on the cards [picked]. */
+    fun onItemKept(item: ParcelItemDomain, picked: List<Int>) {
+        when (val page = climb.page) {
+            is StairsPageDomain.Parcel -> {
+                if (item !in page.items || !climb.canKeep(item, picked = picked.size)) return
+                climb = climb.kept(item = item, parcel = page, picked = picked)
+                if (item is ParcelItemDomain.Treat) remember { usedUp(item.treat) }
+            }
+            else -> Unit
+        }
+    }
+
+    fun onParcelLeft() {
+        when (val page = climb.page) {
+            is StairsPageDomain.Parcel -> climb = climb.left(page)
+            else -> Unit
+        }
+    }
+
+    fun onAlterationBought(alteration: AlterationDomain) {
+        if (climb.shop == null || !climb.canBuy(alteration)) return
+        climb = climb.bought(alteration)
+        remember { plus(GoalDomain.ALTERATIONS).seen(StairsHintDomain.SHOP) }
+    }
+
+    fun onComplained() {
+        if (climb.canComplain) climb = climb.complained()
     }
 
     fun onCollected() {
@@ -73,9 +119,9 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
         }
     }
 
-    fun onCharmBought(charm: CharmDomain) {
-        if (charm !in climb.shop?.charms.orEmpty() || !climb.canBuy(charm)) return
-        climb = climb.bought(charm)
+    fun onCharmBought(offer: CharmOfferDomain) {
+        if (offer !in climb.shop?.charms.orEmpty() || !climb.canBuy(offer)) return
+        climb = climb.bought(offer)
         remember { seen(StairsHintDomain.SHOP) }
     }
 
@@ -87,7 +133,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
 
     fun onPractised(kind: HandKindDomain) {
         val offered = kind in climb.shop?.lessons.orEmpty()
-        if (!offered || !climb.canPay(StairsTuning.LESSON_PRICE)) return
+        if (!offered || !climb.canPay(climb.lessonPrice)) return
         climb = climb.practised(kind)
         remember { seen(StairsHintDomain.SHOP) }
     }
@@ -98,7 +144,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
     }
 
     fun onCharmSold(charm: CharmDomain) {
-        if (!climb.has(charm)) return
+        if (climb.charms.none { it.charm == charm && !it.isStuck }) return
         climb = climb.sold(charm)
         remember { plus(GoalDomain.CHARMS_SOLD) }
     }
@@ -108,7 +154,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
     }
 
     fun onSneaked() {
-        if (climb.shop == null || climb.ahead.isBig) return
+        if (climb.page !is StairsPageDomain.Choosing || climb.here.isBig) return
         climb = climb.sneakedPast()
         remember { plus(GoalDomain.SNEAKS) }
     }
@@ -139,3 +185,6 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
 }
 
 private fun StairsRecordDomain.seen(hint: StairsHintDomain) = copy(hints = hints + hint)
+
+private fun StairsRecordDomain.usedUp(treat: TreatDomain): StairsRecordDomain =
+    plus(if (treat.isGhostly) GoalDomain.GHOST_NOTES else GoalDomain.TREATS_USED)

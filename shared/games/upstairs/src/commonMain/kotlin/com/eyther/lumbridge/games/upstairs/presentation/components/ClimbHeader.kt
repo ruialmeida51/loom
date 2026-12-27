@@ -20,7 +20,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.SoundControl
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.FittingText
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.leave
@@ -32,7 +32,7 @@ internal fun ClimbHeader(
     title: String,
     text: String,
     buttons: Int,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

@@ -1,10 +1,11 @@
 """Draws the pixel art of the games and packs it into one sheet per file.
 
-    python3 tools/pixels/make.py
+    python3 tools/pixels/make.py [cat] [stairs]
 
 A sheet is a picture and a list of what is where in it: name, x, y, width, height, and the point of
 the sprite that goes where it is put. A cat has one more, for whatever is on its head.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -12,10 +13,12 @@ from PIL import Image
 import cat
 import fatima
 import places
+import stairs
 import things
 
 GAMES = Path(__file__).resolve().parents[2] / 'shared' / 'games'
 CAT_FILES = GAMES / 'catrunner/src/commonMain/composeResources/files/pixels'
+STAIRS_FILES = GAMES / 'upstairs/src/commonMain/composeResources/files/pixels'
 EDGE = 1
 
 
@@ -153,8 +156,15 @@ def place_sheet(draw):
     return out + [(f'roof_{n}', im, [(0, 0)]) for n, im in enumerate(parts['roofs'])]
 
 
-if __name__ == '__main__':
+def all_of_cat():
     cards = [(f'card_{place}', card(place, draw()), [(0, 0)]) for place, draw in places.PLACES.items()]
     save(CAT_FILES, 'cat', cat_sheet() + cards)
     for place, draw in places.PLACES.items():
         save(CAT_FILES, place, place_sheet(draw), width=560)
+
+
+SHEETS = {'cat': all_of_cat, 'stairs': lambda: save(STAIRS_FILES, 'stairs', stairs.sheet(), width=1024)}
+
+if __name__ == '__main__':
+    for name in sys.argv[1:] or SHEETS:
+        SHEETS[name]()

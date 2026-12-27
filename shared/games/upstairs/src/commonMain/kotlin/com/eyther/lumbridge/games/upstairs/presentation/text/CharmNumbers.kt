@@ -39,7 +39,11 @@ private fun numbers(rules: CharmRules): Array<String> = when (val effect = rules
     is CharmEffectDomain.AfterStair -> arrayOf(effect.buttons.toString())
     is CharmEffectDomain.WorthMore -> arrayOf(effect.each.toString())
     is CharmEffectDomain.Bends -> arrayOf(effect.amount.toString())
-    is CharmEffectDomain.CopiesNext -> emptyArray()
+    is CharmEffectDomain.HeldAgain -> arrayOf(effect.times.toString())
+    is CharmEffectDomain.MayPractise -> arrayOf(effect.chance.toString())
+    is CharmEffectDomain.BringsTreats -> arrayOf(effect.treats.toString())
+    is CharmEffectDomain.TrimsFaces, is CharmEffectDomain.CopiesNext,
+    is CharmEffectDomain.CopiesFirst -> emptyArray()
 }
 
 // Only what there is some of: points, multiplier, times and buttons.

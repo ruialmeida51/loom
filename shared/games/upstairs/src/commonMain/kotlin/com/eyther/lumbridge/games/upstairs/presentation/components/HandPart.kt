@@ -12,8 +12,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.canSwap
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
@@ -35,7 +36,7 @@ internal fun HandPart(
     counting: CountingGlance?,
     part: Float,
     hints: Set<StairsHintDomain>,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     actions: ClimbActions,
     onOpened: (opened: Opened) -> Unit,
     modifier: Modifier = Modifier,
@@ -80,6 +81,7 @@ internal fun HandPart(
                 modifier = Modifier.matchParentSize(),
                 counting = counting,
                 part = part,
+                target = climb.here.target,
                 sprites = sprites,
                 onSkipped = actions.onSkip,
             )

@@ -16,4 +16,7 @@ enum class GoalDomain {
     CHARMS_SOLD,
     TREATS_USED,
     SNEAKS,
+    PARCELS_OPENED,
+    ALTERATIONS,
+    GHOST_NOTES,
 }

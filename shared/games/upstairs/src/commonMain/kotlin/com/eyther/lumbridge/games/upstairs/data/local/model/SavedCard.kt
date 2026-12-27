@@ -8,5 +8,7 @@ internal data class SavedCard(
     val rank: String,
     val suit: String,
     val trim: String? = null,
+    val finish: String? = null,
+    val wax: String? = null,
     val learned: Int = 0,
 )

@@ -9,7 +9,9 @@ package com.eyther.lumbridge.games.upstairs.domain.model
 data class CardDomain(
     val id: Int,
     val rank: RankDomain,
-    val suit: HeroDomain,
+    val suit: SuitDomain,
     val trim: TrimDomain? = null,
+    val finish: FinishDomain? = null,
+    val wax: WaxDomain? = null,
     val learned: Int = 0,
 )

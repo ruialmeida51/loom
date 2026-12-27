@@ -11,4 +11,9 @@ enum class GrowthEventDomain {
     PRACTICE,
     CARD_GONE,
     CHARM_SOLD,
+    HAND_WITH_TWO_PAIR,
+    TREAT_USED,
+    PARCEL_LEFT,
+    CARD_ADDED,
+    LOOK,
 }

@@ -12,4 +12,8 @@ enum class PerDomain {
     TRIMMED_CARD,
     SNEAK,
     TWENTY_SWAPPED,
+    BUTTON,
+    TIME_KIND_PLAYED,
+    BUTTON_OF_CHARM_WORTH,
+    UNCOMMON_CHARM,
 }

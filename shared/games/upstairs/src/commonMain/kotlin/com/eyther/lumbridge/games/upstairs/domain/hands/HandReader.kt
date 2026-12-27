@@ -4,8 +4,8 @@ import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 
 private const val WHOLE_RUN = 5
 private const val SHORT_RUN = 4
@@ -65,7 +65,7 @@ private fun needed(sight: CardSight) =
 
 /** The cards of the largest suit, or none when there are too few. */
 private fun sameSuit(cards: List<CardDomain>, sight: CardSight): List<CardDomain> {
-    val largest = HeroDomain.entries
+    val largest = SuitDomain.entries
         .map { suit -> cards.filter { sight.isSuit(card = it, suit = suit) } }
         .maxBy { it.size }
     return if (largest.size >= needed(sight)) largest else emptyList()

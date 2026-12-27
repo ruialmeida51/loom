@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.upstairs.domain
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.upstairs.domain.StairsBot.Skill
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
+import com.eyther.lumbridge.games.upstairs.domain.climb.alterationPrice
 import com.eyther.lumbridge.games.upstairs.domain.climb.bought
 import com.eyther.lumbridge.games.upstairs.domain.climb.canPay
 import com.eyther.lumbridge.games.upstairs.domain.climb.drawn
@@ -17,6 +18,7 @@ import com.eyther.lumbridge.games.upstairs.domain.climb.worth
 import com.eyther.lumbridge.games.upstairs.domain.hands.readHand
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmEffectDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GrowthEventDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.PerDomain
@@ -40,6 +42,8 @@ internal class Shopper(
         for (charm in dice.shuffle(shop.charms)) stairs.onCharmBought(charm)
         for (treat in shop.treats) stairs.onTreatBought(treat)
         for (kind in shop.lessons) stairs.onPractised(kind)
+        for (alteration in climb.onSale) stairs.onAlterationBought(alteration)
+        buyParcel(kept = 0)
     }
 
     private fun buySensibly() {
@@ -52,6 +56,8 @@ internal class Shopper(
             stairs.onLookedAgain()
             while (buyOneCharm()) Unit
         }
+        buyAlteration(kept = 5)
+        buyParcel(kept = 15)
     }
 
     // Keeps enough for the interest, and turns the table over with the rest.
@@ -61,11 +67,30 @@ internal class Shopper(
             while (buyOneCharm()) Unit
             buyLessons()
             val kept = (climb.stair * 2).coerceAtMost(MOST_KEPT)
-            if (climb.buttons - climb.lookPrice < kept) return
+            buyAlteration(kept = kept / 2)
+            if (climb.buttons - climb.lookPrice < kept) {
+                buyParcel(kept)
+                return
+            }
             climb.shop?.treats.orEmpty().forEach {
                 if (climb.buttons >= kept) stairs.onTreatBought(it)
             }
         }
+    }
+
+    private fun buyAlteration(kept: Int) {
+        for (alteration in climb.onSale) {
+            if (climb.buttons - climb.alterationPrice >= kept) {
+                stairs.onAlterationBought(alteration)
+            }
+        }
+    }
+
+    // One at the end, as it closes the table until it is unpacked.
+    private fun buyParcel(kept: Int) {
+        climb.shop?.parcels.orEmpty()
+            .firstOrNull { climb.buttons - climb.price(it) >= kept }
+            ?.let(stairs::onParcelBought)
     }
 
     private fun buyLessons() {
@@ -82,20 +107,20 @@ internal class Shopper(
         val worst = if (climb.charms.size < climb.places) {
             null
         } else {
-            climb.charms.map { it.charm }.maxByOrNull { climb.without(it).value() }
+            climb.charms.filter { !it.isStuck }.map { it.charm }.maxByOrNull { climb.without(it).value() }
         }
         val room = if (worst == null) climb else climb.without(worst)
         val refund = worst?.let { gone -> climb.charms.first { it.charm == gone }.worth } ?: 0
-        val best = charms.filter { climb.canPay(it.price - refund) }
+        val best = charms.filter { climb.canPay(climb.price(it) - refund) }
             .maxByOrNull { room.with(it).value() } ?: return false
         val better = room.with(best).value()
         if (better < now * if (worst == null) 1.02 else BETTER) return false
         if (worst != null) stairs.onCharmSold(worst)
         stairs.onCharmBought(best)
-        return climb.has(best)
+        return climb.has(best.charm)
     }
 
-    private fun ClimbDomain.with(charm: CharmDomain) = bought(charm)
+    private fun ClimbDomain.with(offer: CharmOfferDomain) = bought(offer)
 
     private fun ClimbDomain.without(charm: CharmDomain) =
         copy(charms = charms.filterNot { it.charm == charm })
@@ -131,6 +156,8 @@ internal class Shopper(
             is CharmEffectDomain.Bends -> 0.12
             is CharmEffectDomain.WorthMore -> 0.05
             is CharmEffectDomain.Teaches -> 0.3
+            is CharmEffectDomain.BringsTreats, is CharmEffectDomain.MayPractise,
+            is CharmEffectDomain.TrimsFaces -> 0.15
             else -> 0.0
         }
 

@@ -29,20 +29,23 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CountStepDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GainDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
 import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
+import com.eyther.lumbridge.games.upstairs.generated.resources.fairness
 import com.eyther.lumbridge.games.upstairs.generated.resources.said
 import com.eyther.lumbridge.games.upstairs.generated.resources.skip
 import com.eyther.lumbridge.games.upstairs.generated.resources.total_spoken
@@ -66,7 +69,8 @@ private val LargestCard = 72.dp
 internal fun CountingBoard(
     counting: CountingGlance,
     part: Float,
-    sprites: SpriteSheet,
+    target: WholeNumber,
+    sprites: PixelSheet,
     onSkipped: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,6 +96,7 @@ internal fun CountingBoard(
         ) {
             PlayedCards(counting = counting, sprites = sprites)
             ValueBoxes(
+                strength = if (counting.isTotalled) part.coerceAtMost(1f) else step.partOf(target),
                 points = step?.let { bigNumber(it.points) } ?: "0",
                 multiplier = step?.let { hundredths(it.multiplier) } ?: "0",
             )
@@ -100,11 +105,12 @@ internal fun CountingBoard(
             } else {
                 val said = when (source) {
                     is CountSourceDomain.Charm -> stringResource(source.charm.words.name)
+                    is CountSourceDomain.Fairness -> stringResource(Res.string.fairness)
                     is CountSourceDomain.Rule -> stringResource(source.rule.words.name)
                     else -> kind
                 }
                 Said(
-                    text = if (step == null || source is CountSourceDomain.Hand) {
+                    text = if (step == null || step.gain == GainDomain()) {
                         said
                     } else {
                         stringResource(Res.string.said, said, wholeGain(step.gain))
@@ -117,7 +123,7 @@ internal fun CountingBoard(
 }
 
 @Composable
-private fun PlayedCards(counting: CountingGlance, sprites: SpriteSheet) {
+private fun PlayedCards(counting: CountingGlance, sprites: PixelSheet) {
     val gains = counting.gains
     val source = counting.step?.source
     val now = when (source) {
@@ -150,7 +156,7 @@ private fun PlayedCard(
     gain: GainDomain?,
     lit: Boolean,
     counts: Boolean,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
 ) {
     val jump by animateFloatAsState(
         targetValue = if (lit) 1f else 0f,
@@ -235,3 +241,7 @@ private val CountingGlance.gains: Map<Int, GainDomain>
             else -> null
         }
     }.toMap()
+
+// How much of the stair the hand would take if it ended here.
+private fun CountStepDomain?.partOf(target: WholeNumber): Float =
+    if (this == null) 0f else (points * multiplier / WHOLE).partOf(target).coerceIn(0f, 1f)

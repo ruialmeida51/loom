@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.GrowthEventDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandNeedDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.PerDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 
 // What every charm does, with its numbers. Its words are filled in from here.
 val CharmDomain.rules: CharmRules get() = Catalogue.getValue(this)
@@ -134,6 +135,64 @@ private fun rulesOf(charm: CharmDomain): CharmRules = when (charm) {
     CharmDomain.SLEEPING_DUKE -> odd(each(CardMatchDomain.KINGS_AND_QUEENS, times = 200))
     CharmDomain.LODGER -> odd(hand(per = PerDomain.TWENTY_SWAPPED, times = 200))
     CharmDomain.LARGE_FRIEND -> odd(CharmEffectDomain.CountAgain(CardMatchDomain.ANY))
+    CharmDomain.UMBRELLA -> common(hand(HandNeedDomain.TWO_PAIR, points = 80))
+    CharmDomain.BRAID -> common(hand(HandNeedDomain.TWO_PAIR, multiplier = 10))
+    CharmDomain.NUTCRACKER -> common(hand(HandNeedDomain.THREE_ALIKE, points = 100))
+    CharmDomain.KITE -> common(hand(HandNeedDomain.A_STRAIGHT, multiplier = 12))
+    CharmDomain.PAINTBOX -> common(hand(HandNeedDomain.A_FLUSH, multiplier = 10))
+    CharmDomain.LIPSTICK -> common(each(CardMatchDomain.FACES, multiplier = 5))
+    CharmDomain.TELEPHONE ->
+        common(each(CardMatchDomain.TENS_AND_FOURS, points = 10, multiplier = 4))
+    CharmDomain.BANANA -> common(effect = hand(multiplier = 15), breaks = 6)
+    CharmDomain.CASH_TIN ->
+        common(hand(per = PerDomain.BUTTON_OF_CHARM_WORTH, multiplier = 1))
+    CharmDomain.DIARY -> common(hand(per = PerDomain.TIME_KIND_PLAYED, multiplier = 1))
+    CharmDomain.FORTUNE_COOKIE -> common(
+        effect = hand(per = PerDomain.GROWN, multiplier = 1),
+        GrowthDomain(on = GrowthEventDomain.TREAT_USED, by = 1),
+    )
+    CharmDomain.RETURN_STAMP -> common(
+        effect = hand(per = PerDomain.GROWN, multiplier = 3),
+        GrowthDomain(on = GrowthEventDomain.PARCEL_LEFT, by = 1),
+    )
+    CharmDomain.SNAIL -> uncommon(each(CardMatchDomain.ACES_AND_SMALL_ODDS, multiplier = 8))
+    CharmDomain.THORN -> uncommon(each(CardMatchDomain.MOSS, points = 50))
+    CharmDomain.TEASPOON -> uncommon(each(CardMatchDomain.PIP, multiplier = 7))
+    CharmDomain.PRISM -> uncommon(each(CardMatchDomain.WICK, buttons = 1))
+    CharmDomain.DOORSTOP -> uncommon(each(CardMatchDomain.BRAM, times = 150, chance = 2))
+    CharmDomain.NOODLES -> uncommon(
+        effect = hand(per = PerDomain.GROWN, times = 101),
+        GrowthDomain(on = GrowthEventDomain.SWAP, by = -5),
+        starts = 100,
+        crumbles = true,
+    )
+    CharmDomain.ALBUM -> uncommon(
+        effect = hand(per = PerDomain.GROWN, times = 125),
+        GrowthDomain(on = GrowthEventDomain.CARD_ADDED, by = 1),
+    )
+    CharmDomain.TROUSERS -> uncommon(
+        effect = hand(per = PerDomain.GROWN, multiplier = 2),
+        GrowthDomain(on = GrowthEventDomain.HAND_WITH_TWO_PAIR, by = 1),
+    )
+    CharmDomain.SAFE -> uncommon(hand(per = PerDomain.BUTTON, points = 2))
+    CharmDomain.SODA -> uncommon(
+        effect = CharmEffectDomain.CountAgain(CardMatchDomain.ANY),
+        GrowthDomain(on = GrowthEventDomain.HAND, by = -1),
+        starts = 10,
+        crumbles = true,
+    )
+    CharmDomain.TELESCOPE -> uncommon(CharmEffectDomain.MayPractise(chance = 4))
+    CharmDomain.TIARA -> uncommon(CharmEffectDomain.TrimsFaces(TrimDomain.GILDED))
+    CharmDomain.RECEIPT -> uncommon(each(CardMatchDomain.GILDED, buttons = 3))
+    CharmDomain.ROCKING_HORSE -> uncommon(CharmEffectDomain.HeldAgain(times = 1))
+    CharmDomain.TEA_TROLLEY -> uncommon(CharmEffectDomain.BringsTreats(treats = 1))
+    CharmDomain.DISCO_BALL -> uncommon(
+        effect = hand(per = PerDomain.GROWN, multiplier = 2),
+        GrowthDomain(on = GrowthEventDomain.LOOK, by = 1),
+    )
+    CharmDomain.SCOREBOARD -> rare(hand(per = PerDomain.UNCOMMON_CHARM, times = 150))
+    CharmDomain.PERISCOPE -> rare(CharmEffectDomain.CopiesFirst)
+    CharmDomain.SCHOOLBAG -> rare(bends(BendDomain.FREE_LESSONS))
 }
 
 private fun common(
@@ -141,23 +200,27 @@ private fun common(
     vararg growth: GrowthDomain,
     starts: Int = 0,
     crumbles: Boolean = false,
+    breaks: Int = 0,
 ) = CharmRules(
     rarity = RarityDomain.COMMON,
     effect = effect,
     growth = growth.toList(),
     starts = starts,
     crumbles = crumbles,
+    breaks = breaks,
 )
 
 private fun uncommon(
     effect: CharmEffectDomain,
     vararg growth: GrowthDomain,
     starts: Int = 0,
+    crumbles: Boolean = false,
 ) = CharmRules(
     rarity = RarityDomain.UNCOMMON,
     effect = effect,
     growth = growth.toList(),
     starts = starts,
+    crumbles = crumbles,
 )
 
 private fun rare(effect: CharmEffectDomain) =

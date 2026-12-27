@@ -44,4 +44,19 @@ sealed interface CharmEffectDomain {
 
     /** Does whatever the charm after it does. */
     data object CopiesNext : CharmEffectDomain
+
+    /** Does whatever the very first charm does. */
+    data object CopiesFirst : CharmEffectDomain
+
+    /** Whatever held cards do, they do [times] more. */
+    data class HeldAgain(val times: Int) : CharmEffectDomain
+
+    /** One time out of [chance], the kind of hand being played is practised for good. */
+    data class MayPractise(val chance: Int) : CharmEffectDomain
+
+    /** Every face that is counted is trimmed like this from then on. */
+    data class TrimsFaces(val trim: TrimDomain) : CharmEffectDomain
+
+    /** Leaves this many treats at the start of a stair, as far as there is room. */
+    data class BringsTreats(val treats: Int) : CharmEffectDomain
 }

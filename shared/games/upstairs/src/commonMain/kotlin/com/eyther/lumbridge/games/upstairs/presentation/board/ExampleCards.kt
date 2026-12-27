@@ -2,16 +2,16 @@ package com.eyther.lumbridge.games.upstairs.presentation.board
 
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 
 private const val CARDS = 5
 private val Suits = listOf(
-    HeroDomain.PIP,
-    HeroDomain.MOSS,
-    HeroDomain.WICK,
-    HeroDomain.BRAM,
-    HeroDomain.PIP,
+    SuitDomain.PIP,
+    SuitDomain.MOSS,
+    SuitDomain.WICK,
+    SuitDomain.BRAM,
+    SuitDomain.PIP,
 )
 
 /** Five cards that make a kind of hand, the ones that count first. */
@@ -45,7 +45,7 @@ private fun example(
         CardDomain(
             id = index,
             rank = RankDomain.entries.first { it.place == place },
-            suit = if (oneSuit) HeroDomain.MOSS else Suits[index],
+            suit = if (oneSuit) SuitDomain.MOSS else Suits[index],
         )
     },
     counts = counts,

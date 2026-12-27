@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.handInOrder
 import com.eyther.lumbridge.games.upstairs.domain.climb.isHidden
 import com.eyther.lumbridge.games.upstairs.domain.climb.isIgnored
@@ -56,7 +56,7 @@ internal fun HeldCards(
     bySuit: Boolean,
     picked: Set<Int>,
     suggested: Set<Int>,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPicked: (id: Int) -> Unit,
     onExplained: (card: CardDomain) -> Unit,
     modifier: Modifier = Modifier,
@@ -102,7 +102,7 @@ private fun HeldCard(
     suggested: Boolean,
     hidden: Boolean,
     ignored: Boolean,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPicked: () -> Unit,
     onExplained: () -> Unit,
 ) {

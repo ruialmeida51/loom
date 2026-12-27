@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The Cat Did It is made again, in pixel art. A run stays in one place, jumps are smoother, and everything that hurts looks the part and warns you first.
+- Up the Stairs is much bigger: parcels to open, alterations to the house, ghost notes, 31 new charms, four new heroes and eight levels of trouble. It is in pixel art too.
 
 ## [4.0.40] - 2026-12-27
 

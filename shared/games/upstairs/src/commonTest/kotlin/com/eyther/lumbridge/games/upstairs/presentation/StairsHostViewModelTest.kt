@@ -127,6 +127,7 @@ class StairsHostViewModelTest {
                 .also { store.put("stairs", it) }
             advanceUntilIdle()
             viewModel.onClimbStarted()
+            viewModel.onStarted()
             advanceUntilIdle()
             play(viewModel)
         } finally {

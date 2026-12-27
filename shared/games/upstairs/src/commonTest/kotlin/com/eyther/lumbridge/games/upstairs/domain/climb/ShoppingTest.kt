@@ -2,10 +2,9 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.ShortcutDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.with
 import kotlin.test.Test
@@ -24,8 +23,8 @@ class ShoppingTest {
                 .with(CharmDomain.CANDLE, CharmDomain.JAM)
             val shop = checkNotNull(climb.opened().shop)
 
-            assertEquals(StairsTuning.CHARMS_FOR_SALE, shop.charms.distinct().size)
-            assertTrue(shop.charms.none { it in locked || climb.has(it) })
+            assertEquals(StairsTuning.CHARMS_FOR_SALE, shop.charms.map { it.charm }.distinct().size)
+            assertTrue(shop.charms.none { it.charm in locked || climb.has(it.charm) })
             assertEquals(StairsTuning.TREATS_FOR_SALE, shop.treats.distinct().size)
             assertEquals(StairsTuning.LESSONS_FOR_SALE, shop.lessons.distinct().size)
             assertTrue(shop.lessons.none { it.secret })
@@ -38,7 +37,7 @@ class ShoppingTest {
         for (seed in 1..200) {
             val climb = newClimb(hero = HeroDomain.MOSS, seed = seed)
             val table = checkNotNull(climb.opened().shop).charms
-            val other = CharmDomain.entries.first { it !in table }
+            val other = CharmDomain.entries.first { charm -> table.none { it.charm == charm } }
 
             val owner = climb.with(other)
             assertEquals(table, checkNotNull(owner.opened().shop).charms)
@@ -51,31 +50,32 @@ class ShoppingTest {
         val first = stairs.climb.shop
 
         stairs.onLookedAgain()
-        assertEquals(16, stairs.climb.buttons)
+        assertEquals(15, stairs.climb.buttons)
         assertNotEquals(first, stairs.climb.shop)
         stairs.onLookedAgain()
-        assertEquals(11, stairs.climb.buttons)
+        assertEquals(9, stairs.climb.buttons)
         stairs.onLookedAgain()
         stairs.onLookedAgain()
-        assertEquals(5, stairs.climb.buttons)
+        assertEquals(2, stairs.climb.buttons)
     }
 
     @Test
     fun whatIsBoughtIsGoneFromTheTable() {
         val stairs = shopping(buttons = 60)
-        val shop = checkNotNull(stairs.climb.shop)
-        val charm = shop.charms.first()
+        val before = stairs.climb
+        val shop = checkNotNull(before.shop)
+        val offer = shop.charms.first()
         val kind = shop.lessons.first()
 
-        stairs.onCharmBought(charm)
+        stairs.onCharmBought(offer)
         stairs.onTreatBought(shop.treats.first())
         stairs.onPractised(kind)
 
         val after = stairs.climb
-        val cost = charm.price + StairsTuning.TREAT_PRICE + StairsTuning.LESSON_PRICE
+        val cost = before.price(offer) + StairsTuning.TREAT_PRICE + StairsTuning.LESSON_PRICE
         assertEquals(60 - cost, after.buttons)
         assertEquals(shop.charms.drop(1), after.shop?.charms)
-        assertTrue(after.has(charm))
+        assertTrue(after.has(offer.charm))
         assertEquals(2, after.level(kind))
         assertEquals(shop.treats.take(1), after.treats)
     }
@@ -97,14 +97,14 @@ class ShoppingTest {
             CharmDomain.DUCK,
             CharmDomain.KEY,
         )
-        assertFalse(full.canBuy(CharmDomain.THIMBLE))
+        assertFalse(full.canBuy(CharmOfferDomain(CharmDomain.THIMBLE)))
     }
 
     @Test
     fun whatMultipliesGoesLastByItself() {
         val climb = newClimb(hero = HeroDomain.MOSS, seed = 1).copy(buttons = 99).opened()
-            .bought(CharmDomain.TWO_SHEETS)
-            .bought(CharmDomain.WOODEN_SPOON)
+            .bought(CharmOfferDomain(CharmDomain.TWO_SHEETS))
+            .bought(CharmOfferDomain(CharmDomain.WOODEN_SPOON))
 
         assertEquals(
             listOf(CharmDomain.WOODEN_SPOON, CharmDomain.TWO_SHEETS),
@@ -127,31 +127,10 @@ class ShoppingTest {
     }
 
     @Test
-    fun everyWayAroundAStairLeadsSomewhere() {
-        val found = mutableSetOf<ShortcutDomain>()
-        for (seed in 1..60) {
-            val before = newClimb(hero = HeroDomain.MOSS, seed = seed).opened()
-            val shortcut = checkNotNull(before.shortcut(before.ahead))
-            val after = before.sneakedPast()
-            found += shortcut
-
-            assertEquals(before.stair + 1, after.stair)
-            assertEquals(1, after.sneaks)
-            when (shortcut) {
-                ShortcutDomain.BUTTONS -> assertEquals(before.buttons + 6, after.buttons)
-                ShortcutDomain.CHARM -> assertEquals(1, after.charms.size)
-                ShortcutDomain.PRACTICE -> assertEquals(3, after.level(HandKindDomain.PAIR))
-                ShortcutDomain.TREATS -> assertEquals(2, after.treats.size)
-            }
-        }
-        assertEquals(ShortcutDomain.entries.toSet(), found)
-    }
-
-    @Test
     fun nobodySneaksPastABigStair() {
         val stairs = StairsClimb(
             record = StairsRecordDomain(),
-            climb = newClimb(hero = HeroDomain.MOSS, seed = 1).copy(stair = 2).opened(),
+            climb = newClimb(hero = HeroDomain.MOSS, seed = 1).copy(stair = 3),
         )
         val before = stairs.climb
 

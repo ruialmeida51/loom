@@ -13,6 +13,8 @@ internal data class SavedStairs(
     val hints: List<String> = emptyList(),
     val todaysDate: String? = null,
     val todaysStairs: Int = 0,
+    val trouble: String? = null,
+    val tops: Map<String, String> = emptyMap(),
     val bySuit: Boolean = false,
     val quick: Boolean = false,
     val climbNow: SavedClimb? = null,

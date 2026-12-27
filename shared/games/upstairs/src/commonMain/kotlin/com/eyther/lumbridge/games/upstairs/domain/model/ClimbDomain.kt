@@ -19,6 +19,13 @@ import kotlinx.datetime.LocalDate
  * @param ignored the suit that does not count now.
  * @param locked charms nobody has found yet, so they are never for sale.
  * @param sneaks how many stairs were sneaked past.
+ * @param alterations building work done so far.
+ * @param onSale the alterations that can be had on this floor.
+ * @param waiting what was found on the way and has not had its moment yet.
+ * @param cardsLost how many fewer cards are held for the rest of the climb.
+ * @param cardsMore how many more are held on this stair alone.
+ * @param rulesPassed how many rules the big stair of this floor has had before.
+ * @param lastTreat the treat that was used before.
  * @param day null unless it is the climb of that day.
  */
 data class ClimbDomain(
@@ -41,14 +48,22 @@ data class ClimbDomain(
     val played: Map<HandKindDomain, Int> = emptyMap(),
     val playedHere: List<HandKindDomain> = emptyList(),
     val napping: List<CharmDomain> = emptyList(),
-    val ignored: HeroDomain? = null,
+    val ignored: SuitDomain? = null,
     val locked: Set<CharmDomain> = emptySet(),
     val swappedAway: Int = 0,
     val sneaks: Int = 0,
+    val trouble: TroubleDomain = TroubleDomain.NONE,
+    val alterations: Set<AlterationDomain> = emptySet(),
+    val onSale: List<AlterationDomain> = emptyList(),
+    val waiting: List<ShortcutDomain> = emptyList(),
+    val cardsLost: Int = 0,
+    val cardsMore: Int = 0,
+    val rulesPassed: Int = 0,
+    val lastTreat: TreatDomain? = null,
     val bestHand: WholeNumber = WholeNumber.Zero,
     val endless: Boolean = false,
     val day: LocalDate? = null,
-    val page: StairsPageDomain = StairsPageDomain.Playing,
+    val page: StairsPageDomain = StairsPageDomain.Choosing,
 ) {
     val handsPlayed: Int get() = played.values.sum()
 
@@ -57,4 +72,6 @@ data class ClimbDomain(
     fun card(id: Int): CardDomain = deck.first { it.id == id }
 
     fun has(charm: CharmDomain): Boolean = charms.any { it.charm == charm }
+
+    fun has(alteration: AlterationDomain): Boolean = alteration in alterations
 }

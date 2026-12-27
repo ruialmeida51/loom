@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -297,7 +298,18 @@ class GamesUiTest {
             PlatformStorage.put(key = STAIRS_KEY, value = null)
             openStairs(theme = "LIGHT")
             capture("games-stairs-menu")
+            onNodeWithTag("stairs_hero").performScrollTo().performClick()
+            awaitTag("stairs_hero_duke")
+            capture("games-stairs-heroes")
+            onNodeWithTag("stairs_close").performClick()
+            onNodeWithTag("stairs_trouble").performScrollTo().performClick()
+            awaitTag("stairs_trouble_none")
+            capture("games-stairs-trouble")
+            onNodeWithTag("stairs_close").performClick()
             onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_start")
+            capture("games-stairs-floor")
+            onNodeWithTag("stairs_start").performClick()
             awaitTag("stairs_hand")
             mainClock.advanceTimeBy(800)
             capture("games-stairs-first-hand")
@@ -367,9 +379,31 @@ class GamesUiTest {
             awaitTag("stairs_charm_wooden_spoon")
             capture("games-stairs-shop-bought")
             onNodeWithTag("stairs_go_up").performClick()
+            awaitTag("stairs_start")
+            capture("games-stairs-floor-big")
+            onNodeWithTag("stairs_start").performClick()
             awaitTag("stairs_rule")
             mainClock.advanceTimeBy(800)
             capture("games-stairs-big")
+        }
+
+    @Test
+    fun upTheStairsUnpacksAParcel() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STAIRS_KEY, value = StairsSaves.parcel())
+            openStairs(theme = "DARK")
+            onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_parcel")
+            onNodeWithTag("stairs_item_0").performClick()
+            onNodeWithTag("stairs_keep").assertIsNotEnabled()
+            onNodeWithTag("stairs_close").performClick()
+            onNodeWithTag("stairs_card_31").performClick()
+            capture("games-stairs-parcel")
+            onNodeWithTag("stairs_item_0").performClick()
+            capture("games-stairs-parcel-item")
+            onNodeWithTag("stairs_keep").performClick()
+            onNodeWithTag("stairs_leave_parcel").performClick()
+            awaitTag("stairs_shop")
         }
 
     @Test
@@ -384,7 +418,7 @@ class GamesUiTest {
             awaitTag("stairs_again")
             capture("games-stairs-over")
             onNodeWithTag("stairs_again").performClick()
-            awaitTag("stairs_hand")
+            awaitTag("stairs_start")
         }
 
     @Test
@@ -415,6 +449,9 @@ class GamesUiTest {
                 awaitTag("stairs_shop")
                 capture("games-stairs-shop-pt")
                 onNodeWithTag("stairs_go_up").performClick()
+                awaitTag("stairs_start")
+                capture("games-stairs-floor-pt")
+                onNodeWithTag("stairs_start").performClick()
                 awaitTag("stairs_rule")
                 onNodeWithTag("stairs_hands").performClick()
                 awaitTag("stairs_hands_sheet")

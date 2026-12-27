@@ -2,7 +2,9 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
+import com.eyther.lumbridge.games.upstairs.domain.dealtClimb
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
@@ -25,7 +27,7 @@ class PlayingStairTest {
 
     @Test
     fun aHandFillsUpAgainAndNothingIsDealtTwice() {
-        val start = newClimb(hero = HeroDomain.MOSS, seed = 3)
+        val start = dealtClimb(hero = HeroDomain.MOSS, seed = 3)
         val after = start.swapped(start.hand.take(5))
 
         assertEquals(StairsTuning.HAND_SIZE, after.hand.size)
@@ -71,7 +73,7 @@ class PlayingStairTest {
 
     @Test
     fun guardsChangeWhatThereIsToPlayWith() {
-        val climb = newClimb(hero = HeroDomain.MOSS, seed = 11)
+        val climb = dealtClimb(hero = HeroDomain.MOSS, seed = 11)
 
         assertEquals(0, climb.on(RuleDomain.NO_SWAPS).swaps)
         assertEquals(2, climb.on(RuleDomain.TWO_HANDS).hands)
@@ -104,7 +106,7 @@ class PlayingStairTest {
     @Test
     fun charmsNapOneAfterTheOther() {
         val charms = arrayOf(CharmDomain.CANDLE, CharmDomain.JAM, CharmDomain.TOOTH)
-        val climb = newClimb(hero = HeroDomain.MOSS, seed = 11).with(*charms)
+        val climb = dealtClimb(hero = HeroDomain.MOSS, seed = 11).with(*charms)
 
         assertEquals(1, climb.on(RuleDomain.CHARM_NAPS).napping.size)
         assertEquals(2, climb.on(RuleDomain.CHARMS_NAP).napping.size)
@@ -113,7 +115,7 @@ class PlayingStairTest {
 
     @Test
     fun theLandlordChangesHisMind() {
-        var climb = newClimb(hero = HeroDomain.MOSS, seed = 11).on(RuleDomain.SUIT_CHANGES)
+        var climb = dealtClimb(hero = HeroDomain.MOSS, seed = 11).on(RuleDomain.SUIT_CHANGES)
         repeat(3) {
             val next = climb.copy(hands = 5).playedFirst(1).first
             assertNotEquals(climb.ignored, next.ignored)
@@ -143,7 +145,7 @@ class PlayingStairTest {
     fun aTapThatComesTooLateDoesNoHarm() {
         val stairs = StairsClimb(
             record = StairsRecordDomain(),
-            climb = newClimb(hero = HeroDomain.MOSS, seed = 3),
+            climb = dealtClimb(hero = HeroDomain.MOSS, seed = 3),
         )
         val before = stairs.climb
 
@@ -152,7 +154,10 @@ class PlayingStairTest {
         assertNull(stairs.onPlayed(before.pile.take(1)))
         stairs.onWentUp()
         stairs.onCollected()
-        stairs.onCharmBought(CharmDomain.CANDLE)
+        stairs.onCharmBought(CharmOfferDomain(CharmDomain.CANDLE))
+        stairs.onStarted()
+        stairs.onParcelLeft()
+        stairs.onComplained()
         stairs.onSneaked()
         stairs.onKeptGoing()
 

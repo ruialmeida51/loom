@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 
 private val PageWidth = 480.dp
 
@@ -35,6 +36,7 @@ private val PageWidth = 480.dp
  */
 @Composable
 internal fun HousePage(
+    sprites: PixelSheet,
     modifier: Modifier = Modifier,
     centred: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
@@ -43,7 +45,7 @@ internal fun HousePage(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .houseWall()
+            .houseWall(sprites)
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter,
     ) {

@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.presentation.board.example
 
@@ -15,7 +15,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.board.example
 @Composable
 internal fun ExampleHand(
     kind: HandKindDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     modifier: Modifier = Modifier,
     width: Dp = 34.dp,
 ) {

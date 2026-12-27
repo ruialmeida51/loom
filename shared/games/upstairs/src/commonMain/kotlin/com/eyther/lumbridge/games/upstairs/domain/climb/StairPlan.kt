@@ -1,12 +1,14 @@
 package com.eyther.lumbridge.games.upstairs.domain.climb
 
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GuardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ShortcutDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
 import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 import com.eyther.lumbridge.games.upstairs.domain.number.wholeNumber
@@ -14,19 +16,28 @@ import com.eyther.lumbridge.games.upstairs.domain.number.wholeNumber
 /** The lowest floor is 0. */
 fun floorOf(stair: Int): Int = (stair - 1) / StairsTuning.STAIRS_PER_FLOOR
 
-/** What waits on stair [number] of the climb with this [seed], where [rules] may count or not. */
-fun stairAt(seed: Int, number: Int, rules: Boolean = true): StairDomain {
+/** What waits on stair [number] of the climb with this [seed]. */
+fun stairAt(seed: Int, number: Int, terms: StairTerms = StairTerms()): StairDomain {
     val step = (number - 1) % StairsTuning.STAIRS_PER_FLOOR
     val big = step == StairsTuning.STAIRS_PER_FLOOR - 1
-    val rule = if (big) ruleOf(seed = seed, floor = floorOf(number)) else null
-    val part = if (rule != null && rules) StairsTuning.targetPart(rule) else WHOLE
-    val target = floorTarget(floorOf(number)) * StairsTuning.StepParts[step] / WHOLE
+    val rule = if (big) {
+        ruleOf(seed = seed, floor = floorOf(number), passed = terms.rulesPassed)
+    } else {
+        null
+    }
+    val part = if (rule != null && terms.hasRules) StairsTuning.targetPart(rule) else WHOLE
+    val floor = floorTarget(floor = floorOf(number) - terms.floorsDug, trouble = terms.trouble)
+    val target = floor * StairsTuning.StepParts[step] / WHOLE
     return StairDomain(
         number = number,
         guard = GuardDomain.entries[(number - 1) % GuardDomain.entries.size],
         rule = rule,
-        target = target * part / WHOLE,
-        pay = StairsTuning.StairPay[step],
+        target = target * (if (terms.isFair) StairsTuning.FAIR_FACTOR else 1) * part / WHOLE,
+        pay = if (step == 0 && terms.trouble >= TroubleDomain.STINGY) {
+            0
+        } else {
+            StairsTuning.StairPay[step]
+        },
     )
 }
 
@@ -35,8 +46,11 @@ val ClimbDomain.here: StairDomain get() = stairOf(number = stair)
 // The one after this.
 val ClimbDomain.ahead: StairDomain get() = stairOf(number = stair + 1)
 
-private fun ClimbDomain.stairOf(number: Int): StairDomain =
-    stairAt(seed = seed, number = number, rules = !hasNoRules)
+/** The three stairs of the floor the climb is on, the lowest first. */
+fun ClimbDomain.floor(): List<StairDomain> {
+    val first = floorOf(stair) * StairsTuning.STAIRS_PER_FLOOR + 1
+    return List(StairsTuning.STAIRS_PER_FLOOR) { step -> stairOf(number = first + step) }
+}
 
 // Whether a charm keeps every rule away, and with it what the rule asks for.
 val ClimbDomain.hasNoRules: Boolean get() = bends(BendDomain.NO_RULES)
@@ -51,8 +65,20 @@ fun ClimbDomain.shortcut(ahead: StairDomain): ShortcutDomain? = if (ahead.isBig)
     dice(seed = seed, chance = Chance.SHORTCUT, stair = ahead.number).pick(ShortcutDomain.entries)
 }
 
+private fun ClimbDomain.stairOf(number: Int): StairDomain = stairAt(
+    seed = seed,
+    number = number,
+    terms = StairTerms(
+        hasRules = !hasNoRules,
+        rulesPassed = if (floorOf(number) == floorOf(stair)) rulesPassed else 0,
+        floorsDug = alterations.count { it in Digging },
+        trouble = trouble,
+        isFair = StairsTuning.hero(hero).isFair,
+    ),
+)
+
 // Every rule comes once before any comes again.
-private fun ruleOf(seed: Int, floor: Int): RuleDomain {
+private fun ruleOf(seed: Int, floor: Int, passed: Int): RuleDomain {
     val house = floor / StairsTuning.FLOORS
     val last = floor % StairsTuning.FLOORS == StairsTuning.FLOORS - 1
     val rules = RuleDomain.entries.filter { it.last == last }
@@ -63,12 +89,13 @@ private fun ruleOf(seed: Int, floor: Int): RuleDomain {
         stair = before / rules.size,
         turn = if (last) 1 else 0,
     )
-    return dice.shuffle(rules)[before % rules.size]
+    return dice.shuffle(rules)[(before % rules.size + passed) % rules.size]
 }
 
-private fun floorTarget(floor: Int): WholeNumber {
-    val targets = StairsTuning.FloorTargets
-    var target = wholeNumber(targets[floor.coerceAtMost(targets.lastIndex)])
-    for (above in 0..floor - targets.size) target *= StairsTuning.ATTIC_FACTOR + above
+private fun floorTarget(floor: Int, trouble: TroubleDomain): WholeNumber {
+    var target = wholeNumber(StairsTuning.floorTarget(floor = floor, trouble = trouble))
+    for (above in 0..floor - StairsTuning.FLOORS) target *= StairsTuning.ATTIC_FACTOR + above
     return target
 }
+
+private val Digging = setOf(AlterationDomain.BASEMENT, AlterationDomain.CELLAR)

@@ -1,13 +1,20 @@
 package com.eyther.lumbridge.games.upstairs.domain
 
+import com.eyther.lumbridge.games.upstairs.domain.model.FinishDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GainDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandValueDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroRulesDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelKindDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelSizeDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 
 /**
  * Every number that decides how hard a climb is. What a charm or a treat does is in its catalogue.
@@ -23,7 +30,14 @@ object StairsTuning {
     const val TREAT_PLACES = 2
 
     // What a score has to reach on the first stair of each floor.
-    val FloorTargets = listOf(230, 750, 1_800, 4_400, 8_800, 15_000, 21_000, 29_500)
+    private val FloorTargets = listOf(250, 650, 1_600, 4_000, 8_500, 15_000, 26_000, 38_000)
+    private val SteepTargets = listOf(250, 800, 2_200, 6_000, 13_000, 25_000, 43_000, 65_000)
+    private val SteeperTargets = listOf(
+        250, 1_000, 3_000, 8_500, 20_000, 40_000, 70_000, 110_000,
+    )
+
+    // Whoever has points and multiplier split evenly has to reach this many times as much.
+    const val FAIR_FACTOR = 2
 
     // The three stairs of a floor, as hundredths of its target.
     val StepParts = listOf(100, 150, 200)
@@ -37,12 +51,31 @@ object StairsTuning {
     const val INTEREST_PER = 5
     const val MOST_INTEREST = 5
 
+    const val INTEREST_WITH_JAR = 10
+    const val INTEREST_WITH_SAFE = 20
+
     const val CHARMS_FOR_SALE = 3
     const val TREATS_FOR_SALE = 2
     const val LESSONS_FOR_SALE = 2
     const val TREAT_PRICE = 3
     const val LESSON_PRICE = 3
-    const val LOOK_PRICE = 4
+    const val PARCELS_FOR_SALE = 2
+    const val LOOK_PRICE = 5
+    const val LOOK_PRICE_OFF = 2
+    const val ALTERATION_PRICE = 10
+    const val RULE_PRICE = 10
+    const val SALE = 25
+    const val CLEARANCE = 50
+
+    const val STICKERS_ON = 0.3f
+    const val STAIRS_BEFORE_FADED = 5
+    const val RENTED_PRICE = 1
+    const val RENT = 3
+
+    const val TRIMMED_IN_PARCELS = 0.4f
+    const val WAXED_IN_PARCELS = 0.2f
+    const val ODD_THINGS_IN_PARCELS = 0.006f
+    const val GHOSTS_IN_TREATS = 0.2f
 
     // One time out of this many.
     const val PORCELAIN_BREAKS = 4
@@ -53,6 +86,61 @@ object StairsTuning {
 
     const val SHORTCUT_BUTTONS = 6
     const val SHORTCUT_LEVELS = 2
+    const val SHORTCUT_BIG_PAY = 25
+    const val SHORTCUT_CARDS = 3
+    const val SHORTCUT_PER_SNEAK = 5
+
+    const val WAX_BUTTONS = 3
+
+    /** What the first stair of a [floor] asks for, with the lowest one 0. */
+    fun floorTarget(floor: Int, trouble: TroubleDomain): Int {
+        val targets = when {
+            trouble >= TroubleDomain.STEEPER -> SteeperTargets
+            trouble >= TroubleDomain.STEEP -> SteepTargets
+            else -> FloorTargets
+        }
+        return targets[floor.coerceIn(targets.indices)]
+    }
+
+    fun price(parcel: ParcelDomain): Int = when (parcel.size) {
+        ParcelSizeDomain.SMALL -> 4
+        ParcelSizeDomain.LARGE -> 6
+        ParcelSizeDomain.HUGE -> 8
+    }
+
+    /** What a finish adds to the price of a charm. */
+    fun price(finish: FinishDomain): Int = when (finish) {
+        FinishDomain.LACQUERED -> 2
+        FinishDomain.GLITTER -> 3
+        FinishDomain.RAINBOW, FinishDomain.SEE_THROUGH -> 5
+    }
+
+    fun gain(finish: FinishDomain): GainDomain = when (finish) {
+        FinishDomain.LACQUERED -> GainDomain(points = 50)
+        FinishDomain.GLITTER -> GainDomain(multiplier = 10)
+        FinishDomain.RAINBOW -> GainDomain(times = 150)
+        FinishDomain.SEE_THROUGH -> GainDomain()
+    }
+
+    /** How often a charm for sale has this finish, before any varnish. */
+    fun chance(finish: FinishDomain): Float = when (finish) {
+        FinishDomain.LACQUERED -> 0.02f
+        FinishDomain.GLITTER -> 0.014f
+        FinishDomain.RAINBOW, FinishDomain.SEE_THROUGH -> 0.003f
+    }
+
+    /** How often a parcel is of this kind, next to the others. */
+    fun weight(kind: ParcelKindDomain): Int = when (kind) {
+        ParcelKindDomain.CARDS, ParcelKindDomain.TREATS, ParcelKindDomain.LESSONS -> 40
+        ParcelKindDomain.CHARMS -> 12
+        ParcelKindDomain.GHOSTS -> 6
+    }
+
+    fun weight(size: ParcelSizeDomain): Int = when (size) {
+        ParcelSizeDomain.SMALL -> 8
+        ParcelSizeDomain.LARGE -> 4
+        ParcelSizeDomain.HUGE -> 1
+    }
 
     fun price(rarity: RarityDomain): Int = when (rarity) {
         RarityDomain.COMMON -> 5
@@ -82,11 +170,17 @@ object StairsTuning {
     }
 
     fun hero(hero: HeroDomain): HeroRulesDomain = when (hero) {
-        HeroDomain.MOSS -> HeroRulesDomain(hands = 5, swaps = 3, places = 5, buttons = 4)
-        HeroDomain.PIP -> HeroRulesDomain(hands = 4, swaps = 4, places = 5, buttons = 14)
-        HeroDomain.WICK -> HeroRulesDomain(hands = 4, swaps = 2, places = 6, buttons = 6)
-        HeroDomain.BRAM ->
-            HeroRulesDomain(hands = 4, swaps = 3, places = 5, buttons = 4, faces = false)
+        HeroDomain.MOSS -> HeroRulesDomain(hands = 5)
+        HeroDomain.PIP -> HeroRulesDomain(swaps = 4, buttons = 14)
+        HeroDomain.WICK -> HeroRulesDomain(swaps = 2, places = 6, buttons = 6)
+        HeroDomain.BRAM -> HeroRulesDomain(faces = false)
+        HeroDomain.DUKE -> HeroRulesDomain(isFair = true)
+        HeroDomain.GHOST -> HeroRulesDomain(treats = listOf(TreatDomain.POSSESSION))
+        HeroDomain.SOCK -> HeroRulesDomain(suits = listOf(SuitDomain.PIP, SuitDomain.BRAM))
+        HeroDomain.LANDLORD -> HeroRulesDomain(
+            treats = listOf(TreatDomain.ECHO, TreatDomain.HAMPER),
+            alterations = 1,
+        )
     }
 
     /** What a kind of hand is worth at level 1. */

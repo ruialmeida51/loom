@@ -52,9 +52,6 @@ internal class HandChooser(private val skill: Skill) {
         } / SAMPLES
     }
 
-    private fun List<Int>.weakest(climb: ClimbDomain) =
-        sortedBy { climb.card(it).rank }.take(MOST)
-
     // What might become something: cards alike first, then a suit, then a run.
     private fun ClimbDomain.keeps(): List<List<Int>> {
         val cards = hand.map(::card)
@@ -76,14 +73,8 @@ internal class HandChooser(private val skill: Skill) {
         treat: TreatDomain,
     ) {
         val climb = stairs.climb
-        val favourites = climb.best().first
-        val junk = climb.hand.filter { it !in favourites }.weakest(climb)
-        val picked = when (val effect = treat.effect) {
-            is TreatEffectDomain.Removes -> junk.take(effect.cards)
-            is TreatEffectDomain.MakesTwins -> favourites.take(1) + junk.take(1)
-            else -> favourites.take(treat.effect.cards)
-        }
-        if (climb.canUse(treat = treat, picked = picked.size)) {
+        val picked = climb.picksFor(treat)
+        if (climb.isGood(treat) && climb.canUse(treat = treat, picked = picked.size)) {
             stairs.onTreatUsed(treat = treat, picked = picked)
         }
     }
@@ -129,3 +120,29 @@ private fun ClimbDomain.likely(): List<List<Int>> {
     }
     return (bare + padded).map { picked -> picked.map { it.id } }
 }
+
+/** The held cards that [treat] is best used on. */
+internal fun ClimbDomain.picksFor(treat: TreatDomain): List<Int> {
+    if (hand.isEmpty()) return emptyList()
+    val favourites = best().first
+    val junk = hand.filter { it !in favourites }.weakest(this)
+    return when (val effect = treat.effect) {
+        is TreatEffectDomain.Removes -> junk.take(effect.cards)
+        is TreatEffectDomain.MakesTwins -> favourites.take(1) + junk.take(1)
+        else -> favourites.take(effect.cards)
+    }
+}
+
+/** Whether it is worth what it takes. */
+internal fun ClimbDomain.isGood(treat: TreatDomain): Boolean = when (treat.effect) {
+    is TreatEffectDomain.Possesses -> charms.size == 1
+    is TreatEffectDomain.FindsCharm -> treat.effect.cards == 0 && (!treat.isGhostly || buttons < 12)
+    is TreatEffectDomain.PaysForCharms -> charms.size > 2
+    is TreatEffectDomain.DoublesButtons -> buttons > 5
+    is TreatEffectDomain.MakesOneRank, is TreatEffectDomain.MakesOneSuit,
+    is TreatEffectDomain.Burns -> false
+    else -> true
+}
+
+private fun List<Int>.weakest(climb: ClimbDomain) =
+    sortedBy { climb.card(it).rank }.take(MOST)

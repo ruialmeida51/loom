@@ -25,7 +25,7 @@ class RecordsTest {
         val record = StairsRecordDomain()
 
         assertEquals(listOf(HeroDomain.MOSS), HeroDomain.entries.filter(record::has))
-        assertTrue(CharmDomain.entries.size - record.locked.size >= 45)
+        assertTrue(CharmDomain.entries.size - record.locked.size >= 70)
     }
 
     @Test
@@ -62,7 +62,7 @@ class RecordsTest {
         assertEquals(start(day), start(day))
         assertEquals(StartDailyClimbUseCase()(day), start(day))
         assertTrue(start(day).locked.isEmpty())
-        val week = (0..3).map { start.heroOf(day.plus(DatePeriod(days = it))) }
+        val week = (0..7).map { start.heroOf(day.plus(DatePeriod(days = it))) }
         assertEquals(HeroDomain.entries.toSet(), week.toSet())
     }
 

@@ -2,6 +2,8 @@ package com.eyther.lumbridge.games.upstairs.domain
 
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
+import com.eyther.lumbridge.games.upstairs.domain.climb.shop
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 
 /**
@@ -15,6 +17,7 @@ internal class StairsBot(val stairs: StairsClimb, private val skill: Skill) {
 
     private val dice = Dice(stairs.climb.seed)
     private val hands = HandChooser(skill)
+    private val unpacker = Unpacker(stairs = stairs, skill = skill)
     private val shopper = Shopper(stairs = stairs, skill = skill, dice = dice)
 
     /** Plays on until [until], or until the climb is over. */
@@ -24,15 +27,28 @@ internal class StairsBot(val stairs: StairsClimb, private val skill: Skill) {
 
     /** Plays one hand, or whatever else comes next. */
     fun playOne() {
-        when (stairs.climb.page) {
+        when (val page = stairs.climb.page) {
+            is StairsPageDomain.Choosing -> choose()
+            is StairsPageDomain.Parcel -> unpacker.open(page)
             is StairsPageDomain.Playing -> hands.play(stairs)
             is StairsPageDomain.Paid -> stairs.onCollected()
             is StairsPageDomain.Shop -> {
                 shopper.shop()
-                stairs.onWentUp()
+                // What was in a parcel comes first.
+                if (stairs.climb.shop != null) stairs.onWentUp()
             }
             is StairsPageDomain.TopOfTheStairs -> stairs.onKeptGoing()
             is StairsPageDomain.Over -> Unit
         }
+    }
+
+    // Nobody who thinks about it gives up a whole table for what lies on the way.
+    private fun choose() {
+        val sneaks = skill == Skill.CARELESS && dice.below(SNEAKS) == 0
+        if (sneaks && !stairs.climb.here.isBig) stairs.onSneaked() else stairs.onStarted()
+    }
+
+    private companion object {
+        const val SNEAKS = 12
     }
 }

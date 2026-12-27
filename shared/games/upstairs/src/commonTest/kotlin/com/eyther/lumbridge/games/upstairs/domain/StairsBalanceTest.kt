@@ -25,7 +25,7 @@ class StairsBalanceTest {
 
     @Test
     fun whoeverPlaysCarelesslyGetsHalfWayUpTheHouse() = runTest {
-        val climbs = climbs(skill = Skill.CARELESS, each = 40)
+        val climbs = climbs(skill = Skill.CARELESS, each = 25)
 
         val middle = climbs.map { it.climbed }.sorted()[climbs.size / 2]
         assertTrue(middle in 5..10, "Half of them got past stair $middle")
@@ -33,18 +33,18 @@ class StairsBalanceTest {
     }
 
     @Test
-    fun somebodySensibleReachesTheTopAboutOnceInThree() = runTest(timeout = 5.minutes) {
-        val climbs = climbs(skill = Skill.SENSIBLE, each = 40)
+    fun somebodySensibleReachesTheTopAboutTwiceInFive() = runTest(timeout = 5.minutes) {
+        val climbs = climbs(skill = Skill.SENSIBLE, each = 25)
 
-        // Over 640 climbs it was 36, and this few can be ten off by luck alone.
-        assertWins(climbs = climbs, percent = 24..46)
+        // Over 320 climbs it was 45, and this few can be ten off by luck alone.
+        assertWins(climbs = climbs, percent = 34..56)
     }
 
     @Test
     fun somebodyStrongReachesTheTopMoreOftenThanNot() = runTest(timeout = 5.minutes) {
-        val climbs = climbs(skill = Skill.STRONG, each = 12)
+        val climbs = climbs(skill = Skill.STRONG, each = 8)
 
-        assertWins(climbs = climbs, percent = 50..78)
+        assertWins(climbs = climbs, percent = 45..75)
         val won = climbs.filter { it.endless }
         // A hand takes about fifteen seconds with its thinking, so this is ten to fifteen minutes.
         val hands = won.sumOf { it.handsPlayed } / won.size

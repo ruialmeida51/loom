@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.progress
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
@@ -17,7 +17,7 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.gave_up_text
 import com.eyther.lumbridge.games.upstairs.generated.resources.part_done
 import com.eyther.lumbridge.games.upstairs.generated.resources.yours
 import com.eyther.lumbridge.games.upstairs.presentation.board.picture
-import com.eyther.lumbridge.games.upstairs.presentation.components.DrawnPicture
+import com.eyther.lumbridge.games.upstairs.presentation.components.PixelPicture
 import com.eyther.lumbridge.games.upstairs.presentation.text.charmDoes
 import com.eyther.lumbridge.games.upstairs.presentation.text.goalText
 import com.eyther.lumbridge.games.upstairs.presentation.text.unlockName
@@ -30,7 +30,7 @@ private const val PERCENT = 100
 @Composable
 fun StairsUnlocksScreen(
     viewModel: StairsHostViewModelContract,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -40,7 +40,7 @@ fun StairsUnlocksScreen(
 @Composable
 private fun StairsUnlocksInnerScreen(
     record: StairsRecordDomain,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
 ) {
     if (sprites == null) return
@@ -61,17 +61,17 @@ private fun StairsUnlocksInnerScreen(
 }
 
 @Composable
-private fun UnlockRow(unlock: UnlockDomain, record: StairsRecordDomain, sprites: SpriteSheet) {
+private fun UnlockRow(unlock: UnlockDomain, record: StairsRecordDomain, sprites: PixelSheet) {
     val yours = unlock in record.unlocked
     val charm = unlock.charm
     GameRow(
         title = unlockName(unlock),
         text = if (yours && charm != null) charmDoes(charm) else goalText(unlock),
         picture = { modifier ->
-            DrawnPicture(
+            PixelPicture(
                 modifier = modifier,
+                name = if (yours || unlock.hero != null) unlock.picture else "locked",
                 sprites = sprites,
-                picture = unlock.picture,
                 hidden = !yours,
             )
         },

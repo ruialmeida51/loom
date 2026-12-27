@@ -10,42 +10,42 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.DailyClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.best_climb
 import com.eyther.lumbridge.games.upstairs.generated.resources.best_hand
 import com.eyther.lumbridge.games.upstairs.generated.resources.carry_on
+import com.eyther.lumbridge.games.upstairs.generated.resources.climbs_with
 import com.eyther.lumbridge.games.upstairs.generated.resources.gave_up
 import com.eyther.lumbridge.games.upstairs.generated.resources.gave_up_text
 import com.eyther.lumbridge.games.upstairs.generated.resources.go_up
 import com.eyther.lumbridge.games.upstairs.generated.resources.intro
 import com.eyther.lumbridge.games.upstairs.generated.resources.new_climb
 import com.eyther.lumbridge.games.upstairs.generated.resources.title
-import com.eyther.lumbridge.games.upstairs.generated.resources.to_find_them
 import com.eyther.lumbridge.games.upstairs.generated.resources.todays_stairs
 import com.eyther.lumbridge.games.upstairs.generated.resources.todays_stairs_done
 import com.eyther.lumbridge.games.upstairs.generated.resources.todays_stairs_text
-import com.eyther.lumbridge.games.upstairs.presentation.board.Picture
 import com.eyther.lumbridge.games.upstairs.presentation.board.picture
-import com.eyther.lumbridge.games.upstairs.presentation.components.DrawnPicture
 import com.eyther.lumbridge.games.upstairs.presentation.components.Fact
+import com.eyther.lumbridge.games.upstairs.presentation.components.HeroSheet
 import com.eyther.lumbridge.games.upstairs.presentation.components.LeaveClimbDialog
+import com.eyther.lumbridge.games.upstairs.presentation.components.PixelPicture
 import com.eyther.lumbridge.games.upstairs.presentation.components.StaircasePicture
+import com.eyther.lumbridge.games.upstairs.presentation.components.StairsChoice
+import com.eyther.lumbridge.games.upstairs.presentation.components.TroubleSheet
 import com.eyther.lumbridge.games.upstairs.presentation.text.bigNumber
-import com.eyther.lumbridge.games.upstairs.presentation.text.goalText
 import com.eyther.lumbridge.games.upstairs.presentation.text.words
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import kotlinx.datetime.LocalDate
@@ -54,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun StairsMenuScreen(
     viewModel: StairsHostViewModelContract,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onPlay: () -> Unit,
     onUnlocks: () -> Unit,
@@ -68,6 +68,7 @@ fun StairsMenuScreen(
         sprites = sprites,
         onBack = onBack,
         onHero = viewModel::onHeroPicked,
+        onTrouble = viewModel::onTroublePicked,
         onUnlocks = onUnlocks,
         onCarryOn = {
             viewModel.onCarriedOn()
@@ -86,15 +87,18 @@ private fun StairsMenuInnerScreen(
     saved: ClimbDomain?,
     today: LocalDate?,
     todaysHero: HeroDomain?,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onHero: (hero: HeroDomain) -> Unit,
+    onTrouble: (trouble: TroubleDomain) -> Unit,
     onUnlocks: () -> Unit,
     onCarryOn: () -> Unit,
     onStart: (daily: Boolean) -> Unit,
 ) {
     // Whether today's climb was asked for while another is under way. Null when nothing was.
     var asking by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var choosing by rememberSaveable { mutableStateOf<StairsChoice?>(null) }
+    val trouble = minOf(record.trouble, record.mostTrouble(record.hero))
     val start = { daily: Boolean -> if (saved == null) onStart(daily) else asking = daily }
     if (sprites == null || today == null || todaysHero == null) return
     GamePage(
@@ -113,9 +117,27 @@ private fun StairsMenuInnerScreen(
             )
         },
     ) {
-        for (hero in HeroDomain.entries) {
-            HeroRow(hero = hero, record = record, sprites = sprites, onHero = onHero)
-        }
+        GameRow(
+            modifier = Modifier.testTag("stairs_hero"),
+            title = stringResource(
+                Res.string.climbs_with,
+                stringResource(record.hero.words.name),
+            ),
+            text = stringResource(record.hero.words.does),
+            picture = { modifier ->
+                PixelPicture(modifier = modifier, name = record.hero.picture, sprites = sprites)
+            },
+            onClick = { choosing = StairsChoice.HERO },
+        )
+        GameRow(
+            modifier = Modifier.testTag("stairs_trouble"),
+            title = stringResource(trouble.words.name),
+            text = stringResource(trouble.words.does),
+            picture = { modifier ->
+                PixelPicture(modifier = modifier, name = "guard_sheet", sprites = sprites)
+            },
+            onClick = { choosing = StairsChoice.TROUBLE },
+        )
         DailyRow(
             daily = record.daily,
             today = today,
@@ -138,6 +160,20 @@ private fun StairsMenuInnerScreen(
             Fact(name = stringResource(Res.string.best_hand), value = bigNumber(record.bestHand))
         }
     }
+    when (choosing) {
+        StairsChoice.HERO -> HeroSheet(
+            record = record,
+            sprites = sprites,
+            onHero = onHero,
+            onClose = { choosing = null },
+        )
+        StairsChoice.TROUBLE -> TroubleSheet(
+            record = record,
+            onTrouble = onTrouble,
+            onClose = { choosing = null },
+        )
+        null -> Unit
+    }
     val daily = asking
     if (saved != null && daily != null) {
         LeaveClimbDialog(
@@ -152,40 +188,11 @@ private fun StairsMenuInnerScreen(
 }
 
 @Composable
-private fun HeroRow(
-    hero: HeroDomain,
-    record: StairsRecordDomain,
-    sprites: SpriteSheet,
-    onHero: (hero: HeroDomain) -> Unit,
-) {
-    val here = record.has(hero)
-    val unlock = UnlockDomain.entries.firstOrNull { it.hero == hero }
-    val chosen = record.hero == hero
-    GameRow(
-        modifier = Modifier
-            .testTag("stairs_hero_${hero.name.lowercase()}")
-            .semantics { selected = chosen },
-        title = stringResource(hero.words.name),
-        text = if (here || unlock == null) {
-            stringResource(hero.words.does)
-        } else {
-            stringResource(Res.string.to_find_them, goalText(unlock))
-        },
-        picture = { modifier ->
-            DrawnPicture(modifier = modifier, sprites = sprites, picture = hero.picture)
-        },
-        marked = chosen,
-        enabled = here,
-        onClick = { onHero(hero) },
-    )
-}
-
-@Composable
 private fun DailyRow(
     daily: DailyClimbDomain?,
     today: LocalDate,
     hero: HeroDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onDaily: () -> Unit,
 ) {
     val name = stringResource(hero.words.name)
@@ -198,7 +205,7 @@ private fun DailyRow(
             stringResource(Res.string.todays_stairs_text, name)
         },
         picture = { modifier ->
-            DrawnPicture(modifier = modifier, sprites = sprites, picture = Picture("candle"))
+            PixelPicture(modifier = modifier, name = "candle", sprites = sprites)
         },
         onClick = onDaily,
     )

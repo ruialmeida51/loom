@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
@@ -44,7 +45,7 @@ internal fun OverPage(
     climb: ClimbDomain,
     record: StairsRecordDomain,
     unlocked: List<UnlockDomain>,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
 ) {
@@ -59,6 +60,7 @@ internal fun OverPage(
     val stopped = climb.climbed < climb.stair
     HousePage(
         modifier = Modifier.testTag("stairs_over"),
+        sprites = sprites,
         actions = {
             LoomButton(
                 modifier = Modifier.fillMaxWidth().testTag("stairs_again"),
@@ -80,7 +82,11 @@ internal fun OverPage(
                 sprites = sprites,
             )
         } else {
-            DrawnPicture(sprites = sprites, picture = climb.hero.picture)
+            PixelPicture(
+                modifier = Modifier.size(120.dp),
+                name = climb.hero.picture,
+                sprites = sprites,
+            )
         }
         HouseTitle(
             title = pluralStringResource(Res.plurals.stairs_now, climb.climbed, climb.climbed),

@@ -5,12 +5,16 @@ import com.eyther.lumbridge.games.upstairs.domain.StairsBot
 import com.eyther.lumbridge.games.upstairs.domain.StairsBot.Skill
 import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
 import com.eyther.lumbridge.games.upstairs.domain.climb.newClimb
+import com.eyther.lumbridge.games.upstairs.domain.climb.shop
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.OwnedCharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsSaveDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,12 +37,13 @@ class LocalStairsSaveDataSourceTest {
                 hero = hero,
                 seed = 31,
                 locked = setOf(CharmDomain.MOON),
+                trouble = TroubleDomain.RENT,
                 day = day,
             )
             val straight = StairsClimb(record = StairsRecordDomain(), climb = start)
             var broken = StairsClimb(record = StairsRecordDomain(), climb = start)
             var things = 0
-            while (straight.climb.page !is StairsPageDomain.Over && things < 60) {
+            while (straight.climb.page !is StairsPageDomain.Over && things < 90) {
                 StairsBot(stairs = straight, skill = Skill.CARELESS).playOne()
                 StairsBot(stairs = broken, skill = Skill.CARELESS).playOne()
                 val save = StairsSaveDomain(record = broken.record, climb = broken.climb)
@@ -111,5 +116,35 @@ class LocalStairsSaveDataSourceTest {
 
         assertEquals(9, save?.record?.best)
         assertNull(save?.climb)
+    }
+
+    @Test
+    fun howMuchTroubleWasBeatenIsKept() = runTest {
+        val save = StairsSaveDomain(
+            record = StairsRecordDomain(
+                trouble = TroubleDomain.STEEP,
+                tops = mapOf(HeroDomain.MOSS to TroubleDomain.STICKY),
+            ),
+        )
+        dataSource.save(save)
+        assertEquals(save, dataSource.getSave())
+    }
+
+    // As the version before parcels, alterations and trouble left it.
+    @Test
+    fun aClimbFromBeforeTheParcelsGoesOn() = runTest {
+        saves.kept["up-the-stairs"] = """{"hero":"MOSS","unlocked":["PIP"],"highestStair":4,
+            "goals":{"CLIMBS":1},"hints":["PICK"],"climbNow":{"hero":"MOSS","seed":5,"luck":5,
+            "deck":[{"id":0,"rank":"SEVEN","suit":"MOSS","trim":"SPICED"},
+            {"id":1,"rank":"KING","suit":"BRAM"}],"firstDeck":52,"stair":4,"climbed":3,
+            "score":"120","hands":2,"swaps":1,"hand":[0,1],"pile":[],
+            "charms":[{"charm":"HONEY","grown":3}],"treats":["STARCH"],"buttons":6,
+            "levels":{"PAIR":2},"played":{"PAIR":3},"playedHere":["PAIR"],"napping":[],
+            "locked":[],"swappedAway":4,"sneaks":0,"bestHand":"300","endless":false,
+            "shop":{"charms":["ROCKET"],"treats":[],"lessons":["PAIR"],"looks":1}}}"""
+        val climb = assertNotNull(assertNotNull(dataSource.getSave()).climb)
+        assertEquals(listOf(OwnedCharmDomain(CharmDomain.HONEY, grown = 3)), climb.charms)
+        assertEquals(listOf(CharmOfferDomain(CharmDomain.ROCKET)), climb.shop?.charms)
+        assertEquals(TroubleDomain.NONE, climb.trouble)
     }
 }

@@ -1,29 +1,58 @@
 package com.eyther.lumbridge.games.upstairs.domain.climb
 
-import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmEffectDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.FinishDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GrowthEventDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.OwnedCharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ShopDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ShortcutDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StickerDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
 import com.eyther.lumbridge.games.upstairs.domain.rules
 
 val CharmDomain.price: Int get() = StairsTuning.price(rules.rarity)
+
+// What it would cost without any sale.
+private val CharmOfferDomain.price: Int
+    get() = when {
+        StickerDomain.RENTED in stickers -> StairsTuning.RENTED_PRICE
+        finish == null -> charm.price
+        else -> charm.price + StairsTuning.price(finish)
+    }
+
+fun ClimbDomain.price(offer: CharmOfferDomain): Int = onTable(offer.price)
+
+val ClimbDomain.treatPrice: Int get() = onTable(StairsTuning.TREAT_PRICE)
+
+val ClimbDomain.lessonPrice: Int
+    get() = if (bends(BendDomain.FREE_LESSONS)) 0 else onTable(StairsTuning.LESSON_PRICE)
+
+fun ClimbDomain.price(parcel: ParcelDomain): Int {
+    val isLesson = parcel.kind == ParcelKindDomain.LESSONS
+    return if (isLesson && bends(BendDomain.FREE_LESSONS)) {
+        0
+    } else {
+        onTable(StairsTuning.price(parcel))
+    }
+}
 
 // What a charm brings in when it is sold.
 val OwnedCharmDomain.worth: Int
     get() {
         val effect = charm.rules.effect
         val more = if (effect is CharmEffectDomain.WorthMore) effect.each * grown else 0
-        return charm.price / 2 + more
+        val whole = CharmOfferDomain(charm = charm, finish = finish, stickers = stickers).price
+        return (whole / 2).coerceAtLeast(1) + more
     }
 
 // The shop that is open now, if one is.
@@ -36,19 +65,20 @@ val ClimbDomain.shop: ShopDomain?
 // What turning the table over costs now.
 val ClimbDomain.lookPrice: Int
     get() {
-        val paid = (shop?.looks ?: 0) - amount(BendDomain.FREE_LOOKS)
-        return if (paid < 0) 0 else StairsTuning.LOOK_PRICE + paid
+        val free = (shop?.freeLooks ?: 0) + amount(BendDomain.FREE_LOOKS)
+        val paid = (shop?.looks ?: 0) - free
+        val off = count(AlterationDomain.REVOLVING_DOOR, AlterationDomain.MOTOR)
+        val first = StairsTuning.LOOK_PRICE - off * StairsTuning.LOOK_PRICE_OFF
+        return if (paid < 0) 0 else first + paid
     }
 
 fun ClimbDomain.canPay(price: Int): Boolean =
     price == 0 || buttons - price >= -amount(BendDomain.MAY_OWE)
 
-fun ClimbDomain.canBuy(charm: CharmDomain): Boolean =
-    charms.size < places && canPay(charm.price)
+fun ClimbDomain.canBuy(offer: CharmOfferDomain): Boolean = hasPlace(offer) && canPay(price(offer))
 
 fun ClimbDomain.canBuy(treat: TreatDomain): Boolean =
-    treat in shop?.treats.orEmpty() && treats.size < StairsTuning.TREAT_PLACES &&
-        canPay(StairsTuning.TREAT_PRICE)
+    treat in shop?.treats.orEmpty() && treats.size < treatPlaces && canPay(treatPrice)
 
 /** Puts the pay in the purse and goes on to the shop, or to the top of the stairs. */
 internal fun ClimbDomain.collected(pay: Int): ClimbDomain {
@@ -57,30 +87,61 @@ internal fun ClimbDomain.collected(pay: Int): ClimbDomain {
     return if (top) paid.copy(page = StairsPageDomain.TopOfTheStairs) else paid.opened()
 }
 
-/** Opens the shop after a stair. */
-internal fun ClimbDomain.opened(): ClimbDomain =
-    copy(page = StairsPageDomain.Shop(stock(looks = 0)))
+/** Opens the shop after a stair, with everything on it that was promised on the way. */
+internal fun ClimbDomain.opened(): ClimbDomain {
+    val more = waiting.count { it == ShortcutDomain.MORE_ALTERATIONS }
+    val stock = stock(looks = 0)
+    val finished = waiting.count { it == ShortcutDomain.FINISHED_CHARM }
+    val shop = stock.copy(
+        charms = stock.charms.mapIndexed { index, offer ->
+            if (index < finished) offer.copy(finish = finishOf(offer)) else offer
+        },
+        freeLooks = waiting.count { it == ShortcutDomain.FREE_LOOK },
+        isFree = ShortcutDomain.FREE_TABLE in waiting,
+    )
+    return copy(
+        waiting = waiting.filterNot { it in ForTheTable },
+        page = StairsPageDomain.Shop(shop),
+    ).withAlterationsOnSale(more)
+}
+
+private val ForTheTable = setOf(
+    ShortcutDomain.MORE_ALTERATIONS,
+    ShortcutDomain.FINISHED_CHARM,
+    ShortcutDomain.FREE_LOOK,
+    ShortcutDomain.FREE_TABLE,
+)
+
+private fun ClimbDomain.finishOf(offer: CharmOfferDomain): FinishDomain = offer.finish
+    ?: dice(seed = seed, chance = Chance.SHOP, stair = stair, turn = -1).pick(FinishDomain.entries)
 
 internal fun ClimbDomain.lookedAgain(): ClimbDomain {
-    val looks = (shop?.looks ?: 0) + 1
+    val open = shop ?: return this
+    val looks = open.looks + 1
+    val stock = stock(looks)
+    val events = listOf(GrowthEventDomain.LOOK)
     return copy(
         buttons = buttons - lookPrice,
-        page = StairsPageDomain.Shop(stock(looks)),
+        charms = charms.grownBy(events),
+        // The parcels stay where they are.
+        page = StairsPageDomain.Shop(
+            stock.copy(parcels = open.parcels, freeLooks = open.freeLooks),
+        ),
     )
 }
 
-internal fun ClimbDomain.bought(charm: CharmDomain): ClimbDomain =
-    copy(buttons = buttons - charm.price)
-        .withCharm(charm)
-        .onTable { it.copy(charms = it.charms - charm) }
+internal fun ClimbDomain.bought(offer: CharmOfferDomain): ClimbDomain =
+    copy(buttons = buttons - price(offer))
+        .with(offer)
+        .onTable { it.copy(charms = it.charms - offer) }
 
 internal fun ClimbDomain.bought(treat: TreatDomain): ClimbDomain = copy(
-    buttons = buttons - StairsTuning.TREAT_PRICE,
+    buttons = buttons - treatPrice,
     treats = treats + treat,
 ).onTable { it.copy(treats = it.treats - treat) }
 
 internal fun ClimbDomain.practised(kind: HandKindDomain): ClimbDomain =
-    copy(buttons = buttons - StairsTuning.LESSON_PRICE)
+    copy(buttons = buttons - lessonPrice)
         .better(kind = kind, levels = 1)
         .onTable { it.copy(lessons = it.lessons - kind) }
 
@@ -102,94 +163,28 @@ internal fun ClimbDomain.moved(charm: CharmDomain, places: Int): ClimbDomain {
     return copy(charms = others)
 }
 
-/** Whether there is a place for what lies on the way of [shortcut]. */
-fun ClimbDomain.hasRoom(shortcut: ShortcutDomain): Boolean = when (shortcut) {
-    ShortcutDomain.CHARM -> charms.size < places
-    ShortcutDomain.TREATS -> treats.size < StairsTuning.TREAT_PLACES
-    ShortcutDomain.BUTTONS, ShortcutDomain.PRACTICE -> true
-}
+// Leaves the shop for the next stair.
+internal fun ClimbDomain.wentUp(): ClimbDomain =
+    copy(stair = stair + 1, page = StairsPageDomain.Choosing)
 
-/** Goes past the stair ahead without beating it, and picks up what lies there. */
-internal fun ClimbDomain.sneakedPast(): ClimbDomain {
-    val found = shortcut(ahead) ?: return this
-    val past = copy(stair = stair + 1, climbed = climbed + 1, sneaks = sneaks + 1)
-    val dice = Dice(luck)
-    return when (found) {
-        ShortcutDomain.BUTTONS -> past.copy(buttons = buttons + StairsTuning.SHORTCUT_BUTTONS)
-        ShortcutDomain.CHARM -> past.withAnyCharm(dice)
-        ShortcutDomain.PRACTICE ->
-            past.better(kind = favourite, levels = StairsTuning.SHORTCUT_LEVELS)
-        ShortcutDomain.TREATS -> {
-            val room = StairsTuning.TREAT_PLACES - treats.size
-            past.copy(treats = treats + dice.shuffle(TreatDomain.entries).take(room))
-        }
-    }.copy(luck = dice.seed)
-}
-
-internal fun ClimbDomain.wentUp(): ClimbDomain = copy(stair = stair + 1).startStair()
-
-// The kind of hand that was played most, which is a pair before anything was.
-val ClimbDomain.favourite: HandKindDomain
-    get() = played.maxByOrNull { it.value }?.key ?: HandKindDomain.PAIR
-
-internal fun ClimbDomain.withAnyCharm(dice: Dice): ClimbDomain {
-    val charm = anyCharm(dice = dice, taken = emptySet())
-    return if (charms.size >= places || charm == null) this else withCharm(charm)
-}
-
-// Whatever multiplies goes last by itself, because that is worth the most.
-private fun ClimbDomain.withCharm(charm: CharmDomain): ClimbDomain {
-    val owned = OwnedCharmDomain(charm = charm, grown = charm.rules.starts)
-    val firstTimes = charms.indexOfFirst { it.charm.multiplies }
-    val place = if (charm.multiplies || firstTimes < 0) charms.size else firstTimes
-    return copy(charms = charms.take(place) + owned + charms.drop(place))
-}
-
-private val CharmDomain.multiplies: Boolean
-    get() = when (val effect = rules.effect) {
-        is CharmEffectDomain.WholeHand -> effect.gain.times != WHOLE
-        else -> false
-    }
-
-private fun ClimbDomain.better(kind: HandKindDomain, levels: Int): ClimbDomain = copy(
-    levels = this.levels + (kind to level(kind) + levels),
-    charms = charms.grownBy(listOf(GrowthEventDomain.PRACTICE)),
-)
-
-private fun ClimbDomain.onTable(change: (shop: ShopDomain) -> ShopDomain): ClimbDomain {
+internal fun ClimbDomain.onTable(change: (shop: ShopDomain) -> ShopDomain): ClimbDomain {
     val open = shop ?: return this
     return copy(page = StairsPageDomain.Shop(change(open)))
 }
 
+private fun ClimbDomain.onTable(price: Int): Int =
+    if (shop?.isFree == true) 0 else reduced(price)
+
 private fun ClimbDomain.stock(looks: Int): ShopDomain {
     val dice = dice(seed = seed, chance = Chance.SHOP, stair = stair, turn = looks)
-    val offered = mutableSetOf<CharmDomain>()
-    repeat(StairsTuning.CHARMS_FOR_SALE) {
-        anyCharm(dice = dice, taken = offered)?.let(offered::add)
-    }
+    val table = count(AlterationDomain.LONGER_TABLE, AlterationDomain.LONGEST_TABLE)
     return ShopDomain(
-        charms = offered.toList(),
-        treats = dice.shuffle(TreatDomain.entries).take(StairsTuning.TREATS_FOR_SALE),
+        charms = anyOffers(dice = dice, count = StairsTuning.CHARMS_FOR_SALE + table),
+        treats = dice.shuffle(OrdinaryTreats).take(StairsTuning.TREATS_FOR_SALE),
         lessons = dice.shuffle(HandKindDomain.entries)
             .filter { !it.secret || it in played }
             .take(StairsTuning.LESSONS_FOR_SALE),
+        parcels = anyParcels(),
         looks = looks,
     )
-}
-
-/**
- * Any charm that was found before and is not here yet, the common ones more often. The dice put all
- * of them in line first, so that what somebody owns changes only its own place on the table.
- */
-private fun ClimbDomain.anyCharm(dice: Dice, taken: Set<CharmDomain>): CharmDomain? {
-    val roll = dice.roll()
-    val line = dice.shuffle(CharmDomain.entries).filter { it !in locked }
-    val free = line.filter { it !in taken && !has(it) }
-    val rarities = line.map { it.rules.rarity }.distinct().sorted()
-    var left = roll * rarities.sumOf(StairsTuning::weight)
-    val rarity = rarities.firstOrNull { rarity ->
-        left -= StairsTuning.weight(rarity)
-        left < 0
-    }
-    return free.firstOrNull { it.rules.rarity == rarity } ?: free.firstOrNull()
 }
