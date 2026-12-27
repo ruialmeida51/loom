@@ -59,7 +59,7 @@ internal fun SessionStartup(
         if (error != null || onRetry != null) {
             Column(
                 Modifier.widthIn(max = StartupContentMaxWidth).padding(LoomSpacing.content),
-                verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+                verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             ) {
                 error?.let { message -> ErrorNotice(message = message) }
                 onRetry?.let { retry ->

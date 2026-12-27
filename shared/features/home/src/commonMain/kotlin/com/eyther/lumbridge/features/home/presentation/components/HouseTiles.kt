@@ -65,7 +65,7 @@ internal fun HouseTiles(
     onGames: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
         TileRow {
             HouseTile(
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("house_dinner"),
@@ -148,7 +148,7 @@ private fun GamesCard(onClick: () -> Unit) {
 private fun TileRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         content = content,
     )
 }
@@ -166,7 +166,7 @@ private fun HouseTile(
         modifier = modifier.heightIn(min = TileMinHeight),
         tone = tone,
         onClick = onClick,
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(LoomSpacing.medium),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         Drawing(

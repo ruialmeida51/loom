@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
@@ -24,6 +25,8 @@ import com.eyther.lumbridge.features.admin.generated.resources.admin_attention
 import com.eyther.lumbridge.features.admin.generated.resources.admin_attention_detail
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+private val RowTileSize = 40.dp
 
 /** The answer first: whether anything needs someone. */
 @Composable
@@ -43,6 +46,7 @@ internal fun HealthSummaryCard(attentionCount: Int, modifier: Modifier = Modifie
         IconTile(
             glyph = if (healthy) Glyph.CHECK else Glyph.BELL,
             tone = tone,
+            size = RowTileSize,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

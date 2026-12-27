@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.notes.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,8 +21,10 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -32,6 +33,7 @@ import com.eyther.lumbridge.core.presentation.components.SegmentedTab
 import com.eyther.lumbridge.core.presentation.components.SegmentedTabs
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -42,6 +44,7 @@ import com.eyther.lumbridge.features.notes.generated.resources.Res
 import com.eyther.lumbridge.features.notes.generated.resources.activity_empty
 import com.eyther.lumbridge.features.notes.generated.resources.notes_empty_text
 import com.eyther.lumbridge.features.notes.generated.resources.notes_empty_title
+import com.eyther.lumbridge.features.notes.generated.resources.notes_new
 import com.eyther.lumbridge.features.notes.generated.resources.notes_tab
 import com.eyther.lumbridge.features.notes.generated.resources.notes_whats_new
 import com.eyther.lumbridge.features.notes.generated.resources.ui_try_again
@@ -68,6 +71,13 @@ fun NotesScreen(viewModel: NotesScreenViewModelContract, startOnNews: Boolean) {
         onRefresh = viewModel::onRefresh,
         snackbarHost = {
             SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
+        },
+        floatingActionButton = {
+            AddFab(
+                modifier = Modifier.testTag("add_note"),
+                label = stringResource(Res.string.notes_new),
+                onClick = viewModel::onAddNote,
+            )
         },
     ) {
         InnerNotesScreen(
@@ -119,8 +129,8 @@ private fun InnerNotesScreen(
     val loading = if (tab == NOTES_TAB) notesLoading else newsLoading
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("notes_content"),
-        contentPadding = PaddingValues(LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         item(key = "tabs") {
             SegmentedTabs(
@@ -161,7 +171,7 @@ private fun InnerNotesScreen(
                 items(items = notes.inCardRows(), key = { row -> row.first().id }) { row ->
                     Row(
                         modifier = Modifier.height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+                        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
                     ) {
                         row.forEach { note ->
                             HouseNoteCard(

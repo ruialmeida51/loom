@@ -7,6 +7,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,10 +54,13 @@ class HouseholdSetupUiTest {
                 onNodeWithTag("open_create_household").performScrollTo().performClick()
                 onNodeWithTag("invitation_code").assertDoesNotExist()
                 onNodeWithTag("household_name").performTextInput("Little home")
+                onNodeWithTag("household_currency").performClick()
+                onNode(hasText("GBP") and hasAnyAncestor(hasTestTag("household_currency_menu")))
+                    .performClick()
                 onNodeWithTag("create_household_submit").performClick()
                 waitUntil(timeoutMillis = 5000) { selected != null }
                 assertEquals("Little home", selected?.name)
-                assertEquals("EUR", selected?.currency)
+                assertEquals("GBP", selected?.currency)
             }
         } finally {
             graph.close()

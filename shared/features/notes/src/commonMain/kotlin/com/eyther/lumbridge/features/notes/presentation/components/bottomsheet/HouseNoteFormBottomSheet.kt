@@ -1,29 +1,26 @@
 package com.eyther.lumbridge.features.notes.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
-import com.eyther.lumbridge.core.presentation.components.PillChip
-import com.eyther.lumbridge.core.presentation.components.PillRow
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteDomain
 import com.eyther.lumbridge.features.notes.domain.model.HouseNoteKindDomain
 import com.eyther.lumbridge.features.notes.generated.resources.Res
-import com.eyther.lumbridge.features.notes.generated.resources.notes_delete
 import com.eyther.lumbridge.features.notes.generated.resources.notes_edit_title
 import com.eyther.lumbridge.features.notes.generated.resources.notes_field_details
+import com.eyther.lumbridge.features.notes.generated.resources.notes_field_kind
 import com.eyther.lumbridge.features.notes.generated.resources.notes_field_name
 import com.eyther.lumbridge.features.notes.generated.resources.notes_field_network
 import com.eyther.lumbridge.features.notes.generated.resources.notes_field_password
@@ -47,9 +44,9 @@ fun HouseNoteFormBottomSheet(
     onBody: (value: String) -> Unit,
     onValue: (value: String) -> Unit,
     onSave: () -> Unit,
-    onDelete: () -> Unit,
     onClose: () -> Unit,
     onDismissError: () -> Unit,
+    menu: (@Composable () -> Unit)?,
 ) {
     FormBottomSheet(
         title = stringResource(
@@ -59,20 +56,20 @@ fun HouseNoteFormBottomSheet(
         onDismiss = onClose,
         actionEnabled = canSave,
         busy = busy,
+        menu = menu,
         actionModifier = Modifier.testTag("save_note"),
     ) {
-        PillRow {
-            HouseNoteKindDomain.entries.forEach { kind ->
-                PillChip(
-                    modifier = Modifier.testTag("note_kind_${kind.name}"),
-                    text = stringResource(kind.label()),
-                    leadingGlyph = kind.glyph(),
-                    selected = kind == note.kind,
-                    role = Role.RadioButton,
-                    enabled = !busy,
-                    onClick = { onKind(kind) },
-                )
-            }
+        GroupedSurface {
+            ChoiceRow(
+                title = stringResource(Res.string.notes_field_kind),
+                tag = "note_kind",
+                glyph = note.kind.glyph(),
+                choices = HouseNoteKindDomain.entries,
+                selected = note.kind,
+                label = { kind -> stringResource(kind.label()) },
+                enabled = !busy,
+                onSelected = onKind,
+            )
         }
         LabelledTextField(
             modifier = Modifier.testTag("note_title"),
@@ -137,13 +134,6 @@ fun HouseNoteFormBottomSheet(
         QuietNote(glyph = Glyph.HOUSEHOLD, text = stringResource(Res.string.notes_shared))
         notice?.let { DraftNotice(message = it) }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!note.isNew)
-            DestructiveButton(
-                modifier = Modifier.fillMaxWidth().testTag("delete_note"),
-                text = stringResource(Res.string.notes_delete),
-                enabled = !busy,
-                onClick = onDelete,
-            )
     }
 }
 

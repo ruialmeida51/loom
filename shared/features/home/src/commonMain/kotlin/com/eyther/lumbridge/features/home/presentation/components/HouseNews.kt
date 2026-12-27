@@ -24,7 +24,8 @@ internal fun HouseNews(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = stringResource(Res.string.house_news),
+        GroupHeading(
+            text = stringResource(Res.string.house_news),
             action = stringResource(Res.string.house_see_all),
             onAction = onSeeAll,
         )

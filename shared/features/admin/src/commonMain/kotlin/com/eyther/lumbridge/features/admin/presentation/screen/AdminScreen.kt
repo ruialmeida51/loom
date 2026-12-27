@@ -62,7 +62,7 @@ private fun InnerAdminScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("admin_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         item(key = "tabs") {
             SegmentedTabs(

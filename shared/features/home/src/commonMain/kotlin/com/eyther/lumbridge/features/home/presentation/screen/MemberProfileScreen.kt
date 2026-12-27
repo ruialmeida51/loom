@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.home.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
@@ -27,8 +25,11 @@ import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
+import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
@@ -66,13 +67,25 @@ private val RowTileSize = 40.dp // As in the rows of the cards below.
 
 /**
  * A housemate's profile from household details: their picture, how to pay them, where they stand
- * on the everyday account and what is assigned to them. [onTasks] opens Tasks.
+ * on the everyday account and what is assigned to them. [onTasks] opens Tasks, and [feedback] says
+ * what an owner just changed about them.
  */
 @Composable
-fun MemberProfileScreen(viewModel: MemberProfileScreenViewModelContract, onTasks: () -> Unit) {
+fun MemberProfileScreen(
+    viewModel: MemberProfileScreenViewModelContract,
+    onTasks: () -> Unit,
+    feedback: TextResource?,
+    onFeedbackDismissed: () -> Unit,
+) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val profile = state.profile
-    PullToRefreshContentContainer(isRefreshing = state.refreshing, onRefresh = viewModel::onRetry) {
+    PullToRefreshContentContainer(
+        isRefreshing = state.refreshing,
+        onRefresh = viewModel::onRetry,
+        snackbarHost = {
+            SuccessSnackbar(message = feedback, onDismiss = onFeedbackDismissed)
+        },
+    ) {
         InnerMemberProfileScreen(
             memberId = profile?.member?.id.orEmpty(),
             name = profile?.member?.name.orEmpty(),
@@ -106,8 +119,8 @@ private fun InnerMemberProfileScreen(
     onTasks: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("member_profile"),
-        contentPadding = PaddingValues(bottom = LoomSpacing.content),
+        modifier = Modifier.fillMaxSize().testTag("member_profile"),
+        contentPadding = rootContentPadding(),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
@@ -283,8 +296,10 @@ private fun RowText(title: String, detail: String, modifier: Modifier = Modifier
 /** How to pay them. When you owe them, PayPal opens with that amount filled in. */
 @Composable
 private fun PaymentSection(name: String, payOptions: PayOptionsUi?) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = stringResource(Res.string.member_profile_payment, name))
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.member_profile_payment, name),
+    ) {
         if (payOptions != null)
             PayWithSection(
                 modifier = Modifier.testTag("member_payment"),
@@ -322,8 +337,10 @@ private fun TasksSection(
     tasks: ImmutableList<HomeTaskUi>,
     onTasks: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = stringResource(Res.string.member_profile_tasks, name))
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.member_profile_tasks, name),
+    ) {
         GroupedSurface(modifier = Modifier.testTag("member_tasks")) {
             if (tasks.isEmpty())
                 NavigationRow(

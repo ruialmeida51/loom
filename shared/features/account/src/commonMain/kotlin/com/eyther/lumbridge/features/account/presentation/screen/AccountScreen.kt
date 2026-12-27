@@ -1,8 +1,6 @@
 package com.eyther.lumbridge.features.account.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,20 +12,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.presentation.APP_VERSION_NAME
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.components.picture.rememberPicturePicker
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -168,9 +166,9 @@ private fun InnerAccountScreen(
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("account_content"),
-        contentPadding = PaddingValues(bottom = LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        modifier = Modifier.fillMaxSize().testTag("account_content"),
+        contentPadding = rootContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
             item {
@@ -213,8 +211,10 @@ private fun InnerAccountScreen(
                 }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupHeading(text = stringResource(Res.string.preferences_title))
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                title = stringResource(Res.string.preferences_title),
+            ) {
                 GroupedSurface {
                     ChoiceRow(
                         title = stringResource(Res.string.appearance_title),
@@ -256,8 +256,10 @@ private fun InnerAccountScreen(
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupHeading(text = stringResource(Res.string.privacy_title))
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                title = stringResource(Res.string.privacy_title),
+            ) {
                 GroupedSurface {
                     NavigationRow(
                         modifier = Modifier.testTag("usage_data_settings"),
@@ -274,8 +276,10 @@ private fun InnerAccountScreen(
         }
         if (isAdmin)
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                    GroupHeading(text = stringResource(Res.string.admin_only_you))
+                TitledGroup(
+                    modifier = Modifier.padding(top = LoomSpacing.small),
+                    title = stringResource(Res.string.admin_only_you),
+                ) {
                     ToneNavigationCard(
                         modifier = Modifier.testTag("open_admin"),
                         tone = LoomTone.LILAC,
@@ -293,6 +297,7 @@ private fun InnerAccountScreen(
                     modifier = Modifier.testTag("sign_out"),
                     title = stringResource(Res.string.sign_out),
                     glyph = Glyph.LOG_OUT,
+                    glyphTint = MaterialTheme.colorScheme.error,
                     onClick = onSignOut,
                     enabled = !busy,
                 )

@@ -2,6 +2,7 @@ package com.eyther.lumbridge.app.navigation.bottomsheet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.app.navigation.model.sheet.WishlistsSheets
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -27,7 +28,17 @@ internal fun RegisterMyWishlistBottomSheets(
                 error = state.sheetError,
                 onChange = viewModel::onWishChanged,
                 onSave = viewModel::onSaveWish,
-                onDelete = { viewModel.onDeleteWish(wish = form.wish) },
+                menu = if (form.wish.isNew) {
+                    null
+                } else {
+                    {
+                        RecordMenu(
+                            enabled = !state.page.busy,
+                            onEdit = null,
+                            onDelete = { viewModel.onDeleteWish(wish = form.wish) },
+                        )
+                    }
+                },
                 onClose = viewModel::onCloseSheet,
                 onDismissError = viewModel::onDismissError,
             )

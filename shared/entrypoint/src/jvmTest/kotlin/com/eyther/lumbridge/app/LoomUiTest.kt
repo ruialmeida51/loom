@@ -8,8 +8,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -52,8 +52,9 @@ class LoomUiTest {
             }
             onNodeWithText("All news").performClick()
             onNodeWithText("Dismiss").assertDoesNotExist()
-            awaitLoadedDestination(tag = "manage_feeds")
-            onNodeWithTag("manage_feeds").performClick()
+            awaitLoadedDestination(tag = "feed_menu")
+            onNodeWithTag("feed_menu").performClick()
+            onNodeWithText("News sources").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
             onNodeWithTag("add_feed").performClick()
             onNodeWithText("https://…").performTextInput("https://")

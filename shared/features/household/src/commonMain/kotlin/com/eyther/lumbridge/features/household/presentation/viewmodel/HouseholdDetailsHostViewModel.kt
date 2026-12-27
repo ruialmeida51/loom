@@ -285,6 +285,16 @@ class HouseholdDetailsHostViewModel(
         )
     }
 
+    override fun onRedirectHandled() {
+        logManager.debug(TAG, "📝 onRedirectHandled()")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                redirectTo = null,
+            )
+        }
+    }
+
     override fun onLeaveRequested() {
         logManager.debug(TAG, "📝 onLeaveRequested()")
 
@@ -429,6 +439,8 @@ class HouseholdDetailsHostViewModel(
                     val exited = target is HouseholdManagementActionUi.Delete ||
                         (target is HouseholdManagementActionUi.MemberChange &&
                             target.action == HouseholdMemberActionDomain.LEAVE)
+                    val removed = target is HouseholdManagementActionUi.MemberChange &&
+                        target.action == HouseholdMemberActionDomain.REMOVE
                     val invitationChanged = target is HouseholdManagementActionUi.InvitationChange
                     val revoked = target is HouseholdManagementActionUi.InvitationChange &&
                         target.revoke
@@ -442,6 +454,7 @@ class HouseholdDetailsHostViewModel(
                             exitExplicit = exited,
                             showInvitation = oldState.showInvitation && !revoked,
                             invitationCopied = false,
+                            redirectTo = if (removed) RedirectTo.MemberRemoved else null,
                             invitation = if (invitationChanged) {
                                 result.value
                             } else {

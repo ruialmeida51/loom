@@ -97,6 +97,23 @@ class FeedSubscriptionsScreenViewModelTest {
         }
     }
 
+    @Test
+    fun aSourcesSheetStaysWhileRemovalIsAskedAndClosesOnceItIsDone() = runTest {
+        withViewModel { source, viewModel ->
+            viewModel.onEditFeed(source.subscription)
+            viewModel.onRemoveFeed(source.subscription)
+            viewModel.onDismissRemoval()
+            assertTrue(viewModel.state.value.showForm)
+            assertEquals(source.subscription, viewModel.state.value.editing)
+
+            viewModel.onRemoveFeed(source.subscription)
+            viewModel.onConfirmRemoval()
+            runCurrent()
+            assertFalse(viewModel.state.value.showForm)
+            assertTrue(viewModel.state.value.items.isEmpty())
+        }
+    }
+
     private suspend fun TestScope.withViewModel(
         block:
             suspend TestScope.(FeedSubscriptionFixture, FeedSubscriptionsScreenViewModel) -> Unit,

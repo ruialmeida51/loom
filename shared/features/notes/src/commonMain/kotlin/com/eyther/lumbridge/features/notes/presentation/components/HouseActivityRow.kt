@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val ActivityAvatarSize = 36.dp
+private val ActivityAvatarSize = 40.dp
 
 /** One line of news: who, what they did, and when. */
 @Composable

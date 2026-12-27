@@ -10,10 +10,6 @@ abstract class GiftIdeasScreenViewModelContract : LoomViewModel() {
 
     abstract fun onRefresh()
 
-    abstract fun onQuickIdeaChanged(title: String)
-
-    abstract fun onSaveQuickIdea()
-
     abstract fun onOpenSharing()
 
     abstract fun onIdeaShared(ideaId: String, shared: Boolean)

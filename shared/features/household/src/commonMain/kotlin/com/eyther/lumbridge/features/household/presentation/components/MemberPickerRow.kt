@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.household.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
@@ -11,6 +12,9 @@ import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.member_selector_choose
 import com.eyther.lumbridge.features.household.generated.resources.member_selector_you
 import org.jetbrains.compose.resources.stringResource
+
+// As wide as the icon tiles of the rows around it, so their words line up.
+private val PersonAvatarSize = 40.dp
 
 /** Compact picker row with ID-based selection, even when two members share a nickname. */
 @Composable
@@ -47,6 +51,7 @@ fun MemberPickerRow(
                     memberId = member.id,
                     name = member.name,
                     picturePath = member.avatarPath,
+                    size = PersonAvatarSize,
                 )
             }
         },

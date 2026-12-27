@@ -1,15 +1,15 @@
 package com.eyther.lumbridge.features.wishlists.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
-import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
+import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.model.toMoney
@@ -41,6 +41,11 @@ fun ChipInBottomSheet(
         onDismiss = onClose,
         actionEnabled = amount.isNotBlank(),
         busy = busy,
+        menu = if (hasPart) {
+            { TakeBackMenu(enabled = !busy, onTakeBack = onTakeBack) }
+        } else {
+            null
+        },
         actionModifier = Modifier.testTag("save_part"),
     ) {
         MoneyEntryCard(
@@ -62,12 +67,21 @@ fun ChipInBottomSheet(
             )
         }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (hasPart)
-            DestructiveButton(
-                modifier = Modifier.fillMaxWidth().testTag("take_part_back"),
-                text = stringResource(Res.string.wish_take_back),
-                enabled = !busy,
-                onClick = onTakeBack,
-            )
     }
+}
+
+@Composable
+private fun TakeBackMenu(enabled: Boolean, onTakeBack: () -> Unit) {
+    ActionMenu(
+        modifier = Modifier.testTag("part_menu"),
+        heading = true,
+        items = listOf(
+            ActionMenuItem(
+                text = TextResource.Resource(Res.string.wish_take_back),
+                enabled = enabled,
+                destructive = true,
+                onClick = onTakeBack,
+            ),
+        ),
+    )
 }

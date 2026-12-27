@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.wishlists.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
@@ -17,7 +15,6 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_add
-import com.eyther.lumbridge.features.wishlists.generated.resources.wish_delete
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_edit
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_detail
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_link
@@ -36,9 +33,9 @@ fun WishFormBottomSheet(
     error: TextResource?,
     onChange: (form: MyWishlistSheetUi.Wish) -> Unit,
     onSave: () -> Unit,
-    onDelete: () -> Unit,
     onClose: () -> Unit,
     onDismissError: () -> Unit,
+    menu: (@Composable () -> Unit)?,
 ) {
     val wish = form.wish
     FormBottomSheet(
@@ -47,6 +44,7 @@ fun WishFormBottomSheet(
         onDismiss = onClose,
         actionEnabled = wish.title.isNotBlank(),
         busy = busy,
+        menu = menu,
         actionModifier = Modifier.testTag("save_wish"),
     ) {
         LabelledTextField(
@@ -89,12 +87,5 @@ fun WishFormBottomSheet(
             onValueChange = { onChange(form.copy(wish = wish.copy(link = it))) },
         )
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!wish.isNew)
-            DestructiveButton(
-                modifier = Modifier.fillMaxWidth().testTag("delete_wish"),
-                text = stringResource(Res.string.wish_delete),
-                enabled = !busy,
-                onClick = onDelete,
-            )
     }
 }

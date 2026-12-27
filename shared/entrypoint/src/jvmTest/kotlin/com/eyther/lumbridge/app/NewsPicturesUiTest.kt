@@ -39,7 +39,7 @@ class NewsPicturesUiTest {
             capture("home-todays-reads")
             onNodeWithText("All news").performClick()
             waitUntil(timeoutMillis = 5_000) {
-                onAllNodesWithTag("manage_feeds").fetchSemanticsNodes().isNotEmpty() &&
+                onAllNodesWithTag("feed_menu").fetchSemanticsNodes().isNotEmpty() &&
                     onAllNodesWithTag("article_picture", useUnmergedTree = true)
                         .fetchSemanticsNodes()
                         .isNotEmpty()

@@ -26,7 +26,7 @@ data class FeedSubscriptionsState(
     val busyId: String? = null,
     val url: String = "",
     val showForm: Boolean = false,
-    val editing: Boolean = false,
+    val editing: FeedSubscriptionDomain? = null,
     val removing: FeedSubscriptionDomain? = null,
     val error: TextResource? = null,
     val loadError: TextResource? = null,

@@ -168,7 +168,7 @@ private fun InnerHouseScreen(
                     HouseNews(
                         modifier = Modifier.padding(
                             start = LoomSpacing.content,
-                            top = LoomSpacing.large,
+                            top = LoomSpacing.section,
                             end = LoomSpacing.content,
                         ),
                         news = news,

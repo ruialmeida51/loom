@@ -17,12 +17,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
@@ -60,7 +60,7 @@ internal fun HomeNext(
 ) {
     Column(
         modifier = modifier.testTag("home_next"),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.section),
     ) {
         if (dueToday.isNotEmpty())
             NextSection(
@@ -96,8 +96,7 @@ private fun NextSection(
     onDinner: () -> Unit,
     modifier: Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = label)
+    TitledGroup(modifier = modifier, title = label) {
         GroupedSurface {
             rows.forEachIndexed { index, row ->
                 if (index > 0) LoomDivider()
@@ -212,7 +211,7 @@ private fun NextRow(
             .testTag(tag)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = NextRowHeight)
-            .padding(horizontal = 14.dp, vertical = LoomSpacing.small),
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {

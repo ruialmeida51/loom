@@ -1,26 +1,27 @@
 package com.eyther.lumbridge.features.savings.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
@@ -31,10 +32,11 @@ import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_counting_note
 import com.eyther.lumbridge.features.savings.generated.resources.savings_empty_text
 import com.eyther.lumbridge.features.savings.generated.resources.savings_empty_title
+import com.eyther.lumbridge.features.savings.generated.resources.savings_new_goal
 import com.eyther.lumbridge.features.savings.generated.resources.savings_reached
 import com.eyther.lumbridge.features.savings.generated.resources.savings_reached_on
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
-import com.eyther.lumbridge.features.savings.presentation.components.GoalCard
+import com.eyther.lumbridge.features.savings.presentation.components.GoalRow
 import com.eyther.lumbridge.features.savings.presentation.components.LeadingGoalCard
 import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsScreenViewModelContract
@@ -47,12 +49,20 @@ import org.jetbrains.compose.resources.stringResource
 fun SavingsScreen(
     viewModel: SavingsScreenViewModelContract,
     onGoal: (goalId: String) -> Unit,
+    onAddGoal: () -> Unit,
     onAddMoney: (goalId: String) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     PullToRefreshContentContainer(
         isRefreshing = state.refreshing,
         onRefresh = viewModel::onRefresh,
+        floatingActionButton = {
+            AddFab(
+                modifier = Modifier.testTag("add_goal"),
+                label = stringResource(Res.string.savings_new_goal),
+                onClick = onAddGoal,
+            )
+        },
     ) {
         InnerSavingsScreen(
             goingOn = state.goingOn,
@@ -84,7 +94,7 @@ private fun InnerSavingsScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("savings_content"),
-        contentPadding = PaddingValues(LoomSpacing.content),
+        contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
@@ -112,8 +122,8 @@ private fun InnerSavingsScreen(
                 }
             return@LazyColumn
         }
-        itemsIndexed(items = goingOn, key = { _, goal -> goal.id }) { index, goal ->
-            if (index == 0)
+        goingOn.firstOrNull()?.let { goal ->
+            item(key = "leading") {
                 LeadingGoalCard(
                     goal = goal,
                     currency = currency,
@@ -122,8 +132,17 @@ private fun InnerSavingsScreen(
                     onOpen = { onGoal(goal.id) },
                     onAdd = { onAddMoney(goal.id) },
                 )
-            else GoalCard(goal = goal, currency = currency, onOpen = { onGoal(goal.id) })
+            }
         }
+        if (goingOn.size > 1)
+            item(key = "others") {
+                GroupedSurface {
+                    goingOn.drop(1).forEachIndexed { index, goal ->
+                        if (index > 0) LoomDivider()
+                        GoalRow(goal = goal, currency = currency, onOpen = { onGoal(goal.id) })
+                    }
+                }
+            }
         if (reached.isNotEmpty())
             item(key = "reached") {
                 ReachedGoals(
@@ -149,8 +168,10 @@ private fun ReachedGoals(
     today: LocalDate,
     onGoal: (goalId: String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = stringResource(Res.string.savings_reached))
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.savings_reached),
+    ) {
         GroupedSurface {
             goals.forEachIndexed { index, goal ->
                 if (index > 0) LoomDivider()

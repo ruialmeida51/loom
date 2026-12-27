@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.action_cancel
 import com.eyther.lumbridge.core.generated.resources.action_save
@@ -27,8 +26,8 @@ import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import org.jetbrains.compose.resources.stringResource
 
-private val SheetSpacing = 14.dp
-private val FooterGap = 6.dp
+private val SheetSpacing = LoomSpacing.content
+private val FooterGap = LoomSpacing.small
 
 /**
  * Scroll fields above full-width, stacked actions: primary first, optional Cancel below. Omit

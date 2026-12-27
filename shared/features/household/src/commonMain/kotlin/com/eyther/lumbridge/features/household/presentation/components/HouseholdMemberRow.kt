@@ -20,23 +20,20 @@ import com.eyther.lumbridge.features.household.generated.resources.details_you
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdMemberUi
 import org.jetbrains.compose.resources.stringResource
 
-private val MinimumRowHeight = 60.dp
+private val MinimumRowHeight = 56.dp
+private val PersonAvatarSize = 40.dp
 
 /** A member of the household; tapping the row opens their profile. */
 @Composable
 internal fun HouseholdMemberRow(
     member: HouseholdMemberUi,
     onClick: () -> Unit,
-    trailingContent: @Composable () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = MinimumRowHeight)
-            .padding(
-                start = LoomSpacing.content,
-                end = if (member.canManage) LoomSpacing.extraSmall else LoomSpacing.content,
-            )
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
             .testTag("member_${member.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
@@ -45,7 +42,7 @@ internal fun HouseholdMemberRow(
             memberId = member.id,
             name = member.name,
             picturePath = member.avatarPath,
-            size = 36.dp,
+            size = PersonAvatarSize,
         )
         Text(
             modifier = Modifier.weight(1f),
@@ -57,6 +54,5 @@ internal fun HouseholdMemberRow(
             style = MaterialTheme.typography.titleMedium,
         )
         MemberRoleChip(isOwner = member.isOwner)
-        trailingContent()
     }
 }

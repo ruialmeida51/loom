@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HealthContent(health: AdminHealthDomain, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.testTag("admin_health"),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         HealthSummaryCard(attentionCount = health.attentionCount)
         GroupedSurface {

@@ -21,7 +21,7 @@ import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 
-private val WishTileSize = 52.dp
+private val WishTileSize = 40.dp
 
 /** One wish in a list, with whatever can be done about it at the end. */
 @Composable
@@ -36,7 +36,7 @@ internal fun WishRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = LoomSpacing.content, vertical = 14.dp)
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
             .testTag("wish_${wish.title}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),

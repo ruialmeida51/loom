@@ -1,16 +1,13 @@
 package com.eyther.lumbridge.app.navigation
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterDinnerBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
-import com.eyther.lumbridge.app.navigation.components.EditAndDelete
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
 import com.eyther.lumbridge.app.navigation.components.HostFeedback
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.app.navigation.model.DinnerDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.DinnerSheets
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
@@ -19,8 +16,6 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.dinner.presentation.model.DinnerPeriodUi
 import com.eyther.lumbridge.features.dinner.presentation.screen.DinnerScreen
@@ -59,14 +54,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
     val controller = rememberBottomSheetController()
     val hostViewModel: DinnerHostViewModelContract = koinViewModel()
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
-    val addMeal: @Composable RowScope.() -> Unit = {
-        HeadingAction(
-            modifier = Modifier.testTag("add_meal"),
-            glyph = Glyph.PLUS,
-            label = stringResource(Res.string.toolbar_new_meal),
-            onClick = { navigator.navigateTo(DinnerDestination.MealForm(mealKey = null)) },
-        )
-    }
+    val addMeal = { navigator.navigateTo(DinnerDestination.MealForm(mealKey = null)) }
     RegisterDinnerBottomSheets(controller = controller, viewModel = hostViewModel)
     HandleBottomSheet(
         controller = controller,
@@ -104,12 +92,12 @@ internal fun DinnerHost(onBack: () -> Unit) {
                             ),
                             onBack = if (isRoot) onBack else navigator::goBack,
                             backEnabled = !dinnerState.busy,
-                            actions = if (isRoot) addMeal else ({}),
                         ) {
                             DinnerScreen(
                                 viewModel = viewModel,
                                 onMeal = { navigator.navigateTo(DinnerDestination.Meal(it)) },
                                 onMeals = { navigator.navigateTo(DinnerDestination.Meals) },
+                                onAddMeal = addMeal,
                                 onEarlier = { navigator.navigateTo(DinnerDestination.Earlier) },
                                 onLater = { navigator.navigateTo(DinnerDestination.Later) },
                                 onPlanDay = { day ->
@@ -128,11 +116,11 @@ internal fun DinnerHost(onBack: () -> Unit) {
                         FlowScaffold(
                             title = stringResource(Res.string.toolbar_all_meals),
                             onBack = navigator::goBack,
-                            actions = addMeal,
                         ) {
                             MealsScreen(
                                 viewModel = viewModel,
                                 onMeal = { navigator.navigateTo(DinnerDestination.Meal(it)) },
+                                onAddMeal = addMeal,
                             )
                         }
                     }
@@ -147,7 +135,7 @@ internal fun DinnerHost(onBack: () -> Unit) {
                             backEnabled = !mealState.busy,
                             actions = {
                                 mealState.meal?.let { meal ->
-                                    EditAndDelete(
+                                    RecordMenu(
                                         enabled = !mealState.busy,
                                         onEdit = {
                                             navigator.navigateTo(
@@ -155,8 +143,8 @@ internal fun DinnerHost(onBack: () -> Unit) {
                                             )
                                         },
                                         // A starter meal is Loom's until the home changes it.
-                                        canDelete = !meal.isNew,
-                                        onDelete = viewModel::onDeleteMeal,
+                                        onDelete = if (meal.isNew) null
+                                        else viewModel::onDeleteMeal,
                                     )
                                 }
                             },

@@ -43,6 +43,7 @@
     <string name="dinner_plan_ahead">Planear mais à frente</string>
     <string name="dinner_earlier">Jantares anteriores</string>
     <string name="dinner_all_meals">Todos os pratos</string>
+    <string name="dinner_new_meal">Novo prato</string>
     <string name="dinner_ingredients">Ingredientes</string>
     <string name="dinner_for">Para %1$d</string>
     <string name="dinner_fewer">Menos uma pessoa</string>
@@ -73,15 +74,13 @@
     <string name="dinner_ingredient">Ingrediente</string>
     <string name="dinner_amount">Quantidade</string>
     <string name="dinner_add_ingredient">Adicionar um ingrediente</string>
-    <string name="dinner_ingredient_options">Opções de %1$s</string>
-    <string name="dinner_move_up">Mover para cima</string>
-    <string name="dinner_move_down">Mover para baixo</string>
-    <string name="dinner_remove">Tirar</string>
+    <string name="dinner_remove">Tirar %1$s</string>
     <string name="dinner_who_loves">Quem adora</string>
     <string name="dinner_shared">Os pratos são partilhados com a casa toda.</string>
     <string name="dinner_save">Guardar</string>
     <string name="dinner_no_time">Sem tempo</string>
     <string name="dinner_plan_title">Planear %1$s</string>
+    <string name="dinner_kind">O que é o jantar</string>
     <string name="dinner_kind_meal">Um prato</string>
     <string name="dinner_kind_nothing">Nada</string>
     <string name="dinner_title_leftovers">Que sobras, opcional</string>

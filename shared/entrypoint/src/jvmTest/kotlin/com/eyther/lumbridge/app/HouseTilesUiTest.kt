@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -52,8 +53,7 @@ class HouseTilesUiTest {
     @Test
     fun aFreeEveningGetsAnIdeaToTakeOrShuffle() = tileTest("dinner", "dinner_content") {
         onNodeWithTag("change_tonight").performClick()
-        awaitTag("plan_kind_NOTHING")
-        onNodeWithTag("plan_kind_NOTHING").performClick()
+        choose(row = "plan_kind", choice = "Nothing")
         onNodeWithTag("save_plan").performClick()
         awaitTag("cook_this")
         capture("dinner-idea")
@@ -62,8 +62,7 @@ class HouseTilesUiTest {
         awaitTag("tonight_recipe")
 
         onNodeWithTag("change_tonight").performClick()
-        awaitTag("plan_kind_LEFTOVERS")
-        onNodeWithTag("plan_kind_LEFTOVERS").performClick()
+        choose(row = "plan_kind", choice = "Leftovers")
         onNodeWithTag("save_plan").performClick()
         await { onAllNodesWithTag("tonight_recipe").isGone() }
         onNodeWithText("Leftovers").assertIsDisplayed()
@@ -134,11 +133,37 @@ class HouseTilesUiTest {
     fun aGoalIsDeletedOnlyAfterAsking() = tileTest("savings", "savings_content") {
         onNodeWithTag("goal_New sofa").performClick()
         awaitLoadedDestination("savings_goal_content")
-        onNodeWithTag("delete_record").performClick()
+        onNodeWithTag("record_menu").performClick()
+        onNodeWithText("Delete").performClick()
         onNodeWithTag("confirm_delete_savings").performClick()
         // The page it was on goes with it.
         awaitTag("savings_content")
         await { onAllNodesWithTag("goal_New sofa").isGone() }
+    }
+
+    @Test
+    fun aSavingsEntryOpensAndIsDeletedFromItsOwnSheet() =
+        tileTest("savings", "savings_content") {
+            onNodeWithTag("goal_Japan trip").performClick()
+            awaitLoadedDestination("savings_goal_content")
+            val entry = hasText("birthday money", substring = true)
+            onNodeWithTag("savings_goal_content").performScrollToNode(entry)
+            onNode(entry).performClick()
+            awaitTag("savings_entry_details")
+            capture("savings-entry")
+            deleteFromSheet()
+            onNodeWithTag("confirm_delete_savings").performClick()
+            await { onAllNodesWithTag("modal_sheet").isGone() }
+            await { onAllNodes(entry).isGone() }
+        }
+
+    @Test
+    fun moneyIsTakenOutFromTheDotsOfAGoal() = tileTest("savings", "savings_content") {
+        onNodeWithTag("goal_Japan trip").performClick()
+        awaitLoadedDestination("savings_goal_content")
+        onNodeWithTag("record_menu").performClick()
+        onNodeWithText("Take out").performClick()
+        awaitTag("savings_amount")
     }
 
     @Test
@@ -165,6 +190,15 @@ class HouseTilesUiTest {
         onNodeWithTag("part_amount").performTextReplacement("90.00")
         onNodeWithTag("save_part").performClick()
         await { onAllNodesWithText("€130").isThere() }
+        // The message sits over the button for the moment it takes to read it.
+        await { onAllNodesWithTag("success_snackbar").isThere() }
+        await { onAllNodesWithTag("success_snackbar").isGone() }
+        onNodeWithTag("chip_in").performClick()
+        awaitTag("part_menu")
+        onNodeWithTag("part_menu").performClick()
+        onNodeWithText("Take my part back").performClick()
+        await { onAllNodesWithTag("modal_sheet").isGone() }
+        await { onAllNodesWithText("€130").isGone() }
     }
 
     @Test
@@ -179,6 +213,25 @@ class HouseTilesUiTest {
         onNodeWithTag("save_wish").performClick()
         await { onAllNodesWithText("Slippers").isThere() }
         onNodeWithText("I’ll get it").assertDoesNotExist()
+        onNodeWithTag("wish_Slippers").performClick()
+        deleteFromSheet()
+        onNodeWithTag("confirm_delete_wish").performClick()
+        await { onAllNodesWithText("Slippers").isGone() }
+    }
+
+    @Test
+    fun aGiftIdeaIsAddedAndDeleted() = tileTest("wishlists", "wishlists_content") {
+        onNodeWithTag("ideas_Alex").performScrollTo().performClick()
+        awaitLoadedDestination("gift_ideas_content")
+        onNodeWithTag("add_idea").performClick()
+        awaitTag("idea_title")
+        onNodeWithTag("idea_title").performTextInput("Telescope")
+        onNodeWithTag("save_idea").performClick()
+        await { onAllNodesWithTag("idea_Telescope").isThere() }
+        onNodeWithTag("idea_Telescope").performClick()
+        deleteFromSheet()
+        onNodeWithTag("confirm_delete_idea").performClick()
+        await { onAllNodesWithTag("idea_Telescope").isGone() }
     }
 
     @Test
@@ -186,13 +239,14 @@ class HouseTilesUiTest {
         onNodeWithTag("add_note").performClick()
         awaitTag("note_title")
         onNodeWithTag("save_note").assertIsNotEnabled()
+        choose(row = "note_kind", choice = "Contact")
+        awaitTag("note_value")
         onNodeWithTag("note_title").performTextInput("Boiler")
         onNodeWithTag("save_note").performClick()
         await { onAllNodesWithTag("modal_sheet").isGone() }
         onNodeWithTag("notes_content").performScrollToNode(hasText("Boiler"))
         onNodeWithText("Boiler").performClick()
-        awaitTag("delete_note")
-        onNodeWithTag("delete_note").performScrollTo().performClick()
+        deleteFromSheet()
         onNodeWithTag("confirm_delete_note").performClick()
         await { onAllNodesWithTag("modal_sheet").isGone() }
         await { onAllNodesWithText("Boiler").isGone() }
@@ -254,6 +308,21 @@ class HouseTilesUiTest {
         ThemePreferences.set("LIGHT")
         setContent { LoomDemoApp() }
         awaitLoadedDestination("home_content")
+    }
+
+    /** Picks [choice] from the menu of a form's [row]. */
+    private fun SkikoComposeUiTest.choose(row: String, choice: String) {
+        awaitTag(row)
+        onNodeWithTag(row).performClick()
+        onNode(hasText(choice) and hasAnyAncestor(hasTestTag("${row}_menu"))).performClick()
+    }
+
+    /** Delete, from the dots of the sheet that is open. */
+    private fun SkikoComposeUiTest.deleteFromSheet() {
+        val dots = hasTestTag("record_menu") and hasAnyAncestor(hasTestTag("modal_sheet"))
+        await { onAllNodes(dots).isThere() }
+        onNode(dots).performClick()
+        onNodeWithText("Delete").performClick()
     }
 
     private fun SkikoComposeUiTest.awaitTag(tag: String) = await { onAllNodesWithTag(tag).isThere() }

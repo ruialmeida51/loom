@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.features.dinner.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,15 +20,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.PillChip
-import com.eyther.lumbridge.core.presentation.components.PillRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.shortWeekdayText
 import com.eyther.lumbridge.core.presentation.resources.weekdayDateText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerBookDomain
@@ -38,6 +34,7 @@ import com.eyther.lumbridge.features.dinner.domain.model.DinnerKindDomain
 import com.eyther.lumbridge.features.dinner.domain.model.MealDomain
 import com.eyther.lumbridge.features.dinner.generated.resources.Res
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_away
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_kind
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_kind_meal
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_kind_nothing
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_leftovers
@@ -89,26 +86,31 @@ fun PlanDinnerBottomSheet(
         busy = busy,
         actionModifier = Modifier.testTag("save_plan"),
     ) {
-        if (plan.choosesDay)
-            DayChoice(selected = plan.day, today = today, busy = busy) { day ->
-                onPlan(plan.copy(day = day))
-            }
-        else
-            KindChoice(selected = plan.kind, busy = busy) { kind -> onPlan(plan.copy(kind = kind)) }
-        when (plan.kind) {
-            DinnerKindDomain.MEAL -> {
-                GroupedSurface {
-                    MemberPickerRow(
-                        modifier = Modifier.testTag("plan_cook"),
-                        label = null,
-                        title = cookText(cookId = plan.cookId, members = people, userId = userId),
-                        members = people,
-                        selectedId = plan.cookId,
-                        currentUserId = userId,
-                        enabled = !busy,
-                        onSelected = { onPlan(plan.copy(cookId = it)) },
-                    )
+        GroupedSurface {
+            if (plan.choosesDay)
+                DayRow(selected = plan.day, today = today, enabled = !busy) { day ->
+                    onPlan(plan.copy(day = day))
                 }
+            else
+                KindRow(selected = plan.kind, enabled = !busy) { kind ->
+                    onPlan(plan.copy(kind = kind))
+                }
+            if (plan.kind == DinnerKindDomain.MEAL) {
+                LoomDivider()
+                MemberPickerRow(
+                    modifier = Modifier.testTag("plan_cook"),
+                    label = null,
+                    title = cookText(cookId = plan.cookId, members = people, userId = userId),
+                    members = people,
+                    selectedId = plan.cookId,
+                    currentUserId = userId,
+                    enabled = !busy,
+                    onSelected = { onPlan(plan.copy(cookId = it)) },
+                )
+            }
+        }
+        when (plan.kind) {
+            DinnerKindDomain.MEAL ->
                 if (!plan.choosesDay)
                     MealChoice(
                         meals = book.meals.toImmutableList(),
@@ -116,7 +118,6 @@ fun PlanDinnerBottomSheet(
                         busy = busy,
                         onSelected = { onPlan(plan.copy(mealKey = it)) },
                     )
-            }
             DinnerKindDomain.LEFTOVERS, DinnerKindDomain.AWAY ->
                 LabelledTextField(
                     modifier = Modifier.testTag("plan_title"),
@@ -138,56 +139,51 @@ fun PlanDinnerBottomSheet(
 }
 
 @Composable
-private fun DayChoice(
+private fun DayRow(
     selected: LocalDate,
     today: LocalDate,
-    busy: Boolean,
+    enabled: Boolean,
     onSelected: (day: LocalDate) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupHeading(text = stringResource(Res.string.dinner_which_day))
-        PillRow {
-            repeat(DAYS_AHEAD) { index ->
-                val day = today.plus(index, DateTimeUnit.DAY)
-                PillChip(
-                    modifier = Modifier.testTag("plan_day_$day"),
-                    text = if (index == 0) stringResource(Res.string.dinner_tonight)
-                    else "${shortWeekdayText(day.dayOfWeek)} ${day.day}",
-                    selected = day == selected,
-                    role = Role.RadioButton,
-                    enabled = !busy,
-                    onClick = { onSelected(day) },
-                )
-            }
-        }
-    }
+    ChoiceRow(
+        title = stringResource(Res.string.dinner_which_day),
+        tag = "plan_day",
+        glyph = Glyph.CALENDAR,
+        choices = List(DAYS_AHEAD) { index -> today.plus(index, DateTimeUnit.DAY) },
+        selected = selected,
+        label = { day ->
+            if (day == today) stringResource(Res.string.dinner_tonight) else weekdayDateText(day)
+        },
+        enabled = enabled,
+        onSelected = onSelected,
+    )
 }
 
 @Composable
-private fun KindChoice(
+private fun KindRow(
     selected: DinnerKindDomain?,
-    busy: Boolean,
+    enabled: Boolean,
     onSelected: (kind: DinnerKindDomain?) -> Unit,
 ) {
-    PillRow {
-        (DinnerKindDomain.entries + null).forEach { kind ->
-            PillChip(
-                modifier = Modifier.testTag("plan_kind_${kind?.name ?: "NOTHING"}"),
-                text = stringResource(
-                    when (kind) {
-                        DinnerKindDomain.MEAL -> Res.string.dinner_kind_meal
-                        DinnerKindDomain.LEFTOVERS -> Res.string.dinner_leftovers
-                        DinnerKindDomain.AWAY -> Res.string.dinner_away
-                        null -> Res.string.dinner_kind_nothing
-                    },
-                ),
-                selected = kind == selected,
-                role = Role.RadioButton,
-                enabled = !busy,
-                onClick = { onSelected(kind) },
+    ChoiceRow(
+        title = stringResource(Res.string.dinner_kind),
+        tag = "plan_kind",
+        glyph = Glyph.CUP,
+        choices = DinnerKindDomain.entries + null,
+        selected = selected,
+        label = { kind ->
+            stringResource(
+                when (kind) {
+                    DinnerKindDomain.MEAL -> Res.string.dinner_kind_meal
+                    DinnerKindDomain.LEFTOVERS -> Res.string.dinner_leftovers
+                    DinnerKindDomain.AWAY -> Res.string.dinner_away
+                    null -> Res.string.dinner_kind_nothing
+                },
             )
-        }
-    }
+        },
+        enabled = enabled,
+        onSelected = onSelected,
+    )
 }
 
 @Composable
