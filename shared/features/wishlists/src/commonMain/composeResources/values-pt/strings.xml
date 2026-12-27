@@ -105,7 +105,6 @@
     <string name="wish_some_shared">%1$s não vê nada disto</string>
     <string name="wish_new_idea">Nova ideia</string>
     <string name="wish_edit_idea">Editar ideia</string>
-    <string name="wish_idea_hint">Uma coisa que %1$s disse…</string>
     <string name="wish_field_idea_detail">Onde ouviste, preço, loja, opcional</string>
     <string name="wish_show_idea">Mostrar uma ideia a %1$s</string>
     <string name="wish_show_idea_text">Planeiem juntos, %1$s continua sem ver nada</string>

@@ -2,26 +2,26 @@ package com.eyther.lumbridge.features.dinner.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
+import com.eyther.lumbridge.core.presentation.components.AddFab
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -35,6 +35,7 @@ import com.eyther.lumbridge.features.dinner.generated.resources.dinner_all_meals
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_earlier
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_fill_for_us
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_meals_count
+import com.eyther.lumbridge.features.dinner.generated.resources.dinner_new_meal
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_next_days
 import com.eyther.lumbridge.features.dinner.generated.resources.dinner_plan_ahead
 import com.eyther.lumbridge.features.dinner.presentation.components.DinnerDays
@@ -51,8 +52,6 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val HeadingMinimumHeight = 44.dp // The same with and without its link.
-
 /**
  * Tonight on top, the days after it below, and the way to what came before or comes later. Those
  * other days open this page again, a week at a time.
@@ -62,6 +61,7 @@ fun DinnerScreen(
     viewModel: DinnerScreenViewModelContract,
     onMeal: (mealKey: String) -> Unit,
     onMeals: () -> Unit,
+    onAddMeal: () -> Unit,
     onEarlier: () -> Unit,
     onLater: () -> Unit,
     onPlanDay: (day: LocalDate) -> Unit,
@@ -72,6 +72,18 @@ fun DinnerScreen(
         onRefresh = viewModel::onRefresh,
         snackbarHost = {
             SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
+        },
+        // The other weeks are about days; a new meal starts on the first page.
+        floatingActionButton = if (state.period == DinnerPeriodUi.NEXT) {
+            {
+                AddFab(
+                    modifier = Modifier.testTag("add_meal"),
+                    label = stringResource(Res.string.dinner_new_meal),
+                    onClick = onAddMeal,
+                )
+            }
+        } else {
+            null
         },
     ) {
         if (state.period == DinnerPeriodUi.NEXT) {
@@ -159,7 +171,7 @@ private fun InnerDinnerScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("dinner_content"),
-        contentPadding = PaddingValues(LoomSpacing.content),
+        contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         noticeItems(
@@ -187,7 +199,10 @@ private fun InnerDinnerScreen(
             )
         }
         item(key = "next_days") {
-            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
+            Column(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+            ) {
                 NextDaysHeading(hasEmptyDays = hasEmptyDays, acting = acting, onFill = onFill)
                 DinnerDays(
                     days = days,
@@ -222,24 +237,21 @@ private fun InnerDinnerScreen(
 
 @Composable
 private fun NextDaysHeading(hasEmptyDays: Boolean, acting: DinnerActionUi?, onFill: () -> Unit) {
-    Row(
-        modifier = Modifier.heightIn(min = HeadingMinimumHeight),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val filling = acting == DinnerActionUi.FILL_DAYS
+    Row(verticalAlignment = Alignment.CenterVertically) {
         GroupHeading(
             modifier = Modifier.weight(1f),
             text = stringResource(Res.string.dinner_next_days),
+            action = if (hasEmptyDays && !filling) {
+                stringResource(Res.string.dinner_fill_for_us)
+            } else {
+                null
+            },
+            actionEnabled = acting == null,
+            actionTag = "fill_days",
+            onAction = onFill,
         )
-        when {
-            acting == DinnerActionUi.FILL_DAYS -> ActionProgress()
-            hasEmptyDays ->
-                HeaderLink(
-                    modifier = Modifier.testTag("fill_days"),
-                    text = stringResource(Res.string.dinner_fill_for_us),
-                    enabled = acting == null,
-                    onClick = onFill,
-                )
-        }
+        if (filling) ActionProgress()
     }
 }
 

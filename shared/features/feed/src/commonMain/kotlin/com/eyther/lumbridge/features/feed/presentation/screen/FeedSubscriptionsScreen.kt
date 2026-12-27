@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.feed.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
@@ -10,13 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.eyther.lumbridge.core.presentation.components.AddRow
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -41,6 +42,13 @@ fun FeedSubscriptionsScreen(viewModel: FeedSubscriptionsScreenViewModelContract)
         snackbarHost = {
             SuccessSnackbar(message = state.feedback, onDismiss = viewModel::onFeedbackDismissed)
         },
+        floatingActionButton = {
+            AddFab(
+                modifier = Modifier.testTag("add_feed"),
+                label = stringResource(Res.string.feed_add),
+                onClick = viewModel::onAddFeed,
+            )
+        },
     ) {
         InnerFeedSubscriptionsScreen(
             items = state.sources,
@@ -49,10 +57,7 @@ fun FeedSubscriptionsScreen(viewModel: FeedSubscriptionsScreenViewModelContract)
             busy = state.busy,
             busyId = state.busyId,
             error = state.displayError,
-            onAdd = viewModel::onAddFeed,
             onEdit = viewModel::onEditFeed,
-            onRefresh = viewModel::onRefreshFeed,
-            onRemove = viewModel::onRemoveFeed,
             onRetry = viewModel::onRefresh,
             onDismiss = viewModel::onDismissError,
         )
@@ -76,16 +81,13 @@ private fun InnerFeedSubscriptionsScreen(
     busy: Boolean,
     busyId: String?,
     error: TextResource?,
-    onAdd: () -> Unit,
     onEdit: (subscription: FeedSubscriptionDomain) -> Unit,
-    onRefresh: (subscription: FeedSubscriptionDomain) -> Unit,
-    onRemove: (subscription: FeedSubscriptionDomain) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("feed_subscriptions"),
-        contentPadding = PaddingValues(LoomSpacing.content),
+        contentPadding = rootContentPadding(bottom = FloatingActionContentPadding),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
@@ -108,27 +110,20 @@ private fun InnerFeedSubscriptionsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            item(key = "sources") {
-                GroupedSurface {
-                    items.forEach { source ->
-                        FeedSubscriptionRow(
-                            source = source,
-                            enabled = !busy,
-                            loading = busyId == source.subscription.id,
-                            onEdit = { onEdit(source.subscription) },
-                            onRefresh = { onRefresh(source.subscription) },
-                            onRemove = { onRemove(source.subscription) },
-                        )
-                        LoomDivider()
+            if (items.isNotEmpty())
+                item(key = "sources") {
+                    GroupedSurface {
+                        items.forEachIndexed { index, source ->
+                            if (index > 0) LoomDivider()
+                            FeedSubscriptionRow(
+                                source = source,
+                                enabled = !busy,
+                                loading = busyId == source.subscription.id,
+                                onEdit = { onEdit(source.subscription) },
+                            )
+                        }
                     }
-                    AddRow(
-                        modifier = Modifier.testTag("add_feed"),
-                        title = stringResource(Res.string.feed_add),
-                        enabled = !busy,
-                        onClick = onAdd,
-                    )
                 }
-            }
         }
     }
 }

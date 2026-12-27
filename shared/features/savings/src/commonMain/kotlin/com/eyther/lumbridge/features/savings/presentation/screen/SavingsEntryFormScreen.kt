@@ -17,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.eyther.lumbridge.core.presentation.components.AmountBar
@@ -28,12 +27,12 @@ import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.PillChip
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
+import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.dayText
@@ -56,13 +55,18 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_field_n
 import com.eyther.lumbridge.features.savings.generated.resources.savings_from
 import com.eyther.lumbridge.features.savings.generated.resources.savings_from_you
 import com.eyther.lumbridge.features.savings.generated.resources.savings_not_ledger
+import com.eyther.lumbridge.features.savings.generated.resources.savings_pick_date
 import com.eyther.lumbridge.features.savings.generated.resources.savings_saved_of
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_amount
 import com.eyther.lumbridge.features.savings.generated.resources.savings_take_out
+import com.eyther.lumbridge.features.savings.generated.resources.savings_usual_amounts
+import com.eyther.lumbridge.features.savings.generated.resources.savings_when
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsEntryFormScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
 /** Puts money aside for a goal, or takes some back out. Nothing moves between banks. */
@@ -105,7 +109,8 @@ fun SavingsEntryFormScreen(
         onAmount = viewModel::onAmountChanged,
         onAmountPicked = viewModel::onAmountPicked,
         onMember = viewModel::onMemberChanged,
-        onDate = onDate,
+        onDate = viewModel::onDateChanged,
+        onOtherDate = onDate,
         onMonthly = viewModel::onMonthlyChanged,
         onNote = viewModel::onNoteChanged,
         onSave = viewModel::onSave,
@@ -138,7 +143,8 @@ private fun InnerSavingsEntryFormScreen(
     onAmount: (value: String) -> Unit,
     onAmountPicked: (amountMinor: Long) -> Unit,
     onMember: (memberId: String) -> Unit,
-    onDate: () -> Unit,
+    onDate: (date: LocalDate) -> Unit,
+    onOtherDate: () -> Unit,
     onMonthly: (value: Boolean) -> Unit,
     onNote: (value: String) -> Unit,
     onSave: () -> Unit,
@@ -171,21 +177,16 @@ private fun InnerSavingsEntryFormScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                            suggestions.forEach { suggestion ->
-                                PillChip(
-                                    text = suggestion.toMoney(currency = currency)
-                                        .formattedShort(),
-                                    selected = suggestion == amountMinor,
-                                    role = Role.Button,
-                                    enabled = !busy,
-                                    onClick = { onAmountPicked(suggestion) },
-                                )
-                            }
-                        }
-                    }
+                    )
                     GroupedSurface {
+                        UsualAmountRow(
+                            suggestions = suggestions,
+                            amountMinor = amountMinor,
+                            currency = currency,
+                            enabled = !busy,
+                            onAmount = onAmountPicked,
+                        )
+                        LoomDivider()
                         MemberPickerRow(
                             label = null,
                             title = if (memberId == userId) {
@@ -203,12 +204,12 @@ private fun InnerSavingsEntryFormScreen(
                             onSelected = onMember,
                         )
                         LoomDivider()
-                        NavigationRow(
-                            modifier = Modifier.testTag("savings_date"),
-                            title = dayText(day = happenedOn, today = today),
-                            glyph = Glyph.CALENDAR,
+                        DayRow(
+                            day = happenedOn,
+                            today = today,
                             enabled = !busy,
-                            onClick = onDate,
+                            onDay = onDate,
+                            onOtherDay = onOtherDate,
                         )
                         if (canRepeat) {
                             LoomDivider()
@@ -275,6 +276,71 @@ private fun InnerSavingsEntryFormScreen(
             enabled = canSave,
             loading = busy,
             onClick = onSave,
+        )
+    }
+}
+
+/** Fills in a round sum, or this person's part of the plan, without typing it. */
+@Composable
+private fun UsualAmountRow(
+    suggestions: ImmutableList<Long>,
+    amountMinor: Long?,
+    currency: String,
+    enabled: Boolean,
+    onAmount: (amountMinor: Long) -> Unit,
+) {
+    MenuRow(
+        title = stringResource(Res.string.savings_usual_amounts),
+        tag = "savings_usual",
+        glyph = Glyph.MONEY,
+        enabled = enabled,
+    ) { onDismiss ->
+        suggestions.forEach { suggestion ->
+            LoomMenuItem(
+                text = suggestion.toMoney(currency = currency).formattedShort(),
+                selected = suggestion == amountMinor,
+                onClick = {
+                    onDismiss()
+                    onAmount(suggestion)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DayRow(
+    day: LocalDate,
+    today: LocalDate,
+    enabled: Boolean,
+    onDay: (day: LocalDate) -> Unit,
+    onOtherDay: () -> Unit,
+) {
+    val usual = listOf(today, today.minus(1, DateTimeUnit.DAY))
+    MenuRow(
+        title = stringResource(Res.string.savings_when),
+        tag = "savings_date",
+        value = dayText(day = day, today = today),
+        glyph = Glyph.CALENDAR,
+        enabled = enabled,
+    ) { onDismiss ->
+        usual.forEach { choice ->
+            LoomMenuItem(
+                text = dayText(day = choice, today = today),
+                selected = choice == day,
+                onClick = {
+                    onDismiss()
+                    onDay(choice)
+                },
+            )
+        }
+        LoomMenuItem(
+            text = stringResource(Res.string.savings_pick_date),
+            selected = day !in usual,
+            onClick = {
+                onDismiss()
+                onOtherDay()
+            },
         )
     }
 }

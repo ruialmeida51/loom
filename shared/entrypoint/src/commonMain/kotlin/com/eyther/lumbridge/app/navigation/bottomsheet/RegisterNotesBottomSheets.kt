@@ -2,6 +2,7 @@ package com.eyther.lumbridge.app.navigation.bottomsheet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.app.navigation.model.sheet.NotesSheets
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -29,7 +30,17 @@ internal fun RegisterNotesBottomSheets(
                 onBody = viewModel::onBodyChanged,
                 onValue = viewModel::onValueChanged,
                 onSave = viewModel::onSaveNote,
-                onDelete = { viewModel.onDeleteNote(note = note) },
+                menu = if (note.isNew) {
+                    null
+                } else {
+                    {
+                        RecordMenu(
+                            enabled = !state.busy,
+                            onEdit = null,
+                            onDelete = { viewModel.onDeleteNote(note = note) },
+                        )
+                    }
+                },
                 onClose = viewModel::onCloseForm,
                 onDismissError = viewModel::onDismissError,
             )

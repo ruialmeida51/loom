@@ -39,24 +39,6 @@ class GiftIdeasScreenViewModelTest {
         }
     }
 
-    @Test
-    fun anIdeaThatFailedToSaveStaysTypedAndIsTheSameOneNextTime() = runTest {
-        withIdeas(source = source) { viewModel ->
-            source.offline = true
-            viewModel.onQuickIdeaChanged(title = "Kite")
-            runCurrent()
-            viewModel.onSaveQuickIdea()
-            runCurrent()
-            assertEquals("Kite", viewModel.state.value.quickIdea?.title)
-
-            source.offline = false
-            viewModel.onSaveQuickIdea()
-            runCurrent()
-            assertNull(viewModel.state.value.quickIdea)
-            assertEquals(1, source.savedIdeas.map { it.id }.distinct().size)
-        }
-    }
-
     private suspend fun TestScope.withIdeas(
         source: WishlistsFixture,
         block: suspend TestScope.(viewModel: GiftIdeasScreenViewModel) -> Unit,

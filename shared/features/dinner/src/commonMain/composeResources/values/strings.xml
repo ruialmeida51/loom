@@ -43,6 +43,7 @@
     <string name="dinner_plan_ahead">Plan further ahead</string>
     <string name="dinner_earlier">Earlier dinners</string>
     <string name="dinner_all_meals">All meals</string>
+    <string name="dinner_new_meal">New meal</string>
     <string name="dinner_ingredients">Ingredients</string>
     <string name="dinner_for">For %1$d</string>
     <string name="dinner_fewer">One person less</string>
@@ -73,15 +74,13 @@
     <string name="dinner_ingredient">Ingredient</string>
     <string name="dinner_amount">Amount</string>
     <string name="dinner_add_ingredient">Add an ingredient</string>
-    <string name="dinner_ingredient_options">Options for %1$s</string>
-    <string name="dinner_move_up">Move up</string>
-    <string name="dinner_move_down">Move down</string>
-    <string name="dinner_remove">Remove</string>
+    <string name="dinner_remove">Remove %1$s</string>
     <string name="dinner_who_loves">Who loves it</string>
     <string name="dinner_shared">Meals are shared with the whole house.</string>
     <string name="dinner_save">Save</string>
     <string name="dinner_no_time">Not set</string>
     <string name="dinner_plan_title">Plan %1$s</string>
+    <string name="dinner_kind">What’s for dinner</string>
     <string name="dinner_kind_meal">A meal</string>
     <string name="dinner_kind_nothing">Nothing</string>
     <string name="dinner_title_leftovers">Which leftovers, optional</string>

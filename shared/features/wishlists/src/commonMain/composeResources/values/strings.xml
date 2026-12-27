@@ -105,7 +105,6 @@
     <string name="wish_some_shared">%1$s can’t see any of these</string>
     <string name="wish_new_idea">New idea</string>
     <string name="wish_edit_idea">Edit idea</string>
-    <string name="wish_idea_hint">Something %1$s said…</string>
     <string name="wish_field_idea_detail">Where you heard it, price, shop, optional</string>
     <string name="wish_show_idea">Show an idea to %1$s</string>
     <string name="wish_show_idea_text">Plan it together, %1$s still sees nothing</string>

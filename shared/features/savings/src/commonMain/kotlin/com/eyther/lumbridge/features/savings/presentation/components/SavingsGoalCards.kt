@@ -1,9 +1,11 @@
 package com.eyther.lumbridge.features.savings.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.AmountBar
 import com.eyther.lumbridge.core.presentation.components.IconTile
@@ -36,7 +39,7 @@ import com.eyther.lumbridge.features.savings.presentation.mapper.tone
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-private val GoalTileSize = 48.dp
+private val GoalTileSize = 40.dp
 
 /** The goal the home is working on now, with everything there is to know about it. */
 @Composable
@@ -130,39 +133,42 @@ private fun SavedAmount(goal: SavingsGoalDomain, currency: String) {
 
 /** Any other goal still being saved for, in one line and its bar. */
 @Composable
-internal fun GoalCard(goal: SavingsGoalDomain, currency: String, onOpen: () -> Unit) {
+internal fun GoalRow(goal: SavingsGoalDomain, currency: String, onOpen: () -> Unit) {
     val tone = LoomColors.tone(goal.icon.tone())
-    LoomCard(modifier = Modifier.testTag("goal_${goal.name}"), onClick = onOpen) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+            .testTag("goal_${goal.name}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+    ) {
+        IconTile(glyph = goal.icon.glyph(), size = GoalTileSize, tone = goal.icon.tone())
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
-            IconTile(glyph = goal.icon.glyph(), size = GoalTileSize, tone = goal.icon.tone())
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = goal.name,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = savedOfText(goal = goal, currency = currency),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                val progress = goal.progress
-                if (progress == null)
-                    Text(
-                        text = stringResource(Res.string.savings_whenever),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                else AmountBar(fraction = progress, color = tone.content)
+            Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = goal.name,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = savedOfText(goal = goal, currency = currency),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            val progress = goal.progress
+            if (progress == null)
+                Text(
+                    text = stringResource(Res.string.savings_whenever),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            else AmountBar(fraction = progress, color = tone.content)
         }
     }
 }

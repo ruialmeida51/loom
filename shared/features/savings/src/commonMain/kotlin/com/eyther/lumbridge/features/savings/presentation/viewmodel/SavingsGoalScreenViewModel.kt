@@ -129,6 +129,28 @@ class SavingsGoalScreenViewModel(
         }
     }
 
+    override fun onOpenEntry(entry: SavingsEntryDomain) {
+        logManager.debug(TAG, "📝 onOpenEntry(entry(${entry.id}))")
+
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                openEntryId = entry.id,
+            )
+        }
+    }
+
+    override fun onCloseEntry() {
+        logManager.debug(TAG, "📝 onCloseEntry()")
+
+        if (state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                openEntryId = null,
+            )
+        }
+    }
+
     override fun onDeleteEntry(entry: SavingsEntryDomain) {
         logManager.debug(TAG, "📝 onDeleteEntry(entry(${entry.id}))")
 
@@ -162,6 +184,7 @@ class SavingsGoalScreenViewModel(
                     is AppResult.Success ->
                         oldState.copy(
                             busy = false,
+                            openEntryId = null,
                             deleting = null,
                             redirectTo = when (deleting) {
                                 is SavingsDeletionUi.Goal -> RedirectTo.Deleted

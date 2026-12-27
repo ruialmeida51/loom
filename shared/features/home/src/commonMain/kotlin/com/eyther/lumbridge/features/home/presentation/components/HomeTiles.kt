@@ -66,7 +66,7 @@ internal fun HomeTiles(
 ) {
     Row(
         modifier = modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         Tile(
             modifier = Modifier.weight(1f).fillMaxHeight().testTag("home_shopping_card"),
@@ -123,7 +123,7 @@ private fun Tile(
         modifier = modifier,
         tone = tone,
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(LoomSpacing.medium),
         verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     ) {
         Row(

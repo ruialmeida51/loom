@@ -40,7 +40,7 @@ internal fun HouseholdFormLayout(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.small),
+                    .padding(LoomSpacing.content),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             ) {
                 PageHeading(title = title, subtitle = subtitle)

@@ -6,6 +6,11 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActio
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class HouseholdDetailsHostViewModelContract : LoomViewModel() {
+    sealed interface RedirectTo {
+        /** The person whose profile is open no longer belongs to the household. */
+        data object MemberRemoved : RedirectTo
+    }
+
     abstract val state: StateFlow<HouseholdDetailsHostState>
 
     abstract fun onRefresh()
@@ -20,6 +25,8 @@ abstract class HouseholdDetailsHostViewModelContract : LoomViewModel() {
     abstract fun onRevokeInvitation()
 
     abstract fun onMemberAction(memberId: String, action: HouseholdMemberActionDomain)
+
+    abstract fun onRedirectHandled()
 
     abstract fun onLeaveRequested()
 

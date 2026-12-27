@@ -3,16 +3,11 @@ package com.eyther.lumbridge.features.wishlists.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
-import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
-import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
-import com.eyther.lumbridge.features.wishlists.domain.model.WishDomain
 import com.eyther.lumbridge.features.wishlists.domain.usecase.GetWishlistsStreamUseCase
 import com.eyther.lumbridge.features.wishlists.domain.usecase.SaveGiftIdeaUseCase
-import com.eyther.lumbridge.features.wishlists.generated.resources.Res
-import com.eyther.lumbridge.features.wishlists.generated.resources.wish_idea_saved
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.GiftIdeasScreenViewModelContract
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.GiftIdeasState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,8 +25,6 @@ class GiftIdeasScreenViewModel(
     private val context: HouseholdContextDomain,
     private val logManager: LogManager,
 ) : GiftIdeasScreenViewModelContract() {
-    // Keeps its id while it is typed, so trying again never saves the idea twice.
-    private val quickIdeaInput = MutableStateFlow<GiftIdeaDomain?>(null)
     private val page = WishlistsPageLogic(
         scope = viewModelScope,
         getWishlistsStreamUseCase = getWishlistsStreamUseCase,
@@ -44,13 +37,6 @@ class GiftIdeasScreenViewModel(
             personId = params.personId,
         ),
     )
-        .observeWith(viewModelScope) { state ->
-            quickIdeaInput.updateState(state) { input ->
-                copy(
-                    quickIdea = input,
-                )
-            }
-        }
         .observeWith(viewModelScope) { state ->
             page.state.updateState(state) { latest ->
                 copy(
@@ -65,34 +51,6 @@ class GiftIdeasScreenViewModel(
         logManager.debug(TAG, "📝 onRefresh()")
 
         page.refresh()
-    }
-
-    override fun onQuickIdeaChanged(title: String) {
-        logManager.debug(TAG, "📝 onQuickIdeaChanged()")
-
-        if (page.state.value.busy) return
-        val short = title.take(WishDomain.MAX_TITLE_LENGTH)
-        quickIdeaInput.update { oldState ->
-            oldState?.copy(title = short) ?: GiftIdeaDomain(
-                id = newId(),
-                authorId = context.userId,
-                forUserId = params.personId,
-                title = short,
-            )
-        }
-    }
-
-    override fun onSaveQuickIdea() {
-        logManager.debug(TAG, "📝 onSaveQuickIdea()")
-
-        val idea = quickIdeaInput.value ?: return
-        if (idea.title.isBlank()) return
-        page.save(
-            message = Res.string.wish_idea_saved,
-            onSaved = { quickIdeaInput.value = null },
-        ) {
-            saveGiftIdeaUseCase(idea = idea)
-        }
     }
 
     override fun onOpenSharing() {

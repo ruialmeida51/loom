@@ -1,7 +1,9 @@
 package com.eyther.lumbridge.features.savings.presentation.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,23 +18,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
-import com.eyther.lumbridge.core.presentation.components.LoomSoftButton
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -45,11 +45,7 @@ import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_add_money
-import com.eyther.lumbridge.features.savings.generated.resources.savings_added
-import com.eyther.lumbridge.features.savings.generated.resources.savings_delete
 import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_note
-import com.eyther.lumbridge.features.savings.generated.resources.savings_entry_options
-import com.eyther.lumbridge.features.savings.generated.resources.savings_former
 import com.eyther.lumbridge.features.savings.generated.resources.savings_goal_reached
 import com.eyther.lumbridge.features.savings.generated.resources.savings_gone
 import com.eyther.lumbridge.features.savings.generated.resources.savings_in_and_out
@@ -57,15 +53,13 @@ import com.eyther.lumbridge.features.savings.generated.resources.savings_monthly
 import com.eyther.lumbridge.features.savings.generated.resources.savings_no_entries
 import com.eyther.lumbridge.features.savings.generated.resources.savings_of
 import com.eyther.lumbridge.features.savings.generated.resources.savings_schedule_next
-import com.eyther.lumbridge.features.savings.generated.resources.savings_take_out
-import com.eyther.lumbridge.features.savings.generated.resources.savings_took
 import com.eyther.lumbridge.features.savings.generated.resources.savings_whenever
-import com.eyther.lumbridge.features.savings.generated.resources.savings_you_added
-import com.eyther.lumbridge.features.savings.generated.resources.savings_you_took
 import com.eyther.lumbridge.features.savings.generated.resources.savings_your_schedule
 import com.eyther.lumbridge.features.savings.generated.resources.ui_try_again
 import com.eyther.lumbridge.features.savings.presentation.components.SavingsPeopleCard
 import com.eyther.lumbridge.features.savings.presentation.components.SavingsRing
+import com.eyther.lumbridge.features.savings.presentation.mapper.entryAmountColor
+import com.eyther.lumbridge.features.savings.presentation.mapper.entryTitleText
 import com.eyther.lumbridge.features.savings.presentation.mapper.monthInYearText
 import com.eyther.lumbridge.features.savings.presentation.mapper.overdueText
 import com.eyther.lumbridge.features.savings.presentation.viewmodel.contracts.SavingsGoalScreenViewModelContract
@@ -75,14 +69,13 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-private val PersonAvatarSize = 32.dp
+private val PersonAvatarSize = 40.dp
 
 /** One goal: how far along it is, who put what aside, and every time money went in or out. */
 @Composable
 fun SavingsGoalScreen(
     viewModel: SavingsGoalScreenViewModelContract,
     onAddMoney: () -> Unit,
-    onTakeOut: () -> Unit,
     onDeleted: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -110,9 +103,8 @@ fun SavingsGoalScreen(
             error = state.scheduleError,
             onRetry = viewModel::onRefresh,
             onAddMoney = onAddMoney,
-            onTakeOut = onTakeOut,
             onStopSchedule = viewModel::onStopSchedule,
-            onDeleteEntry = viewModel::onDeleteEntry,
+            onEntry = viewModel::onOpenEntry,
             onDismissError = viewModel::onDismissScheduleError,
         )
     }
@@ -158,9 +150,8 @@ private fun InnerSavingsGoalScreen(
     error: TextResource?,
     onRetry: () -> Unit,
     onAddMoney: () -> Unit,
-    onTakeOut: () -> Unit,
     onStopSchedule: () -> Unit,
-    onDeleteEntry: (entry: SavingsEntryDomain) -> Unit,
+    onEntry: (entry: SavingsEntryDomain) -> Unit,
     onDismissError: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -203,6 +194,7 @@ private fun InnerSavingsGoalScreen(
             if (shares.isNotEmpty())
                 item(key = "people") {
                     SavingsPeopleCard(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
                         shares = shares.toImmutableList(),
                         members = members,
                         userId = userId,
@@ -237,55 +229,55 @@ private fun InnerSavingsGoalScreen(
                         }
                     }
                 }
-            item(key = "entries_title") {
-                GroupHeading(text = stringResource(Res.string.savings_in_and_out))
-            }
             if (goal.entries.isEmpty())
                 item(key = "no_entries") {
-                    Text(
-                        text = stringResource(Res.string.savings_no_entries),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    InAndOut {
+                        Text(
+                            modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
+                            text = stringResource(Res.string.savings_no_entries),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             else
                 item(key = "entries") {
-                    GroupedSurface {
-                        goal.entries.forEachIndexed { index, entry ->
-                            if (index > 0) LoomDivider()
-                            EntryRow(
-                                entry = entry,
-                                member = members.firstOrNull { it.id == entry.memberId },
-                                isYou = entry.memberId == userId,
-                                currency = currency,
-                                today = today,
-                                onDelete = { onDeleteEntry(entry) },
-                            )
+                    InAndOut {
+                        GroupedSurface {
+                            goal.entries.forEachIndexed { index, entry ->
+                                if (index > 0) LoomDivider()
+                                EntryRow(
+                                    entry = entry,
+                                    member = members.firstOrNull { it.id == entry.memberId },
+                                    isYou = entry.memberId == userId,
+                                    currency = currency,
+                                    today = today,
+                                    onClick = { onEntry(entry) },
+                                )
+                            }
                         }
                     }
                 }
         }
         if (goal != null)
-            Row(
-                modifier = Modifier.padding(
-                    horizontal = LoomSpacing.content,
-                    vertical = LoomSpacing.medium,
-                ),
-                horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
-            ) {
-                LoomButton(
-                    modifier = Modifier.weight(1f).testTag("goal_add_money"),
-                    text = stringResource(Res.string.savings_add_money),
-                    onClick = onAddMoney,
-                )
-                LoomSoftButton(
-                    modifier = Modifier.testTag("goal_take_out"),
-                    text = stringResource(Res.string.savings_take_out),
-                    enabled = goal.savedMinor > 0,
-                    onClick = onTakeOut,
-                )
-            }
+            LoomButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+                    .testTag("goal_add_money"),
+                text = stringResource(Res.string.savings_add_money),
+                onClick = onAddMoney,
+            )
     }
+}
+
+@Composable
+private fun InAndOut(content: @Composable ColumnScope.() -> Unit) {
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.savings_in_and_out),
+        content = content,
+    )
 }
 
 @Composable
@@ -334,23 +326,15 @@ private fun EntryRow(
     isYou: Boolean,
     currency: String,
     today: LocalDate,
-    onDelete: () -> Unit,
+    onClick: () -> Unit,
 ) {
-    val tookOut = entry.amountMinor < 0
-    val name = member?.name ?: stringResource(Res.string.savings_former)
     val day = dayText(day = entry.happenedOn, today = today)
-    val title = when {
-        isYou && tookOut -> stringResource(Res.string.savings_you_took)
-        isYou -> stringResource(Res.string.savings_you_added)
-        tookOut -> stringResource(Res.string.savings_took, name)
-        else -> stringResource(Res.string.savings_added, name)
-    }
     Row(
-        modifier = Modifier.padding(
-            start = LoomSpacing.content,
-            top = LoomSpacing.small,
-            bottom = LoomSpacing.small,
-        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
+            .testTag("savings_entry_${entry.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
@@ -361,7 +345,10 @@ private fun EntryRow(
             size = PersonAvatarSize,
         )
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = entryTitleText(entry = entry, member = member, isYou = isYou),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Text(
                 text = if (entry.note.isEmpty()) day
                 else stringResource(Res.string.savings_entry_note, day, entry.note),
@@ -372,18 +359,7 @@ private fun EntryRow(
         Text(
             text = entry.amountMinor.toMoney(currency = currency).formatted(),
             style = MaterialTheme.typography.titleMedium,
-            color = if (tookOut) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.primary,
-        )
-        ActionMenu(
-            contentDescription = stringResource(Res.string.savings_entry_options, title),
-            items = listOf(
-                ActionMenuItem(
-                    text = TextResource.Resource(Res.string.savings_delete),
-                    onClick = onDelete,
-                    destructive = true,
-                ),
-            ),
+            color = entryAmountColor(entry = entry),
         )
     }
 }

@@ -14,6 +14,7 @@
     <string name="tab_house">Casa</string>
     <string name="toolbar_feed_subscriptions">Fontes de notícias</string>
     <string name="toolbar_feed">Notícias</string>
+    <string name="toolbar_refresh">Atualizar</string>
     <string name="tab_plan">Plano</string>
     <string name="flow_receipt">Fotografia do recibo</string>
     <string name="flow_record_payment">Registar um pagamento</string>
@@ -42,10 +43,7 @@
     <string name="toolbar_their_wishlist">Lista de %1$s</string>
     <string name="toolbar_ideas_for">Ideias para %1$s</string>
     <string name="toolbar_wish">%1$s, para %2$s</string>
-    <string name="toolbar_add_wish">Adicionar um desejo</string>
-    <string name="toolbar_new_idea">Nova ideia</string>
     <string name="toolbar_notes">A nossa casa</string>
-    <string name="toolbar_new_note">Nova nota</string>
     <string name="toolbar_edit">Editar</string>
     <string name="toolbar_delete">Apagar</string>
 </resources>

@@ -3,8 +3,6 @@ package com.eyther.lumbridge.app.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterGiftIdeaFormBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterGiftIdeasBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterMyWishlistBottomSheets
@@ -22,8 +20,6 @@ import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.wishlists.presentation.model.MyWishlistSheetUi
 import com.eyther.lumbridge.features.wishlists.presentation.screen.GiftIdeasScreen
@@ -38,10 +34,8 @@ import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsHostViewModelContract
 import com.eyther.lumbridge.features.wishlists.presentation.viewmodel.contracts.WishlistsScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_add_wish
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_ideas_for
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_my_wishlist
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_new_idea
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_their_wishlist
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_wish
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_wishlists
@@ -138,13 +132,6 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                 title = stringResource(Res.string.toolbar_my_wishlist),
                                 onBack = navigator::goBack,
                                 backEnabled = !mineState.page.busy,
-                                actions = {
-                                    HeadingAction(
-                                        glyph = Glyph.PLUS,
-                                        label = stringResource(Res.string.toolbar_add_wish),
-                                        onClick = viewModel::onAddWish,
-                                    )
-                                },
                             ) {
                                 MyWishlistScreen(viewModel = viewModel)
                             }
@@ -241,24 +228,15 @@ internal fun WishlistsHost(onBack: () -> Unit) {
                                     .orEmpty(),
                                 onBack = navigator::goBack,
                                 backEnabled = !ideasState.page.busy,
-                                actions = {
-                                    ideasState.person?.let { person ->
-                                        HeadingAction(
-                                            modifier = Modifier.testTag("add_idea"),
-                                            glyph = Glyph.PLUS,
-                                            label = stringResource(Res.string.toolbar_new_idea),
-                                            onClick = {
-                                                hostViewModel.onAddIdea(
-                                                    person = person,
-                                                    coGivers = ideasState.coGivers,
-                                                )
-                                            },
-                                        )
-                                    }
-                                },
                             ) {
                                 GiftIdeasScreen(
                                     viewModel = viewModel,
+                                    onAddIdea = { person ->
+                                        hostViewModel.onAddIdea(
+                                            person = person,
+                                            coGivers = ideasState.coGivers,
+                                        )
+                                    },
                                     onIdea = { idea, person ->
                                         hostViewModel.onEditIdea(
                                             idea = idea,

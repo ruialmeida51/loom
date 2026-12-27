@@ -5,6 +5,8 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.model.Botto
 
 @Stable
 internal sealed interface SavingsSheets : BottomSheetType {
+    @Stable data object Entry : SavingsSheets
+
     @Stable data object Month : SavingsSheets
 
     @Stable data object Date : SavingsSheets

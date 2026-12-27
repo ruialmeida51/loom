@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -59,8 +58,8 @@ fun ArticleCard(
             )
         Column(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 12.dp, bottom = 16.dp),
+                .padding(horizontal = LoomSpacing.content)
+                .padding(top = LoomSpacing.medium, bottom = LoomSpacing.content),
         ) {
             Text(
                 text = article.title,

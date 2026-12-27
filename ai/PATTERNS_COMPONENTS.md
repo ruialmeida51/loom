@@ -23,14 +23,13 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Drawings and the little house | core Drawing, HouseScene and SceneBanner; restingSky when the scene says nothing about the time |
 | Calendar | core CalendarCard with its week and month; date picker dialogs take loomDatePickerColors |
 | How much of an amount is there | core AmountBar |
-| Field filled from a menu or sheet | core PickerField, beside LabelledTextField in forms |
 | A quiet line of explanation | core QuietNote; ToneNotice when it needs a soft colour |
 | "Alex, Sam and Rita" | core joinedText |
 | Amount text | expenses Long.toMoney, then formatted, or formattedShort for large round sums; toAmountInput fills a field |
 | On/off setting | core SwitchRow; LoomSwitch alone when the words of the row do something else |
 | Labelled input | core LabelledTextField |
 | Heading over a group of rows | core GroupHeading, whose action is a HeaderLink; TitledGroup keeps it 8dp from its content |
-| Name over one form field | core FieldLabel; LabelledTextField and PickerField bring their own |
+| Name over one form field | core FieldLabel; LabelledTextField brings its own |
 | Pick one of a few in a form | core ChoiceRow; MenuRow when the menu holds more than the choices, such as a date picker |
 | One important way in | core ToneNavigationCard |
 | Pills in one scrolling line | core PillRow |
