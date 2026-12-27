@@ -39,7 +39,8 @@ import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
-import com.eyther.lumbridge.core.presentation.components.PickerField
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
@@ -185,15 +186,27 @@ private fun InnerSavingsGoalFormScreen(
                         },
                         onValueChange = onAmount,
                     )
-                    PickerField(
-                        modifier = Modifier.testTag("goal_month"),
-                        label = stringResource(Res.string.savings_field_when),
-                        value = targetMonth?.let { monthYearText(it) }.orEmpty(),
-                        placeholder = stringResource(Res.string.savings_no_date),
-                        glyph = Glyph.CALENDAR,
-                        enabled = !busy,
-                        onClick = onMonth,
-                    )
+                    GroupedSurface {
+                        NavigationRow(
+                            modifier = Modifier.testTag("goal_month"),
+                            title = stringResource(Res.string.savings_field_when),
+                            value = targetMonth?.let { monthYearText(it) }
+                                ?: stringResource(Res.string.savings_no_date),
+                            glyph = Glyph.CALENDAR,
+                            enabled = !busy,
+                            onClick = onMonth,
+                        )
+                        LoomDivider()
+                        SwitchRow(
+                            modifier = Modifier.testTag("goal_remind"),
+                            title = stringResource(Res.string.savings_remind),
+                            description = stringResource(Res.string.savings_remind_text),
+                            glyph = Glyph.BELL,
+                            checked = remindMonthly,
+                            enabled = !busy,
+                            onCheckedChange = onRemind,
+                        )
+                    }
                     monthlyMinor?.let { monthly ->
                         ToneNotice(
                             tone = LoomTone.MINT,
@@ -203,17 +216,6 @@ private fun InnerSavingsGoalFormScreen(
                                 peopleCount = peopleCount,
                                 currency = currency,
                             ),
-                        )
-                    }
-                    GroupedSurface {
-                        SwitchRow(
-                            modifier = Modifier.testTag("goal_remind"),
-                            title = stringResource(Res.string.savings_remind),
-                            description = stringResource(Res.string.savings_remind_text),
-                            glyph = Glyph.BELL,
-                            checked = remindMonthly,
-                            enabled = !busy,
-                            onCheckedChange = onRemind,
                         )
                     }
                     QuietNote(

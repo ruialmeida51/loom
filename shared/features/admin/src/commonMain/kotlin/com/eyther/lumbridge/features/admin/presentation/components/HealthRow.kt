@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
@@ -20,6 +21,8 @@ import com.eyther.lumbridge.features.admin.generated.resources.Res
 import com.eyther.lumbridge.features.admin.generated.resources.admin_look
 import com.eyther.lumbridge.features.admin.generated.resources.admin_ok
 import org.jetbrains.compose.resources.stringResource
+
+private val RowTileSize = 40.dp
 
 /** One thing Loom keeps an eye on. The words on the right say the same as the colour. */
 @Composable
@@ -32,11 +35,13 @@ internal fun HealthRow(
 ) {
     val tone = if (healthy) LoomTone.MINT else LoomTone.PEACH
     Row(
-        modifier = modifier.fillMaxWidth().padding(LoomSpacing.content),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTile(glyph = glyph, tone = tone)
+        IconTile(glyph = glyph, tone = tone, size = RowTileSize)
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(

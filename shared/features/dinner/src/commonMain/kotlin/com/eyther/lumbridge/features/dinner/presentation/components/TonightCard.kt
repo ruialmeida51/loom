@@ -54,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val TonightPictureWidth = 124.dp
 private val FanAvatarSize = 24.dp
-private val NoMealTileSize = 48.dp
+private val NoMealTileSize = 40.dp
 
 /** What is for dinner tonight, or something to cook when nobody has said yet. */
 @Composable

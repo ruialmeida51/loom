@@ -10,6 +10,9 @@ import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
 
 internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource {
     val invitation =
@@ -22,6 +25,7 @@ internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource
         )
     val owner = MemberDomain(id = "you", name = "Rui", role = "owner")
     val member = MemberDomain(id = "alex", name = "Alex", role = "member")
+    var tellsChanges: Boolean = true // Off, a change shows only after loading again.
     val snapshot =
         MutableStateFlow<AppResult<HouseholdManagementDomain>>(
             AppResult.Success(
@@ -35,7 +39,10 @@ internal class FakeHouseholdManagementDataSource : HouseholdManagementDataSource
     var result: AppResult<Unit> = AppResult.Success(Unit)
     var gate: CompletableDeferred<AppResult<Unit>>? = null
 
-    override fun stream(): Flow<AppResult<HouseholdManagementDomain>> = snapshot
+    override fun stream(): Flow<AppResult<HouseholdManagementDomain>> = flow {
+        emit(snapshot.value)
+        emitAll(snapshot.filter { tellsChanges })
+    }
 
     override suspend fun replaceInvitation(
         previous: HouseholdInvitationDomain?,

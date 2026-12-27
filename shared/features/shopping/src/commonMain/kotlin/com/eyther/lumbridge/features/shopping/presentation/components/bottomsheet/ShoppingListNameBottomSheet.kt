@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.FieldLabel
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -49,7 +49,7 @@ fun ShoppingListNameBottomSheet(
                 label = stringResource(Res.string.ui_list_name),
                 enabled = !busy,
             )
-            GroupLabel(text = stringResource(Res.string.list_icon))
+            FieldLabel(text = stringResource(Res.string.list_icon))
             ShoppingListIconPicker(selected = listIcon, enabled = !busy, onSelected = onListIcon)
             formError?.let { message ->
                 ErrorNotice(message = message, onDismiss = onDismiss)

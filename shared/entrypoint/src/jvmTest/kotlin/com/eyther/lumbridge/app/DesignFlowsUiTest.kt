@@ -14,7 +14,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -26,7 +29,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
+import androidx.compose.ui.test.topLeft
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -81,10 +86,38 @@ class DesignFlowsUiTest {
                 "The new line sits directly below the edited row: $rows",
             )
             onNodeWithTag("edit_Limes").performClick()
-            onNodeWithTag("actions_Limes").performClick()
-            onNodeWithText("Move to another list").assertDoesNotExist()
-            onNodeWithText("Group under previous item").assertDoesNotExist()
+            onNodeWithTag("open_item_Limes").performClick()
+            onNodeWithTag("item_actions").performClick()
+            onNodeWithText("Move to a list").assertDoesNotExist()
+            onNodeWithText("Group under previous item").assertIsDisplayed()
             onNodeWithText("Delete").assertIsDisplayed()
+            onNodeWithText("Group under previous item").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("item_actions").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithTag("edit_Limes").performClick()
+            onNodeWithTag("edit_input_Limes").performTextReplacement("Fresh limes")
+            // The sheet takes over what was being typed in the row.
+            onNodeWithTag("open_item_Limes").performClick()
+            onNodeWithTag("shopping_item_name").assertTextContains("Fresh limes")
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodes(hasTestTag("shopping_item_quantity") and isEnabled())
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            onNodeWithTag("shopping_item_quantity").performTextInput("six")
+            onNodeWithTag("shopping_item_category").performClick()
+            onNodeWithText("Pantry").performClick()
+            capture(name = "shopping-item-sheet-narrow", tag = "modal_sheet")
+            onNodeWithTag("item_actions").performClick()
+            onNodeWithText("Move out of group").assertIsDisplayed()
+            onNodeWithTag("form_sheet").performTouchInput { click(topLeft) }
+            onNodeWithTag("save_shopping_item").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("save_shopping_item").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithTag("edit_Fresh limes", useUnmergedTree = true).assertExists()
+            onNodeWithText("six", useUnmergedTree = true).assertExists()
         }
 
     @Test
@@ -122,7 +155,7 @@ class DesignFlowsUiTest {
             onNodeWithTag("edit_nickname").performScrollTo().performClick()
             onNodeWithTag("nickname_input").assertTextContains("Rui")
             onNodeWithText("Cancel").performClick()
-            onNodeWithTag("appearance_preference").performScrollTo().performClick()
+            onNodeWithTag("appearance").performScrollTo().performClick()
             onNodeWithText("Dark", useUnmergedTree = true).performClick()
             onNodeWithTag("edit_nickname").performScrollTo().performClick()
             capture(name = "nickname-sheet-dark", tag = "modal_sheet")

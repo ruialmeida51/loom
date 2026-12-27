@@ -1,22 +1,22 @@
 package com.eyther.lumbridge.features.tasks.presentation.mapper
 
 import com.eyther.lumbridge.core.presentation.components.calendar.calendarUi
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanDatesUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanDayUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanGroupUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 /**
- * Lays open [chores] out around the selected day of [dates]. They arrive soonest first. With a
- * [personId], a chore that goes round shows on the days it is that person's turn. [dinners] and
- * [bills] sit after the chores of their day.
+ * Lays open [chores] out from the selected day of [dates] on. They arrive soonest first. With a
+ * [personId], a chore that goes round shows on the days it is that person's turn.
  */
 internal fun planUi(
     chores: List<TaskRowUi>,
@@ -24,7 +24,6 @@ internal fun planUi(
     bills: List<PlanItemUi.Bill>,
     personId: String?,
     members: List<MemberDomain>,
-    userId: String,
     timeZone: String,
     dates: PlanDatesUi,
 ): PlanUi {
@@ -38,22 +37,10 @@ internal fun planUi(
                 zone = timeZone,
                 today = dates.today,
                 members = members,
-                userId = userId,
             )
         }
         .filter { it.isFor(personId) }
-    val dinnersAndBills: List<PlanItemUi.Glance> = (dinners + bills).filter { it.isFor(personId) }
-    val everything = openChores + laterTurns + dinnersAndBills
-
-    // Each thing once: a later turn only shows on its own day.
-    val choresOnOtherDays = openChores
-        .filter { it.day?.date != dates.selected }
-        .sortedBy { it.day?.date }
-    val comingChores = choresOnOtherDays.filter { it.day != null && !it.isBeforeToday() }
-    val comingDinnersAndBills = dinnersAndBills
-        .filter { dates.isAhead(date = it.day.date) }
-        .onceByNextDate()
-        .filter { it.day.date != dates.selected }
+    val glances: List<PlanItemUi.Glance> = (dinners + bills).filter { it.isFor(personId) }
 
     return PlanUi(
         calendar = calendarUi(
@@ -61,20 +48,61 @@ internal fun planUi(
             expanded = dates.monthOpen,
             selected = dates.selected,
             today = dates.today,
-            marks = everything.marks(),
+            dots = (openChores + laterTurns + glances).dots(),
         ),
-        overdue = choresOnOtherDays.filter { it.isBeforeToday() }.toImmutableList(),
-        onDay = everything.filter { it.day?.date == dates.selected }.toImmutableList(),
-        comingUp = (comingChores + comingDinnersAndBills)
-            .sortedBy { it.day?.date }
+        overdue = openChores
+            .filter { it.isBeforeToday() && it.day?.date != dates.selected }
             .toImmutableList(),
+        days = planGroups(
+            chores = openChores,
+            laterTurns = laterTurns,
+            glances = glances,
+            dates = dates,
+        ),
         anytime = openChores.filter { it.day == null }.toImmutableList(),
+        hasChores = openChores.isNotEmpty(),
     )
 }
 
-/** Each bill once, by the first of its dates; every dinner has just one. */
-private fun List<PlanItemUi.Glance>.onceByNextDate(): List<PlanItemUi.Glance> =
-    distinctBy { if (it is PlanItemUi.Bill) it.billId else it.key }
+/** The chosen day, and those after it that hold something to do or to pay. */
+private fun planGroups(
+    chores: List<PlanItemUi.Chore>,
+    laterTurns: List<PlanItemUi.Repeat>,
+    glances: List<PlanItemUi.Glance>,
+    dates: PlanDatesUi,
+): ImmutableList<PlanGroupUi> {
+    val chosen = PlanGroupUi(
+        day = PlanDayUi(
+            date = dates.selected,
+            daysFromToday = dates.today.daysUntil(dates.selected),
+        ),
+        glances = glances.filter { it.day.date == dates.selected }.toImmutableList(),
+        // Later turns of a chore show only on the day that was asked for.
+        chores = (chores + laterTurns)
+            .filter { it.day?.date == dates.selected }
+            .toImmutableList(),
+    )
+
+    // Each bill is listed on the next day it is due, not on every one that loaded.
+    val dinners = glances.filterIsInstance<PlanItemUi.Dinner>()
+    val nextBills = glances
+        .filterIsInstance<PlanItemUi.Bill>()
+        .filter { it.day.date >= dates.selected && dates.isAhead(date = it.day.date) }
+        .distinctBy { it.billId }
+    val laterDays = (chores + nextBills)
+        .mapNotNull { it.day }
+        .filter { it.date >= dates.today && it.date > dates.selected }
+        .distinct()
+        .sortedBy { it.date }
+    val later = laterDays.map { day ->
+        PlanGroupUi(
+            day = day,
+            glances = (dinners + nextBills).filter { it.day == day }.toImmutableList(),
+            chores = chores.filter { it.day == day }.toImmutableList(),
+        )
+    }
+    return (listOf(chosen) + later).toImmutableList()
+}
 
 /** The days a chore comes back on. Days already gone hold none: a late chore waits as one row. */
 private fun TaskRowUi.toRepeats(
@@ -82,7 +110,6 @@ private fun TaskRowUi.toRepeats(
     zone: String,
     today: LocalDate,
     members: List<MemberDomain>,
-    userId: String,
 ): List<PlanItemUi.Repeat> =
     task
         .repeats(
@@ -92,13 +119,11 @@ private fun TaskRowUi.toRepeats(
             activeIds = members.map { it.id }.toSet(),
         )
         .map { repeat ->
-            val assignee = members.firstOrNull { it.id == repeat.assigneeId }
             PlanItemUi.Repeat(
                 taskId = task.id,
                 title = task.title,
                 recurrence = task.recurrence,
-                assignee = assignee,
-                isMine = assignee?.id == userId,
+                assignee = members.firstOrNull { it.id == repeat.assigneeId },
                 day = PlanDayUi(
                     date = repeat.date,
                     daysFromToday = today.daysUntil(repeat.date),
@@ -112,8 +137,8 @@ private fun PlanItemUi.isDailyRepeat(): Boolean =
 
 private fun PlanItemUi.isBeforeToday(): Boolean = day?.let { it.daysFromToday < 0 } == true
 
-private fun List<PlanItemUi>.marks(): Map<LocalDate, Set<CalendarMarkUi>> =
+private fun List<PlanItemUi>.dots(): Map<LocalDate, Int> =
     filterNot { it.isDailyRepeat() }
-        .mapNotNull { item -> item.day?.let { it.date to item.mark } }
-        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
-        .mapValues { (_, marks) -> marks.toSet() }
+        .mapNotNull { it.day?.date }
+        .groupingBy { it }
+        .eachCount()

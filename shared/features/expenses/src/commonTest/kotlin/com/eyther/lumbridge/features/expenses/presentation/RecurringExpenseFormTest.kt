@@ -5,9 +5,12 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
 import com.eyther.lumbridge.features.expenses.domain.errors.ExpenseError
+import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
+import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.SaveRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpenseFormScreenViewModel
@@ -58,6 +61,9 @@ class RecurringExpenseFormTest {
                             context = references.context,
                         ),
                     saveRecurringExpenseUseCase = SaveRecurringExpenseUseCase(source),
+                    controlRecurringExpenseUseCase = ControlRecurringExpenseUseCase(source),
+                    deleteRecurringExpenseUseCase = DeleteRecurringExpenseUseCase(source),
+                    trackAnalyticsEventUseCase = TrackAnalyticsEventUseCase(references.analytics),
                     context = references.context,
                     logManager = LogManager(),
                     savedStateHandle = SavedStateHandle(),

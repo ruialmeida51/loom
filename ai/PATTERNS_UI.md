@@ -23,7 +23,7 @@ Games follow [their own rules](../docs/games/shared-kit.md#battery) for decorati
 
 Read what changes with every letter or frame (typed text, an animation, the keyboard's height) where
 it shows: in the one row, in layout or in drawing. Read by a whole list, it composes every row again.
-`RecompositionUiTest` counts this for typing, ticking and the calendar's arrow; the keyboard needs a
+`RecompositionUiTest` counts this for typing and ticking; the keyboard needs a
 phone.
 
 Checkbox/composer/pending rows reserve identical leading and text geometry. Keep one composer

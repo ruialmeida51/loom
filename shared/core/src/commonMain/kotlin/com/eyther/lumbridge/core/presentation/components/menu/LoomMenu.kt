@@ -1,7 +1,9 @@
 package com.eyther.lumbridge.core.presentation.components.menu
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -19,10 +22,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
+import com.eyther.lumbridge.core.presentation.theme.LoomColors
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 
 private val MenuWidth = 220.dp
 private val MenuElevation = 8.dp
-private val MenuItemPadding = PaddingValues(horizontal = 18.dp)
+private val MenuItemPadding = PaddingValues(horizontal = 12.dp)
+private val MenuItemInset = 6.dp // The chosen line is a rounded block inside the menu.
 private val MenuCheckSize = 20.dp
 
 /** The one pop-up menu: a white card floating over the page, anchored to what opened it. */
@@ -56,12 +62,22 @@ fun LoomMenuItem(
     selected: Boolean? = null,
 ) {
     DropdownMenuItem(
-        modifier = modifier.semantics { selected?.let { this.selected = it } },
+        modifier = modifier
+            .padding(horizontal = MenuItemInset)
+            .clip(MaterialTheme.shapes.small)
+            .then(
+                if (selected == true) {
+                    Modifier.background(LoomColors.tone(LoomTone.MINT).container)
+                } else {
+                    Modifier
+                },
+            )
+            .semantics { selected?.let { this.selected = it } },
         text = {
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (selected == true) FontWeight.SemiBold else FontWeight.Medium,
                 color = when {
                     !enabled -> LocalContentColor.current
                     destructive -> MaterialTheme.colorScheme.error

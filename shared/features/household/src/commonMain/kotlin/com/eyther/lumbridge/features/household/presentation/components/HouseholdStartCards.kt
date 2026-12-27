@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 /** The two ways into a home: start one, or join one with a code. */
 @Composable
 internal fun HouseholdStartCards(onCreate: () -> Unit, onJoin: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
         ToneNavigationCard(
             modifier = Modifier.testTag("open_create_household"),
             tone = LoomTone.MINT,

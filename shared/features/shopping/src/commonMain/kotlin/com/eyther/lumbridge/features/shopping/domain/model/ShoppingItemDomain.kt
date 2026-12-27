@@ -40,6 +40,14 @@ data class ShoppingItemDomain(
             }
         }
 
+    /** This item as its sheet describes it. Without a name it keeps the one it has. */
+    fun withDetails(name: String, quantity: String, category: String): ShoppingItemDomain =
+        copy(
+            name = name.trim().ifEmpty { this.name },
+            quantity = quantity.trim(),
+            category = category,
+        )
+
     companion object {
         // Long enough for a pasted product page; matches the server's limit.
         const val MAXIMUM_NAME_LENGTH = 500

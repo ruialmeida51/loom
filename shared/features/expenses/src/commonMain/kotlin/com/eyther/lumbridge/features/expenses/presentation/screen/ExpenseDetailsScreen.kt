@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,12 +14,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -104,7 +105,6 @@ fun ExpenseDetailsScreen(
             onReceiptView = onViewReceipt,
             onReceiptSave = viewModel::onReceiptSave,
             onReceiptDiscard = viewModel::onReceiptDiscarded,
-            onReceiptDelete = viewModel::onReceiptDeleteRequested,
             onReceiptRetry = viewModel::onReceiptRetry,
             onInvalidPhoto = { viewModel.onReceiptPickFailed(ReceiptError.InvalidPhoto()) },
         )
@@ -156,14 +156,13 @@ private fun InnerExpenseDetailsScreen(
     onReceiptView: () -> Unit,
     onReceiptSave: () -> Unit,
     onReceiptDiscard: () -> Unit,
-    onReceiptDelete: () -> Unit,
     onReceiptRetry: () -> Unit,
     onInvalidPhoto: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("expense_details_content"),
         contentPadding = PaddingValues(LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         if (savedWhileAway)
             item(key = "saved_while_away") {
@@ -201,7 +200,7 @@ private fun InnerExpenseDetailsScreen(
                         preparing = receiptPreparing,
                         busy = receiptBusy || receiptPreparing,
                         canManage = receiptCanManage,
-                        canDelete = true,
+                        canReplace = false,
                         cameraSupported = cameraSupported,
                         showDraftActions = true,
                         error = receiptError,
@@ -210,22 +209,22 @@ private fun InnerExpenseDetailsScreen(
                         onView = onReceiptView,
                         onDiscard = onReceiptDiscard,
                         onSave = onReceiptSave,
-                        onDelete = onReceiptDelete,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
                         header = { PayerAndAccountRows(expense = expense, today = today) },
                     )
                 }
-                item(key = "split_header") {
-                    GroupLabel(text = splitMethodTitle(expense.splitMethod))
-                }
                 item(key = "shares") {
-                    GroupedSurface {
-                        expense.shares.forEachIndexed { index, share ->
-                            key(share.id) {
-                                if (index > 0)
-                                    LoomDivider()
-                                ExpenseShareRow(share = share)
+                    TitledGroup(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
+                        title = splitMethodTitle(expense.splitMethod),
+                    ) {
+                        GroupedSurface {
+                            expense.shares.forEachIndexed { index, share ->
+                                key(share.id) {
+                                    if (index > 0) LoomDivider()
+                                    ExpenseShareRow(share = share)
+                                }
                             }
                         }
                     }

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import com.eyther.lumbridge.app.demo.LoomDemoApp
@@ -48,16 +49,16 @@ class AccountGuestsUiTest {
             startApp()
             onNodeWithTag("navigation_money").performClick()
             awaitLoadedDestination(tag = "expenses_content")
-            // The overview keeps Share in its menu; Balances has it in the toolbar.
-            onNodeWithTag("share_balances").assertDoesNotExist()
             onNodeWithTag("balances_actions").performClick()
             onNodeWithText("Share balances").assertIsDisplayed()
             capture("money-menu-light")
             // Tapping outside closes the menu without choosing anything.
             onNodeWithTag("expenses_content").performTouchInput { click(bottomLeft) }
             onNodeWithTag("see_balances").performClick()
-            onNodeWithTag("share_balances").assertIsDisplayed()
+            onNodeWithTag("record_menu").performClick()
+            onNodeWithText("Share").assertIsDisplayed()
             capture("share-balances-light")
+            onNodeWithTag("balances_content").performTouchInput { click(bottomLeft) }
             onNodeWithContentDescription("Back").performClick()
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination(tag = "shopping_content")
@@ -125,7 +126,17 @@ class AccountGuestsUiTest {
             onNodeWithTag("add_account_guest").performScrollTo().performClick()
             onNodeWithTag("guest_name_field").performTextInput("Joana")
             onNodeWithTag("confirm_guest_name").performClick()
-            onNodeWithTag("guest_Joana").assertExists()
+            onNodeWithTag("guest_Joana").performScrollTo().performClick()
+            onNodeWithText("Rename").performClick()
+            onNodeWithTag("guest_name_field").performTextReplacement("Joana Reis")
+            onNodeWithTag("confirm_guest_name").performClick()
+            onNodeWithTag("guest_Joana").assertDoesNotExist()
+            onNodeWithTag("add_account_guest").performScrollTo().performClick()
+            onNodeWithTag("guest_name_field").performTextInput("Nuno")
+            onNodeWithTag("confirm_guest_name").performClick()
+            onNodeWithTag("guest_Nuno").performScrollTo().performClick()
+            onNodeWithText("Remove").performClick()
+            onNodeWithTag("guest_Nuno").assertDoesNotExist()
             onNodeWithTag("save_expense_account").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("save_expense_account").fetchSemanticsNodes().isEmpty()
@@ -133,7 +144,7 @@ class AccountGuestsUiTest {
             awaitLoadedDestination(tag = "expenses_content")
             onNodeWithTag("see_balances").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Joana").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithText("Joana Reis").fetchSemanticsNodes().isNotEmpty()
             }
         }
 

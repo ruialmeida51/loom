@@ -21,18 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -219,15 +218,17 @@ private fun InnerMealScreen(
             }
             if (ingredients.isNotEmpty())
                 item(key = "ingredients") {
-                    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+                    Column {
                         IngredientsHeading(servings = servings, onServings = onServings)
                         IngredientRows(ingredients = ingredients, onToggle = onToggle)
                     }
                 }
             if (meal.notes.isNotEmpty())
                 item(key = "notes") {
-                    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                        SectionTitle(title = stringResource(Res.string.dinner_notes))
+                    TitledGroup(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
+                        title = stringResource(Res.string.dinner_notes),
+                    ) {
                         LoomCard {
                             Text(text = meal.notes, style = MaterialTheme.typography.bodyLarge)
                         }
@@ -321,7 +322,10 @@ private fun MealFacts(minutes: Int?, tags: ImmutableList<MealTagDomain>) {
 private fun FactPill(text: String, timed: Boolean = false) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(
+                horizontal = LoomSpacing.medium,
+                vertical = LoomSpacing.small,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
@@ -336,13 +340,13 @@ private fun FactPill(text: String, timed: Boolean = false) {
     }
 }
 
+/** Its two buttons bring the room above and below the heading with them. */
 @Composable
 private fun IngredientsHeading(servings: Int, onServings: (servings: Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            modifier = Modifier.weight(1f).semantics { heading() },
+        GroupHeading(
+            modifier = Modifier.weight(1f),
             text = stringResource(Res.string.dinner_ingredients),
-            style = MaterialTheme.typography.titleLarge,
         )
         HeadingAction(
             modifier = Modifier.testTag("fewer_servings"),

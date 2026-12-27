@@ -33,9 +33,9 @@ internal fun NumbersContent(statistics: AdminStatisticsDomain, modifier: Modifie
     val tenths = statistics.peoplePerHouseholdTenths
     Column(
         modifier = modifier.testTag("admin_numbers"),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
             NumberCard(
                 modifier = Modifier.weight(1f),
                 title = stringResource(Res.string.admin_people),
@@ -51,7 +51,7 @@ internal fun NumbersContent(statistics: AdminStatisticsDomain, modifier: Modifie
                 positive = statistics.newHouseholds > 0,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
             NumberCard(
                 modifier = Modifier.weight(1f),
                 title = stringResource(Res.string.admin_active),

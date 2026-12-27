@@ -7,7 +7,7 @@ import com.eyther.lumbridge.features.tasks.domain.errors.TaskError
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
+import com.eyther.lumbridge.features.tasks.domain.usecase.UpdateTaskUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -17,6 +17,13 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 class TaskTurnsTest {
+    private val context = HouseholdContextDomain(
+        id = "home",
+        userId = "you",
+        name = "Home",
+        currency = "EUR",
+        timeZone = "UTC",
+    )
     private val bins =
         TaskDomain(
             id = "bins",
@@ -53,12 +60,7 @@ class TaskTurnsTest {
         val source = TaskCreationFixtureDataSource()
         // Nobody has loaded yet, and then the person whose turn it is has left.
         listOf(emptyList(), listOf("you", "sam")).forEach { memberIds ->
-            val result = AssignTaskUseCase(source)(
-                task = bins,
-                assigneeId = "alex",
-                takesTurns = true,
-                memberIds = memberIds,
-            )
+            val result = update(source, assigneeId = "alex", memberIds = memberIds)
             assertEquals(
                 bins.rotation,
                 assertIs<AppResult.Success<TaskDomain>>(result).value.rotation,
@@ -69,14 +71,6 @@ class TaskTurnsTest {
     @Test
     fun onlyRepeatingTasksTakeTurns() = runTest {
         val source = TaskCreationFixtureDataSource()
-        val context =
-            HouseholdContextDomain(
-                id = "home",
-                userId = "you",
-                name = "Home",
-                currency = "EUR",
-                timeZone = "UTC",
-            )
         val add = AddTaskUseCase(taskDataSource = source, context = context)
         val once =
             add(
@@ -103,9 +97,27 @@ class TaskTurnsTest {
             )
         assertEquals(listOf("you", "alex"), assertIs<AppResult.Success<TaskDomain>>(weekly).value.rotation)
 
-        val assigned = AssignTaskUseCase(source)(bins, assigneeId = null, takesTurns = true, listOf("you"))
+        val assigned = update(source, assigneeId = null, memberIds = listOf("you"))
         val task = assertIs<AppResult.Success<TaskDomain>>(assigned).value
         assertNull(task.assigneeId)
         assertEquals(emptyList(), task.rotation)
     }
+
+    /** Saves the bins as a chore everyone takes turns with. */
+    private suspend fun update(
+        source: TaskCreationFixtureDataSource,
+        assigneeId: String?,
+        memberIds: List<String>,
+    ): AppResult<TaskDomain> =
+        UpdateTaskUseCase(taskDataSource = source, context = context)(
+            task = bins,
+            title = bins.title,
+            date = LocalDate(2026, 11, 26),
+            time = LocalTime(18, 0),
+            recurrence = bins.recurrence,
+            notificationEnabled = false,
+            assigneeId = assigneeId,
+            takesTurns = true,
+            memberIds = memberIds,
+        )
 }

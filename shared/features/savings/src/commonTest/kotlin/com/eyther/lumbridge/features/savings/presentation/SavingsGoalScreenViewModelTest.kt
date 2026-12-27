@@ -44,6 +44,21 @@ class SavingsGoalScreenViewModelTest {
         }
     }
 
+    @Test
+    fun anOpenEntryClosesOnceItIsDeleted() = runTest {
+        withGoal { viewModel ->
+            val entry = JAPAN.entries.single()
+            viewModel.onOpenEntry(entry = entry)
+            runCurrent()
+            assertEquals(entry, viewModel.state.value.openEntry)
+
+            viewModel.onDeleteEntry(entry = entry)
+            viewModel.onConfirmDelete()
+            runCurrent()
+            assertNull(viewModel.state.value.openEntry)
+        }
+    }
+
     private suspend fun TestScope.withGoal(
         block: suspend TestScope.(viewModel: SavingsGoalScreenViewModel) -> Unit,
     ) = withViewModel(

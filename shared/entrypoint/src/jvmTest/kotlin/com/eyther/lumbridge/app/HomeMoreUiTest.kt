@@ -96,7 +96,7 @@ class HomeMoreUiTest {
             onNodeWithTag("home_feed_preview").assertExists()
             capture("home-news-light")
             onNodeWithText("All news").performClick()
-            onNodeWithTag("manage_feeds").assertExists()
+            onNodeWithTag("feed_menu").assertExists()
             onNodeWithContentDescription("Back").performClick()
             onNodeWithText("All news").assertIsDisplayed()
         }

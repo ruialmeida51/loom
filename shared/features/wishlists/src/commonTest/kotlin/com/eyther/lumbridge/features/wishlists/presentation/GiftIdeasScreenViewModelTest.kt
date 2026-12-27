@@ -15,7 +15,6 @@ import com.eyther.lumbridge.features.wishlists.testutil.TestHousehold
 import com.eyther.lumbridge.features.wishlists.testutil.withViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -36,24 +35,6 @@ class GiftIdeasScreenViewModelTest {
             runCurrent()
 
             assertEquals(listOf(1L, 2L), source.savedIdeas.map { it.version })
-        }
-    }
-
-    @Test
-    fun anIdeaThatFailedToSaveStaysTypedAndIsTheSameOneNextTime() = runTest {
-        withIdeas(source = source) { viewModel ->
-            source.offline = true
-            viewModel.onQuickIdeaChanged(title = "Kite")
-            runCurrent()
-            viewModel.onSaveQuickIdea()
-            runCurrent()
-            assertEquals("Kite", viewModel.state.value.quickIdea?.title)
-
-            source.offline = false
-            viewModel.onSaveQuickIdea()
-            runCurrent()
-            assertNull(viewModel.state.value.quickIdea)
-            assertEquals(1, source.savedIdeas.map { it.id }.distinct().size)
         }
     }
 

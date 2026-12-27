@@ -21,16 +21,15 @@ import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
+import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
+import com.eyther.lumbridge.features.shopping.generated.resources.favorite_remove_named
 import com.eyther.lumbridge.features.shopping.generated.resources.favorites_empty
 import com.eyther.lumbridge.features.shopping.generated.resources.favorites_on_list
 import com.eyther.lumbridge.features.shopping.generated.resources.favorites_title
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_remove
 import com.eyther.lumbridge.features.shopping.presentation.model.ShoppingFavoriteUi
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
@@ -71,16 +70,15 @@ fun ShoppingFavoritesBottomSheet(
                                 enabled = !busy && !favorite.alreadyOnList,
                                 onClick = { onReuse(favorite.item) },
                             )
-                            ActionMenu(
-                                items = listOf(
-                                    ActionMenuItem(
-                                        text = TextResource.Resource(
-                                            Res.string.ui_favorite_remove,
-                                        ),
-                                        onClick = { onRemoveFavorite(favorite.item) },
-                                        enabled = !busy,
-                                    ),
+                            HeadingAction(
+                                modifier = Modifier.testTag("unstar_${favorite.item.name}"),
+                                glyph = Glyph.CLOSE,
+                                label = stringResource(
+                                    Res.string.favorite_remove_named,
+                                    favorite.item.name,
                                 ),
+                                onClick = { onRemoveFavorite(favorite.item) },
+                                enabled = !busy,
                             )
                         }
                     }

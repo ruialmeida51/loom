@@ -14,6 +14,7 @@ import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomai
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseFormScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.bill_new_title
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_add_expense
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.flow_edit_expense
 import org.jetbrains.compose.resources.stringResource
@@ -47,8 +48,12 @@ internal fun ExpenseFormPage(
     BottomSheetLayout(controller = controller, dismissEnabled = !formState.busy, onDismissed = {}) {
         FlowScaffold(
             title = stringResource(
-                if (expenseId == null) Res.string.flow_add_expense
-                else Res.string.flow_edit_expense,
+                when {
+                    expenseId != null -> Res.string.flow_edit_expense
+                    // Repeating an expense makes it a bill.
+                    formState.recurring -> Res.string.bill_new_title
+                    else -> Res.string.flow_add_expense
+                },
             ),
             onBack = onBack,
             backEnabled = !formState.busy,

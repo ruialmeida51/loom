@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.tasks.data.fixtures.TaskCreationFixtureData
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
@@ -60,7 +59,6 @@ class TaskDraftTest {
                     updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
-                    assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
                     getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
                     getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
@@ -78,7 +76,7 @@ class TaskDraftTest {
             viewModel.onAddRequested()
             viewModel.onTitleChanged("Fix the kitchen shelf")
             viewModel.onDateChanged(LocalDate(2026, 11, 20))
-            viewModel.onNotificationEnabledChanged(true)
+            viewModel.onReminderChanged(LocalTime(18, 0))
             viewModel.onRecurrenceChanged(TaskRecurrenceDomain.WEEKLY)
             runCurrent()
             assertTrue(viewModel.state.value.hasDueDate)
@@ -129,7 +127,6 @@ class TaskDraftTest {
                     updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
-                    assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
                     getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
                     getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,
@@ -201,7 +198,6 @@ class TaskDraftTest {
                     updateTaskUseCase = UpdateTaskUseCase(taskDataSource = source, context = context),
                     completeTaskUseCase = CompleteTaskUseCase(taskDataSource = source),
                     removeTaskUseCase = RemoveTaskUseCase(taskDataSource = source),
-                    assignTaskUseCase = AssignTaskUseCase(taskDataSource = source),
                     getMembersStreamUseCase = MemberFixtureDataSource().useCase,
                     getDinnerBookStreamUseCase = PlanExtrasFixture().dinnerBook,
                     getActiveBillsStreamUseCase = PlanExtrasFixture().activeBills,

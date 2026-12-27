@@ -1,18 +1,19 @@
 package com.eyther.lumbridge.features.tasks.presentation.model
 
 import androidx.compose.runtime.Immutable
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.dinner.domain.model.DinnerDayDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskRecurrenceDomain
 
-/** One row of the plan. [day] is null for a chore that can be done any time. */
+/** One thing in the plan. [day] is null for a chore that can be done any time. */
 @Immutable
 sealed interface PlanItemUi : PersonalUi {
     val key: String
     val day: PlanDayUi?
-    val mark: CalendarMarkUi
+
+    /** A row of the day's card. */
+    @Immutable
+    sealed interface Row : PlanItemUi
 
     /** What another page plans for a day, there to be read. */
     @Immutable
@@ -21,13 +22,9 @@ sealed interface PlanItemUi : PersonalUi {
     }
 
     @Immutable
-    data class Chore(val row: TaskRowUi) : PlanItemUi {
+    data class Chore(val row: TaskRowUi) : Row {
         override val key: String = "chore-${row.task.id}"
         override val personId: String? = row.personId
-        override val mark: CalendarMarkUi = choreMark(
-            assigneeId = row.assignee?.id,
-            isMine = row.isMine,
-        )
         override val day: PlanDayUi? = row.date?.let {
             PlanDayUi(date = it.date, daysFromToday = it.daysFromToday)
         }
@@ -44,12 +41,10 @@ sealed interface PlanItemUi : PersonalUi {
         val title: String,
         val recurrence: TaskRecurrenceDomain,
         val assignee: MemberDomain?,
-        val isMine: Boolean,
         override val day: PlanDayUi,
-    ) : PlanItemUi {
+    ) : Row {
         override val key: String = "repeat-$taskId-${day.date}"
         override val personId: String? = assignee?.id
-        override val mark: CalendarMarkUi = choreMark(assigneeId = assignee?.id, isMine = isMine)
     }
 
     /**
@@ -66,7 +61,6 @@ sealed interface PlanItemUi : PersonalUi {
     ) : Glance {
         override val key: String = "dinner-${day.date}"
         override val personId: String? = planned.cookId
-        override val mark: CalendarMarkUi = CalendarMarkUi.Other
     }
 
     /** A repeating expense on a day it is due. It is the whole home's. */
@@ -79,11 +73,5 @@ sealed interface PlanItemUi : PersonalUi {
     ) : Glance {
         override val key: String = "bill-$billId-${day.date}"
         override val personId: String? = null
-        override val mark: CalendarMarkUi = CalendarMarkUi.Other
     }
 }
-
-/** Your chores, and those anyone can do, are the app's green; the others are their person's. */
-private fun choreMark(assigneeId: String?, isMine: Boolean): CalendarMarkUi =
-    if (assigneeId == null || isMine) CalendarMarkUi.Kind(LoomTone.MINT)
-    else CalendarMarkUi.Person(assigneeId)

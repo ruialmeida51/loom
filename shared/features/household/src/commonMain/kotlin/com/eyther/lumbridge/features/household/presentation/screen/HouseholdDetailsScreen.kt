@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.household.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -10,34 +11,28 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.picture.rememberPicturePicker
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.features.household.domain.model.HouseholdMemberActionDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
 import com.eyther.lumbridge.features.household.generated.resources.details_invite
 import com.eyther.lumbridge.features.household.generated.resources.details_invite_active
 import com.eyther.lumbridge.features.household.generated.resources.details_members
 import com.eyther.lumbridge.features.household.generated.resources.details_summary
 import com.eyther.lumbridge.features.household.generated.resources.management_delete_row
-import com.eyther.lumbridge.features.household.generated.resources.management_demote
 import com.eyther.lumbridge.features.household.generated.resources.management_last_owner_hint
 import com.eyther.lumbridge.features.household.generated.resources.management_leave_row
-import com.eyther.lumbridge.features.household.generated.resources.management_promote
-import com.eyther.lumbridge.features.household.generated.resources.management_remove
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdMemberRow
 import com.eyther.lumbridge.features.household.presentation.components.HouseholdPictureHeader
 import com.eyther.lumbridge.features.household.presentation.model.HouseholdMemberUi
@@ -85,7 +80,6 @@ fun HouseholdDetailsScreen(
             canLeave = state.canLeave,
             error = state.displayError,
             onInvite = viewModel::onInviteOpened,
-            onMemberAction = viewModel::onMemberAction,
             onMember = onMember,
             onAccount = onAccount,
             onLeave = viewModel::onLeaveRequested,
@@ -114,7 +108,6 @@ private fun InnerHouseholdDetailsScreen(
     canLeave: Boolean,
     error: TextResource?,
     onInvite: () -> Unit,
-    onMemberAction: (memberId: String, action: HouseholdMemberActionDomain) -> Unit,
     onMember: (memberId: String) -> Unit,
     onAccount: () -> Unit,
     onLeave: () -> Unit,
@@ -124,7 +117,7 @@ private fun InnerHouseholdDetailsScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("household_details_content"),
         contentPadding = rootContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         item(key = "summary") {
             HouseholdPictureHeader(
@@ -144,13 +137,13 @@ private fun InnerHouseholdDetailsScreen(
             )
         }
         error?.let { item(key = "error") { ErrorNotice(message = it, onDismiss = onDismiss) } }
-        item(key = "members_header") {
-            GroupLabel(text = stringResource(Res.string.details_members))
-        }
-        if (loading) item(key = "loading") { LoadingCard() }
-        else
-            item(key = "members") {
-                GroupedSurface {
+        item(key = "members") {
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                title = stringResource(Res.string.details_members),
+            ) {
+                if (loading) LoadingCard()
+                else GroupedSurface {
                     members.forEachIndexed { index, member ->
                         key(member.id) {
                             if (index > 0)
@@ -160,50 +153,12 @@ private fun InnerHouseholdDetailsScreen(
                                 onClick = {
                                     if (member.isCurrentUser) onAccount() else onMember(member.id)
                                 },
-                            ) {
-                                if (member.canManage)
-                                    ActionMenu(
-                                        modifier = Modifier.testTag(
-                                            "member_actions_${member.name}",
-                                        ),
-                                        items = listOf(
-                                            ActionMenuItem(
-                                                text = TextResource.Resource(
-                                                    if (member.isOwner)
-                                                        Res.string.management_demote
-                                                    else Res.string.management_promote,
-                                                ),
-                                                onClick = {
-                                                    onMemberAction(
-                                                        member.id,
-                                                        if (member.isOwner)
-                                                            HouseholdMemberActionDomain.DEMOTE
-                                                        else
-                                                            HouseholdMemberActionDomain.PROMOTE,
-                                                    )
-                                                },
-                                                enabled = !busy,
-                                            ),
-                                            ActionMenuItem(
-                                                text = TextResource.Resource(
-                                                    Res.string.management_remove,
-                                                ),
-                                                onClick = {
-                                                    onMemberAction(
-                                                        member.id,
-                                                        HouseholdMemberActionDomain.REMOVE,
-                                                    )
-                                                },
-                                                enabled = !busy,
-                                                destructive = true,
-                                            ),
-                                        ),
-                                    )
-                            }
+                            )
                         }
                     }
                 }
             }
+        }
         if (!loading && isOwner)
             item(key = "invite") {
                 GroupedSurface {

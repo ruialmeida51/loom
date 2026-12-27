@@ -1,9 +1,7 @@
 package com.eyther.lumbridge.features.wishlists.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,14 +13,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DrawnEmptyState
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.drawing.LoomDrawing
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
@@ -65,14 +63,10 @@ fun MyWishlistScreen(viewModel: MyWishlistScreenViewModelContract) {
         onDismissError = viewModel::onDismissError,
         onFeedbackDismissed = viewModel::onFeedbackDismissed,
         showsActionError = state.sheet == null && state.deleting == null,
-        bottom = {
-            LoomButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium)
-                    .testTag("add_wish"),
-                text = stringResource(Res.string.wish_add),
-                glyph = Glyph.PLUS,
+        floatingActionButton = {
+            AddFab(
+                modifier = Modifier.testTag("add_wish"),
+                label = stringResource(Res.string.wish_add),
                 onClick = viewModel::onAddWish,
             )
         },
@@ -161,15 +155,16 @@ private fun LazyListScope.myWishlistItems(
                 },
                 glyph = Glyph.HOUSEHOLD,
                 glyphTone = LoomTone.MINT,
-                trailingGlyph = Glyph.CHEVRON_DOWN,
                 onClick = { onSheet(MyWishlistSheetUi.Visibility) },
             )
         }
     }
     if (received.isNotEmpty())
         item(key = "received") {
-            Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-                GroupLabel(text = stringResource(Res.string.wish_received))
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                title = stringResource(Res.string.wish_received),
+            ) {
                 GroupedSurface {
                     received.forEachIndexed { index, wish ->
                         if (index > 0) LoomDivider()
@@ -197,7 +192,7 @@ private fun LazyListScope.myWishlistItems(
 
 @Composable
 private fun KeptSecretCard() {
-    LoomCard(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LoomCard(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),

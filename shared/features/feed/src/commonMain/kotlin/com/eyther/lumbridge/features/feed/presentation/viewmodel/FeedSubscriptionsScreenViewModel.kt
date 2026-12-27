@@ -48,7 +48,6 @@ class FeedSubscriptionsScreenViewModel(
 
     private val inputState = MutableStateFlow(InnerInputState())
     private val refreshRequests = MutableStateFlow(0)
-    private var editingSubscription: FeedSubscriptionDomain? = null
     private var feedbackJob: Job? = null
     private val mutableState = MutableStateFlow(FeedSubscriptionsState())
         .observeWith(viewModelScope) { state ->
@@ -106,12 +105,11 @@ class FeedSubscriptionsScreenViewModel(
         logManager.debug(TAG, "📝 onAddFeed()")
 
         if (state.value.busy) return
-        editingSubscription = null
         inputState.value = InnerInputState()
         mutableState.update { oldState ->
             oldState.copy(
                 showForm = true,
-                editing = false,
+                editing = null,
                 formError = null,
             )
         }
@@ -121,12 +119,11 @@ class FeedSubscriptionsScreenViewModel(
         logManager.debug(TAG, "📝 onEditFeed(subscription(${subscription.id}))")
 
         if (state.value.busy) return
-        editingSubscription = subscription
         inputState.value = InnerInputState(url = subscription.url)
         mutableState.update { oldState ->
             oldState.copy(
                 showForm = true,
-                editing = true,
+                editing = subscription,
                 formError = null,
             )
         }
@@ -148,7 +145,7 @@ class FeedSubscriptionsScreenViewModel(
         logManager.debug(TAG, "📝 onSaveFeed()")
 
         if (!state.value.showForm || !state.value.canSave) return
-        val target = editingSubscription
+        val target = state.value.editing
         val url = inputState.value.url
         mutableState.update { oldState ->
             oldState.copy(
@@ -193,6 +190,7 @@ class FeedSubscriptionsScreenViewModel(
             oldState.copy(
                 busy = true,
                 busyId = subscription.id,
+                showForm = false,
             )
         }
         launch { refresh(id = subscription.id) }
@@ -259,6 +257,7 @@ class FeedSubscriptionsScreenViewModel(
                             busy = false,
                             busyId = null,
                             removing = null,
+                            showForm = false,
                             feedback = TextResource.Resource(Res.string.feed_removed),
                         )
                     is AppResult.Failure ->
@@ -266,7 +265,8 @@ class FeedSubscriptionsScreenViewModel(
                             busy = false,
                             busyId = null,
                             removing = null,
-                            error = result.error.toFeedTextResource(),
+                            // The source's sheet is still open, over the page's own messages.
+                            formError = result.error.toFeedTextResource(),
                         )
                 }
             }
@@ -330,7 +330,6 @@ class FeedSubscriptionsScreenViewModel(
 
     private fun saved() {
         inputState.value = InnerInputState()
-        editingSubscription = null
         mutableState.update { oldState ->
             oldState.copy(
                 busy = false,

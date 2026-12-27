@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.presentation.model.DestructiveConfirmationUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.toMoney
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.savings.domain.model.SavingsEntryDomain
 import com.eyther.lumbridge.features.savings.domain.model.SavingsGoalDomain
 import com.eyther.lumbridge.features.savings.generated.resources.Res
 import com.eyther.lumbridge.features.savings.generated.resources.savings_cancel
@@ -27,6 +28,7 @@ data class SavingsGoalState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val busy: Boolean = false,
+    val openEntryId: String? = null,
     val deleting: SavingsDeletionUi? = null,
     val redirectTo: SavingsGoalScreenViewModelContract.RedirectTo? = null,
     val loadError: TextResource? = null,
@@ -34,6 +36,8 @@ data class SavingsGoalState(
     val scheduleError: TextResource? = null,
     val feedback: TextResource? = null,
 ) {
+    // One that somebody else deletes meanwhile closes by itself.
+    val openEntry: SavingsEntryDomain? = goal?.entries?.firstOrNull { it.id == openEntryId }
     val deleteConfirmation: DestructiveConfirmationUi? = confirmation()
 
     private fun confirmation(): DestructiveConfirmationUi? =

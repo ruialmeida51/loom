@@ -23,14 +23,12 @@
     <string name="ui_rent_internet_and_subscriptions_can_live_here">A renda, a internet e as subscrições podem ficar aqui.</string>
     <string name="ui_paused">Em pausa</string>
     <string name="ui_cancelled">Cancelada</string>
-    <string name="ui_pause">Pausar</string>
-    <string name="ui_resume">Retomar</string>
-    <string name="ui_resuming_schedules_the_next_future_entry_paused_months_are">Ao retomar, fica marcado o próximo registo; os meses em pausa são ignorados.</string>
+    <string name="bill_resume_hint">Ao retomar, fica marcado o próximo registo; os meses em pausa são ignorados.</string>
     <string name="error_access_denied">Acesso à casa negado.</string>
     <string name="recurring_error_not_found">Esta despesa fixa já não existe.</string>
     <string name="recurring_error_permission_denied">Só quem paga, quem criou ou o proprietário da casa pode gerir esta programação.</string>
     <string name="recurring_error_invalid_action">Escolhe uma ação válida para a programação.</string>
-    <string name="recurring_error_changed">Esta programação mudou. Atualiza e tenta novamente.</string>
+    <string name="recurring_error_changed">Alguém alterou esta conta. Verifica-a e tenta novamente.</string>
     <string name="recurring_error_inactive_participants">Todos os participantes têm de ser membros atuais da casa.</string>
     <string name="token_groceries">Supermercado</string>
     <string name="token_bills">Contas</string>
@@ -114,7 +112,6 @@
     <string name="account_guest_confirm">Concluído</string>
     <string name="account_guest_rename">Mudar o nome</string>
     <string name="account_guest_remove">Remover</string>
-    <string name="account_guest_actions">Ações para %1$s</string>
     <string name="account_guest_limit">Até %1$d convidados por conta.</string>
     <string name="guest_tag">Convidado</string>
     <string name="account_error_guest_name">O nome do convidado precisa de 1 a 40 caracteres.</string>
@@ -148,8 +145,6 @@
     <string name="receipt_camera">Tirar fotografia</string>
     <string name="receipt_gallery">Escolher fotografia</string>
     <string name="receipt_discard">Descartar</string>
-    <string name="receipt_delete">Eliminar</string>
-    <string name="receipt_options">Opções do recibo</string>
     <string name="receipt_delete_title">Eliminar recibo?</string>
     <string name="receipt_delete_message">A fotografia do recibo vai ser eliminada para todos na tua casa.</string>
     <string name="receipt_saved">Recibo guardado</string>
@@ -174,7 +169,6 @@
     <string name="payment_saved">Pagamento guardado</string>
     <string name="payment_deleted">Pagamento eliminado</string>
     <string name="payment_personal_title">%1$s pagou a %2$s</string>
-    <string name="history_edit">Editar</string>
     <string name="bill_future_only">As alterações começam na próxima. As despesas passadas ficam como estão.</string>
     <string name="bill_error_date">Escolhe uma data futura para o próximo registo.</string>
     <string name="bill_delete_title">Eliminar despesa fixa?</string>
@@ -204,7 +198,7 @@
     <string name="token_gifts">Presentes</string>
     <string name="history_recurring">Despesa fixa</string>
     <string name="money_title">Dinheiro</string>
-    <string name="money_add">Despesa</string>
+    <string name="money_add">Adicionar despesa</string>
     <string name="money_month_spent">%1$s gastos em %2$s, a tua parte %3$s</string>
     <string name="settle_up">Acertar contas</string>
     <string name="see_balances">Ver saldos</string>
@@ -221,7 +215,6 @@
     <string name="form_description_hint">Para que foi?</string>
     <string name="form_save_amount">Guardar %1$s</string>
     <string name="form_repeat">Repetir</string>
-    <string name="form_receipt">Recibo</string>
     <string name="split_change">Mudar</string>
     <string name="split_sheet_title">Dividir %1$s</string>
     <string name="split_title_equal">Dividido por igual</string>
@@ -237,7 +230,7 @@
     <string name="payment_who_got">Quem recebeu</string>
     <string name="payment_when">Quando</string>
     <string name="payment_record_hint">Isto fica só registado. Não move dinheiro.</string>
-    <string name="bill_add">Despesa fixa</string>
+    <string name="bill_add">Adicionar despesa fixa</string>
     <string name="bills_explained">O Loom adiciona cada uma no seu dia. Não a paga.</string>
     <string name="bill_day">Dia %1$d de cada mês</string>
     <string name="bill_next_on">Próxima a %1$s</string>
@@ -277,4 +270,8 @@
     <string name="search_nothing">Nada encontrado</string>
     <string name="search_nothing_body">Experimenta outra palavra ou o nome de uma pessoa.</string>
     <string name="search_you">Tu</string>
+    <string name="day_pick">Escolher uma data</string>
+    <string name="repeat_never">Nunca</string>
+    <string name="repeat_monthly">Todos os meses</string>
+    <string name="receipt_open">Ver foto</string>
 </resources>

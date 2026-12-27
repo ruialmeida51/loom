@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.eyther.lumbridge.core.presentation.components.CardSegmentRadius
 import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
-import com.eyther.lumbridge.core.presentation.components.GroupLabelWithAction
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
@@ -58,6 +58,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.action_undo
 import com.eyther.lumbridge.features.shopping.generated.resources.basket_clear
 import com.eyther.lumbridge.features.shopping.generated.resources.basket_title
+import com.eyther.lumbridge.features.shopping.generated.resources.list_archived_shown
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_create
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty
 import com.eyther.lumbridge.features.shopping.generated.resources.lists_empty_description
@@ -124,6 +125,12 @@ fun ShoppingScreen(
             accountAction = accountAction,
             lists = state.activeLists,
             selectedListId = state.selectedList?.id.orEmpty(),
+            shownList = state.shownList,
+            canManageList = !state.listsBusy && !state.loading,
+            canToggleArchive = state.canToggleArchive,
+            onEditList = viewModel::onOpenListForm,
+            onArchiveList = viewModel::onArchiveList,
+            onDeleteList = viewModel::onDeleteListRequested,
             onSelectList = viewModel::onListSelected,
             onReorderLists = viewModel::onReorderLists,
             uncheckedRows = state.uncheckedRows,
@@ -133,7 +140,6 @@ fun ShoppingScreen(
             toBuyCount = state.toBuyCount,
             basketCount = state.basketCount,
             canClearBasket = state.canClearBasket,
-            canMove = state.activeLists.size > 1,
             editingItemId = state.editingItemId,
             editingName = state.editingName,
             draftName = state.draftName,
@@ -178,9 +184,7 @@ fun ShoppingScreen(
             onDraftName = viewModel::onDraftNameChanged,
             onSubmitDraft = viewModel::onSubmitDraft,
             onDraftFinished = viewModel::onDraftFinished,
-            onRemove = viewModel::onRemoveItem,
-            onFavorite = viewModel::onToggleFavorite,
-            onMove = viewModel::onMoveRequested,
+            onOpenItem = viewModel::onOpenItem,
             onNest = viewModel::onNestItem,
             onUnnest = viewModel::onUnnestItem,
             onDismiss = viewModel::onDismissError,
@@ -211,6 +215,7 @@ fun ShoppingScreen(
         DestructiveConfirmation(
             confirmation = confirmation,
             busy = state.busy,
+            error = state.formError,
             confirmationTag = "confirm_delete_list",
             onConfirm = viewModel::onConfirmDeleteList,
             onDismiss = viewModel::onCancelDeleteList,
@@ -223,6 +228,12 @@ private fun InnerShoppingScreen(
     accountAction: @Composable () -> Unit,
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
+    shownList: ShoppingListDomain?,
+    canManageList: Boolean,
+    canToggleArchive: Boolean,
+    onEditList: (list: ShoppingListDomain) -> Unit,
+    onArchiveList: (list: ShoppingListDomain) -> Unit,
+    onDeleteList: (list: ShoppingListDomain) -> Unit,
     onSelectList: (listId: String) -> Unit,
     onReorderLists: (listIds: List<String>) -> Unit,
     uncheckedRows: ImmutableList<ShoppingRowUi>,
@@ -231,7 +242,6 @@ private fun InnerShoppingScreen(
     completedItems: ImmutableList<ShoppingItemDomain>,
     toBuyCount: Int,
     basketCount: Int,
-    canMove: Boolean,
     canClearBasket: Boolean,
     editingItemId: String?,
     editingName: String,
@@ -267,14 +277,14 @@ private fun InnerShoppingScreen(
     onDraftName: (name: String) -> Unit,
     onSubmitDraft: () -> Unit,
     onDraftFinished: () -> Unit,
-    onRemove: (item: ShoppingItemDomain) -> Unit,
-    onFavorite: (item: ShoppingItemDomain) -> Unit,
-    onMove: (item: ShoppingItemDomain) -> Unit,
+    onOpenItem: (item: ShoppingItemDomain) -> Unit,
     onNest: (item: ShoppingItemDomain) -> Unit,
     onUnnest: (item: ShoppingItemDomain) -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    // An archived list is only read until it is reopened.
+    val archived = shownList?.archived == true
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val reorder = rememberShoppingReorderState(listState = listState, onReorder = onReorder)
@@ -312,21 +322,38 @@ private fun InnerShoppingScreen(
                 lists = lists,
                 selectedListId = selectedListId,
                 actionsEnabled = hasList && !busy && !loading,
+                managedList = shownList,
+                canManage = canManageList,
+                canToggleArchive = canToggleArchive,
                 onSelect = onSelectList,
                 onReorder = onReorderLists,
                 onManage = onShowLists,
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
                 onShare = onShare,
+                onEdit = onEditList,
+                onArchive = onArchiveList,
+                onDelete = onDeleteList,
                 accountAction = accountAction,
             )
             if (!loading && hasList)
                 ShoppingSummaryCard(
-                    modifier = Modifier.padding(vertical = LoomSpacing.medium),
+                    modifier = Modifier.padding(vertical = LoomSpacing.content),
                     toBuyCount = toBuyCount,
                     basketCount = basketCount,
                 )
         }
+        if (!loading && archived)
+            item(key = "archived_list") {
+                Text(
+                    modifier = Modifier.padding(vertical = LoomSpacing.content),
+                    text = stringResource(
+                        Res.string.list_archived_shown,
+                        shownList?.name.orEmpty(),
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         error?.let { message ->
             item {
                 RetryNotice(
@@ -339,8 +366,8 @@ private fun InnerShoppingScreen(
         }
         when {
             loading -> item(key = "loading") { LoadingCard() }
-            !hasList && error == null -> item(key = "empty_lists") {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            shownList == null && error == null -> item(key = "empty_lists") {
+                Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
                     Text(
                         stringResource(Res.string.lists_empty),
                         style = MaterialTheme.typography.titleMedium,
@@ -377,13 +404,10 @@ private fun InnerShoppingScreen(
                         is ShoppingRowUi.Item ->
                             ShoppingItemRow(
                                 item = row.item,
-                                busy = busy || row.item.id in savingItemIds,
-                                canMove = canMove,
+                                busy = busy || archived || row.item.id in savingItemIds,
                                 onToggle = onToggle,
-                                onStartEditing = onStartEditing,
-                                onRemove = onRemove,
-                                onFavorite = onFavorite,
-                                onMove = onMove,
+                                onClick = { onStartEditing(row.item) },
+                                onOpen = { onOpenItem(row.item) },
                                 editing = row.item.id == editingItemId,
                                 editingName = if (row.item.id == editingItemId) typedEdit else "",
                                 onEditingName = onEditingName,
@@ -401,7 +425,7 @@ private fun InnerShoppingScreen(
                                         modifier = Modifier.testTag("reorder_${row.item.name}"),
                                         itemId = row.item.id,
                                         name = row.item.displayName(),
-                                        enabled = !busy,
+                                        enabled = !busy && !archived,
                                         canMoveUp = shownRows.canReorder(row = row, down = false),
                                         canMoveDown = shownRows.canReorder(row = row, down = true),
                                         onStart = {
@@ -458,7 +482,7 @@ private fun InnerShoppingScreen(
                         Text(
                             modifier = Modifier.padding(
                                 start = ShoppingHandleWidth + ShoppingCheckboxWidth,
-                                bottom = 12.dp,
+                                bottom = LoomSpacing.medium,
                             ),
                             text = it.getString(),
                             color = MaterialTheme.colorScheme.error,
@@ -468,13 +492,13 @@ private fun InnerShoppingScreen(
             }
         if (!loading && completedItems.isNotEmpty()) {
             item(key = "basket_header") {
-                GroupLabelWithAction(
+                GroupHeading(
                     modifier = Modifier
-                        .padding(top = LoomSpacing.medium)
+                        .padding(top = LoomSpacing.section, bottom = LoomSpacing.small)
                         .testTag("basket_header"),
                     text = stringResource(Res.string.basket_title),
-                    action = stringResource(Res.string.basket_clear),
-                    enabled = canClearBasket,
+                    action = if (archived) null else stringResource(Res.string.basket_clear),
+                    actionEnabled = canClearBasket,
                     onAction = onClearBasket,
                 )
             }
@@ -488,19 +512,9 @@ private fun InnerShoppingScreen(
                 ) {
                     ShoppingItemRow(
                         item = item,
-                        busy = busy || item.id in savingItemIds,
-                        canMove = canMove,
+                        busy = busy || archived || item.id in savingItemIds,
                         onToggle = onToggle,
-                        onStartEditing = onStartEditing,
-                        onRemove = onRemove,
-                        onFavorite = onFavorite,
-                        onMove = onMove,
-                        editing = item.id == editingItemId,
-                        editingName = if (item.id == editingItemId) typedEdit else "",
-                        onEditingName = onEditingName,
-                        onEditingNext = onEditingNext,
-                        onEditingFinished = onEditingFinished,
-                        onEditingDeleteEmpty = onEditingDeleteEmpty,
+                        onClick = { onOpenItem(item) },
                         indented = item.id in indentedItemIds,
                         canNest = item.id in nestingParentIds,
                         canUnnest = item.parentId != null,

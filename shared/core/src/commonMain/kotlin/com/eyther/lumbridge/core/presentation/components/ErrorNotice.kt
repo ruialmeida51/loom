@@ -17,8 +17,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A visible error. Omit dismissal for initial read failures that still need an explicit retry. */
 @Composable
-fun ErrorNotice(message: TextResource, onDismiss: (() -> Unit)? = null) {
+fun ErrorNotice(
+    message: TextResource,
+    modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
+) {
     Surface(
+        modifier = modifier,
         color = MaterialTheme.colorScheme.errorContainer,
         shape = RoundedCornerShape(16.dp),
     ) {

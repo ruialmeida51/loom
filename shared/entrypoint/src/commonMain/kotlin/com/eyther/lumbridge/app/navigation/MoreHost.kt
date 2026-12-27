@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterInvitationBottomSheets
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterNotesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
@@ -15,20 +13,17 @@ import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.MoreDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdDetailsSheets
 import com.eyther.lumbridge.app.navigation.model.sheet.NotesSheets
+import com.eyther.lumbridge.app.navigation.page.MemberProfilePage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.home.presentation.screen.HouseScreen
-import com.eyther.lumbridge.features.home.presentation.screen.MemberProfileScreen
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.HouseScreenViewModelContract
-import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.presentation.screen.HouseholdDetailsScreen
 import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostState
@@ -39,12 +34,10 @@ import com.eyther.lumbridge.games.hub.presentation.navigation.GamesHost
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.household_details
-import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_new_note
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_notes
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 @Composable
 internal fun MoreHost(
@@ -169,14 +162,6 @@ internal fun MoreHost(
                     FlowScaffold(
                         title = stringResource(Res.string.toolbar_notes),
                         onBack = navigator::goBack,
-                        actions = {
-                            HeadingAction(
-                                modifier = Modifier.testTag("add_note"),
-                                glyph = Glyph.PLUS,
-                                label = stringResource(Res.string.toolbar_new_note),
-                                onClick = viewModel::onAddNote,
-                            )
-                        },
                     ) {
                         NotesScreen(viewModel = viewModel, startOnNews = key.news)
                     }
@@ -197,17 +182,14 @@ internal fun MoreHost(
                         onAccount()
                     }
                 } else {
-                    val viewModel: MemberProfileScreenViewModelContract = koinViewModel(
-                        key = key.memberId,
-                    ) {
-                        parametersOf(MemberProfileScreenViewModelContract.Params(key.memberId))
-                    }
-                    FlowScaffold(
-                        title = "",
+                    val detailsState by detailsViewModel.state.platformCollectAsStateOnStart()
+                    HandleHouseholdExit(state = detailsState, onExited = onHouseholdExited)
+                    MemberProfilePage(
+                        memberId = key.memberId,
+                        detailsViewModel = detailsViewModel,
                         onBack = navigator::goBack,
-                    ) {
-                        MemberProfileScreen(viewModel = viewModel, onTasks = onTasks)
-                    }
+                        onTasks = onTasks,
+                    )
                 }
         }
     }

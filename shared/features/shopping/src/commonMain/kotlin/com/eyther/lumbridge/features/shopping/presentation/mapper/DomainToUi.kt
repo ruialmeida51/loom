@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.token_bakery
 import com.eyther.lumbridge.features.shopping.generated.resources.token_dairy_eggs
 import com.eyther.lumbridge.features.shopping.generated.resources.token_household
+import com.eyther.lumbridge.features.shopping.generated.resources.token_other
 import com.eyther.lumbridge.features.shopping.generated.resources.token_pantry
 import com.eyther.lumbridge.features.shopping.generated.resources.token_produce
 import org.jetbrains.compose.resources.stringResource
@@ -17,5 +18,6 @@ internal fun shoppingCategoryLabel(value: String): String =
         "Dairy & eggs" -> stringResource(Res.string.token_dairy_eggs)
         "Pantry" -> stringResource(Res.string.token_pantry)
         "Household" -> stringResource(Res.string.token_household)
+        "Other" -> stringResource(Res.string.token_other)
         else -> value
     }

@@ -18,6 +18,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.ReplaceHouseholdIn
 import com.eyther.lumbridge.features.household.domain.usecase.RevokeHouseholdInvitationUseCase
 import com.eyther.lumbridge.features.household.domain.usecase.SetHouseholdPictureUseCase
 import com.eyther.lumbridge.features.household.presentation.viewmodel.HouseholdDetailsHostViewModel
+import com.eyther.lumbridge.features.household.presentation.viewmodel.contracts.HouseholdDetailsHostViewModelContract.RedirectTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -250,6 +251,49 @@ class InvitationConfirmationTest {
         runCurrent()
         assertNotNull(model.state.value.invitationError)
         assertTrue(source.creations.isEmpty())
+    }
+
+    @Test
+    fun onlyARemovedMemberClosesTheirProfile() = withModel { model, _ ->
+        model.onProfileOpened(memberId = "alex")
+        model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.PROMOTE)
+        model.onConfirm()
+        runCurrent()
+        assertNull(model.state.value.redirectTo)
+
+        model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.REMOVE)
+        model.onConfirm()
+        runCurrent()
+        assertEquals(RedirectTo.MemberRemoved, model.state.value.redirectTo)
+        model.onRedirectHandled()
+        assertNull(model.state.value.redirectTo)
+    }
+
+    @Test
+    fun removingSomebodyDoesNotCloseTheProfileOpenedMeanwhile() = withModel { model, _ ->
+        model.onProfileOpened(memberId = "alex")
+        model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.REMOVE)
+        model.onConfirm()
+        model.onProfileOpened(memberId = "sam")
+        runCurrent()
+        assertNull(model.state.value.redirectTo)
+    }
+
+    @Test
+    fun openingAProfileTriesAFailedLoadAgain() = withModel { model, source ->
+        val loaded = source.snapshot.value
+        source.snapshot.value = AppResult.Failure(CommonError.NoConnection())
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        source.tellsChanges = false
+        source.snapshot.value = loaded
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        model.onProfileOpened(memberId = "alex")
+        advanceTimeBy(350)
+        runCurrent()
+        assertNull(model.state.value.loadError)
+        assertTrue(model.state.value.memberRows.any { it.canManage })
     }
 
     @Test

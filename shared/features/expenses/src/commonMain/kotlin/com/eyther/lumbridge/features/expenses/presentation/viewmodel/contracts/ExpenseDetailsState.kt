@@ -10,7 +10,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete_message
 import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete_title
-import com.eyther.lumbridge.features.expenses.generated.resources.receipt_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_delete_message
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_delete_title
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancel
@@ -56,7 +55,7 @@ data class ExpenseDetailsState(
         DestructiveConfirmationUi(
             title = TextResource.Resource(Res.string.receipt_delete_title),
             message = TextResource.Resource(Res.string.receipt_delete_message),
-            confirmText = TextResource.Resource(Res.string.receipt_delete),
+            confirmText = TextResource.Resource(Res.string.detail_delete),
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     } else {
@@ -89,4 +88,5 @@ data class ExpenseDetailsState(
     val canEdit: Boolean = !busy &&
         account?.canAddExpense(userId = userId) == true &&
         expense?.canManage(userId = userId, isOwner = isOwner) == true
+    val canDeleteReceipt: Boolean = canEdit && receiptReady && receipt?.objectPath != null
 }

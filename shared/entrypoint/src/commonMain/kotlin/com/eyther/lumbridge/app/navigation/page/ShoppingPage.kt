@@ -33,6 +33,7 @@ internal fun ShoppingPage(accountAction: @Composable () -> Unit, onShown: () -> 
         state.showListForm -> ShoppingSheets.ShoppingListName
         state.showLists -> ShoppingSheets.ShoppingLists
         state.showAdd -> ShoppingSheets.ShoppingItem
+        state.openItemDraft != null -> ShoppingSheets.ShoppingItemDetails
         state.showFavorites -> ShoppingSheets.ShoppingFavorites
         state.movingItem != null -> ShoppingSheets.ShoppingMove
         else -> null
@@ -43,12 +44,13 @@ internal fun ShoppingPage(accountAction: @Composable () -> Unit, onShown: () -> 
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             BottomSheetLayout(
                 controller = controller,
-                dismissEnabled = !state.busy,
+                dismissEnabled = !state.openItemBusy,
                 onDismissed = {
                     when {
                         state.showListForm -> viewModel.onCloseListForm()
                         state.showLists -> viewModel.onListsVisibilityChanged(false)
                         state.showFavorites -> viewModel.onFavoritesVisibilityChanged(false)
+                        state.openItemDraft != null -> viewModel.onCloseItem()
                         state.movingItem != null -> viewModel.onMoveDismissed()
                         else -> viewModel.onAddSheetVisibilityChanged(false)
                     }

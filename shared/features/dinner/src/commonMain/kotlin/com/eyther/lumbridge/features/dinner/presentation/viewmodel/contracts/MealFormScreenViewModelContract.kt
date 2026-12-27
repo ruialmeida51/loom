@@ -29,7 +29,7 @@ abstract class MealFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onIngredientChanged(ingredient: IngredientDraft)
 
-    abstract fun onIngredientMoved(id: Int, by: Int)
+    abstract fun onIngredientsReordered(ids: List<Int>)
 
     abstract fun onRemoveIngredient(id: Int)
 

@@ -52,7 +52,6 @@ internal fun TaskSheetsLayout(
     }
     val requestedSheet = when {
         state.showAdd -> TasksSheets.Task
-        state.assigningTask != null -> TasksSheets.Assign
         notificationState.visible -> TasksSheets.Notifications
         else -> null
     }
@@ -68,11 +67,10 @@ internal fun TaskSheetsLayout(
     )
     BottomSheetLayout(
         controller = controller,
-        dismissEnabled = !state.busy && !state.assigning && !notificationState.busy,
+        dismissEnabled = !state.busy && !notificationState.busy,
         onDismissed = {
             when (requestedSheet) {
                 TasksSheets.Task -> viewModel.onFormClosed()
-                TasksSheets.Assign -> viewModel.onAssignDismissed()
                 TasksSheets.Notifications -> notificationViewModel.onNotNow()
                 null -> Unit
             }
@@ -84,14 +82,8 @@ internal fun TaskSheetsLayout(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = snackbarBottomPadding),
-                    message = state.undoMessage ?: state.successMessage,
-                    actionText = state.undoAction?.getString(),
-                    onAction = viewModel::onUndo,
-                    onDismiss = if (state.undoMessage != null) {
-                        viewModel::onDismissUndo
-                    } else {
-                        viewModel::onFeedbackDismissed
-                    },
+                    message = state.successMessage,
+                    onDismiss = viewModel::onFeedbackDismissed,
                 )
             }
         },

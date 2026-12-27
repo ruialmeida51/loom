@@ -30,11 +30,11 @@
     <string name="list_icon">Imagem</string>
     <string name="error_active_list_required">Escolhe uma lista de compras ativa nesta casa.</string>
     <string name="error_access_denied">Acesso à casa negado.</string>
-    <string name="error_list_changed">Esta lista mudou. Atualiza e tenta novamente.</string>
+    <string name="error_list_changed">Alguém alterou esta lista. Verifica-a e tenta novamente.</string>
     <string name="error_last_active_list">Mantém pelo menos uma lista de compras ativa.</string>
     <string name="error_list_not_found">Esta lista de compras já não existe.</string>
     <string name="error_invalid_item">Verifica o nome, a quantidade e a categoria do artigo.</string>
-    <string name="error_item_changed">Este artigo mudou. Atualiza antes de anular ou editar.</string>
+    <string name="error_item_changed">Alguém alterou este artigo. Verifica-o e tenta novamente.</string>
     <string name="error_item_not_found">Este artigo já não existe.</string>
     <string name="token_produce">Frutas e legumes</string>
     <string name="token_bakery">Padaria</string>
@@ -95,4 +95,8 @@
     </plurals>
     <string name="item_add">Adicionar</string>
     <string name="lists_order_note">A ordem é só para este telemóvel</string>
+    <string name="token_other">Outros</string>
+    <string name="item_edit_title">Editar artigo</string>
+    <string name="list_archived_shown">“%1$s” está arquivada. Repõe-na para voltares a escrever nela.</string>
+    <string name="favorite_remove_named">Remover %1$s dos favoritos</string>
 </resources>

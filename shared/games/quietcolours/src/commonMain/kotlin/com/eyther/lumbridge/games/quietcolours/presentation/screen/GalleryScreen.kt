@@ -20,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -97,7 +97,7 @@ private fun InnerGalleryScreen(
                 CurrentCard(painting = gallery.current, onPicture = onPicture)
             }
             item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
-                SectionTitle(stringResource(Res.string.gallery_pictures))
+                GroupHeading(stringResource(Res.string.gallery_pictures))
             }
             items(items = gallery.others, key = { it.picture.id }) { painting ->
                 PictureCard(

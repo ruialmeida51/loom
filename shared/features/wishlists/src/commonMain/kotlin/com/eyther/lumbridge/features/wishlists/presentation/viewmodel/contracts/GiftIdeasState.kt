@@ -9,7 +9,6 @@ import kotlinx.collections.immutable.toImmutableList
 data class GiftIdeasState(
     val page: WishlistsPageState,
     val personId: String,
-    val quickIdea: GiftIdeaDomain? = null,
     val showsSharing: Boolean = false,
 ) {
     val person: MemberDomain? = page.member(id = personId)

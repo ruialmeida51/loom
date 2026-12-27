@@ -3,6 +3,7 @@ package com.eyther.lumbridge.features.home.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,9 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.RefreshSkeletonContent
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
 import com.eyther.lumbridge.core.presentation.components.ToneNavigationCard
 import com.eyther.lumbridge.core.presentation.components.bleedHorizontally
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
@@ -180,10 +181,13 @@ private fun InnerHomeScreen(
             }
         when {
             firstDay -> Unit
-            tasksLoading -> item(key = "next_loading") { HomeNextLoading() }
+            tasksLoading -> item(key = "next_loading") {
+                HomeNextLoading(Modifier.padding(top = LoomSpacing.small))
+            }
             dueToday.isNotEmpty() || comingUp.isNotEmpty() ->
                 item(key = "next") {
                     RefreshSkeletonContent(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
                         isRefreshing = tasksRefreshing,
                         skeleton = { HomeNextLoading(Modifier.fillMaxSize()) },
                     ) {
@@ -281,9 +285,12 @@ private fun HomeNews(
         )
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
-        SectionTitle(
-            title = stringResource(Res.string.home_news),
+    Column(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+    ) {
+        GroupHeading(
+            text = stringResource(Res.string.home_news),
             action = stringResource(Res.string.home_all_news),
             onAction = onFeed,
         )

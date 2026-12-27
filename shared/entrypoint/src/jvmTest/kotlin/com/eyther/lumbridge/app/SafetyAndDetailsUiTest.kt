@@ -39,7 +39,7 @@ class SafetyAndDetailsUiTest {
             startApp()
             onNodeWithTag("open_my_account").performClick()
             awaitLoadedDestination("account_content")
-            onNodeWithTag("appearance_preference").performScrollTo().performClick()
+            onNodeWithTag("appearance").performScrollTo().performClick()
             val anchor =
                 onNodeWithTag("appearance_menu_anchor", useUnmergedTree = true)
                     .fetchSemanticsNode()
@@ -71,18 +71,16 @@ class SafetyAndDetailsUiTest {
             startApp(theme = "DARK")
             onNodeWithTag("navigation_plan").performClick()
             awaitLoadedDestination("tasks_content")
-            onNodeWithContentDescription("Chore options: Water the plants")
-                .performScrollTo()
-                .performClick()
+            onNodeWithText("Water the plants").performScrollTo().performClick()
+            onNodeWithTag("task_menu").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithText("Delete chore?").assertIsDisplayed()
             onNodeWithText("Future repetitions will also stop.", substring = true).assertExists()
             capture("task-delete-confirmation-dark-narrow")
             onNodeWithText("Cancel").performClick()
             onNodeWithContentDescription("Water the plants").assertExists()
-            onNodeWithContentDescription("Chore options: Water the plants")
-                .performScrollTo()
-                .performClick()
+            onNodeWithText("Water the plants").performScrollTo().performClick()
+            onNodeWithTag("task_menu").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_task").performClick()
             onNodeWithTag("confirm_delete_task").assertDoesNotExist()
@@ -215,7 +213,7 @@ class SafetyAndDetailsUiTest {
                 onNodeWithTag("open_my_account").performClick()
                 awaitLoadedDestination("account_content")
                 onNodeWithText("Loom on this phone").assertExists()
-                onNodeWithTag("language_preference").performScrollTo().performClick()
+                onNodeWithTag("language").performScrollTo().performClick()
                 onNodeWithText("Português", useUnmergedTree = true).performClick()
                 // The same screen, now in Portuguese: the switch keeps navigation where it was.
                 waitUntil(timeoutMillis = 5_000) {
@@ -224,7 +222,7 @@ class SafetyAndDetailsUiTest {
                 onNodeWithTag("account_content").assertIsDisplayed()
                 onNodeWithText("Loom on this phone").assertDoesNotExist()
                 capture("language-portuguese")
-                onNodeWithTag("language_preference").performScrollTo().performClick()
+                onNodeWithTag("language").performScrollTo().performClick()
                 onNode(
                     hasText("Como o telemóvel") and hasAnyAncestor(hasTestTag("language_menu")),
                     useUnmergedTree = true,

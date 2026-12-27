@@ -13,8 +13,6 @@ import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_confi
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_message
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_recurring_message
 import com.eyther.lumbridge.features.tasks.generated.resources.task_delete_title
-import com.eyther.lumbridge.features.tasks.generated.resources.task_removed
-import com.eyther.lumbridge.features.tasks.generated.resources.task_undo
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_done_title
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_message
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_delete_recurring_message
@@ -24,6 +22,7 @@ import com.eyther.lumbridge.features.tasks.presentation.mapper.planUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toDateUi
 import com.eyther.lumbridge.features.tasks.presentation.mapper.toPlanItems
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanDatesUi
+import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanUi
 import com.eyther.lumbridge.features.tasks.presentation.model.TaskRowUi
 import kotlinx.collections.immutable.ImmutableList
@@ -41,13 +40,9 @@ import kotlinx.datetime.LocalTime
  * @param selectedDay The day whose plans are listed; [anchorDay] is what the calendar shows.
  * @param dinnerBook The dinners planned within [planDates]; empty until Plan is on show.
  * @param bills The repeating expenses still recorded, soonest first.
- * @param assigningTask The task whose people are being changed, with the draft choice.
  * @param editingTask The task the form is editing; null while it adds a new one.
  * @param deletingTasks What the open confirmation would delete, as it was when it was asked.
  * @param clearingDone Whether that is a clear, which leaves alone what was reopened meanwhile.
- * @param hiddenIds Swiped away: gone from the lists before the server deletes them. One that could
- * not be deleted comes back.
- * @param undoTaskId The swiped chore that can still come back.
  * @param selecting Whether rows are being chosen rather than ticked; [selectedIds] may hold more
  * than is still on show, [selectedTasks] does not.
  */
@@ -61,11 +56,7 @@ data class TasksState(
     val currency: String = "EUR",
     val assigneeId: String? = null,
     val takesTurns: Boolean = false,
-    val assigningTask: TaskDomain? = null,
     val editingTask: TaskDomain? = null,
-    val assignDraftId: String? = null,
-    val assignDraftTurns: Boolean = false,
-    val assigning: Boolean = false,
     val timeZone: String = "UTC",
     val today: String = todayIso(),
     val selectedDay: LocalDate = LocalDate.parse(today),
@@ -77,8 +68,6 @@ data class TasksState(
     val removingIds: PersistentSet<String> = persistentSetOf(),
     val deletingTasks: List<TaskDomain> = emptyList(),
     val clearingDone: Boolean = false,
-    val hiddenIds: PersistentSet<String> = persistentSetOf(),
-    val undoTaskId: String? = null,
     val selecting: Boolean = false,
     val selectedIds: PersistentSet<String> = persistentSetOf(),
     val completingSelection: Boolean = false,
@@ -115,17 +104,7 @@ data class TasksState(
     }
     val deleting: Boolean = deletingTasks.any { it.id in removingIds }
 
-    val undoMessage: TextResource? = if (undoTaskId != null) {
-        TextResource.Resource(Res.string.task_removed)
-    } else {
-        null
-    }
-    val undoAction: TextResource? = undoMessage?.let {
-        TextResource.Resource(Res.string.task_undo)
-    }
-
     val orderedTasks: List<TaskDomain> = items
-        .filterNot { it.id in hiddenIds }
         .sortedWith(
             compareBy<TaskDomain> { it.completed }
                 .thenBy { it.dueAt == null }
@@ -154,14 +133,11 @@ data class TasksState(
             next = task
                 .nextAssignee(activeIds)
                 ?.let { id -> members.firstOrNull { it.id == id } },
-            isMine = task.assigneeId == userId,
         )
     }
 
     // The add form says who takes turns: everyone, starting with the chosen person.
     val canTakeTurns: Boolean = assigneeId != null && recurrence != TaskRecurrenceDomain.NONE
-    val assignCanTakeTurns: Boolean = assignDraftId != null &&
-        assigningTask?.recurrence != TaskRecurrenceDomain.NONE
 
     // The latest first, because only the first few show until the rest is asked for.
     private val allDoneRows: List<TaskRowUi> = rows
@@ -177,22 +153,6 @@ data class TasksState(
     val clearableTasks: List<TaskDomain> = allDoneRows
         .map { it.task }
         .filter { it.canBeCleared }
-
-    // Only what is on show can be chosen. Later repeats are not chores to act on.
-    private val selectableTasks: List<TaskDomain> = rows
-        .filter { !it.task.completed && it.isFor(personId) }
-        .plus(shownDoneRows)
-        .map { it.task }
-    val selectableIds: PersistentSet<String> = selectableTasks.map { it.id }.toPersistentSet()
-    val selectedTasks: List<TaskDomain> = if (selecting) {
-        selectableTasks.filter { it.id in selectedIds }
-    } else {
-        emptyList()
-    }
-    val allSelected: Boolean = selectedTasks.isNotEmpty() &&
-        selectedTasks.size == selectableTasks.size
-    val canCompleteSelection: Boolean = selectedTasks.any { !it.completed }
-    val selectionBusy: Boolean = completingSelection || deleting
 
     val planDates: PlanDatesUi = PlanDatesUi(
         today = LocalDate.parse(today),
@@ -217,10 +177,28 @@ data class TasksState(
         },
         personId = personId,
         members = members,
-        userId = userId,
         timeZone = timeZone,
         dates = planDates,
     )
+    // Only what is on show can be chosen. Later repeats are not chores to act on.
+    private val shownItems: List<PlanItemUi> = plan.overdue
+        .plus(plan.days.flatMap { it.chores })
+        .plus(plan.anytime)
+    private val selectableTasks: List<TaskDomain> = shownItems
+        .filterIsInstance<PlanItemUi.Chore>()
+        .map { it.row.task }
+        .plus(shownDoneRows.map { it.task })
+    val selectableIds: PersistentSet<String> = selectableTasks.map { it.id }.toPersistentSet()
+    val selectedTasks: List<TaskDomain> = if (selecting) {
+        selectableTasks.filter { it.id in selectedIds }
+    } else {
+        emptyList()
+    }
+    val allSelected: Boolean = selectedTasks.isNotEmpty() &&
+        selectedTasks.size == selectableTasks.size
+    val canCompleteSelection: Boolean = selectedTasks.any { !it.completed }
+    val selectionBusy: Boolean = completingSelection || deleting
+
     val showsReturnToToday: Boolean = selectedDay != LocalDate.parse(today) ||
         !plan.calendar.showsToday
     val displayError: TextResource? = error ?: loadError

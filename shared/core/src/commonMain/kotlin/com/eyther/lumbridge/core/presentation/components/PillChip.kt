@@ -20,8 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -36,15 +34,13 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 
 private val PillHeight = 40.dp
 private val PillGlyphSize = 18.dp
-private const val OutlineAlpha = 0.6f
 private val PillMaximumWidth = 220.dp
 private val PillShadowRoom = 2.dp // Scrolling would cut the shadow otherwise.
 
 /**
  * The one pill used to pick among peers: shopping lists, Money views and similar. The selected
  * pill is solid ink; the others sit on the card surface. [leading] is for a picture, such as a
- * person's avatar. [outlined] is for a filter that stands alone, such as Select all.
- * [glyphTint] is for a pill that opens something rather than picks it.
+ * person's avatar.
  */
 @Composable
 fun PillChip(
@@ -56,8 +52,6 @@ fun PillChip(
     leading: (@Composable () -> Unit)? = null,
     role: Role = Role.Tab,
     enabled: Boolean = true,
-    outlined: Boolean = false,
-    glyphTint: Color? = null,
 ) {
     Surface(
         modifier = modifier
@@ -71,26 +65,18 @@ fun PillChip(
                 onClick = onClick,
             ),
         shape = CircleShape,
-        color = when {
-            selected -> MaterialTheme.colorScheme.inverseSurface
-            outlined -> Color.Transparent
-            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        color = if (selected) {
+            MaterialTheme.colorScheme.inverseSurface
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
         },
         contentColor = if (selected) {
             MaterialTheme.colorScheme.inverseOnSurface
         } else {
             MaterialTheme.colorScheme.onSurface
         },
-        shadowElevation = if (!selected && !outlined && LoomColors.cardShadow) 1.dp else 0.dp,
-        border = when {
-            selected -> null
-            outlined ->
-                BorderStroke(
-                    width = 1.5.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = OutlineAlpha),
-                )
-            else -> BorderStroke(1.dp, LoomColors.cardBorder)
-        },
+        shadowElevation = if (!selected && LoomColors.cardShadow) 1.dp else 0.dp,
+        border = if (selected) null else BorderStroke(1.dp, LoomColors.cardBorder),
     ) {
         Row(
             modifier = Modifier.padding(
@@ -109,7 +95,7 @@ fun PillChip(
                 LoomIcon(
                     modifier = Modifier.size(PillGlyphSize),
                     glyph = it,
-                    tint = glyphTint ?: LocalContentColor.current,
+                    tint = LocalContentColor.current,
                     decorative = true,
                 )
             }
@@ -154,18 +140,13 @@ fun AddPill(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * A small labelled action beside pills or a title, such as Today on the calendar. [glyphRotation]
- * is read while drawing, so a glyph that turns composes nothing again.
- */
+/** A small labelled action beside pills or a title. */
 @Composable
 fun PillRowAction(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    glyph: Glyph? = null,
     enabled: Boolean = true,
-    glyphRotation: () -> Float = { 0f },
 ) {
     Surface(
         modifier = modifier.heightIn(min = 44.dp).semantics { role = Role.Button },
@@ -178,18 +159,7 @@ fun PillRowAction(
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            glyph?.let {
-                LoomIcon(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .graphicsLayer { rotationZ = glyphRotation() },
-                    glyph = it,
-                    tint = LocalContentColor.current,
-                    decorative = true,
-                )
-            }
             Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }

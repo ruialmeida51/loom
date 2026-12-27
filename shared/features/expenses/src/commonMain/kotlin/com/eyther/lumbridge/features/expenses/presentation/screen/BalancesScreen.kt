@@ -3,8 +3,8 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,11 +12,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingCard
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -104,7 +104,7 @@ private fun InnerBalancesScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("balances_content"),
         contentPadding = rootContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
             item {
@@ -152,23 +152,35 @@ private fun InnerBalancesScreen(
                 }
             }
             if (repayments.isNotEmpty())
-                item { GroupHeading(text = stringResource(Res.string.balance_who_pays)) }
-            items(repayments, key = { "${it.settlement.from}-${it.settlement.to}" }) { repayment ->
-                SettlementSuggestionCard(
-                    repayment = repayment,
-                    title = repaymentTitle(repayment),
-                    detail = stringResource(Res.string.settle_for_shared),
-                    prominent = false,
-                    onSettle = { onSettle(repayment.settlement) },
-                    onOpen = { onOpen(repayment.settlement) },
-                )
-            }
-            item { GroupHeading(text = stringResource(Res.string.everyone_title)) }
-            item {
-                GroupedSurface {
-                    members.forEachIndexed { index, member ->
-                        if (index > 0) LoomDivider()
-                        MemberBalanceRow(member = member)
+                item(key = "who_pays") {
+                    TitledGroup(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
+                        title = stringResource(Res.string.balance_who_pays),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.content)) {
+                            repayments.forEach { repayment ->
+                                SettlementSuggestionCard(
+                                    repayment = repayment,
+                                    title = repaymentTitle(repayment),
+                                    detail = stringResource(Res.string.settle_for_shared),
+                                    prominent = false,
+                                    onSettle = { onSettle(repayment.settlement) },
+                                    onOpen = { onOpen(repayment.settlement) },
+                                )
+                            }
+                        }
+                    }
+                }
+            item(key = "everyone") {
+                TitledGroup(
+                    modifier = Modifier.padding(top = LoomSpacing.small),
+                    title = stringResource(Res.string.everyone_title),
+                ) {
+                    GroupedSurface {
+                        members.forEachIndexed { index, member ->
+                            if (index > 0) LoomDivider()
+                            MemberBalanceRow(member = member)
+                        }
                     }
                 }
             }

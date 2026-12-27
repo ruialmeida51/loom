@@ -31,7 +31,7 @@ internal fun AuthenticationLayout(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.small),
+                .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             content = content,
         )

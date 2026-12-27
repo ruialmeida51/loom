@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Plan is one page: each day with its chores, dinner and bills.
+- Forms pick from short rows instead of pills.
+- Every page works the same way: round plus to add, dots for everything else, tap a row to open it, only the circle ticks.
+
 ## [4.0.38] - 2026-12-27
 
 - When you leave a home, it keeps your name on past records but no longer sees your photo.

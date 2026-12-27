@@ -36,17 +36,4 @@ class TaskChangedTest {
         )
         assertTrue(model.state.value.items.single().completed)
     }
-
-    @Test
-    fun aRefusedAssignmentLeavesTheChoreAsItWas() = runTasksTest(source) { model, _ ->
-        model.onAssignRequested(bins)
-        model.onAssignDraftChanged("alex")
-        model.onAssignConfirmed()
-        runCurrent()
-        assertEquals(
-            TextResource.Resource(Res.string.task_error_changed),
-            model.state.value.error,
-        )
-        assertEquals(listOf(bins), model.state.value.items)
-    }
 }

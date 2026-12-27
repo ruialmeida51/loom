@@ -3,6 +3,7 @@ package com.eyther.lumbridge.core.presentation.components.bottomsheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -10,26 +11,28 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.generated.resources.Res
 import com.eyther.lumbridge.core.generated.resources.action_cancel
 import com.eyther.lumbridge.core.generated.resources.action_save
 import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import org.jetbrains.compose.resources.stringResource
 
-private val SheetSpacing = 14.dp
-private val FooterGap = 6.dp
+private val SheetSpacing = LoomSpacing.content
+private val FooterGap = LoomSpacing.small
 
 /**
  * Scroll fields above full-width, stacked actions: primary first, optional Cancel below. Omit
  * onDismiss for immediate-action sheets. [subtitle] is one quiet line under the title.
+ * [menu] is the ActionMenu of a sheet that edits something: what else can be done to it.
  * [scrolling] is for fields that something else also scrolls, such as a row being dragged.
  */
 @Composable
@@ -46,16 +49,27 @@ fun FormBottomSheet(
     contentSpacing: Dp = SheetSpacing,
     titleAlign: TextAlign = TextAlign.Start,
     subtitle: String? = null,
+    menu: (@Composable () -> Unit)? = null,
     scrolling: Modifier = Modifier.verticalScroll(rememberScrollState()),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().testTag("form_sheet")) {
-        Text(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = LoomSpacing.content),
-            text = title,
-            textAlign = titleAlign,
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = LoomSpacing.content,
+                // The dots' own touch target brings them to the page's edge.
+                end = if (menu == null) LoomSpacing.content else LoomSpacing.extraSmall,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                textAlign = titleAlign,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            menu?.invoke()
+        }
         subtitle?.let {
             Text(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = LoomSpacing.content),

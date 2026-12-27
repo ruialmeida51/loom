@@ -42,7 +42,7 @@ private fun InnerReceiptViewerScreen(
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(LoomSpacing.content).testTag("receipt_viewer"),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         if (loading) LoadingRows()
         error?.let {

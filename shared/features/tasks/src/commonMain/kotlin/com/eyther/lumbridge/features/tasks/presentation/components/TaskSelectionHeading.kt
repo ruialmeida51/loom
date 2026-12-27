@@ -7,8 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import com.eyther.lumbridge.core.presentation.components.PillChip
+import com.eyther.lumbridge.core.presentation.components.HeaderLink
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.components.layout.RootHeading
@@ -16,6 +15,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_select_action
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_select_all
+import com.eyther.lumbridge.features.tasks.generated.resources.tasks_select_none
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_select_stop
 import com.eyther.lumbridge.features.tasks.generated.resources.tasks_selected
 import org.jetbrains.compose.resources.pluralStringResource
@@ -57,13 +57,12 @@ internal fun TaskSelectionHeading(
                 pluralStringResource(Res.plurals.tasks_selected, count, count)
             },
         ) {
-            PillChip(
+            HeaderLink(
                 modifier = Modifier.testTag("tasks_select_all"),
-                text = stringResource(Res.string.tasks_select_all),
-                selected = allSelected,
+                text = stringResource(
+                    if (allSelected) Res.string.tasks_select_none else Res.string.tasks_select_all,
+                ),
                 enabled = enabled,
-                outlined = true,
-                role = Role.Checkbox,
                 onClick = onSelectAll,
             )
         }

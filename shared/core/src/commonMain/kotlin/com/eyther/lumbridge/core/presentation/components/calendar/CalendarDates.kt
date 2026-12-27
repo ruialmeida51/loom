@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.core.presentation.components.calendar
 
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarDayUi
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarUi
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.DatePeriod
@@ -11,7 +10,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 private const val DAYS_IN_WEEK = 7
-private const val MAXIMUM_MARKS = 3
+private const val MAXIMUM_DOTS = 3
 
 /** The days a calendar shows around [anchor]: one Monday-first week, or the month's full weeks. */
 fun calendarDates(anchor: LocalDate, expanded: Boolean): List<LocalDate> {
@@ -34,13 +33,13 @@ fun calendarStep(anchor: LocalDate, expanded: Boolean, forward: Boolean): LocalD
     return if (forward) from.plus(step) else from.minus(step)
 }
 
-/** [marks] holds the dots of each day that has any, the ones that matter most first. */
+/** [dots] says how many things each day holds; a few dots are enough to tell a busy one. */
 fun calendarUi(
     anchor: LocalDate,
     expanded: Boolean,
     selected: LocalDate,
     today: LocalDate,
-    marks: Map<LocalDate, Set<CalendarMarkUi>>,
+    dots: Map<LocalDate, Int>,
 ): CalendarUi {
     val days = calendarDates(anchor = anchor, expanded = expanded).map { date ->
         CalendarDayUi(
@@ -48,11 +47,12 @@ fun calendarUi(
             today = date == today,
             selected = date == selected,
             inMonth = date.month == anchor.month,
-            marks = marks[date].orEmpty().take(MAXIMUM_MARKS).toImmutableList(),
+            dots = dots.getOrElse(date) { 0 }.coerceAtMost(MAXIMUM_DOTS),
         )
     }
     return CalendarUi(
         anchor = anchor,
+        today = today,
         expanded = expanded,
         showsToday = days.any { it.today },
         weeks = days.chunked(DAYS_IN_WEEK) { it.toImmutableList() }.toImmutableList(),

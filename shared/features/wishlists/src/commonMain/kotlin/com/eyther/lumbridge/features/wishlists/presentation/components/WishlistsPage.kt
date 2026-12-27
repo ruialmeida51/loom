@@ -2,7 +2,6 @@ package com.eyther.lumbridge.features.wishlists.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.snackbar.SuccessSnackbar
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
@@ -35,6 +36,7 @@ internal fun WishlistsPage(
     onFeedbackDismissed: () -> Unit,
     showsActionError: Boolean = true,
     bottom: (@Composable () -> Unit)? = null,
+    floatingActionButton: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     PullToRefreshContentContainer(
@@ -43,11 +45,15 @@ internal fun WishlistsPage(
         snackbarHost = {
             SuccessSnackbar(message = page.feedback, onDismiss = onFeedbackDismissed)
         },
+        floatingActionButton = floatingActionButton,
     ) {
         Column(Modifier.fillMaxSize().imePadding()) {
             LazyColumn(
                 modifier = Modifier.weight(1f).testTag(tag),
-                contentPadding = PaddingValues(LoomSpacing.content),
+                contentPadding = rootContentPadding(
+                    bottom = if (floatingActionButton == null) LoomSpacing.content
+                    else FloatingActionContentPadding,
+                ),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
             ) {
                 page.loadError?.let { message ->

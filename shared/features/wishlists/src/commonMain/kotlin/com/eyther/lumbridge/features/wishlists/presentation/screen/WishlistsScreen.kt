@@ -1,9 +1,9 @@
 package com.eyther.lumbridge.features.wishlists.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
@@ -13,22 +13,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.QuietNote
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.ToneCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.LoomMenu
 import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
-import com.eyther.lumbridge.core.presentation.components.menu.rememberActionMenuState
+import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
@@ -70,7 +68,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val BirthdayAvatarSize = 52.dp
-private val PersonAvatarSize = 44.dp
+private val PersonAvatarSize = 40.dp
 private const val BIRTHDAY_CARD_DAYS = 60
 
 /** Everyone's wishes, the ideas kept for them, and the birthdays to come. */
@@ -299,15 +297,18 @@ private fun IdeasSection(
     onIdeas: (memberId: String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+    Column(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+    ) {
         Row(
+            modifier = Modifier.padding(end = LoomSpacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
         ) {
-            Text(
-                modifier = Modifier.weight(1f).semantics { heading() },
+            GroupHeading(
+                modifier = Modifier.weight(1f),
                 text = stringResource(Res.string.wish_my_ideas),
-                style = MaterialTheme.typography.titleLarge,
             )
             if (!lists.sharesIdeas) {
                 LoomIcon(
@@ -350,36 +351,30 @@ private fun BirthdaysSection(
     onReminder: (reminder: BirthdayReminderDomain) -> Unit,
     onBirthday: (on: Boolean) -> Unit,
 ) {
-    val menu = rememberActionMenuState()
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.wish_birthdays))
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.wish_birthdays),
+    ) {
         GroupedSurface {
-            NavigationRow(
-                modifier = Modifier.testTag("birthday_reminder"),
+            // The answers are too long to stand beside the title.
+            MenuRow(
                 title = stringResource(Res.string.wish_remind_me),
+                tag = "birthday_reminder",
                 description = reminder.text(),
                 glyph = Glyph.BELL,
-                glyphTone = LoomTone.MINT,
                 enabled = !busy,
-                onClick = menu::show,
-                trailingContent = {
-                    Box {
-                        LoomIcon(glyph = Glyph.CHEVRON_DOWN, decorative = true)
-                        LoomMenu(expanded = menu.expanded, onDismiss = menu::dismiss) {
-                            BirthdayReminderDomain.entries.forEach { choice ->
-                                LoomMenuItem(
-                                    text = choice.text(),
-                                    selected = choice == reminder,
-                                    onClick = {
-                                        menu.dismiss()
-                                        onReminder(choice)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                },
-            )
+            ) { onDismiss ->
+                BirthdayReminderDomain.entries.forEach { choice ->
+                    LoomMenuItem(
+                        text = choice.text(),
+                        selected = choice == reminder,
+                        onClick = {
+                            onDismiss()
+                            onReminder(choice)
+                        },
+                    )
+                }
+            }
             LoomDivider()
             SwitchRow(
                 modifier = Modifier.testTag("my_birthday"),

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,10 +39,10 @@ fun SelectorButton(
     enabled: Boolean = true,
     expanded: Boolean = false,
     textStyle: TextStyle = MaterialTheme.typography.titleLarge,
+    color: Color = MaterialTheme.colorScheme.onSurface,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
     menu: (@Composable () -> Unit)? = null,
 ) {
-    val caretColor = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier = modifier.heightIn(min = 48.dp).semantics { role = Role.Button },
         onClick = onClick,
@@ -52,7 +51,7 @@ fun SelectorButton(
         color = Color.Transparent,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(contentPadding),
+            modifier = Modifier.padding(contentPadding),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -60,6 +59,7 @@ fun SelectorButton(
                 modifier = Modifier.weight(1f, fill = false),
                 text = text,
                 style = textStyle,
+                color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -68,14 +68,14 @@ fun SelectorButton(
                     val width = size.width
                     val height = size.height
                     drawLine(
-                        caretColor,
+                        color,
                         Offset(width * .25f, height * .4f),
                         Offset(width * .5f, height * .65f),
                         strokeWidth = 2.dp.toPx(),
                         cap = StrokeCap.Round,
                     )
                     drawLine(
-                        caretColor,
+                        color,
                         Offset(width * .5f, height * .65f),
                         Offset(width * .75f, height * .4f),
                         strokeWidth = 2.dp.toPx(),

@@ -15,6 +15,7 @@ import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingListOrde
 import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
+import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListIconDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
 import com.eyther.lumbridge.features.shopping.domain.usecase.AddShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.DeleteShoppingListUseCase
@@ -1214,6 +1215,204 @@ class ShoppingEntryTest {
         viewModel.onSaveList()
         runCurrent()
         assertEquals("Pharmacy", viewModel.state.value.selectedList?.name)
+    }
+
+    @Test
+    fun anArchivedListIsReadFromTheSheetAndReopenedFromThePage() = shopping { source, viewModel ->
+        source.seedOrderedItems("milk")
+        runCurrent()
+        viewModel.onListSelected("groceries")
+        viewModel.onArchiveList(checkNotNull(viewModel.state.value.shownList))
+        runCurrent()
+        // It stays on show, but nothing can be written on it.
+        assertEquals("groceries", viewModel.state.value.archivedList?.id)
+        assertNull(viewModel.state.value.selectedList)
+        assertEquals(listOf("milk"), viewModel.state.value.items.map { it.id })
+        assertTrue(viewModel.state.value.managedLists.first { it.list.archived }.selected)
+
+        viewModel.onListSelected("holiday")
+        runCurrent()
+        assertTrue(viewModel.state.value.items.isEmpty())
+        viewModel.onListSelected("groceries")
+        runCurrent()
+        assertEquals("holiday", viewModel.state.value.selectedListId, "The next visit starts here")
+        viewModel.onArchiveList(checkNotNull(viewModel.state.value.shownList))
+        runCurrent()
+        assertEquals("groceries", viewModel.state.value.selectedList?.id)
+        assertNull(viewModel.state.value.archivedList)
+    }
+
+    @Test
+    fun whatGoesWrongWithAListIsToldWhereItWasAsked() = shopping { source, viewModel ->
+        source.listError = CommonError.NoConnection()
+        viewModel.onArchiveList(checkNotNull(viewModel.state.value.shownList))
+        runCurrent()
+        assertNotNull(viewModel.state.value.error)
+        assertNull(viewModel.state.value.formError)
+
+        viewModel.onDeleteListRequested(checkNotNull(viewModel.state.value.shownList))
+        viewModel.onConfirmDeleteList()
+        runCurrent()
+        assertNotNull(viewModel.state.value.deleteConfirmation)
+        assertNotNull(viewModel.state.value.formError)
+        source.listError = null
+        viewModel.onConfirmDeleteList()
+        runCurrent()
+        assertNull(viewModel.state.value.deleteConfirmation)
+        assertEquals("holiday", viewModel.state.value.selectedList?.id)
+        assertFalse(viewModel.state.value.showLists)
+    }
+
+    @Test
+    fun anItemsSheetSavesItsFieldsAndStaysOpenWhenThatFails() = shopping { source, viewModel ->
+        val milk = source.seedOrderedItems("milk").items.single()
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onOpenItem(milk)
+        viewModel.onQuantityChanged("2 l")
+        viewModel.onCategoryChanged("Dairy & eggs")
+        runCurrent()
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        assertTrue(viewModel.state.value.openItemBusy)
+        viewModel.onCloseItem()
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(CommonError.NoConnection()))
+        runCurrent()
+        assertNotNull(viewModel.state.value.formError)
+        assertNull(viewModel.state.value.error)
+        assertEquals("2 l", viewModel.state.value.quantity)
+        assertEquals("2 l", viewModel.state.value.openItemDraft?.quantity)
+
+        source.deferItemWrites = false
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        val saved = viewModel.state.value.items.single()
+        assertEquals("2 l", saved.quantity)
+        assertEquals("Dairy & eggs", saved.category)
+        assertNotNull(viewModel.state.value.undoMessage)
+    }
+
+    @Test
+    fun anItemSomebodyElseChangedCanBeSavedOnTheNextTry() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onOpenItem(seeded.items.single())
+        viewModel.onQuantityChanged("2 l")
+        runCurrent()
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        source.tellsChanges = false
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(items = seeded.items.map { it.copy(name = "Oat milk", version = 2) }),
+        )
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertNotNull(viewModel.state.value.formError)
+        assertEquals("Oat milk", viewModel.state.value.name)
+        assertEquals("2 l", viewModel.state.value.quantity)
+
+        source.deferItemWrites = false
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        val saved = viewModel.state.value.items.single()
+        assertEquals("Oat milk", saved.name)
+        assertEquals("2 l", saved.quantity)
+        assertEquals(2, saved.version)
+    }
+
+    @Test
+    fun anItemSomebodyElseDeletedClosesItsSheetAndSaysSo() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onOpenItem(seeded.items.single())
+        viewModel.onQuantityChanged("2 l")
+        runCurrent()
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        source.tellsChanges = false
+        source.snapshot.value = AppResult.Success(seeded.copy(items = emptyList()))
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        assertNull(viewModel.state.value.formError)
+        assertNotNull(viewModel.state.value.error)
+    }
+
+    @Test
+    fun aRenameThatCouldNotBeSavedStaysInTheSheet() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onStartEditing(seeded.items.single())
+        viewModel.onEditingNameChanged("Oat milk")
+        runCurrent()
+        viewModel.onOpenItem(seeded.items.single())
+        runCurrent()
+        source.tellsChanges = false
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(items = seeded.items.map { it.copy(quantity = "2 l", version = 2) }),
+        )
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertEquals("Oat milk", viewModel.state.value.name)
+        assertEquals("2 l", viewModel.state.value.quantity)
+    }
+
+    @Test
+    fun aListSomebodyElseRenamedKeepsItsNewNameWhenItsIconChanges() =
+        shopping { source, viewModel ->
+            viewModel.onOpenListForm(viewModel.state.value.shownList)
+            viewModel.onListIconChanged(ShoppingListIconDomain.HOME)
+            runCurrent()
+            val loaded = (source.snapshot.value as AppResult.Success).value
+            source.snapshot.value = AppResult.Success(
+                loaded.copy(
+                    lists = loaded.lists.map { list ->
+                        if (list.id == "groceries") list.copy(name = "Weekly", version = 2)
+                        else list
+                    },
+                ),
+            )
+            runCurrent()
+            viewModel.onSaveList()
+            runCurrent()
+            val saved = viewModel.state.value.snapshot.lists.first { it.id == "groceries" }
+            assertEquals("Weekly", saved.name)
+            assertEquals(ShoppingListIconDomain.HOME, saved.icon)
+            assertEquals(3, saved.version)
+        }
+
+    @Test
+    fun openingASheetKeepsTheRenameAndItsMenuKeepsWhatWasTyped() = shopping { source, viewModel ->
+        val milk = source.seedOrderedItems("milk").items.single()
+        runCurrent()
+        viewModel.onStartEditing(milk)
+        viewModel.onEditingNameChanged("Oat milk")
+        runCurrent()
+        viewModel.onOpenItem(milk)
+        runCurrent()
+        assertNull(viewModel.state.value.editingItemId)
+        assertEquals("Oat milk", viewModel.state.value.items.single().name)
+        assertEquals("Oat milk", viewModel.state.value.name)
+
+        viewModel.onQuantityChanged("2 l")
+        runCurrent()
+        viewModel.onToggleFavorite(checkNotNull(viewModel.state.value.openItemDraft))
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        val saved = viewModel.state.value.items.single()
+        assertTrue(saved.favorite)
+        assertEquals("2 l", saved.quantity)
+
+        viewModel.onOpenItem(saved)
+        runCurrent()
+        viewModel.onMoveRequested(checkNotNull(viewModel.state.value.openItemDraft))
+        assertNull(viewModel.state.value.openItemDraft)
+        assertEquals(listOf("holiday"), viewModel.state.value.moveTargets.map { it.id })
     }
 
     @Test

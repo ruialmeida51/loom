@@ -6,6 +6,7 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.launchWith
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
+import com.eyther.lumbridge.core.domain.inSavedOrder
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.getOrThrow
@@ -145,19 +146,15 @@ class MealFormScreenViewModel(
         }
     }
 
-    override fun onIngredientMoved(id: Int, by: Int) {
-        logManager.debug(TAG, "📝 onIngredientMoved(by($by))")
+    override fun onIngredientsReordered(ids: List<Int>) {
+        logManager.debug(TAG, "📝 onIngredientsReordered()")
 
         changeInput { input ->
-            val from = input.ingredients.indexOfFirst { it.id == id }
-            val to = from + by
-            if (from < 0 || to !in input.ingredients.indices) input
-            else
-                input.copy(
-                    ingredients = input.ingredients
-                        .toMutableList()
-                        .apply { add(to, removeAt(from)) },
-                )
+            input.copy(
+                ingredients = input.ingredients.inSavedOrder(order = ids.map { it.toString() }) {
+                    it.id.toString()
+                },
+            )
         }
     }
 

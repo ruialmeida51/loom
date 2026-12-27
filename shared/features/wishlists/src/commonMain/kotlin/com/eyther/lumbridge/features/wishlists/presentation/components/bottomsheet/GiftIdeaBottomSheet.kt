@@ -1,12 +1,10 @@
 package com.eyther.lumbridge.features.wishlists.presentation.components.bottomsheet
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.eyther.lumbridge.core.presentation.components.DestructiveButton
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
@@ -19,7 +17,6 @@ import com.eyther.lumbridge.core.presentation.resources.joinedText
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
-import com.eyther.lumbridge.features.wishlists.generated.resources.wish_delete
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_edit_idea
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_idea_detail
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_field_title
@@ -42,9 +39,9 @@ fun GiftIdeaBottomSheet(
     error: TextResource?,
     onChange: (idea: GiftIdeaDomain) -> Unit,
     onSave: () -> Unit,
-    onDelete: () -> Unit,
     onClose: () -> Unit,
     onDismissError: () -> Unit,
+    menu: (@Composable () -> Unit)?,
 ) {
     FormBottomSheet(
         title = stringResource(
@@ -54,6 +51,7 @@ fun GiftIdeaBottomSheet(
         onDismiss = onClose,
         actionEnabled = idea.title.isNotBlank(),
         busy = busy,
+        menu = menu,
         actionModifier = Modifier.testTag("save_idea"),
     ) {
         LabelledTextField(
@@ -101,12 +99,5 @@ fun GiftIdeaBottomSheet(
             )
         }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
-        if (!idea.isNew)
-            DestructiveButton(
-                modifier = Modifier.fillMaxWidth().testTag("delete_idea"),
-                text = stringResource(Res.string.wish_delete),
-                enabled = !busy,
-                onClick = onDelete,
-            )
     }
 }

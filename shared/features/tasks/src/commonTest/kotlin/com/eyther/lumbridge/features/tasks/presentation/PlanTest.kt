@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.tasks.presentation
 
-import com.eyther.lumbridge.core.presentation.components.calendar.model.CalendarMarkUi
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.tasks.domain.model.TaskDomain
@@ -39,7 +38,7 @@ class PlanTest {
         val plan = state.plan
         assertEquals(listOf("chore-late"), plan.overdue.map { it.key })
         assertEquals(listOf("chore-plants"), plan.onDay.map { it.key })
-        assertEquals(listOf("chore-bins"), plan.comingUp.map { it.key })
+        assertEquals(listOf("chore-bins"), plan.later.map { it.key })
         assertEquals(listOf("chore-shelf"), plan.anytime.map { it.key })
         assertEquals(tuesday, state.selectedDay)
         assertFalse(state.showsReturnToToday)
@@ -52,7 +51,8 @@ class PlanTest {
             listOf("repeat-plants-2026-12-30", "repeat-bins-2026-12-30"),
             plan.onDay.map { it.key },
         )
-        assertTrue(plan.comingUp.any { it.key == "chore-plants" })
+        // The turns due before that day are not shown again under it.
+        assertTrue(plan.later.isEmpty())
     }
 
     @Test
@@ -64,8 +64,8 @@ class PlanTest {
             .weeks
             .flatten()
             .associateBy { it.date }
-        assertEquals(listOf(CalendarMarkUi.Person(memberId = "alex")), days[LocalDate(2027, 1, 6)]?.marks?.toList())
-        assertEquals(emptyList(), days[LocalDate(2027, 1, 8)]?.marks?.toList())
+        assertEquals(1, days[LocalDate(2027, 1, 6)]?.dots)
+        assertEquals(0, days[LocalDate(2027, 1, 8)]?.dots)
     }
 
     @Test
@@ -80,15 +80,15 @@ class PlanTest {
 
         val mine = everything.copy(personId = "you")
         assertTrue(mine.plan.overdue.isEmpty())
-        assertTrue(mine.plan.comingUp.isEmpty())
+        assertTrue(mine.plan.later.isEmpty())
         assertEquals(listOf("chore-lamp"), mine.plan.anytime.map { it.key })
         assertTrue(mine.shownDoneRows.isEmpty())
 
         val alexs = everything.copy(personId = "alex")
-        assertEquals(listOf("chore-bins"), alexs.plan.comingUp.map { it.key })
+        assertEquals(listOf("chore-bins"), alexs.plan.later.map { it.key })
         assertTrue(alexs.plan.anytime.isEmpty())
         assertEquals(listOf("bulb"), alexs.shownDoneRows.map { it.task.id })
-        val dotted = alexs.plan.calendar.weeks.flatten().filter { it.marks.isNotEmpty() }
+        val dotted = alexs.plan.calendar.weeks.flatten().filter { it.dots > 0 }
         assertEquals(listOf(LocalDate(2026, 12, 23)), dotted.map { it.date })
     }
 
@@ -104,7 +104,7 @@ class PlanTest {
         val shared = chore(id = "bins", "2026-12-23T09:00:00Z", TaskRecurrenceDomain.WEEKLY)
             .copy(assigneeId = "alex", rotation = listOf("you", "alex"))
         val mine = state.copy(items = listOf(shared), personId = "you")
-        assertTrue(mine.plan.comingUp.isEmpty(), "The current turn is Alex's")
+        assertTrue(mine.plan.later.isEmpty(), "The current turn is Alex's")
         val nextWeek = mine.copy(selectedDay = LocalDate(2026, 12, 30)).plan
         assertEquals(listOf("repeat-bins-2026-12-30"), nextWeek.onDay.map { it.key })
         assertTrue(mine.copy(selectedDay = LocalDate(2027, 1, 6)).plan.onDay.isEmpty())
@@ -127,6 +127,38 @@ class PlanTest {
             .plan
         assertEquals(listOf("chore-plants"), plan.overdue.map { it.key })
         assertTrue(plan.onDay.isEmpty())
+    }
+
+    @Test
+    fun aPastDayIsFollowedByTodayAndEveryDayAfterIt() {
+        val sunday = LocalDate(2026, 12, 20)
+        val plan = state.copy(selectedDay = sunday).plan
+        assertEquals(
+            listOf(sunday, tuesday, LocalDate(2026, 12, 23)),
+            plan.days.map { it.day.date },
+        )
+        assertEquals(listOf("chore-late"), plan.onDay.map { it.key })
+        assertTrue(plan.overdue.isEmpty(), "It already shows under its own day")
+    }
+
+    @Test
+    fun theChosenDayIsNamedEvenWithNothingOnIt() {
+        val plan = state.copy(items = state.items.filter { it.id == "bins" }).plan
+        assertEquals(listOf(tuesday, LocalDate(2026, 12, 23)), plan.days.map { it.day.date })
+        assertTrue(plan.days.first().empty)
+        assertFalse(plan.empty)
+    }
+
+    @Test
+    fun aChoreBeforeTheChosenDayStillLeavesSomethingToDo() {
+        val plan = state
+            .copy(
+                items = listOf(chore("bins", "2026-12-23T09:00:00Z")),
+                selectedDay = LocalDate(2026, 12, 29),
+            )
+            .plan
+        assertTrue(plan.days.single().empty)
+        assertFalse(plan.empty)
     }
 
     private fun chore(

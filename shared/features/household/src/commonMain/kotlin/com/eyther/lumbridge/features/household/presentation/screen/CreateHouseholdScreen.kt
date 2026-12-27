@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.features.household.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -9,17 +7,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomButton
-import com.eyther.lumbridge.core.presentation.components.PillChip
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.generated.resources.Res
@@ -92,20 +89,17 @@ private fun InnerCreateHouseholdScreen(
                 imeAction = ImeAction.Done,
             ),
         )
-        GroupLabel(text = stringResource(Res.string.ui_household_currency))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-        ) {
-            HouseholdCurrencyDomain.supportedCodes.forEach { code ->
-                PillChip(
-                    text = code,
-                    selected = currency == code,
-                    onClick = { onCurrencyChanged(code) },
-                    role = Role.RadioButton,
-                    enabled = !busy,
-                )
-            }
+        GroupedSurface {
+            ChoiceRow(
+                title = stringResource(Res.string.ui_household_currency),
+                tag = "household_currency",
+                glyph = Glyph.MONEY,
+                choices = HouseholdCurrencyDomain.supportedCodes.toList(),
+                selected = currency,
+                label = { code -> code },
+                enabled = !busy,
+                onSelected = onCurrencyChanged,
+            )
         }
         error?.let { message ->
             ErrorNotice(message = message, onDismiss = onDismissError)

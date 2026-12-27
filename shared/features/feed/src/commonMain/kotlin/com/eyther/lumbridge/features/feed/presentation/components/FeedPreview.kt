@@ -32,7 +32,10 @@ import kotlinx.collections.immutable.ImmutableList
 // Leaves the start of the next card in sight on the narrowest phone.
 private val PreviewWidth = 264.dp
 private val PreviewPictureHeight = 124.dp
-private val WordsPadding = PaddingValues(horizontal = 14.dp, vertical = LoomSpacing.medium)
+private val WordsPadding = PaddingValues(
+    horizontal = LoomSpacing.content,
+    vertical = LoomSpacing.medium,
+)
 private val WordsSpacing = 2.dp
 private const val PREVIEW_TITLE_LINES = 3
 private const val LOADING_CARDS = 3

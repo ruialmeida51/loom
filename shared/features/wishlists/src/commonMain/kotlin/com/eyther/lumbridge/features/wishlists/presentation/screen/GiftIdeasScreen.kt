@@ -1,24 +1,18 @@
 package com.eyther.lumbridge.features.wishlists.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.AddFab
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
-import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.QuietNote
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.resources.joinedText
@@ -30,7 +24,6 @@ import com.eyther.lumbridge.features.wishlists.domain.model.BirthdayReminderDoma
 import com.eyther.lumbridge.features.wishlists.domain.model.GiftIdeaDomain
 import com.eyther.lumbridge.features.wishlists.generated.resources.Res
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_given_before
-import com.eyther.lumbridge.features.wishlists.generated.resources.wish_idea_hint
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_new_idea
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_only_you_see
 import com.eyther.lumbridge.features.wishlists.generated.resources.wish_shared_by
@@ -54,6 +47,7 @@ private const val SHORT_NOTICE_DAYS = 3
 @Composable
 fun GiftIdeasScreen(
     viewModel: GiftIdeasScreenViewModelContract,
+    onAddIdea: (person: MemberDomain) -> Unit,
     onIdea: (idea: GiftIdeaDomain, person: MemberDomain) -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -66,6 +60,15 @@ fun GiftIdeasScreen(
         onDismissError = viewModel::onDismissError,
         onFeedbackDismissed = viewModel::onFeedbackDismissed,
         showsActionError = !state.showsSharing,
+        floatingActionButton = {
+            state.person?.let { person ->
+                AddFab(
+                    modifier = Modifier.testTag("add_idea"),
+                    label = stringResource(Res.string.wish_new_idea),
+                    onClick = { onAddIdea(person) },
+                )
+            }
+        },
     ) {
         giftIdeasItems(
             name = state.person?.name.orEmpty(),
@@ -81,12 +84,8 @@ fun GiftIdeasScreen(
                     today = page.today,
                 )
             },
-            busy = page.busy,
             canOpen = !page.busy && state.person != null,
             onIdea = { idea -> state.person?.let { person -> onIdea(idea, person) } },
-            quickIdea = state.quickIdea?.title.orEmpty(),
-            onQuickIdea = viewModel::onQuickIdeaChanged,
-            onSaveQuickIdea = viewModel::onSaveQuickIdea,
             onShare = viewModel::onOpenSharing,
         )
     }
@@ -117,12 +116,8 @@ private fun LazyListScope.giftIdeasItems(
     coGivers: ImmutableList<MemberDomain>,
     userId: String,
     reminderOn: LocalDate?,
-    busy: Boolean,
     canOpen: Boolean,
     onIdea: (idea: GiftIdeaDomain) -> Unit,
-    quickIdea: String,
-    onQuickIdea: (title: String) -> Unit,
-    onSaveQuickIdea: () -> Unit,
     onShare: () -> Unit,
 ) {
     item(key = "secret") {
@@ -155,15 +150,6 @@ private fun LazyListScope.giftIdeasItems(
                 }
             }
         }
-    item(key = "new_idea") {
-        QuickIdeaField(
-            name = name,
-            title = quickIdea,
-            enabled = !busy,
-            onTitle = onQuickIdea,
-            onSave = onSaveQuickIdea,
-        )
-    }
     if (coGivers.isNotEmpty() && ideas.any { it.authorId == userId })
         item(key = "share") {
             GroupedSurface {
@@ -223,43 +209,6 @@ private fun ideaDetailText(
         .joinToString()
         .ifEmpty { null }
 
-/** Catches an idea the moment somebody says it, without opening a form. */
-@Composable
-private fun QuickIdeaField(
-    name: String,
-    title: String,
-    enabled: Boolean,
-    onTitle: (title: String) -> Unit,
-    onSave: () -> Unit,
-) {
-    LabelledTextField(
-        modifier = Modifier.testTag("quick_idea"),
-        label = stringResource(Res.string.wish_new_idea),
-        value = title,
-        enabled = enabled,
-        supportingText = if (title.isEmpty()) stringResource(Res.string.wish_idea_hint, name)
-        else null,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done,
-        ),
-        keyboardActions = KeyboardActions(onDone = { onSave() }),
-        trailingIcon = if (title.isBlank()) null
-        else {
-            {
-                HeadingAction(
-                    modifier = Modifier.testTag("save_quick_idea"),
-                    glyph = Glyph.CHECK,
-                    label = stringResource(Res.string.wish_new_idea),
-                    enabled = enabled,
-                    onClick = onSave,
-                )
-            }
-        },
-        onValueChange = onTitle,
-    )
-}
-
 @Composable
 private fun GivenCard(
     given: ImmutableList<GiftIdeaDomain>,
@@ -267,8 +216,10 @@ private fun GivenCard(
     enabled: Boolean,
     onIdea: (idea: GiftIdeaDomain) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        GroupLabel(text = stringResource(Res.string.wish_given_before))
+    TitledGroup(
+        modifier = Modifier.padding(top = LoomSpacing.small),
+        title = stringResource(Res.string.wish_given_before),
+    ) {
         GroupedSurface {
             given.forEachIndexed { index, idea ->
                 if (index > 0) LoomDivider()

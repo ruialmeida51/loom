@@ -185,13 +185,14 @@ class UsabilityDeviceTest {
         // On a small screen the row is not composed until the list scrolls to it.
         compose.onNodeWithTag("expenses_content")
             .performScrollToNode(hasTestTag("recurring_bill_Internet"))
-        compose.onNodeWithTag("recurring_actions_Internet").performClick()
-        compose.onNodeWithText("Pause").performClick()
-        compose.onNodeWithText("Paused").assertExists()
-        compose.onNodeWithTag("recurring_actions_Internet").performClick()
-        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithTag("recurring_bill_Internet").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("expense_amount").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("record_menu").performClick()
+        compose.onNodeWithText("Pause").performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Paused").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("expense_amount").performTextClearance()
         compose.onNodeWithTag("expense_amount").performTextInput("42.00")
@@ -265,6 +266,7 @@ class UsabilityDeviceTest {
         capture(name = "payment-form-keyboard")
         hideKeyboard()
         compose.onNodeWithTag("repayment_date").performScrollTo().performClick()
+        compose.onNodeWithTag("pick_day").performClick()
         compose.onNodeWithTag("form_sheet").assertIsDisplayed()
         pressSystemBack()
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -291,7 +293,7 @@ class UsabilityDeviceTest {
         }
         awaitDestination(tag = "payment_details_content")
         compose.onNodeWithText("€1.00").assertIsDisplayed()
-        compose.onNodeWithTag("payment_details_actions").performClick()
+        compose.onNodeWithTag("record_menu").performClick()
         compose.onNodeWithText("Edit").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("repayment_amount").fetchSemanticsNodes().isNotEmpty()
@@ -378,13 +380,14 @@ class UsabilityDeviceTest {
         }
         compose.onNodeWithText("All news").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithTag("manage_feeds").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("feed_menu").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("manage_feeds").performClick()
+        compose.onNodeWithTag("feed_menu").performClick()
+        compose.onNodeWithText("News sources").performClick()
         awaitDestination(tag = "feed_subscriptions")
         pressSystemBack()
-        awaitDestination(tag = "manage_feeds")
-        compose.onNodeWithTag("manage_feeds").assertIsDisplayed()
+        awaitDestination(tag = "feed_menu")
+        compose.onNodeWithTag("feed_menu").assertIsDisplayed()
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }
@@ -395,7 +398,6 @@ class UsabilityDeviceTest {
         awaitDestination(tag = "home_content")
         compose.onNodeWithTag("home_add_task").performClick()
         compose.onNodeWithTag("task_title").performTextInput(taskTitle)
-        compose.onNodeWithTag("task_notification").assertDoesNotExist()
         // The sheet footer remains usable while its own window holds the IME.
         compose.onNodeWithTag("save_task").assertIsDisplayed().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -535,7 +537,7 @@ class UsabilityDeviceTest {
             val open =
                 compose.onAllNodes(choice, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             if (!open) runCatching {
-                compose.onNodeWithTag("language_preference").performScrollTo().performClick()
+                compose.onNodeWithTag("language").performScrollTo().performClick()
             }
             open
         }
@@ -574,10 +576,13 @@ class UsabilityDeviceTest {
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("loading_rows").fetchSemanticsNodes().isEmpty()
         }
-        compose
-            .onNodeWithContentDescription("Chore options: Water the plants")
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("tasks_content")
+            .performScrollToNode(hasText("Water the plants"))
+        compose.onNodeWithText("Water the plants").performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithTag("task_menu").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("task_menu").performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithTag("confirm_delete_task").assertIsDisplayed()
         capture(name = "task-delete-confirmation")

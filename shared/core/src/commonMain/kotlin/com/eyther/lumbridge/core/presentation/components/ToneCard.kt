@@ -6,17 +6,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
-
-private val ToneCardShape = RoundedCornerShape(26.dp)
 
 /** A card in one of the soft [LoomTone] colours, for the few blocks that lead a screen. */
 @Composable
@@ -33,7 +29,7 @@ fun ToneCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         enabled = enabled,
-        shape = ToneCardShape,
+        shape = MaterialTheme.shapes.large,
         color = LoomColors.tone(tone).container,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {

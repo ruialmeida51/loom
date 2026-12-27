@@ -20,7 +20,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.home.presentation.model.HomeTaskUi
 import com.eyther.lumbridge.features.tasks.presentation.components.TaskDueDate
 
-private val HomeRowMinimumHeight = 60.dp
+private val HomeRowMinimumHeight = 56.dp
 
 /** Someone's open chore, to read: ticking it happens in Plan, where the row leads. */
 @Composable
@@ -30,9 +30,9 @@ internal fun HomeTaskRow(task: HomeTaskUi, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = HomeRowMinimumHeight)
-            .padding(horizontal = LoomSpacing.content, vertical = 10.dp),
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
         CheckCircle(checked = false, onCheckedChange = null)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

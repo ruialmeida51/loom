@@ -7,12 +7,13 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheet
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingFavoritesBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingItemBottomSheet
+import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingItemDetailsBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingListNameBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingListsBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.components.bottomsheet.ShoppingMoveBottomSheet
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 
-/** An item, the lists, the name of one, the favourites, and moving an item to another list. */
+/** Adding an item, one already there, the lists, one's name, the favourites, and moving an item. */
 @Composable
 internal fun RegisterShoppingBottomSheets(
     controller: BottomSheetController,
@@ -34,16 +35,38 @@ internal fun RegisterShoppingBottomSheets(
             onDismiss = viewModel::onDismissError,
         )
     }
+    controller.registerBottomSheet<ShoppingSheets.ShoppingItemDetails> {
+        state.openItemDraft?.let { item ->
+            ShoppingItemDetailsBottomSheet(
+                item = item,
+                name = state.name,
+                quantity = state.quantity,
+                category = state.category,
+                busy = state.openItemBusy,
+                error = state.formError,
+                canMove = state.activeLists.size > 1,
+                canNest = item.id in state.nestingParentIds,
+                onName = viewModel::onItemNameChanged,
+                onQuantity = viewModel::onQuantityChanged,
+                onCategory = viewModel::onCategoryChanged,
+                onFavorite = viewModel::onToggleFavorite,
+                onMove = viewModel::onMoveRequested,
+                onNest = viewModel::onNestItem,
+                onUnnest = viewModel::onUnnestItem,
+                onDelete = viewModel::onRemoveItem,
+                onSave = viewModel::onSaveOpenItem,
+                onClose = viewModel::onCloseItem,
+                onDismissError = viewModel::onDismissError,
+            )
+        }
+    }
     controller.registerBottomSheet<ShoppingSheets.ShoppingLists> {
         ShoppingListsBottomSheet(
             lists = state.managedLists,
             onSelect = viewModel::onListSelected,
-            canArchive = state.canArchive,
-            busy = state.busy || state.addingInline || state.savingItemIds.isNotEmpty(),
-            formError = state.formError,
-            onListForm = viewModel::onOpenListForm,
-            onArchive = viewModel::onArchiveList,
-            onDelete = viewModel::onDeleteListRequested,
+            busy = state.listsBusy,
+            error = state.error,
+            onCreate = { viewModel.onOpenListForm(null) },
             onReorder = viewModel::onReorderLists,
             onDismiss = viewModel::onDismissError,
         )

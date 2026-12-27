@@ -157,7 +157,6 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListU
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
-import com.eyther.lumbridge.features.tasks.domain.usecase.AssignTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.GetTasksStreamUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.RemoveTaskUseCase
@@ -201,6 +200,9 @@ class HouseholdViewModelModule {
         @InjectedParam params: RecurringExpenseFormScreenViewModelContract.Params,
         getRecurringExpenseFormUseCase: GetRecurringExpenseFormUseCase,
         saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
+        controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
+        deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
+        trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
         savedStateHandle: SavedStateHandle,
@@ -209,6 +211,9 @@ class HouseholdViewModelModule {
             params = params,
             getRecurringExpenseFormUseCase = getRecurringExpenseFormUseCase,
             saveRecurringExpenseUseCase = saveRecurringExpenseUseCase,
+            controlRecurringExpenseUseCase = controlRecurringExpenseUseCase,
+            deleteRecurringExpenseUseCase = deleteRecurringExpenseUseCase,
+            trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             context = context,
             logManager = logManager,
             savedStateHandle = savedStateHandle,
@@ -267,20 +272,14 @@ class HouseholdViewModelModule {
     @KoinViewModel(binds = [RecurringExpensesViewModelContract::class])
     fun provideRecurringExpensesViewModel(
         getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
-        controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
-        deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         context: HouseholdContextDomain,
-        trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         logManager: LogManager,
     ): RecurringExpensesViewModelContract =
         RecurringExpensesViewModel(
             getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
-            controlRecurringExpenseUseCase = controlRecurringExpenseUseCase,
-            deleteRecurringExpenseUseCase = deleteRecurringExpenseUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
-            trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             logManager = logManager,
         )
 
@@ -335,7 +334,6 @@ class HouseholdViewModelModule {
         updateTaskUseCase: UpdateTaskUseCase,
         completeTaskUseCase: CompleteTaskUseCase,
         removeTaskUseCase: RemoveTaskUseCase,
-        assignTaskUseCase: AssignTaskUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         getDinnerBookStreamUseCase: GetDinnerBookStreamUseCase,
         getActiveBillsStreamUseCase: GetActiveBillsStreamUseCase,
@@ -350,7 +348,6 @@ class HouseholdViewModelModule {
             updateTaskUseCase = updateTaskUseCase,
             completeTaskUseCase = completeTaskUseCase,
             removeTaskUseCase = removeTaskUseCase,
-            assignTaskUseCase = assignTaskUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             getDinnerBookStreamUseCase = getDinnerBookStreamUseCase,
             getActiveBillsStreamUseCase = getActiveBillsStreamUseCase,

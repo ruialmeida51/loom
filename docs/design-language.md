@@ -34,6 +34,25 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
 - Debt amounts/status use Material error roles; money owed back uses Loom's semantic green roles in
   light and dark. Keep personal names and textual cues so colour is never the only distinction.
 
+## The same on every page
+
+- **Adding** is the round plus in the bottom right corner (`AddFab` in the refresh container's slot),
+  on tabs and on the pages behind them. It is never in the bar, never has words and never becomes a
+  full-width button. Lists leave `FloatingActionContentPadding` at their end.
+- **Everything else** is behind the dots at the top: Edit first, then what else can be done, Delete
+  last. No pencil, bin or share icons in a bar. A sheet that edits something carries the same dots in
+  its title row. Money's search and Shopping's favourites are ways in, not actions, and keep their icon.
+- **Tapping a row opens it.** Only the circle ticks. Holding a chore selects it, and the sheet it opens
+  has Select more for whoever cannot hold.
+- **Rows have no dots and do not swipe to delete.** What can be done to a thing is on the page or
+  sheet that opens. A row that can only be removed, such as an ingredient, carries a plain remove icon.
+- **Forms pick with rows.** A row names what is set and opens a short menu at its caret, with the
+  current choice ticked. Pills only switch what a page shows: lists, accounts and feed filters.
+- **Spacing**: 16dp gutters and 16dp under the bar; 16dp between blocks, 24dp before a new heading; 8dp
+  from a heading to its card; rows 16dp by 12dp with a 40dp icon tile. Form fields sit 16dp apart.
+- **One heading**, `GroupHeading`, and **one card**: flat, `surfaceContainerLow`, 24dp corners, whether
+  it is a `LoomCard`, a `GroupedSurface` or rows joined by `cardSegment`.
+
 ## Navigation and editing
 
 - Home, Shopping, Plan, Money and House are peers, in that order (`HouseholdTab`). Preserve each tab's stack. Peer changes do not play
@@ -52,9 +71,8 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   Close or replace a sheet rather than stacking sheets.
 - All form sheets stack full-width primary Save above full-width outlined Cancel, with consistent
   spacing. Labels may wrap at larger text sizes; fields scroll above this fixed footer. Read-only sheets say Close; immediate-selection
-  managers omit Cancel/Done. A task due on a day but at no hour picks
-  the Any time pill. Menus anchor to their caret or overflow icon, not the full row.
-- Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
+  managers omit Cancel/Done. Menus anchor to their caret or overflow icon, not the full row.
+- Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap, on a page titled Expense or Payment, and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
   Dialogs are for brief confirmations. Confirm sign out, destructive shared deletes and invitation
   revocation. Keep retryable failures in context and disable competing dismissal/actions during a write.
   Routine task/checklist completion and reversible archive/restore stay direct.
@@ -98,24 +116,27 @@ nothing in it yet gets three first steps instead of empty blocks.
 butter for favourites. Use them for the blocks that lead a screen and for icon tiles, never for whole lists. `Drawing` holds Loom's own small
 pictures, which are decoration and skipped by screen readers. Optional task dates
 combine localized relative and absolute dates in the household zone. Empty tasks/shopping use a compact illustrated state without duplicate add actions; errors remain distinct.
-Plan is the household's week. `CalendarCard` opens folded on one week and unfolds into the month; its arrows and a sideways swipe move by whatever is on show and never change the chosen day, today is a ring and the chosen day a disc, and up to three dots per day say whose chores it holds, with one neutral dot for a dinner or a bill. Under the calendar, where more than one person lives, pills narrow the whole plan to one person: Everyone, You, then each housemate. A chore nobody has shows under Everyone only, a new chore starts as the chosen person's, and the plan goes back to Everyone when they leave. Below come what is overdue, the chosen day, what is coming up and what can wait for any time, with everything appearing once. Later turns of a repeating chore can be seen but not ticked, and a daily chore puts no dots. After the chores of a day come its planned dinner and the bills due, which only open Dinner and Money's Bills: they are never ticked or chosen. A dinner shows under Everyone and its cook, a bill under Everyone only, and Coming up holds those of the next seven days and of any other day the calendar shows. When they cannot load, Plan leaves them out and says nothing. A tab with nothing on it uses `DrawnEmptyState`.
-A chore allows title-only capture. When and how often are pills with the usual answers first and a calendar last; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Finished chores sit under Done at the end, the last three until Show all is tapped, and can be reopened. Clear beside the heading deletes all of them for everybody, or only the chosen person's, after a confirmation that counts them. One that somebody reopened meanwhile stays, and the message counts only what was deleted.
-Swiping a chore left deletes it with Undo; the server is only told once Undo is over. The select button beside the title, holding a chore, or Select chores in its menu starts choosing several, from none or from that one: the title becomes the count, the calendar and add button step aside, and a filled Mark done and an outlined Delete sit below the list. Later repeats, dinners and bills fade and cannot be chosen.
+Plan is one page: the household's days from the chosen one on. `CalendarStrip` sits on the page without a card, folded on one week; the month's name opens it into the month, with arrows while it is open. A sideways swipe moves by whatever is on show and never changes the chosen day. While it is folded, Today beside the month's name leads back. Today is a ring, the chosen day a disc, and up to three grey dots say how much a day holds. At the other end of that line, where more than one person lives, a menu shows everyone's plan or one person's: their chores, the turns that will be theirs and the dinners they cook. Below come Late, then a heading for every day with something to do or to pay, then Any time. The chosen day always has its heading. A day's dinner and bills are one quiet line each under it, never rows: they open their own page and cannot be ticked. Later turns of a repeating chore show only on the day that was chosen.
+A chore allows title-only capture. When, Repeat and Who are three rows of one card, each showing its answer and opening a menu with the usual answers first and a calendar last. The reminder is part of When, and taking turns part of Who once the chore repeats; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Finished chores sit under Done at the end, the last three until Show all is tapped, and can be reopened. Clear beside the heading deletes all of them for everybody, or only the chosen person's, after a confirmation that counts them. One that somebody reopened meanwhile stays, and the message counts only what was deleted.
+Tapping a chore opens its form, whose dots mark it done, select more or delete it; only its circle ticks it. Holding a chore, Select more, or Select chores in Plan's dots starts choosing several: the title becomes the count, the calendar and add button step aside, and a filled Mark done and an outlined Delete sit below the list. Later repeats, dinners and bills fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
-Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
+Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money too, where screen readers hear Add expense or Add bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
 News is manually scrolled, never auto-advances, and does not gate household content.
 
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
 Read 20 articles per page with an explicit Load more action; append failures retain existing rows
 and retry the same cursor. Fetch source/unread filters before pagination. Reading is a stable snapshot
-until refresh or returning from Manage feeds, while Home shows the newest six.
-Feed management uses compact publisher/status rows with an edit action and overflow Refresh/Remove;
+until refresh or returning from News sources, while Home shows the newest six. Its dots lead to News
+sources and Refresh. A source opens its address, with Refresh and Remove behind that sheet's dots.
+Feed management uses compact publisher and status rows;
 pending or failed subscriptions remain visible even without articles.
 
 Money forms start with `MoneyEntryCard`: the amount large in the middle of a soft card, tinted by the
 category for an expense, sky for a bill and mint for a payment. Save names the amount. Who paid, the
-split and the account share one card; the day, Repeat and Receipt are pills below it, and a receipt
-gets its own card only once there is one. People to include are `PersonChips` everywhere.
+split and the account share one card; the day, Repeat and Receipt are the rows of a second one below
+it. The day offers Today, Yesterday and Pick a date. People to include are ticked rows
+(`MemberTickRow`), in the split as in an account's form, and an account's currency is a `ChoiceRow`. An
+expense that repeats is a bill, so its page says Add bill.
 Expense capture shows amount and description first, even while a new form's reference data loads.
 Loading/retry never overwrites early typing. Keep payer/date/equal-split defaults and one compact
 split summary. A single split sheet
@@ -128,11 +149,15 @@ IME. Serialize writes in entry order; preserve composer identity and checkbox/te
 pending/acknowledged rows. Failures keep per-row retry/removal. Server-owned positions preserve order.
 The dots before each checkbox drag a row, with its grouped items, to a new place; a grouped item
 stays inside its group. The new order shows at once and is saved when the row is dropped; the same
-moves exist as accessibility actions. A row shows its add button only while it is being edited; its
-overflow menu is always there, except in the basket. Checked items sit under In the basket with one
-Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
+moves exist as accessibility actions. Tapping a row edits its name in place, and only then does it
+show two buttons: one adds a line below, the other opens the item's sheet. The sheet has the name, the
+quantity or note and the category, and its dots hold favourite, Move to a list, the grouping and
+Delete; they keep what was typed too. Checked items sit under In the basket with one Clear action, and
+tapping one opens its sheet right away. A peach card above the list counts what is left and what is in the basket, and becomes
 an All bought picture, with the add row still below it, when nothing is left. Favourites is an
-icon beside the title and its menu holds Share list and Your lists; the pills only switch lists. Confirmed clearing freezes record
+icon beside the title. The dots act on the list on show: Edit, Share list, Archive or Restore, and
+Delete, with Your lists among them; the pills only switch lists. An archived list opened from Your
+lists can be read but not written on until it is restored. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 Shopping lists and Money accounts take the order each person likes. Hold a pill and drag it along its
@@ -148,8 +173,8 @@ menu. Settle up lists only the reader's own repayments; Balances shows everyone'
 spending under the headline. Both are full screens over the same ViewModel. The button on a
 repayment records all of it, dated today, with Undo; tapping the person opens the payment form for
 part of it or another day. Bills lists what comes back every month: a quiet line with the month's
-total and the reader's share, then the next bill first, each with its day in a sky tile and
-Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
+total and the reader's share, then the next bill first, each with its day in a sky tile. Tapping one
+opens its form, whose dots pause, resume or delete it. Paused ones lose the tile, wait below and are left out of the total.
 A due bill on Home opens this list, and the floating button adds to whichever list is open. A
 reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
 
@@ -160,14 +185,16 @@ the ledger's own rows and open the same details, and the words typed stay on the
 search keeps the last matches in view until it answers.
 
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
-or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
-Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
+or debts across accounts. One account sheet combines immediate selection, a separate archived section
+and New account. Its rows only choose, archived ones too: Money's own dots edit, archive, reopen or
+delete the account on show. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
 household owner; Everyday remains the built-in account. Contextual actions expose current balances. History is grouped under the day each record was
 added. A row has the title over who paid and the whole price, and at the end what it means for the
 reader: "you lent" or "you owe" above that amount, in green or peach, with quiet words and no amount
 when it was just for them or not theirs. A payment shows its amount plainly. A row shows its own date
 only when it differs from the heading.
-Expense details expose Edit/Delete in their Host toolbar menu. Prioritize total/title and personal
+Expense details expose Edit, Share, Delete receipt and Delete in their Host toolbar menu, and Balances
+and Settle up keep Share in theirs. Prioritize total/title and personal
 share, then grouped payer/date/account metadata and named participant shares. An expense allocation
 is not an outstanding debt. Confirmations pair outlined Cancel
 with a filled destructive action. Repayments use personal wording and named Who paid/Who got it rows.
@@ -175,7 +202,8 @@ with a filled destructive action. Repayments use personal wording and named Who 
 House opens on `HouseScene`, drawn up to the top edge, with everyone's face over it and what stands
 between each of them and you on the everyday account. The household's name opens the chooser; a face
 opens that person. Owners also see Invite. Household details is its own page: photo, people, invite,
-leaving and deleting. The invitation is one sheet over either page, with the code large in two groups
+leaving and deleting. Its rows only open a person; the dots of their profile hold an owner's Make owner
+or Make member, and Remove, which closes the profile once it is done. The invitation is one sheet over either page, with the code large in two groups
 of three. Making a code shows no snackbar because the code itself is the answer, and Copy confirms on
 its own button. Removing someone stays a sheet, not a dialog, because it lists what is still owed.
 
@@ -188,11 +216,15 @@ planned, and Fill for us never replaces a day somebody planned. Earlier dinners 
 ahead open the same rows seven days at a time, so the days follow each other across a week's end.
 Planned days that have passed count as cooked, so nothing needs ticking. A recipe lists its
 ingredients; those already on the shopping list say so and are never added twice. Savings only
-counts: every page that takes an amount says that no money moves.
+counts: every page that takes an amount says that no money moves. A goal pins Add money and keeps
+Edit, Take out and Delete behind its dots; an entry opens a small sheet that says who, how much and
+when, with Delete behind its own dots. A meal's ingredients are dragged by their handle and carry a
+plain remove icon, and who loves it is a ticked row per person.
 Wishlists keep a secret from the person who wrote the wish. Never show, notify, log or count anything
 about claims where the owner could see it, and never let an owner's action answer differently because
 of one. Chipping in is settled inside the wish, not in Money, which everyone at home can read.
-A note opens by tapping its card; Delete sits in its form. Home shows tonight's dinner among what is
+A wish, a gift idea and a note open by tapping them, with Delete behind the dots of their sheet, where
+a part of a present is also taken back. Home shows tonight's dinner among what is
 next, and opens it in House.
 
 The feed opens only from Home. You groups how people pay you, how Loom looks on this phone, and
@@ -221,20 +253,20 @@ preceding root; left swipe moves it out. Accessibility actions provide the same 
 geometry. Parent completion includes children. Moving a parent moves its children; deleting it
 promotes surviving children, and Undo restores the relationship when versions still match.
 
-Receipt capture is optional within the expense form. The Receipt pill beside the
-day and Repeat opens a Camera/Gallery menu anchored to it. A local preview is kept through upload retries;
+Receipt capture is optional within the expense form. The Receipt row below the
+day and Repeat opens a Camera/Gallery menu anchored to it, which also shows a photo already kept. A local preview is kept through upload retries;
 financial writes are not repeated after an attachment failure. Details opens a dedicated photo viewer
 with pinch/pan, zoom buttons and Reset. Persistent photo deletion is confirmed; draft discard is direct.
 The photo picker is remembered at the Screen root so a system picker does not depend on a sheet's
 lifetime. Preparation and upload use action progress, never refresh skeletons.
-Details show a tappable receipt thumbnail and reuse the authenticated download in a bounded,
+Details open the photo from the whole receipt row, show a tappable receipt thumbnail and reuse the authenticated download in a bounded,
 household-scoped memory cache for the viewer. A thumbnail does not create another stored object.
 New uploads are normalized JPEGs capped at 1 MiB, with quality/resolution adjusted before upload;
 older receipts up to the previous 5 MiB limit remain readable. The native codec strips source
 metadata and normalizes orientation. Supabase stores those optimized bytes.
 
 Shopping exposes each list's favourites in a quick-reuse sheet, including checked-off/removed
-starred items. Feedback uses the same custom snackbar for plain success and Undo; the feature VM
+starred items. Tapping one adds it, and the cross at its end takes it out of the favourites. Feedback uses the same custom snackbar for plain success and Undo; the feature VM
 owns expiry and clears stale targets when the user leaves or starts another action.
 
 ## Contextual action copy
@@ -272,6 +304,6 @@ and feature-specific FAB/IME clearance. Root headings use the same title-to-cont
 checklist rows stay compact. Loaded, empty and loading states retain their grouping.
 
 Active and paused recurring bills open a dedicated full-screen editor. Reuse expense capture fields
-and focused split/date sheets; Save affects future entries and preserves paused state. Cards expose
-anchored Edit/Pause/Resume/Delete menus. Deleted/cancelled schedule history remains referenced by
+and focused split/date sheets; Save affects future entries and preserves paused state. The page's dots
+pause, resume or delete the bill, and what was typed stays when it is paused or resumed. Deleted/cancelled schedule history remains referenced by
 its recorded expenses; a deleted schedule cannot generate new entries.

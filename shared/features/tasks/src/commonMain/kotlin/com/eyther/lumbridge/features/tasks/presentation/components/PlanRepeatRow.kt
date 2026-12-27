@@ -1,14 +1,24 @@
 package com.eyther.lumbridge.features.tasks.presentation.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.eyther.lumbridge.core.presentation.components.cardSegment
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.theme.LoomTone
+import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.features.tasks.generated.resources.Res
 import com.eyther.lumbridge.features.tasks.generated.resources.task_you_inline
 import com.eyther.lumbridge.features.tasks.presentation.mapper.taskRepeatText
 import com.eyther.lumbridge.features.tasks.presentation.model.PlanItemUi
 import org.jetbrains.compose.resources.stringResource
+
+private val RepeatGlyphSize = 18.dp
 
 /** A repeating chore on a later day, there to be seen rather than done. */
 @Composable
@@ -17,22 +27,30 @@ internal fun PlanRepeatRow(
     userId: String,
     first: Boolean,
     last: Boolean,
-    gap: Dp,
     enabled: Boolean,
 ) {
-    val every = taskRepeatText(repeat.recurrence).orEmpty().replaceFirstChar { it.uppercase() }
-    val whose = when (repeat.assignee?.id) {
-        userId -> stringResource(Res.string.task_you_inline)
-        else -> repeat.assignee?.name
+    val whose = repeat.assignee?.let {
+        if (it.id == userId) stringResource(Res.string.task_you_inline) else it.name
     }
-    PlanGlanceRow(
-        glyph = Glyph.REPEAT,
-        tone = LoomTone.MINT,
+    TaskRowLayout(
+        modifier = Modifier
+            .cardSegment(first = first, last = last)
+            .alpha(if (enabled) 1f else PLAN_DISABLED_ALPHA)
+            .semantics(mergeDescendants = true) {},
         title = repeat.title,
-        detail = listOfNotNull(every, whose).joinToString(),
-        first = first,
-        last = last,
-        gap = gap,
-        enabled = enabled,
+        detail = listOfNotNull(taskRepeatText(repeat.recurrence), whose)
+            .joinToString()
+            .replaceFirstChar { it.uppercase() },
+        muted = false,
+        leading = {
+            Box(modifier = Modifier.size(TaskLeadingSlot), contentAlignment = Alignment.Center) {
+                LoomIcon(
+                    modifier = Modifier.size(RepeatGlyphSize),
+                    glyph = Glyph.REPEAT,
+                    tint = MaterialTheme.colorScheme.outline,
+                    decorative = true,
+                )
+            }
+        },
     )
 }

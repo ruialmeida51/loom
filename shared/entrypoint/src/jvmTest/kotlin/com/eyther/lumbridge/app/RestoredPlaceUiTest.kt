@@ -31,6 +31,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.app.authentication.data.SessionRecoveryFixtureViewModel
 import com.eyther.lumbridge.app.demo.DemoPortalHost
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.app.navigation.LoomLauncher
 import com.eyther.lumbridge.app.testutil.AppRestart
 import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.core.domain.today
@@ -217,7 +218,7 @@ class RestoredPlaceUiTest {
             click(Offset(x = 24f, y = height / 2f))
         }
         awaitLoadedDestination("payment_details_content")
-        onNodeWithTag("payment_details_actions").performClick()
+        onNodeWithTag("record_menu").performClick()
         onNodeWithText("Edit").performClick()
         keeps(field = "repayment_amount", text = "4.20")
     }
@@ -235,9 +236,8 @@ class RestoredPlaceUiTest {
     fun anEditedBillComesBack() = appTest {
         openMoney()
         onNodeWithTag("money_bills").performClick()
-        awaitTag("recurring_actions_Internet")
-        onNodeWithTag("recurring_actions_Internet").performScrollTo().performClick()
-        onNodeWithText("Edit").performClick()
+        awaitTag("recurring_bill_Internet")
+        onNodeWithTag("recurring_bill_Internet").performScrollTo().performClick()
         keeps(field = "expense_title", text = "Faster internet")
     }
 
@@ -289,9 +289,8 @@ class RestoredPlaceUiTest {
         val chore = nest.tasks.value.first { !it.completed }
         onNodeWithTag("navigation_plan").performClick()
         awaitLoadedDestination("tasks_content")
-        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_actions_${chore.id}"))
-        onNodeWithTag("task_actions_${chore.id}").performClick()
-        onNodeWithText("Edit").performClick()
+        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_${chore.id}"))
+        onNodeWithTag("task_${chore.id}").performClick()
         awaitTag("task_title")
         onNodeWithTag("task_title").performTextReplacement("Water the tall plants")
         app.restart(test = this) {
@@ -317,9 +316,8 @@ class RestoredPlaceUiTest {
         val chore = nest.tasks.value.first { !it.completed }
         onNodeWithTag("navigation_plan").performClick()
         awaitLoadedDestination("tasks_content")
-        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_actions_${chore.id}"))
-        onNodeWithTag("task_actions_${chore.id}").performClick()
-        onNodeWithText("Edit").performClick()
+        onNodeWithTag("tasks_content").performScrollToNode(hasTestTag("task_${chore.id}"))
+        onNodeWithTag("task_${chore.id}").performClick()
         awaitTag("task_title")
         app.restart(test = this) {
             nest.tasks.value = nest.tasks.value.filterNot { it.id == chore.id }

@@ -33,6 +33,7 @@ data class HouseholdDetailsHostState(
     val exitExplicit: Boolean = false,
     val picturePath: String? = null,
     val savingPicture: Boolean = false,
+    val redirectTo: HouseholdDetailsHostViewModelContract.RedirectTo? = null,
 ) {
     // The code makes room for a question about it, and comes back after.
     val invitationVisible: Boolean = showInvitation && confirmation == null

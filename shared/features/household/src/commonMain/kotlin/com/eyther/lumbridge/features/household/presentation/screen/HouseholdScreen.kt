@@ -11,9 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
 import com.eyther.lumbridge.core.presentation.components.PageHeading
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
@@ -85,8 +85,12 @@ private fun InnerHouseholdScreen(
         if (loading) LoadingRows()
         else {
             HouseholdChoices(choices = choices, currentHouseholdId = null, onSelect = onSelect)
-            GroupLabel(text = stringResource(Res.string.households_add))
-            HouseholdStartCards(onCreate = onCreate, onJoin = onJoin)
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.small),
+                title = stringResource(Res.string.households_add),
+            ) {
+                HouseholdStartCards(onCreate = onCreate, onJoin = onJoin)
+            }
         }
     }
 }

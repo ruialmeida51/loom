@@ -8,11 +8,9 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,8 +41,9 @@ class FeedManagementUiTest {
                 onAllNodesWithText("All news").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText("All news").performClick()
-            awaitLoadedDestination(tag = "manage_feeds")
-            onNodeWithTag("manage_feeds").performClick()
+            awaitLoadedDestination(tag = "feed_menu")
+            onNodeWithTag("feed_menu").performClick()
+            onNodeWithText("News sources").performClick()
             awaitLoadedDestination(tag = "feed_subscriptions")
             onNodeWithTag("add_feed").performClick()
             onNodeWithText("https://…")
@@ -52,17 +51,20 @@ class FeedManagementUiTest {
             onNodeWithTag("save_feed_subscription").performClick()
             onNodeWithTag("feed_subscriptions").performScrollToNode(hasText("rss.impresa.pt"))
             onNodeWithText("rss.impresa.pt").assertExists()
-            val originalCard =
-                hasTestTag("feed_subscription_card") and hasAnyDescendant(hasText("rss.impresa.pt"))
-            onNode(hasText("rss.impresa.pt") and hasAnyAncestor(originalCard)).performClick()
+            onNodeWithText("rss.impresa.pt").performClick()
             onNodeWithText("https://…").performTextReplacement("https://www.nasa.gov/feed/")
             onNodeWithTag("save_feed_subscription").performClick()
             onNodeWithTag("feed_subscriptions").performScrollToNode(hasText("www.nasa.gov"))
             onNodeWithText("www.nasa.gov").assertExists()
-            val editedCard =
-                hasTestTag("feed_subscription_card") and hasAnyDescendant(hasText("www.nasa.gov"))
-            onNode(hasContentDescription("More actions") and hasAnyAncestor(editedCard))
-                .performClick()
+            onNodeWithText("www.nasa.gov").performClick()
+            onNodeWithTag("feed_subscription_menu").performClick()
+            onNodeWithText("Refresh").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty() &&
+                    onAllNodesWithText("Feed updated").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("www.nasa.gov").performClick()
+            onNodeWithTag("feed_subscription_menu").performClick()
             onNodeWithText("Remove").performClick()
             onNodeWithTag("confirm_remove_feed").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -85,7 +87,7 @@ class FeedManagementUiTest {
                     .bytes,
             )
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithTag("manage_feeds").assertExists()
+            onNodeWithTag("feed_menu").assertExists()
             for ((mode, name) in listOf("LIGHT" to "feed-light", "DARK" to "feed-dark")) {
                 ThemePreferences.set(mode)
                 waitForIdle()

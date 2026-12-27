@@ -24,6 +24,7 @@ fun FeedSubscriptionFormBottomSheet(
     onSave: () -> Unit,
     onClose: () -> Unit,
     onDismissError: () -> Unit,
+    menu: (@Composable () -> Unit)?,
 ) {
     FormBottomSheet(
         title = stringResource(if (editing) Res.string.feed_edit else Res.string.feed_add),
@@ -31,6 +32,7 @@ fun FeedSubscriptionFormBottomSheet(
         onDismiss = onClose,
         actionEnabled = canSave,
         busy = busy,
+        menu = menu,
         actionModifier = Modifier.testTag("save_feed_subscription"),
     ) {
         LabelledTextField(

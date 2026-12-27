@@ -21,9 +21,10 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
+import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedScreen
 import com.eyther.lumbridge.features.feed.presentation.screen.FeedSubscriptionsScreen
 import com.eyther.lumbridge.features.feed.presentation.viewmodel.contracts.FeedScreenViewModelContract
@@ -31,6 +32,7 @@ import com.eyther.lumbridge.features.feed.presentation.viewmodel.contracts.FeedS
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_feed
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_feed_subscriptions
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_refresh
 import kotlinx.serialization.modules.subclass
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -65,11 +67,24 @@ internal fun FeedHost(onBack: () -> Unit) {
                     title = stringResource(Res.string.toolbar_feed),
                     onBack = onBack,
                     actions = {
-                        HeadingAction(
-                            modifier = Modifier.testTag("manage_feeds"),
-                            glyph = Glyph.MORE,
-                            label = stringResource(Res.string.toolbar_feed_subscriptions),
-                            onClick = { navigator.navigateTo(FeedDestination.Subscriptions) },
+                        ActionMenu(
+                            modifier = Modifier.testTag("feed_menu"),
+                            heading = true,
+                            items = listOf(
+                                ActionMenuItem(
+                                    text = TextResource.Resource(
+                                        Res.string.toolbar_feed_subscriptions,
+                                    ),
+                                    onClick = {
+                                        navigator.navigateTo(FeedDestination.Subscriptions)
+                                    },
+                                ),
+                                ActionMenuItem(
+                                    text = TextResource.Resource(Res.string.toolbar_refresh),
+                                    enabled = !feedState.refreshing,
+                                    onClick = feedViewModel::onRetry,
+                                ),
+                            ),
                         )
                     },
                 ) {

@@ -5,10 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
 import com.eyther.lumbridge.features.expenses.presentation.screen.PaymentDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.PaymentDetailsScreenViewModelContract
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.payment_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -36,16 +39,14 @@ internal fun PaymentDetailsPage(
         if (active) viewModel.onContentChanged()
     }
     FlowScaffold(
-        title = null,
+        title = stringResource(Res.string.payment_title),
         onBack = onBack,
         backEnabled = !state.busy,
         actions = {
-            FinancialRecordActions(
-                testTag = "payment_details_actions",
-                canEdit = state.canEdit,
-                busy = state.busy,
-                onEdit = onEdit,
-                onDelete = viewModel::onDeleteRequested,
+            RecordMenu(
+                enabled = !state.busy,
+                onEdit = if (state.canEdit) onEdit else null,
+                onDelete = if (state.canEdit) viewModel::onDeleteRequested else null,
             )
         },
     ) {

@@ -7,6 +7,7 @@
     <string name="notes_whats_new">What’s new</string>
     <string name="notes_new">New note</string>
     <string name="notes_edit_title">Edit note</string>
+    <string name="notes_field_kind">Kind</string>
     <string name="notes_kind_wifi">Wi-Fi</string>
     <string name="notes_kind_contact">Contact</string>
     <string name="notes_kind_key">Key</string>

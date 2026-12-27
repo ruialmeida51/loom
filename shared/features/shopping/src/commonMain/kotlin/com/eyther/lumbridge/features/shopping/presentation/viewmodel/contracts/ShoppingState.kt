@@ -32,9 +32,15 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentSet
 
+/**
+ * @param archivedListId An archived list opened from "Your lists". It is on show in place of the
+ *   selected one, and nothing can be added to it until it is reopened.
+ * @param openItemId The item whose sheet is open, filled in from [name], [quantity] and [category].
+ */
 data class ShoppingState(
     val snapshot: ShoppingSnapshotDomain = ShoppingSnapshotDomain(),
     val selectedListId: String = "",
+    val archivedListId: String? = null,
     val name: String = "",
     val inlineName: String = "",
     val savingItemIds: PersistentSet<String> = persistentSetOf(),
@@ -53,6 +59,7 @@ data class ShoppingState(
     val quantity: String = "",
     val category: String = "Produce",
     val showAdd: Boolean = false,
+    val openItemId: String? = null,
     val editingItemId: String? = null,
     val editingName: String = "",
     val draftAfterId: String? = null,
@@ -93,8 +100,6 @@ data class ShoppingState(
             cancelText = TextResource.Resource(Res.string.ui_cancel),
         )
     }
-    // The items to clear are matched by version, so none may be on its way to the server.
-    val canClearBasket: Boolean = !busy && savingItemIds.isEmpty()
     val deletingSingleItem: Boolean = deletingItem?.id in savingItemIds
 
     val deleteConfirmation: DestructiveConfirmationUi? = deletingList?.let { target ->
@@ -113,7 +118,28 @@ data class ShoppingState(
     val activeLists: ImmutableList<ShoppingListDomain> = snapshot.activeLists
         .inSavedOrder(order = listOrder) { it.id }
         .toImmutableList()
-    val selectedList: ShoppingListDomain? = activeLists.firstOrNull { it.id == selectedListId }
+    val archivedList: ShoppingListDomain? = snapshot.lists
+        .firstOrNull { it.id == archivedListId && it.archived }
+    val selectedList: ShoppingListDomain? = if (archivedList == null) {
+        activeLists.firstOrNull { it.id == selectedListId }
+    } else {
+        null
+    }
+    val shownList: ShoppingListDomain? = archivedList ?: selectedList
+    private val shownListId: String = archivedList?.id ?: selectedListId
+
+    // The items to clear are matched by version, so none may be on its way to the server.
+    val canClearBasket: Boolean = !busy && savingItemIds.isEmpty()
+
+    private val openItem: ShoppingItemDomain? = openItemId?.let { id ->
+        snapshot.items.firstOrNull { it.id == id }
+    }
+
+    // The open item with what was typed in its sheet, so its menu acts on that too.
+    val openItemDraft: ShoppingItemDomain? = openItem
+        ?.withDetails(name = name, quantity = quantity, category = category)
+    val openItemBusy: Boolean = busy ||
+        openItem?.let { item -> snapshot.groupFor(item).any { it.id in savingItemIds } } == true
     val favorites: ImmutableList<ShoppingFavoriteUi> = snapshot
         .favorites(selectedListId)
         .map { item ->
@@ -126,8 +152,8 @@ data class ShoppingState(
             )
         }
         .toImmutableList()
-    val items: ImmutableList<ShoppingItemDomain> = snapshot.activeItems
-        .filter { it.listId == selectedListId }
+    val items: ImmutableList<ShoppingItemDomain> = snapshot
+        .itemsOf(listId = shownListId)
         .toImmutableList()
     private val itemById = items.associateBy { it.id }
 
@@ -150,7 +176,7 @@ data class ShoppingState(
     val addingInline: Boolean = pendingEntries.any { it.saving }
     val visiblePendingEntries: ImmutableList<ShoppingEntryUi> = pendingEntries
         .filter { entry ->
-            entry.item.listId == selectedListId &&
+            entry.item.listId == shownListId &&
                 snapshot.items.none { it.id == entry.item.id }
         }
         .toImmutableList()
@@ -202,11 +228,16 @@ data class ShoppingState(
             ShoppingManagedListUi(
                 list = list,
                 toBuyCount = toBuyByList[list.id] ?: 0,
-                selected = list.id == selectedListId,
+                selected = list.id == shownListId,
             )
         }
         .toImmutableList()
-    val canArchive: Boolean = activeLists.size > 1 // The household always keeps one to write on.
+    // The household always keeps one to write on.
+    private val canArchive: Boolean = activeLists.size > 1
+    val canToggleArchive: Boolean = archivedList != null || canArchive
+
+    // Lists change as a whole, so nothing on its way to the server may belong to one.
+    val listsBusy: Boolean = busy || addingInline || savingItemIds.isNotEmpty()
     val canAddInline: Boolean = inlineName.isNotBlank() &&
         selectedList != null &&
         !busy &&

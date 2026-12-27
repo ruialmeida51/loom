@@ -2,34 +2,34 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
-import com.eyther.lumbridge.core.presentation.components.PillChip
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
+import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_currency
 import com.eyther.lumbridge.features.expenses.generated.resources.account_name
@@ -39,13 +39,12 @@ import com.eyther.lumbridge.features.expenses.generated.resources.already_saved
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountGuestsSection
 import com.eyther.lumbridge.features.expenses.presentation.components.AccountIconPicker
-import com.eyther.lumbridge.features.expenses.presentation.components.PersonChips
+import com.eyther.lumbridge.features.expenses.presentation.components.GuestTag
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdCurrencyDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.household.presentation.components.MemberTickRow
 import org.jetbrains.compose.resources.stringResource
-
-private val CurrencyHeight = 44.dp
 
 @Composable
 fun ExpenseAccountFormScreen(
@@ -131,8 +130,8 @@ private fun InnerExpenseAccountFormScreen(
 ) {
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(LoomSpacing.content),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
             if (loading) LoadingForm()
             if (savedWhileAway)
@@ -155,33 +154,42 @@ private fun InnerExpenseAccountFormScreen(
                     label = stringResource(Res.string.account_name),
                 )
                 AccountIconPicker(selected = icon, enabled = !busy, onSelected = onIcon)
-                GroupLabel(text = stringResource(Res.string.account_currency))
-                FlowRow(
-                    modifier = Modifier.selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                    verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                GroupedSurface {
+                    ChoiceRow(
+                        title = stringResource(Res.string.account_currency),
+                        tag = "account_currency",
+                        choices = HouseholdCurrencyDomain.supportedCodes.toList(),
+                        selected = currency,
+                        label = { code -> code },
+                        glyph = Glyph.MONEY,
+                        enabled = !editing && !busy,
+                        onSelected = onCurrency,
+                    )
+                }
+                TitledGroup(
+                    modifier = Modifier.padding(top = LoomSpacing.small),
+                    title = stringResource(Res.string.account_participants),
                 ) {
-                    HouseholdCurrencyDomain.entries.forEach { choice ->
-                        PillChip(
-                            modifier = Modifier.heightIn(min = CurrencyHeight),
-                            text = choice.name,
-                            selected = currency == choice.name,
-                            role = Role.RadioButton,
-                            enabled = !editing && !busy,
-                            onClick = { onCurrency(choice.name) },
-                        )
+                    GroupedSurface {
+                        members.forEachIndexed { index, member ->
+                            key(member.id) {
+                                if (index > 0) LoomDivider()
+                                MemberTickRow(
+                                    modifier = Modifier.testTag("split_person_${member.name}"),
+                                    member = member,
+                                    checked = member.id in selected,
+                                    // Whoever makes the account is always in it.
+                                    enabled = !editing && !busy && member.id != userId,
+                                    onToggle = { onParticipant(member.id) },
+                                    tag = { if (member.isGuest) GuestTag() },
+                                )
+                            }
+                        }
                     }
                 }
-                GroupLabel(text = stringResource(Res.string.account_participants))
-                PersonChips(
-                    members = members,
-                    selected = selected,
-                    // Whoever makes the account is always in it.
-                    enabled = { member -> !editing && !busy && member.id != userId },
-                    onToggle = onParticipant,
-                )
                 if (showsGuests)
                     AccountGuestsSection(
+                        modifier = Modifier.padding(top = LoomSpacing.small),
                         guests = guests,
                         canAdd = canAddGuest,
                         busyId = guestBusyId,

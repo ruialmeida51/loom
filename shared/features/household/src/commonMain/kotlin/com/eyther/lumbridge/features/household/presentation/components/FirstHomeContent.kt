@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.core.presentation.components.GroupLabel
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.PageHeading
 import com.eyther.lumbridge.core.presentation.components.drawing.SceneBanner
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
@@ -60,7 +60,7 @@ internal fun FirstHomeContent(onCreate: () -> Unit, onJoin: () -> Unit) {
                 modifier = Modifier.padding(LoomSpacing.content),
                 verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
             ) {
-                GroupLabel(text = stringResource(Res.string.first_home_promise))
+                GroupHeading(text = stringResource(Res.string.first_home_promise))
                 Promise(
                     glyph = Glyph.SHOPPING,
                     text = stringResource(Res.string.first_home_shopping),

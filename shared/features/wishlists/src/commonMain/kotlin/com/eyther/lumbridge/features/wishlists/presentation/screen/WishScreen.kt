@@ -249,7 +249,7 @@ private fun GiverCard(
 ) {
     val giver = wish.claims?.firstOrNull()
     val name = members.firstOrNull { it.id == giver?.userId }?.name
-    LoomCard(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LoomCard(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
         Text(
             text = when {
                 giver == null -> stringResource(Res.string.wish_nobody_yet)

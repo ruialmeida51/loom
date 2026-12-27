@@ -23,14 +23,12 @@
   <string name="ui_rent_internet_and_subscriptions_can_live_here">Rent, internet and subscriptions can live here.</string>
   <string name="ui_paused">Paused</string>
   <string name="ui_cancelled">Cancelled</string>
-  <string name="ui_pause">Pause</string>
-  <string name="ui_resume">Resume</string>
-  <string name="ui_resuming_schedules_the_next_future_entry_paused_months_are">Resuming schedules the next future entry; paused months are skipped.</string>
+  <string name="bill_resume_hint">Resuming schedules the next future entry; paused months are skipped.</string>
   <string name="error_access_denied">Household access denied.</string>
   <string name="recurring_error_not_found">This regular bill no longer exists.</string>
   <string name="recurring_error_permission_denied">Only the payer, creator or household owner can manage this schedule.</string>
   <string name="recurring_error_invalid_action">Choose a valid schedule action.</string>
-  <string name="recurring_error_changed">This schedule changed. Refresh and try again.</string>
+  <string name="recurring_error_changed">Someone changed this bill. Check it and try again.</string>
   <string name="recurring_error_inactive_participants">All participants must be current household members.</string>
   <string name="token_groceries">Groceries</string>
   <string name="token_bills">Bills</string>
@@ -114,7 +112,6 @@
     <string name="account_guest_confirm">Done</string>
     <string name="account_guest_rename">Rename</string>
     <string name="account_guest_remove">Remove</string>
-    <string name="account_guest_actions">Actions for %1$s</string>
     <string name="account_guest_limit">Up to %1$d guests per account.</string>
     <string name="guest_tag">Guest</string>
     <string name="account_error_guest_name">Guest names need 1 to 40 characters.</string>
@@ -148,8 +145,6 @@
     <string name="receipt_camera">Take photo</string>
     <string name="receipt_gallery">Choose photo</string>
     <string name="receipt_discard">Discard</string>
-    <string name="receipt_delete">Delete</string>
-    <string name="receipt_options">Receipt options</string>
     <string name="receipt_delete_title">Delete receipt?</string>
     <string name="receipt_delete_message">The receipt photo will be deleted for everyone in your household.</string>
     <string name="receipt_saved">Receipt saved</string>
@@ -174,7 +169,6 @@
     <string name="payment_saved">Payment saved</string>
     <string name="payment_deleted">Payment deleted</string>
     <string name="payment_personal_title">%1$s paid %2$s</string>
-    <string name="history_edit">Edit</string>
   <string name="bill_future_only">Changes start with the next one. Past expenses stay as they are.</string>
   <string name="bill_error_date">Choose a future date for the next entry.</string>
   <string name="bill_delete_title">Delete regular bill?</string>
@@ -204,7 +198,7 @@
     <string name="token_gifts">Gifts</string>
     <string name="history_recurring">Regular bill</string>
   <string name="money_title">Money</string>
-  <string name="money_add">Expense</string>
+  <string name="money_add">Add expense</string>
   <string name="money_month_spent">%1$s spent in %2$s, your share %3$s</string>
   <string name="settle_up">Settle up</string>
   <string name="see_balances">See balances</string>
@@ -221,7 +215,6 @@
   <string name="form_description_hint">What was it for?</string>
   <string name="form_save_amount">Save %1$s</string>
   <string name="form_repeat">Repeat</string>
-  <string name="form_receipt">Receipt</string>
   <string name="split_change">Change</string>
   <string name="split_sheet_title">Split %1$s</string>
   <string name="split_title_equal">Split equally</string>
@@ -237,7 +230,7 @@
   <string name="payment_who_got">Who got it</string>
   <string name="payment_when">When</string>
   <string name="payment_record_hint">This keeps a record. It doesn’t move any money.</string>
-  <string name="bill_add">Bill</string>
+  <string name="bill_add">Add bill</string>
   <string name="bills_explained">Loom adds each one on its day. It doesn’t pay it.</string>
   <string name="bill_day">%1$dth of each month</string>
   <string name="bill_next_on">Next on %1$s</string>
@@ -277,4 +270,8 @@
     <string name="search_nothing">Nothing found</string>
     <string name="search_nothing_body">Try another word or a person’s name.</string>
     <string name="search_you">You</string>
+    <string name="day_pick">Pick a date</string>
+    <string name="repeat_never">Never</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="receipt_open">See photo</string>
 </resources>

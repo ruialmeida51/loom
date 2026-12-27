@@ -48,7 +48,7 @@ class CalendarDatesTest {
                 expanded = false,
                 selected = tuesday,
                 today = tuesday,
-                marks = emptyMap(),
+                dots = emptyMap(),
             )
         assertTrue(calendar(tuesday).showsToday)
         assertFalse(calendar(LocalDate(2026, 12, 29)).showsToday)

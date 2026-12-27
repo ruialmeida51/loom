@@ -9,19 +9,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.HeaderLink
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
+import com.eyther.lumbridge.features.expenses.domain.model.isGuest
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.split_change
 import com.eyther.lumbridge.features.expenses.generated.resources.split_each
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
 import com.eyther.lumbridge.features.expenses.presentation.mapper.splitMethodTitle
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.household.presentation.components.MemberTickRow
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,13 +45,12 @@ internal fun ExpenseSplitSection(
     modifier: Modifier = Modifier,
 ) {
     val isEqual = split.method == ExpenseSplitMethodDomain.EQUAL
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
+            modifier = Modifier.padding(
+                horizontal = LoomSpacing.content,
+                vertical = LoomSpacing.extraSmall,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
@@ -82,11 +85,18 @@ internal fun ExpenseSplitSection(
             )
         }
         if (isEqual)
-            PersonChips(
-                members = members,
-                selected = split.participants,
-                enabled = { enabled },
-                onToggle = onToggle,
-            )
+            members.forEach { member ->
+                key(member.id) {
+                    LoomDivider()
+                    MemberTickRow(
+                        modifier = Modifier.testTag("split_person_${member.name}"),
+                        member = member,
+                        checked = member.id in split.participants,
+                        enabled = enabled,
+                        onToggle = { onToggle(member.id) },
+                        tag = { if (member.isGuest) GuestTag() },
+                    )
+                }
+            }
     }
 }

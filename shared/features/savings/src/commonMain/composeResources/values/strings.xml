@@ -9,6 +9,7 @@
     <string name="error_too_many">There is no room for more here. Delete something first.</string>
     <string name="error_not_a_member">That person no longer lives here.</string>
     <string name="savings_add_money">Add money</string>
+    <string name="savings_new_goal">New goal</string>
     <string name="savings_take_out">Take out</string>
     <string name="savings_by_month">By %1$s</string>
     <string name="savings_of">of %1$s</string>
@@ -25,7 +26,8 @@
     <string name="savings_empty_title">Save for something together</string>
     <string name="savings_empty_text">A trip, a sofa, a rainy day. Loom keeps count of what each of you puts aside.</string>
     <string name="savings_gone">This goal is gone.</string>
-    <string name="savings_in_and_out">Money in and out</string>
+    <string name="savings_who_saved">Who saved</string>
+    <string name="savings_in_and_out">In and out</string>
     <string name="savings_no_entries">Nothing put aside yet.</string>
     <string name="savings_you">You</string>
     <string name="savings_former">Someone who left</string>
@@ -38,7 +40,7 @@
     <string name="savings_schedule_next">Next on %1$s</string>
     <string name="savings_delete">Delete</string>
     <string name="savings_cancel">Cancel</string>
-    <string name="savings_entry_options">Options for %1$s</string>
+    <string name="savings_close">Close</string>
     <string name="savings_delete_goal_title">Delete this goal?</string>
     <string name="savings_delete_goal_message">%1$s and everything put aside for it will be gone for everyone at home.</string>
     <string name="savings_delete_entry_title">Delete this entry?</string>
@@ -47,6 +49,7 @@
     <string name="savings_field_amount">How much, optional</string>
     <string name="savings_field_when">By when, optional</string>
     <string name="savings_field_note">Note, optional</string>
+    <string name="savings_usual_amounts">Usual amounts</string>
     <string name="savings_no_date">No date</string>
     <string name="savings_hint_alone">That’s about %1$s a month.</string>
     <string name="savings_hint_shared">That’s about %1$s a month, or %2$s each if %3$s of you save.</string>

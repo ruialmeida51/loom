@@ -18,6 +18,10 @@ abstract class SavingsGoalScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDeleteGoal()
 
+    abstract fun onOpenEntry(entry: SavingsEntryDomain)
+
+    abstract fun onCloseEntry()
+
     abstract fun onDeleteEntry(entry: SavingsEntryDomain)
 
     abstract fun onConfirmDelete()

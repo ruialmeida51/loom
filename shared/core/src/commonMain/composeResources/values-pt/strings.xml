@@ -76,7 +76,6 @@
     <string name="calendar_range_in_month">%1$d–%2$s</string>
     <string name="calendar_show_month">Ver mês</string>
     <string name="calendar_show_week">Ver semana</string>
-    <string name="calendar_return_to_today">Voltar a hoje</string>
     <string name="calendar_previous_week">Semana anterior</string>
     <string name="calendar_next_week">Semana seguinte</string>
     <string name="calendar_previous_month">Mês anterior</string>

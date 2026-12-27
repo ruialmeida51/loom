@@ -5,22 +5,19 @@ import com.eyther.lumbridge.core.presentation.components.calendar.model.Calendar
 import kotlinx.collections.immutable.ImmutableList
 
 /**
- * The household's plan around one chosen day.
+ * The household's plan from the chosen day on.
  *
- * @param onDay What happens on the chosen day, repeating chores that come back then included.
- * @param comingUp Every other dated chore from today on, and the dinners and bills of the week
- * ahead and of the days the calendar shows, each thing once.
+ * @param days The chosen day, whatever it holds, and then every later one with a chore or a bill.
+ * A dinner by itself does not make a day worth listing. Each chore appears once.
+ * @param hasChores Whether anything is left to do at all, also between today and the chosen day.
  */
 @Immutable
 data class PlanUi(
     val calendar: CalendarUi,
-    val overdue: ImmutableList<PlanItemUi>,
-    val onDay: ImmutableList<PlanItemUi>,
-    val comingUp: ImmutableList<PlanItemUi>,
-    val anytime: ImmutableList<PlanItemUi>,
+    val overdue: ImmutableList<PlanItemUi.Row>,
+    val days: ImmutableList<PlanGroupUi>,
+    val anytime: ImmutableList<PlanItemUi.Row>,
+    val hasChores: Boolean,
 ) {
-    val empty: Boolean = overdue.isEmpty() &&
-        onDay.isEmpty() &&
-        comingUp.isEmpty() &&
-        anytime.isEmpty()
+    val empty: Boolean = !hasChores && days.all { it.empty }
 }

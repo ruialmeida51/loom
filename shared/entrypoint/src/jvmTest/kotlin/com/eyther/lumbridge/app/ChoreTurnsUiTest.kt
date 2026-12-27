@@ -4,15 +4,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -29,35 +28,48 @@ class ChoreTurnsUiTest {
             startTasks()
             onNode(isTurnOf("Alex")).assertExists()
             onNodeWithText("Take the recycling out").performClick()
+            onNodeWithText("Takes turns, Alex is next").assertExists()
+            capture("task-edit-turns")
+            onNodeWithText("Cancel").performClick()
             waitUntil(timeoutMillis = 5000) {
-                onAllNodesWithText("Sam’s turn, then you", substring = true).fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithContentDescription("Take the recycling out").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodes(isTurnOf("Sam")).fetchSemanticsNodes().isNotEmpty()
             }
         }
 
     @Test
-    fun aNewChoreCanTakeTurnsAndThePillsShowOnePersonsChores() =
+    fun aNewChoreCanTakeTurnsAndTheMenuShowsOnePersonsChores() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
             onNodeWithTag("add_task").performClick()
             onNodeWithTag("task_title").performTextInput("Clean the bathroom")
-            onNodeWithTag("task_repeat_weekly").performScrollTo().performClick()
-            onNodeWithTag("task_assignee_You").performScrollTo().performClick()
-            onNodeWithTag("task_take_turns").performScrollTo().performClick()
+            onNodeWithTag("task_who").performClick()
+            onNodeWithTag("task_take_turns").assertDoesNotExist()
+            onNodeWithTag("task_assignee_You").performClick()
+            onNodeWithTag("task_repeat").performClick()
+            onNodeWithText("Every week").performClick()
+            onNodeWithTag("task_who").performClick()
+            capture("task-who-menu")
+            onNodeWithTag("task_take_turns").performClick()
+            onNodeWithText("Takes turns, you go first").assertExists()
+            capture("task-form-turns")
             onNodeWithTag("save_task").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Every week, takes turns").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("plan_person_no_person").assertIsSelected()
-            onNodeWithTag("plan_person_You").performClick()
+            choosePerson("You")
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Take the recycling out").fetchSemanticsNodes().isEmpty()
             }
             onNodeWithText("Clean the bathroom").assertExists()
             capture("plan-person")
-            onNodeWithTag("plan_person_Alex").performClick()
+            choosePerson("Alex")
             onNodeWithText("Take the recycling out").assertExists()
             onNodeWithText("Clean the bathroom").assertDoesNotExist()
-            onNodeWithTag("plan_person_no_person").performClick()
+            choosePerson("no_person")
             onNodeWithText("Clean the bathroom").assertExists()
         }
 
@@ -65,8 +77,7 @@ class ChoreTurnsUiTest {
     fun aTaskCanBeEditedAfterItIsCreated() =
         runSkikoComposeUiTest(size = Size(440f, 900f)) {
             startTasks()
-            onNodeWithContentDescription("Chore options: Take the recycling out").performClick()
-            onNodeWithText("Edit").performClick()
+            onNodeWithText("Take the recycling out").performClick()
             onNodeWithText("Edit chore").assertExists()
             onNodeWithTag("task_title").performTextReplacement("Take the recycling and glass out")
             capture("task-edit-light")
@@ -80,7 +91,7 @@ class ChoreTurnsUiTest {
         }
 
     private fun isTurnOf(name: String): SemanticsMatcher =
-        hasContentDescription("Take the recycling out") and hasContentDescription(name)
+        hasText("Take the recycling out") and hasContentDescription(name)
 
     private fun ComposeUiTest.startTasks() {
         setContent { LoomDemoApp() }

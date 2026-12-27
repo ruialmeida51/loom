@@ -12,11 +12,16 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.yield
 
 class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     var removalError: AppError? = null
+    var listError: AppError? = null
     val removals = mutableListOf<List<ShoppingItemDomain>>()
+    var tellsChanges: Boolean = true // Off, a change shows only after loading again.
     var deferItemWrites: Boolean = false
     val itemWrites = mutableMapOf<String, CompletableDeferred<AppResult<ShoppingItemDomain>>>()
     val requests = mutableListOf<List<ShoppingItemDomain>>()
@@ -38,7 +43,10 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
             ),
         )
 
-    override fun stream(): Flow<AppResult<ShoppingSnapshotDomain>> = snapshot
+    override fun stream(): Flow<AppResult<ShoppingSnapshotDomain>> = flow {
+        emit(snapshot.value)
+        emitAll(snapshot.filter { tellsChanges })
+    }
 
     override suspend fun addItems(
         items: List<ShoppingItemDomain>,
@@ -79,6 +87,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
 
     /** Answers after the lists were read again, as writing to the server does. */
     override suspend fun saveList(list: ShoppingListDomain): AppResult<ShoppingListDomain> {
+        listError?.let { return AppResult.Failure(it) }
         val saved = list.copy(version = list.version + 1)
         val current = (snapshot.value as AppResult.Success).value
         snapshot.value = AppResult.Success(
@@ -97,6 +106,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     }
 
     override suspend fun deleteList(list: ShoppingListDomain): AppResult<Unit> {
+        listError?.let { return AppResult.Failure(it) }
         val current = (snapshot.value as AppResult.Success).value
         snapshot.value =
             AppResult.Success(

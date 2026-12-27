@@ -24,13 +24,12 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onDateChanged(value: LocalDate)
 
-    abstract fun onTimeChanged(value: LocalTime)
+    /** Whoever does it is told at this time on the day; null for no reminder. */
+    abstract fun onReminderChanged(time: LocalTime?)
 
     abstract fun onRecurrenceChanged(value: TaskRecurrenceDomain)
 
     abstract fun onDueDateEnabledChanged(value: Boolean)
-
-    abstract fun onNotificationEnabledChanged(value: Boolean)
 
     abstract fun onShowAllDoneChanged(value: Boolean)
 
@@ -53,21 +52,19 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
 
     abstract fun onReturnToToday()
 
-    /** Opens the Who sheet for an existing task. */
-    abstract fun onAssignRequested(task: TaskDomain)
-
-    abstract fun onAssignDraftChanged(id: String?)
-
-    abstract fun onAssignDraftTurnsChanged(value: Boolean)
-
-    abstract fun onAssignConfirmed()
-
-    abstract fun onAssignDismissed()
-
     /** Opens the form on [task], filled in with what it is now. */
     abstract fun onEditRequested(task: TaskDomain)
 
     abstract fun onSaveTask()
+
+    /** Ticks, or reopens, the chore the form is on and closes the form. */
+    abstract fun onEditedTaskCompleted()
+
+    /** Starts choosing several chores with the one the form is on. */
+    abstract fun onEditedTaskSelected()
+
+    /** Asks before deleting the chore the form is on. */
+    abstract fun onEditedTaskRemoved()
 
     abstract fun onCompleteTask(item: TaskDomain)
 
@@ -76,14 +73,6 @@ abstract class TasksScreenViewModelContract : LoomViewModel() {
     abstract fun onRemoveTaskCancelled()
 
     abstract fun onRemoveTaskConfirmed()
-
-    /** Hides the chore at once and deletes it when Undo is no longer offered. */
-    abstract fun onTaskSwiped(id: String)
-
-    abstract fun onUndo()
-
-    /** Undo is over early: dismissed, or the screen is no longer in front. */
-    abstract fun onDismissUndo()
 
     abstract fun onFeedbackDismissed()
 

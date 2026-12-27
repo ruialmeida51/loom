@@ -22,7 +22,7 @@ internal fun LazyListScope.historySection(
     days.forEach { group ->
         item(key = "day-${group.day}") {
             HistoryDayTitle(
-                modifier = Modifier.padding(top = LoomSpacing.small),
+                modifier = Modifier.padding(top = LoomSpacing.content),
                 day = group.day,
                 today = today,
             )

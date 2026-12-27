@@ -43,8 +43,9 @@ class NestingAndReceiptsUiTest {
             onNodeWithTag("check_Avocados").performClick()
             onNodeWithText("In the basket").assertExists()
             onNodeWithTag("check_Cherry tomatoes").assertIsOn()
+            // Something in the basket opens its sheet right away.
             onNodeWithTag("edit_Avocados").performScrollTo().performClick()
-            onNodeWithTag("actions_Avocados").performClick()
+            onNodeWithTag("item_actions").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()
             waitUntil(timeoutMillis = 5_000) { abs(indentFromComposer("Cherry tomatoes")) < 2f }
@@ -82,13 +83,13 @@ class NestingAndReceiptsUiTest {
             capture("receipt-viewer-dark-narrow")
             onNodeWithContentDescription("Back").performClick()
             awaitLoadedDestination("expense_details_content")
-            onNodeWithTag("receipt_options").performScrollTo().performClick()
-            onNodeWithText("Delete").performClick()
+            onNodeWithTag("record_menu").performClick()
+            onNodeWithText("Delete receipt").performClick()
             onNodeWithTag("confirm_delete_receipt").assertIsDisplayed()
             onNodeWithText("Cancel").performClick()
             onNodeWithText("Tap to see the photo").assertExists()
-            onNodeWithTag("receipt_options").performClick()
-            onNodeWithText("Delete").performClick()
+            onNodeWithTag("record_menu").performClick()
+            onNodeWithText("Delete receipt").performClick()
             onNodeWithTag("confirm_delete_receipt").performClick()
             onNodeWithTag("confirm_delete_receipt").assertDoesNotExist()
             onNodeWithText("Receipt deleted").assertExists()
@@ -96,7 +97,8 @@ class NestingAndReceiptsUiTest {
                 swipe(start = center, end = center + Offset(x = 0f, y = 200f))
             }
             onNodeWithText("Receipt deleted").assertDoesNotExist()
-            onNodeWithText("Add receipt").assertExists()
+            onNodeWithText("Add receipt").performScrollTo().performClick()
+            onNodeWithText("Choose photo").assertIsDisplayed()
         }
 
     @Test
@@ -107,9 +109,12 @@ class NestingAndReceiptsUiTest {
             awaitLoadedDestination("home_content")
             onNodeWithTag("navigation_shopping").performClick()
             awaitLoadedDestination("shopping_content")
-            onNodeWithTag("actions_Avocados").performClick()
+            openItemMenu("Avocados")
             onNodeWithText("Add to favourites").performClick()
-            onNodeWithTag("actions_Avocados").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("item_actions").fetchSemanticsNodes().isEmpty()
+            }
+            openItemMenu("Avocados")
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_grocery").performClick()
             onNodeWithText("Undo").assertExists()
@@ -117,7 +122,17 @@ class NestingAndReceiptsUiTest {
             onNodeWithTag("favorite_Avocados").performClick()
             onNodeWithTag("favorite_Avocados").assertTextContains("Already on the list")
             capture("shopping-favourites-light")
+            onNodeWithContentDescription("Remove Avocados from favourites").performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("favorite_Avocados").fetchSemanticsNodes().isEmpty()
+            }
         }
+
+    private fun SkikoComposeUiTest.openItemMenu(name: String) {
+        onNodeWithTag("edit_$name").performClick()
+        onNodeWithTag("open_item_$name").performClick()
+        onNodeWithTag("item_actions").performClick()
+    }
 
     private fun SkikoComposeUiTest.indent(child: String, parent: String): Float =
         onNodeWithTag("check_$child").fetchSemanticsNode().boundsInWindow.left -

@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.features.feed.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,14 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.EmptyNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoadingRows
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.RetryNotice
-import com.eyther.lumbridge.core.presentation.components.SectionTitle
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.container.PullToRefreshContentContainer
+import com.eyther.lumbridge.core.presentation.components.layout.rootContentPadding
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginatedLazyColumn
 import com.eyther.lumbridge.core.presentation.components.pagination.PaginationUi
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -91,13 +91,13 @@ private fun InnerFeedScreen(
     onRetry: () -> Unit,
 ) {
     PaginatedLazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("feed_content"),
+        modifier = Modifier.fillMaxSize().testTag("feed_content"),
         listState = listState,
         pagination = pagination,
         onLoadMore = onLoadMore,
         onRetryLoadMore = onRetryLoadMore,
-        contentPadding = PaddingValues(top = LoomSpacing.small, bottom = LoomSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = rootContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
             item(key = "error") {
@@ -133,10 +133,18 @@ private fun InnerFeedScreen(
                 suggestions.isNotEmpty()
         )
             item {
-                SectionTitle(title = stringResource(Res.string.feed_starter_sources))
-                GroupedSurface {
-                    suggestions.forEach { feed ->
-                        NavigationRow(title = feed.publisher, onClick = { onStarterFeed(feed) })
+                TitledGroup(
+                    modifier = Modifier.padding(top = LoomSpacing.small),
+                    title = stringResource(Res.string.feed_starter_sources),
+                ) {
+                    GroupedSurface {
+                        suggestions.forEachIndexed { index, feed ->
+                            if (index > 0) LoomDivider()
+                            NavigationRow(
+                                title = feed.publisher,
+                                onClick = { onStarterFeed(feed) },
+                            )
+                        }
                     }
                 }
             }
