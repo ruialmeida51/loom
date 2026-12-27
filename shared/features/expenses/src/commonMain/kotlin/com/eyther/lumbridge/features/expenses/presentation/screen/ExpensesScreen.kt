@@ -33,7 +33,6 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
-import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.SettlementDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
@@ -83,7 +82,7 @@ fun ExpensesScreen(
     onBalances: () -> Unit,
     onSearch: () -> Unit,
     onAddBill: (accountId: String) -> Unit,
-    onEditBill: (bill: RecurringExpenseDomain) -> Unit,
+    onOpenBill: (bill: RecurringExpenseDomain) -> Unit,
     onCreateAccount: () -> Unit,
     onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
@@ -136,10 +135,7 @@ fun ExpensesScreen(
             monthlyTotal = billsState.monthlyTotal,
             ownShare = billsState.ownShare,
             hasPausedBills = billsState.hasPausedBills,
-            billsBusy = billsState.busy,
-            onEditBill = onEditBill,
-            onDeleteBill = billsViewModel::onDeleteRequested,
-            onControlBill = billsViewModel::onControlSchedule,
+            onOpenBill = onOpenBill,
             historyDays = hostState.historyDays,
             today = hostState.today,
             historyPagination = hostState.paginationFor(section = state.section),
@@ -178,16 +174,6 @@ fun ExpensesScreen(
             error = hostState.error,
             onConfirm = hostViewModel::onConfirmDeleteAccount,
             onDismiss = hostViewModel::onCancelDeleteAccount,
-        )
-    }
-    billsState.deletionConfirmation?.let { confirmation ->
-        DestructiveConfirmation(
-            confirmation = confirmation,
-            busy = billsState.busy,
-            confirmationTag = "confirm_delete_recurring",
-            error = billsState.error,
-            onConfirm = billsViewModel::onDeleteConfirmed,
-            onDismiss = billsViewModel::onDeleteDismissed,
         )
     }
 }
@@ -238,10 +224,7 @@ private fun InnerExpensesScreen(
     monthlyTotal: String?,
     ownShare: String,
     hasPausedBills: Boolean,
-    billsBusy: Boolean,
-    onEditBill: (bill: RecurringExpenseDomain) -> Unit,
-    onDeleteBill: (bill: RecurringExpenseDomain) -> Unit,
-    onControlBill: (bill: RecurringExpenseDomain, action: RecurringExpenseActionDomain) -> Unit,
+    onOpenBill: (bill: RecurringExpenseDomain) -> Unit,
     historyDays: ImmutableList<HistoryDayUi>,
     today: LocalDate?,
     historyPagination: PaginationUi,
@@ -291,11 +274,6 @@ private fun InnerExpensesScreen(
                         modifier = Modifier.testTag("balances_actions"),
                         heading = true,
                         items = listOfNotNull(
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.balance_share_action),
-                                onClick = onShareBalances,
-                                enabled = account != null && !loading && !preparingShare,
-                            ),
                             managedAccount?.let {
                                 ActionMenuItem(
                                     text = TextResource.Resource(Res.string.account_rename),
@@ -303,6 +281,11 @@ private fun InnerExpensesScreen(
                                     enabled = !busy,
                                 )
                             },
+                            ActionMenuItem(
+                                text = TextResource.Resource(Res.string.balance_share_action),
+                                onClick = onShareBalances,
+                                enabled = account != null && !loading && !preparingShare,
+                            ),
                             managedAccount?.let {
                                 ActionMenuItem(
                                     text = TextResource.Resource(
@@ -357,6 +340,7 @@ private fun InnerExpensesScreen(
                 account != null -> {
                     item(key = "money_summary") {
                         MoneySummaryCard(
+                            modifier = Modifier.padding(top = LoomSpacing.extraSmall),
                             balance = ownBalance,
                             canSettleUp = canSettleUp,
                             onSettleUp = onSettleUp,
@@ -393,11 +377,8 @@ private fun InnerExpensesScreen(
                                 monthlyTotal = monthlyTotal,
                                 ownShare = ownShare,
                                 hasPausedBills = hasPausedBills,
-                                busy = billsBusy,
                                 onRetry = onRetry,
-                                onEdit = onEditBill,
-                                onDeleteRequested = onDeleteBill,
-                                onControl = onControlBill,
+                                onOpen = onOpenBill,
                             )
                     }
                 }

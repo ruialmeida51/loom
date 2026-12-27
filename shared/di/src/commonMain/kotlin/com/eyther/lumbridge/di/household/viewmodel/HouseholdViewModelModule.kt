@@ -201,6 +201,9 @@ class HouseholdViewModelModule {
         @InjectedParam params: RecurringExpenseFormScreenViewModelContract.Params,
         getRecurringExpenseFormUseCase: GetRecurringExpenseFormUseCase,
         saveRecurringExpenseUseCase: SaveRecurringExpenseUseCase,
+        controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
+        deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
+        trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         context: HouseholdContextDomain,
         logManager: LogManager,
         savedStateHandle: SavedStateHandle,
@@ -209,6 +212,9 @@ class HouseholdViewModelModule {
             params = params,
             getRecurringExpenseFormUseCase = getRecurringExpenseFormUseCase,
             saveRecurringExpenseUseCase = saveRecurringExpenseUseCase,
+            controlRecurringExpenseUseCase = controlRecurringExpenseUseCase,
+            deleteRecurringExpenseUseCase = deleteRecurringExpenseUseCase,
+            trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             context = context,
             logManager = logManager,
             savedStateHandle = savedStateHandle,
@@ -267,20 +273,14 @@ class HouseholdViewModelModule {
     @KoinViewModel(binds = [RecurringExpensesViewModelContract::class])
     fun provideRecurringExpensesViewModel(
         getRecurringExpensesStreamUseCase: GetRecurringExpensesStreamUseCase,
-        controlRecurringExpenseUseCase: ControlRecurringExpenseUseCase,
-        deleteRecurringExpenseUseCase: DeleteRecurringExpenseUseCase,
         getMembersStreamUseCase: GetMembersStreamUseCase,
         context: HouseholdContextDomain,
-        trackAnalyticsEventUseCase: TrackAnalyticsEventUseCase,
         logManager: LogManager,
     ): RecurringExpensesViewModelContract =
         RecurringExpensesViewModel(
             getRecurringExpensesStreamUseCase = getRecurringExpensesStreamUseCase,
-            controlRecurringExpenseUseCase = controlRecurringExpenseUseCase,
-            deleteRecurringExpenseUseCase = deleteRecurringExpenseUseCase,
             getMembersStreamUseCase = getMembersStreamUseCase,
             context = context,
-            trackAnalyticsEventUseCase = trackAnalyticsEventUseCase,
             logManager = logManager,
         )
 

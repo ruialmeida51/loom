@@ -42,9 +42,10 @@ class ExpensePresentationTest {
         )
         val state = RecurringExpensesState(userId = "other-member", bills = listOf(rule), role = "member")
 
-        assertFalse(state.rows.single().canManage)
-        assertTrue(state.copy(role = "owner").rows.single().canManage)
-        assertFalse(state.copy(role = "owner", bills = listOf(rule.copy(cancelled = true))).rows.single().canManage)
+        assertFalse(state.rows.single().canOpen)
+        assertTrue(state.copy(role = "owner").rows.single().canOpen)
+        // Its page still deletes a cancelled one.
+        assertTrue(state.copy(role = "owner", bills = listOf(rule.copy(cancelled = true))).rows.single().canOpen)
         assertTrue(state.copy(bills = listOf(rule.copy(active = false))).rows.single().isPaused)
     }
 }

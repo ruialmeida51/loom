@@ -36,6 +36,9 @@ class RecurringExpenseFixtureDataSource : RecurringExpenseDataSource {
     val saves = mutableListOf<RecurringExpenseDomain>()
     var saveGate: CompletableDeferred<AppResult<RecurringExpenseDomain>>? = null
     var saveResult: AppResult<RecurringExpenseDomain>? = null
+    var controlResult: AppResult<RecurringExpenseDomain>? = null
+    val deletions = mutableListOf<RecurringExpenseDomain>()
+    var deleteResult: AppResult<Unit> = AppResult.Success(Unit)
 
     override fun stream(accountId: String): Flow<AppResult<List<RecurringExpenseDomain>>> =
         flow {
@@ -56,11 +59,13 @@ class RecurringExpenseFixtureDataSource : RecurringExpenseDataSource {
             ?: AppResult.Success(rule.copy(version = rule.version + 1))
     }
 
-    override suspend fun delete(rule: RecurringExpenseDomain): AppResult<Unit> =
-        AppResult.Success(Unit)
+    override suspend fun delete(rule: RecurringExpenseDomain): AppResult<Unit> {
+        deletions += rule
+        return deleteResult
+    }
 
     override suspend fun controlSchedule(
         rule: RecurringExpenseDomain,
         action: RecurringExpenseActionDomain,
-    ): AppResult<RecurringExpenseDomain> = error("Not used")
+    ): AppResult<RecurringExpenseDomain> = controlResult ?: error("Not used")
 }

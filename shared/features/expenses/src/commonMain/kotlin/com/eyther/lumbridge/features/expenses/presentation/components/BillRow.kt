@@ -20,24 +20,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.cardSegment
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
-import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.resources.shortMonthText
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomSquircle
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
-import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseActionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseDomain
 import com.eyther.lumbridge.features.expenses.domain.model.RecurringExpenseStatusDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.detail_delete
-import com.eyther.lumbridge.features.expenses.generated.resources.history_edit
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_cancelled
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_pause
 import com.eyther.lumbridge.features.expenses.generated.resources.ui_paused
-import com.eyther.lumbridge.features.expenses.generated.resources.ui_resume
 import com.eyther.lumbridge.features.expenses.presentation.mapper.monthlyPayerText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toGlyph
 import com.eyther.lumbridge.features.expenses.presentation.model.RecurringExpenseUi
@@ -47,19 +39,13 @@ import org.jetbrains.compose.resources.stringResource
 private val TileSize = 48.dp
 private val WordsWidth = 120.dp
 
-/** A bill that comes back every month, by the day it comes next. Tapping it edits it. */
+/** A bill that comes back every month, by the day it comes next. Tapping it opens it. */
 @Composable
 internal fun BillRow(
     row: RecurringExpenseUi,
     first: Boolean,
     last: Boolean,
-    busy: Boolean,
-    onEdit: (bill: RecurringExpenseDomain) -> Unit,
-    onDeleteRequested: (bill: RecurringExpenseDomain) -> Unit,
-    onControl: (
-        bill: RecurringExpenseDomain,
-        action: RecurringExpenseActionDomain,
-    ) -> Unit,
+    onOpen: (bill: RecurringExpenseDomain) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val bill = row.bill
@@ -73,13 +59,8 @@ internal fun BillRow(
             .fillMaxWidth()
             .cardSegment(first = first, last = last, gap = HistoryRowGap)
             .testTag("recurring_bill_${bill.title}")
-            .clickable(enabled = row.canManage && !busy, onClick = { onEdit(bill) })
-            .padding(
-                start = LoomSpacing.content,
-                end = if (row.canDelete) LoomSpacing.extraSmall else LoomSpacing.content,
-                top = LoomSpacing.medium,
-                bottom = LoomSpacing.medium,
-            ),
+            .clickable(enabled = row.canOpen, onClick = { onOpen(bill) })
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {
@@ -116,39 +97,6 @@ internal fun BillRow(
             }
             Text(text = row.amount, style = MaterialTheme.typography.titleMedium, color = colour)
         }
-        if (row.canDelete)
-            ActionMenu(
-                modifier = Modifier.testTag("recurring_actions_${bill.title}"),
-                items = buildList {
-                    if (row.canManage) {
-                        add(
-                            ActionMenuItem(
-                                text = TextResource.Resource(Res.string.history_edit),
-                                onClick = { onEdit(bill) },
-                                enabled = !busy,
-                            ),
-                        )
-                        add(
-                            ActionMenuItem(
-                                text = TextResource.Resource(
-                                    if (bill.active) Res.string.ui_pause
-                                    else Res.string.ui_resume,
-                                ),
-                                onClick = { onControl(bill, row.toggleAction) },
-                                enabled = !busy,
-                            ),
-                        )
-                    }
-                    add(
-                        ActionMenuItem(
-                            text = TextResource.Resource(Res.string.detail_delete),
-                            onClick = { onDeleteRequested(bill) },
-                            enabled = !busy,
-                            destructive = true,
-                        ),
-                    )
-                },
-            )
     }
 }
 

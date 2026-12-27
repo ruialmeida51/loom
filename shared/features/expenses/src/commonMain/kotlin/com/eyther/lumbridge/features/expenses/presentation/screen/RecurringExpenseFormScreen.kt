@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import com.eyther.lumbridge.core.presentation.components.DestructiveConfirmation
 import com.eyther.lumbridge.core.presentation.components.DraftNotice
 import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
@@ -35,9 +36,11 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_future_only
 import com.eyther.lumbridge.features.expenses.generated.resources.bill_next_on
+import com.eyther.lumbridge.features.expenses.generated.resources.bill_resume_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.form_save
 import com.eyther.lumbridge.features.expenses.generated.resources.split_each
 import com.eyther.lumbridge.features.expenses.generated.resources.split_participant_count
+import com.eyther.lumbridge.features.expenses.generated.resources.ui_paused
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.mapper.billDayText
@@ -55,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 fun RecurringExpenseFormScreen(
     viewModel: RecurringExpenseFormScreenViewModelContract,
     onSaved: () -> Unit,
+    onDeleted: () -> Unit,
     onDate: () -> Unit,
     onSplit: (amountMinor: Long) -> Unit,
 ) {
@@ -64,6 +68,10 @@ fun RecurringExpenseFormScreen(
             RecurringExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
                 onSaved()
+            }
+            RecurringExpenseFormScreenViewModelContract.RedirectTo.Deleted -> {
+                viewModel.onNavigationHandled()
+                onDeleted()
             }
             null -> Unit
         }
@@ -82,6 +90,8 @@ fun RecurringExpenseFormScreen(
         loading = state.loading,
         ready = state.rule != null,
         busy = state.busy,
+        canEdit = state.canEdit,
+        isPaused = state.isPaused,
         canSave = state.canSave,
         error = state.error,
         notice = state.notice,
@@ -95,6 +105,16 @@ fun RecurringExpenseFormScreen(
         onRetry = viewModel::onRetry,
         onDismiss = viewModel::onDismissError,
     )
+    state.deleteConfirmation?.let { confirmation ->
+        DestructiveConfirmation(
+            confirmation = confirmation,
+            busy = state.busy,
+            confirmationTag = "confirm_delete_recurring",
+            error = state.deleteError,
+            onConfirm = viewModel::onDeleteConfirmed,
+            onDismiss = viewModel::onDeleteDismissed,
+        )
+    }
 }
 
 @Composable
@@ -112,6 +132,8 @@ private fun InnerRecurringExpenseFormScreen(
     loading: Boolean,
     ready: Boolean,
     busy: Boolean,
+    canEdit: Boolean,
+    isPaused: Boolean,
     canSave: Boolean,
     splitEnabled: Boolean,
     error: TextResource?,
@@ -131,7 +153,7 @@ private fun InnerRecurringExpenseFormScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(LoomSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
             when {
                 loading -> LoadingForm()
@@ -141,7 +163,7 @@ private fun InnerRecurringExpenseFormScreen(
                         amount = amount,
                         title = title,
                         currency = currency,
-                        enabled = !busy,
+                        enabled = canEdit,
                         onAmount = onAmount,
                         onTitle = onTitle,
                     )
@@ -157,7 +179,7 @@ private fun InnerRecurringExpenseFormScreen(
                             qualifier = guestQualifier(),
                             selectedId = paidBy,
                             onSelected = onPayer,
-                            enabled = !busy,
+                            enabled = canEdit,
                         )
                         LoomDivider()
                         NavigationRow(
@@ -172,28 +194,38 @@ private fun InnerRecurringExpenseFormScreen(
                                 ),
                             glyph = Glyph.HOUSEHOLD,
                             onClick = onSplit,
-                            enabled = !busy && splitEnabled,
+                            enabled = canEdit && splitEnabled,
                         )
                         LoomDivider()
                         NavigationRow(
                             modifier = Modifier.testTag("recurring_date"),
                             title = billDay?.let { billDayText(it) }.orEmpty(),
-                            description = nextOn?.let {
-                                stringResource(
-                                    Res.string.bill_next_on,
-                                    calendarDateText(day = it.day, month = it.month),
-                                )
+                            description = if (isPaused) {
+                                stringResource(Res.string.ui_paused)
+                            } else {
+                                nextOn?.let {
+                                    stringResource(
+                                        Res.string.bill_next_on,
+                                        calendarDateText(day = it.day, month = it.month),
+                                    )
+                                }
                             },
                             glyph = Glyph.CALENDAR,
                             onClick = onDate,
-                            enabled = !busy,
+                            enabled = canEdit,
                         )
                     }
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = LoomSpacing.content),
-                        text = stringResource(Res.string.bill_future_only),
+                        text = stringResource(
+                            if (isPaused) {
+                                Res.string.bill_resume_hint
+                            } else {
+                                Res.string.bill_future_only
+                            },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

@@ -24,19 +24,16 @@ import com.eyther.lumbridge.core.presentation.components.LoadingForm
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
-import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_record_hint
-import com.eyther.lumbridge.features.expenses.generated.resources.payment_when
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_got
 import com.eyther.lumbridge.features.expenses.generated.resources.payment_who_paid
+import com.eyther.lumbridge.features.expenses.presentation.components.DayRow
 import com.eyther.lumbridge.features.expenses.presentation.components.MoneyEntryCard
 import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSection
 import com.eyther.lumbridge.features.expenses.presentation.components.PaymentPeople
@@ -95,7 +92,8 @@ fun PaymentFormScreen(
         onFrom = viewModel::onFromChanged,
         onTo = viewModel::onToChanged,
         onAmount = viewModel::onAmountChanged,
-        onDate = onChooseDate,
+        onDay = viewModel::onDateChanged,
+        onPickDay = onChooseDate,
         onSave = viewModel::onSave,
         onRetry = viewModel::onRetry,
         onDismiss = viewModel::onDismissError,
@@ -122,7 +120,8 @@ private fun InnerPaymentFormScreen(
     onFrom: (memberId: String) -> Unit,
     onTo: (memberId: String) -> Unit,
     onAmount: (amount: String) -> Unit,
-    onDate: () -> Unit,
+    onDay: (day: LocalDate) -> Unit,
+    onPickDay: () -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
@@ -133,7 +132,7 @@ private fun InnerPaymentFormScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(LoomSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
             when {
                 loading -> LoadingForm()
@@ -185,13 +184,13 @@ private fun InnerPaymentFormScreen(
                             enabled = !busy,
                         )
                         LoomDivider()
-                        NavigationRow(
-                            modifier = Modifier.testTag("repayment_date"),
-                            title = date?.let { dayText(day = it, today = today) }.orEmpty(),
-                            description = stringResource(Res.string.payment_when),
-                            glyph = Glyph.CALENDAR,
-                            onClick = onDate,
+                        DayRow(
+                            tag = "repayment_date",
+                            date = date,
+                            today = today,
                             enabled = !busy,
+                            onDay = onDay,
+                            onPickDay = onPickDay,
                         )
                     }
                     payOptions?.let { PayWithSection(options = it) }
