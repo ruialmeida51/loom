@@ -59,6 +59,7 @@ class HouseholdDetailsHostViewModel(
     private val inputState = MutableStateFlow(InnerInputState())
     private val refreshRequests = MutableStateFlow(0)
     private var feedbackJob: Job? = null
+    private var openProfileId: String? = null
     private var pendingCreation: HouseholdManagementActionUi.InvitationChange? = null
     private val mutableState = MutableStateFlow(
         HouseholdDetailsHostState(userId = context.userId, householdName = context.name),
@@ -162,10 +163,21 @@ class HouseholdDetailsHostViewModel(
         refresh()
     }
 
-    override fun onProfileOpened() {
-        logManager.debug(TAG, "📝 onProfileOpened()")
+    override fun onProfileOpened(memberId: String) {
+        logManager.debug(TAG, "📝 onProfileOpened(memberId($memberId))")
 
-        if (state.value.loadError != null) refresh()
+        if (memberId != openProfileId) {
+            openProfileId = memberId
+            // Whatever it says is about the profile that was open before.
+            mutableState.update { oldState ->
+                oldState.copy(
+                    redirectTo = null,
+                )
+            }
+        }
+        // The notice about a failed load can have been dismissed.
+        val missing = !state.value.loading && state.value.members.isEmpty()
+        if (missing || state.value.loadError != null) refresh()
     }
 
     private fun refresh() {
@@ -445,14 +457,9 @@ class HouseholdDetailsHostViewModel(
                     val exited = target is HouseholdManagementActionUi.Delete ||
                         (target is HouseholdManagementActionUi.MemberChange &&
                             target.action == HouseholdMemberActionDomain.LEAVE)
-                    val removedId = if (
-                        target is HouseholdManagementActionUi.MemberChange &&
-                        target.action == HouseholdMemberActionDomain.REMOVE
-                    ) {
-                        target.member.id
-                    } else {
-                        null
-                    }
+                    val profileGone = target is HouseholdManagementActionUi.MemberChange &&
+                        target.action == HouseholdMemberActionDomain.REMOVE &&
+                        target.member.id == openProfileId
                     val invitationChanged = target is HouseholdManagementActionUi.InvitationChange
                     val revoked = target is HouseholdManagementActionUi.InvitationChange &&
                         target.revoke
@@ -466,7 +473,7 @@ class HouseholdDetailsHostViewModel(
                             exitExplicit = exited,
                             showInvitation = oldState.showInvitation && !revoked,
                             invitationCopied = false,
-                            redirectTo = removedId?.let { RedirectTo.MemberRemoved(memberId = it) },
+                            redirectTo = if (profileGone) RedirectTo.MemberRemoved else null,
                             invitation = if (invitationChanged) {
                                 result.value
                             } else {

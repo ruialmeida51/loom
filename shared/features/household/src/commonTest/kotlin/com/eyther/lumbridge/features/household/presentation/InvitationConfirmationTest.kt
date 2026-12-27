@@ -255,6 +255,7 @@ class InvitationConfirmationTest {
 
     @Test
     fun onlyARemovedMemberClosesTheirProfile() = withModel { model, _ ->
+        model.onProfileOpened(memberId = "alex")
         model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.PROMOTE)
         model.onConfirm()
         runCurrent()
@@ -263,8 +264,18 @@ class InvitationConfirmationTest {
         model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.REMOVE)
         model.onConfirm()
         runCurrent()
-        assertEquals(RedirectTo.MemberRemoved(memberId = "alex"), model.state.value.redirectTo)
+        assertEquals(RedirectTo.MemberRemoved, model.state.value.redirectTo)
         model.onRedirectHandled()
+        assertNull(model.state.value.redirectTo)
+    }
+
+    @Test
+    fun removingSomebodyDoesNotCloseTheProfileOpenedMeanwhile() = withModel { model, _ ->
+        model.onProfileOpened(memberId = "alex")
+        model.onMemberAction(memberId = "alex", action = HouseholdMemberActionDomain.REMOVE)
+        model.onConfirm()
+        model.onProfileOpened(memberId = "sam")
+        runCurrent()
         assertNull(model.state.value.redirectTo)
     }
 
@@ -274,8 +285,11 @@ class InvitationConfirmationTest {
         source.snapshot.value = AppResult.Failure(CommonError.NoConnection())
         runCurrent()
         assertNotNull(model.state.value.loadError)
+        source.tellsChanges = false
         source.snapshot.value = loaded
-        model.onProfileOpened()
+        runCurrent()
+        assertNotNull(model.state.value.loadError)
+        model.onProfileOpened(memberId = "alex")
         advanceTimeBy(350)
         runCurrent()
         assertNull(model.state.value.loadError)

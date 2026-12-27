@@ -27,7 +27,7 @@ internal fun MemberProfilePage(
     }
     val state by detailsViewModel.state.platformCollectAsStateOnStart()
     val member = state.memberRows.firstOrNull { it.id == memberId && it.canManage }
-    LaunchedEffect(detailsViewModel) { detailsViewModel.onProfileOpened() }
+    LaunchedEffect(memberId) { detailsViewModel.onProfileOpened(memberId = memberId) }
     FlowScaffold(
         title = "",
         onBack = onBack,
@@ -55,7 +55,6 @@ internal fun MemberProfilePage(
     HouseholdConfirmation(viewModel = detailsViewModel)
     BusyNavigationGuard(busy = state.busy)
     HandleRedirects(
-        memberId = memberId,
         redirectTo = state.redirectTo,
         onBack = onBack,
         onHandled = detailsViewModel::onRedirectHandled,
@@ -64,7 +63,6 @@ internal fun MemberProfilePage(
 
 @Composable
 private fun HandleRedirects(
-    memberId: String,
     redirectTo: HouseholdDetailsHostViewModelContract.RedirectTo?,
     onBack: () -> Unit,
     onHandled: () -> Unit,
@@ -73,9 +71,7 @@ private fun HandleRedirects(
         val destination = redirectTo ?: return@LaunchedEffect
         onHandled()
         when (destination) {
-            // The person can have been left for somebody else while they were being removed.
-            is HouseholdDetailsHostViewModelContract.RedirectTo.MemberRemoved ->
-                if (destination.memberId == memberId) onBack()
+            HouseholdDetailsHostViewModelContract.RedirectTo.MemberRemoved -> onBack()
         }
     }
 }

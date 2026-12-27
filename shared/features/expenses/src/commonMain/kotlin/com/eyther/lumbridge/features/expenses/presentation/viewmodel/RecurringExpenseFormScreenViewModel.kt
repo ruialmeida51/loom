@@ -257,8 +257,16 @@ class RecurringExpenseFormScreenViewModel(
         )
         if (latest !is AppResult.Success) return
         followBill(before = before, after = latest.value.rule)
+        val typed = inputState.value
+        val present = typed.amongMembers(data = latest.value)
+        inputState.value = present
         mutableState.update { oldState ->
             oldState.copy(
+                notice = if (present != typed) {
+                    TextResource.Resource(Res.string.people_left)
+                } else {
+                    oldState.notice
+                },
                 rule = latest.value.rule,
                 actorIsOwner = latest.value.actorIsOwner,
                 account = latest.value.account,
@@ -399,24 +407,26 @@ class RecurringExpenseFormScreenViewModel(
         val draft = savedDraft
             .openOnce(recordId = data.rule.id, isNew = false, initial = initial)
             ?: return
-        val typed = PayingDraft(paidBy = draft.input.paidBy, split = draft.input.split)
-        val people = typed.among(
-            memberIds = data.members.map { it.id }.toSet(),
-            initial = PayingDraft(paidBy = initial.paidBy, split = initial.split),
-        )
-        inputState.value = draft.input.copy(
-            paidBy = people.paidBy,
-            split = people.split,
-        )
+        val present = draft.input.amongMembers(data = data)
+        inputState.value = present
         state.update { oldState ->
             oldState.copy(
-                notice = if (people != typed) {
+                notice = if (present != draft.input) {
                     TextResource.Resource(Res.string.people_left)
                 } else {
                     draft.notice
                 },
             )
         }
+    }
+
+    /** Without anybody who left meanwhile, as they can no longer be unticked. */
+    private fun InnerInputState.amongMembers(data: RecurringExpenseFormDomain): InnerInputState {
+        val people = PayingDraft(paidBy = paidBy, split = split).among(
+            memberIds = data.members.map { it.id }.toSet(),
+            initial = PayingDraft(paidBy = data.rule.paidBy, split = data.rule.split),
+        )
+        return copy(paidBy = people.paidBy, split = people.split)
     }
 
     private fun RecurringExpenseDomain.toInput(currency: String): InnerInputState =

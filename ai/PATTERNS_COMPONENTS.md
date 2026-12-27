@@ -21,6 +21,7 @@ Adapted from Plannot `ai/PATTERNS_COMPONENTS.md`; [design language](../docs/desi
 | Refresh preserving focus/geometry | core RefreshSkeletonContent; Home scopes it per section |
 | Illustrated empty state | core DrawnEmptyState with a LoomDrawing. Feature-owned copy |
 | Drawings and the little house | core Drawing, HouseScene and SceneBanner; restingSky when the scene says nothing about the time |
+| People | household MemberPickerRow for one person, MemberTickRow for several |
 | Calendar | core CalendarStrip with its week and month; date picker dialogs take loomDatePickerColors |
 | How much of an amount is there | core AmountBar |
 | A quiet line of explanation | core QuietNote; ToneNotice when it needs a soft colour |

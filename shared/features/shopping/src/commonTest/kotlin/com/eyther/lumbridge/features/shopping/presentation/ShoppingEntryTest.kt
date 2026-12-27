@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.features.shopping.presentation
 
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
@@ -1304,6 +1303,7 @@ class ShoppingEntryTest {
         runCurrent()
         viewModel.onSaveOpenItem()
         runCurrent()
+        source.tellsChanges = false
         source.snapshot.value = AppResult.Success(
             seeded.copy(items = seeded.items.map { it.copy(name = "Oat milk", version = 2) }),
         )
@@ -1321,6 +1321,45 @@ class ShoppingEntryTest {
         assertEquals("Oat milk", saved.name)
         assertEquals("2 l", saved.quantity)
         assertEquals(2, saved.version)
+    }
+
+    @Test
+    fun anItemSomebodyElseDeletedClosesItsSheetAndSaysSo() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onOpenItem(seeded.items.single())
+        viewModel.onQuantityChanged("2 l")
+        runCurrent()
+        viewModel.onSaveOpenItem()
+        runCurrent()
+        source.tellsChanges = false
+        source.snapshot.value = AppResult.Success(seeded.copy(items = emptyList()))
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertNull(viewModel.state.value.openItemDraft)
+        assertNull(viewModel.state.value.formError)
+        assertNotNull(viewModel.state.value.error)
+    }
+
+    @Test
+    fun aRenameThatCouldNotBeSavedStaysInTheSheet() = shopping { source, viewModel ->
+        val seeded = source.seedOrderedItems("milk")
+        runCurrent()
+        source.deferItemWrites = true
+        viewModel.onStartEditing(seeded.items.single())
+        viewModel.onEditingNameChanged("Oat milk")
+        runCurrent()
+        viewModel.onOpenItem(seeded.items.single())
+        runCurrent()
+        source.tellsChanges = false
+        source.snapshot.value = AppResult.Success(
+            seeded.copy(items = seeded.items.map { it.copy(quantity = "2 l", version = 2) }),
+        )
+        source.itemWrites.getValue("milk").complete(AppResult.Failure(ShoppingError.ItemChanged()))
+        runCurrent()
+        assertEquals("Oat milk", viewModel.state.value.name)
+        assertEquals("2 l", viewModel.state.value.quantity)
     }
 
     @Test

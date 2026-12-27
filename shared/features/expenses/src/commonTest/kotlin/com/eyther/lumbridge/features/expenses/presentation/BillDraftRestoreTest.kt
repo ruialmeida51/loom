@@ -155,6 +155,26 @@ class BillDraftRestoreTest {
     }
 
     @Test
+    fun somebodyWhoLeftTheBillMeanwhileIsNoLongerInTheTypedSplit() = draftTest {
+        source.rule = source.rule.copy(
+            shares = mapOf("you" to 1000L, "alex" to 1000L, "guest" to 1000L),
+        )
+        val form = open(phone)
+        form.onAmountChanged("40")
+        runCurrent()
+        source.rule = source.rule.copy(
+            shares = mapOf("you" to 1500L, "alex" to 1500L),
+            version = 8,
+        )
+        source.saveResult = AppResult.Failure(RecurringExpenseError.Changed())
+        form.onSave()
+        runCurrent()
+        assertEquals("40", form.state.value.amount)
+        assertEquals(setOf("you", "alex"), form.state.value.split.participants)
+        assertNotNull(form.state.value.notice)
+    }
+
+    @Test
     fun aFailedPauseLeavesTheBillAsItWas() = draftTest {
         source.controlResult = AppResult.Failure(CommonError.NoConnection())
         val form = open(phone)

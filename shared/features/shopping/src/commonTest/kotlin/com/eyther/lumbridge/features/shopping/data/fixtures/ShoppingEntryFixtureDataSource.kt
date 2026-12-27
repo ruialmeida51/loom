@@ -12,12 +12,16 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.yield
 
 class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     var removalError: AppError? = null
     var listError: AppError? = null
     val removals = mutableListOf<List<ShoppingItemDomain>>()
+    var tellsChanges: Boolean = true // Off, a change shows only after loading again.
     var deferItemWrites: Boolean = false
     val itemWrites = mutableMapOf<String, CompletableDeferred<AppResult<ShoppingItemDomain>>>()
     val requests = mutableListOf<List<ShoppingItemDomain>>()
@@ -39,7 +43,10 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
             ),
         )
 
-    override fun stream(): Flow<AppResult<ShoppingSnapshotDomain>> = snapshot
+    override fun stream(): Flow<AppResult<ShoppingSnapshotDomain>> = flow {
+        emit(snapshot.value)
+        emitAll(snapshot.filter { tellsChanges })
+    }
 
     override suspend fun addItems(
         items: List<ShoppingItemDomain>,

@@ -33,6 +33,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUse
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.basket_cleared
+import com.eyther.lumbridge.features.shopping.generated.resources.error_item_not_found
 import com.eyther.lumbridge.features.shopping.generated.resources.favorite_updated
 import com.eyther.lumbridge.features.shopping.generated.resources.item_moved
 import com.eyther.lumbridge.features.shopping.generated.resources.item_removed
@@ -201,6 +202,7 @@ class ShoppingScreenViewModel(
                                 selectedListId = result.value.resolveActiveListId(selectedListId),
                                 loadError = null,
                             )
+                                .withoutVanishedItem()
 
                         is AppResult.Failure ->
                             copy(
@@ -1000,11 +1002,12 @@ class ShoppingScreenViewModel(
         } else {
             ""
         }
+        // From before the name is saved, so that one counts as typed.
+        openedItem = state.value.snapshot.items.firstOrNull { it.id == item.id }
         commitEditing()
         submitDraft(continueBelow = false)
         // The row may still hold the item from before its name was saved.
         val current = state.value.snapshot.items.firstOrNull { it.id == item.id } ?: return
-        openedItem = current
         inputState.update { oldState ->
             oldState.copy(
                 name = renamed.ifEmpty { current.name },
@@ -1207,6 +1210,7 @@ class ShoppingScreenViewModel(
                         )
                 }
             }
+            if (result is AppResult.Failure) reloadIfOutdated(error = result.error)
         }
     }
 
@@ -1603,6 +1607,18 @@ class ShoppingScreenViewModel(
         }
     }
 }
+
+/** A sheet that could not save an item somebody else deleted has nothing left to show. */
+private fun ShoppingState.withoutVanishedItem(): ShoppingState =
+    if (openItemId == null || formError == null || snapshot.items.any { it.id == openItemId }) {
+        this
+    } else {
+        copy(
+            openItemId = null,
+            formError = null,
+            error = TextResource.Resource(Res.string.error_item_not_found),
+        )
+    }
 
 /** Tells what went wrong where it was asked for: the confirmation, the sheet or the page. */
 private fun ShoppingState.withItemError(
