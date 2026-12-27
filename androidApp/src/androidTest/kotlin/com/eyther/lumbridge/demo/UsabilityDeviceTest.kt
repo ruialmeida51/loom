@@ -378,13 +378,14 @@ class UsabilityDeviceTest {
         }
         compose.onNodeWithText("All news").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithTag("manage_feeds").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("feed_menu").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("manage_feeds").performClick()
+        compose.onNodeWithTag("feed_menu").performClick()
+        compose.onNodeWithText("News sources").performClick()
         awaitDestination(tag = "feed_subscriptions")
         pressSystemBack()
-        awaitDestination(tag = "manage_feeds")
-        compose.onNodeWithTag("manage_feeds").assertIsDisplayed()
+        awaitDestination(tag = "feed_menu")
+        compose.onNodeWithTag("feed_menu").assertIsDisplayed()
         pressSystemBack()
         awaitDestination(tag = "home_content")
     }

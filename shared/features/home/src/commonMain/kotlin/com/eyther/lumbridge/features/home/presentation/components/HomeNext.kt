@@ -211,7 +211,7 @@ private fun NextRow(
             .testTag(tag)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = NextRowHeight)
-            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.medium),
+            .padding(horizontal = LoomSpacing.content, vertical = LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     ) {

@@ -265,7 +265,8 @@ class FeedSubscriptionsScreenViewModel(
                             busy = false,
                             busyId = null,
                             removing = null,
-                            error = result.error.toFeedTextResource(),
+                            // The source's sheet is still open, over the page's own messages.
+                            formError = result.error.toFeedTextResource(),
                         )
                 }
             }

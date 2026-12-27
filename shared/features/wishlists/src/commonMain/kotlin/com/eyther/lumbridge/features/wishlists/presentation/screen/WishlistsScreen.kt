@@ -25,7 +25,8 @@ import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.ToneCard
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
+import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.calendarDateText
 import com.eyther.lumbridge.core.presentation.resources.calendarMonthText
@@ -355,16 +356,25 @@ private fun BirthdaysSection(
         title = stringResource(Res.string.wish_birthdays),
     ) {
         GroupedSurface {
-            ChoiceRow(
+            // The answers are too long to stand beside the title.
+            MenuRow(
                 title = stringResource(Res.string.wish_remind_me),
                 tag = "birthday_reminder",
+                description = reminder.text(),
                 glyph = Glyph.BELL,
-                choices = BirthdayReminderDomain.entries,
-                selected = reminder,
-                label = { choice -> choice.text() },
                 enabled = !busy,
-                onSelected = onReminder,
-            )
+            ) { onDismiss ->
+                BirthdayReminderDomain.entries.forEach { choice ->
+                    LoomMenuItem(
+                        text = choice.text(),
+                        selected = choice == reminder,
+                        onClick = {
+                            onDismiss()
+                            onReminder(choice)
+                        },
+                    )
+                }
+            }
             LoomDivider()
             SwitchRow(
                 modifier = Modifier.testTag("my_birthday"),

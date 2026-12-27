@@ -62,6 +62,24 @@ class MealDraftRestoreTest {
         }
     }
 
+    @Test
+    fun ingredientsAreSavedInTheOrderTheyWereDraggedTo() = runTest {
+        withForm(meals = emptyList(), savedStateHandle = phone) { viewModel ->
+            viewModel.onNameChanged("Fish stew")
+            viewModel.onAddIngredient()
+            runCurrent()
+            val (first, second) = viewModel.state.value.ingredients
+            viewModel.onIngredientChanged(first.copy(name = "Hake"))
+            viewModel.onIngredientChanged(second.copy(name = "Potatoes"))
+            runCurrent()
+            viewModel.onIngredientsReordered(ids = listOf(second.id, first.id))
+            runCurrent()
+            viewModel.onSave()
+            runCurrent()
+        }
+        assertEquals(listOf("Potatoes", "Hake"), sent?.ingredients?.map { it.name })
+    }
+
     private suspend fun TestScope.withForm(
         meals: List<MealDomain>,
         savedStateHandle: SavedStateHandle,
