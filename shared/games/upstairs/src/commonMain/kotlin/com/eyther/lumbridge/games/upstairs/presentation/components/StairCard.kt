@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.climb.canComplain

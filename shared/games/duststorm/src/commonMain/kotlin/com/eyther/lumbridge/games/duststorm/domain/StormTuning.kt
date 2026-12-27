@@ -3,7 +3,9 @@ package com.eyther.lumbridge.games.duststorm.domain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormBossDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormCompanyDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormKindDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
+import com.eyther.lumbridge.games.duststorm.domain.night.StormRules
 import kotlin.math.pow
 
 /**
@@ -12,51 +14,76 @@ import kotlin.math.pow
  */
 object StormTuning {
     const val DAWN = 600f
-    const val MOST_WEAPONS = 5
-    const val MOST_ITEMS = 5
+    const val MOST_WEAPONS = 6
+    const val MOST_ITEMS = 6
     const val LAST_LEVEL = 5
     const val PICKS = 3
-
-    const val MOST_FOES = 180
-    const val MOST_FOES_ENDLESS = 220
-    const val MOST_SHOTS = 140
-    const val MOST_CRUMBS = 150
-
-    const val PIP_SECONDS = 200f
-    const val DUCKS_CLEARED = 400f
-    const val MARBLES_CHESTS = 2f
-
+    const val MOST_FOES = 230
+    const val MOST_FOES_ENDLESS = 280
+    const val MOST_SHOTS = 170
+    const val MOST_CRUMBS = 160
     const val SAFE_AFTER_HIT = 0.55f
     const val SAFE_AFTER_FALL = 3f
     const val COMBO_SECONDS = 2.2f
     const val COMBO_GIFT = 100
     const val COMBO_SHOWN = 15
     const val HERO_RADIUS = 11f
-    const val BUTTON_CHANCE = 0.045f
-    const val CROWN_SECONDS = 70f
-    const val CROWN_SECONDS_ENDLESS = 42f
-    const val GIFT_SECONDS = 15f
-    const val FIRST_GIFT = 8f
+    const val BUTTON_CHANCE = 0.035f
     const val BOSS_BUTTONS = 25
     const val DAWN_BUTTONS = 100
     const val SKIP_BUTTONS = 5
     const val CHEST_BUTTONS = 10
+    const val PURSE_BUTTONS = 10
     const val BISCUIT_PICK = 40
     const val BISCUIT_LIFE = 35
+    const val CLOCK_SECONDS = 6f
+    const val CHILLI_SECONDS = 8f
     const val FIRST_SWAPS = 2
+    const val FIRST_REFUSALS = 1
     const val CROWNED_LIFE = 16
     const val CROWNED_SIZE = 1.8f
+    const val BOX_SECONDS = 7f
+    const val MOST_BOXES = 6
+    const val BOX_LOOKS = 3
+    const val FIRST_HERD = 75f
+    const val RINGS_FROM = 2.5f
+    const val RING = 26
+    const val RUNNER_SECONDS = 7f
+    const val WALL_SECONDS = 13f
+    const val SPITS = 12
+    const val SPIT_SECONDS = 4f
+    const val BURST_REACH = 48f
+
+    // What it takes to find things.
+    const val PIP_SECONDS = 200f
+    const val DUCKS_CLEARED = 400f
+    const val MARBLES_CHESTS = 2f
+    const val KITCHEN_SECONDS = 300f
+    const val IDEAS_LEVEL = 18f
+    const val HANGER_BOXES = 40f
+    const val ROOM_SECONDS = 240f
+    const val ALARM_LEVEL = 30f
+    const val FATIMA_CLEARED = 5_000f
+    const val NUMBER_SIX_EVOLVED = 5f
 
     private const val MINUTE = 60f
     private const val COMPANY_SECONDS = 150f
+    private const val CROWN_SECONDS = 70f
+    private const val CROWN_SECONDS_ENDLESS = 42f
 
+    // The crowd comes in waves, and gives a little time to breathe in between.
+    private const val WAVE_SECONDS = 25f
+    private val waves = listOf(0.8f, 1f, 1.3f, 1f)
     val bossTimes: List<Float> = listOf(180f, 360f, DAWN)
+    val ideaTimes: List<Float> = listOf(0f, 200f, 400f)
 
     fun life(kind: StormKindDomain): Float = when (kind) {
         StormKindDomain.SLOW -> 12f
         StormKindDomain.QUICK -> 9f
         StormKindDomain.HEAVY -> 46f
         StormKindDomain.ZIGZAG -> 15f
+        StormKindDomain.RUNNER -> 6f
+        StormKindDomain.WALL -> 26f
     }
 
     fun speed(kind: StormKindDomain): Float = when (kind) {
@@ -64,22 +91,27 @@ object StormTuning {
         StormKindDomain.QUICK -> 78f
         StormKindDomain.HEAVY -> 36f
         StormKindDomain.ZIGZAG -> 100f
+        StormKindDomain.RUNNER -> 165f
+        StormKindDomain.WALL -> 13f
     }
 
     fun radius(kind: StormKindDomain): Float = when (kind) {
-        StormKindDomain.SLOW, StormKindDomain.QUICK -> 12f
+        StormKindDomain.SLOW, StormKindDomain.QUICK, StormKindDomain.WALL -> 12f
         StormKindDomain.HEAVY -> 15f
-        StormKindDomain.ZIGZAG -> 10f
+        StormKindDomain.ZIGZAG, StormKindDomain.RUNNER -> 10f
     }
 
     fun harm(kind: StormKindDomain): Float = when (kind) {
-        StormKindDomain.SLOW, StormKindDomain.ZIGZAG -> 8f
-        StormKindDomain.QUICK -> 7f
+        StormKindDomain.SLOW, StormKindDomain.ZIGZAG, StormKindDomain.WALL -> 8f
+        StormKindDomain.QUICK, StormKindDomain.RUNNER -> 7f
         StormKindDomain.HEAVY -> 14f
     }
 
     fun crumbs(kind: StormKindDomain): Int = when (kind) {
-        StormKindDomain.SLOW, StormKindDomain.QUICK -> 1
+        StormKindDomain.SLOW,
+        StormKindDomain.QUICK,
+        StormKindDomain.RUNNER,
+        StormKindDomain.WALL -> 1
         StormKindDomain.HEAVY -> 3
         StormKindDomain.ZIGZAG -> 2
     }
@@ -88,6 +120,9 @@ object StormTuning {
         StormBossDomain.BIG_BUN -> 560f
         StormBossDomain.LEFT_SOCK -> 930f
         StormBossDomain.DUKE -> 1610f
+        StormBossDomain.FRIDGE -> 2000f
+        StormBossDomain.WARDROBE -> 2300f
+        StormBossDomain.GNOME -> 2500f
     }
 
     /** Who turns up. Each new kind comes some time after the one before. */
@@ -99,12 +134,12 @@ object StormTuning {
     }
 
     /** After dawn everybody stays for the party. */
-    fun company(seconds: Float, roll: Float): StormCompanyDomain {
-        val entries = StormCompanyDomain.entries
-        return if (seconds >= DAWN) {
-            entries[(roll * entries.size).toInt()]
+    fun company(night: StormNightDomain, roll: Float): StormCompanyDomain {
+        val companies = night.room.companies
+        return if (night.seconds >= DAWN) {
+            companies[(roll * companies.size).toInt()]
         } else {
-            entries[(seconds / COMPANY_SECONDS).toInt()]
+            companies[(night.seconds / COMPANY_SECONDS).toInt()]
         }
     }
 
@@ -122,18 +157,53 @@ object StormTuning {
 
     fun harmAdded(seconds: Float): Float = seconds / MINUTE * 1.9f
 
-    fun crowd(night: StormNightDomain): Int = (12 + night.seconds / MINUTE * 19).toInt()
-        .coerceAtMost(mostFoes(night))
+    fun burstHarm(seconds: Float): Float = 14 * toughness(seconds)
+
+    fun crowd(night: StormNightDomain): Int {
+        val wave = waves[(night.seconds / WAVE_SECONDS).toInt() % waves.size]
+        return ((13 + night.seconds / MINUTE * 23) * wave).toInt().coerceAtMost(mostFoes(night))
+    }
 
     fun mostFoes(night: StormNightDomain): Int =
         if (night.endless) MOST_FOES_ENDLESS else MOST_FOES
 
+    fun crownWait(night: StormNightDomain): Float =
+        if (night.endless) CROWN_SECONDS_ENDLESS else CROWN_SECONDS
+
+    fun herdWait(night: StormNightDomain): Float = if (night.endless) 28f else 48f
+
+    fun stampede(seconds: Float): Int = (14 + seconds / MINUTE * 2.4f).toInt().coerceAtMost(45)
+
+    /** What a combo leaves behind. */
+    fun gift(roll: Float): StormLootDomain = when {
+        roll < 0.35f -> StormLootDomain.BISCUIT
+        roll < 0.6f -> StormLootDomain.MAGNET
+        roll < 0.8f -> StormLootDomain.DUSTER
+        roll < 0.9f -> StormLootDomain.CLOCK
+        else -> StormLootDomain.CHILLI
+    }
+
+    /** What is in a box. Mostly a button, as in any drawer. */
+    fun inBox(roll: Float): StormLootDomain = when {
+        roll < 0.45f -> StormLootDomain.BUTTON
+        roll < 0.57f -> StormLootDomain.PURSE
+        roll < 0.75f -> StormLootDomain.BISCUIT
+        roll < 0.83f -> StormLootDomain.MAGNET
+        roll < 0.9f -> StormLootDomain.DUSTER
+        roll < 0.95f -> StormLootDomain.CLOCK
+        else -> StormLootDomain.CHILLI
+    }
+
     /** Crumbs it takes to leave [level] behind. */
     fun crumbsFor(level: Int): Float =
-        5 + level * 6.5f + level * level * 0.8f + (level - 22).coerceAtLeast(0) * level * 1.6f
+        5 + level * 6.5f + level * level * 1.6f + (level - 22).coerceAtLeast(0) * level * 4f
 
     /** Later crumbs are worth more, or levels would stop coming. */
     fun crumbWorth(seconds: Float): Int = 1 + (seconds / 240).toInt()
 
-    fun pay(night: StormNightDomain): Int = night.buttons + (night.seconds / 6).toInt()
+    /** Buttons for a night: what was found, and something for every second of it. */
+    fun pay(night: StormNightDomain): Int {
+        val worth = night.room.pay * if (night.wild) StormRules.WILD_PAY else 1f
+        return night.buttons + (night.seconds / 6 * worth).toInt()
+    }
 }

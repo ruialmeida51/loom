@@ -1,4 +1,4 @@
-package com.eyther.lumbridge.games.upstairs.presentation.components
+package com.eyther.lumbridge.games.common.presentation.sprites
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -6,16 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 
 /**
- * One of the game's drawings, as large as it fits.
+ * A drawing of a sheet on a page, as large as it fits.
  *
  * @param hidden only its outline can be made out.
  */
 @Composable
-internal fun PixelPicture(
+fun PixelPicture(
     name: String,
     sprites: PixelSheet,
     modifier: Modifier = Modifier,

@@ -9,13 +9,14 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.cleared
 import com.eyther.lumbridge.games.duststorm.generated.resources.evolved
+import com.eyther.lumbridge.games.duststorm.generated.resources.idea_tag
 import com.eyther.lumbridge.games.duststorm.generated.resources.lasted
 import com.eyther.lumbridge.games.duststorm.generated.resources.paused
 import com.eyther.lumbridge.games.duststorm.generated.resources.paused_text
@@ -25,6 +26,8 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.stop_here
 import com.eyther.lumbridge.games.duststorm.generated.resources.walks_alone
 import com.eyther.lumbridge.games.duststorm.generated.resources.walks_alone_text
 import com.eyther.lumbridge.games.duststorm.generated.resources.wants_tag
+import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
+import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
 import com.eyther.lumbridge.games.duststorm.presentation.text.duration
 import com.eyther.lumbridge.games.duststorm.presentation.text.evolvedText
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
@@ -34,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PausePage(
     tonight: StormNightDomain,
     walksAlone: Boolean,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onWalksAlone: (walksAlone: Boolean) -> Unit,
     onResume: () -> Unit,
     onLeave: () -> Unit,
@@ -73,6 +76,22 @@ internal fun PausePage(
                 picture = {
                     WeaponPicture(sprites = sprites, weapon = weapon, evolved = arm.evolved)
                 },
+            )
+        }
+        for ((item, count) in tonight.items) {
+            StormRow(
+                title = stringResource(item.nameText),
+                text = stringResource(item.doesText),
+                pips = count to item.most,
+                picture = { StormPicture(sprites = sprites, name = item.sprite) },
+            )
+        }
+        for (idea in tonight.ideas) {
+            StormRow(
+                title = stringResource(idea.nameText),
+                text = stringResource(idea.doesText),
+                tag = stringResource(Res.string.idea_tag),
+                picture = { StormPicture(sprites = sprites, name = idea.sprite) },
             )
         }
         LoomCard(contentPadding = PaddingValues()) {

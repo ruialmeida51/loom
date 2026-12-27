@@ -11,7 +11,7 @@ private const val KNOWN_WEAPON = 3f
 private const val NEW_WEAPON = 2f
 private const val KNOWN_ITEM = 2f
 private const val WANTED_ITEM = 3f
-private const val NEW_ITEM = 1.4f
+private const val NEW_ITEM = 1.1f
 
 /**
  * Decides what is offered.
@@ -22,7 +22,7 @@ internal class StormBag(private val weapons: List<StormWeaponDomain>, private va
 
     /** Never the same thing twice, and always enough to choose from. */
     fun deal(night: StormNightDomain, count: Int = StormTuning.PICKS): List<StormPickDomain> {
-        val pool = pool(night).toMutableList()
+        val pool = pool(night).filter { (pick) -> pick !in night.refused }.toMutableList()
         val picks = buildList {
             while (size < count && pool.isNotEmpty()) {
                 var roll = dice.roll() * pool.sumOf { it.second.toDouble() }.toFloat()

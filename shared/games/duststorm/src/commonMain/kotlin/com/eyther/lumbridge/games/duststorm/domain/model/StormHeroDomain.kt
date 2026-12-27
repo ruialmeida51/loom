@@ -5,4 +5,8 @@ enum class StormHeroDomain(val weapon: StormWeaponDomain) {
     PIP(StormWeaponDomain.STEAM),
     WICK(StormWeaponDomain.LIGHT),
     BRAM(StormWeaponDomain.BROOM),
+    FATIMA(StormWeaponDomain.FORKS),
+    NUMBER_SIX(StormWeaponDomain.TORCH),
+    DUKE(StormWeaponDomain.CUSHION),
+    LANDLORD(StormWeaponDomain.HANGER),
 }

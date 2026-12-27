@@ -2,7 +2,9 @@ package com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +13,11 @@ abstract class StormHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<StormState>
 
     abstract fun onHero(hero: StormHeroDomain)
+
+    abstract fun onRoom(room: StormRoomDomain)
+
+    /** Everybody is quicker, in a room that has seen the dawn. */
+    abstract fun onWild(wild: Boolean)
 
     abstract fun onBright(bright: Boolean)
 
@@ -35,9 +42,14 @@ abstract class StormHostViewModelContract : LoomViewModel() {
      */
     abstract fun onNightHidden(leaving: Boolean)
 
+    abstract fun onIdea(idea: StormIdeaDomain)
+
     abstract fun onPick(pick: StormPickDomain)
 
     abstract fun onSwapPicks()
+
+    /** [pick] is not offered again tonight. */
+    abstract fun onRefuse(pick: StormPickDomain)
 
     abstract fun onSkipPicks()
 

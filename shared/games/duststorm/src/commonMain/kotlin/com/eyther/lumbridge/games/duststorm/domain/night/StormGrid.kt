@@ -4,7 +4,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 
 private const val SIDE = 48f
-private const val WIDEST_FOE = 20f
+private const val WIDEST_FOE = 34f
 private const val ROW = 4096
 
 /** Finds who is near without asking everybody. */

@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain

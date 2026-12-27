@@ -1,10 +1,11 @@
 package com.eyther.lumbridge.games.duststorm.presentation.components
 
 import androidx.compose.runtime.Composable
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
+import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
 import org.jetbrains.compose.resources.stringResource
 
@@ -13,7 +14,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ShortPickRow(
     pick: StormPickDomain,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
 ) {
     when (pick) {
         is StormPickDomain.Weapon -> StormRow(
@@ -24,7 +25,7 @@ internal fun ShortPickRow(
         is StormPickDomain.Item -> StormRow(
             title = stringResource(pick.item.nameText),
             pips = tonight.item(pick.item) to pick.item.most,
-            picture = { ItemPicture(sprites = sprites, item = pick.item) },
+            picture = { StormPicture(sprites = sprites, name = pick.item.sprite) },
         )
         is StormPickDomain.Evolve,
         is StormPickDomain.Polish,

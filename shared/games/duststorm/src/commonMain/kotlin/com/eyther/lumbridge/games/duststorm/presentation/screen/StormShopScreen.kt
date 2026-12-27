@@ -17,7 +17,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
@@ -25,7 +25,9 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.full
 import com.eyther.lumbridge.games.duststorm.generated.resources.shop
 import com.eyther.lumbridge.games.duststorm.generated.resources.shop_text
 import com.eyther.lumbridge.games.duststorm.generated.resources.take_back
+import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
 import com.eyther.lumbridge.games.duststorm.presentation.components.ButtonCount
+import com.eyther.lumbridge.games.duststorm.presentation.components.StormPicture
 import com.eyther.lumbridge.games.duststorm.presentation.components.StormRow
 import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
 import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
@@ -48,7 +50,7 @@ fun StormShopScreen(viewModel: StormHostViewModelContract, onBack: () -> Unit) {
 @Composable
 private fun StormShopInnerScreen(
     save: StormSaveDomain?,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onUpgrade: (upgrade: StormUpgradeDomain) -> Unit,
     onTakenBack: () -> Unit,
@@ -103,7 +105,7 @@ private fun StormShopInnerScreen(
 private fun UpgradeRow(
     upgrade: StormUpgradeDomain,
     save: StormSaveDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onUpgrade: () -> Unit,
 ) {
     val cost = save.cost(upgrade)
@@ -113,6 +115,7 @@ private fun UpgradeRow(
         pips = save.upgrade(upgrade) to upgrade.most,
         enabled = cost != null && cost <= save.buttons,
         onClick = onUpgrade,
+        picture = { StormPicture(sprites = sprites, name = upgrade.sprite) },
         trailing = {
             if (cost == null) {
                 Text(

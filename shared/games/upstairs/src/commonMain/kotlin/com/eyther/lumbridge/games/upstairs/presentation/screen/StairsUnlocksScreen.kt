@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
@@ -17,7 +18,6 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.gave_up_text
 import com.eyther.lumbridge.games.upstairs.generated.resources.part_done
 import com.eyther.lumbridge.games.upstairs.generated.resources.yours
 import com.eyther.lumbridge.games.upstairs.presentation.board.picture
-import com.eyther.lumbridge.games.upstairs.presentation.components.PixelPicture
 import com.eyther.lumbridge.games.upstairs.presentation.text.charmDoes
 import com.eyther.lumbridge.games.upstairs.presentation.text.goalText
 import com.eyther.lumbridge.games.upstairs.presentation.text.unlockName

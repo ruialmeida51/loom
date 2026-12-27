@@ -13,4 +13,11 @@ enum class StormWeaponDomain(val mate: StormItemDomain) {
     DUCKS(StormItemDomain.SLIPPERS),
     MARBLES(StormItemDomain.LUCKY_BUTTON),
     TOAST(StormItemDomain.HONEY),
+    FORKS(StormItemDomain.RUBBER_BAND),
+    HANGER(StormItemDomain.POCKETS),
+    PUDDLE(StormItemDomain.COFFEE),
+    ROBOT(StormItemDomain.PIGGY_BANK),
+    CUSHION(StormItemDomain.CARDIGAN),
+    ALARM(StormItemDomain.DOORBELL),
+    TORCH(StormItemDomain.BATTERY),
 }

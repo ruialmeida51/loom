@@ -17,8 +17,9 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.board.rememberDriftSeconds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
+import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
@@ -26,6 +27,7 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.chest_close
 import com.eyther.lumbridge.games.duststorm.generated.resources.chest_many
 import com.eyther.lumbridge.games.duststorm.generated.resources.chest_one
 import com.eyther.lumbridge.games.duststorm.generated.resources.show_all
+import com.eyther.lumbridge.games.duststorm.presentation.board.CHEST_OPEN_SPRITE
 import com.eyther.lumbridge.games.duststorm.presentation.board.NightCream
 import com.eyther.lumbridge.games.duststorm.presentation.board.NightGold
 import com.eyther.lumbridge.games.duststorm.presentation.board.drawRays
@@ -47,7 +49,7 @@ private val ChestPlace = Offset(x = 195f, y = -20f)
 internal fun ChestPage(
     things: List<StormPickDomain>,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onClosed: () -> Unit,
 ) {
     var shown by remember(things) { mutableIntStateOf(0) }
@@ -102,7 +104,7 @@ internal fun ChestPage(
 }
 
 @Composable
-private fun ChestPicture(open: Boolean, sprites: SpriteSheet, modifier: Modifier = Modifier) {
+private fun ChestPicture(open: Boolean, sprites: PixelSheet, modifier: Modifier = Modifier) {
     val drift = rememberDriftSeconds()
     BoardPicture(modifier = modifier, playArea = ChestArea) {
         val seconds = drift.value
@@ -118,10 +120,11 @@ private fun ChestPicture(open: Boolean, sprites: SpriteSheet, modifier: Modifier
             seconds = -seconds * 3,
             colour = NightCream.copy(alpha = 0.22f),
         )
-        drawSprite(
-            sprite = sprites[if (open) "chest_open" else "chest"],
+        drawPixels(
+            sheet = sprites,
+            sprite = sprites[if (open) CHEST_OPEN_SPRITE else StormLootDomain.CHEST.sprite],
             at = ChestPlace + Offset(x = if (open) 0f else sin(seconds * 60) * 3 * seconds, y = 0f),
-            scale = 2.1f,
+            scale = 3.4f,
         )
     }
 }

@@ -2,9 +2,10 @@ package com.eyther.lumbridge.games.duststorm.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -20,6 +21,9 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.ripe_tag
 import com.eyther.lumbridge.games.duststorm.generated.resources.ten_buttons
 import com.eyther.lumbridge.games.duststorm.generated.resources.ten_buttons_does
 import com.eyther.lumbridge.games.duststorm.generated.resources.wants_tag
+import com.eyther.lumbridge.games.duststorm.presentation.board.BUTTON_SPRITE
+import com.eyther.lumbridge.games.duststorm.presentation.board.POLISH_SPRITE
+import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
 import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
 import com.eyther.lumbridge.games.duststorm.presentation.text.evolvedStory
 import com.eyther.lumbridge.games.duststorm.presentation.text.evolvedText
@@ -36,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PickRow(
     pick: StormPickDomain,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     modifier: Modifier = Modifier,
     offered: Boolean = true,
     onClick: (() -> Unit)? = null,
@@ -72,21 +76,21 @@ internal fun PickRow(
             title = stringResource(Res.string.polish),
             text = stringResource(Res.string.polish_does),
             onClick = onClick,
-            picture = { StormPicture(sprites = sprites, name = "item_polish") },
+            picture = { StormPicture(sprites = sprites, name = POLISH_SPRITE) },
         )
         is StormPickDomain.Biscuit -> StormRow(
             modifier = modifier,
             title = stringResource(Res.string.biscuit),
             text = stringResource(Res.string.biscuit_does),
             onClick = onClick,
-            picture = { StormPicture(sprites = sprites, name = "item_biscuit") },
+            picture = { StormPicture(sprites = sprites, name = StormLootDomain.BISCUIT.sprite) },
         )
         is StormPickDomain.Buttons -> StormRow(
             modifier = modifier,
             title = stringResource(Res.string.ten_buttons),
             text = stringResource(Res.string.ten_buttons_does),
             onClick = onClick,
-            picture = { StormPicture(sprites = sprites, name = "button") },
+            picture = { StormPicture(sprites = sprites, name = BUTTON_SPRITE) },
         )
     }
 }
@@ -95,7 +99,7 @@ internal fun PickRow(
 private fun WeaponRow(
     weapon: StormWeaponDomain,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     offered: Boolean,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -122,7 +126,7 @@ private fun WeaponRow(
 private fun ItemRow(
     item: StormItemDomain,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     offered: Boolean,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -140,6 +144,6 @@ private fun ItemRow(
         },
         pips = (if (offered) count + 1 else count) to item.most,
         onClick = onClick,
-        picture = { ItemPicture(sprites = sprites, item = item) },
+        picture = { StormPicture(sprites = sprites, name = item.sprite) },
     )
 }

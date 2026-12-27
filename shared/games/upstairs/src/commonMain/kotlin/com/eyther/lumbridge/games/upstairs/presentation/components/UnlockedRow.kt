@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
 import androidx.compose.runtime.Composable
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain

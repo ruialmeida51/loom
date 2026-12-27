@@ -6,8 +6,8 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.GameCard
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.rememberPixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.card_description
@@ -16,7 +16,7 @@ import com.eyther.lumbridge.games.duststorm.presentation.board.drawCover
 import org.jetbrains.compose.resources.stringResource
 
 private val CardArea = PlayArea(top = 8f, bottom = 184f)
-private const val STORM_SPRITES = "files/sprites/storm.txt"
+private const val STORM_SPRITES = "files/pixels/storm"
 
 /** The way into this game from the Games page. */
 @Composable
@@ -38,5 +38,5 @@ fun DustStormCard(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun rememberStormSprites(): SpriteSheet? =
-    rememberSpriteSheet(file = STORM_SPRITES, read = Res::readBytes)
+internal fun rememberStormSprites(): PixelSheet? =
+    rememberPixelSheet(file = STORM_SPRITES, read = Res::readBytes)

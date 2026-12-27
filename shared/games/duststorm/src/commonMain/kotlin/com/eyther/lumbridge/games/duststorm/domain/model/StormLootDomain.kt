@@ -1,4 +1,9 @@
 package com.eyther.lumbridge.games.duststorm.domain.model
 
-/** What lies on the floor. A magnet pulls every crumb in, and a duster clears the room. */
-enum class StormLootDomain { BUTTON, BISCUIT, MAGNET, DUSTER, CHEST }
+import kotlin.math.floor
+
+/**
+ * What lies on the floor. A magnet pulls every crumb in, a duster clears the room, a clock stops
+ * everybody, and a chilli breathes fire for a while.
+ */
+enum class StormLootDomain { BUTTON, PURSE, BISCUIT, MAGNET, DUSTER, CLOCK, CHILLI, CHEST }

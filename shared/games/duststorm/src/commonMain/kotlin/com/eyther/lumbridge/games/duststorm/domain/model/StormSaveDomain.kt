@@ -6,6 +6,9 @@ import com.eyther.lumbridge.games.duststorm.domain.StormTuning
  * One person's nights.
  *
  * @param longest in seconds.
+ * @param lasted the longest night in each room.
+ * @param level the highest anybody got to in one night.
+ * @param wild everybody is quicker, in a room that has seen the dawn.
  * @param bright a sunny room and friendly dust, for smaller players.
  * @param walksAlone the hero finds their own way, until a finger takes over.
  * @param night the one that was left, to carry on with.
@@ -14,11 +17,16 @@ data class StormSaveDomain(
     val buttons: Int = 60,
     val upgrades: Map<StormUpgradeDomain, Int> = emptyMap(),
     val longest: Float = 0f,
+    val lasted: Map<StormRoomDomain, Float> = emptyMap(),
+    val level: Int = 1,
     val cleared: Int = 0,
+    val boxes: Int = 0,
     val chests: Int = 0,
     val beaten: Set<StormBossDomain> = emptySet(),
     val evolved: Set<StormWeaponDomain> = emptySet(),
     val hero: StormHeroDomain = StormHeroDomain.MOSS,
+    val room: StormRoomDomain = StormRoomDomain.LIVING_ROOM,
+    val wild: Boolean = false,
     val bright: Boolean = false,
     val walksAlone: Boolean = false,
     val night: StormNightDomain? = null,
@@ -52,21 +60,40 @@ data class StormSaveDomain(
     fun after(ended: StormNightDomain): StormSaveDomain = copy(
         buttons = buttons + StormTuning.pay(ended),
         longest = maxOf(longest, ended.seconds),
+        lasted = lasted + (ended.room to maxOf(lastedIn(ended.room), ended.seconds)),
+        level = maxOf(level, ended.level),
         cleared = cleared + ended.cleared,
+        boxes = boxes + ended.boxes,
         chests = chests + ended.chests,
         beaten = beaten + ended.beaten,
         evolved = evolved + ended.evolved,
         night = null,
     )
 
+    fun lastedIn(room: StormRoomDomain): Float = lasted[room] ?: 0f
+
+    /** Somebody saw the sun come up in [room]. From then on it can be wild. */
+    fun hasDawned(room: StormRoomDomain): Boolean = room.bosses.last() in beaten
+
     /** From 0 to 1. */
     fun part(find: StormFindDomain): Float = when (find) {
         StormFindDomain.PIP -> longest / StormTuning.PIP_SECONDS
         StormFindDomain.DUCKS -> cleared / StormTuning.DUCKS_CLEARED
         StormFindDomain.MARBLES -> chests / StormTuning.MARBLES_CHESTS
+        StormFindDomain.KITCHEN -> longest / StormTuning.KITCHEN_SECONDS
+        StormFindDomain.IDEAS -> level / StormTuning.IDEAS_LEVEL
         StormFindDomain.WICK -> evolved.size.toFloat()
-        StormFindDomain.TOAST -> if (StormBossDomain.LEFT_SOCK in beaten) 1f else 0f
-        StormFindDomain.BRAM -> if (StormBossDomain.DUKE in beaten) 1f else 0f
+        StormFindDomain.HANGER -> boxes / StormTuning.HANGER_BOXES
+        StormFindDomain.TOAST -> beaten(StormBossDomain.LEFT_SOCK)
+        StormFindDomain.BRAM, StormFindDomain.ATTIC -> beaten(StormBossDomain.DUKE)
+        StormFindDomain.ROBOT -> lastedIn(StormRoomDomain.KITCHEN) / StormTuning.ROOM_SECONDS
+        StormFindDomain.ALARM -> level / StormTuning.ALARM_LEVEL
+        StormFindDomain.FATIMA -> cleared / StormTuning.FATIMA_CLEARED
+        StormFindDomain.CUSHION -> lastedIn(StormRoomDomain.ATTIC) / StormTuning.ROOM_SECONDS
+        StormFindDomain.NUMBER_SIX -> evolved.size / StormTuning.NUMBER_SIX_EVOLVED
+        StormFindDomain.GARDEN -> beaten(StormBossDomain.FRIDGE)
+        StormFindDomain.DUKE -> beaten(StormBossDomain.WARDROBE)
+        StormFindDomain.LANDLORD -> beaten(StormBossDomain.GNOME)
     }.coerceAtMost(1f)
 
     // Of everything there is to find, the evolved weapons included.
@@ -74,20 +101,11 @@ data class StormSaveDomain(
 
     fun has(find: StormFindDomain): Boolean = part(find) >= 1
 
-    fun has(hero: StormHeroDomain): Boolean = when (hero) {
-        StormHeroDomain.MOSS -> true
-        StormHeroDomain.PIP -> has(StormFindDomain.PIP)
-        StormHeroDomain.WICK -> has(StormFindDomain.WICK)
-        StormHeroDomain.BRAM -> has(StormFindDomain.BRAM)
-    }
+    fun has(hero: StormHeroDomain): Boolean = hero.find?.let(::has) ?: true
 
-    fun has(weapon: StormWeaponDomain): Boolean = when (weapon) {
-        StormWeaponDomain.DUCKS -> has(StormFindDomain.DUCKS)
-        StormWeaponDomain.MARBLES -> has(StormFindDomain.MARBLES)
-        StormWeaponDomain.TOAST -> has(StormFindDomain.TOAST)
-        StormWeaponDomain.SPINES,
-        StormWeaponDomain.STEAM,
-        StormWeaponDomain.LIGHT,
-        StormWeaponDomain.BROOM -> true
-    }
+    fun has(weapon: StormWeaponDomain): Boolean = weapon.find?.let(::has) ?: true
+
+    fun has(room: StormRoomDomain): Boolean = room.find?.let(::has) ?: true
+
+    private fun beaten(boss: StormBossDomain): Float = if (boss in beaten) 1f else 0f
 }

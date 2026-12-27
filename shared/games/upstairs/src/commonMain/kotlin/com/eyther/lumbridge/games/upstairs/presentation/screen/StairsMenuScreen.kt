@@ -14,6 +14,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
@@ -41,7 +42,6 @@ import com.eyther.lumbridge.games.upstairs.presentation.board.picture
 import com.eyther.lumbridge.games.upstairs.presentation.components.Fact
 import com.eyther.lumbridge.games.upstairs.presentation.components.HeroSheet
 import com.eyther.lumbridge.games.upstairs.presentation.components.LeaveClimbDialog
-import com.eyther.lumbridge.games.upstairs.presentation.components.PixelPicture
 import com.eyther.lumbridge.games.upstairs.presentation.components.StaircasePicture
 import com.eyther.lumbridge.games.upstairs.presentation.components.StairsChoice
 import com.eyther.lumbridge.games.upstairs.presentation.components.TroubleSheet

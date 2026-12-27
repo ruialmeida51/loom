@@ -15,20 +15,27 @@ import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
 import kotlin.math.PI
 import kotlin.math.sin
 
-private const val DARK_FROM = 60f
 private const val DARK_AT = 380f
 private const val DARK_CLOSER = 0.12f
 private const val DARK_BREATH = 0.006f
 private const val BEAM_LENGTH = 330f
 private const val DEGREES = 180 / PI.toFloat()
 
-// Kept, because working a gradient out is slow. It is stretched instead when the light breathes.
+// Kept, because working a gradient out is slow. In steps, like
+// everything else that is drawn here. It is stretched instead when the light breathes.
 private val Dark = Brush.radialGradient(
-    0f to Color(0x21FFC460),
-    DARK_FROM / DARK_AT to Color(0x21FFC460),
-    0.42f to Color(0x293C1850),
-    0.68f to Color(0xBD0E0820),
-    1f to Color(0xF2060310),
+    0f to Color(0x24FFC460),
+    0.17f to Color(0x24FFC460),
+    0.17f to Color(0x12FFB060),
+    0.28f to Color(0x12FFB060),
+    0.28f to Color(0x2E2A1448),
+    0.4f to Color(0x2E2A1448),
+    0.4f to Color(0x66180C34),
+    0.52f to Color(0x66180C34),
+    0.52f to Color(0x96100820),
+    0.66f to Color(0x96100820),
+    0.66f to Color(0xC20A0518),
+    1f to Color(0xC20A0518),
     center = HeroPlace,
     radius = DARK_AT,
 )

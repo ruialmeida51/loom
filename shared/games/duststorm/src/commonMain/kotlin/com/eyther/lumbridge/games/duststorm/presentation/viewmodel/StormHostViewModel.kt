@@ -5,8 +5,10 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormFindDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -65,6 +67,18 @@ class StormHostViewModel(
         logManager.debug(TAG, "📝 onHero(hero($hero))")
 
         if (save.has(hero)) change(save.copy(hero = hero))
+    }
+
+    override fun onRoom(room: StormRoomDomain) {
+        logManager.debug(TAG, "📝 onRoom(room($room))")
+
+        if (save.has(room)) change(save.copy(room = room))
+    }
+
+    override fun onWild(wild: Boolean) {
+        logManager.debug(TAG, "📝 onWild(wild($wild))")
+
+        change(save.copy(wild = wild))
     }
 
     override fun onBright(bright: Boolean) {
@@ -127,6 +141,12 @@ class StormHostViewModel(
         mutableState.value = StormState(save = save)
     }
 
+    override fun onIdea(idea: StormIdeaDomain) {
+        logManager.debug(TAG, "📝 onIdea(idea($idea))")
+
+        changeNight { onIdea(idea) }
+    }
+
     override fun onPick(pick: StormPickDomain) {
         logManager.debug(TAG, "📝 onPick(pick($pick))")
 
@@ -137,6 +157,12 @@ class StormHostViewModel(
         logManager.debug(TAG, "📝 onSwapPicks()")
 
         changeNight { onSwapPicks() }
+    }
+
+    override fun onRefuse(pick: StormPickDomain) {
+        logManager.debug(TAG, "📝 onRefuse(pick($pick))")
+
+        changeNight { onRefuse(pick) }
     }
 
     override fun onSkipPicks() {
@@ -180,6 +206,7 @@ class StormHostViewModel(
             start = start,
             upgrades = save.upgrades,
             weapons = StormWeaponDomain.entries.filter(save::has),
+            hasIdeas = save.has(StormFindDomain.IDEAS),
             dice = Dice(seed = Clock.System.now().toEpochMilliseconds().toInt()),
         )
         night = next

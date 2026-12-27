@@ -11,6 +11,8 @@ internal sealed interface DustStormDestination : NavDestination {
 
     @Stable @Serializable data object Night : DustStormDestination
 
+    @Stable @Serializable data object Heroes : DustStormDestination
+    @Stable @Serializable data object Rooms : DustStormDestination
     @Stable @Serializable data object Shop : DustStormDestination
 
     @Stable @Serializable data object Finds : DustStormDestination

@@ -1,0 +1,207 @@
+hero_moss_0 935 537 33 35 16 35
+hero_moss_1 969 537 33 35 16 35
+hero_pip_0 0 598 36 35 18 35
+hero_pip_1 37 598 36 35 18 35
+hero_wick_0 74 598 35 35 17 35
+hero_wick_1 110 598 35 35 17 35
+hero_bram_0 799 537 31 35 15 35
+hero_bram_1 831 537 31 35 15 35
+hero_number_six_0 232 598 34 34 17 34
+hero_number_six_1 267 598 34 34 17 34
+hero_duke_0 749 598 26 28 13 28
+hero_duke_1 776 598 26 28 13 28
+hero_landlord_0 863 537 35 35 17 35
+hero_landlord_1 899 537 35 35 17 35
+hero_fatima_0 974 386 46 64 23 64
+hero_fatima_1 928 386 45 67 22 67
+foe_dust_slow_0 928 663 19 24 9 12 9 10
+foe_dust_slow_1 948 663 19 24 9 12 9 10
+foe_dust_quick_0 714 692 18 19 9 9 7 6
+foe_dust_quick_1 733 692 18 19 9 9 7 6
+foe_dust_heavy_0 733 663 28 25 14 12 14 9
+foe_dust_heavy_1 762 663 28 25 14 12 14 9
+foe_dust_zigzag_0 475 692 24 20 12 10 13 8
+foe_dust_zigzag_1 500 692 24 20 12 10 13 8
+foe_ghosts_slow_0 791 663 28 25 14 12 14 10
+foe_ghosts_slow_1 820 663 28 25 14 12 14 10
+foe_ghosts_quick_0 162 692 20 22 10 11 10 7
+foe_ghosts_quick_1 183 692 20 22 10 11 10 7
+foe_ghosts_heavy_0 302 598 30 31 15 15 15 11
+foe_ghosts_heavy_1 333 598 30 31 15 15 15 11
+foe_ghosts_zigzag_0 65 716 28 16 14 8 15 6
+foe_ghosts_zigzag_1 94 716 28 16 14 8 15 6
+foe_arcade_slow_0 256 692 24 21 12 10 12 6
+foe_arcade_slow_1 281 692 24 21 12 10 12 6
+foe_arcade_quick_0 672 692 20 19 10 9 10 5
+foe_arcade_quick_1 693 692 20 19 10 9 10 5
+foe_arcade_heavy_0 446 663 28 27 14 13 14 9
+foe_arcade_heavy_1 475 663 28 27 14 13 14 9
+foe_arcade_zigzag_0 27 716 18 17 9 8 10 5
+foe_arcade_zigzag_1 46 716 18 17 9 8 10 5
+foe_visitors_slow_0 604 663 20 26 10 13 10 10
+foe_visitors_slow_1 625 663 20 26 10 13 10 10
+foe_visitors_quick_0 0 692 16 23 8 11 8 7
+foe_visitors_quick_1 17 692 16 23 8 11 8 7
+foe_visitors_heavy_0 679 598 34 28 17 14 17 10
+foe_visitors_heavy_1 714 598 34 28 17 14 17 10
+foe_visitors_zigzag_0 306 692 28 21 14 10 15 10
+foe_visitors_zigzag_1 335 692 28 21 14 10 15 10
+foe_leftovers_slow_0 558 663 22 26 11 13 11 14
+foe_leftovers_slow_1 581 663 22 26 11 13 11 14
+foe_leftovers_quick_0 752 692 27 19 13 9 14 7
+foe_leftovers_quick_1 780 692 27 19 13 9 14 7
+foe_leftovers_heavy_0 364 598 34 31 17 15 18 16
+foe_leftovers_heavy_1 399 598 34 31 17 15 18 16
+foe_leftovers_zigzag_0 808 692 24 19 12 9 13 7
+foe_leftovers_zigzag_1 833 692 24 19 12 9 13 7
+foe_crawlers_slow_0 673 663 29 25 14 12 23 3
+foe_crawlers_slow_1 703 663 29 25 14 12 23 3
+foe_crawlers_quick_0 504 663 26 26 13 13 13 9
+foe_crawlers_quick_1 531 663 26 26 13 13 13 9
+foe_crawlers_heavy_0 605 598 36 28 18 14 30 9
+foe_crawlers_heavy_1 642 598 36 28 18 14 30 9
+foe_crawlers_zigzag_0 427 692 23 20 11 10 20 11
+foe_crawlers_zigzag_1 451 692 23 20 11 10 20 11
+boss_big_bun 0 537 50 60 25 30
+boss_left_sock 153 537 45 57 22 28
+boss_duke 51 537 50 58 25 29
+boss_fridge 489 386 50 74 25 37
+boss_wardrobe 424 386 64 76 32 38
+boss_gnome 363 386 60 78 30 39
+duke_asleep 102 537 50 58 25 29
+weapon_spines 290 663 28 28 14 14
+weapon_steam 319 663 28 28 14 14
+weapon_light 174 663 28 28 14 14
+weapon_broom 29 663 28 28 14 14
+weapon_ducks 87 663 28 28 14 14
+weapon_marbles 203 663 28 28 14 14
+weapon_toast 348 663 28 28 14 14
+weapon_forks 116 663 28 28 14 14
+weapon_hanger 145 663 28 28 14 14
+weapon_puddle 232 663 28 28 14 14
+weapon_robot 261 663 28 28 14 14
+weapon_cushion 58 663 28 28 14 14
+weapon_alarm 0 663 28 28 14 14
+weapon_torch 377 663 28 28 14 14
+item_mittens 348 634 28 28 14 14
+item_fairy_lights 261 634 28 28 14 14
+item_spring 522 634 28 28 14 14
+item_spoon 493 634 28 28 14 14
+item_slippers 464 634 28 28 14 14
+item_lucky_button 319 634 28 28 14 14
+item_honey 290 634 28 28 14 14
+item_pockets 406 634 28 28 14 14
+item_rubber_band 435 634 28 28 14 14
+item_coffee 203 634 28 28 14 14
+item_piggy_bank 377 634 28 28 14 14
+item_cardigan 174 634 28 28 14 14
+item_doorbell 232 634 28 28 14 14
+item_battery 145 634 28 28 14 14
+idea_leftovers 948 598 28 28 14 14
+idea_full_moon 890 598 28 28 14 14
+idea_big_hands 803 598 28 28 14 14
+idea_slow_cooking 58 634 28 28 14 14
+idea_deep_breath 832 598 28 28 14 14
+idea_restless 29 634 28 28 14 14
+idea_magnetic 977 598 28 28 14 14
+idea_thin_skin 87 634 28 28 14 14
+idea_petty 0 634 28 28 14 14
+idea_hoarder 919 598 28 28 14 14
+idea_wide_load 116 634 28 28 14 14
+idea_early_bird 861 598 28 28 14 14
+upgrade_arms 580 634 28 28 14 14
+upgrade_vest 986 634 28 28 14 14
+upgrade_skin 928 634 28 28 14 14
+upgrade_feet 667 634 28 28 14 14
+upgrade_haste 725 634 28 28 14 14
+upgrade_eyes 638 634 28 28 14 14
+upgrade_reach 899 634 28 28 14 14
+upgrade_luck 783 634 28 28 14 14
+upgrade_greed 696 634 28 28 14 14
+upgrade_not_yet 841 634 28 28 14 14
+upgrade_swaps 957 634 28 28 14 14
+upgrade_never 812 634 28 28 14 14
+upgrade_head_start 754 634 28 28 14 14
+upgrade_one_more 870 634 28 28 14 14
+upgrade_door 609 634 28 28 14 14
+loot_button 271 716 12 12 6 6
+loot_purse 630 692 20 20 10 10
+loot_biscuit 525 692 20 20 10 10
+loot_magnet 609 692 20 20 10 10
+loot_duster 588 692 20 20 10 10
+loot_clock 567 692 20 20 10 10
+loot_chilli 546 692 20 20 10 10
+loot_chest 646 663 26 26 13 13
+polish 551 634 28 28 14 14
+chest_open 576 598 28 28 14 14
+box_0 651 692 20 19 10 9
+box_1 993 663 16 23 8 11
+box_2 849 663 18 24 9 12
+shot_spines 170 716 14 14 7 7
+shot_marbles_0 216 716 13 13 6 6
+shot_marbles_1 230 716 13 13 6 6
+shot_marbles_2 244 716 13 13 6 6
+shot_toast 858 692 19 19 9 9
+shot_hanger 968 663 24 24 12 12
+duck 932 692 18 18 9 9
+shot_forks 284 716 22 10 11 5
+robot 951 692 26 18 13 9
+flame_0 364 692 20 20 10 10
+flame_1 385 692 20 20 10 10
+flame_2 406 692 20 20 10 10
+pool 583 537 48 48 24 24
+pool_evolved 632 537 48 48 24 24
+cloud 485 537 48 48 24 24
+cloud_evolved 534 537 48 48 24 24
+crown 307 716 14 9 7 9
+crumb_small 353 716 7 7 3 3
+crumb_middle 322 716 9 9 4 4
+crumb_big 258 716 12 12 6 6
+spit 185 716 14 14 7 7
+pointer 200 716 15 13 7 6
+shadow 332 716 20 8 10 4
+shadow_big 123 716 46 16 23 8
+floor_living_room_day 193 193 192 192 0 0
+floor_living_room_night 386 193 192 192 0 0
+decor_living_room_0_day 821 193 120 150 0 0
+decor_living_room_0_night 0 386 120 150 0 0
+decor_living_room_1_day 121 386 120 150 0 0
+decor_living_room_1_night 242 386 120 150 0 0
+decor_living_room_2_day 104 692 28 22 0 0
+decor_living_room_2_night 133 692 28 22 0 0
+decor_living_room_3_day 868 663 29 24 0 0
+decor_living_room_3_night 898 663 29 24 0 0
+card_living_room 831 386 96 72 0 0
+floor_kitchen_day 772 0 192 192 0 0
+floor_kitchen_night 0 193 192 192 0 0
+decor_kitchen_0_day 681 537 58 38 0 0
+decor_kitchen_0_night 740 537 58 38 0 0
+decor_kitchen_1_day 204 692 25 21 0 0
+decor_kitchen_1_night 230 692 25 21 0 0
+decor_kitchen_2_day 512 598 31 29 0 0
+decor_kitchen_2_night 544 598 31 29 0 0
+decor_kitchen_3_day 146 598 42 34 0 0
+decor_kitchen_3_night 189 598 42 34 0 0
+card_kitchen 734 386 96 72 0 0
+floor_attic_day 0 0 192 192 0 0
+floor_attic_night 193 0 192 192 0 0
+decor_attic_0_day 579 193 120 150 0 0
+decor_attic_0_night 700 193 120 150 0 0
+decor_attic_1_day 373 537 55 55 0 0
+decor_attic_1_night 429 537 55 55 0 0
+decor_attic_2_day 434 598 38 30 0 0
+decor_attic_2_night 473 598 38 30 0 0
+decor_attic_3_day 978 692 26 17 0 0
+decor_attic_3_night 0 716 26 17 0 0
+card_attic 540 386 96 72 0 0
+floor_garden_day 386 0 192 192 0 0
+floor_garden_night 579 0 192 192 0 0
+decor_garden_0_day 199 537 86 56 0 0
+decor_garden_0_night 286 537 86 56 0 0
+decor_garden_1_day 878 692 26 18 0 0
+decor_garden_1_night 905 692 26 18 0 0
+decor_garden_2_day 406 663 19 27 0 0
+decor_garden_2_night 426 663 19 27 0 0
+decor_garden_3_day 34 692 34 22 0 0
+decor_garden_3_night 69 692 34 22 0 0
+card_garden 637 386 96 72 0 0

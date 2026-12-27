@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.duststorm.domain
 
 import com.eyther.lumbridge.games.duststorm.domain.model.StormBossDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -15,8 +16,11 @@ class StormBalanceTest {
         longest = 700f,
         cleared = 5_000,
         chests = 9,
+        level = 40,
+        boxes = 99,
+        lasted = StormRoomDomain.entries.associateWith { 700f },
         beaten = StormBossDomain.entries.toSet(),
-        evolved = setOf(StormWeaponDomain.SPINES),
+        evolved = StormWeaponDomain.entries.toSet(),
     )
 
     @Test
@@ -54,8 +58,17 @@ class StormBalanceTest {
         }
     }
 
+    @Test
+    fun everyRoomCanSeeTheDawn() {
+        val upgrades = StormUpgradeDomain.entries.associateWith { it.most }
+        for (room in StormRoomDomain.entries) {
+            val nights = nights("all, $room", everything.copy(upgrades = upgrades, room = room))
+            assertTrue(nights.any { it >= StormTuning.DAWN }, "$room never sees the dawn")
+        }
+    }
+
     private fun nights(name: String, save: StormSaveDomain): List<Float> {
-        val nights = List(NIGHTS) { index -> StormBot.play(save = save, seed = index * 97 + 1) }
+        val nights = List(NIGHTS) { index -> StormBot.play(save = save, seed = index * 97 + 1, until = StormTuning.DAWN + 1) }
         val lasted = nights.map { it.progress.seconds }.sorted()
         println(
             "storm: $name ${lasted.map { it.toInt() }} level ${nights.map { it.progress.level }}" +
