@@ -172,7 +172,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             save("shopping")
             onNodeWithTag("edit_Avocados").tap()
             save("shopping-editing")
-            onNodeWithTag("actions_Avocados").tap()
+            onNodeWithTag("open_item_Avocados").tap()
+            save("shopping-item")
+            onNodeWithTag("item_actions").tap()
             save("shopping-item-menu")
         },
         householdTour("shopping-lists") { save ->
@@ -191,7 +193,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
         },
         householdTour("shopping-favourites") { save ->
             open("shopping", "shopping_content")
-            onNodeWithTag("actions_Avocados").tap()
+            onNodeWithTag("edit_Avocados").tap()
+            onNodeWithTag("open_item_Avocados").tap()
+            onNodeWithTag("item_actions").tap()
             onNodeWithText("Add to favourites").tap()
             onNodeWithTag("shopping_favorites").performScrollTo().tap()
             save("shopping-favourites")
@@ -263,6 +267,8 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("add_expense").tap()
             awaitTag("expense_amount")
             save("expense-form-empty")
+            onNodeWithTag("expense_receipt").performScrollTo()
+            save("expense-form-rows")
             onNodeWithTag("expense_amount").performTextInput("48.00")
             onNodeWithTag("expense_title").performTextInput("Fish market dinner")
             save("expense-form")
@@ -274,8 +280,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("money_bills").tap()
             awaitTag("recurring_bill_Internet")
             save("recurring")
-            onNodeWithTag("recurring_actions_Internet").tap()
-            onNodeWithText("Edit").tap()
+            onNodeWithTag("recurring_bill_Internet").tap()
             awaitTag("save_recurring")
             save("recurring-form")
         },

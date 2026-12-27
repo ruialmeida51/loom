@@ -3,11 +3,11 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -30,12 +30,21 @@ class MoneyFormsUiTest {
             onNodeWithTag("save_expense").assertTextEquals("Save")
             onNodeWithTag("expense_amount").performTextInput("48.00")
             onNodeWithTag("save_expense").assertTextEquals("Save €48.00")
-            onNodeWithTag("expense_date").assertTextEquals("Today")
-            onNodeWithTag("expense_repeat_day").assertDoesNotExist()
-            onNodeWithTag("expense_recurring").assertIsNotSelected().performClick()
-            onNodeWithTag("expense_recurring").assertIsSelected()
-            onNodeWithTag("expense_repeat_day").assertIsDisplayed()
-            onNodeWithTag("expense_category_food_drink").performClick().assertIsSelected()
+            onNodeWithTag("expense_date").performScrollTo().assertTextContains("Today")
+            onNodeWithTag("expense_date").performClick()
+            onNodeWithText("Yesterday").performClick()
+            onNodeWithTag("expense_date").assertTextContains("Yesterday")
+            onNodeWithText("Add expense").assertExists()
+            onNodeWithTag("expense_recurring")
+                .performScrollTo()
+                .assertTextContains("Never")
+                .performClick()
+            onNodeWithText("Every month").performClick()
+            onNodeWithTag("expense_recurring")
+                .assertTextContains("Every month")
+                .assertTextContains("on day", substring = true)
+            onNodeWithText("Add bill").assertExists()
+            onNodeWithTag("expense_category_food_drink").performScrollTo().performClick().assertIsSelected()
             capture("expense-form-food")
         }
 

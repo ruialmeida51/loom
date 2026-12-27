@@ -2,9 +2,7 @@ package com.eyther.lumbridge.features.expenses.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -14,12 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.ActionProgress
 import com.eyther.lumbridge.core.presentation.components.AddRow
 import com.eyther.lumbridge.core.presentation.components.DialogActions
@@ -28,13 +22,11 @@ import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LabelledTextField
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.MemberAvatar
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
-import com.eyther.lumbridge.core.presentation.resources.TextResource
+import com.eyther.lumbridge.core.presentation.components.menu.LoomMenuItem
+import com.eyther.lumbridge.core.presentation.components.menu.MenuRow
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseGuestDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
-import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_actions
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_add
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_add_title
 import com.eyther.lumbridge.features.expenses.generated.resources.account_guest_confirm
@@ -51,8 +43,9 @@ import org.jetbrains.compose.resources.stringResource
 private data class GuestNaming(val guest: ExpenseGuestDomain?)
 
 /**
- * The account form's guests: one row each with Rename and Remove, then "Add a guest". Names are
- * asked for in a short dialog; the screen decides whether a change saves at once or with the form.
+ * The account form's guests: tapping one offers Rename and Remove; last comes "Add a guest". Names
+ * are asked for in a short dialog; the screen decides whether a change saves at once or with the
+ * form.
  */
 @Composable
 fun AccountGuestsSection(
@@ -66,7 +59,10 @@ fun AccountGuestsSection(
     modifier: Modifier = Modifier,
 ) {
     var naming by remember { mutableStateOf<GuestNaming?>(null) }
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+    ) {
         GroupHeading(text = stringResource(Res.string.account_guests))
         GroupedSurface {
             guests.forEach { guest ->
@@ -117,42 +113,32 @@ private fun GuestRow(
     onRename: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("guest_${guest.name}")
-            .padding(start = LoomSpacing.content, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MemberAvatar(memberId = guest.id, name = guest.name)
-        Text(
-            modifier = Modifier.weight(1f),
-            text = guest.name,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+    MenuRow(
+        title = guest.name,
+        tag = "guest_${guest.name}",
+        enabled = enabled,
+        leading = { MemberAvatar(memberId = guest.id, name = guest.name) },
+        trailing = if (busy) {
+            { ActionProgress() }
+        } else {
+            null
+        },
+    ) { onDismiss ->
+        LoomMenuItem(
+            text = stringResource(Res.string.account_guest_rename),
+            onClick = {
+                onDismiss()
+                onRename()
+            },
         )
-        if (busy) ActionProgress()
-        else
-            ActionMenu(
-                modifier = Modifier.testTag("guest_actions_${guest.name}"),
-                items = listOf(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.account_guest_rename),
-                        onClick = onRename,
-                        enabled = enabled,
-                    ),
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.account_guest_remove),
-                        onClick = onRemove,
-                        enabled = enabled,
-                        destructive = true,
-                    ),
-                ),
-                contentDescription = stringResource(Res.string.account_guest_actions, guest.name),
-            )
+        LoomMenuItem(
+            text = stringResource(Res.string.account_guest_remove),
+            destructive = true,
+            onClick = {
+                onDismiss()
+                onRemove()
+            },
+        )
     }
 }
 

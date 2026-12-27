@@ -3,7 +3,6 @@ package com.eyther.lumbridge.features.expenses.presentation.components.bottomshe
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -16,10 +15,9 @@ import com.eyther.lumbridge.core.presentation.components.ErrorNotice
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.components.reorder.ReorderHandle
 import com.eyther.lumbridge.core.presentation.components.reorder.ReorderState
 import com.eyther.lumbridge.core.presentation.components.reorder.rememberReorderState
@@ -29,33 +27,27 @@ import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.account_accounts
-import com.eyther.lumbridge.features.expenses.generated.resources.account_archive
 import com.eyther.lumbridge.features.expenses.generated.resources.account_archived
-import com.eyther.lumbridge.features.expenses.generated.resources.account_delete
 import com.eyther.lumbridge.features.expenses.generated.resources.account_new
 import com.eyther.lumbridge.features.expenses.generated.resources.account_order_note
-import com.eyther.lumbridge.features.expenses.generated.resources.account_rename
-import com.eyther.lumbridge.features.expenses.generated.resources.account_restore
 import com.eyther.lumbridge.features.expenses.presentation.mapper.accountLabel
 import com.eyther.lumbridge.features.expenses.presentation.mapper.glyph
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableSet
 import org.jetbrains.compose.resources.stringResource
 
-/** Select immediately; manage each account in place, as in the shopping-list selector. */
+/**
+ * Every account, to choose which one Money shows. What can be done to one is in Money's own menu,
+ * so an archived account is opened here and reopened there.
+ */
 @Composable
 fun ExpenseAccountsBottomSheet(
     active: ImmutableList<ExpenseAccountDomain>,
     archived: ImmutableList<ExpenseAccountDomain>,
-    manageableAccountIds: ImmutableSet<String>,
     selectedId: String?,
     busy: Boolean,
     error: TextResource?,
     onSelect: (accountId: String) -> Unit,
     onCreate: () -> Unit,
-    onEdit: (account: ExpenseAccountDomain) -> Unit,
-    onArchive: (account: ExpenseAccountDomain) -> Unit,
-    onDelete: (account: ExpenseAccountDomain) -> Unit,
     onReorder: (accountIds: List<String>) -> Unit,
     onDismissError: () -> Unit,
 ) {
@@ -76,31 +68,20 @@ fun ExpenseAccountsBottomSheet(
         AccountSelectionGroup(
             accounts = active,
             reorder = if (canReorder) reorder else null,
-            manageableAccountIds = manageableAccountIds,
             selectedId = selectedId,
             busy = busy,
             onSelect = onSelect,
-            onEdit = onEdit,
-            onArchive = onArchive,
-            onDelete = onDelete,
         )
         if (archived.isNotEmpty()) {
-            Text(
-                stringResource(Res.string.account_archived),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AccountSelectionGroup(
-                accounts = archived,
-                reorder = null,
-                manageableAccountIds = manageableAccountIds,
-                selectedId = selectedId,
-                busy = busy,
-                onSelect = onSelect,
-                onEdit = onEdit,
-                onArchive = onArchive,
-                onDelete = onDelete,
-            )
+            TitledGroup(title = stringResource(Res.string.account_archived)) {
+                AccountSelectionGroup(
+                    accounts = archived,
+                    reorder = null,
+                        selectedId = selectedId,
+                    busy = busy,
+                    onSelect = onSelect,
+                )
+            }
         }
         error?.let { ErrorNotice(message = it, onDismiss = onDismissError) }
     }
@@ -111,13 +92,9 @@ fun ExpenseAccountsBottomSheet(
 private fun AccountSelectionGroup(
     accounts: ImmutableList<ExpenseAccountDomain>,
     reorder: ReorderState?,
-    manageableAccountIds: ImmutableSet<String>,
     selectedId: String?,
     busy: Boolean,
     onSelect: (accountId: String) -> Unit,
-    onEdit: (account: ExpenseAccountDomain) -> Unit,
-    onArchive: (account: ExpenseAccountDomain) -> Unit,
-    onDelete: (account: ExpenseAccountDomain) -> Unit,
 ) {
     GroupedSurface {
         val shown = reorder?.arrange(items = accounts, id = { it.id }) ?: accounts
@@ -159,33 +136,8 @@ private fun AccountSelectionGroup(
                             Glyph.CHEVRON_RIGHT
                         },
                         onClick = { onSelect(account.id) },
-                        enabled = !busy && !account.archived,
+                        enabled = !busy,
                     )
-                    if (account.id in manageableAccountIds)
-                        ActionMenu(
-                            modifier = Modifier.testTag("account_actions_${account.name}"),
-                            items = listOf(
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.account_rename),
-                                    onClick = { onEdit(account) },
-                                    enabled = !busy,
-                                ),
-                                ActionMenuItem(
-                                    text = TextResource.Resource(
-                                        if (account.archived) Res.string.account_restore
-                                        else Res.string.account_archive,
-                                    ),
-                                    onClick = { onArchive(account) },
-                                    enabled = !busy,
-                                ),
-                                ActionMenuItem(
-                                    text = TextResource.Resource(Res.string.account_delete),
-                                    onClick = { onDelete(account) },
-                                    enabled = !busy,
-                                    destructive = true,
-                                ),
-                            ),
-                        )
                 }
             }
         }

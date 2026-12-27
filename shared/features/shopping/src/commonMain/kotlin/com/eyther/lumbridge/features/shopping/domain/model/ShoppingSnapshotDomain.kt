@@ -14,14 +14,18 @@ data class ShoppingSnapshotDomain(
         .filterNot { it.archived }
         .sortedBy { it.name.lowercase() }
     private val activeListIds: Set<String> = activeLists.map { it.id }.toSet()
-    val activeItems: List<ShoppingItemDomain> = run {
-        val active = items
-            .filter { !it.removed && it.listId in activeListIds }
-            .sortedBy { it.position }
-        val ids = active.map { it.id }.toSet()
-        val children = active.groupBy { it.parentId }
-        active.filter { it.parentId !in ids }.flatMap { listOf(it) + children[it.id].orEmpty() }
+
+    // In the order they are shown: each group right below the item it belongs to.
+    private val liveItems: List<ShoppingItemDomain> = run {
+        val live = items.filterNot { it.removed }.sortedBy { it.position }
+        val ids = live.map { it.id }.toSet()
+        val children = live.groupBy { it.parentId }
+        live.filter { it.parentId !in ids }.flatMap { listOf(it) + children[it.id].orEmpty() }
     }
+    val activeItems: List<ShoppingItemDomain> = liveItems.filter { it.listId in activeListIds }
+
+    /** What [listId] holds, also when it is archived. */
+    fun itemsOf(listId: String): List<ShoppingItemDomain> = liveItems.filter { it.listId == listId }
 
     fun groupFor(item: ShoppingItemDomain): List<ShoppingItemDomain> {
         val rootId = item.parentId ?: item.id

@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,22 +30,13 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.CheckCircle
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenu
-import com.eyther.lumbridge.core.presentation.components.menu.ActionMenuState
-import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
-import com.eyther.lumbridge.core.presentation.components.menu.rememberActionMenuState
-import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomColors
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.item_add_below
-import com.eyther.lumbridge.features.shopping.generated.resources.item_delete_confirm
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_add
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_favorite_remove
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_item_options
-import com.eyther.lumbridge.features.shopping.generated.resources.ui_move_to_list
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,36 +47,31 @@ private val QuantityMaximumWidth = 120.dp
 private const val LARGE_TEXT_SCALE = 1.2f
 
 /**
- * A checklist row. Tapping the name edits it in place, which is also when its add button
- * appears. [handle] fills the space before the checkbox.
+ * A checklist row. Tapping the name edits it in place, which is also when its add button and the
+ * one to [onOpen] its sheet appear. In the basket [onClick] opens the sheet right away. [handle]
+ * fills the space before the checkbox.
  */
 @Composable
 fun ShoppingItemRow(
     item: ShoppingItemDomain,
     busy: Boolean,
-    canMove: Boolean,
     onToggle: (item: ShoppingItemDomain) -> Unit,
-    onStartEditing: (item: ShoppingItemDomain) -> Unit,
-    onRemove: (item: ShoppingItemDomain) -> Unit,
-    onFavorite: (item: ShoppingItemDomain) -> Unit,
-    onMove: (item: ShoppingItemDomain) -> Unit,
-    editing: Boolean,
-    editingName: String,
-    onEditingName: (name: String) -> Unit,
-    onEditingNext: () -> Unit,
-    onEditingFinished: (itemId: String) -> Unit,
-    onEditingDeleteEmpty: () -> Unit,
+    onClick: () -> Unit,
     indented: Boolean,
     canNest: Boolean,
     canUnnest: Boolean,
     onNest: (item: ShoppingItemDomain) -> Unit,
     onUnnest: (item: ShoppingItemDomain) -> Unit,
+    editing: Boolean = false,
+    editingName: String = "",
+    onEditingName: (name: String) -> Unit = {},
+    onEditingNext: () -> Unit = {},
+    onEditingFinished: (itemId: String) -> Unit = {},
+    onEditingDeleteEmpty: () -> Unit = {},
     onAddBelow: (item: ShoppingItemDomain) -> Unit = {},
+    onOpen: () -> Unit = {},
     handle: @Composable () -> Unit = { Spacer(Modifier.width(ShoppingHandleWidth)) },
 ) {
-    val menu = rememberActionMenuState()
-    // The menu acts on the saved item, so a rename in progress is saved before it opens.
-    LaunchedEffect(menu.expanded) { if (menu.expanded && editing) onEditingFinished(item.id) }
     ShoppingGroupingGesture(
         id = item.id,
         indented = indented,
@@ -127,7 +113,7 @@ fun ShoppingItemRow(
                     modifier = Modifier.weight(1f).testTag("edit_${item.name}"),
                     item = item,
                     enabled = !busy,
-                    onClick = { onStartEditing(item) },
+                    onClick = onClick,
                 )
             if (editing && !item.checked)
                 ShoppingAddButton(
@@ -135,16 +121,11 @@ fun ShoppingItemRow(
                     label = stringResource(Res.string.item_add_below),
                     onClick = { onAddBelow(item) },
                 )
-            // Bought rows stay quiet until tapped. An open menu outlives the edit it started from.
-            if (!item.checked || editing || menu.expanded)
-                ItemMenu(
-                    item = item,
-                    busy = busy,
-                    canMove = canMove,
-                    state = menu,
-                    onFavorite = onFavorite,
-                    onMove = onMove,
-                    onRemove = onRemove,
+            if (editing)
+                OpenItemButton(
+                    modifier = Modifier.testTag("open_item_${item.name}"),
+                    label = stringResource(Res.string.ui_item_options, item.displayName()),
+                    onClick = onOpen,
                 )
         }
     }
@@ -196,50 +177,24 @@ private fun ItemQuantity(quantity: String) {
         )
 }
 
+/** Never takes focus, for the same reason as [ShoppingAddButton]. */
 @Composable
-private fun ItemMenu(
-    item: ShoppingItemDomain,
-    busy: Boolean,
-    canMove: Boolean,
-    state: ActionMenuState,
-    onFavorite: (item: ShoppingItemDomain) -> Unit,
-    onMove: (item: ShoppingItemDomain) -> Unit,
-    onRemove: (item: ShoppingItemDomain) -> Unit,
+private fun OpenItemButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ActionMenu(
-        // Taking focus on press would end the edit, and remove this button, before the click.
-        modifier = Modifier
+    IconButton(
+        modifier = modifier
             .focusProperties { canFocus = false }
-            .testTag("actions_${item.name}"),
-        contentDescription = stringResource(Res.string.ui_item_options, item.displayName()),
-        state = state,
-        items = buildList {
-            add(
-                ActionMenuItem(
-                    text = TextResource.Resource(
-                        if (item.favorite) Res.string.ui_favorite_remove
-                        else Res.string.ui_favorite_add,
-                    ),
-                    onClick = { onFavorite(item) },
-                    enabled = !busy,
-                ),
-            )
-            if (canMove)
-                add(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.ui_move_to_list),
-                        onClick = { onMove(item) },
-                        enabled = !busy,
-                    ),
-                )
-            add(
-                ActionMenuItem(
-                    text = TextResource.Resource(Res.string.item_delete_confirm),
-                    onClick = { onRemove(item) },
-                    enabled = !busy,
-                    destructive = true,
-                ),
-            )
-        },
-    )
+            .semantics { contentDescription = label },
+        onClick = onClick,
+    ) {
+        LoomIcon(
+            modifier = Modifier.size(20.dp),
+            glyph = Glyph.CHEVRON_RIGHT,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            decorative = true,
+        )
+    }
 }

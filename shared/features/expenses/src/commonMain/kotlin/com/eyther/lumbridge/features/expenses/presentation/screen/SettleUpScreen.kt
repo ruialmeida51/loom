@@ -127,7 +127,7 @@ private fun InnerSettleUpScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("settle_up_content"),
         contentPadding = rootContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
     ) {
         error?.let { message ->
             item {

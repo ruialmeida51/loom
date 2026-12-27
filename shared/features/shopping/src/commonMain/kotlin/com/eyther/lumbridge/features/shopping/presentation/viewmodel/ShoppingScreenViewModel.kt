@@ -531,22 +531,26 @@ class ShoppingScreenViewModel(
         logManager.debug(TAG, "📝 onListSelected(id($id))")
 
         dismissUndo()
+        val archived = state.value.snapshot.lists.any { it.id == id && it.archived }
         mutableState.update { oldState ->
             oldState.copy(
-                selectedListId = id,
+                selectedListId = if (archived) oldState.selectedListId else id,
+                archivedListId = if (archived) id else null,
                 showLists = false,
                 inlineError = null,
             )
         }
-        launch {
-            val result = selectShoppingListUseCase(id = id)
-            if (result is AppResult.Failure)
-                mutableState.update { oldState ->
-                    oldState.copy(
-                        error = result.error.toShoppingTextResource(),
-                    )
-                }
-        }
+        if (!archived) launch { rememberSelection(id = id) }
+    }
+
+    private suspend fun rememberSelection(id: String) {
+        val result = selectShoppingListUseCase(id = id)
+        if (result is AppResult.Failure)
+            mutableState.update { oldState ->
+                oldState.copy(
+                    error = result.error.toShoppingTextResource(),
+                )
+            }
     }
 
     override fun onReorderLists(ids: List<String>) {
@@ -700,13 +704,11 @@ class ShoppingScreenViewModel(
             ?.let { editInPlace(it.item) }
     }
 
-    /** The line above in the same section, else the line below. */
+    /** The line above, else the line below. */
     private fun focusNeighbour(item: ShoppingItemDomain): ShoppingItemDomain? {
-        val section = if (item.checked) {
-            state.value.completedItems
-        } else {
-            state.value.uncheckedRows.filterIsInstance<ShoppingRowUi.Item>().map { it.item }
-        }
+        val section = state.value.uncheckedRows
+            .filterIsInstance<ShoppingRowUi.Item>()
+            .map { it.item }
         val index = section.indexOfFirst { it.id == item.id }
         if (index < 0) return null
         return section.getOrNull(index - 1) ?: section.getOrNull(index + 1)
@@ -933,6 +935,65 @@ class ShoppingScreenViewModel(
         }
     }
 
+    override fun onOpenItem(item: ShoppingItemDomain) {
+        logManager.debug(TAG, "📝 onOpenItem(item(${item.id}))")
+
+        if (state.value.busy) return
+        val renamed = if (state.value.editingItemId == item.id) {
+            inputState.value.editingName.trim()
+        } else {
+            ""
+        }
+        commitEditing()
+        submitDraft(continueBelow = false)
+        // The row may still hold the item from before its name was saved.
+        val current = state.value.snapshot.items.firstOrNull { it.id == item.id } ?: return
+        inputState.update { oldState ->
+            oldState.copy(
+                name = renamed.ifEmpty { current.name },
+                quantity = current.quantity,
+                category = current.category,
+            )
+        }
+        mutableState.update { oldState ->
+            oldState.copy(
+                openItemId = item.id,
+                formError = null,
+            )
+        }
+    }
+
+    override fun onCloseItem() {
+        logManager.debug(TAG, "📝 onCloseItem()")
+
+        if (!state.value.openItemBusy) closeItem()
+    }
+
+    private fun closeItem() {
+        mutableState.update { oldState ->
+            oldState.copy(
+                openItemId = null,
+                formError = null,
+            )
+        }
+    }
+
+    override fun onSaveOpenItem() {
+        logManager.debug(TAG, "📝 onSaveOpenItem()")
+
+        val item = state.value.snapshot.items.firstOrNull { it.id == state.value.openItemId }
+            ?: return
+        if (state.value.openItemBusy) return
+        val input = inputState.value
+        val changed = item.withDetails(
+            name = input.name,
+            quantity = input.quantity,
+            category = input.category,
+        )
+        if (changed == item) closeItem()
+        else saveItem(item = changed, message = TextResource.Resource(Res.string.item_updated))
+    }
+
     override fun onToggleItem(item: ShoppingItemDomain) {
         logManager.debug(TAG, "📝 onToggleItem(item(${item.id}))")
 
@@ -1015,6 +1076,7 @@ class ShoppingScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 movingItem = item,
+                openItemId = null,
             )
         }
     }
@@ -1213,8 +1275,7 @@ class ShoppingScreenViewModel(
     override fun onDeleteListRequested(list: ShoppingListDomain) {
         logManager.debug(TAG, "📝 onDeleteListRequested(list(${list.id}))")
 
-        if (state.value.busy || state.value.addingInline || state.value.savingItemIds.isNotEmpty())
-            return
+        if (state.value.listsBusy) return
         mutableState.update { oldState ->
             oldState.copy(
                 deletingList = list,
@@ -1230,6 +1291,7 @@ class ShoppingScreenViewModel(
         mutableState.update { oldState ->
             oldState.copy(
                 deletingList = null,
+                formError = null,
             )
         }
     }
@@ -1263,7 +1325,6 @@ class ShoppingScreenViewModel(
                                 it.item.listId == list.id
                             },
                             busy = false,
-                            showLists = snapshot.activeLists.isNotEmpty(),
                             undoMessage = null,
                         )
                     }
@@ -1274,7 +1335,6 @@ class ShoppingScreenViewModel(
                     mutableState.update { oldState ->
                         oldState.copy(
                             busy = false,
-                            deletingList = null,
                             formError = result.error.toShoppingTextResource(),
                         )
                     }
@@ -1333,6 +1393,8 @@ class ShoppingScreenViewModel(
         val before = state.value.snapshot.items.filter { it.id in ids }
         if (showUndo) onDismissUndo()
         val feedbackRevision = undoRevision
+        // A rename typed in its row saves on its own, also when the sheet opened meanwhile.
+        val fromSheet = showUndo && state.value.openItemId == item.id
         val pending = changes.associateBy { it.id }
         pendingItemUpdates = pendingItemUpdates + pending
         mutableState.update { oldState ->
@@ -1364,6 +1426,7 @@ class ShoppingScreenViewModel(
                     mutableState.update { oldState ->
                         oldState.copy(
                             savingItemIds = oldState.savingItemIds.removeAll(ids),
+                            openItemId = if (fromSheet) null else oldState.openItemId,
                             undoMessage = if (offerUndo) message else oldState.undoMessage,
                             successMessage = if (offerUndo) null else oldState.successMessage,
                             deletingItem = if (
@@ -1392,19 +1455,14 @@ class ShoppingScreenViewModel(
                 }
                 is AppResult.Failure -> {
                     val original = before.associateBy { it.id }
+                    val message = result.error.toShoppingTextResource()
                     mutableState.update { oldState ->
+                        val deleting = oldState.deletingItem?.id == item.id
                         oldState.copy(
                             savingItemIds = oldState.savingItemIds.removeAll(ids),
-                            error = if (oldState.deletingItem?.id == item.id) {
-                                oldState.error
-                            } else {
-                                result.error.toShoppingTextResource()
-                            },
-                            itemDeleteError = if (oldState.deletingItem?.id == item.id) {
-                                result.error.toShoppingTextResource()
-                            } else {
-                                oldState.itemDeleteError
-                            },
+                            error = if (deleting || fromSheet) oldState.error else message,
+                            formError = if (!deleting && fromSheet) message else oldState.formError,
+                            itemDeleteError = if (deleting) message else oldState.itemDeleteError,
                             snapshot = oldState.snapshot
                                 .copy(
                                     items = oldState.snapshot.items.map { existing ->
@@ -1422,19 +1480,23 @@ class ShoppingScreenViewModel(
         }
     }
 
+    /** A new or reopened list is shown at once; an archived one stays on show as archived. */
     private fun saveList(list: ShoppingListDomain) {
         if (state.value.busy) return
+        val isShown = state.value.shownList?.id == list.id
+        val reopens = isShown && !list.archived && state.value.archivedList != null
 
         mutableState.update { oldState ->
             oldState.copy(
                 busy = true,
+                error = null,
                 formError = null,
             )
         }
 
         launch {
             val result = saveShoppingListUseCase(list)
-            val isNew = list.version == 0L
+            val opens = list.version == 0L || reopens
 
             mutableState.update { oldState ->
                 when (result) {
@@ -1448,35 +1510,37 @@ class ShoppingScreenViewModel(
                             busy = false,
                             showListForm = false,
                             selectedListId = snapshot.resolveActiveListId(
-                                preferredId = if (isNew) {
+                                preferredId = if (opens) {
                                     result.value.id
                                 } else {
                                     oldState.selectedListId
                                 },
                             ),
+                            archivedListId = when {
+                                isShown && list.archived -> list.id
+                                isShown || opens -> null
+                                else -> oldState.archivedListId
+                            },
                             snapshot = snapshot,
                         )
                     }
 
                     is AppResult.Failure ->
-                        oldState.copy(
-                            busy = false,
-                            formError = result.error.toShoppingTextResource(),
-                        )
+                        oldState.withListError(error = result.error.toShoppingTextResource())
                 }
             }
-            if (result is AppResult.Success && isNew) {
-                val selectionResult = selectShoppingListUseCase(id = result.value.id)
-                if (selectionResult is AppResult.Failure)
-                    mutableState.update { oldState ->
-                        oldState.copy(
-                            error = selectionResult.error.toShoppingTextResource(),
-                        )
-                    }
-            }
+            if (result is AppResult.Success && opens) rememberSelection(id = result.value.id)
         }
     }
 }
+
+/** Tells in the list's form what went wrong, or on the page when its menu asked for the change. */
+private fun ShoppingState.withListError(error: TextResource): ShoppingState =
+    copy(
+        busy = false,
+        error = if (showListForm) this.error else error,
+        formError = if (showListForm) error else formError,
+    )
 
 /** This item, or [other] when it is at least as recent. */
 private fun ShoppingItemDomain.orNewer(other: ShoppingItemDomain?): ShoppingItemDomain =

@@ -2,12 +2,9 @@ package com.eyther.lumbridge.features.expenses.presentation
 
 import androidx.lifecycle.viewModelScope
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.analytics.domain.usecase.TrackAnalyticsEventUseCase
 import com.eyther.lumbridge.features.expenses.data.fixtures.ExpenseFormFixture
 import com.eyther.lumbridge.features.expenses.data.fixtures.RecurringExpenseFixtureDataSource
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
-import com.eyther.lumbridge.features.expenses.domain.usecase.ControlRecurringExpenseUseCase
-import com.eyther.lumbridge.features.expenses.domain.usecase.DeleteRecurringExpenseUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetRecurringExpensesStreamUseCase
 import com.eyther.lumbridge.features.expenses.presentation.model.MoneySectionUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesViewModel
@@ -129,11 +126,8 @@ class RecurringExpensesViewModelTest {
         }
         return RecurringExpensesViewModel(
             getRecurringExpensesStreamUseCase = GetRecurringExpensesStreamUseCase(bills),
-            controlRecurringExpenseUseCase = ControlRecurringExpenseUseCase(bills),
             getMembersStreamUseCase = GetMembersStreamUseCase(household),
-            deleteRecurringExpenseUseCase = DeleteRecurringExpenseUseCase(bills),
             context = references.context,
-            trackAnalyticsEventUseCase = TrackAnalyticsEventUseCase(references.analytics),
             logManager = LogManager(),
         )
     }

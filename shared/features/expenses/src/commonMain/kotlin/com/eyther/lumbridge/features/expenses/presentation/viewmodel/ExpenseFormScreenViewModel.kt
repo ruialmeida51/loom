@@ -145,6 +145,7 @@ class ExpenseFormScreenViewModel(
             userId = context.userId,
             today = today(context.timeZone),
             editing = params.expenseId != null,
+            recurring = inputState.value.recurring,
             receipt = ExpenseReceiptDomain(expenseId = expenseId, accountId = accountId),
             receiptLoading = lookUpId != null,
             receiptReady = lookUpId == null,

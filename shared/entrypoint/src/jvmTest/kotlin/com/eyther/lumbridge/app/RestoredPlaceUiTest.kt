@@ -218,7 +218,7 @@ class RestoredPlaceUiTest {
             click(Offset(x = 24f, y = height / 2f))
         }
         awaitLoadedDestination("payment_details_content")
-        onNodeWithTag("payment_details_actions").performClick()
+        onNodeWithTag("record_menu").performClick()
         onNodeWithText("Edit").performClick()
         keeps(field = "repayment_amount", text = "4.20")
     }
@@ -236,9 +236,8 @@ class RestoredPlaceUiTest {
     fun anEditedBillComesBack() = appTest {
         openMoney()
         onNodeWithTag("money_bills").performClick()
-        awaitTag("recurring_actions_Internet")
-        onNodeWithTag("recurring_actions_Internet").performScrollTo().performClick()
-        onNodeWithText("Edit").performClick()
+        awaitTag("recurring_bill_Internet")
+        onNodeWithTag("recurring_bill_Internet").performScrollTo().performClick()
         keeps(field = "expense_title", text = "Faster internet")
     }
 

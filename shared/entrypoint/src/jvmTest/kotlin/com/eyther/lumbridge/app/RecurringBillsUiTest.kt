@@ -3,7 +3,9 @@ package com.eyther.lumbridge.app
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -75,8 +77,11 @@ class RecurringBillsUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithTag("expense_recurring").fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithTag("expense_recurring").performScrollTo().assertIsSelected()
-            onNodeWithTag("expense_repeat_day").assertExists()
+            onNodeWithText("Add bill").assertIsDisplayed()
+            onNodeWithTag("expense_recurring")
+                .performScrollTo()
+                .assertTextContains("Every month")
+                .assertTextContains("on day", substring = true)
             onNodeWithContentDescription("Back").performClick()
             awaitLoadedDestination(tag = "expenses_content")
             onNodeWithTag("money_bills").assertIsSelected()

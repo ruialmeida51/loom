@@ -48,4 +48,10 @@
     <string name="toolbar_new_note">Nova nota</string>
     <string name="toolbar_edit">Editar</string>
     <string name="toolbar_delete">Apagar</string>
+    <string name="expense_title">Despesa</string>
+    <string name="payment_title">Pagamento</string>
+    <string name="bill_new_title">Adicionar despesa fixa</string>
+    <string name="bill_pause">Pausar</string>
+    <string name="bill_resume">Retomar</string>
+    <string name="toolbar_delete_receipt">Eliminar recibo</string>
 </resources>

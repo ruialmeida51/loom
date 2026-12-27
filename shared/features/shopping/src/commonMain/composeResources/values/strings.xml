@@ -95,4 +95,8 @@
   </plurals>
   <string name="item_add">Add</string>
     <string name="lists_order_note">The order is only for this phone</string>
+    <string name="token_other">Other</string>
+    <string name="item_edit_title">Edit item</string>
+    <string name="list_archived_shown">“%1$s” is archived. Restore it to write on it again.</string>
+    <string name="favorite_remove_named">Remove %1$s from favourites</string>
 </resources>

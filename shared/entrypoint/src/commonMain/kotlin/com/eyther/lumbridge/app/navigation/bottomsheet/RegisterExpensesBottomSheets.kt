@@ -5,12 +5,11 @@ import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.model.sheet.ExpensesSheets
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet.ExpenseAccountsBottomSheet
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 
-/** Every spending account, to choose from or manage. */
+/** Every spending account, to choose from. */
 @Composable
 internal fun RegisterExpensesBottomSheets(
     controller: BottomSheetController,
@@ -18,7 +17,6 @@ internal fun RegisterExpensesBottomSheets(
     hostViewModel: BalancesHostViewModelContract,
     onSelectAccount: (accountId: String) -> Unit,
     onCreateAccount: () -> Unit,
-    onEditAccount: (account: ExpenseAccountDomain) -> Unit,
 ) {
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     val onChosen: () -> Unit = { viewModel.onAccountsVisibilityChanged(false) }
@@ -26,7 +24,6 @@ internal fun RegisterExpensesBottomSheets(
         ExpenseAccountsBottomSheet(
             active = hostState.activeAccounts,
             archived = hostState.archivedAccounts,
-            manageableAccountIds = hostState.manageableAccountIds,
             selectedId = hostState.account?.id,
             busy = hostState.busy,
             error = hostState.error,
@@ -38,12 +35,6 @@ internal fun RegisterExpensesBottomSheets(
                 onChosen()
                 onCreateAccount()
             },
-            onEdit = { account ->
-                onChosen()
-                onEditAccount(account)
-            },
-            onArchive = hostViewModel::onArchiveAccount,
-            onDelete = hostViewModel::onDeleteAccountRequested,
             onReorder = hostViewModel::onReorderAccounts,
             onDismissError = hostViewModel::onDismissError,
         )

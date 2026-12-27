@@ -7,6 +7,8 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.model.Botto
 internal sealed interface ShoppingSheets : BottomSheetType {
     @Stable data object ShoppingItem : ShoppingSheets
 
+    @Stable data object ShoppingItemDetails : ShoppingSheets
+
     @Stable data object ShoppingLists : ShoppingSheets
 
     @Stable data object ShoppingListName : ShoppingSheets

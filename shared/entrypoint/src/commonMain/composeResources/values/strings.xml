@@ -48,4 +48,10 @@
     <string name="toolbar_new_note">New note</string>
     <string name="toolbar_edit">Edit</string>
     <string name="toolbar_delete">Delete</string>
+    <string name="expense_title">Expense</string>
+    <string name="payment_title">Payment</string>
+    <string name="bill_new_title">Add bill</string>
+    <string name="bill_pause">Pause</string>
+    <string name="bill_resume">Resume</string>
+    <string name="toolbar_delete_receipt">Delete receipt</string>
 </resources>

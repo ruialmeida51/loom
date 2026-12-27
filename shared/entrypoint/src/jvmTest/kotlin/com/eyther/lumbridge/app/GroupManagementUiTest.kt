@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
@@ -47,7 +49,8 @@ class GroupManagementUiTest {
                 )
                 .apply { parentFile.mkdirs() }
                 .writeBytes(checkNotNull(screenshot.encodeToData(EncodedImageFormat.PNG)).bytes)
-            onNodeWithTag("list_actions_Groceries").performClick()
+            onNodeWithTag("list_Groceries").performClick()
+            onNodeWithTag("shopping_actions").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_list").performClick()
             waitUntil(timeoutMillis = 5000) {
@@ -85,15 +88,13 @@ class GroupManagementUiTest {
                 onAllNodesWithText("Holiday").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithTag("shopping_actions").performClick()
-            onNodeWithText("Your lists").performClick()
-            onNodeWithTag("list_actions_Holiday").performClick()
             onNodeWithText("Edit").performClick()
             onNodeWithTag("list_icon_travel").assertIsSelected()
             onNodeWithTag("list_icon_bag").assertIsNotSelected()
         }
 
     @Test
-    fun archivedTripsHaveTheirOwnSectionAndCanBeDeletedInTheSamePicker() =
+    fun archivedTripsHaveTheirOwnSectionAndAreReopenedOrDeletedFromTheirOwnPage() =
         runSkikoComposeUiTest(size = Size(440f, 760f)) {
             startApp()
             onNodeWithTag("navigation_money").performClick()
@@ -106,24 +107,70 @@ class GroupManagementUiTest {
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Finished holiday").fetchSemanticsNodes().isNotEmpty()
             }
+            awaitLoadedDestination(tag = "expenses_content")
             onNodeWithTag("balances_actions").performClick()
-            onNodeWithText("All accounts").performClick()
-            onNodeWithTag("account_actions_Finished holiday").performClick()
             onNodeWithText("Archive").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Archived").fetchSemanticsNodes().isNotEmpty()
             }
+            onNodeWithTag("account_chip_Everyday").performClick()
+            awaitLoadedDestination(tag = "expenses_content")
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("All accounts").performClick()
             onNode(hasText("Finished holiday") and hasAnyAncestor(hasTestTag("modal_sheet")))
                 .assertExists()
             onNode(hasText("Close") and hasAnyAncestor(hasTestTag("modal_sheet")))
                 .assertDoesNotExist()
-            onNodeWithTag("account_actions_Finished holiday").performClick()
+            onNode(hasText("Finished holiday") and hasAnyAncestor(hasTestTag("modal_sheet")))
+                .performClick()
+            awaitLoadedDestination(tag = "expenses_content")
+            onNodeWithTag("balances_actions").performClick()
+            onNodeWithText("Reopen").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("Archived").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithTag("balances_actions").performClick()
             onNodeWithText("Delete").performClick()
             onNodeWithTag("confirm_delete_account").performClick()
             waitUntil(timeoutMillis = 5000) {
                 onAllNodesWithText("Finished holiday").fetchSemanticsNodes().isEmpty()
             }
-            onNode(hasText("Everyday") and hasAnyAncestor(hasTestTag("modal_sheet"))).assertExists()
+            onNodeWithText("Everyday").assertExists()
+        }
+
+    @Test
+    fun anArchivedListStaysReadableAndIsReopenedFromItsOwnPage() =
+        runSkikoComposeUiTest(size = Size(440f, 760f)) {
+            startApp()
+            onNodeWithTag("navigation_shopping").performClick()
+            awaitLoadedDestination(tag = "shopping_content")
+            onNodeWithTag("shopping_new_list").performClick()
+            onNodeWithText("Name").performTextInput("Holiday")
+            onNodeWithTag("save_shopping_list").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("list_chip_Holiday").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("list_chip_Groceries").performClick()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Archive").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("shopping_inline_input").fetchSemanticsNodes().isEmpty()
+            }
+            onNodeWithText("“Groceries” is archived", substring = true).assertExists()
+            onNodeWithTag("list_chip_Holiday").performClick()
+            onNodeWithTag("shopping_inline_input").assertExists()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Your lists").performClick()
+            onNodeWithTag("list_Groceries").performClick()
+            onNodeWithTag("edit_Avocados").assertIsNotEnabled()
+            onNodeWithTag("check_Avocados").assertIsNotEnabled()
+            onNodeWithTag("shopping_actions").performClick()
+            onNodeWithText("Restore").performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithTag("list_chip_Groceries").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithTag("list_chip_Groceries").assertIsSelected()
+            onNodeWithTag("edit_Avocados").assertIsEnabled()
         }
 
     private fun ComposeUiTest.startApp() {

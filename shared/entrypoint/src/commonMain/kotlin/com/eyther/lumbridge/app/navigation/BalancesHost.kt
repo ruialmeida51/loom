@@ -12,10 +12,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterExpensesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.BalancesDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.ExpensesSheets
@@ -33,9 +33,9 @@ import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.layout.HeadingAction
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseDomain
@@ -143,7 +143,6 @@ internal fun BalancesHost(
     HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
         when (key) {
             BalancesDestination.Overview -> {
-                val billsState by billsViewModel.state.platformCollectAsStateOnStart()
                 LaunchedEffect(destination, contentRevision) {
                     if (destination == key) billsViewModel.onContentChanged()
                 }
@@ -160,7 +159,6 @@ internal fun BalancesHost(
                     hostViewModel = hostViewModel,
                     onSelectAccount = hostViewModel::onAccountSelected,
                     onCreateAccount = onCreateAccount,
-                    onEditAccount = onEditAccount,
                 )
                 HandleBottomSheet(
                     controller = controller,
@@ -211,7 +209,7 @@ internal fun BalancesHost(
                                         ),
                                     )
                                 },
-                                onEditBill = { bill ->
+                                onOpenBill = { bill ->
                                     navigator.navigateTo(
                                         BalancesDestination.RecurringForm(
                                             accountId = bill.accountId,
@@ -223,7 +221,6 @@ internal fun BalancesHost(
                         }
                     }
                 }
-                BusyNavigationGuard(busy = billsState.busy)
             }
             is BalancesDestination.Search ->
                 ExpenseSearchPage(
@@ -390,6 +387,10 @@ internal fun BalancesHost(
                         hostViewModel.onContentChanged()
                         navigator.goBack()
                     },
+                    onDeleted = {
+                        contentRevision++
+                        navigator.goBack()
+                    },
                 )
             BalancesDestination.SettleUp -> MoneyFlow(
                 title = stringResource(Res.string.toolbar_settle_up),
@@ -436,12 +437,17 @@ private fun MoneyFlow(
         onBack = onBack,
         backEnabled = !state.busy,
         actions = {
-            HeadingAction(
-                modifier = Modifier.testTag("share_balances"),
-                glyph = Glyph.SHARE,
-                label = stringResource(Res.string.toolbar_share),
-                onClick = viewModel::onShareBalances,
-                enabled = !state.loading && !state.preparingShare,
+            RecordMenu(
+                enabled = !state.busy,
+                onEdit = null,
+                onDelete = null,
+                others = listOf(
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.toolbar_share),
+                        onClick = viewModel::onShareBalances,
+                        enabled = !state.loading && !state.preparingShare,
+                    ),
+                ),
             )
         },
         content = content,

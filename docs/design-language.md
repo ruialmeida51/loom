@@ -73,7 +73,7 @@ records the comparisons and [redesign brief](plans/redesign-research-brief.md) r
   spacing. Labels may wrap at larger text sizes; fields scroll above this fixed footer. Read-only sheets say Close; immediate-selection
   managers omit Cancel/Done. A task due on a day but at no hour picks
   the Any time pill. Menus anchor to their caret or overflow icon, not the full row.
-- Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
+- Use full destinations for expense and payment capture/details, account creation and browsing full history. Both financial records open details on tap, on a page titled Expense or Payment, and expose the same Edit/Delete toolbar menu; date and split pickers remain focused sheets.
   Dialogs are for brief confirmations. Confirm sign out, destructive shared deletes and invitation
   revocation. Keep retryable failures in context and disable competing dismissal/actions during a write.
   Routine task/checklist completion and reversible archive/restore stay direct.
@@ -121,7 +121,7 @@ Plan is one page: the household's days from the chosen one on. `CalendarStrip` s
 A chore allows title-only capture. When, Repeat and Who are three rows of one card, each showing its answer and opening a menu with the usual answers first and a calendar last. The reminder is part of When, and taking turns part of Who once the chore repeats; choosing Any time also removes repeat and notification intent, and choosing a repeat gives the chore a date. A dated task does not imply a notification. Existing reminders retain their schedule and notification behavior. Finished chores sit under Done at the end, the last three until Show all is tapped, and can be reopened. Clear beside the heading deletes all of them for everybody, or only the chosen person's, after a confirmation that counts them. One that somebody reopened meanwhile stays, and the message counts only what was deleted.
 Tapping a chore opens its form, whose dots mark it done, select more or delete it; only its circle ticks it. Holding a chore, Select more, or Select chores in Plan's dots starts choosing several: the title becomes the count, the calendar and add button step aside, and a filled Mark done and an outlined Delete sit below the list. Later repeats, dinners and bills fade and cannot be chosen.
 Home's add forms are the owning feature's sheets.
-Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money it names what it adds, Expense or Bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
+Home, Plan and Money have one add FAB outside the skeleton overlay, with matching list clearance. On Home and Plan it is an icon-only `AddFab`; on Money too, where screen readers hear Add expense or Add bill. Like Plannot's it is round, softly coloured frosted glass without a shadow, so what it floats over still shows.
 News is manually scrolled, never auto-advances, and does not gate household content.
 
 The full reader offers multi-select source pills (empty selection means All feeds) and Unread.
@@ -133,8 +133,10 @@ pending or failed subscriptions remain visible even without articles.
 
 Money forms start with `MoneyEntryCard`: the amount large in the middle of a soft card, tinted by the
 category for an expense, sky for a bill and mint for a payment. Save names the amount. Who paid, the
-split and the account share one card; the day, Repeat and Receipt are pills below it, and a receipt
-gets its own card only once there is one. People to include are `PersonChips` everywhere.
+split and the account share one card; the day, Repeat and Receipt are the rows of a second one below
+it. The day offers Today, Yesterday and Pick a date. People to include are ticked rows
+(`PersonTickRow`), in the split as in an account's form, and an account's currency is a `ChoiceRow`. An
+expense that repeats is a bill, so its page says Add bill.
 Expense capture shows amount and description first, even while a new form's reference data loads.
 Loading/retry never overwrites early typing. Keep payer/date/equal-split defaults and one compact
 split summary. A single split sheet
@@ -147,11 +149,15 @@ IME. Serialize writes in entry order; preserve composer identity and checkbox/te
 pending/acknowledged rows. Failures keep per-row retry/removal. Server-owned positions preserve order.
 The dots before each checkbox drag a row, with its grouped items, to a new place; a grouped item
 stays inside its group. The new order shows at once and is saved when the row is dropped; the same
-moves exist as accessibility actions. A row shows its add button only while it is being edited; its
-overflow menu is always there, except in the basket. Checked items sit under In the basket with one
-Clear action. A peach card above the list counts what is left and what is in the basket, and becomes
+moves exist as accessibility actions. Tapping a row edits its name in place, and only then does it
+show two buttons: one adds a line below, the other opens the item's sheet. The sheet has the name, the
+quantity or note and the category, and its dots hold favourite, Move to a list, the grouping and
+Delete; they keep what was typed too. Checked items sit under In the basket with one Clear action, and
+tapping one opens its sheet right away. A peach card above the list counts what is left and what is in the basket, and becomes
 an All bought picture, with the add row still below it, when nothing is left. Favourites is an
-icon beside the title and its menu holds Share list and Your lists; the pills only switch lists. Confirmed clearing freezes record
+icon beside the title. The dots act on the list on show: Edit, Share list, Archive or Restore, and
+Delete, with Your lists among them; the pills only switch lists. An archived list opened from Your
+lists can be read but not written on until it is restored. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
 
 Shopping lists and Money accounts take the order each person likes. Hold a pill and drag it along its
@@ -167,8 +173,8 @@ menu. Settle up lists only the reader's own repayments; Balances shows everyone'
 spending under the headline. Both are full screens over the same ViewModel. The button on a
 repayment records all of it, dated today, with Undo; tapping the person opens the payment form for
 part of it or another day. Bills lists what comes back every month: a quiet line with the month's
-total and the reader's share, then the next bill first, each with its day in a sky tile and
-Edit/Pause/Delete in its menu. Paused ones lose the tile, wait below and are left out of the total.
+total and the reader's share, then the next bill first, each with its day in a sky tile. Tapping one
+opens its form, whose dots pause, resume or delete it. Paused ones lose the tile, wait below and are left out of the total.
 A due bill on Home opens this list, and the floating button adds to whichever list is open. A
 reminder is a message the reader sends themselves through the share sheet; Loom never sends one.
 
@@ -179,14 +185,16 @@ the ledger's own rows and open the same details, and the words typed stay on the
 search keeps the last matches in view until it answers.
 
 Balances owns separate Everyday/trip/event accounts and who-pays-whom views. Never combine currencies
-or debts across accounts. One account sheet combines immediate selection, a separate archived section, per-row
-Edit/Archive/Reopen/Delete menus and New account. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
+or debts across accounts. One account sheet combines immediate selection, a separate archived section
+and New account. Its rows only choose, archived ones too: Money's own dots edit, archive, reopen or
+delete the account on show. It has no Close/Done footer or second manager hop. A trip/event deletion removes its records for everyone and requires its creator or
 household owner; Everyday remains the built-in account. Contextual actions expose current balances. History is grouped under the day each record was
 added. A row has the title over who paid and the whole price, and at the end what it means for the
 reader: "you lent" or "you owe" above that amount, in green or peach, with quiet words and no amount
 when it was just for them or not theirs. A payment shows its amount plainly. A row shows its own date
 only when it differs from the heading.
-Expense details expose Edit/Delete in their Host toolbar menu. Prioritize total/title and personal
+Expense details expose Edit, Share, Delete receipt and Delete in their Host toolbar menu, and Balances
+and Settle up keep Share in theirs. Prioritize total/title and personal
 share, then grouped payer/date/account metadata and named participant shares. An expense allocation
 is not an outstanding debt. Confirmations pair outlined Cancel
 with a filled destructive action. Repayments use personal wording and named Who paid/Who got it rows.
@@ -240,20 +248,20 @@ preceding root; left swipe moves it out. Accessibility actions provide the same 
 geometry. Parent completion includes children. Moving a parent moves its children; deleting it
 promotes surviving children, and Undo restores the relationship when versions still match.
 
-Receipt capture is optional within the expense form. The Receipt pill beside the
-day and Repeat opens a Camera/Gallery menu anchored to it. A local preview is kept through upload retries;
+Receipt capture is optional within the expense form. The Receipt row below the
+day and Repeat opens a Camera/Gallery menu anchored to it, which also shows a photo already kept. A local preview is kept through upload retries;
 financial writes are not repeated after an attachment failure. Details opens a dedicated photo viewer
 with pinch/pan, zoom buttons and Reset. Persistent photo deletion is confirmed; draft discard is direct.
 The photo picker is remembered at the Screen root so a system picker does not depend on a sheet's
 lifetime. Preparation and upload use action progress, never refresh skeletons.
-Details show a tappable receipt thumbnail and reuse the authenticated download in a bounded,
+Details open the photo from the whole receipt row, show a tappable receipt thumbnail and reuse the authenticated download in a bounded,
 household-scoped memory cache for the viewer. A thumbnail does not create another stored object.
 New uploads are normalized JPEGs capped at 1 MiB, with quality/resolution adjusted before upload;
 older receipts up to the previous 5 MiB limit remain readable. The native codec strips source
 metadata and normalizes orientation. Supabase stores those optimized bytes.
 
 Shopping exposes each list's favourites in a quick-reuse sheet, including checked-off/removed
-starred items. Feedback uses the same custom snackbar for plain success and Undo; the feature VM
+starred items. Tapping one adds it, and the cross at its end takes it out of the favourites. Feedback uses the same custom snackbar for plain success and Undo; the feature VM
 owns expiry and clears stale targets when the user leaves or starts another action.
 
 ## Contextual action copy
@@ -291,6 +299,6 @@ and feature-specific FAB/IME clearance. Root headings use the same title-to-cont
 checklist rows stay compact. Loaded, empty and loading states retain their grouping.
 
 Active and paused recurring bills open a dedicated full-screen editor. Reuse expense capture fields
-and focused split/date sheets; Save affects future entries and preserves paused state. Cards expose
-anchored Edit/Pause/Resume/Delete menus. Deleted/cancelled schedule history remains referenced by
+and focused split/date sheets; Save affects future entries and preserves paused state. The page's dots
+pause, resume or delete the bill, and what was typed stays when it is paused or resumed. Deleted/cancelled schedule history remains referenced by
 its recorded expenses; a deleted schedule cannot generate new entries.

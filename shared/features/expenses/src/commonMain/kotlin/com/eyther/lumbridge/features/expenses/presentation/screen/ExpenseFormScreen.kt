@@ -23,9 +23,10 @@ import com.eyther.lumbridge.core.presentation.components.LoadingRow
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.core.presentation.resources.dayText
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
@@ -34,15 +35,18 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelection
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.balance_retry
 import com.eyther.lumbridge.features.expenses.generated.resources.form_recurring_unchanged
+import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_on
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_keep_expense
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_kept
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
+import com.eyther.lumbridge.features.expenses.generated.resources.repeat_monthly
+import com.eyther.lumbridge.features.expenses.generated.resources.repeat_never
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
+import com.eyther.lumbridge.features.expenses.presentation.components.DayRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCaptureFields
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCategoryPicker
-import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseExtrasRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSplitSection
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
@@ -54,6 +58,7 @@ import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -99,7 +104,8 @@ fun ExpenseFormScreen(
         title = state.title,
         amount = state.amount,
         paidBy = state.paidBy,
-        day = state.occurredOn?.let { dayText(day = it, today = state.today) }.orEmpty(),
+        occurredOn = state.occurredOn,
+        today = state.today,
         userId = state.userId,
         saveAmount = state.saveAmount,
         category = state.category,
@@ -139,7 +145,8 @@ fun ExpenseFormScreen(
         onCategory = viewModel::onCategoryChanged,
         onRecurring = viewModel::onRecurringChanged,
         onSplit = viewModel::onEditSplit,
-        onDate = onChooseDate,
+        onDay = viewModel::onDateChanged,
+        onPickDay = onChooseDate,
         onSave = viewModel::onSave,
         onDismiss = viewModel::onDismissError,
         onRetry = viewModel::onRetry,
@@ -169,7 +176,8 @@ private fun InnerExpenseFormScreen(
     title: String,
     amount: String,
     paidBy: String,
-    day: String,
+    occurredOn: LocalDate?,
+    today: LocalDate?,
     userId: String,
     saveAmount: String?,
     category: ExpenseCategoryDomain,
@@ -199,7 +207,8 @@ private fun InnerExpenseFormScreen(
     onCategory: (category: ExpenseCategoryDomain) -> Unit,
     onRecurring: (enabled: Boolean) -> Unit,
     onSplit: () -> Unit,
-    onDate: () -> Unit,
+    onDay: (day: LocalDate) -> Unit,
+    onPickDay: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
@@ -223,7 +232,7 @@ private fun InnerExpenseFormScreen(
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(LoomSpacing.content),
-            verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(LoomSpacing.content),
         ) {
             when {
                 readyForInput -> {
@@ -291,55 +300,46 @@ private fun InnerExpenseFormScreen(
                         onSelected = onAccount,
                     )
                 }
-                // A receipt gets its own card once there is something to show or to retry.
-                val showsReceiptCard = receiptPhoto != null ||
-                    receiptAttached ||
-                    receiptPreparing ||
-                    photoNotKept ||
-                    receiptError != null
-                ExpenseExtrasRow(
-                    day = day,
-                    recurring = recurring,
-                    canRepeat = !editing,
-                    showsReceipt = !showsReceiptCard,
-                    receiptEnabled = receiptReady && !receiptLoading,
-                    cameraSupported = cameraSupported,
-                    enabled = !busy && !receiptPending,
-                    onDay = onDate,
-                    onRecurring = onRecurring,
-                    onGallery = onReceiptGallery,
-                    onCamera = onReceiptCamera,
-                )
-                if (recurring && !editing && repeatDay != null)
-                    Text(
-                        modifier = Modifier.testTag("expense_repeat_day"),
-                        text = stringResource(Res.string.form_repeat_on, repeatDay),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 if (photoNotKept)
                     DraftNotice(message = TextResource.Resource(Res.string.receipt_not_kept))
-                if (showsReceiptCard)
-                    ExpenseReceiptSection(
-                        photo = receiptPhoto,
-                        attached = receiptAttached,
-                        loading = receiptLoading,
-                        preparing = receiptPreparing,
-                        busy = busy || receiptPending || receiptPreparing,
-                        canManage = receiptReady,
-                        canDelete = false,
-                        cameraSupported = cameraSupported,
-                        showDraftActions = false,
-                        error = receiptError,
-                        onGallery = onReceiptGallery,
-                        onCamera = onReceiptCamera,
-                        onView = onReceiptView,
-                        onDiscard = onReceiptDiscard,
-                        onSave = onSave,
-                        onDelete = {},
-                        onRetry = onReceiptRetry,
-                        onInvalidPhoto = onInvalidPhoto,
-                    )
+                ExpenseReceiptSection(
+                    photo = receiptPhoto,
+                    attached = receiptAttached,
+                    loading = receiptLoading,
+                    preparing = receiptPreparing,
+                    busy = busy || receiptPending || receiptPreparing,
+                    canManage = receiptReady,
+                    canReplace = true,
+                    cameraSupported = cameraSupported,
+                    showDraftActions = false,
+                    error = receiptError,
+                    onGallery = onReceiptGallery,
+                    onCamera = onReceiptCamera,
+                    onView = onReceiptView,
+                    onDiscard = onReceiptDiscard,
+                    onSave = onSave,
+                    onRetry = onReceiptRetry,
+                    onInvalidPhoto = onInvalidPhoto,
+                    header = {
+                        DayRow(
+                            tag = "expense_date",
+                            date = occurredOn,
+                            today = today,
+                            enabled = !busy && !receiptPending,
+                            onDay = onDay,
+                            onPickDay = onPickDay,
+                        )
+                        if (!editing) {
+                            LoomDivider()
+                            RepeatRow(
+                                recurring = recurring,
+                                day = repeatDay,
+                                enabled = !busy && !receiptPending,
+                                onRecurring = onRecurring,
+                            )
+                        }
+                    },
+                )
                 if (receiptPending && !busy) {
                     Text(
                         stringResource(Res.string.receipt_pending),
@@ -369,4 +369,31 @@ private fun InnerExpenseFormScreen(
             loading = busy,
         )
     }
+}
+
+/** @param day The day of the month it would be added again. */
+@Composable
+private fun RepeatRow(
+    recurring: Boolean,
+    day: Int?,
+    enabled: Boolean,
+    onRecurring: (enabled: Boolean) -> Unit,
+) {
+    ChoiceRow(
+        title = stringResource(Res.string.form_repeat),
+        tag = "expense_recurring",
+        choices = listOf(false, true),
+        selected = recurring,
+        label = { monthly ->
+            stringResource(if (monthly) Res.string.repeat_monthly else Res.string.repeat_never)
+        },
+        description = if (recurring && day != null) {
+            stringResource(Res.string.form_repeat_on, day)
+        } else {
+            null
+        },
+        glyph = Glyph.REPEAT,
+        enabled = enabled,
+        onSelected = onRecurring,
+    )
 }

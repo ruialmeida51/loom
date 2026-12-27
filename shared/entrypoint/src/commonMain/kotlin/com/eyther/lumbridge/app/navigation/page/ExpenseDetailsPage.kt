@@ -5,11 +5,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.RecordMenu
+import com.eyther.lumbridge.core.presentation.components.menu.model.ActionMenuItem
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
-import com.eyther.lumbridge.features.expenses.presentation.components.FinancialRecordActions
+import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.features.expenses.presentation.components.rememberShareExpense
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseDetailsScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.expense_title
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_delete_receipt
+import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_share
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -39,17 +46,33 @@ internal fun ExpenseDetailsPage(
         if (active) viewModel.onContentChanged()
     }
     FlowScaffold(
-        title = null,
+        title = stringResource(Res.string.expense_title),
         onBack = onBack,
         backEnabled = !state.busy,
         actions = {
-            FinancialRecordActions(
-                testTag = "expense_actions",
-                canEdit = state.canEdit,
-                busy = state.busy,
-                onShare = rememberShareExpense(details = state.details),
-                onEdit = onEdit,
-                onDelete = viewModel::onDeleteRequested,
+            val onShare = rememberShareExpense(details = state.details)
+            RecordMenu(
+                enabled = !state.busy,
+                onEdit = if (state.canEdit) onEdit else null,
+                onDelete = if (state.canEdit) viewModel::onDeleteRequested else null,
+                others = listOfNotNull(
+                    onShare?.let { share ->
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.toolbar_share),
+                            onClick = share,
+                            enabled = !state.busy,
+                        )
+                    },
+                    if (state.canDeleteReceipt) {
+                        ActionMenuItem(
+                            text = TextResource.Resource(Res.string.toolbar_delete_receipt),
+                            onClick = viewModel::onReceiptDeleteRequested,
+                            destructive = true,
+                        )
+                    } else {
+                        null
+                    },
+                ),
             )
         },
     ) {

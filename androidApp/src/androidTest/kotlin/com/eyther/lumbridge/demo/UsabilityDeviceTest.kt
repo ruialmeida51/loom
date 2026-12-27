@@ -188,13 +188,14 @@ class UsabilityDeviceTest {
         // On a small screen the row is not composed until the list scrolls to it.
         compose.onNodeWithTag("expenses_content")
             .performScrollToNode(hasTestTag("recurring_bill_Internet"))
-        compose.onNodeWithTag("recurring_actions_Internet").performClick()
-        compose.onNodeWithText("Pause").performClick()
-        compose.onNodeWithText("Paused").assertExists()
-        compose.onNodeWithTag("recurring_actions_Internet").performClick()
-        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithTag("recurring_bill_Internet").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("expense_amount").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("record_menu").performClick()
+        compose.onNodeWithText("Pause").performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Paused").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("expense_amount").performTextClearance()
         compose.onNodeWithTag("expense_amount").performTextInput("42.00")
@@ -294,7 +295,7 @@ class UsabilityDeviceTest {
         }
         awaitDestination(tag = "payment_details_content")
         compose.onNodeWithText("€1.00").assertIsDisplayed()
-        compose.onNodeWithTag("payment_details_actions").performClick()
+        compose.onNodeWithTag("record_menu").performClick()
         compose.onNodeWithText("Edit").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithTag("repayment_amount").fetchSemanticsNodes().isNotEmpty()
