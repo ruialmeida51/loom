@@ -42,7 +42,7 @@ Receipt permissions use the system image picker and an external camera on Androi
 
 ## How long things are kept
 
-Most household content stays until somebody deletes it, or the household. Expenses, payments, regular bills, wishes, shopping items and trip guests are only marked as deleted: the row stays, hidden by the app, until the household is deleted or an operator erases it. These go by themselves:
+Most household content stays until somebody deletes it, or the household. Expenses, payments, regular bills, wishes and shopping items are only marked as deleted: the row stays, hidden by the app, until the household, or the shopping list or trip account it belongs to, is deleted or an operator erases it. A removed wish still shows to whoever had taken it, and a removed trip guest stays named on their expenses and payments. These go by themselves:
 
 - Notifications and their delivery records: 30 days. The worker deletes at most 500 a minute. The ones that say a wish was removed stay, so that the same person is not told twice.
 - News stories and their read marks: 90 days after the story was published, the next time its feed refreshes, unless the feed still lists them.
