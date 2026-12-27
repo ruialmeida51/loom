@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- When you leave a home, it keeps your name on past records but no longer sees your photo.
+- The privacy policy is updated: it now covers payment details such as IBAN, pictures, game scores and news pictures, and how long things are kept. Read it from your account page.
+
 ## [4.0.37] - 2026-12-26
 
 - Home is shorter, with today apart from what is coming up.

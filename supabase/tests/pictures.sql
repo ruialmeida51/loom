@@ -63,6 +63,40 @@ begin
   perform public.set_household_picture(home::uuid, null);
   raise exception 'An outsider changed the household picture';
  exception when raise_exception then if sqlerrm <> 'pictures.access_denied' then raise; end if; end;
+ -- Somebody who left keeps their name in the home's records, not their picture.
+ perform set_config('role','postgres',true);
+ update public.household_members set active = false where household_id = home::uuid and user_id = owner_id::uuid;
+ perform set_config('role','authenticated',true);
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000c02',true);
+ assert not loom_private.can_read_picture(second_avatar), 'A former member''s picture is hidden';
+ assert (select h.avatar_path is null and h.display_name is not null
+   from public.household_member_history(home::uuid) h where h.user_id = owner_id::uuid),
+  'The name stays and the picture goes';
+ assert loom_private.can_read_picture(home_picture);
+ -- Another home they both still live in shows it again, in this one too.
+ perform set_config('role','postgres',true);
+ insert into public.households(id, name, currency, time_zone, created_by)
+  values ('00000000-0000-4000-8000-000000000b99','Second home','EUR','UTC',owner_id::uuid);
+ insert into public.household_members(household_id, user_id, role) values
+  ('00000000-0000-4000-8000-000000000b99',owner_id::uuid,'owner'),
+  ('00000000-0000-4000-8000-000000000b99','00000000-0000-4000-8000-000000000c02','member');
+ perform set_config('role','authenticated',true);
+ assert loom_private.can_read_picture(second_avatar), 'People who still share a home see each other';
+ assert (select h.avatar_path from public.household_member_history(home::uuid) h where h.user_id = owner_id::uuid) = second_avatar;
+ perform set_config('role','postgres',true);
+ update public.household_members set active = false
+  where household_id = '00000000-0000-4000-8000-000000000b99' and user_id = '00000000-0000-4000-8000-000000000c02';
+ perform set_config('role','authenticated',true);
+ assert not loom_private.can_read_picture(second_avatar);
+ perform set_config('request.jwt.claim.sub',owner_id,true);
+ assert loom_private.can_read_picture(second_avatar), 'People always see their own picture';
+ assert not loom_private.can_read_picture(home_picture);
+ perform set_config('role','postgres',true);
+ update public.household_members set active = true where household_id = home::uuid and user_id = owner_id::uuid;
+ perform set_config('role','authenticated',true);
+ perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000c02',true);
+ assert loom_private.can_read_picture(second_avatar), 'Coming back shows it again';
+ assert (select h.avatar_path from public.household_member_history(home::uuid) h where h.user_id = owner_id::uuid) = second_avatar;
  -- Clearing queues the last picture too.
  perform set_config('request.jwt.claim.sub',owner_id,true);
  assert public.set_profile_picture(null) is null;
