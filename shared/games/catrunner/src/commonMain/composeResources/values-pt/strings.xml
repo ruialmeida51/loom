@@ -2,6 +2,8 @@
     <string name="title">Foi o Gato</string>
     <string name="card_description">Um peixe roubado, um telhado comprido e nenhum remorso.</string>
     <string name="front_text">Um peixe roubado. Um telhado comprido. Toca para saltar, mantém para saltar mais alto.</string>
+    <string name="where">Onde</string>
+    <string name="place_opens">Abre depois de correr %1$d m</string>
     <string name="run">Correr</string>
     <string name="wear">Vestir</string>
     <string name="charges">A lista de acusações</string>
@@ -26,7 +28,7 @@
     <string name="mission_combo">Faz um combo de %1$d</string>
     <string name="mission_done">Feito. %1$d peixes</string>
     <string name="mission_open">Por fazer</string>
-    <string name="note_first">Toca para saltar. Mantém para ir mais alto. Toca outra vez no ar</string>
+    <string name="note_first">Toca para saltar, mantém para ir mais alto. Contorno vermelho magoa</string>
     <string name="note_done">Feito: %1$s</string>
     <string name="disguise_bow">Laço</string>
     <string name="disguise_bow_text">Para o tribunal. Mais 5% de peixe</string>
@@ -125,10 +127,6 @@
     <string name="bumped_2">Quem pôs isto aqui</string>
     <string name="bumped_3">Isto não estava aqui</string>
     <string name="district_old_town">A parte velha</string>
-    <string name="district_haunted">O bairro assombrado</string>
-    <string name="district_arcade">A rua das máquinas</string>
-    <string name="district_space">A zona de aterragem</string>
-    <string name="district_film">O estúdio de cinema</string>
     <string-array name="signs_old_town">
         <item>Número 14</item>
         <item>Gatos não</item>
@@ -138,34 +136,6 @@
         <item>Dentista. Sem devoluções</item>
         <item>Aqui mora a tua ex</item>
         <item>Procura-se: gato</item>
-    </string-array>
-    <string-array name="signs_haunted">
-        <item>Arrenda-se. Assombrado</item>
-        <item>Bu. Falta a renda</item>
-        <item>Bruxa, 2.º andar</item>
-        <item>Gatos não. Nem pretos</item>
-        <item>Dentista de vampiros. Só dinheiro</item>
-    </string-array>
-    <string-array name="signs_arcade">
-        <item>Insere moeda</item>
-        <item>Nível 2</item>
-        <item>Avariada</item>
-        <item>Recorde: gato</item>
-        <item>Carrega em start</item>
-    </string-array>
-    <string-array name="signs_space">
-        <item>Viemos em paz</item>
-        <item>Só para discos</item>
-        <item>Humanos, pelas traseiras</item>
-        <item>Perdeu-se um planeta</item>
-        <item>Terra, 3.º andar</item>
-    </string-array>
-    <string-array name="signs_film">
-        <item>Silêncio, por favor</item>
-        <item>Cena 9, take 40</item>
-        <item>O monstro foi almoçar</item>
-        <item>Só gatos duplos</item>
-        <item>Fim</item>
     </string-array>
     <string name="mission_escape">Foge à Fátima %1$d× numa corrida</string>
     <string name="shop">A loja das traseiras</string>
@@ -219,7 +189,7 @@
     <string name="hint_rooftops">Cuidado com as chaminés</string>
     <string name="hint_gardens">Dia de roupa. Passa por baixo</string>
     <string name="hint_market">Os toldos fazem saltar</string>
-    <string name="hint_harbour">As caixas sobem e descem</string>
+    <string name="hint_harbour">As paletes sobem e descem</string>
     <string name="hint_snow">Gelo. Já não dá para travar</string>
     <string name="district_gardens">Os quintais</string>
     <string name="district_market">O mercado da noite</string>

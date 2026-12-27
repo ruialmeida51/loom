@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -23,14 +24,15 @@ import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
+import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormFindDomain
-import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -47,13 +49,17 @@ import com.eyther.lumbridge.games.duststorm.generated.resources.shop
 import com.eyther.lumbridge.games.duststorm.generated.resources.shop_description
 import com.eyther.lumbridge.games.duststorm.generated.resources.start
 import com.eyther.lumbridge.games.duststorm.generated.resources.title
-import com.eyther.lumbridge.games.duststorm.generated.resources.to_find
+import com.eyther.lumbridge.games.duststorm.generated.resources.where
+import com.eyther.lumbridge.games.duststorm.generated.resources.who_goes
+import com.eyther.lumbridge.games.duststorm.generated.resources.wild
+import com.eyther.lumbridge.games.duststorm.generated.resources.wild_text
 import com.eyther.lumbridge.games.duststorm.presentation.board.drawCover
+import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
 import com.eyther.lumbridge.games.duststorm.presentation.components.ButtonCount
-import com.eyther.lumbridge.games.duststorm.presentation.components.HeroPicture
+import com.eyther.lumbridge.games.duststorm.presentation.components.StormPicture
 import com.eyther.lumbridge.games.duststorm.presentation.components.StormRow
 import com.eyther.lumbridge.games.duststorm.presentation.components.rememberStormSprites
-import com.eyther.lumbridge.games.duststorm.presentation.text.deedText
+import com.eyther.lumbridge.games.duststorm.presentation.text.aboutText
 import com.eyther.lumbridge.games.duststorm.presentation.text.doesText
 import com.eyther.lumbridge.games.duststorm.presentation.text.duration
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
@@ -66,6 +72,8 @@ fun StormMenuScreen(
     viewModel: StormHostViewModelContract,
     onBack: () -> Unit,
     onNight: () -> Unit,
+    onHeroes: () -> Unit,
+    onRooms: () -> Unit,
     onShop: () -> Unit,
     onFinds: () -> Unit,
 ) {
@@ -81,7 +89,9 @@ fun StormMenuScreen(
         },
         onShop = onShop,
         onFinds = onFinds,
-        onHero = viewModel::onHero,
+        onHeroes = onHeroes,
+        onRooms = onRooms,
+        onWild = viewModel::onWild,
         onBright = viewModel::onBright,
     )
 }
@@ -92,13 +102,15 @@ private val CoverArea = PlayArea(top = 6f, bottom = 194f)
 @Composable
 private fun StormMenuInnerScreen(
     save: StormSaveDomain?,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onNight: () -> Unit,
     onNewNight: () -> Unit,
     onShop: () -> Unit,
     onFinds: () -> Unit,
-    onHero: (hero: StormHeroDomain) -> Unit,
+    onHeroes: () -> Unit,
+    onRooms: () -> Unit,
+    onWild: (wild: Boolean) -> Unit,
     onBright: (bright: Boolean) -> Unit,
 ) {
     if (save == null || sprites == null) return
@@ -137,7 +149,13 @@ private fun StormMenuInnerScreen(
                 textAlign = TextAlign.Center,
             )
             NightButtons(night = save.night, onNight = onNight, onNewNight = onNewNight)
-            HeroRows(save = save, sprites = sprites, onHero = onHero)
+            ChoiceRows(
+                save = save,
+                sprites = sprites,
+                onHeroes = onHeroes,
+                onRooms = onRooms,
+                onWild = onWild,
+            )
             LoomCard(contentPadding = PaddingValues(), verticalArrangement = Arrangement.Top) {
                 NavigationRow(
                     modifier = Modifier.testTag("storm_open_shop"),
@@ -199,26 +217,48 @@ private fun NightButtons(
     }
 }
 
+// Who goes and where, each with everything there is to know about it a tap away.
 @Composable
-private fun HeroRows(
+private fun ChoiceRows(
     save: StormSaveDomain,
-    sprites: SpriteSheet,
-    onHero: (hero: StormHeroDomain) -> Unit,
+    sprites: PixelSheet,
+    onHeroes: () -> Unit,
+    onRooms: () -> Unit,
+    onWild: (wild: Boolean) -> Unit,
 ) {
-    for (hero in StormHeroDomain.entries) {
-        val found = save.has(hero)
-        val deed = hero.deedText?.let { stringResource(it) }
-        StormRow(
-            title = stringResource(hero.nameText),
-            text = if (found || deed == null) {
-                stringResource(hero.doesText)
-            } else {
-                stringResource(Res.string.to_find, deed)
-            },
-            marked = hero == save.hero,
-            enabled = found,
-            onClick = { onHero(hero) },
-            picture = { HeroPicture(sprites = sprites, hero = hero, found = found) },
-        )
+    StormRow(
+        modifier = Modifier.testTag("storm_open_heroes"),
+        title = stringResource(save.hero.nameText),
+        text = stringResource(save.hero.doesText),
+        over = stringResource(Res.string.who_goes),
+        onClick = onHeroes,
+        picture = { StormPicture(sprites = sprites, name = save.hero.sprite) },
+        trailing = { Onwards() },
+    )
+    StormRow(
+        modifier = Modifier.testTag("storm_open_rooms"),
+        title = stringResource(save.room.nameText),
+        text = stringResource(save.room.aboutText),
+        over = stringResource(Res.string.where),
+        onClick = onRooms,
+        picture = { StormPicture(sprites = sprites, name = save.room.sprite) },
+        trailing = { Onwards() },
+    )
+    if (save.hasDawned(save.room)) {
+        LoomCard(contentPadding = PaddingValues()) {
+            SwitchRow(
+                title = stringResource(Res.string.wild),
+                description = stringResource(Res.string.wild_text),
+                checked = save.wild,
+                onCheckedChange = onWild,
+            )
+        }
     }
 }
+
+@Composable
+private fun Onwards() = LoomIcon(
+    modifier = Modifier.size(20.dp),
+    glyph = Glyph.CHEVRON_RIGHT,
+    decorative = true,
+)

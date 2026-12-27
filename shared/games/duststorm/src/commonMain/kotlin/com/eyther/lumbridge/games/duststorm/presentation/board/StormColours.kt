@@ -26,6 +26,8 @@ internal val StormCompanyDomain.eyes: Color
         StormCompanyDomain.GHOSTS -> Color(0xFFD9B8FF)
         StormCompanyDomain.ARCADE -> Color(0xFFFF7FAF)
         StormCompanyDomain.VISITORS -> Color(0xFFC6FF7A)
+        StormCompanyDomain.LEFTOVERS -> Color(0xFFFFF0D2)
+        StormCompanyDomain.CRAWLERS -> Color(0xFF8FF0C8)
     }
 
 internal val StormCompanyDomain.scraps: List<Color>
@@ -38,4 +40,8 @@ internal val StormCompanyDomain.scraps: List<Color>
             listOf(Color(0xFF4CC38A), Color(0xFFF0568C), Color(0xFF54B7F0))
         StormCompanyDomain.VISITORS ->
             listOf(Color(0xFFA6DE6B), Color(0xFF9AA3BD), Color(0xFFFF6B5B))
+        StormCompanyDomain.LEFTOVERS ->
+            listOf(Color(0xFFD9443C), Color(0xFFF0B848), Color(0xFF7FB548))
+        StormCompanyDomain.CRAWLERS ->
+            listOf(Color(0xFFC98FB2), Color(0xFF2F8F7A), Color(0xFFF2C14E))
     }

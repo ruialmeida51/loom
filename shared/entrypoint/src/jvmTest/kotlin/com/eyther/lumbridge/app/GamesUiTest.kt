@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -90,8 +91,8 @@ class GamesUiTest {
             capture("games-painting")
             onNodeWithTag("quiet_colours_painting").performTouchInput {
                 swipe(
-                    start = Offset(x = centerX, y = height * 0.2f),
-                    end = Offset(x = centerX * 1.6f, y = height * 0.24f),
+                    start = Offset(x = centerX * 0.8f, y = height * 0.83f),
+                    end = Offset(x = centerX * 1.1f, y = height * 0.77f),
                     durationMillis = 600,
                 )
             }
@@ -230,6 +231,13 @@ class GamesUiTest {
             onNodeWithTag("open_dust_storm").performClick()
             awaitTag("storm_start")
             capture("games-storm")
+            for (page in listOf("heroes", "rooms")) {
+                onNodeWithTag("storm_open_$page").performScrollTo().performClick()
+                awaitTag("storm_$page")
+                capture("games-storm-$page")
+                onNodeWithContentDescription("Back").performClick()
+                awaitTag("storm_open_$page")
+            }
             onNodeWithTag("storm_open_shop").performScrollTo().performClick()
             awaitTag("storm_shop")
             capture("games-storm-shop")
@@ -251,6 +259,48 @@ class GamesUiTest {
             awaitTag("storm_start")
             assertTrue(PlatformStorage.get(STORM_KEY).orEmpty().contains("night"))
         }
+
+    @Test
+    fun aNightOfDustStormStartsWithABadIdeaInTheKitchen() =
+        dustStorm(name = "kitchen", night = STORM_KITCHEN) {
+            awaitTag("storm_idea")
+            capture("games-storm-idea")
+            onAllNodesWithTag("storm_pick").onFirst().performClick()
+            mainClock.advanceTimeBy(300)
+            onNodeWithTag("storm_refuse").performClick()
+            waitForIdle()
+            capture("games-storm-refuse")
+            onAllNodesWithTag("storm_pick").onFirst().performClick()
+            mainClock.advanceTimeBy(300)
+        }
+
+    @Test
+    fun dustStormGoesUpToTheAttic() = dustStorm(name = "attic", night = STORM_ATTIC)
+
+    @Test
+    fun dustStormGoesOutToTheGarden() = dustStorm(name = "garden", night = STORM_GARDEN)
+
+    private fun dustStorm(
+        name: String,
+        night: String,
+        start: SkikoComposeUiTest.() -> Unit = {},
+    ) = runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+        PlatformStorage.put(
+            key = STORM_KEY,
+            value = """{"level":31,"cleared":900,"walksAlone":true,"night":$night}""",
+        )
+        openGames(theme = "LIGHT")
+        onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_dust_storm"))
+        onNodeWithTag("open_dust_storm").performClick()
+        awaitTag("storm_start")
+        onNodeWithTag("storm_start").performClick()
+        awaitTag("storm_board")
+        start()
+        playNight(seconds = 4)
+        capture("games-storm-$name")
+        playNight(seconds = 4)
+        capture("games-storm-$name-later")
+    }
 
     @Test
     fun aNightOfDustStormEndsUnderTheSofa() =
@@ -297,7 +347,18 @@ class GamesUiTest {
             PlatformStorage.put(key = STAIRS_KEY, value = null)
             openStairs(theme = "LIGHT")
             capture("games-stairs-menu")
+            onNodeWithTag("stairs_hero").performScrollTo().performClick()
+            awaitTag("stairs_hero_duke")
+            capture("games-stairs-heroes")
+            onNodeWithTag("stairs_close").performClick()
+            onNodeWithTag("stairs_trouble").performScrollTo().performClick()
+            awaitTag("stairs_trouble_none")
+            capture("games-stairs-trouble")
+            onNodeWithTag("stairs_close").performClick()
             onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_start")
+            capture("games-stairs-floor")
+            onNodeWithTag("stairs_start").performClick()
             awaitTag("stairs_hand")
             mainClock.advanceTimeBy(800)
             capture("games-stairs-first-hand")
@@ -367,9 +428,31 @@ class GamesUiTest {
             awaitTag("stairs_charm_wooden_spoon")
             capture("games-stairs-shop-bought")
             onNodeWithTag("stairs_go_up").performClick()
+            awaitTag("stairs_start")
+            capture("games-stairs-floor-big")
+            onNodeWithTag("stairs_start").performClick()
             awaitTag("stairs_rule")
             mainClock.advanceTimeBy(800)
             capture("games-stairs-big")
+        }
+
+    @Test
+    fun upTheStairsUnpacksAParcel() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STAIRS_KEY, value = StairsSaves.parcel())
+            openStairs(theme = "DARK")
+            onNodeWithTag("stairs_go").performClick()
+            awaitTag("stairs_parcel")
+            onNodeWithTag("stairs_item_0").performClick()
+            onNodeWithTag("stairs_keep").assertIsNotEnabled()
+            onNodeWithTag("stairs_close").performClick()
+            onNodeWithTag("stairs_card_31").performClick()
+            capture("games-stairs-parcel")
+            onNodeWithTag("stairs_item_0").performClick()
+            capture("games-stairs-parcel-item")
+            onNodeWithTag("stairs_keep").performClick()
+            onNodeWithTag("stairs_leave_parcel").performClick()
+            awaitTag("stairs_shop")
         }
 
     @Test
@@ -384,7 +467,7 @@ class GamesUiTest {
             awaitTag("stairs_again")
             capture("games-stairs-over")
             onNodeWithTag("stairs_again").performClick()
-            awaitTag("stairs_hand")
+            awaitTag("stairs_start")
         }
 
     @Test
@@ -415,6 +498,9 @@ class GamesUiTest {
                 awaitTag("stairs_shop")
                 capture("games-stairs-shop-pt")
                 onNodeWithTag("stairs_go_up").performClick()
+                awaitTag("stairs_start")
+                capture("games-stairs-floor-pt")
+                onNodeWithTag("stairs_start").performClick()
                 awaitTag("stairs_rule")
                 onNodeWithTag("stairs_hands").performClick()
                 awaitTag("stairs_hands_sheet")
@@ -657,9 +743,28 @@ class GamesUiTest {
             {"weapon":"DUCKS","level":5,"evolved":true},
             {"weapon":"STEAM","level":4},{"weapon":"TOAST","level":5}],
             "items":{"MITTENS":2,"SPRING":3,"HONEY":2,"FAIRY_LIGHTS":2,"SPOON":2},
-            "bosses":2,"cleared":2600,"swaps":2}"""
+            "ideas":["FULL_MOON","MAGNETIC"],"thought":3,
+            "bosses":2,"cleared":2600,"swaps":2,"refusals":1}"""
+        const val STORM_KITCHEN = """{"hero":"FATIMA","life":300,"room":"KITCHEN","seconds":201,
+            "level":17,"crumbs":0,"thought":1,"swaps":2,"refusals":1,"owed":1,"bosses":1,
+            "weapons":[{"weapon":"FORKS","level":5},{"weapon":"PUDDLE","level":5},
+            {"weapon":"ROBOT","level":4},{"weapon":"TORCH","level":3}],
+            "items":{"RUBBER_BAND":1,"COFFEE":2}}"""
+        const val STORM_ATTIC = """{"hero":"NUMBER_SIX","life":300,"room":"ATTIC","seconds":359,
+            "level":25,"crumbs":0,"thought":3,"bosses":1,
+            "weapons":[{"weapon":"TORCH","level":5,"evolved":true},{"weapon":"CUSHION","level":5},
+            {"weapon":"HANGER","level":5}],"items":{"BATTERY":1,"CARDIGAN":2}}"""
+        const val STORM_GARDEN = """{"hero":"LANDLORD","life":300,"room":"GARDEN","seconds":597,
+            "level":40,"crumbs":0,"thought":3,"bosses":2,
+            "weapons":[{"weapon":"HANGER","level":5,"evolved":true},
+            {"weapon":"ALARM","level":5,"evolved":true},
+            {"weapon":"CUSHION","level":5,"evolved":true},
+            {"weapon":"PUDDLE","level":5,"evolved":true},
+            {"weapon":"BROOM","level":5,"evolved":true}],
+            "items":{"HONEY":3,"CARDIGAN":3,"SPOON":3}}"""
         const val STORM_SAVE = """{"buttons":384,"upgrades":{"ARMS":3,"VEST":2,"FEET":1,"NOT_YET":1},
-            "longest":742,"cleared":5120,"chests":14,"beaten":["BIG_BUN","LEFT_SOCK"],
+            "longest":742,"cleared":5120,"chests":14,"level":31,"boxes":22,
+            "lasted":{"LIVING_ROOM":742,"KITCHEN":402},"beaten":["BIG_BUN","LEFT_SOCK","DUKE"],
             "evolved":["SPINES","DUCKS","LIGHT"],"walksAlone":true,"night":$STORM_NIGHT}"""
         const val STORM_LAST_BREATH = """{"bright":true,"cleared":399,"night":{"hero":"MOSS","life":1,
             "seconds":230,"level":9,"crumbs":0,"weapons":[{"weapon":"SPINES","level":1}],"bosses":1,

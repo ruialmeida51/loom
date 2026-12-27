@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.catrunner.domain.datasource.CatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.usecase.GetCatSaveUseCase
 import com.eyther.lumbridge.games.catrunner.domain.usecase.SaveCatUseCase
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.CatRunnerHostViewModel
@@ -48,6 +49,22 @@ class CatRunnerHostViewModelTest {
         runCurrent()
 
         assertNull(saved)
+    }
+
+    @Test
+    fun onlyAnOpenPlaceIsPicked() {
+        saved = CatProgressDomain(best = 1_000_000)
+        playing { viewModel ->
+            viewModel.onPlace(PlaceDomain.entries.last())
+            runCurrent()
+            assertEquals(PlaceDomain.entries.last(), saved?.place)
+        }
+        saved = CatProgressDomain()
+        playing { viewModel ->
+            viewModel.onPlace(PlaceDomain.entries.last())
+            runCurrent()
+            assertEquals(CatProgressDomain().place, saved?.place)
+        }
     }
 
     private fun playing(test: TestScope.(viewModel: CatRunnerHostViewModel) -> Unit) = runTest {

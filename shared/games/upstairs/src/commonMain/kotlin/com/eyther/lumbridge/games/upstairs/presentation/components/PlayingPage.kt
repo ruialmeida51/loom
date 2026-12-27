@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
@@ -52,7 +52,7 @@ internal fun PlayingPage(
     suggested: Set<Int>,
     counting: CountingGlance?,
     hints: Set<StairsHintDomain>,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     actions: ClimbActions,
     onOpened: (opened: Opened) -> Unit,
 ) {
@@ -102,7 +102,7 @@ internal fun PlayingPage(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .houseWall()
+                .houseWall(sprites)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .graphicsLayer {
                     val strength = 4 + 14 * part.coerceAtMost(1f)

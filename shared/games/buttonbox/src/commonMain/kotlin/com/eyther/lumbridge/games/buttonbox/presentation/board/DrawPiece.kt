@@ -6,41 +6,41 @@ import androidx.compose.ui.graphics.drawscope.scale
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 
-private const val PIECE_SCALE = 1.06f
+// How large a pixel of the pictures is on the board.
+internal const val PIXEL = 1.3f
 
 internal fun DrawScope.drawPiece(
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     theme: BoxThemeDomain,
     placed: PlacedPiece,
 ) {
-    val scale = placed.scale * PIECE_SCALE
     when (val piece = placed.piece) {
-        is BoxPieceDomain.Tool -> drawSprite(
-            sprite = sprites[piece.tool.sprite],
-            at = placed.at,
-            scale = scale,
-            turn = placed.turn + piece.tool.turn,
-        )
+        is BoxPieceDomain.Tool -> put(sprites, name = piece.tool.sprite, placed = placed)
         is BoxPieceDomain.Button -> {
-            drawSprite(
-                sprite = sprites[piece.kind.sprite(theme)],
-                at = placed.at,
-                scale = scale,
-                turn = placed.turn,
-            )
+            put(sprites, name = piece.kind.sprite(theme), placed = placed)
             when (piece.wrap) {
-                BoxWrapDomain.KNOT ->
-                    drawSprite(sprite = sprites["knot"], at = placed.at, scale = scale * 0.95f)
-                BoxWrapDomain.MOTH -> drawSprite(
-                    sprite = sprites["moth"],
-                    at = placed.at - Offset(x = 0f, y = 6f),
-                    scale = scale * 1.15f,
-                )
+                BoxWrapDomain.KNOT -> put(sprites, name = KNOT, placed = placed, turn = 0f)
+                BoxWrapDomain.MOTH ->
+                    put(sprites, name = MOTH, placed = placed, turn = 0f, higher = 6f)
                 null -> Unit
             }
         }
     }
 }
+
+private fun DrawScope.put(
+    sprites: PixelSheet,
+    name: String,
+    placed: PlacedPiece,
+    turn: Float = placed.turn,
+    higher: Float = 0f,
+) = drawPixels(
+    sheet = sprites,
+    sprite = sprites[name],
+    at = placed.at - Offset(x = 0f, y = higher),
+    scale = placed.scale * PIXEL,
+    turn = turn,
+)

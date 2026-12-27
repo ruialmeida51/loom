@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -14,6 +13,8 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.charges
@@ -27,22 +28,23 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.shop
 import com.eyther.lumbridge.games.catrunner.generated.resources.shop_affordable
 import com.eyther.lumbridge.games.catrunner.generated.resources.shop_row
 import com.eyther.lumbridge.games.catrunner.generated.resources.title
-import com.eyther.lumbridge.games.catrunner.presentation.board.PowerBadge
+import com.eyther.lumbridge.games.catrunner.presentation.board.spriteName
+import com.eyther.lumbridge.games.catrunner.presentation.components.PlacePicker
 import com.eyther.lumbridge.games.catrunner.presentation.components.RoofPicture
 import com.eyther.lumbridge.games.catrunner.presentation.text.text
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CatFrontScreen(
     viewModel: CatRunnerHostViewModelContract,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onBack: () -> Unit,
     onRun: () -> Unit,
     onShop: () -> Unit,
@@ -52,8 +54,9 @@ fun CatFrontScreen(
     if (!state.ready) return
     CatFrontInnerScreen(
         progress = state.progress,
-        sprites = sprites,
+        sheet = sheet,
         onBack = onBack,
+        onPlace = viewModel::onPlace,
         onRun = {
             viewModel.onStarted()
             onRun()
@@ -66,14 +69,14 @@ fun CatFrontScreen(
 @Composable
 private fun CatFrontInnerScreen(
     progress: CatProgressDomain,
-    sprites: SpriteSheet?,
+    sheet: PixelSheet?,
     onBack: () -> Unit,
+    onPlace: (place: PlaceDomain) -> Unit,
     onRun: () -> Unit,
     onShop: () -> Unit,
     onCharges: () -> Unit,
 ) {
-    if (sprites == null) return
-    val badge = remember(sprites) { PowerBadge(sprites) }
+    if (sheet == null) return
     GamePage(
         modifier = Modifier.testTag("cat_front"),
         title = stringResource(Res.string.title),
@@ -81,12 +84,7 @@ private fun CatFrontInnerScreen(
         onBack = onBack,
         actions = { Purse(progress.fish) },
         picture = { modifier ->
-            RoofPicture(
-                modifier = modifier,
-                sprites = sprites,
-                runner = progress.runner,
-                worn = progress.worn,
-            )
+            RoofPicture(modifier = modifier, sheet = sheet, progress = progress)
         },
         buttons = {
             LoomButton(
@@ -96,6 +94,7 @@ private fun CatFrontInnerScreen(
             )
         },
     ) {
+        PlacePicker(progress = progress, sheet = sheet, onPlace = onPlace)
         GameRow(
             modifier = Modifier.testTag("cat_shop"),
             title = stringResource(Res.string.shop),
@@ -105,8 +104,13 @@ private fun CatFrontInnerScreen(
             marked = progress.canBuy,
             onClick = onShop,
         ) { modifier ->
-            SpriteImage(modifier = modifier, span = 44f) { middle ->
-                with(badge) { draw(power = PowerDomain.MAGNET, at = middle, radius = 17f) }
+            SpriteImage(modifier = modifier, span = 34f) { middle ->
+                drawPixels(
+                    sheet = sheet,
+                    sprite = sheet[PowerDomain.MAGNET.spriteName],
+                    at = middle,
+                    scale = 1f,
+                )
             }
         }
         for (mission in progress.missions) {
@@ -121,10 +125,12 @@ private fun CatFrontInnerScreen(
             text = stringResource(Res.string.charges_count, progress.loot.values.sum()),
             onClick = onCharges,
         ) { modifier ->
-            SpriteImage(modifier = modifier, span = 44f) { middle ->
-                drawSprite(
-                    sprite = sprites["loot_urn"],
-                    at = middle + Offset(x = 0f, y = 15f),
+            SpriteImage(modifier = modifier, span = 30f) { middle ->
+                drawPixels(
+                    sheet = sheet,
+                    sprite = sheet[LootDomain.URN.spriteName],
+                    at = middle + Offset(x = 0f, y = 13f),
+                    scale = 1f,
                 )
             }
         }

@@ -2,6 +2,12 @@ package com.eyther.lumbridge.games.upstairs.presentation.text
 
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_album
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_album_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_album_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banana
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banana_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banana_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banister
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banister_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_banister_tag
@@ -14,6 +20,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_biscuit_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_bow_tie
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_bow_tie_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_bow_tie_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_braid
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_braid_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_braid_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cactus_flower
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cactus_flower_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cactus_flower_tag
@@ -26,6 +35,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_candle_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_carpet_bag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_carpet_bag_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_carpet_bag_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cash_tin
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cash_tin_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cash_tin_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_chick
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_chick_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_chick_tag
@@ -41,9 +53,18 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_crown_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cuckoo_clock
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cuckoo_clock_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_cuckoo_clock_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_diary
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_diary_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_diary_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_die
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_die_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_die_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_disco_ball
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_disco_ball_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_disco_ball_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_doorstop
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_doorstop_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_doorstop_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_duck
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_duck_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_duck_tag
@@ -65,6 +86,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_fairy_light
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_family_portrait
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_family_portrait_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_family_portrait_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_fortune_cookie
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_fortune_cookie_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_fortune_cookie_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_frog
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_frog_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_frog_tag
@@ -86,6 +110,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_jumble_sale
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_key
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_key_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_key_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_kite
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_kite_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_kite_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_knocker
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_knocker_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_knocker_tag
@@ -98,6 +125,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_large_frien
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_last_guest
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_last_guest_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_last_guest_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lipstick
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lipstick_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lipstick_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lodger
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lodger_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_lodger_tag
@@ -125,6 +155,12 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_music_box_t
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nightcap
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nightcap_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nightcap_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_noodles
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_noodles_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_noodles_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nutcracker
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nutcracker_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_nutcracker_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_octopus
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_octopus_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_octopus_tag
@@ -137,6 +173,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_old_coin_ta
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_opera_glasses
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_opera_glasses_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_opera_glasses_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paintbox
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paintbox_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paintbox_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paper_clip
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paper_clip_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_paper_clip_tag
@@ -146,18 +185,42 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_parcel_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_pepper
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_pepper_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_pepper_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_periscope
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_periscope_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_periscope_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_polish
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_polish_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_polish_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_prism
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_prism_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_prism_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rabbit
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rabbit_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rabbit_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_receipt
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_receipt_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_receipt_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_return_stamp
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_return_stamp_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_return_stamp_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocket
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocket_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocket_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocking_horse
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocking_horse_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rocking_horse_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rubber_band
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rubber_band_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_rubber_band_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_safe
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_safe_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_safe_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_schoolbag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_schoolbag_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_schoolbag_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_scoreboard
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_scoreboard_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_scoreboard_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_servants_bell
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_servants_bell_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_servants_bell_tag
@@ -176,6 +239,12 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_sleeping_du
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_slippers
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_slippers_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_slippers_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_snail
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_snail_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_snail_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_soda
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_soda_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_soda_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_spare_bulb
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_spare_bulb_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_spare_bulb_tag
@@ -191,12 +260,30 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_sunglasses_
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_cosy
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_cosy_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_cosy_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_trolley
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_trolley_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tea_trolley_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teaspoon
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teaspoon_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teaspoon_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teddy
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teddy_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_teddy_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telephone
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telephone_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telephone_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telescope
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telescope_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_telescope_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thimble
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thimble_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thimble_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thorn
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thorn_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_thorn_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tiara
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tiara_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tiara_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_toast
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_toast_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_toast_tag
@@ -206,9 +293,15 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.charm_token_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tooth
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tooth_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_tooth_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_trousers
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_trousers_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_trousers_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_two_sheets
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_two_sheets_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_two_sheets_tag
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_umbrella
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_umbrella_does
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_umbrella_tag
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_watering_can
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_watering_can_does
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_watering_can_tag
@@ -581,5 +674,160 @@ internal val CharmDomain.words: CharmWords
             name = Res.string.charm_large_friend,
             does = Res.string.charm_large_friend_does,
             tag = Res.string.charm_large_friend_tag,
+        )
+        CharmDomain.UMBRELLA -> CharmWords(
+            name = Res.string.charm_umbrella,
+            does = Res.string.charm_umbrella_does,
+            tag = Res.string.charm_umbrella_tag,
+        )
+        CharmDomain.BRAID -> CharmWords(
+            name = Res.string.charm_braid,
+            does = Res.string.charm_braid_does,
+            tag = Res.string.charm_braid_tag,
+        )
+        CharmDomain.NUTCRACKER -> CharmWords(
+            name = Res.string.charm_nutcracker,
+            does = Res.string.charm_nutcracker_does,
+            tag = Res.string.charm_nutcracker_tag,
+        )
+        CharmDomain.KITE -> CharmWords(
+            name = Res.string.charm_kite,
+            does = Res.string.charm_kite_does,
+            tag = Res.string.charm_kite_tag,
+        )
+        CharmDomain.PAINTBOX -> CharmWords(
+            name = Res.string.charm_paintbox,
+            does = Res.string.charm_paintbox_does,
+            tag = Res.string.charm_paintbox_tag,
+        )
+        CharmDomain.LIPSTICK -> CharmWords(
+            name = Res.string.charm_lipstick,
+            does = Res.string.charm_lipstick_does,
+            tag = Res.string.charm_lipstick_tag,
+        )
+        CharmDomain.TELEPHONE -> CharmWords(
+            name = Res.string.charm_telephone,
+            does = Res.string.charm_telephone_does,
+            tag = Res.string.charm_telephone_tag,
+        )
+        CharmDomain.BANANA -> CharmWords(
+            name = Res.string.charm_banana,
+            does = Res.string.charm_banana_does,
+            tag = Res.string.charm_banana_tag,
+        )
+        CharmDomain.CASH_TIN -> CharmWords(
+            name = Res.string.charm_cash_tin,
+            does = Res.string.charm_cash_tin_does,
+            tag = Res.string.charm_cash_tin_tag,
+        )
+        CharmDomain.DIARY -> CharmWords(
+            name = Res.string.charm_diary,
+            does = Res.string.charm_diary_does,
+            tag = Res.string.charm_diary_tag,
+        )
+        CharmDomain.FORTUNE_COOKIE -> CharmWords(
+            name = Res.string.charm_fortune_cookie,
+            does = Res.string.charm_fortune_cookie_does,
+            tag = Res.string.charm_fortune_cookie_tag,
+        )
+        CharmDomain.RETURN_STAMP -> CharmWords(
+            name = Res.string.charm_return_stamp,
+            does = Res.string.charm_return_stamp_does,
+            tag = Res.string.charm_return_stamp_tag,
+        )
+        CharmDomain.SNAIL -> CharmWords(
+            name = Res.string.charm_snail,
+            does = Res.string.charm_snail_does,
+            tag = Res.string.charm_snail_tag,
+        )
+        CharmDomain.THORN -> CharmWords(
+            name = Res.string.charm_thorn,
+            does = Res.string.charm_thorn_does,
+            tag = Res.string.charm_thorn_tag,
+        )
+        CharmDomain.TEASPOON -> CharmWords(
+            name = Res.string.charm_teaspoon,
+            does = Res.string.charm_teaspoon_does,
+            tag = Res.string.charm_teaspoon_tag,
+        )
+        CharmDomain.PRISM -> CharmWords(
+            name = Res.string.charm_prism,
+            does = Res.string.charm_prism_does,
+            tag = Res.string.charm_prism_tag,
+        )
+        CharmDomain.DOORSTOP -> CharmWords(
+            name = Res.string.charm_doorstop,
+            does = Res.string.charm_doorstop_does,
+            tag = Res.string.charm_doorstop_tag,
+        )
+        CharmDomain.NOODLES -> CharmWords(
+            name = Res.string.charm_noodles,
+            does = Res.string.charm_noodles_does,
+            tag = Res.string.charm_noodles_tag,
+        )
+        CharmDomain.ALBUM -> CharmWords(
+            name = Res.string.charm_album,
+            does = Res.string.charm_album_does,
+            tag = Res.string.charm_album_tag,
+        )
+        CharmDomain.TROUSERS -> CharmWords(
+            name = Res.string.charm_trousers,
+            does = Res.string.charm_trousers_does,
+            tag = Res.string.charm_trousers_tag,
+        )
+        CharmDomain.SAFE -> CharmWords(
+            name = Res.string.charm_safe,
+            does = Res.string.charm_safe_does,
+            tag = Res.string.charm_safe_tag,
+        )
+        CharmDomain.SODA -> CharmWords(
+            name = Res.string.charm_soda,
+            does = Res.string.charm_soda_does,
+            tag = Res.string.charm_soda_tag,
+        )
+        CharmDomain.TELESCOPE -> CharmWords(
+            name = Res.string.charm_telescope,
+            does = Res.string.charm_telescope_does,
+            tag = Res.string.charm_telescope_tag,
+        )
+        CharmDomain.TIARA -> CharmWords(
+            name = Res.string.charm_tiara,
+            does = Res.string.charm_tiara_does,
+            tag = Res.string.charm_tiara_tag,
+        )
+        CharmDomain.RECEIPT -> CharmWords(
+            name = Res.string.charm_receipt,
+            does = Res.string.charm_receipt_does,
+            tag = Res.string.charm_receipt_tag,
+        )
+        CharmDomain.ROCKING_HORSE -> CharmWords(
+            name = Res.string.charm_rocking_horse,
+            does = Res.string.charm_rocking_horse_does,
+            tag = Res.string.charm_rocking_horse_tag,
+        )
+        CharmDomain.TEA_TROLLEY -> CharmWords(
+            name = Res.string.charm_tea_trolley,
+            does = Res.string.charm_tea_trolley_does,
+            tag = Res.string.charm_tea_trolley_tag,
+        )
+        CharmDomain.DISCO_BALL -> CharmWords(
+            name = Res.string.charm_disco_ball,
+            does = Res.string.charm_disco_ball_does,
+            tag = Res.string.charm_disco_ball_tag,
+        )
+        CharmDomain.SCOREBOARD -> CharmWords(
+            name = Res.string.charm_scoreboard,
+            does = Res.string.charm_scoreboard_does,
+            tag = Res.string.charm_scoreboard_tag,
+        )
+        CharmDomain.PERISCOPE -> CharmWords(
+            name = Res.string.charm_periscope,
+            does = Res.string.charm_periscope_does,
+            tag = Res.string.charm_periscope_tag,
+        )
+        CharmDomain.SCHOOLBAG -> CharmWords(
+            name = Res.string.charm_schoolbag,
+            does = Res.string.charm_schoolbag_does,
+            tag = Res.string.charm_schoolbag_tag,
         )
     }

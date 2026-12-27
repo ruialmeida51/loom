@@ -1,23 +1,24 @@
 package com.eyther.lumbridge.games.catrunner.domain.model
 
 /**
- * What the cat runs through, in this order and then round again. Each plays in its own way.
+ * Where a run takes place, from its first metre to its last.
  *
- * @param district what it looks like the first time round, and [later] every other time.
+ * @param opensAt the furthest you have to have been anywhere, in metres.
+ * @param ownLoot what stands only here to be broken.
  */
-enum class PlaceDomain(val district: DistrictDomain, val later: DistrictDomain) {
+enum class PlaceDomain(val opensAt: Int, val ownLoot: List<LootDomain> = emptyList()) {
     // Chimneys, and nothing else to learn.
-    ROOFTOPS(district = DistrictDomain.OLD_TOWN, later = DistrictDomain.FILM),
+    ROOFTOPS(opensAt = 0),
 
-    // Washing hangs over the roofs, and there it is better not to jump.
-    GARDENS(district = DistrictDomain.GARDENS, later = DistrictDomain.HAUNTED),
+    // Washing hangs over the walls, and there it is better not to jump.
+    GARDENS(opensAt = 250, ownLoot = listOf(LootDomain.GNOME, LootDomain.PUMPKIN)),
 
     // Awnings throw the cat on to the next one.
-    MARKET(district = DistrictDomain.MARKET, later = DistrictDomain.ARCADE),
+    MARKET(opensAt = 500, ownLoot = listOf(LootDomain.POPCORN, LootDomain.CRYSTAL_BALL)),
 
-    // Crates on cranes go up and down.
-    HARBOUR(district = DistrictDomain.HARBOUR, later = DistrictDomain.SPACE),
+    // Pallets on cranes go up and down.
+    HARBOUR(opensAt = 900, ownLoot = listOf(LootDomain.ROBOT, LootDomain.CARTRIDGES)),
 
-    // Ice makes the cat faster than it meant to be.
-    SNOW(district = DistrictDomain.SNOW, later = DistrictDomain.SNOW),
+    // Ice carries the cat off a little faster.
+    SNOW(opensAt = 1_400, ownLoot = listOf(LootDomain.CAKE)),
 }

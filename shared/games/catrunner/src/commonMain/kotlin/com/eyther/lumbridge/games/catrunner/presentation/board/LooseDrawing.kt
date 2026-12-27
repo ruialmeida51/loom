@@ -5,56 +5,33 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseThingDomain
-import com.eyther.lumbridge.games.catrunner.presentation.theme.GoldColour
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteStamps
 import kotlin.math.sin
 
-private const val GOLD_RAYS = 30f
-private const val POWER_RAYS = 46f
-private const val POWER_SIZE = 21f
+private const val MARGIN = 40f
+private const val BOBS = 4f
+private const val WAGS = 6f
 
-/** Everything there is to run into on purpose. */
-internal class LooseDrawing(
-    sprites: SpriteSheet,
-    private val sky: SkyDrawing,
-    private val badges: PowerBadge,
-) {
-    private val stamps = SpriteStamps(sprites)
+/** What lies about: fish to take, things to break and powers in their bubbles. */
+internal class LooseDrawing(private val pictures: RunPictures) {
 
-    fun DrawScope.draw(thing: LooseThingDomain, camera: Camera, area: Rect, seconds: Float) {
+    /** @param seconds makes it bob. */
+    fun DrawScope.draw(
+        thing: LooseThingDomain,
+        camera: RunCamera,
+        area: Rect,
+        seconds: Float,
+    ) = with(pictures) {
         val at = camera.spot(x = thing.x, y = thing.y)
-        if (at.x < area.left - 40 || at.x > area.right + 40) return
-        val zoom = camera.zoom
-        val bob = sin(seconds * 5 + thing.x) * 2
+        if (at.x !in area.left - MARGIN..area.right + MARGIN) return@with
+        val bob = Offset(x = 0f, y = sin(seconds * BOBS + thing.x) * 3)
         when (val what = thing.what) {
-            is LooseDomain.Fish -> with(stamps) {
-                stamp(name = "fish", at = at + Offset(x = 0f, y = bob), scale = zoom)
+            is LooseDomain.Fish -> {
+                val wags = (seconds * WAGS + thing.x / MARGIN).toInt() % 2
+                draw(name = if (wags == 0) "fish_0" else "fish_1", at = at)
             }
-            is LooseDomain.GoldenFish -> {
-                with(sky) {
-                    drawRays(at, seconds * 80, GOLD_RAYS * zoom, GoldColour.copy(alpha = 0.4f))
-                }
-                with(stamps) {
-                    val swims = at + Offset(x = 0f, y = bob)
-                    stamp(name = "fish_gold", at = swims, scale = zoom * 1.15f)
-                }
-            }
-            is LooseDomain.Breakable -> with(stamps) {
-                stamp(name = what.loot.spriteName, at = at, scale = zoom)
-            }
-            is LooseDomain.Power -> {
-                with(sky) {
-                    drawRays(at, seconds * 57, POWER_RAYS * zoom, GoldColour.copy(alpha = 0.5f))
-                }
-                with(badges) {
-                    draw(
-                        power = what.power,
-                        at = at + Offset(x = 0f, y = bob * 1.5f),
-                        radius = POWER_SIZE * zoom,
-                    )
-                }
-            }
+            is LooseDomain.GoldenFish -> draw(name = "golden", at = at + bob)
+            is LooseDomain.Breakable -> draw(name = what.loot.spriteName, at = at)
+            is LooseDomain.Power -> draw(name = what.power.spriteName, at = at + bob)
         }
     }
 }

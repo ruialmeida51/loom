@@ -4,6 +4,7 @@ package com.eyther.lumbridge.games.upstairs.domain.model
 enum class HandNeedDomain(val holds: HandKindDomain? = null) {
     NOTHING,
     A_PAIR(holds = HandKindDomain.PAIR),
+    TWO_PAIR(holds = HandKindDomain.TWO_PAIR),
     THREE_ALIKE(holds = HandKindDomain.THREE_ALIKE),
     FOUR_ALIKE(holds = HandKindDomain.FOUR_ALIKE),
     A_STRAIGHT(holds = HandKindDomain.STRAIGHT),

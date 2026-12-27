@@ -23,7 +23,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
@@ -37,6 +37,7 @@ import com.eyther.lumbridge.games.duststorm.presentation.board.hear
 import com.eyther.lumbridge.games.duststorm.presentation.components.BossBar
 import com.eyther.lumbridge.games.duststorm.presentation.components.ChestPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.DawnPage
+import com.eyther.lumbridge.games.duststorm.presentation.components.IdeaPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.LevelPage
 import com.eyther.lumbridge.games.duststorm.presentation.components.NightActions
 import com.eyther.lumbridge.games.duststorm.presentation.components.OverPage
@@ -66,8 +67,10 @@ fun NightScreen(
             onPlayed = viewModel::advance,
             onPaused = viewModel::onPaused,
             onWalksAlone = viewModel::onWalksAlone,
+            onIdea = viewModel::onIdea,
             onPick = viewModel::onPick,
             onSwap = viewModel::onSwapPicks,
+            onRefuse = viewModel::onRefuse,
             onSkip = viewModel::onSkipPicks,
             onChestClosed = viewModel::onChestClosed,
             onNoDawn = viewModel::onNoDawn,
@@ -83,7 +86,7 @@ fun NightScreen(
 private val NightArea = PlayArea(top = -330f, bottom = 330f)
 
 @Composable
-private fun NightInnerScreen(state: StormState, sprites: SpriteSheet?, actions: NightActions) {
+private fun NightInnerScreen(state: StormState, sprites: PixelSheet?, actions: NightActions) {
     val night = state.night
     val tonight = state.tonight
     val save = state.save
@@ -146,7 +149,7 @@ private fun NightPages(
     state: StormState,
     tonight: StormNightDomain,
     save: StormSaveDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     actions: NightActions,
 ) {
     if (state.paused) {
@@ -162,12 +165,18 @@ private fun NightPages(
     }
     when (val page = state.page) {
         is StormPage.Walking -> Unit
+        is StormPage.Idea -> IdeaPage(
+            ideas = page.ideas,
+            sprites = sprites,
+            onIdea = actions.onIdea,
+        )
         is StormPage.Level -> LevelPage(
             picks = page.picks,
             tonight = tonight,
             sprites = sprites,
             onPick = actions.onPick,
             onSwap = actions.onSwap,
+            onRefuse = actions.onRefuse,
             onSkip = actions.onSkip,
         )
         is StormPage.Chest -> ChestPage(
@@ -199,7 +208,7 @@ private fun NightPages(
 private fun rememberStormScene(
     night: StormNight,
     save: StormSaveDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPlayed: (seconds: Float, way: StormWay?) -> Unit,
 ): StormScene {
     val letters = rememberBoardLetters()

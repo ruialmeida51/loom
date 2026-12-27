@@ -12,7 +12,10 @@ class StartNightUseCase {
         val night = StormNightDomain(
             hero = save.hero,
             life = 0f,
+            room = save.room,
+            wild = save.wild && save.hasDawned(save.room),
             swaps = StormTuning.FIRST_SWAPS + save.upgrade(StormUpgradeDomain.SWAPS),
+            refusals = StormTuning.FIRST_REFUSALS + save.upgrade(StormUpgradeDomain.NEVER),
             again = save.upgrade(StormUpgradeDomain.NOT_YET),
             owed = save.upgrade(StormUpgradeDomain.HEAD_START),
         )

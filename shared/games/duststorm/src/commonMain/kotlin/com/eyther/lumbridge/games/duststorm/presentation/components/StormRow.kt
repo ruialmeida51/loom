@@ -22,6 +22,7 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 /**
  * A card with a picture, for everything there is to choose or to look at here.
  *
+ * @param over a small line above the title.
  * @param tag a line in the accent colour under the rest.
  * @param pips how many there are, out of how many.
  * @param marked is the chosen one, or a special one.
@@ -31,6 +32,7 @@ internal fun StormRow(
     title: String,
     modifier: Modifier = Modifier,
     text: String? = null,
+    over: String? = null,
     tag: String? = null,
     pips: Pair<Int, Int>? = null,
     marked: Boolean = false,
@@ -67,6 +69,13 @@ internal fun StormRow(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
+                if (over != null) {
+                    Text(
+                        text = over,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colours.primary,
+                    )
+                }
                 Text(text = title, style = MaterialTheme.typography.titleMedium)
                 if (text != null) {
                     Text(

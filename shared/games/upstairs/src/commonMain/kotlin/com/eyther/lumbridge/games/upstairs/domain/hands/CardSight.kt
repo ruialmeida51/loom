@@ -2,7 +2,7 @@ package com.eyther.lumbridge.games.upstairs.domain.hands
 
 import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
@@ -18,7 +18,7 @@ private const val HIGHEST_SMALL = 5
 internal class CardSight(
     val bends: Set<BendDomain> = emptySet(),
     private val rule: RuleDomain? = null,
-    private val ignored: HeroDomain? = null,
+    private val ignored: SuitDomain? = null,
 ) {
     /** One that is ignored still makes a hand, but adds nothing to it. */
     fun counts(card: CardDomain): Boolean = when (rule) {
@@ -38,14 +38,14 @@ internal class CardSight(
 
     fun isEven(card: CardDomain): Boolean = isNumber(card) && card.rank.place % 2 == 0
 
-    fun isSuit(card: CardDomain, suit: HeroDomain): Boolean =
+    fun isSuit(card: CardDomain, suit: SuitDomain): Boolean =
         card.trim == TrimDomain.PATCHWORK || wash(card.suit) == wash(suit)
 
     // Moss runs into Pip and Wick into Bram when a charm mixes the wash.
-    private fun wash(suit: HeroDomain): HeroDomain = when {
+    private fun wash(suit: SuitDomain): SuitDomain = when {
         BendDomain.SUITS_MIX !in bends -> suit
-        suit == HeroDomain.PIP -> HeroDomain.MOSS
-        suit == HeroDomain.BRAM -> HeroDomain.WICK
+        suit == SuitDomain.PIP -> SuitDomain.MOSS
+        suit == SuitDomain.BRAM -> SuitDomain.WICK
         else -> suit
     }
 

@@ -21,22 +21,19 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.games.buttonbox.domain.BoxTuning
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
 import com.eyther.lumbridge.games.buttonbox.generated.resources.jar
-import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
-private const val SPAN = 52f
 private val BarHeight = 6.dp
 private val BarColour = Color(0xFFF0BE45)
 
 /** How full the jar is. A full one brings a tool. */
 @Composable
-internal fun JarPill(buttons: Int, sprites: SpriteSheet) {
+internal fun JarPill(buttons: Int, sprites: PixelSheet) {
     val inside = buttons % BoxTuning.JAR
     val label = stringResource(Res.string.jar, inside, BoxTuning.JAR)
     FloatingSurface(
@@ -50,9 +47,7 @@ internal fun JarPill(buttons: Int, sprites: SpriteSheet) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SpriteImage(modifier = Modifier.size(28.dp), span = SPAN) { middle ->
-                drawSprite(sprite = sprites["jar"], at = middle)
-            }
+            PixelPicture(modifier = Modifier.size(28.dp), name = "jar", sprites = sprites)
             Box(
                 Modifier
                     .weight(1f)

@@ -9,7 +9,6 @@ import com.eyther.lumbridge.games.duststorm.domain.night.StormCrowd
 import com.eyther.lumbridge.games.duststorm.domain.night.StormField
 import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
 import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
-import com.eyther.lumbridge.games.duststorm.domain.night.StormRules
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,6 +22,7 @@ class StormNightTest {
             start = StormNightDomain(hero = StormHeroDomain.MOSS, life = 100f, owed = 1),
             upgrades = emptyMap(),
             weapons = StormWeaponDomain.entries,
+            hasIdeas = false,
             dice = Dice(seed = 1),
         )
         night.onFrame(seconds = 0.03f, way = StormWay.Still)
@@ -43,6 +43,7 @@ class StormNightTest {
             start = StormNightDomain(hero = StormHeroDomain.MOSS, life = 100f),
             upgrades = emptyMap(),
             weapons = StormWeaponDomain.entries,
+            hasIdeas = false,
             dice = Dice(seed = 1),
         )
         night.onEnded()
@@ -57,25 +58,23 @@ class StormNightTest {
     @Test
     fun aFullRoomTakesNobodyMoreButStillMeetsItsBoss() {
         val night = StormNightDomain(hero = StormHeroDomain.MOSS, life = 100f, seconds = 590f)
-        val field = StormField()
+        val field = StormField(upgrades = emptyMap(), night = night)
         val crowd = StormCrowd(field = field, dice = Dice(seed = 1))
-        repeat(StormTuning.MOST_FOES + 20) { crowd.add(night) }
+        repeat(StormTuning.MOST_FOES + 20) { crowd.add() }
+
         assertEquals(StormTuning.MOST_FOES, field.foes.size)
 
-        crowd.add(night, crowned = true)
-        crowd.addBoss(night = night, boss = StormBossDomain.DUKE)
+        crowd.addCrowned()
+        crowd.addBoss(StormBossDomain.DUKE)
+
         assertEquals(StormTuning.MOST_FOES, field.foes.size)
         assertEquals(1, field.foes.count { it.crowned })
         val duke = field.foes.single { it.boss == StormBossDomain.DUKE }
 
         // Now it calls its friends, who find no room.
         duke.chargeIn = -10f
-        crowd.walk(
-            night = night,
-            rules = StormRules(upgrades = emptyMap(), night = night),
-            way = StormWay.Still,
-            seconds = 0.03f,
-        )
+        crowd.walk(seconds = 0.03f)
+
         assertTrue(duke.chargeIn > 0)
         assertEquals(StormTuning.MOST_FOES, field.foes.size)
     }

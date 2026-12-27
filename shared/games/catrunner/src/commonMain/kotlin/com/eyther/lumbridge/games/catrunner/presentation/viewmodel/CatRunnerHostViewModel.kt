@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.catrunner.presentation.viewmodel
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
@@ -110,6 +111,14 @@ class CatRunnerHostViewModel(
         logManager.debug(TAG, "📝 onLeft()")
 
         if (game?.onEnded() == null) return
+        publish()
+        save()
+    }
+
+    override fun onPlace(place: PlaceDomain) {
+        logManager.debug(TAG, "📝 onPlace(place($place))")
+
+        if (game?.onPlace(place) != true) return
         publish()
         save()
     }

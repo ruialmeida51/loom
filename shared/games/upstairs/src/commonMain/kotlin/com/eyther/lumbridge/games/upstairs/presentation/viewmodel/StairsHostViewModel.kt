@@ -8,15 +8,20 @@ import com.eyther.lumbridge.games.upstairs.domain.climb.StairsClimb
 import com.eyther.lumbridge.games.upstairs.domain.climb.bestPick
 import com.eyther.lumbridge.games.upstairs.domain.climb.glance
 import com.eyther.lumbridge.games.upstairs.domain.climb.handInOrder
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsSaveDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
@@ -89,6 +94,13 @@ class StairsHostViewModel(
 
         val record = state.value.record
         if (record.has(hero)) keep(record.copy(hero = hero))
+    }
+
+    override fun onTroublePicked(trouble: TroubleDomain) {
+        logManager.debug(TAG, "📝 onTroublePicked(trouble($trouble))")
+
+        val record = state.value.record
+        if (trouble <= record.mostTrouble(record.hero)) keep(record.copy(trouble = trouble))
     }
 
     override fun onQuickChanged(quick: Boolean) {
@@ -181,10 +193,10 @@ class StairsHostViewModel(
         change { onCollected() }
     }
 
-    override fun onCharmBought(charm: CharmDomain) {
-        logManager.debug(TAG, "📝 onCharmBought(charm($charm))")
+    override fun onCharmBought(offer: CharmOfferDomain) {
+        logManager.debug(TAG, "📝 onCharmBought(charm(${offer.charm}))")
 
-        change { onCharmBought(charm) }
+        change { onCharmBought(offer) }
     }
 
     override fun onTreatBought(treat: TreatDomain) {
@@ -215,6 +227,43 @@ class StairsHostViewModel(
         logManager.debug(TAG, "📝 onCharmMoved(charm($charm), places($places))")
 
         change { onCharmMoved(charm = charm, places = places) }
+    }
+
+    override fun onStarted() {
+        logManager.debug(TAG, "📝 onStarted()")
+
+        change { onStarted() }
+    }
+
+    override fun onComplained() {
+        logManager.debug(TAG, "📝 onComplained()")
+
+        change { onComplained() }
+    }
+
+    override fun onParcelBought(parcel: ParcelDomain) {
+        logManager.debug(TAG, "📝 onParcelBought(kind(${parcel.kind}))")
+
+        change { onParcelBought(parcel) }
+    }
+
+    override fun onAlterationBought(alteration: AlterationDomain) {
+        logManager.debug(TAG, "📝 onAlterationBought(alteration($alteration))")
+
+        change { onAlterationBought(alteration) }
+    }
+
+    override fun onItemKept(item: ParcelItemDomain) {
+        logManager.debug(TAG, "📝 onItemKept()")
+
+        val picked = pickedInOrder()
+        change { onItemKept(item = item, picked = picked) }
+    }
+
+    override fun onParcelLeft() {
+        logManager.debug(TAG, "📝 onParcelLeft()")
+
+        change { onParcelLeft() }
     }
 
     override fun onSneaked() {
@@ -277,7 +326,9 @@ class StairsHostViewModel(
     }
 
     private fun pick(picked: Set<Int>) {
-        val glance = state.value.climb?.glance(picked.toList())
+        val climb = state.value.climb
+        val playing = climb?.page is StairsPageDomain.Playing
+        val glance = if (playing) climb?.glance(picked.toList()) else null
         mutableState.update { oldState ->
             oldState.copy(
                 picked = picked,

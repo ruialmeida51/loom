@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
@@ -9,8 +8,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBlast
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.sin
@@ -22,13 +21,13 @@ private const val RUNS = 420f
 private const val TURN_OF_NEEDLE = 45f
 
 /** Tools going off. */
-internal class BlastDrawing(private val sprites: SpriteSheet) {
+internal class BlastDrawing(private val sprites: PixelSheet) {
     /** @param part how much of the step has passed, from 0 to 1. */
     fun DrawScope.draw(blast: BoxBlast, part: Float) {
         val at = BoxPlaces.middle(blast.at)
         when (blast.tool) {
-            BoxToolDomain.SCISSORS_ACROSS -> drawCut(at = at, part = part, across = true)
-            BoxToolDomain.SCISSORS_DOWN -> drawCut(at = at, part = part, across = false)
+            BoxToolDomain.SCISSORS_ACROSS, BoxToolDomain.SCISSORS_DOWN ->
+                drawCut(tool = blast.tool, at = at, part = part)
             BoxToolDomain.PINCUSHION -> drawPins(at = at, cells = blast.cells.size, part = part)
             BoxToolDomain.THIMBLE -> for (cell in blast.cells) {
                 drawLine(
@@ -48,7 +47,8 @@ internal class BlastDrawing(private val sprites: SpriteSheet) {
         }
     }
 
-    private fun DrawScope.drawCut(at: Offset, part: Float, across: Boolean) {
+    private fun DrawScope.drawCut(tool: BoxToolDomain, at: Offset, part: Float) {
+        val across = tool == BoxToolDomain.SCISSORS_ACROSS
         for (side in listOf(-1, 1)) {
             val run = side * part * RUNS
             val end = at + if (across) Offset(x = run, y = 0f) else Offset(x = 0f, y = run)
@@ -59,10 +59,12 @@ internal class BlastDrawing(private val sprites: SpriteSheet) {
                 strokeWidth = 7f * (1 - part) + 1,
                 cap = StrokeCap.Round,
             )
-            drawSprite(
-                sprite = sprites["scissors"],
+            drawPixels(
+                sheet = sprites,
+                sprite = sprites[tool.sprite],
                 at = end,
-                turn = (if (across) 45f else 135f) + if (side < 0) 180 else 0,
+                scale = PIXEL,
+                turn = if (side < 0) 180f else 0f,
             )
         }
     }
@@ -90,11 +92,12 @@ internal class BlastDrawing(private val sprites: SpriteSheet) {
             strokeWidth = 2.4f,
             alpha = 1 - part * 0.6f,
         )
-        drawSprite(
-            sprite = sprites["needle"],
+        drawPixels(
+            sheet = sprites,
+            sprite = sprites[BoxToolDomain.NEEDLE.sprite],
             at = along - Offset(x = 0f, y = height),
             turn = atan2(way.x, -way.y) * 180 / PI.toFloat() - TURN_OF_NEEDLE,
-            scale = 1.15f,
+            scale = PIXEL,
         )
     }
 }

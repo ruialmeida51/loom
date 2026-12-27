@@ -1,10 +1,15 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.viewmodel.LoomViewModel
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import kotlinx.coroutines.flow.StateFlow
 
 abstract class StairsHostViewModelContract : LoomViewModel() {
@@ -14,6 +19,8 @@ abstract class StairsHostViewModelContract : LoomViewModel() {
     abstract fun advance(seconds: Float)
 
     abstract fun onHeroPicked(hero: HeroDomain)
+
+    abstract fun onTroublePicked(trouble: TroubleDomain)
 
     abstract fun onQuickChanged(quick: Boolean)
 
@@ -40,7 +47,7 @@ abstract class StairsHostViewModelContract : LoomViewModel() {
 
     abstract fun onCollected()
 
-    abstract fun onCharmBought(charm: CharmDomain)
+    abstract fun onCharmBought(offer: CharmOfferDomain)
 
     abstract fun onTreatBought(treat: TreatDomain)
 
@@ -52,7 +59,20 @@ abstract class StairsHostViewModelContract : LoomViewModel() {
 
     abstract fun onCharmMoved(charm: CharmDomain, places: Int)
 
+    abstract fun onStarted()
+
     abstract fun onSneaked()
+
+    abstract fun onComplained()
+
+    abstract fun onParcelBought(parcel: ParcelDomain)
+
+    abstract fun onAlterationBought(alteration: AlterationDomain)
+
+    /** Keeps [item] of the open parcel. A treat works on the cards that are picked. */
+    abstract fun onItemKept(item: ParcelItemDomain)
+
+    abstract fun onParcelLeft()
 
     abstract fun onWentUp()
 

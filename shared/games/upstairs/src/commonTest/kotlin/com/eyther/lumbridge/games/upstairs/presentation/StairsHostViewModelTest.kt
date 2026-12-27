@@ -7,7 +7,14 @@ import com.eyther.lumbridge.games.common.domain.model.GameDomain
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.upstairs.data.fixtures.GameSaveFixture
 import com.eyther.lumbridge.games.upstairs.data.local.LocalStairsSaveDataSource
+import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelKindDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelSizeDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
 import com.eyther.lumbridge.games.upstairs.domain.usecase.GetStairsSaveUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
@@ -108,6 +115,27 @@ class StairsHostViewModelTest {
         assertEquals(HeroDomain.MOSS, viewModel.state.value.record.hero)
     }
 
+    @Test
+    fun aTroubleNobodyHasEarnedIsNotPicked() = climbing { viewModel ->
+        viewModel.onTroublePicked(TroubleDomain.entries.last())
+
+        assertEquals(TroubleDomain.entries.first(), viewModel.state.value.record.trouble)
+    }
+
+    @Test
+    fun outsideTheShopNothingIsBoughtOrKept() = climbing { viewModel ->
+        val before = viewModel.state.value.climb
+
+        val parcel = ParcelDomain(kind = ParcelKindDomain.CARDS, size = ParcelSizeDomain.SMALL)
+        viewModel.onParcelBought(parcel)
+        viewModel.onAlterationBought(AlterationDomain.entries.first())
+        viewModel.onItemKept(ParcelItemDomain.Treat(TreatDomain.YEAST))
+        viewModel.onParcelLeft()
+        viewModel.onComplained()
+
+        assertEquals(before, viewModel.state.value.climb)
+    }
+
     private fun climbing(
         play: suspend TestScope.(viewModel: StairsHostViewModel) -> Unit,
     ) = runTest {
@@ -127,6 +155,7 @@ class StairsHostViewModelTest {
                 .also { store.put("stairs", it) }
             advanceUntilIdle()
             viewModel.onClimbStarted()
+            viewModel.onStarted()
             advanceUntilIdle()
             play(viewModel)
         } finally {

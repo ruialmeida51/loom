@@ -9,7 +9,7 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SockDrawerScreen(
     viewModel: SockMatchHostViewModelContract,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -40,7 +40,7 @@ fun SockDrawerScreen(
 @Composable
 private fun SockDrawerInnerScreen(
     progress: SockProgressDomain,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
 ) {
     if (sprites == null) return
@@ -62,7 +62,7 @@ private fun SockDrawerInnerScreen(
 }
 
 @Composable
-private fun KindRow(kind: SockKindDomain, folded: Int, named: Boolean, sprites: SpriteSheet) {
+private fun KindRow(kind: SockKindDomain, folded: Int, named: Boolean, sprites: PixelSheet) {
     val shadow = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
     GameRow(
         title = stringResource(

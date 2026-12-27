@@ -10,4 +10,10 @@ enum class StormItemDomain(val most: Int) {
     LUCKY_BUTTON(3),
     HONEY(3),
     POCKETS(3),
+    RUBBER_BAND(3),
+    COFFEE(3),
+    PIGGY_BANK(3),
+    CARDIGAN(3),
+    DOORBELL(3),
+    BATTERY(3),
 }

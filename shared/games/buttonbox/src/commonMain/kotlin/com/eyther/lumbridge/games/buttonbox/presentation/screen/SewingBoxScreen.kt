@@ -33,7 +33,7 @@ import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.But
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,7 +58,7 @@ private val BoxArea = PlayArea(top = 0f, bottom = 192f)
 @Composable
 private fun SewingBoxInnerScreen(
     save: BoxSaveDomain?,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onDrawer: () -> Unit,
     onBottomless: () -> Unit,

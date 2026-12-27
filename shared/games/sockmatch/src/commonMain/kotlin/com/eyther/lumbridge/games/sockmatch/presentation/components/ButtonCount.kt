@@ -13,9 +13,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
 import com.eyther.lumbridge.games.sockmatch.generated.resources.buttons_label
@@ -23,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Buttons are the money here. */
 @Composable
-internal fun ButtonCount(sprites: SpriteSheet, buttons: Int, modifier: Modifier = Modifier) {
+internal fun ButtonCount(sprites: PixelSheet, buttons: Int, modifier: Modifier = Modifier) {
     val count = gameNumber(buttons.toDouble())
     val label = stringResource(Res.string.buttons_label, count)
     Row(
@@ -33,9 +32,7 @@ internal fun ButtonCount(sprites: SpriteSheet, buttons: Int, modifier: Modifier 
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SpriteImage(modifier = Modifier.size(20.dp), span = 16f) { middle ->
-            drawSprite(sprite = sprites["button"], at = middle)
-        }
+        PixelPicture(modifier = Modifier.size(20.dp), name = "button", sprites = sprites)
         Text(text = count, style = MaterialTheme.typography.titleSmall)
     }
 }

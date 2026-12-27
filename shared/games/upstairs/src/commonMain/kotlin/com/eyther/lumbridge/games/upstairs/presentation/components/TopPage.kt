@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.UnlockDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
@@ -29,12 +29,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun TopPage(
     climb: ClimbDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     unlocked: List<UnlockDomain>,
     onKeepGoing: () -> Unit,
     onBed: () -> Unit,
 ) = HousePage(
     modifier = Modifier.testTag("stairs_top"),
+    sprites = sprites,
     actions = {
         LoomButton(
             modifier = Modifier.fillMaxWidth().testTag("stairs_keep_going"),

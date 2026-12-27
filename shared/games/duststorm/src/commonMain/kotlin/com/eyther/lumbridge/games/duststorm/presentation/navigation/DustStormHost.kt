@@ -10,7 +10,9 @@ import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateO
 import com.eyther.lumbridge.games.duststorm.presentation.components.StormTheme
 import com.eyther.lumbridge.games.duststorm.presentation.screen.NightScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormFindsScreen
+import com.eyther.lumbridge.games.duststorm.presentation.screen.StormHeroesScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormMenuScreen
+import com.eyther.lumbridge.games.duststorm.presentation.screen.StormRoomsScreen
 import com.eyther.lumbridge.games.duststorm.presentation.screen.StormShopScreen
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
 import kotlinx.serialization.modules.subclass
@@ -22,6 +24,8 @@ fun DustStormHost(onBack: () -> Unit) {
     val state = rememberNavigationState(startRoot = DustStormDestination.Menu) {
         subclass(DustStormDestination.Menu::class)
         subclass(DustStormDestination.Night::class)
+        subclass(DustStormDestination.Heroes::class)
+        subclass(DustStormDestination.Rooms::class)
         subclass(DustStormDestination.Shop::class)
         subclass(DustStormDestination.Finds::class)
     }
@@ -35,6 +39,8 @@ fun DustStormHost(onBack: () -> Unit) {
                     viewModel = viewModel,
                     onBack = onBack,
                     onNight = { navigator.navigateTo(DustStormDestination.Night) },
+                    onHeroes = { navigator.navigateTo(DustStormDestination.Heroes) },
+                    onRooms = { navigator.navigateTo(DustStormDestination.Rooms) },
                     onShop = { navigator.navigateTo(DustStormDestination.Shop) },
                     onFinds = { navigator.navigateTo(DustStormDestination.Finds) },
                 )
@@ -49,6 +55,14 @@ fun DustStormHost(onBack: () -> Unit) {
                         navigator.goBack()
                         navigator.navigateTo(DustStormDestination.Shop)
                     },
+                )
+                is DustStormDestination.Heroes -> StormHeroesScreen(
+                    viewModel = viewModel,
+                    onBack = navigator::goBack,
+                )
+                is DustStormDestination.Rooms -> StormRoomsScreen(
+                    viewModel = viewModel,
+                    onBack = navigator::goBack,
                 )
                 is DustStormDestination.Shop -> StormShopScreen(
                     viewModel = viewModel,

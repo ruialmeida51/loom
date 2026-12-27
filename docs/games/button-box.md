@@ -19,9 +19,12 @@ Tap a tool or swap it to set it off. Two together do more than both alone.
 - Goals: collect a kind, unpick patches, untie knots, catch moths. Each new one comes alone the first time (3, 6 and 9).
 - A knot comes undone when something beside it goes. Moths hop after every swap.
 - One to three spools for how few swaps it took. Finishing always earns one.
-- The buttons change looks every three drawers: sewing, spooky, animals, arcade, unexplained. They play the same. A new look is a theme in `BoxThemeDomain` and six drawings in `box.txt`.
+- The buttons change looks every three drawers: sewing, spooky, animals, arcade, unexplained. They play the same. A new look is a theme in `BoxThemeDomain` and six drawings in `tools/pixels/drawings/guests.txt`.
 - Every third drawer has a keepsake at the back, twelve in all.
 - The bottomless box never ends. Each jar of 120 buttons brings a tool and the next look.
+
+## Art
+`tools/pixels/sewing.py` draws everything into one sheet (`python3 tools/pixels/make.py box`). One pixel is 1.3 of the board. `PicturesTest` looks for every name.
 
 ## What the bots do
 The needle and the easier knots came from the first run: the last patch of a drawer could take 230 swaps. Now careful play earns about 2.6 spools a drawer, and swapping anything at all still finishes in 10 to 60 swaps.

@@ -23,7 +23,7 @@ import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import kotlin.math.sin
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -45,7 +45,7 @@ private val Shout = Color(0xFFB03A5B)
  */
 internal class BoxScene(
     start: BoxRoundDomain,
-    private val sprites: SpriteSheet,
+    private val sprites: PixelSheet,
     letters: BoardLetters,
     private val sounds: GameSounds,
     private val shouts: List<String>,

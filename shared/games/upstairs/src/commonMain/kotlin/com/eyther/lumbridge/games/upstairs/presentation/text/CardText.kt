@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GainDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
 import com.eyther.lumbridge.games.upstairs.domain.number.wholeNumber
@@ -21,7 +21,7 @@ internal fun cardName(card: CardDomain): String {
     val name = stringResource(
         Res.string.card_name,
         stringResource(card.rank.words.name),
-        stringResource(card.suit.words.name),
+        stringResource(card.suit.nameText),
     )
     val trim = card.trim ?: return name
     return stringResource(Res.string.card_trimmed, name, stringResource(trim.words.name))
@@ -42,8 +42,8 @@ private fun amount(gain: GainDomain): String = if (gain.times == WHOLE) {
 
 /** What a guard does. @param ignored the suit it does not see, when that is what it does. */
 @Composable
-internal fun ruleDoes(rule: RuleDomain, ignored: HeroDomain?): String {
-    val suit = ignored?.let { stringResource(it.words.name) }.orEmpty()
+internal fun ruleDoes(rule: RuleDomain, ignored: SuitDomain?): String {
+    val suit = ignored?.let { stringResource(it.nameText) }.orEmpty()
     return stringResource(rule.words.does, suit)
 }
 

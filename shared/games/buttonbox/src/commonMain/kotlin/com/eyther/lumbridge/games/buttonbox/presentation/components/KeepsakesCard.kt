@@ -23,12 +23,12 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.keepsakes_text
 import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.text.nameText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import org.jetbrains.compose.resources.stringResource
 
-private const val SPAN = 58f
+private const val SPAN = 50f
 private const val ACROSS = 4
 private const val UNKNOWN_ALPHA = 0.16f
 
@@ -37,7 +37,7 @@ private const val UNKNOWN_ALPHA = 0.16f
 internal fun KeepsakesCard(
     found: List<KeepsakeDomain>,
     chosen: KeepsakeDomain?,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onKeepsake: (keepsake: KeepsakeDomain) -> Unit,
 ) {
     LoomCard {
@@ -78,7 +78,7 @@ internal fun KeepsakesCard(
 private fun KeepsakePicture(
     keepsake: KeepsakeDomain,
     known: Boolean,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,9 +92,11 @@ private fun KeepsakePicture(
             .semantics { contentDescription = label },
         span = SPAN,
     ) { middle ->
-        drawSprite(
+        drawPixels(
+            sheet = sprites,
             sprite = sprites[keepsake.sprite],
             at = middle,
+            scale = 1f,
             alpha = if (known) 1f else UNKNOWN_ALPHA,
             tint = if (known) null else shadow,
         )

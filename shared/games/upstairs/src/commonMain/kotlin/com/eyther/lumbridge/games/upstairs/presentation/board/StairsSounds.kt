@@ -31,6 +31,8 @@ internal fun GameSounds.hearTotal(part: Float) = when {
 
 /** The noise of a page opening. */
 internal fun GameSounds.hear(page: StairsPageDomain) = when (page) {
+    is StairsPageDomain.Choosing -> play(GameSoundDomain.THUMP)
+    is StairsPageDomain.Parcel -> play(GameSoundDomain.SPARKLE)
     is StairsPageDomain.Playing -> play(GameSoundDomain.SWISH)
     is StairsPageDomain.Paid -> play(GameSoundDomain.COIN)
     is StairsPageDomain.Shop -> play(GameSoundDomain.CHIME)

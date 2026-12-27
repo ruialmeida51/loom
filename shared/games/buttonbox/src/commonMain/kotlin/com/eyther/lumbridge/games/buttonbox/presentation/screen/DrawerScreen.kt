@@ -44,7 +44,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import kotlin.math.max
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,7 +77,7 @@ private val MaxWidth = 480.dp
 private fun DrawerInnerScreen(
     state: ButtonBoxState,
     bottomless: Boolean,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onPlay: (move: BoxMoveDomain) -> List<BoxStep>,
     onShown: (round: BoxRoundDomain, resting: Boolean) -> Unit,
     onNext: () -> Unit,
@@ -150,7 +150,7 @@ private fun DrawerInnerScreen(
 private fun rememberBoxScene(
     deal: Int,
     round: BoxRoundDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPlay: (move: BoxMoveDomain) -> List<BoxStep>,
     onShown: (round: BoxRoundDomain, resting: Boolean) -> Unit,
 ): BoxScene {

@@ -5,6 +5,7 @@ import com.eyther.lumbridge.games.catrunner.domain.model.CatDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LooseThingDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RoofDomain
 
 private const val APART = 34f
@@ -12,10 +13,11 @@ private const val AT_NOSE = 6f
 private const val AT_BACK = 18f
 private const val LANDS_IN = 14f
 private const val LONGEST_FLIGHT = 3f
-private const val TAP = 0.1f
-private const val GOLDEN_ABOVE = 78f
+private const val TAP = 0.05f
+private const val PRESS = 0.16f
+private const val GOLDEN_ABOVE = 74f
 private const val LEAVES_BEFORE = 0.05f
-private val Holds = listOf(0.05f, 0.1f, 0.16f, 0.21f, RunTuning.HOLD)
+private val Holds = listOf(0.05f, 0.1f, 0.15f, 0.2f, 0.4f)
 
 /** Lays fish where a good jump goes, so whoever follows them gets across. */
 internal object FishTrails {
@@ -40,16 +42,23 @@ internal object FishTrails {
         )
     }
 
-    fun over(obstacle: ObstacleDomain, roof: RoofDomain, speed: Float): List<LooseThingDomain> {
+    /** Over one or more [obstacles] in one jump. */
+    fun over(
+        obstacles: List<ObstacleDomain>,
+        roof: RoofDomain,
+        speed: Float,
+    ): List<LooseThingDomain> {
+        val small = obstacles.size == 1 && obstacles.first().kind != ObstacleKindDomain.CHIMNEY
         val long = roof.copy(width = roof.width + speed)
         fun jump(x: Float) = flight(
             start = CatDomain(x = x, y = roof.y),
-            hold = TAP,
+            hold = if (small) TAP else PRESS,
             speed = speed,
             roofs = listOf(long),
         )
         val length = jump(roof.x).last().x - roof.x
-        return along(jump(obstacle.x + obstacle.kind.width / 2 - length / 2))
+        val middle = (obstacles.first().x + obstacles.last().end) / 2
+        return along(jump(middle - length / 2))
     }
 
     fun onRoof(roof: RoofDomain, from: Float, count: Int): List<LooseThingDomain> =
@@ -88,7 +97,7 @@ internal object FishTrails {
         while (seconds < LONGEST_FLIGHT) {
             cat = cat.stepped(speed = speed, roofs = roofs, seconds = 0f)
             seconds += RunTuning.STEP
-            if (hold != null && seconds >= hold) cat = cat.copy(held = false, holdLeft = 0f)
+            if (hold != null && seconds >= hold) cat = cat.copy(held = false)
             steps += cat
             if (cat.onRoof || cat.bounces == throws) return steps
         }

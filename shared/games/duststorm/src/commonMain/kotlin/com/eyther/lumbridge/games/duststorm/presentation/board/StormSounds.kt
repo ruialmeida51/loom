@@ -23,14 +23,18 @@ internal fun GameSounds.hear(effect: StormEffect) = when (effect) {
         play(sound = GameSoundDomain.POP, volume = CROWD)
     }
     is StormEffect.Healed -> play(sound = GameSoundDomain.CHIME, volume = NEARBY)
-    is StormEffect.FoundButton -> play(sound = GameSoundDomain.COIN, volume = NEARBY)
+    is StormEffect.FoundButtons -> play(sound = GameSoundDomain.COIN, volume = NEARBY)
     is StormEffect.Ouch -> play(sound = GameSoundDomain.OUCH, volume = FELT)
     is StormEffect.Whoosh -> play(GameSoundDomain.SWISH)
+    is StormEffect.Broke -> play(sound = GameSoundDomain.THUMP, volume = FELT)
+    is StormEffect.Cushioned -> play(sound = GameSoundDomain.PUT_DOWN, volume = FELT)
+    is StormEffect.Rang -> play(sound = GameSoundDomain.CHIME, volume = FELT)
 }
 
 /** The noise of a page opening over the night. */
 internal fun GameSounds.hear(page: StormPage) = when (page) {
     is StormPage.Walking -> Unit
+    is StormPage.Idea -> play(GameSoundDomain.SPARKLE)
     is StormPage.Level -> play(GameSoundDomain.LEVEL_UP)
     is StormPage.Chest -> play(GameSoundDomain.SPARKLE)
     is StormPage.Dawn -> play(GameSoundDomain.WIN)
@@ -38,5 +42,9 @@ internal fun GameSounds.hear(page: StormPage) = when (page) {
 }
 
 internal fun GameSounds.hear(news: StormNews) {
-    if (news is StormNews.BossAwake) play(GameSoundDomain.ROAR)
+    when (news) {
+        is StormNews.BossAwake -> play(GameSoundDomain.ROAR)
+        is StormNews.Stampede, is StormNews.Ring -> play(GameSoundDomain.REFUSE)
+        else -> Unit
+    }
 }

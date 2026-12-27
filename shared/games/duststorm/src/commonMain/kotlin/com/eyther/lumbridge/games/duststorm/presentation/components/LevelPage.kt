@@ -1,60 +1,116 @@
 package com.eyther.lumbridge.games.duststorm.presentation.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.level
 import com.eyther.lumbridge.games.duststorm.generated.resources.level_text
+import com.eyther.lumbridge.games.duststorm.generated.resources.never_left
+import com.eyther.lumbridge.games.duststorm.generated.resources.refuse_back
+import com.eyther.lumbridge.games.duststorm.generated.resources.refuse_text
+import com.eyther.lumbridge.games.duststorm.generated.resources.refuse_title
 import com.eyther.lumbridge.games.duststorm.generated.resources.skip
 import com.eyther.lumbridge.games.duststorm.generated.resources.swap_left
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** One thing for a new level. Instead, something can be sent away for the rest of the night. */
 @Composable
 internal fun LevelPage(
     picks: List<StormPickDomain>,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPick: (pick: StormPickDomain) -> Unit,
     onSwap: () -> Unit,
+    onRefuse: (pick: StormPickDomain) -> Unit,
     onSkip: () -> Unit,
 ) {
+    var refusing by remember(picks) { mutableStateOf(false) }
     StormPanel(
         modifier = Modifier.testTag("storm_level"),
-        title = stringResource(Res.string.level, tonight.level),
-        text = stringResource(Res.string.level_text),
+        title = if (refusing) {
+            stringResource(Res.string.refuse_title)
+        } else {
+            stringResource(Res.string.level, tonight.level)
+        },
+        text = stringResource(if (refusing) Res.string.refuse_text else Res.string.level_text),
         footer = {
-            if (tonight.swaps > 0) {
+            if (refusing) {
                 LoomSecondaryButton(
                     modifier = Modifier.fillMaxWidth(),
-                    text = pluralStringResource(
-                        Res.plurals.swap_left,
-                        tonight.swaps,
-                        tonight.swaps,
-                    ),
-                    onClick = onSwap,
+                    text = stringResource(Res.string.refuse_back),
+                    onClick = { refusing = false },
+                )
+            } else {
+                OtherPicks(
+                    swaps = tonight.swaps,
+                    refusals = if (picks.any { it.canBeRefused }) tonight.refusals else 0,
+                    onSwap = onSwap,
+                    onRefuse = { refusing = true },
+                )
+                LoomSecondaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.skip),
+                    onClick = onSkip,
                 )
             }
-            LoomSecondaryButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.skip),
-                onClick = onSkip,
-            )
         },
     ) {
         for (pick in picks) {
+            if (refusing && !pick.canBeRefused) continue
             PickRow(
                 modifier = Modifier.testTag("storm_pick"),
                 pick = pick,
                 tonight = tonight,
                 sprites = sprites,
-                onClick = { onPick(pick) },
+                onClick = { if (refusing) onRefuse(pick) else onPick(pick) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OtherPicks(
+    swaps: Int,
+    refusals: Int,
+    onSwap: () -> Unit,
+    onRefuse: () -> Unit,
+) {
+    if (swaps == 0 && refusals == 0) return
+    Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
+        if (swaps > 0) {
+            LoomSecondaryButton(
+                modifier = Modifier.weight(1f),
+                text = pluralStringResource(
+                    Res.plurals.swap_left,
+                    swaps,
+                    swaps,
+                ),
+                onClick = onSwap,
+            )
+        }
+        if (refusals > 0) {
+            LoomSecondaryButton(
+                modifier = Modifier.weight(1f).testTag("storm_refuse"),
+                text = pluralStringResource(
+                    Res.plurals.never_left,
+                    refusals,
+                    refusals,
+                ),
+                onClick = onRefuse,
             )
         }
     }

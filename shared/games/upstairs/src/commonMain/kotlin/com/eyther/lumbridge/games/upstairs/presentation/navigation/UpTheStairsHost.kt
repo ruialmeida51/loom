@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.rememberPixelSheet
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.presentation.screen.StairsClimbScreen
 import com.eyther.lumbridge.games.upstairs.presentation.screen.StairsMenuScreen
@@ -16,7 +16,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.Stai
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val SPRITES = "files/sprites/stairs.txt"
+internal const val STAIRS_SHEET = "files/pixels/stairs"
 
 /** Up the Stairs. Its pages share one ViewModel, because they all follow the same climb. */
 @Composable
@@ -28,7 +28,7 @@ fun UpTheStairsHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: StairsHostViewModelContract = koinViewModel()
-    val sprites = rememberSpriteSheet(file = SPRITES, read = Res::readBytes)
+    val sprites = rememberPixelSheet(file = STAIRS_SHEET, read = Res::readBytes)
     val current = state.getActiveBackStack()?.lastOrNull()
     // However somebody got back here, the hand they played counts.
     LaunchedEffect(current) {

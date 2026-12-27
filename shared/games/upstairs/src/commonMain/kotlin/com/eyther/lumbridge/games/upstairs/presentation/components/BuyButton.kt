@@ -10,16 +10,16 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.buy
 import com.eyther.lumbridge.games.upstairs.generated.resources.too_dear
 import org.jetbrains.compose.resources.stringResource
 
-/** @param full says why there is no room for it. Null when there is. */
+/** @param refusal says why it cannot be bought at any price. Null when it can. */
 @Composable
-internal fun BuyButton(price: Int, affordable: Boolean, full: String?, onBuy: () -> Unit) =
+internal fun BuyButton(price: Int, affordable: Boolean, refusal: String?, onBuy: () -> Unit) =
     LoomButton(
         modifier = Modifier.fillMaxWidth().testTag("stairs_buy"),
         text = when {
-            full != null -> full
+            refusal != null -> refusal
             affordable -> stringResource(Res.string.buy, price)
             else -> stringResource(Res.string.too_dear, price)
         },
-        enabled = affordable && full == null,
+        enabled = affordable && refusal == null,
         onClick = onBuy,
     )

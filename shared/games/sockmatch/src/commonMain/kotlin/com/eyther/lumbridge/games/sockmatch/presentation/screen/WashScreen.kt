@@ -16,7 +16,7 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun WashScreen(
     viewModel: SockMatchHostViewModelContract,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onLeave: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
@@ -62,7 +62,7 @@ fun WashScreen(
 @Composable
 private fun WashInnerScreen(
     state: SockMatchState,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     takeNews: () -> List<SockNewsDomain>,
     onSock: (id: Int) -> Unit,
     onCat: () -> Unit,

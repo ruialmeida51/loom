@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.duststorm.domain
 
 import com.eyther.lumbridge.games.common.domain.chance.Dice
+import com.eyther.lumbridge.games.duststorm.domain.model.StormFindDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -18,12 +19,14 @@ internal object StormBot {
             start = StartNightUseCase()(save),
             upgrades = save.upgrades,
             weapons = StormWeaponDomain.entries.filter(save::has),
+            hasIdeas = save.has(StormFindDomain.IDEAS),
             dice = Dice(seed = seed),
         )
         while (night.progress.seconds < until) {
             when (val page = night.page) {
                 is StormPage.Walking ->
                     night.onFrame(seconds = FRAME, way = StormWalker.way(night))
+                is StormPage.Idea -> night.onIdea(page.ideas.first())
                 is StormPage.Level -> night.onPick(page.picks.maxBy { worth(night, it) })
                 is StormPage.Chest -> night.walkOn()
                 is StormPage.Dawn -> night.onNoDawn()

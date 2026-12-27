@@ -3,8 +3,8 @@ package com.eyther.lumbridge.games.sockmatch.presentation.board
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import kotlin.math.cos
 import kotlin.math.exp
@@ -32,11 +32,11 @@ internal class FoldDrawing(
         return before < TOGETHER && part >= TOGETHER
     }
 
-    fun DrawScope.draw(sprites: SpriteSheet) {
+    fun DrawScope.draw(sprites: PixelSheet) {
         if (part < TOGETHER) drawComing(sprites, part / TOGETHER) else drawRoll(sprites)
     }
 
-    private fun DrawScope.drawComing(sprites: SpriteSheet, way: Float) =
+    private fun DrawScope.drawComing(sprites: PixelSheet, way: Float) =
         from.forEachIndexed { index, start ->
             val pull = way * way
             drawSock(
@@ -52,10 +52,10 @@ internal class FoldDrawing(
             )
         }
 
-    private fun DrawScope.drawRoll(sprites: SpriteSheet) {
+    private fun DrawScope.drawRoll(sprites: PixelSheet) {
         val way = (part - TOGETHER) / (1 - TOGETHER)
         val squash = exp(-way * 6) * cos(way * 26) * 0.5f
-        val size = 1.7f * (1 - way * 0.6f)
+        val size = 1.9f * (1 - way * 0.6f)
         withTransform(
             transformBlock = {
                 translate(
@@ -65,8 +65,9 @@ internal class FoldDrawing(
                 scale(scaleX = 1 + squash, scaleY = 1 - squash, pivot = Offset.Zero)
             },
         ) {
-            drawSprite(
-                sprite = sprites["roll_${kind.name.lowercase()}"],
+            drawPixels(
+                sheet = sprites,
+                sprite = sprites[kind.roll],
                 at = Offset.Zero,
                 scale = size,
                 turn = way * 170,

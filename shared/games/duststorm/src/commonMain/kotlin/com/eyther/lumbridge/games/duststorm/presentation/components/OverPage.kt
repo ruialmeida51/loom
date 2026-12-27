@@ -12,7 +12,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
@@ -40,7 +40,7 @@ private val SofaArea = PlayArea(top = 0f, bottom = 186f)
 internal fun OverPage(
     tonight: StormNightDomain,
     end: StormEnd,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onAgain: () -> Unit,
     onShop: () -> Unit,
     onLeave: () -> Unit,

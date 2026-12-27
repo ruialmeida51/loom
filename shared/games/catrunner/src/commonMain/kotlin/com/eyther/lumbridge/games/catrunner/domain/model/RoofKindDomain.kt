@@ -8,8 +8,8 @@ enum class RoofKindDomain {
     AWNING,
 
     // Hangs from a crane, and goes up and down.
-    CRATE,
+    LIFT,
 
-    // Faster and faster, and it takes a while to wear off.
+    // A little faster than anywhere else, and it takes a while to wear off.
     ICE,
 }

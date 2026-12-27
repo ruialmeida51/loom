@@ -7,6 +7,10 @@ import com.eyther.lumbridge.games.common.domain.model.GameDomain
 import com.eyther.lumbridge.games.common.domain.usecase.KeepBestUseCase
 import com.eyther.lumbridge.games.duststorm.data.fixtures.GameSaveFixture
 import com.eyther.lumbridge.games.duststorm.data.local.LocalStormSaveDataSource
+import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 import com.eyther.lumbridge.games.duststorm.domain.usecase.GetStormSaveUseCase
@@ -86,6 +90,25 @@ class StormHostViewModelTest {
 
         assertNull(viewModel.state.value.end)
         assertEquals(0f, viewModel.state.value.tonight?.seconds)
+    }
+
+    @Test
+    fun aLockedRoomIsNotEntered() = atNight { viewModel ->
+        viewModel.onRoom(StormRoomDomain.GARDEN)
+
+        assertEquals(StormRoomDomain.LIVING_ROOM, viewModel.state.value.save?.room)
+    }
+
+    @Test
+    fun anIdeaOrARefusalWithoutItsPageChangesNothing() = atNight { viewModel ->
+        viewModel.advance(seconds = 0.1f, way = StormWay.Still)
+        viewModel.onIdea(StormIdeaDomain.PETTY)
+        viewModel.onRefuse(StormPickDomain.Weapon(StormWeaponDomain.TOAST))
+
+        val tonight = assertNotNull(viewModel.state.value.tonight)
+        assertEquals(emptySet(), tonight.ideas)
+        assertEquals(emptySet(), tonight.refused)
+        assertEquals(1, tonight.refusals)
     }
 
     private fun atNight(play: suspend TestScope.(viewModel: StormHostViewModel) -> Unit) = runTest {

@@ -9,12 +9,12 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.title
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.components.GameCard
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.rememberPixelSheet
 import org.jetbrains.compose.resources.stringResource
 
 private val CardArea = PlayArea(top = 0f, bottom = 192f)
-private const val BOX_SPRITES = "files/sprites/box.txt"
+internal const val BOX_SPRITES = "files/pixels/box"
 
 /** The way into this game from the Games page. */
 @Composable
@@ -33,5 +33,5 @@ fun ButtonBoxCard(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun rememberBoxSprites(): SpriteSheet? =
-    rememberSpriteSheet(file = BOX_SPRITES, read = Res::readBytes)
+internal fun rememberBoxSprites(): PixelSheet? =
+    rememberPixelSheet(file = BOX_SPRITES, read = Res::readBytes)

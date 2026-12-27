@@ -3,7 +3,7 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 
 /** Things that are decided by the seed of a climb alone, whatever was done before. */
-internal enum class Chance { CARDS, RULES, SUIT, SHOP, SHORTCUT }
+internal enum class Chance { CARDS, RULES, SUIT, SHOP, SHORTCUT, PARCELS, INSIDE, ALTERATIONS }
 
 /**
  * Luck of its own for one thing on one stair, so that everybody with the same [seed] finds the

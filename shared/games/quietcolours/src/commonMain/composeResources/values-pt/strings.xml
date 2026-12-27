@@ -8,6 +8,8 @@
     <string name="gallery_start">Começar</string>
     <string name="gallery_carry_on">Continuar</string>
     <string name="gallery_look">Ver</string>
+    <string name="gallery_big">As grandes</string>
+    <string name="gallery_big_description">500 peças ou mais. Traz os óculos</string>
     <string name="gallery_pictures">Mais imagens</string>
     <string name="patterns">Padrões sem fim</string>
     <string name="patterns_description">Para quando acabares tudo. Não vais acabar.</string>
@@ -59,6 +61,16 @@
     <string name="title_douro">Devagar até ao Porto</string>
     <string name="title_bouquet">Grande de mais para a jarra</string>
     <string name="title_irises">Cuidado com a terceira tábua</string>
+    <string name="title_ribeira">Hora de ponta, com vento a favor</string>
+    <string name="title_wisteria">Roxo, só por três semanas</string>
+    <string name="title_canal">O último barco vai pelo caminho mais longo</string>
+    <string name="title_lotus">Não dês comida ao grande</string>
+    <string name="title_viaduct">O das 16h15 vem atrasado, como sempre</string>
+    <string name="title_bamboo">Ele chegou primeiro</string>
+    <string name="title_harbour">Todos em casa menos o gato</string>
+    <string name="title_peonies">Mais pesadas do que parecem</string>
+    <string name="title_street">Cem lojas, um guarda-chuva</string>
+    <string name="title_onsen">O último a entrar fecha a porta</string>
     <string name="title_ceiling">O teto da tia Odile</string>
     <string name="title_calm_explosion">Uma explosão muito calma</string>
     <string name="title_big_plate">O prato grande</string>

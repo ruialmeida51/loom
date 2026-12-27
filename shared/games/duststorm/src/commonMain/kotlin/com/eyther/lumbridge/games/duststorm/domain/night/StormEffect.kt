@@ -11,9 +11,11 @@ sealed interface StormEffect {
         val company: StormCompanyDomain,
         val boss: Boolean,
     ) : StormEffect
-
     data class Healed(val life: Int) : StormEffect
-    data class FoundButton(val x: Float, val y: Float) : StormEffect
+    data class FoundButtons(val x: Float, val y: Float, val count: Int) : StormEffect
+    data class Broke(val x: Float, val y: Float) : StormEffect
     data object Ouch : StormEffect
+    data object Cushioned : StormEffect
+    data object Rang : StormEffect
     data object Whoosh : StormEffect
 }

@@ -12,7 +12,6 @@ import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.CatGame
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofBuilder
 import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
-import com.eyther.lumbridge.games.catrunner.domain.run.stretchAt
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,18 +23,15 @@ class RunBalanceTest {
     // It uses no power and no jump in the air, so every stretch can be crossed without them.
     @Test
     fun everyPlaceCanBeCrossedWithSingleJumps() {
-        val places = mutableSetOf<Pair<PlaceDomain, Int>>()
         repeat(CAREFUL_WALKS) { seed ->
-            val walk = CarefulWalk(seed * 131 + 7)
+            val place = PlaceDomain.entries[seed % PlaceDomain.entries.size]
+            val walk = CarefulWalk(seed = seed * 131 + 7, place = place)
             while (walk.metres < CAREFUL_METRES) {
-                assertTrue(walk.step(), "Seed $seed is caught at ${walk.whereItIs()}")
-                val here = stretchAt(walk.metres * RunTuning.METRE)
-                places += here.place to here.lap
+                assertTrue(walk.step(), "$place $seed is caught at ${walk.whereItIs()}")
             }
         }
 
         println("Careful: never caught in ${CAREFUL_WALKS * CAREFUL_METRES} m")
-        assertEquals(PlaceDomain.entries.size * CAREFUL_LAPS, places.size)
     }
 
     @Test
@@ -87,7 +83,8 @@ class RunBalanceTest {
             val upgrades = if (seed % 2 == 0) emptyMap() else Everything
             val runner = RunnerDomain.entries[seed % RunnerDomain.entries.size]
             val progress = CatProgressDomain(upgrades = upgrades, runner = runner)
-            val run = RoofRun(seed = seed, gear = progress.gear)
+            val place = PlaceDomain.entries[seed % PlaceDomain.entries.size]
+            val run = RoofRun(seed = seed, place = place, gear = progress.gear)
             val bot = PersonBot(run = run, seed = seed, misses = who.misses, late = who.late)
             var steps = 0
             var checkedAt = run.cat.x
@@ -119,7 +116,8 @@ class RunBalanceTest {
     }
 
     private fun powersOf(seed: Int): List<SeenPower> {
-        val builder = RoofBuilder(seed)
+        val place = PlaceDomain.entries[seed % PlaceDomain.entries.size]
+        val builder = RoofBuilder(seed = seed, place = place)
         var built = builder.first()
         val seen = mutableListOf<SeenPower>()
         while (built.roof.end < CAREFUL_METRES * RunTuning.METRE) {
@@ -142,7 +140,8 @@ class RunBalanceTest {
 
     private fun median(who: Person, progress: CatProgressDomain = CatProgressDomain()): Int =
         List(PEOPLE) { seed ->
-            val run = RoofRun(seed = seed * 77 + 5, gear = progress.gear)
+            val place = PlaceDomain.entries[seed % PlaceDomain.entries.size]
+            val run = RoofRun(seed = seed * 77 + 5, place = place, gear = progress.gear)
             val bot = PersonBot(run = run, seed = seed, misses = who.misses, late = who.late)
             while (!run.over && run.counts.metres < MOST_METRES) bot.step()
             run.counts.metres
@@ -166,12 +165,11 @@ class RunBalanceTest {
         val Good = Person(misses = 0.015f, late = 0.035f)
         val Everything = UpgradeDomain.entries.associateWith { it.prices.size }
         const val CAREFUL_WALKS = 100
-        const val CAREFUL_LAPS = 3
         const val CAREFUL_METRES = 3_590
         const val PEOPLE = 200
         const val MOST_METRES = 12_000
         const val MANY_RUNS = 3_000
-        const val STEPS_PER_SECOND = 60
+        const val STEPS_PER_SECOND = 120
         const val LEAST_A_SECOND = 60f
         const val MOST_THINGS = 400
         const val LEAST_ROOM = 80f

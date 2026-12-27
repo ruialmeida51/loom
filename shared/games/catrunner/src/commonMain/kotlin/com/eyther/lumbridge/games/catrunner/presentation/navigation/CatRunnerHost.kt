@@ -6,15 +6,13 @@ import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.games.catrunner.generated.resources.Res
-import com.eyther.lumbridge.games.catrunner.presentation.board.CAT_SPRITES
+import com.eyther.lumbridge.games.catrunner.presentation.board.rememberCatSheet
 import com.eyther.lumbridge.games.catrunner.presentation.screen.CatFrontScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.ChargeSheetScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.RunScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.ShopScreen
 import com.eyther.lumbridge.games.catrunner.presentation.theme.Noir
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
-import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
 import com.eyther.lumbridge.games.common.presentation.theme.GameTheme
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
@@ -30,7 +28,7 @@ fun CatRunnerHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: CatRunnerHostViewModelContract = koinViewModel()
-    val sprites = rememberSpriteSheet(file = CAT_SPRITES, read = Res::readBytes)
+    val sheet = rememberCatSheet()
     val current = state.getActiveBackStack()?.lastOrNull()
     // However somebody got back here, the run they left counts.
     LaunchedEffect(current) {
@@ -41,7 +39,7 @@ fun CatRunnerHost(onBack: () -> Unit) {
             when (key) {
                 is CatRunnerDestination.Front -> CatFrontScreen(
                     viewModel = viewModel,
-                    sprites = sprites,
+                    sheet = sheet,
                     onBack = onBack,
                     onRun = { navigator.navigateTo(CatRunnerDestination.Run) },
                     onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
@@ -49,18 +47,18 @@ fun CatRunnerHost(onBack: () -> Unit) {
                 )
                 is CatRunnerDestination.Run -> RunScreen(
                     viewModel = viewModel,
-                    sprites = sprites,
+                    sheet = sheet,
                     onLeave = navigator::goBack,
                     onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
                 )
                 is CatRunnerDestination.Shop -> ShopScreen(
                     viewModel = viewModel,
-                    sprites = sprites,
+                    sheet = sheet,
                     onBack = navigator::goBack,
                 )
                 is CatRunnerDestination.Charges -> ChargeSheetScreen(
                     viewModel = viewModel,
-                    sprites = sprites,
+                    sheet = sheet,
                     onBack = navigator::goBack,
                 )
             }

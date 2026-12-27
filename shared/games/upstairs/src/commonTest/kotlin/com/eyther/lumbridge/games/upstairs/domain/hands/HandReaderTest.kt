@@ -5,6 +5,7 @@ import com.eyther.lumbridge.games.upstairs.domain.climb.newClimb
 import com.eyther.lumbridge.games.upstairs.domain.model.BendDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -122,7 +123,7 @@ class HandReaderTest {
         val deck = newClimb(hero = HeroDomain.MOSS, seed = 1).deck
         val kinds = mutableMapOf<HandKindDomain, Int>()
         // Every hand with the ace of Moss in it, which is 249,900 of them.
-        val first = deck.first { it.rank.name == "ACE" && it.suit == HeroDomain.MOSS }
+        val first = deck.first { it.rank.name == "ACE" && it.suit == SuitDomain.MOSS }
         val rest = deck - first
         for (a in 0 until 51) for (b in a + 1 until 51) {
             for (c in b + 1 until 51) for (d in c + 1 until 51) {

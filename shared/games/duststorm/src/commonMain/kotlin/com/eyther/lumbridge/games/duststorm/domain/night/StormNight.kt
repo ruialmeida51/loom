@@ -4,62 +4,70 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.StormWeaponTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormBossDomain
-import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormUpgradeDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import kotlin.math.abs
-import kotlin.math.hypot
+import kotlin.math.atan2
 
 private const val DAWN_BREAKS = 2.2f
-private const val LOOT_LASTS = 60f
-private const val LOOT_REACH = 30f
 private const val HEAL_LIMIT = 0.5f
+private const val SPIT_RADIUS = 9f
 
 /**
  * One night, without a screen. The hero walks where they are told, and everything else happens by
  * itself in [onFrame].
  *
  * @param weapons those that can turn up tonight.
+ * @param hasIdeas whether there are bad ideas to be had.
  */
 class StormNight(
     start: StormNightDomain,
     private val upgrades: Map<StormUpgradeDomain, Int>,
     weapons: List<StormWeaponDomain>,
+    private val hasIdeas: Boolean,
     private val dice: Dice,
 ) {
-    private val room = StormField()
-    private val crowd = StormCrowd(field = room, dice = dice)
-    private val arms = StormArms(field = room, dice = dice, onHurt = ::hurt)
+    private val world = StormField(upgrades = upgrades, night = start)
+    private val crowd = StormCrowd(field = world, dice = dice)
+    private val calendar = StormCalendar(field = world, crowd = crowd, dice = dice)
+    private val arms = StormArms(field = world, dice = dice, onHurt = ::hurt)
     private val bag = StormBag(weapons = weapons, dice = dice)
+    private val floor = StormFloor(field = world, dice = dice, onDust = ::dust, onChest = ::open)
+    private val bursts = mutableListOf<StormFoe>()
     private var safeFor = 1.5f
     private var comboLeft = 0f
-    private var crownIn = crownWait(start)
-    private var giftIn = StormTuning.FIRST_GIFT
-    private var dawnIn: Float? = null
-    private var company = StormTuning.company(seconds = start.seconds, roll = 0f)
 
-    var progress = start
-        private set
+    // A finger that taps twice must not choose on the next page as well.
+    private var nextPageIn = 0f
+    private var dawnIn: Float? = null
+    val progress: StormNightDomain get() = world.night
     var page: StormPage = StormPage.Walking
         private set
     var combo = 0
         private set
-    var walking = StormWay.Still
-        private set
-
-    val rules: StormRules get() = StormRules(upgrades = upgrades, night = progress)
-    val x: Float get() = room.x
-    val y: Float get() = room.y
-    val foes: List<StormFoe> get() = room.foes
-    val shots: List<StormShot> get() = room.shots
-    val puffs: List<StormPuff> get() = room.puffs
-    val crumbs: List<StormCrumb> get() = room.crumbs
-    val loot: List<StormLoot> get() = room.loot
-    val ducks: List<StormDuck> get() = room.ducks
-    val beam: Float get() = room.beam
+    val walking: StormWay get() = world.way
+    val rules: StormRules get() = world.rules
+    val x: Float get() = world.x
+    val y: Float get() = world.y
+    val facing: Float get() = world.facing
+    val foes: List<StormFoe> get() = world.foes
+    val shots: List<StormShot> get() = world.shots
+    val spits: List<StormSpit> get() = world.spits
+    val puffs: List<StormPuff> get() = world.puffs
+    val pools: List<StormPool> get() = world.pools
+    val robots: List<StormRobot> get() = world.robots
+    val crumbs: List<StormCrumb> get() = world.crumbs
+    val loot: List<StormLoot> get() = world.loot
+    val boxes: List<StormBox> get() = world.boxes
+    val lying: List<StormLying> get() = floor.lying
+    val ducks: List<StormDuck> get() = world.ducks
+    val beam: Float get() = world.beam
+    val cushions: Int get() = world.cushions
     val isSafe: Boolean get() = safeFor > 0
+    val isStopped: Boolean get() = world.stoppedFor > 0
 
     // From 0 to 1 while the sun comes up.
     val sunrise: Float get() = dawnIn?.let { 1 - it / DAWN_BREAKS } ?: 0f
@@ -70,8 +78,20 @@ class StormNight(
             StormWeaponTuning.reach(StormWeaponDomain.LIGHT, arm) * rules.reach
         }
 
+    // What there is to choose from right now.
+    private val picks: List<StormPickDomain>
+        get() = when (val open = page) {
+            is StormPage.Level -> open.picks
+            else -> emptyList()
+        }
+    private val ideas: List<StormIdeaDomain>
+        get() = when (val open = page) {
+            is StormPage.Idea -> open.ideas
+            else -> emptyList()
+        }
+
     init {
-        if (start.seconds == 0f) room.news += StormNews.BulbGone
+        if (start.seconds == 0f) world.news += StormNews.Started(start.room)
     }
 
     /**
@@ -80,72 +100,84 @@ class StormNight(
      */
     fun kept(): StormNightDomain = progress.copy(
         owed = progress.owed + if (page is StormPage.Level) 1 else 0,
-        endless = progress.endless || StormBossDomain.DUKE in progress.beaten,
+        thought = progress.thought - if (page is StormPage.Idea) 1 else 0,
+        endless = progress.endless || progress.won,
     )
 
-    fun takeEffects(): List<StormEffect> = room.effects.toList().also { room.effects.clear() }
+    fun takeEffects(): List<StormEffect> = world.effects.toList().also { world.effects.clear() }
 
-    fun takeNews(): List<StormNews> = room.news.toList().also { room.news.clear() }
+    fun takeNews(): List<StormNews> = world.news.toList().also { world.news.clear() }
 
     fun onFrame(seconds: Float, way: StormWay) {
         if (page != StormPage.Walking) return
-        val rules = rules
-        walking = way
-        safeFor -= seconds
-        comboLeft -= seconds
-        if (comboLeft <= 0) combo = 0
-        room.x += way.x * rules.walk * seconds
-        room.y += way.y * rules.walk * seconds
-        progress = progress.copy(
-            seconds = progress.seconds + seconds,
-            life = (progress.life + rules.healing * seconds).coerceAtMost(rules.mostLife),
-        )
-        if (dawnIn == null) bringIn(seconds)
-        room.grid.fill(room.foes)
-        crowd.walk(night = progress, rules = rules, way = way, seconds = seconds)
-        touchFoes()
+        walk(way = way, seconds = seconds)
+        if (dawnIn == null) calendar.bringIn(seconds)
+        world.grid.fill(world.foes)
+        crowd.walk(seconds)
+        touch(seconds)
         if (page != StormPage.Walking) return
-        arms.fire(night = progress, rules = rules, seconds = seconds)
-        arms.flyShots(seconds)
-        for (puff in room.puffs) puff.age += seconds
-        room.puffs.removeAll { it.age >= it.life }
-        room.foes.removeAll { !it.alive }
-        gatherCrumbs(rules = rules, seconds = seconds)
-        gatherLoot(seconds)
+        arms.fire(seconds)
+        arms.fly(seconds)
+        burst()
+        for (puff in world.puffs) puff.age += seconds
+        world.puffs.removeAll { it.age >= it.life }
+        world.foes.removeAll { !it.alive }
+        floor.gather(seconds)
+        nextPageIn -= seconds
+        if (nextPageIn > 0) return
         if (page == StormPage.Walking) breakDawn(seconds)
+        if (page == StormPage.Walking && dawnIn == null) think()
         if (page == StormPage.Walking) learn()
+    }
+
+    fun onIdea(idea: StormIdeaDomain) {
+        if (idea !in ideas) return
+        val mostBefore = rules.mostLife
+        world.night = progress.copy(ideas = progress.ideas + idea)
+        world.night = progress.copy(life = progress.life * rules.mostLife / mostBefore)
+        walkOn()
     }
 
     /** Two fingers can choose at once, but a level gives one thing. */
     fun onPick(pick: StormPickDomain) {
-        if (page !is StormPage.Level) return
-        progress = progress.taking(pick = pick, upgrades = upgrades)
+        if (pick !in picks) return
+        world.taking(pick)
         walkOn()
     }
 
     fun onSwapPicks() {
         if (progress.swaps == 0 || page !is StormPage.Level) return
-        progress = progress.copy(swaps = progress.swaps - 1)
+        world.night = progress.copy(swaps = progress.swaps - 1)
+        page = StormPage.Level(bag.deal(progress))
+    }
+
+    /** Sends [pick] away for the rest of the night, and offers something else. */
+    fun onRefuse(pick: StormPickDomain) {
+        if (progress.refusals == 0 || pick !in picks || !pick.canBeRefused) return
+        world.night = progress.copy(
+            refusals = progress.refusals - 1,
+            refused = progress.refused + pick,
+        )
         page = StormPage.Level(bag.deal(progress))
     }
 
     fun onSkip() {
         if (page !is StormPage.Level) return
-        progress = progress.copy(buttons = progress.buttons + StormTuning.SKIP_BUTTONS)
+        world.night = progress.copy(buttons = progress.buttons + StormTuning.SKIP_BUTTONS)
         walkOn()
     }
 
     fun walkOn() {
         page = StormPage.Walking
         safeFor = maxOf(safeFor, 0.8f)
+        nextPageIn = StormTuning.PAGES_APART
     }
 
     /** Closes the curtains: the night goes on for as long as the hero does. */
     fun onNoDawn() {
         if (page != StormPage.Dawn) return
-        progress = progress.copy(endless = true)
-        crownIn = 12f
-        room.news += StormNews.NoDawn
+        world.night = progress.copy(endless = true)
+        world.news += StormNews.NoDawn
         walkOn()
     }
 
@@ -154,224 +186,169 @@ class StormNight(
         page = StormPage.Over
     }
 
-    private fun bringIn(seconds: Float) {
-        crowd.fillUp(night = progress, seconds = seconds)
-        crownIn -= seconds
-        if (crownIn <= 0) {
-            crownIn = crownWait(progress)
-            val late = ((progress.seconds / 60 - 8) / 3).toInt().coerceAtLeast(0)
-            repeat(if (progress.endless) 1 + late else 1) { crowd.add(progress, crowned = true) }
-            room.news += StormNews.Crowned
+    private fun walk(way: StormWay, seconds: Float) {
+        world.way = way
+        if (way != StormWay.Still) world.facing = atan2(way.y, way.x)
+        safeFor -= seconds
+        comboLeft -= seconds
+        world.stoppedFor -= seconds
+        world.fireFor -= seconds
+        if (comboLeft <= 0) combo = 0
+        val rules = rules
+        world.x += way.x * rules.walk * seconds
+        world.y += way.y * rules.walk * seconds
+        world.night = progress.copy(seconds = progress.seconds + seconds)
+        world.heal(rules.healing * seconds)
+    }
+
+    private fun touch(seconds: Float) {
+        for (spit in world.spits) {
+            if (isStopped) break
+            spit.age += seconds
+            spit.x += spit.speedX * seconds
+            spit.y += spit.speedY * seconds
         }
-        giftIn -= seconds
-        if (giftIn <= 0) {
-            giftIn = StormTuning.GIFT_SECONDS
-            val side = if (dice.chance(0.5f)) -1 else 1
-            dropGift(
-                x = room.x + side * dice.between(from = 110f, to = 180f),
-                y = room.y + dice.between(from = -210f, to = 210f),
+        world.spits.removeAll { it.age > StormTuning.SPIT_SECONDS }
+        if (isSafe) return
+        val foe = world.foes.firstOrNull { foe ->
+            foe.alive && world.distance(foe.x, foe.y) < foe.radius + StormTuning.HERO_RADIUS
+        }
+        val spit = world.spits.firstOrNull { spit ->
+            world.distance(spit.x, spit.y) < SPIT_RADIUS + StormTuning.HERO_RADIUS
+        }
+        val harm = foe?.harm ?: spit?.harm ?: return
+        world.spits -= listOfNotNull(spit).toSet()
+        safeFor = StormTuning.SAFE_AFTER_HIT
+        if (StormIdeaDomain.PETTY in progress.ideas) {
+            hitAround(
+                x = world.x,
+                y = world.y,
+                reach = StormTuning.PETTY_REACH,
+                harm = harm * StormTuning.PETTY_HARM,
+                push = 3f,
             )
         }
-        val next = StormTuning.company(seconds = progress.seconds, roll = 0f)
-        if (next != company && progress.seconds < StormTuning.DAWN) {
-            company = next
-            room.news += StormNews.NewCompany(next)
+        if (arms.takesHit()) {
+            world.effects += StormEffect.Cushioned
+        } else {
+            feel((harm - rules.thickness).coerceAtLeast(1f))
         }
-        bringBoss()
     }
 
-    private fun bringBoss() {
-        val met = progress.bosses
-        val due = StormTuning.bossTimes.getOrNull(met)
-            ?: (StormTuning.DAWN + (met - StormTuning.bossTimes.size + 1) * 120)
-        if (progress.seconds < due) return
-        val boss = StormBossDomain.entries.getOrNull(met) ?: dice.pick(StormBossDomain.entries)
-        progress = progress.copy(bosses = met + 1)
-        crowd.addBoss(night = progress, boss = boss)
-        room.news += StormNews.BossAwake(boss)
-    }
-
-    private fun touchFoes() {
-        if (isSafe) return
-        val foe = room.foes.firstOrNull { foe ->
-            foe.alive && hypot(foe.x - room.x, foe.y - room.y) <
-                foe.radius + StormTuning.HERO_RADIUS
-        } ?: return
-        safeFor = StormTuning.SAFE_AFTER_HIT
-        room.effects += StormEffect.Ouch
-        progress = progress.copy(life = progress.life - foe.harm)
+    private fun feel(harm: Float) {
+        world.effects += StormEffect.Ouch
+        world.night = progress.copy(life = progress.life - harm)
         if (progress.life > 0) return
         if (progress.again == 0) {
             page = StormPage.Over
             return
         }
-        progress = progress.copy(
+        world.night = progress.copy(
             life = rules.mostLife * HEAL_LIMIT,
             again = progress.again - 1,
         )
         safeFor = StormTuning.SAFE_AFTER_FALL
         dust()
-        room.news += StormNews.GotUp
+        world.news += StormNews.GotUp
+    }
+
+    private fun hitAround(x: Float, y: Float, reach: Float, harm: Float, push: Float) {
+        world.puffs += StormPuff(
+            weapon = null,
+            evolved = false,
+            x = x,
+            y = y,
+            reach = reach,
+            life = 0.35f,
+        )
+        world.grid.near(x = x, y = y, reach = reach) { foe, _ ->
+            hurt(foe, harm, (foe.x - x) * push, (foe.y - y) * push)
+        }
     }
 
     private fun hurt(foe: StormFoe, harm: Float, pushX: Float, pushY: Float) {
         if (!foe.alive) return
         val rules = rules
         val lucky = dice.chance(rules.luck)
-        val done = harm * rules.harm * dice.between(from = 0.9f, to = 1.1f) * if (lucky) 2 else 1
+        val done = harm * rules.harm * dice.between(from = 0.9f, to = 1.1f) *
+            if (lucky) rules.luckyTimes else 1
         foe.life -= done
         foe.hurtLeft = 0.09f
         foe.pushX += pushX * foe.lightness
         foe.pushY += pushY * foe.lightness
-        room.effects += StormEffect.Hit(x = foe.x, y = foe.y, harm = done, lucky = lucky)
+        world.effects += StormEffect.Hit(x = foe.x, y = foe.y, harm = done, lucky = lucky)
         if (!foe.alive) clear(foe)
     }
 
     private fun clear(foe: StormFoe) {
-        progress = progress.copy(cleared = progress.cleared + 1)
+        world.night = progress.copy(cleared = progress.cleared + 1)
         combo++
         comboLeft = StormTuning.COMBO_SECONDS
         if (combo % StormTuning.COMBO_GIFT == 0) {
-            dropGift(x = room.x + dice.between(from = -70f, to = 70f), y = room.y - 90)
-            room.news += StormNews.Combo(combo)
+            floor.dropGift(x = world.x + dice.between(from = -70f, to = 70f), y = world.y - 90)
+            world.news += StormNews.Combo(combo)
         }
-        room.effects += StormEffect.Gone(
+        world.effects += StormEffect.Gone(
             x = foe.x,
             y = foe.y,
             company = foe.company,
             boss = foe.boss != null,
         )
-        val worth = when {
-            foe.boss != null -> 30
-            foe.crowned -> StormTuning.crumbs(foe.kind) * 8
-            else -> StormTuning.crumbs(foe.kind)
-        }
-        dropCrumb(
-            x = foe.x,
-            y = foe.y,
-            worth = worth * StormTuning.crumbWorth(progress.seconds),
-        )
-        if (dice.chance(StormTuning.BUTTON_CHANCE)) {
-            room.loot += StormLoot(loot = StormLootDomain.BUTTON, x = foe.x + 8, y = foe.y)
-        }
-        if (foe.crowned || foe.boss != null) {
-            room.loot += StormLoot(
-                loot = StormLootDomain.CHEST,
-                x = foe.x,
-                y = foe.y,
-                things = if (foe.boss == null) null else 5,
-            )
-        }
+        floor.leave(foe)
+        val bursting = StormIdeaDomain.LEFTOVERS in progress.ideas &&
+            dice.chance(StormTuning.BURST_CHANCE)
+        if (bursting) bursts += foe
         foe.boss?.let(::beat)
     }
 
+    // Those who burst take others with them, who can only burst on the next frame.
+    private fun burst() {
+        val now = bursts.toList()
+        bursts.clear()
+        for (gone in now) {
+            hitAround(
+                x = gone.x,
+                y = gone.y,
+                reach = StormTuning.BURST_REACH * rules.reach,
+                harm = StormTuning.burstHarm(progress.seconds),
+                push = 1f,
+            )
+        }
+    }
+
     private fun beat(boss: StormBossDomain) {
-        progress = progress.copy(
+        val wonBefore = progress.won || progress.endless
+        val prize = StormTuning.roomPrize(buttons = StormTuning.BOSS_BUTTONS, night = progress)
+        world.night = progress.copy(
             beaten = progress.beaten + boss,
-            buttons = progress.buttons + StormTuning.BOSS_BUTTONS,
+            buttons = progress.buttons + prize,
         )
-        if (boss != StormBossDomain.DUKE || progress.endless) return
+        if (wonBefore || !progress.won) return
+
         // The sun comes up, and nothing likes it.
         dawnIn = DAWN_BREAKS
-        for (foe in room.foes) {
+        world.spits.clear()
+        for (foe in world.foes) {
             if (foe.boss != null || !foe.alive) continue
             foe.life = 0f
-            dropCrumb(x = foe.x, y = foe.y, worth = 2)
+            floor.dropCrumb(x = foe.x, y = foe.y, worth = 2)
         }
     }
 
-    private fun dropCrumb(x: Float, y: Float, worth: Int) {
-        if (room.crumbs.size < StormTuning.MOST_CRUMBS) {
-            room.crumbs += StormCrumb(x = x, y = y, worth = worth)
-        } else {
-            dice.pick(room.crumbs).worth += worth
-        }
-    }
-
-    private fun dropGift(x: Float, y: Float) {
+    private fun open(chest: StormLoot) {
         val roll = dice.roll()
-        val gift = when {
-            roll < 0.42f -> StormLootDomain.BISCUIT
-            roll < 0.71f -> StormLootDomain.MAGNET
-            else -> StormLootDomain.DUSTER
-        }
-        room.loot += StormLoot(loot = gift, x = x, y = y)
-    }
-
-    private fun gatherCrumbs(rules: StormRules, seconds: Float) {
-        var gained = 0
-        for (crumb in room.crumbs) {
-            val across = room.x - crumb.x
-            val down = room.y - crumb.y
-            val distance = hypot(across, down)
-            if (crumb.pulled == 0f && distance >= rules.pickUp) continue
-            crumb.pulled += seconds
-            val step = (190 + crumb.pulled * 700) * seconds
-            if (distance < step + 12) {
-                gained += crumb.worth
-                crumb.taken = true
-            } else {
-                crumb.x += across / distance * step
-                crumb.y += down / distance * step
-            }
-        }
-        if (gained == 0) return
-        room.crumbs.removeAll { it.taken }
-        progress = progress.copy(crumbs = progress.crumbs + gained * rules.crumbWorth)
-    }
-
-    private fun gatherLoot(seconds: Float) {
-        val reached = mutableListOf<StormLoot>()
-        for (loot in room.loot) {
-            loot.age += seconds
-            if (hypot(loot.x - room.x, loot.y - room.y) < LOOT_REACH) reached += loot
-        }
-        room.loot.removeAll { loot ->
-            loot in reached || (loot.loot != StormLootDomain.CHEST && loot.age > LOOT_LASTS)
-        }
-        reached.forEach(::take)
-    }
-
-    private fun take(loot: StormLoot) {
-        when (loot.loot) {
-            StormLootDomain.BUTTON -> {
-                progress = progress.copy(buttons = progress.buttons + 1)
-                room.effects += StormEffect.FoundButton(x = loot.x, y = loot.y)
-            }
-            StormLootDomain.BISCUIT -> {
-                progress = progress.copy(
-                    life = (progress.life + StormTuning.BISCUIT_LIFE).coerceAtMost(rules.mostLife),
-                )
-                room.effects += StormEffect.Healed(StormTuning.BISCUIT_LIFE)
-            }
-            StormLootDomain.MAGNET -> {
-                for (crumb in room.crumbs) crumb.pulled = 0.4f
-                room.news += StormNews.Magnet
-            }
-            StormLootDomain.DUSTER -> {
-                dust()
-                room.news += StormNews.Duster
-            }
-            StormLootDomain.CHEST -> openChest(loot)
-        }
-    }
-
-    private fun openChest(chest: StormLoot) {
-        val roll = dice.roll()
-        val count = chest.things ?: when {
-            roll < 0.06f -> 5
-            roll < 0.38f -> 3
-            else -> 1
-        }
+        val more = if (StormIdeaDomain.HOARDER in progress.ideas) 1 else 0
+        val count = more + (chest.things ?: StormTuning.inChest(roll))
         val things = List(count) { index ->
             val found = bag.fromChest(progress)
+
             // One polish or biscuit is a present. A second would be a disappointment.
             val filler = found is StormPickDomain.Polish || found is StormPickDomain.Biscuit
             val thing = if (filler && index > 0) StormPickDomain.Buttons else found
-            progress = progress.taking(pick = thing, upgrades = upgrades)
+            world.taking(thing)
             thing
         }
-        progress = progress.copy(chests = progress.chests + 1)
+        world.night = progress.copy(chests = progress.chests + 1)
         page = StormPage.Chest(things)
     }
 
@@ -380,38 +357,47 @@ class StormNight(
         dawnIn = left - seconds
         if (left > seconds) return
         dawnIn = null
-        progress = progress.copy(buttons = progress.buttons + StormTuning.DAWN_BUTTONS)
+        val prize = StormTuning.roomPrize(buttons = StormTuning.DAWN_BUTTONS, night = progress)
+        world.night = progress.copy(buttons = progress.buttons + prize)
         page = StormPage.Dawn
+    }
+
+    private fun think() {
+        val due = StormTuning.ideaTimes.getOrNull(progress.thought)
+        if (!hasIdeas || due == null || progress.seconds < due) return
+        world.night = progress.copy(thought = progress.thought + 1)
+        page = StormPage.Idea(
+            dice.shuffle(StormIdeaDomain.entries - progress.ideas).take(StormTuning.PICKS),
+        )
     }
 
     private fun learn() {
         val needed = StormTuning.crumbsFor(progress.level)
         if (progress.crumbs >= needed) {
-            progress = progress.copy(
+            world.night = progress.copy(
                 crumbs = progress.crumbs - needed,
                 level = progress.level + 1,
                 owed = progress.owed + 1,
             )
+            if (StormIdeaDomain.MAGNETIC in progress.ideas) floor.pullEverything()
         }
         if (progress.owed == 0 || dawnIn != null) return
-        progress = progress.copy(owed = progress.owed - 1)
+        world.night = progress.copy(owed = progress.owed - 1)
         page = StormPage.Level(bag.deal(progress))
     }
 
     // Clears everything in sight, though a boss only flinches.
     private fun dust() {
-        room.effects += StormEffect.Whoosh
-        for (foe in room.foes.toList()) {
-            if (abs(foe.x - room.x) > 230 || abs(foe.y - room.y) > 450) continue
+        world.effects += StormEffect.Whoosh
+        world.spits.clear()
+        for (foe in world.foes.toList()) {
+            if (abs(foe.x - world.x) > 230 || abs(foe.y - world.y) > 450) continue
             val harm = when {
                 foe.boss != null -> foe.mostLife * 0.06f
                 foe.crowned -> foe.mostLife * 0.4f
                 else -> foe.mostLife * 2
             }
-            hurt(foe, harm, (foe.x - room.x) * 3, (foe.y - room.y) * 3)
+            hurt(foe, harm, (foe.x - world.x) * 3, (foe.y - world.y) * 3)
         }
     }
-
-    private fun crownWait(night: StormNightDomain): Float =
-        if (night.endless) StormTuning.CROWN_SECONDS_ENDLESS else StormTuning.CROWN_SECONDS
 }

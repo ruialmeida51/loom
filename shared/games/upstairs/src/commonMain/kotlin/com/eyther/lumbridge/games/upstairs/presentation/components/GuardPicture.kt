@@ -8,19 +8,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.board.rememberDriftSeconds
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.upstairs.domain.climb.rule
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.StairDomain
-import com.eyther.lumbridge.games.upstairs.presentation.board.Track
-import com.eyther.lumbridge.games.upstairs.presentation.board.drawPicture
 import com.eyther.lumbridge.games.upstairs.presentation.board.picture
 import kotlin.math.sin
 
-private const val SPAN = 100f
 private const val BREATH_SECONDS = 1.4f
 private const val SHUDDER_MILLIS = 420
 
@@ -33,7 +29,7 @@ private const val SHUDDER_MILLIS = 420
 internal fun GuardPicture(
     stair: StairDomain,
     hurt: Float,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     modifier: Modifier = Modifier,
 ) {
     val seconds by rememberDriftSeconds()
@@ -44,22 +40,18 @@ internal fun GuardPicture(
             shudder.animateTo(targetValue = 0f, animationSpec = tween(SHUDDER_MILLIS))
         }
     }
-    val picture = stair.rule?.picture ?: stair.guard.picture
-    SpriteImage(modifier = modifier, span = SPAN) { middle ->
-        val breath = breath(seconds)
-        val shake = sin(shudder.value * 26) * shudder.value * (4 + 10 * hurt.coerceAtMost(1f))
-        drawOval(
-            color = Track,
-            topLeft = middle + Offset(x = -34f, y = 28f),
-            size = Size(width = 68f, height = 12f),
-        )
-        drawPicture(
-            sprites = sprites,
-            picture = picture,
-            at = middle + Offset(x = shake, y = 8f - breath * 3),
-            scale = 1.05f + breath * 0.03f,
-        )
-    }
+    PixelPicture(
+        modifier = modifier.graphicsLayer {
+            val breath = breath(seconds)
+            val strength = 4 + 10 * hurt.coerceAtMost(1f)
+            translationX = sin(shudder.value * 26) * shudder.value * strength * density
+            scaleX = 1 + breath * 0.02f
+            scaleY = 1 + breath * 0.04f
+            transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)
+        },
+        name = stair.picture,
+        sprites = sprites,
+    )
 }
 
 // In and out again, slowest at both ends.

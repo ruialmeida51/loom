@@ -5,6 +5,22 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
 
+internal const val KNOT = "knot"
+internal const val MOTH = "moth"
+internal const val PATCH = "patch"
+
+// What stands on the shelf under the drawer.
+internal val ShelfSprites = listOf(
+    "spool",
+    "spool_sky",
+    "jar",
+    "cushion",
+    "spool_mustard",
+    "spool_leaf",
+)
+
+internal val BoxThemeDomain.lining: String get() = "lining_${name.lowercase()}"
+
 /** The drawing of this kind in a drawer of [theme]. */
 internal fun ButtonKindDomain.sprite(theme: BoxThemeDomain): String =
     "${theme.prefix}_$suffix"
@@ -30,18 +46,11 @@ private val ButtonKindDomain.suffix: String
 
 internal val BoxToolDomain.sprite: String
     get() = when (this) {
-        BoxToolDomain.SCISSORS_ACROSS, BoxToolDomain.SCISSORS_DOWN -> "scissors"
+        BoxToolDomain.SCISSORS_ACROSS -> "scissors_across"
+        BoxToolDomain.SCISSORS_DOWN -> "scissors_down"
         BoxToolDomain.PINCUSHION -> "cushion"
         BoxToolDomain.THIMBLE -> "thimble"
         BoxToolDomain.NEEDLE -> "needle"
-    }
-
-// Scissors point the way they will cut.
-internal val BoxToolDomain.turn: Float
-    get() = when (this) {
-        BoxToolDomain.SCISSORS_ACROSS -> 45f
-        BoxToolDomain.SCISSORS_DOWN -> 135f
-        BoxToolDomain.PINCUSHION, BoxToolDomain.THIMBLE, BoxToolDomain.NEEDLE -> 0f
     }
 
 internal val KeepsakeDomain.sprite: String

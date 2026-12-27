@@ -23,13 +23,13 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.how_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.open_drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.spools
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The next drawer and what it asks for. */
 @Composable
-internal fun DrawerCard(save: BoxSaveDomain, sprites: SpriteSheet, onDrawer: () -> Unit) {
+internal fun DrawerCard(save: BoxSaveDomain, sprites: PixelSheet, onDrawer: () -> Unit) {
     val drawer = remember(save) { save.round?.drawer ?: BoxDrawers.drawer(save.drawer) }
     LoomCard {
         Row(

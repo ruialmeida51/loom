@@ -7,6 +7,7 @@ package com.eyther.lumbridge.games.catrunner.domain.model
  * @param nextMission the kind that comes after the three [missions] being worked on.
  * @param upgrades how many levels of each were bought.
  * @param runners the cats that are yours, and [runner] is the one that runs.
+ * @param place where the next run takes place.
  * @param loot everything ever knocked off.
  */
 data class CatProgressDomain(
@@ -22,6 +23,7 @@ data class CatProgressDomain(
     val upgrades: Map<UpgradeDomain, Int> = emptyMap(),
     val runners: Set<RunnerDomain> = setOf(RunnerDomain.BLACK_CAT),
     val runner: RunnerDomain = RunnerDomain.BLACK_CAT,
+    val place: PlaceDomain = PlaceDomain.ROOFTOPS,
     val loot: Map<LootDomain, Int> = emptyMap(),
 ) {
     // What the next run is set off with.
@@ -39,6 +41,8 @@ data class CatProgressDomain(
                 (DisguiseDomain.entries - disguises).map(DisguiseDomain::price)
             return prices.any { it <= fish }
         }
+
+    fun isOpen(place: PlaceDomain): Boolean = best >= place.opensAt
 
     /** What the next level of [upgrade] costs. Null when there is none. */
     fun priceOf(upgrade: UpgradeDomain): Int? = upgrade.prices.getOrNull(upgrades[upgrade] ?: 0)

@@ -23,6 +23,10 @@ internal object StairsSaves {
         "KING",
         "ACE",
     )
+    private const val Table = """{"charms":[],"offers":[{"charm":"WOODEN_SPOON"},
+        {"charm":"ROCKET","finish":"GLITTER"},{"charm":"HEART","finish":"SEE_THROUGH"}],
+        "treats":["HOT_SAUCE","CARBON_PAPER"],"lessons":["PAIR","FLUSH"],"looks":0,
+        "parcels":[{"kind":"TREATS","size":"HUGE"},{"kind":"CARDS","size":"SMALL"}]}"""
     private val Hand = FullHouse + listOf(41, 13, 34)
 
     /** The seventh stair, with a hand that beats it. */
@@ -41,8 +45,18 @@ internal object StairsSaves {
         score = 2_550,
         hands = 1,
         charms = """{"charm":"CANDLE"},{"charm":"HONEY","grown":9},{"charm":"PEPPER"}""",
-        shop = """{"charms":["WOODEN_SPOON","ROCKET","HEART"],
-            "treats":["HOT_SAUCE","CARBON_PAPER"],"lessons":["PAIR","FLUSH"],"looks":0}""",
+        shop = Table,
+    )
+
+    /** An open parcel of treats, with cards to use them on. */
+    fun parcel(): String = save(
+        stair = 8,
+        score = 2_550,
+        hands = 1,
+        charms = """{"charm":"CANDLE","finish":"RAINBOW"},{"charm":"HONEY","grown":9}""",
+        parcel = """{"parcel":{"kind":"TREATS","size":"HUGE"},"items":[{"treat":"HOT_SAUCE"},
+            {"treat":"YEAST"},{"treat":"PIGGY_BANK"},{"treat":"GOLD_LEAF"},{"treat":"ECHO"}],
+            "left":2,"shop":$Table}""",
     )
 
     /** One hand left on a big stair, and a long way to go. */
@@ -60,6 +74,7 @@ internal object StairsSaves {
         charms: String,
         playedHere: String = "",
         shop: String? = null,
+        parcel: String? = null,
     ): String {
         val deck = Suits.flatMapIndexed { suit, name ->
             Ranks.mapIndexed { rank, value ->
@@ -79,7 +94,8 @@ internal object StairsSaves {
             "hand":$Hand,"pile":$pile,"charms":[$charms],"treats":["HAND_MIRROR"],"buttons":12,
             "levels":{"PAIR":2},"played":{"PAIR":6,"FULL_HOUSE":2,"FLUSH":3},
             "playedHere":[$playedHere],"napping":[],"locked":[],"swappedAway":11,"sneaks":0,
-            "bestHand":"3180","endless":false,"shop":$shop}}
+            "bestHand":"3180","endless":false,"shop":$shop,"parcel":$parcel,
+            "onSale":["SALE_SIGN"],"alterations":["SAVINGS_JAR"]}}
         """.trimIndent()
     }
 }

@@ -58,12 +58,13 @@ internal class PersonBot(
         meetWashing(cat, roof)
         val edge = roof.end - cat.x - 22
         val next = roof.obstacles.firstOrNull {
-            !it.gone && it.x > cat.x - 10 && it.kind != ObstacleKindDomain.WASHING
+            it.kind.hurts && !it.gone && it.x > cat.x - 10 &&
+                it.kind != ObstacleKindDomain.WASHING
         }
         val obstacle = next?.let { it.x - cat.x - 20 } ?: Float.MAX_VALUE
         val away = minOf(edge, obstacle)
         val speed = run.speed * (1 + cat.slide * PlaceTuning.ICE_FASTER)
-        val lead = speed * if (obstacle < edge) 0.12f else 0.05f
+        val lead = speed * if (obstacle < edge) 0.1f else 0.05f
         if (away >= lead + speed * 0.12f) return
         forgets = dice.chance(misses)
         val off = if (forgets) FORGOTTEN_FOR else dice.between(from = -late, to = late)
@@ -71,9 +72,9 @@ internal class PersonBot(
         val after = run.roofs[run.roofs.indexOf(roof) + 1]
         val gap = after.x - roof.end
         hold = when {
-            obstacle < edge -> dice.between(from = 0.1f, to = 0.2f)
-            gap > run.speed * 0.38f || after.kind == RoofKindDomain.CRATE -> 0.26f
-            else -> 0.12f
+            obstacle < edge -> dice.between(from = 0.14f, to = 0.24f)
+            gap > run.speed * 0.45f || after.kind == RoofKindDomain.LIFT -> 0.4f
+            else -> 0.16f
         }
     }
 

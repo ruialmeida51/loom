@@ -2,6 +2,8 @@ package com.eyther.lumbridge.games.upstairs.domain
 
 import com.eyther.lumbridge.games.upstairs.domain.climb.newClimb
 import com.eyther.lumbridge.games.upstairs.domain.climb.played
+import com.eyther.lumbridge.games.upstairs.domain.climb.stairAt
+import com.eyther.lumbridge.games.upstairs.domain.climb.startStair
 import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
@@ -11,7 +13,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.OwnedCharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairDomain
-import com.eyther.lumbridge.games.upstairs.domain.climb.stairAt
+import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 
 private const val RANKS = "23456789TJQKA"
 private const val SUITS = "MPWB"
@@ -22,14 +24,18 @@ internal fun cards(text: String): List<CardDomain> =
         CardDomain(
             id = id,
             rank = RankDomain.entries[RANKS.indexOf(card[0])],
-            suit = HeroDomain.entries[SUITS.indexOf(card[1])],
+            suit = SuitDomain.entries[SUITS.indexOf(card[1])],
         )
     }
+
+/** A climb whose first stair has begun. */
+internal fun dealtClimb(hero: HeroDomain, seed: Int): ClimbDomain =
+    newClimb(hero = hero, seed = seed).startStair()
 
 /** A climb on its first stair that holds just these cards. The first [plays] of them go down. */
 internal fun climbWith(plays: String, holds: String = ""): ClimbDomain {
     val hand = cards("$plays $holds")
-    val climb = newClimb(hero = HeroDomain.MOSS, seed = 1)
+    val climb = dealtClimb(hero = HeroDomain.MOSS, seed = 1)
     val others = climb.deck.map { it.copy(id = it.id + hand.size) }
     return climb.copy(
         deck = hand + others,
@@ -49,6 +55,12 @@ internal fun ClimbDomain.under(rule: RuleDomain): ClimbDomain {
         .first { it.rule == rule }
     return copy(stair = stair.number)
 }
+
+/** The same climb with its card [id] changed. */
+internal fun ClimbDomain.changed(
+    id: Int,
+    change: (card: CardDomain) -> CardDomain,
+): ClimbDomain = copy(deck = deck.map { if (it.id == id) change(it) else it })
 
 internal fun ClimbDomain.playedFirst(count: Int): Pair<ClimbDomain, CountedHandDomain> =
     played(hand.take(count))

@@ -25,6 +25,7 @@ internal fun GameSounds.hear(news: RunNewsDomain, combo: Int, trail: Int) = when
     }
     is RunNewsDomain.Smashed -> play(sound = GameSoundDomain.CRASH, step = combo - 1)
     is RunNewsDomain.PigeonLandedOn -> play(sound = GameSoundDomain.POP, step = combo - 1)
+    is RunNewsDomain.PigeonLeft -> play(sound = GameSoundDomain.SWISH, volume = NIBBLE)
     is RunNewsDomain.CloseShave -> play(GameSoundDomain.SWISH)
     is RunNewsDomain.ShieldBurst -> play(sound = GameSoundDomain.POP, step = 0)
     is RunNewsDomain.Hurt -> play(GameSoundDomain.OUCH)

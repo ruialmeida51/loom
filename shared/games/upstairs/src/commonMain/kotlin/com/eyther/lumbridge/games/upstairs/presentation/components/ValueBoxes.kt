@@ -4,7 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,11 +27,28 @@ import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.upstairs.presentation.board.PointsBlue
 import com.eyther.lumbridge.games.upstairs.presentation.board.TimesRed
 
-/** Points in blue times the multiplier in red, always in that order. */
+private val FlameHeight = 84.dp
+
+/**
+ * Points in blue times the multiplier in red, always in that order.
+ *
+ * @param strength of the fire behind them, for a hand that is worth a lot of the stair.
+ */
 @Composable
-internal fun ValueBoxes(points: String, multiplier: String, modifier: Modifier = Modifier) {
+internal fun ValueBoxes(
+    points: String,
+    multiplier: String,
+    modifier: Modifier = Modifier,
+    strength: Float = 0f,
+) = Box(modifier = modifier, contentAlignment = Alignment.BottomCenter) {
+    Flames(
+        modifier = Modifier
+            .matchParentSize()
+            .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
+            .height(FlameHeight),
+        strength = strength,
+    )
     Row(
-        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {

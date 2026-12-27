@@ -38,6 +38,13 @@ internal fun StairsRecordDomain.after(counted: CountedHandDomain): StairsRecordD
         )
 }
 
+/** Remembers that [climb] got to the top. */
+internal fun StairsRecordDomain.won(climb: ClimbDomain): StairsRecordDomain {
+    val before = tops[climb.hero]
+    val most = if (before == null) climb.trouble else maxOf(before, climb.trouble)
+    return plus(GoalDomain.CLIMBS_WON).copy(tops = tops + (climb.hero to most))
+}
+
 /** Remembers how far [climb] has got. */
 internal fun StairsRecordDomain.reached(climb: ClimbDomain): StairsRecordDomain {
     val day = climb.day

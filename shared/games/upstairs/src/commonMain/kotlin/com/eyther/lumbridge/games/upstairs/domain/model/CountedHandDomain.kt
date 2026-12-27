@@ -9,6 +9,8 @@ import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
  * @param charms as they are after it.
  * @param broken ids of the cards that did not survive it.
  * @param learned ids of the cards that got better, and by how much.
+ * @param trimmed ids of the cards that were trimmed, and how.
+ * @param practised how often this kind of hand was practised by it.
  */
 data class CountedHandDomain(
     val hand: HandDomain,
@@ -19,4 +21,6 @@ data class CountedHandDomain(
     val buttons: Int,
     val broken: Set<Int>,
     val learned: Map<Int, Int>,
+    val trimmed: Map<Int, TrimDomain>,
+    val practised: Int,
 )

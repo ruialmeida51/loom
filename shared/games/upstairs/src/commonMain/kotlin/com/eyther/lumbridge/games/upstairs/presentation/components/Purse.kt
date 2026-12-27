@@ -14,18 +14,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.buttons
 import org.jetbrains.compose.resources.pluralStringResource
 
 /** How many buttons there are to spend. */
 @Composable
-internal fun Purse(buttons: Int, sprites: SpriteSheet, modifier: Modifier = Modifier) {
+internal fun Purse(buttons: Int, sprites: PixelSheet, modifier: Modifier = Modifier) {
     val spoken = pluralStringResource(Res.plurals.buttons, buttons, buttons)
     FloatingSurface(modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Row(
@@ -42,8 +41,6 @@ internal fun Purse(buttons: Int, sprites: SpriteSheet, modifier: Modifier = Modi
 }
 
 @Composable
-internal fun ButtonPicture(sprites: SpriteSheet, modifier: Modifier = Modifier) {
-    SpriteImage(modifier = modifier.size(20.dp), span = 24f) { middle ->
-        drawSprite(sprite = sprites["button"], at = middle)
-    }
+internal fun ButtonPicture(sprites: PixelSheet, modifier: Modifier = Modifier) {
+    PixelPicture(modifier = Modifier.size(20.dp).then(modifier), name = "button", sprites = sprites)
 }

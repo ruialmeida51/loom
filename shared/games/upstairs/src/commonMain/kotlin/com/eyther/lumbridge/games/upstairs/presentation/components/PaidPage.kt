@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.PayDomain
@@ -26,8 +26,11 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.beaten_3
 import com.eyther.lumbridge.games.upstairs.generated.resources.beaten_4
 import com.eyther.lumbridge.games.upstairs.generated.resources.collect
 import com.eyther.lumbridge.games.upstairs.generated.resources.pay_charms
+import com.eyther.lumbridge.games.upstairs.generated.resources.pay_found
 import com.eyther.lumbridge.games.upstairs.generated.resources.pay_hands
 import com.eyther.lumbridge.games.upstairs.generated.resources.pay_interest
+import com.eyther.lumbridge.games.upstairs.generated.resources.pay_practised
+import com.eyther.lumbridge.games.upstairs.generated.resources.pay_rent
 import com.eyther.lumbridge.games.upstairs.generated.resources.pay_stair
 import com.eyther.lumbridge.games.upstairs.generated.resources.plus
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair
@@ -40,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PaidPage(
     climb: ClimbDomain,
     pay: PayDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onCollect: () -> Unit,
 ) {
     val stair = climb.here
@@ -54,6 +57,7 @@ internal fun PaidPage(
     val fell = climb.score < stair.target
     HousePage(
         modifier = Modifier.testTag("stairs_paid"),
+        sprites = sprites,
         actions = {
             LoomButton(
                 modifier = Modifier.fillMaxWidth().testTag("stairs_collect"),
@@ -82,7 +86,10 @@ internal fun PaidPage(
             PayLine(name = stringResource(Res.string.pay_hands), buttons = pay.hands)
             PayLine(name = stringResource(Res.string.pay_interest), buttons = pay.interest)
             PayLine(name = stringResource(Res.string.pay_charms), buttons = pay.charms)
+            PayLine(name = stringResource(Res.string.pay_found), buttons = pay.found)
+            PayLine(name = stringResource(Res.string.pay_rent), buttons = -pay.rent)
         }
+        if (pay.practised > 0) HouseNote(stringResource(Res.string.pay_practised))
     }
 }
 
@@ -99,7 +106,11 @@ private fun PayLine(name: String, buttons: Int) {
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            text = stringResource(Res.string.plus, buttons.toString()),
+            text = if (buttons > 0) {
+                stringResource(Res.string.plus, buttons.toString())
+            } else {
+                buttons.toString()
+            },
             style = MaterialTheme.typography.titleMedium,
             color = Gold,
         )

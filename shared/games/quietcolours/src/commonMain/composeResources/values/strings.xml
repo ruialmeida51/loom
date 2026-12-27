@@ -8,6 +8,8 @@
     <string name="gallery_start">Start</string>
     <string name="gallery_carry_on">Carry on</string>
     <string name="gallery_look">Look</string>
+    <string name="gallery_big">Big ones</string>
+    <string name="gallery_big_description">500 pieces or more. Bring your glasses</string>
     <string name="gallery_pictures">More pictures</string>
     <string name="patterns">Never-ending patterns</string>
     <string name="patterns_description">For when you run out. You won’t run out.</string>
@@ -59,6 +61,16 @@
     <string name="title_douro">The slow boat to Porto</string>
     <string name="title_bouquet">Too big for the vase</string>
     <string name="title_irises">Mind the third plank</string>
+    <string name="title_ribeira">Rush hour, with a tailwind</string>
+    <string name="title_wisteria">Purple, for three weeks only</string>
+    <string name="title_canal">The last boat takes the long way</string>
+    <string name="title_lotus">Do not feed the big one</string>
+    <string name="title_viaduct">The 4:15 is late, as ever</string>
+    <string name="title_bamboo">He was here first</string>
+    <string name="title_harbour">Everyone home but the cat</string>
+    <string name="title_peonies">Heavier than they look</string>
+    <string name="title_street">A hundred shops, one umbrella</string>
+    <string name="title_onsen">Last one in shuts the door</string>
     <string name="title_ceiling">Aunt Odile’s ceiling</string>
     <string name="title_calm_explosion">A very calm explosion</string>
     <string name="title_big_plate">The big plate</string>

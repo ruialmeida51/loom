@@ -11,9 +11,9 @@ import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.common.presentation.components.GamePage
 import com.eyther.lumbridge.games.common.presentation.components.GameRow
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
@@ -34,6 +34,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.things_text
 import com.eyther.lumbridge.games.sockmatch.generated.resources.title
 import com.eyther.lumbridge.games.sockmatch.generated.resources.wash
 import com.eyther.lumbridge.games.sockmatch.presentation.board.drawSock
+import com.eyther.lumbridge.games.sockmatch.presentation.board.roll
 import com.eyther.lumbridge.games.sockmatch.presentation.components.ButtonCount
 import com.eyther.lumbridge.games.sockmatch.presentation.components.LaunderettePicture
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
@@ -44,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SockFrontScreen(
     viewModel: SockMatchHostViewModelContract,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onWash: () -> Unit,
     onDrawer: () -> Unit,
@@ -67,7 +68,7 @@ fun SockFrontScreen(
 @Composable
 private fun SockFrontInnerScreen(
     state: SockMatchState,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
     onOpened: (endless: Boolean, fresh: Boolean) -> Unit,
     onDrawer: () -> Unit,
@@ -97,9 +98,7 @@ private fun SockFrontInnerScreen(
             ),
             onClick = onDrawer,
         ) { modifier ->
-            SpriteImage(modifier = modifier, span = 52f) { middle ->
-                drawSprite(sprite = sprites["roll_ghosts"], at = middle, scale = 1.1f)
-            }
+            PixelPicture(modifier = modifier, name = SockKindDomain.GHOSTS.roll, sprites = sprites)
         }
         GameRow(
             modifier = Modifier.testTag("sock_things"),
@@ -107,9 +106,7 @@ private fun SockFrontInnerScreen(
             text = stringResource(Res.string.things_text),
             onClick = onThings,
         ) { modifier ->
-            SpriteImage(modifier = modifier, span = 26f) { middle ->
-                drawSprite(sprite = sprites["button"], at = middle)
-            }
+            PixelPicture(modifier = modifier, name = "button", sprites = sprites)
         }
         if (progress.mostFolds > 0) {
             GameRow(
@@ -143,7 +140,7 @@ private fun WashButtons(progress: SockProgressDomain, onOpened: (fresh: Boolean)
 @Composable
 private fun EndlessRow(
     progress: SockProgressDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onClick: () -> Unit,
 ) {
     val folds = progress.endlessWash?.folds ?: 0

@@ -20,13 +20,12 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
+import com.eyther.lumbridge.games.upstairs.domain.climb.treatPlaces
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
-import com.eyther.lumbridge.games.upstairs.generated.resources.see_hands
 import com.eyther.lumbridge.games.upstairs.generated.resources.sort
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair
 import com.eyther.lumbridge.games.upstairs.presentation.board.Gold
@@ -44,7 +43,7 @@ internal fun StairPart(
     climb: ClimbDomain,
     counting: CountingGlance?,
     hurt: Float,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     actions: ClimbActions,
     onOpened: (opened: Opened) -> Unit,
     modifier: Modifier = Modifier,
@@ -67,6 +66,13 @@ internal fun StairPart(
             sprites = sprites,
             onLeave = actions.onLeave,
         )
+        CharmShelf(
+            climb = climb,
+            gains = counting?.charmGains.orEmpty(),
+            sprites = sprites,
+            onOpened = { onOpened(Opened.Charm(it.charm)) },
+            onMoved = actions.onMove,
+        )
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // Beside each other where two of them under each other would not fit.
             val low = maxHeight < LowestForTwo
@@ -78,28 +84,26 @@ internal fun StairPart(
             )
             ScoreBurst(modifier = Modifier.fillMaxSize(), part = hurt)
             Two(modifier = Modifier.align(Alignment.TopStart), beside = low) {
-                BoardButton(
-                    modifier = Modifier.testTag("stairs_hands"),
-                    label = stringResource(Res.string.see_hands),
-                    glyph = Glyph.DOCUMENT,
-                    onClick = { onOpened(Opened.Hands) },
-                )
-                BoardButton(
+                HandsButton { onOpened(Opened.Hands) }
+                FloatingControl(
                     modifier = Modifier.testTag("stairs_sort"),
                     label = stringResource(Res.string.sort),
-                    glyph = Glyph.SHUFFLE,
                     onClick = actions.onSort,
-                )
-            }
-            Two(modifier = Modifier.align(Alignment.TopEnd), beside = low) {
-                repeat(StairsTuning.TREAT_PLACES) { place ->
-                    TreatPocket(
-                        treat = climb.treats.getOrNull(place),
-                        sprites = sprites,
-                        onOpened = { onOpened(Opened.Treat(it)) },
+                ) {
+                    LoomIcon(
+                        modifier = Modifier.size(20.dp),
+                        glyph = Glyph.SHUFFLE,
+                        decorative = true,
                     )
                 }
             }
+            Pockets(
+                modifier = Modifier.align(Alignment.TopEnd),
+                climb = climb,
+                sprites = sprites,
+                onOpened = { onOpened(Opened.Treat(it)) },
+                across = if (low || climb.treatPlaces > 2) 2 else 1,
+            )
         }
         climb.rule?.let { rule ->
             Text(
@@ -111,12 +115,6 @@ internal fun StairPart(
             )
         }
         TargetBar(score = score, target = stair.target)
-        CharmShelf(
-            climb = climb,
-            gains = counting?.charmGains.orEmpty(),
-            sprites = sprites,
-            onOpened = { onOpened(Opened.Charm(it.charm)) },
-        )
     }
 }
 
@@ -127,13 +125,3 @@ private fun Two(beside: Boolean, modifier: Modifier, content: @Composable () -> 
     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
     verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
 ) { content() }
-
-@Composable
-private fun BoardButton(
-    label: String,
-    glyph: Glyph,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = FloatingControl(modifier = modifier, label = label, onClick = onClick) {
-    LoomIcon(modifier = Modifier.size(20.dp), glyph = glyph, decorative = true)
-}

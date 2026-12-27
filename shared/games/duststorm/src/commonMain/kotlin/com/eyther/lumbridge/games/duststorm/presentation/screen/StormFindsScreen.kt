@@ -1,5 +1,7 @@
 package com.eyther.lumbridge.games.duststorm.presentation.screen
 
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.find
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +17,7 @@ import androidx.compose.ui.platform.testTag
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormFindDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
@@ -42,11 +44,12 @@ fun StormFindsScreen(viewModel: StormHostViewModelContract, onBack: () -> Unit) 
 }
 
 private const val WHOLE = 100
+private val Rooms = StormRoomDomain.entries.mapNotNull { it.find }
 
 @Composable
 private fun StormFindsInnerScreen(
     save: StormSaveDomain?,
-    sprites: SpriteSheet?,
+    sprites: PixelSheet?,
     onBack: () -> Unit,
 ) {
     if (save == null || sprites == null) return
@@ -76,7 +79,12 @@ private fun StormFindsInnerScreen(
                         )
                     },
                     picture = {
-                        StormPicture(sprites = sprites, name = find.sprite, found = found)
+                        StormPicture(
+                            sprites = sprites,
+                            name = find.sprite,
+                            // A room has no outline to be guessed by.
+                            found = found || find in Rooms,
+                        )
                     },
                 )
             }

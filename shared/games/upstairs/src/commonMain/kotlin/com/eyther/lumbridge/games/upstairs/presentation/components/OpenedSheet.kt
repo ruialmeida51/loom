@@ -1,7 +1,7 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
 import androidx.compose.runtime.Composable
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 
@@ -12,7 +12,7 @@ internal fun OpenedSheet(
     climb: ClimbDomain,
     record: StairsRecordDomain,
     picked: Int,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     actions: ClimbActions,
     onClose: () -> Unit,
 ) = when (opened) {
@@ -31,7 +31,7 @@ internal fun OpenedSheet(
     )
     is Opened.CharmForSale -> CharmForSaleSheet(
         climb = climb,
-        charm = opened.charm,
+        offer = opened.offer,
         sprites = sprites,
         onBuy = actions.onBuyCharm,
         onClose = onClose,
@@ -56,6 +56,28 @@ internal fun OpenedSheet(
         kind = opened.kind,
         sprites = sprites,
         onPractise = actions.onPractise,
+        onClose = onClose,
+    )
+    is Opened.Parcel -> ParcelSheet(
+        climb = climb,
+        parcel = opened.parcel,
+        sprites = sprites,
+        onBuy = actions.onBuyParcel,
+        onClose = onClose,
+    )
+    is Opened.Alteration -> AlterationSheet(
+        climb = climb,
+        alteration = opened.alteration,
+        sprites = sprites,
+        onBuy = actions.onBuyAlteration,
+        onClose = onClose,
+    )
+    is Opened.Item -> ItemSheet(
+        climb = climb,
+        item = opened.item,
+        picked = picked,
+        sprites = sprites,
+        onKeep = actions.onKeepItem,
         onClose = onClose,
     )
     is Opened.Hands -> HandsSheet(

@@ -9,16 +9,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -31,11 +28,9 @@ import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.HudLine
 import com.eyther.lumbridge.games.common.presentation.components.SoundControl
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
-import com.eyther.lumbridge.games.common.presentation.sprites.drawSprite
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.StormTuning
-import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.in_a_row
@@ -53,13 +48,14 @@ import org.jetbrains.compose.resources.stringResource
 
 private val MaxWidth = 480.dp
 private val HeldPicture = 34.dp
+private val HeldShape = RoundedCornerShape(8.dp)
 
 /** Everything that floats over the board while the hero walks. */
 @Composable
 internal fun StormStatus(
     state: StormState,
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     onPause: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,35 +121,40 @@ private fun LevelPill(tonight: StormNightDomain, modifier: Modifier = Modifier) 
 @Composable
 private fun Held(
     tonight: StormNightDomain,
-    sprites: SpriteSheet,
+    sprites: PixelSheet,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             for ((weapon, arm) in tonight.weapons) {
-                HeldThing(size = HeldPicture, bright = arm.evolved) {
-                    drawSprite(sprite = sprites[weapon.sprite], at = it, scale = 0.62f)
-                }
+                HeldThing(
+                    name = weapon.sprite,
+                    sprites = sprites,
+                    size = HeldPicture,
+                    bright = arm.evolved,
+                )
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             for (item in tonight.items.keys) {
-                HeldThing(size = HeldPicture * 0.75f, bright = false) {
-                    val scale = if (item == StormItemDomain.LUCKY_BUTTON) 1.2f else 0.62f
-                    drawSprite(sprite = sprites[item.sprite], at = it, scale = scale)
-                }
+                HeldThing(
+                    name = item.sprite,
+                    sprites = sprites,
+                    size = HeldPicture * 0.75f,
+                    bright = false,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun HeldThing(size: Dp, bright: Boolean, draw: DrawScope.(middle: Offset) -> Unit) {
+private fun HeldThing(name: String, sprites: PixelSheet, size: Dp, bright: Boolean) {
     val ground = if (bright) NightGold else MaterialTheme.colorScheme.surfaceContainerHigh
-    SpriteImage(
-        modifier = Modifier.size(size).background(color = ground, shape = CircleShape),
-        span = 36f,
-        draw = draw,
+    PixelPicture(
+        modifier = Modifier.size(size).background(color = ground, shape = HeldShape).padding(3.dp),
+        name = name,
+        sprites = sprites,
     )
 }
 

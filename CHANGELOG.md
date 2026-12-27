@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- The Cat Did It is made again: one place per run, smoother jumps, and what hurts warns you first.
+- Up the Stairs is much bigger: parcels, alterations, ghost notes, 31 new charms and four new heroes.
+- Dust Storm is much bigger: four rooms, eight heroes, 14 weapons that evolve, bad ideas and wild nights.
+- Those three, Sock Match and Button Box are in cosy pixel art.
+- Quiet Colours has ten big pictures: 600 to 950 pieces and 48 close shades.
+
 ## [4.0.40] - 2026-12-27
 
 - Payment details no longer disappear from a profile when you come back to Loom.

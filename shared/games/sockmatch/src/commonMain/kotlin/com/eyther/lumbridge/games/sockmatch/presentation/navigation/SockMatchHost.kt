@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.games.common.presentation.sprites.rememberSpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.rememberPixelSheet
 import com.eyther.lumbridge.games.common.presentation.theme.GameTheme
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
 import com.eyther.lumbridge.games.sockmatch.presentation.board.SOCK_SPRITES
@@ -30,7 +30,7 @@ fun SockMatchHost(onBack: () -> Unit) {
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: SockMatchHostViewModelContract = koinViewModel()
-    val sprites = rememberSpriteSheet(file = SOCK_SPRITES, read = Res::readBytes)
+    val sprites = rememberPixelSheet(file = SOCK_SPRITES, read = Res::readBytes)
     GameTheme(light = SockDay, dark = SockNight) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {

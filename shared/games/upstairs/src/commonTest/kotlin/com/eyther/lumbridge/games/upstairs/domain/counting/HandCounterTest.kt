@@ -1,13 +1,19 @@
 package com.eyther.lumbridge.games.upstairs.domain.counting
 
+import com.eyther.lumbridge.games.upstairs.domain.changed
 import com.eyther.lumbridge.games.upstairs.domain.climb.glance
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
+import com.eyther.lumbridge.games.upstairs.domain.climb.swapped
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.FinishDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.WaxDomain
 import com.eyther.lumbridge.games.upstairs.domain.playedFirst
 import com.eyther.lumbridge.games.upstairs.domain.scoreOf
 import com.eyther.lumbridge.games.upstairs.domain.under
@@ -79,6 +85,36 @@ class HandCounterTest {
         assertEquals("${24 * 2}", held.scoreOf(3))
         val patched = climbWith("2W 2B").trimmed(0, TrimDomain.PATCHWORK)
         assertEquals("${14 * 5}", patched.with(CharmDomain.CACTUS_FLOWER).scoreOf(2))
+    }
+
+    @Test
+    fun everyFinishAndWaxDoesWhatItSays() {
+        val pair = climbWith(plays = "7M 7P", holds = "2W")
+        fun finished(finish: FinishDomain) = pair.changed(0) { it.copy(finish = finish) }
+        assertEquals("${74 * 2}", finished(FinishDomain.LACQUERED).scoreOf(2))
+        assertEquals("${24 * 12}", finished(FinishDomain.GLITTER).scoreOf(2))
+        assertEquals("${24 * 3}", finished(FinishDomain.RAINBOW).scoreOf(2))
+        val spoon = pair.with(CharmDomain.WOODEN_SPOON)
+        fun shiny(finish: FinishDomain) =
+            spoon.copy(charms = spoon.charms.map { it.copy(finish = finish) }).scoreOf(2)
+        assertEquals("${74 * 6}", shiny(FinishDomain.LACQUERED))
+        assertEquals("${24 * 9}", shiny(FinishDomain.RAINBOW))
+        fun sealed(card: Int, wax: WaxDomain) = pair.changed(card) { it.copy(wax = wax) }
+        assertEquals(3, sealed(card = 0, wax = WaxDomain.GOLD).playedFirst(2).second.buttons)
+        assertEquals("${31 * 2}", sealed(card = 0, wax = WaxDomain.RED).scoreOf(2))
+        val away = sealed(card = 0, wax = WaxDomain.PURPLE)
+        assertEquals(1, away.swapped(listOf(0)).treats.size)
+        val blue = sealed(card = 2, wax = WaxDomain.BLUE)
+        val won = blue.copy(score = blue.here.target).playedFirst(2).first
+        assertEquals(2, won.level(HandKindDomain.PAIR))
+    }
+
+    @Test
+    fun theDukeSplitsPointsAndMultiplierEvenly() {
+        val climb = climbWith("7M 7P").copy(hero = HeroDomain.DUKE)
+        val counted = climb.playedFirst(2).second
+        assertEquals("169", counted.score.toString())
+        assertEquals(CountSourceDomain.Fairness, counted.steps.last().source)
     }
 
     @Test

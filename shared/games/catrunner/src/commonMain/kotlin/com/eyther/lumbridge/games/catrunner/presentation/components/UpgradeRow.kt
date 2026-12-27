@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.games.catrunner.domain.PowerTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.head_start_first
@@ -28,24 +27,24 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.lasts_now
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_of
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
 import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
-import com.eyther.lumbridge.games.catrunner.presentation.board.PowerBadge
-import com.eyther.lumbridge.games.catrunner.presentation.board.look
+import com.eyther.lumbridge.games.catrunner.presentation.board.spriteName
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
-import com.eyther.lumbridge.games.catrunner.presentation.theme.colour
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.oneDecimal
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 private const val TENTHS = 10
+private const val POWER_SPAN = 34f
 
 /** One upgrade: what it does now, what the next level brings and what that costs. */
 @Composable
 internal fun UpgradeRow(
     upgrade: UpgradeDomain,
     progress: CatProgressDomain,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
     onBuy: () -> Unit,
 ) {
     val name = stringResource(upgrade.nameText)
@@ -54,7 +53,7 @@ internal fun UpgradeRow(
     ShopRow(
         title = name,
         text = upgrade.effect(level = level, isLast = price == null),
-        picture = { modifier -> UpgradePicture(modifier, upgrade, progress, sprites) },
+        picture = { modifier -> UpgradePicture(modifier, upgrade, progress, sheet) },
         more = { Levels(level = level, most = upgrade.prices.size) },
         button = if (price == null) {
             null
@@ -78,24 +77,26 @@ private fun UpgradePicture(
     modifier: Modifier,
     upgrade: UpgradeDomain,
     progress: CatProgressDomain,
-    sprites: SpriteSheet,
+    sheet: PixelSheet,
 ) {
-    val badge = remember(sprites) { PowerBadge(sprites) }
-    val cat = remember(sprites) { CatDrawing(sprites) }
-    SpriteImage(modifier = modifier, span = 60f) { middle ->
-        val power = upgrade.power
-        if (power != null) {
-            with(badge) { draw(power = power, at = middle, radius = 23f) }
-        } else {
-            drawCircle(color = PowerDomain.DASH.colour, radius = 27f, center = middle, alpha = 0.3f)
-            with(cat) {
-                draw(
-                    at = middle + Offset(x = 0f, y = 16f),
-                    scale = 0.78f,
-                    pose = CatPose(stride = 1f, look = progress.runner.look, inAir = true),
-                )
-            }
+    val power = upgrade.power
+    if (power != null) {
+        SpriteImage(modifier = modifier, span = POWER_SPAN) { middle ->
+            drawPixels(sheet = sheet, sprite = sheet[power.spriteName], at = middle, scale = 1f)
         }
+        return
+    }
+    val cat = remember(sheet, progress.runner) {
+        CatDrawing(sheet = sheet, runner = progress.runner, worn = null)
+    }
+    SpriteImage(modifier = modifier, span = CAT_SPAN) { middle ->
+        drawPixels(
+            sheet = sheet,
+            sprite = sheet["flame_0"],
+            at = middle - Offset(x = 8f, y = 0f),
+            scale = 1f,
+        )
+        with(cat) { draw(at = middle + FeetBelow, pose = CatPose.RUN, scale = 1f) }
     }
 }
 

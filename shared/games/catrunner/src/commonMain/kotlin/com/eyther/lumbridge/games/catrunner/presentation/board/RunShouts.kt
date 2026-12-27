@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.games.catrunner.presentation.board
 
 import androidx.compose.runtime.Immutable
-import com.eyther.lumbridge.games.catrunner.domain.model.DistrictDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
@@ -9,16 +8,16 @@ import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 /**
  * What the board writes, already in the player's language.
  *
- * @param hints how a place is played, below its name.
+ * @param hints how a place is played, below its name, and [signs] are what its houses say.
  * @param inARow has a [COUNT] where the number goes, as has [escapePays].
  * @param loot what something is called the first time it breaks.
  * @param chases what the fishmonger shouts, one after another, and [escapes] is how it ends.
  */
 @Immutable
 internal data class RunShouts(
-    val districts: Map<DistrictDomain, String>,
+    val places: Map<PlaceDomain, String>,
     val hints: Map<PlaceDomain, String>,
-    val signs: Map<DistrictDomain, List<String>>,
+    val signs: Map<PlaceDomain, List<String>>,
     val loot: Map<LootDomain, String>,
     val powers: Map<PowerDomain, String>,
     val fell: List<String>,

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.domain.model
 
+
 internal const val WHOLE = 100
 
 /**

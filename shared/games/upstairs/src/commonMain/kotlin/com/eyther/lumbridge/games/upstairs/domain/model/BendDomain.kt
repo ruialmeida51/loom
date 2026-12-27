@@ -15,4 +15,5 @@ enum class BendDomain {
     BETTER_LUCK,
     NO_RULES,
     SECOND_CHANCE,
+    FREE_LESSONS,
 }
