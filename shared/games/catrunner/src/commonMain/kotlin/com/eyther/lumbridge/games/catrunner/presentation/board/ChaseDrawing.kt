@@ -14,10 +14,10 @@ import kotlin.math.sin
 
 private const val RUNS_AT = 14f
 private const val WAITS_AT = -110f
+private const val WIDE = 60f
 private const val CATCHES_UP = 260f
 private const val FALLS_BACK = 190f
 private const val POINTS_PER_FRAME = 15f
-private const val FRAMES = 8
 private const val HOPS = 46f
 private const val HAND_UP = 88f
 private const val THROWN_HIGH = 120f
@@ -29,39 +29,46 @@ private const val CRATE_MIDDLE = 18f
  * throws. It comes down well before the cat gets there, with a mark where that is going to be.
  */
 internal class ChaseDrawing(private val pictures: RunPictures) {
-    private var at = WAITS_AT
+    // Out of sight, which is further away on a wide board.
+    private var waitsAt = WAITS_AT
+
+    // From 0 where she waits to 1 where she runs.
+    private var near = 0f
+    private val at: Float get() = waitsAt + (RUNS_AT - waitsAt) * near
     private val landed = mutableSetOf<Float>()
 
     /** @return where something she threw has just come down, or null. */
     fun onFrame(run: RoofRun, seconds: Float): Offset? {
-        at = if (run.chase != null) {
-            (at + CATCHES_UP * seconds).coerceAtMost(RUNS_AT)
-        } else {
-            (at - FALLS_BACK * seconds).coerceAtLeast(WAITS_AT)
-        }
+        val pace = if (run.chase != null) CATCHES_UP else -FALLS_BACK
+        near = (near + pace / (RUNS_AT - waitsAt) * seconds).coerceIn(0f, 1f)
         for (roof in run.roofs) {
             for (crate in roof.obstacles) {
                 if (!crate.isCrate) continue
-                val x = crate.x + crate.kind.width / 2
+                val x = crate.middle
                 val isDown = hasLanded(x = x, cat = run.cat.x, speed = run.speed)
-                if (isDown && x > run.cat.x && landed.add(x)) return Offset(x = x, y = roof.y)
+                if (isDown && landed.add(x) && x > run.cat.x) return Offset(x = x, y = roof.y)
             }
         }
         return null
     }
 
+    /** Whether [crate] lies on its roof. It stays there, even when the cat slows down. */
+    fun hasLanded(crate: ObstacleDomain): Boolean = crate.middle in landed
+
     fun DrawScope.draw(run: RoofRun, camera: RunCamera, area: Rect) {
+        waitsAt = minOf(WAITS_AT, area.left - WIDE)
         val hand = camera.x - RunCamera.CAT_AT + at
         val floor = floorAt(run = run, x = hand)
         val inAir = run.roofs.filter { it.chased }.flatMap { roof ->
-            roof.obstacles.filter { it.isCrate && isThrown(it, camera.x, run.speed) }
+            roof.obstacles.filter { it.isCrate && !hasLanded(it) }
+                .filter { isThrown(crate = it, cat = camera.x, speed = run.speed) }
                 .map { roof to it }
         }
         for ((roof, crate) in inAir) {
             drawThrown(crate, roof, Offset(x = hand, y = floor - HAND_UP), camera, area, run)
         }
-        if (at <= WAITS_AT) return
-        val frame = (hand / POINTS_PER_FRAME).toInt().mod(FRAMES)
+        if (near == 0f) return
+        val frame = (hand / POINTS_PER_FRAME).toInt().mod(RUN_FRAMES)
         val throws = inAir.any { (_, crate) -> flown(crate, camera.x, run.speed) < 0.4f }
         with(pictures) {
             draw(
@@ -90,7 +97,7 @@ internal class ChaseDrawing(private val pictures: RunPictures) {
         run: RoofRun,
     ) = with(pictures) {
         val part = flown(crate = crate, cat = camera.x, speed = run.speed)
-        val x = crate.x + crate.kind.width / 2
+        val x = crate.middle
         val lands = Offset(
             x = camera.across(x).coerceAtMost(area.right - 24),
             y = camera.down(roof.y) - 24,
@@ -108,17 +115,19 @@ internal class ChaseDrawing(private val pictures: RunPictures) {
     private val ObstacleDomain.isCrate: Boolean
         get() = kind == ObstacleKindDomain.CRATE && !gone
 
-    companion object {
+    private companion object {
         private const val LANDS_BEFORE = 0.85f
         private const val FLIES_FOR = 0.55f
 
-        /** Whether what is thrown to [x] is there yet, when the [cat] is still on its way. */
-        fun hasLanded(x: Float, cat: Float, speed: Float): Boolean =
+        private val ObstacleDomain.middle: Float get() = x + kind.width / 2
+
+        // Whether what is thrown to [x] is there yet, when the [cat] is still on its way.
+        private fun hasLanded(x: Float, cat: Float, speed: Float): Boolean =
             x - cat < speed * LANDS_BEFORE
 
         // From 0 in her hand to 1 on the roof.
         private fun flown(crate: ObstacleDomain, cat: Float, speed: Float): Float {
-            val away = (crate.x + crate.kind.width / 2 - cat) / speed - LANDS_BEFORE
+            val away = (crate.middle - cat) / speed - LANDS_BEFORE
             return 1 - away / FLIES_FOR
         }
 

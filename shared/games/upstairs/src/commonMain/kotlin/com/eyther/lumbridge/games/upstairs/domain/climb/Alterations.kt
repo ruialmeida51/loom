@@ -36,13 +36,14 @@ internal fun ClimbDomain.bought(alteration: AlterationDomain): ClimbDomain = cop
 val ClimbDomain.canComplain: Boolean
     get() {
         val heard = has(AlterationDomain.TENANTS_UNION) ||
-            has(AlterationDomain.COMPLAINTS_BOX) && rulesPassed == 0
+            has(AlterationDomain.COMPLAINTS_BOX) && !hasComplained
         return page is StairsPageDomain.Choosing && heard && canPay(StairsTuning.RULE_PRICE)
     }
 
 internal fun ClimbDomain.complained(): ClimbDomain = copy(
     buttons = buttons - StairsTuning.RULE_PRICE,
     rulesPassed = rulesPassed + 1,
+    hasComplained = true,
 )
 
 /** What something of this [price] costs while there is a sale on. */

@@ -41,10 +41,13 @@ internal fun ValueBoxes(
     modifier: Modifier = Modifier,
     strength: Float = 0f,
 ) = Box(modifier = modifier, contentAlignment = Alignment.BottomCenter) {
-    Flames(modifier = Modifier
+    Flames(
+        modifier = Modifier
             .matchParentSize()
             .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
-            .height(FlameHeight), strength = strength)
+            .height(FlameHeight),
+        strength = strength,
+    )
     Row(
         horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         verticalAlignment = Alignment.CenterVertically,

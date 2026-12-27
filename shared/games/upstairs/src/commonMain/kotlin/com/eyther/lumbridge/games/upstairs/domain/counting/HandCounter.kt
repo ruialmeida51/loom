@@ -37,7 +37,7 @@ private const val FEW_CARDS = 3
 private const val SIXTH = 6
 
 // An ace, and then every number is the two before it together.
-private val Growing = setOf(
+private val FibonacciRanks = setOf(
     RankDomain.ACE,
     RankDomain.TWO,
     RankDomain.THREE,
@@ -85,8 +85,9 @@ internal class HandCounter(
             for (card in counted) repeat(timesCounted(card)) { countCard(card) }
             for (card in held()) repeat(timesHeld(card)) { countHeld(card) }
             for (charm in charms) countCharm(charm)
-            halve()
             if (StairsTuning.hero(before.hero).isFair) split()
+            // Last, because half of only one side would hardly change a fair split.
+            halve()
         }
         return CountedHandDomain(
             hand = hand,
@@ -280,7 +281,7 @@ internal class HandCounter(
             card.rank == RankDomain.KING || card.rank == RankDomain.QUEEN
         CardMatchDomain.FIRST -> card == counted.firstOrNull()
         CardMatchDomain.FIRST_FACE -> card == firstFace
-        CardMatchDomain.ACES_AND_SMALL_ODDS -> card.rank in Growing
+        CardMatchDomain.FIBONACCI -> card.rank in FibonacciRanks
         CardMatchDomain.TENS_AND_FOURS ->
             card.rank == RankDomain.TEN || card.rank == RankDomain.FOUR
         CardMatchDomain.GILDED -> card.trim == TrimDomain.GILDED

@@ -344,6 +344,7 @@
     <string name="wild">Noite brava</string>
     <string name="wild_text">São 25% mais rápidos. Os botões rendem mais metade.</string>
     <string name="room_pays">%1$s. A tua mais longa: %2$s</string>
+    <string name="room_dawned">%1$s · %2$s</string>
     <string name="room_worth">Botões ×%1$s</string>
     <string name="dawned">Já viu o amanhecer</string>
     <plurals name="swap_left">

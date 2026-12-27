@@ -25,6 +25,7 @@ internal fun SavedStorm.toDomain(): StormSaveDomain = StormSaveDomain(
     boxes = boxes,
     chests = chests,
     beaten = beaten.known(StormBossDomain.entries),
+    dawned = dawns(),
     evolved = evolved.known(StormWeaponDomain.entries),
     hero = StormHeroDomain.entries.firstOrNull { it.name == hero } ?: StormHeroDomain.MOSS,
     room = room.toRoom(),
@@ -33,6 +34,11 @@ internal fun SavedStorm.toDomain(): StormSaveDomain = StormSaveDomain(
     walksAlone = walksAlone,
     night = night?.toDomain(),
 )
+
+// Before the dawns were kept, whoever ends the night had to do as proof.
+private fun SavedStorm.dawns(): Set<StormRoomDomain> =
+    dawned?.known(StormRoomDomain.entries)
+        ?: StormRoomDomain.entries.filter { it.dawnBoss.name in beaten }.toSet()
 
 private fun SavedNight.toDomain(): StormNightDomain? {
     val hero = StormHeroDomain.entries.firstOrNull { it.name == hero } ?: return null

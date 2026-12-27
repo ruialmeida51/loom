@@ -11,6 +11,9 @@ import kotlin.test.assertTrue
 
 private const val NIGHTS = 4
 
+// The weakest of them sees the dawn one night in three, so four could all be bad luck.
+private const val NIGHTS_OF_A_HERO = 9
+
 class StormBalanceTest {
     private val everything = StormSaveDomain(
         longest = 700f,
@@ -20,6 +23,7 @@ class StormBalanceTest {
         boxes = 99,
         lasted = StormRoomDomain.entries.associateWith { 700f },
         beaten = StormBossDomain.entries.toSet(),
+        dawned = StormRoomDomain.entries.toSet(),
         evolved = StormWeaponDomain.entries.toSet(),
     )
 
@@ -53,7 +57,11 @@ class StormBalanceTest {
     fun everyHeroCanSeeTheDawn() {
         val upgrades = StormUpgradeDomain.entries.associateWith { it.most / 2 }
         for (hero in StormHeroDomain.entries) {
-            val nights = nights("half, $hero", everything.copy(upgrades = upgrades, hero = hero))
+            val nights = nights(
+                name = "half, $hero",
+                save = everything.copy(upgrades = upgrades, hero = hero),
+                count = NIGHTS_OF_A_HERO,
+            )
             assertTrue(nights.any { it >= StormTuning.DAWN }, "$hero never sees the dawn")
         }
     }
@@ -67,8 +75,14 @@ class StormBalanceTest {
         }
     }
 
-    private fun nights(name: String, save: StormSaveDomain): List<Float> {
-        val nights = List(NIGHTS) { index -> StormBot.play(save = save, seed = index * 97 + 1, until = StormTuning.DAWN + 1) }
+    private fun nights(
+        name: String,
+        save: StormSaveDomain,
+        count: Int = NIGHTS,
+    ): List<Float> {
+        val nights = List(count) { index ->
+            StormBot.play(save = save, seed = index * 97 + 1, until = StormTuning.DAWN + 1)
+        }
         val lasted = nights.map { it.progress.seconds }.sorted()
         println(
             "storm: $name ${lasted.map { it.toInt() }} level ${nights.map { it.progress.level }}" +

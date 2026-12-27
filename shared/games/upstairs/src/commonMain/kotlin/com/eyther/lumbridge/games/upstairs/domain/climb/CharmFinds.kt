@@ -31,10 +31,8 @@ internal fun ClimbDomain.anyCharm(
     val free = line.filter { it !in taken && !has(it) }
     if (rarity != null) return free.firstOrNull { it.rules.rarity == rarity }
     val rarities = line.map { it.rules.rarity }.distinct().sorted()
-    var left = roll * rarities.sumOf(StairsTuning::weight)
-    val found = rarities.firstOrNull { each ->
-        left -= StairsTuning.weight(each)
-        left < 0
+    val found = rarities.firstWithin(roll = roll * rarities.sumOf(StairsTuning::weight)) { each ->
+        StairsTuning.weight(each).toFloat()
     }
     return free.firstOrNull { it.rules.rarity == found } ?: free.firstOrNull()
 }
@@ -57,10 +55,8 @@ internal fun ClimbDomain.anyFinish(dice: Dice): FinishDomain? {
         has(AlterationDomain.VARNISH) -> 2
         else -> 1
     }
-    var left = dice.roll()
-    return FinishDomain.entries.reversed().firstOrNull { finish ->
-        left -= StairsTuning.chance(finish) * more
-        left < 0
+    return FinishDomain.entries.reversed().firstWithin(roll = dice.roll()) { finish ->
+        StairsTuning.chance(finish) * more
     }
 }
 
@@ -78,15 +74,24 @@ private fun ClimbDomain.anyStickers(dice: Dice): Set<StickerDomain> = buildSet {
 
 internal fun ClimbDomain.withAnyCharm(dice: Dice, rarity: RarityDomain? = null): ClimbDomain {
     val charm = anyCharm(dice = dice, rarity = rarity)
-    return if (charms.size >= places || charm == null) this else with(CharmOfferDomain(charm))
+    return if (charms.size >= places || charm == null) this else withCharm(CharmOfferDomain(charm))
 }
+
+/** Whether any charm of this [rarity] is left to find. */
+internal fun ClimbDomain.findsCharm(rarity: RarityDomain?): Boolean =
+    CharmDomain.entries.any { charm ->
+        charm !in locked && !has(charm) && (rarity == null || charm.rules.rarity == rarity)
+    }
 
 /** Whether there is a place for it. One that is see-through needs none. */
 fun ClimbDomain.hasPlace(offer: CharmOfferDomain): Boolean =
     charms.size < places || offer.finish == FinishDomain.SEE_THROUGH
 
+/** Whether it can come along. Nobody has the same charm twice. */
+fun ClimbDomain.canTake(offer: CharmOfferDomain): Boolean = hasPlace(offer) && !has(offer.charm)
+
 // Whatever multiplies goes last by itself, because that is worth the most.
-internal fun ClimbDomain.with(offer: CharmOfferDomain): ClimbDomain {
+internal fun ClimbDomain.withCharm(offer: CharmOfferDomain): ClimbDomain {
     val owned = OwnedCharmDomain(
         charm = offer.charm,
         grown = offer.charm.rules.starts,

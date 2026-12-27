@@ -5,6 +5,9 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 
 /** What each weapon does at each level, and once it has evolved. */
 internal object StormWeaponTuning {
+    // Half of what the torch lights up, in radians.
+    const val TORCH_WIDE = 0.5f
+
     fun wait(weapon: StormWeaponDomain, arm: StormArmDomain): Float = when (weapon) {
         StormWeaponDomain.SPINES -> if (arm.evolved) 0.13f else 0.92f
         StormWeaponDomain.STEAM -> if (arm.evolved) 1.1f else 1.75f

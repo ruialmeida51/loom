@@ -533,8 +533,6 @@ def sheet():
             add(f'face_{rank}_{suit}', face(rank, suit), corner)
         for letter, rows in FONT.items():
             add(f'letter_{letter.lower()}_{suit}', bits(rows, hx(SUITS[suit][0])), corner)
-        add(f'suit_{suit}', new(belongings.SUITS[suit], 32))
-        add(f'pip_{suit}', pip(suit))
     add('back', back(), corner)
     for shape, size in (('card', CARD), ('charm', CHARM)):
         add(f'{shape}_ring', ring(size), [(2, 2)])

@@ -3,7 +3,6 @@ package com.eyther.lumbridge.games.common.presentation.sprites
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -46,10 +45,7 @@ fun DrawScope.drawPixels(
         paint = if (alpha == 1f && tint == null) {
             PlainPixels
         } else {
-            Paint().asPixels().also {
-                it.alpha = alpha
-                it.colorFilter = tint?.let(ColorFilter::tint)
-            }
+            sheet.paint(alpha = alpha, tint = tint)
         },
     )
 }
@@ -108,7 +104,7 @@ fun DrawScope.drawPixelTiles(
 private val PlainPixels = Paint().asPixels()
 
 // Soft edges would let the background through where two pieces of a wall or a sky meet.
-private fun Paint.asPixels(): Paint = apply {
+internal fun Paint.asPixels(): Paint = apply {
     isAntiAlias = false
     filterQuality = FilterQuality.None
 }

@@ -17,6 +17,7 @@ internal fun StormSaveDomain.toSaved(): SavedStorm = SavedStorm(
     boxes = boxes,
     chests = chests,
     beaten = beaten.map { it.name },
+    dawned = dawned.map { it.name },
     evolved = evolved.map { it.name },
     hero = hero.name,
     room = room.name,

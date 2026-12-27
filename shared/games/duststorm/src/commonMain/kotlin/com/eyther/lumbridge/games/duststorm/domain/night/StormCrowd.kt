@@ -107,7 +107,7 @@ internal class StormCrowd(private val field: StormField, private val dice: Dice)
             foe.stoppedLeft -= seconds
             foe.age += seconds
             val away = field.distance(foe.x, foe.y) + 0.01f
-            if (away > LOST && foe.boss == null && foe.kind != StormKindDomain.RUNNER) {
+            if (away > LOST && foe.kind != StormKindDomain.RUNNER) {
                 comeBack(foe)
                 continue
             }

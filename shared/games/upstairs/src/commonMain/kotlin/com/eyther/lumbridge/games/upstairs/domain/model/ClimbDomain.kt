@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalDate
  * @param cardsLost how many fewer cards are held for the rest of the climb.
  * @param cardsMore how many more are held on this stair alone.
  * @param rulesPassed how many rules the big stair of this floor has had before.
+ * @param hasComplained about whoever guards the big stair of this floor.
  * @param lastTreat the treat that was used before.
  * @param day null unless it is the climb of that day.
  */
@@ -59,6 +60,7 @@ data class ClimbDomain(
     val cardsLost: Int = 0,
     val cardsMore: Int = 0,
     val rulesPassed: Int = 0,
+    val hasComplained: Boolean = false,
     val lastTreat: TreatDomain? = null,
     val bestHand: WholeNumber = WholeNumber.Zero,
     val endless: Boolean = false,
@@ -66,6 +68,9 @@ data class ClimbDomain(
     val page: StairsPageDomain = StairsPageDomain.Choosing,
 ) {
     val handsPlayed: Int get() = played.values.sum()
+
+    // A secret kind is only taught to somebody who has played it.
+    fun canPractise(kind: HandKindDomain): Boolean = !kind.secret || kind in played
 
     fun level(kind: HandKindDomain): Int = levels[kind] ?: 1
 

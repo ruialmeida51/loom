@@ -83,7 +83,7 @@ private fun DrawScope.drawTreasure(
             seconds = seconds,
             colour = NightGold.copy(alpha = 0.4f),
         )
-        val bob = Offset(x = 0f, y = sin(seconds * 4 + place.x) * BOB)
+        val bob = Offset(x = 0f, y = sin(seconds * 4) * BOB)
         with(sprites) { draw(sprite = sprite, at = place + bob) }
         return
     }

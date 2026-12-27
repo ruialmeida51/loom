@@ -60,6 +60,20 @@ class StormCrowdTest {
         assertTrue(StormRoomDomain.entries.all { it.bosses.size == StormTuning.bossTimes.size })
     }
 
+    @Test
+    fun aBossCannotBeLeftBehind() {
+        for (boss in StormBossDomain.entries) {
+            val night = TestNight.with()
+            night.crowd.addBoss(boss)
+            repeat(30 * 60) {
+                night.field.x += night.field.rules.walk * TestNight.FRAME
+                walk(night)
+            }
+            val foe = night.field.foes.single { it.boss == boss }
+            assertTrue(night.field.distance(foe.x, foe.y) < 650, "$boss is lost")
+        }
+    }
+
     private fun spitsOf(boss: StormBossDomain, seconds: Float): Int {
         val night = TestNight.with()
         night.crowd.addBoss(boss)

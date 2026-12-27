@@ -1,11 +1,9 @@
 package com.eyther.lumbridge.games.catrunner.domain.run
 
-import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.catrunner.domain.PowerTuning
+import com.eyther.lumbridge.games.catrunner.domain.RunTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
-
-private const val CHASES = 3
-private const val EASIER_CHANCE = 0.35f
+import com.eyther.lumbridge.games.common.domain.chance.Dice
 
 /**
  * Picks what comes next, in the same order every time: something known, something new twice, a
@@ -49,7 +47,7 @@ internal class Conductor(private val dice: Dice, private val place: PlaceDomain)
     }
 
     private fun everyday(hardest: Int): List<RoofPlan> {
-        val easier = if (dice.chance(EASIER_CHANCE)) hardest - 1 else hardest
+        val easier = if (dice.chance(RunTuning.EASIER_CHANCE)) hardest - 1 else hardest
         return dice.pick(Phrases.everyday[easier.coerceIn(Phrases.everyday.indices)])
     }
 
@@ -61,7 +59,7 @@ internal class Conductor(private val dice: Dice, private val place: PlaceDomain)
 
     private fun chase(): List<RoofPlan> {
         val known = Phrases.chases.take(section + 2)
-        return List(CHASES) { dice.pick(known) }.flatten()
+        return List(RunTuning.CHASES) { dice.pick(known) }.flatten()
     }
 
     // The first time is to see it and the second is to do it well.

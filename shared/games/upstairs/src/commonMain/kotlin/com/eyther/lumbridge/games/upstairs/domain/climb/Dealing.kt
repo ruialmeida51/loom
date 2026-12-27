@@ -27,7 +27,7 @@ internal fun ClimbDomain.startStair(): ClimbDomain {
         napping = emptyList(),
         ignored = null,
         cardsMore = extra,
-        waiting = waiting - ShortcutDomain.MORE_CARDS,
+        waiting = waiting - setOf(ShortcutDomain.MORE_CARDS),
         page = StairsPageDomain.Playing,
     ).withTreats(treatsBrought()).unsettled().drawn()
 }
@@ -76,10 +76,14 @@ internal fun ClimbDomain.withCards(cards: List<CardDomain>, areHeld: Boolean): C
 
 /** Any [count] treats, as far as there is room for them. */
 internal fun ClimbDomain.withTreats(count: Int): ClimbDomain {
-    val room = (treatPlaces - treats.size).coerceIn(0, count)
-    if (room == 0) return this
+    if (count == 0 || treats.size >= treatPlaces) return this
     val dice = Dice(luck)
-    return copy(treats = treats + dice.shuffle(OrdinaryTreats).take(room), luck = dice.seed)
+    return withTreats(count = count, dice = dice).copy(luck = dice.seed)
+}
+
+internal fun ClimbDomain.withTreats(count: Int, dice: Dice): ClimbDomain {
+    val room = (treatPlaces - treats.size).coerceIn(0, count)
+    return copy(treats = treats + dice.shuffle(OrdinaryTreats).take(room))
 }
 
 internal val OrdinaryTreats = TreatDomain.entries.filterNot { it.isGhostly }

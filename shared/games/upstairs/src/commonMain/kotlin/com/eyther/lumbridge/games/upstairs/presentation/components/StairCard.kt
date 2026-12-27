@@ -37,6 +37,7 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.stair_later
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair_now
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair_pays
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair_pays_nothing
+import com.eyther.lumbridge.games.upstairs.generated.resources.stair_state
 import com.eyther.lumbridge.games.upstairs.generated.resources.stair_target
 import com.eyther.lumbridge.games.upstairs.presentation.board.DarkPane
 import com.eyther.lumbridge.games.upstairs.presentation.board.Gold
@@ -85,8 +86,11 @@ internal fun StairCard(
             PixelPicture(modifier = Modifier.size(64.dp), name = stair.picture, sprites = sprites)
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.stair, stair.number) + " · " +
+                    text = stringResource(
+                        Res.string.stair_state,
+                        stringResource(Res.string.stair, stair.number),
                         stringResource(state),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (here) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

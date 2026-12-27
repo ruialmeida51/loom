@@ -29,6 +29,7 @@ class SavedStormTest {
             level = 31,
             boxes = 12,
             beaten = setOf(StormBossDomain.BIG_BUN),
+            dawned = setOf(StormRoomDomain.LIVING_ROOM),
             evolved = setOf(StormWeaponDomain.DUCKS),
             hero = StormHeroDomain.PIP,
             room = StormRoomDomain.ATTIC,
@@ -88,5 +89,26 @@ class SavedStormTest {
 
         assertEquals(StormRoomDomain.LIVING_ROOM, save.night?.room)
         assertEquals(StormRoomDomain.LIVING_ROOM, save.room)
+    }
+
+    @Test
+    fun aDawnFromBeforeTheyWereKeptStillCounts() {
+        val save = Json.decodeFromString<SavedStorm>("""{"beaten":["DUKE","GNOME"]}""").toDomain()
+
+        assertEquals(setOf(StormRoomDomain.LIVING_ROOM, StormRoomDomain.GARDEN), save.dawned)
+    }
+
+    @Test
+    fun aGuestElsewhereBringsNoDawnToTheLivingRoom() {
+        val night = StormNightDomain(
+            hero = StormHeroDomain.MOSS,
+            life = 10f,
+            room = StormRoomDomain.ATTIC,
+            beaten = setOf(StormBossDomain.DUKE),
+        )
+
+        assertEquals(emptySet(), StormSaveDomain().after(night).dawned)
+        val won = night.copy(room = StormRoomDomain.LIVING_ROOM)
+        assertEquals(setOf(StormRoomDomain.LIVING_ROOM), StormSaveDomain().after(won).dawned)
     }
 }

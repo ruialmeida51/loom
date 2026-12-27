@@ -16,6 +16,14 @@ import com.eyther.lumbridge.games.duststorm.presentation.board.CoverGuests
 import com.eyther.lumbridge.games.duststorm.presentation.board.DAWN_SPRITE
 import com.eyther.lumbridge.games.duststorm.presentation.board.POLISH_SPRITE
 import com.eyther.lumbridge.games.duststorm.presentation.board.sprite
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSprite
+import com.eyther.lumbridge.games.duststorm.presentation.board.StormSprites
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
@@ -26,6 +34,19 @@ class PicturesTest {
     @Test
     fun everythingHasItsPicture() = runTest {
         assertEquals(emptySet(), names().toSet() - drawn())
+    }
+
+    @Test
+    fun theBoardHasItsPicturesInEveryRoom() = runTest {
+        val anything = PixelSprite(corner = Zero, size = IntSize(1, 1), anchor = Zero)
+        val sheet = PixelSheet(image = NoPicture, sprites = drawn().associateWith { anything })
+        for (room in StormRoomDomain.entries) {
+            for (hero in StormHeroDomain.entries) {
+                for (bright in listOf(true, false)) {
+                    StormSprites(sheet = sheet, room = room, hero = hero, bright = bright)
+                }
+            }
+        }
     }
 
     private suspend fun drawn(): Set<String> =
@@ -46,4 +67,26 @@ class PicturesTest {
         addAll(CoverGuests.map { (name) -> name })
         addAll(listOf(BUTTON_SPRITE, POLISH_SPRITE, CHEST_OPEN_SPRITE, DAWN_SPRITE))
     }
+}
+
+private val Zero = IntOffset.Zero
+
+private object NoPicture : ImageBitmap {
+    override val width = 1
+    override val height = 1
+    override val colorSpace = ColorSpaces.Srgb
+    override val hasAlpha = true
+    override val config = ImageBitmapConfig.Argb8888
+
+    override fun readPixels(
+        buffer: IntArray,
+        startX: Int,
+        startY: Int,
+        width: Int,
+        height: Int,
+        bufferOffset: Int,
+        stride: Int,
+    ) = Unit
+
+    override fun prepareToDraw() = Unit
 }

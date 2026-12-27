@@ -119,16 +119,10 @@ life_gone 206 858 11 9 5 4
 coil 184 858 9 9 4 9
 flame_0 27 858 30 20 30 10
 dust_0 120 858 16 12 8 12
-spark_0 263 858 5 5 2 2
-shard_0 242 858 6 6 3 3
 flame_1 58 858 30 20 30 10
 dust_1 137 858 16 12 8 12
-spark_1 269 858 5 5 2 2
-shard_1 249 858 6 6 3 3
 flame_2 89 858 30 20 30 10
 dust_2 154 858 16 12 8 12
-spark_2 275 858 5 5 2 2
-shard_2 256 858 6 6 3 3
 loot_vase 50 831 24 26 12 26
 loot_geranium 376 800 24 26 12 26
 loot_gnome 401 800 24 26 12 26
@@ -144,7 +138,7 @@ worn_bow 350 831 26 22 12 7
 worn_thimble 485 831 26 22 12 18
 worn_witch 0 858 26 22 12 18
 worn_cosy 377 831 26 22 12 18
-worn_pixel_glasses 281 858 13 4 4 -4
+worn_pixel_glasses 242 858 13 4 4 -4
 worn_nightcap 458 831 26 22 12 18
 worn_detective 431 831 26 22 12 18
 worn_space_helmet 176 831 26 26 12 7

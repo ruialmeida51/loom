@@ -117,10 +117,6 @@ def cat_sheet():
         out.append((f'flame_{frame}', im, [(im.width, im.height // 2)]))
         im = things.dust(frame)
         out.append((f'dust_{frame}', im, feet(im)))
-        im = things.spark(frame)
-        out.append((f'spark_{frame}', im, middle(im)))
-        im = things.shard(frame)
-        out.append((f'shard_{frame}', im, middle(im)))
     for name in things.LOOT:
         im = things.loot(name)
         out.append((f'loot_{name}', im, feet(im)))

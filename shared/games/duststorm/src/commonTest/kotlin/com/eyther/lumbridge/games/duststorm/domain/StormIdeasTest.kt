@@ -4,7 +4,9 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.duststorm.domain.model.StormArmDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormPickDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormBag
 import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
@@ -85,6 +87,45 @@ class StormIdeasTest {
         assertEquals(0, night.progress.refusals)
         val bag = StormBag(weapons = StormWeaponDomain.entries, dice = Dice(seed = 3))
         repeat(300) { assertFalse(pick in bag.deal(night.progress)) }
+    }
+
+    @Test
+    fun onlyWhatIsCarriedCanBeSentAway() {
+        val full = start.copy(
+            owed = 1,
+            refusals = 1,
+            weapons = StormWeaponDomain.entries.take(StormTuning.MOST_WEAPONS)
+                .associateWith { StormArmDomain(level = 5) },
+            items = StormItemDomain.entries.take(StormTuning.MOST_ITEMS)
+                .associateWith { it.most },
+        )
+        val night = night(full, hasIdeas = false)
+        night.onFrame(seconds = 0.03f, way = StormWay.Still)
+        val picks = assertIs<StormPage.Level>(night.page).picks
+        val biscuit = picks.first { !it.canBeRefused }
+
+        night.onRefuse(biscuit)
+
+        assertEquals(1, night.progress.refusals)
+        assertEquals(StormPage.Level(picks), night.page)
+    }
+
+    @Test
+    fun aSecondTapChoosesNothingElse() {
+        val night = night(start.copy(owed = 1), hasIdeas = true)
+        night.onFrame(seconds = 0.03f, way = StormWay.Still)
+        val ideas = assertIs<StormPage.Idea>(night.page).ideas
+        night.onIdea(ideas.first())
+        night.onFrame(seconds = 0.03f, way = StormWay.Still)
+        assertEquals(StormPage.Walking, night.page)
+
+        repeat(12) { night.onFrame(seconds = 0.03f, way = StormWay.Still) }
+        val picks = assertIs<StormPage.Level>(night.page).picks
+        val other = StormWeaponDomain.entries.map(StormPickDomain::Weapon).first { it !in picks }
+        night.onPick(other)
+
+        assertEquals(StormPage.Level(picks), night.page)
+        assertEquals(setOf(StormHeroDomain.MOSS.weapon), night.progress.weapons.keys)
     }
 
     private fun night(start: StormNightDomain, hasIdeas: Boolean) = StormNight(

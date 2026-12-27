@@ -8,7 +8,6 @@ import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSprite
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
 
-private const val STRIDE = 8
 
 /** One of the cats, with whatever it has on. */
 internal class CatDrawing(
@@ -16,7 +15,7 @@ internal class CatDrawing(
     runner: RunnerDomain,
     worn: DisguiseDomain?,
 ) {
-    private val run = List(STRIDE) { frame -> sheet["${runner.spriteName}_run$frame"] }
+    private val run = List(RUN_FRAMES) { frame -> sheet["${runner.spriteName}_run$frame"] }
     private val poses = (CatPose.entries - CatPose.RUN).associateWith { pose ->
         sheet["${runner.spriteName}_${pose.name.lowercase()}"]
     }

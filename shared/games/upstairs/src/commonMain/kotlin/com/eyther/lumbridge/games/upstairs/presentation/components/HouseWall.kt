@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -16,6 +15,9 @@ import com.eyther.lumbridge.games.upstairs.presentation.board.WallTop
 
 private const val DOT = 2f
 private const val SHADE = 0.62f
+private val WallShade = Brush.verticalGradient(
+    colors = listOf(Color.Transparent, WallBottom.copy(alpha = SHADE)),
+)
 
 /** The wall behind everything: papered, and darker the further down it goes. */
 @Composable
@@ -36,5 +38,5 @@ internal fun Modifier.houseWall(sprites: PixelSheet): Modifier = background(Wall
             }
         }
     }
-    drawRect(Brush.verticalGradient(listOf(Color.Transparent, WallBottom.copy(alpha = SHADE))))
+    drawRect(WallShade)
 }

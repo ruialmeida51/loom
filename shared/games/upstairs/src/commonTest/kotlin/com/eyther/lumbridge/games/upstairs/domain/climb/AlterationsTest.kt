@@ -9,6 +9,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.playedFirst
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -46,8 +47,8 @@ class AlterationsTest {
 
     @Test
     fun theShopGetsBetter() {
-        val shop = climb.copy(buttons = 90).opened()
-        val table = checkNotNull(climb.with(AlterationDomain.LONGER_TABLE).opened().shop)
+        val shop = climb.copy(buttons = 90).atShop()
+        val table = checkNotNull(climb.with(AlterationDomain.LONGER_TABLE).atShop().shop)
         assertEquals(StairsTuning.CHARMS_FOR_SALE + 1, table.charms.size)
         assertEquals(shop.lookPrice - 2, shop.with(AlterationDomain.REVOLVING_DOOR).lookPrice)
         assertTrue(shop.with(AlterationDomain.SALE_SIGN).treatPrice < shop.treatPrice)
@@ -70,7 +71,7 @@ class AlterationsTest {
     fun oneIsBoughtOnceAndNeverComesAgain() {
         val stairs = StairsClimb(
             record = StairsRecordDomain(),
-            climb = climb.copy(buttons = 30).opened(),
+            climb = climb.copy(buttons = 30).atShop(),
         )
         val offered = stairs.climb.onSale.single()
         stairs.onAlterationBought(offered)
@@ -82,4 +83,12 @@ class AlterationsTest {
 
     private fun ClimbDomain.with(vararg built: AlterationDomain): ClimbDomain =
         copy(alterations = alterations + built)
+
+    @Test
+    fun anotherGuardOnTheWayIsNoComplaint() {
+        val met = climb.copy(buttons = 90, rulesPassed = 1, page = StairsPageDomain.Choosing)
+            .with(AlterationDomain.COMPLAINTS_BOX)
+        assertTrue(met.canComplain)
+        assertFalse(met.complained().canComplain)
+    }
 }

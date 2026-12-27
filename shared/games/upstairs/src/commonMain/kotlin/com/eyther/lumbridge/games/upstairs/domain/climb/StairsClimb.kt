@@ -155,8 +155,11 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
 
     fun onSneaked() {
         if (climb.page !is StairsPageDomain.Choosing || climb.here.isBig) return
+        val parcels = climb.parcelsOnTheWay
         climb = climb.sneakedPast()
-        remember { plus(GoalDomain.SNEAKS) }
+        remember {
+            plus(GoalDomain.SNEAKS).plus(goal = GoalDomain.PARCELS_OPENED, amount = parcels)
+        }
     }
 
     fun onWentUp() {
@@ -167,7 +170,7 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
 
     fun onKeptGoing() {
         if (climb.page !is StairsPageDomain.TopOfTheStairs) return
-        climb = climb.copy(endless = true).opened()
+        climb = climb.copy(endless = true).atShop()
     }
 
     fun onWentToBed() {

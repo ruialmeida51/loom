@@ -26,6 +26,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StickerDomain
 import com.eyther.lumbridge.games.upstairs.domain.rules
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
+import com.eyther.lumbridge.games.upstairs.generated.resources.charm_owned
 import com.eyther.lumbridge.games.upstairs.generated.resources.faded
 import com.eyther.lumbridge.games.upstairs.generated.resources.move_hint
 import com.eyther.lumbridge.games.upstairs.generated.resources.move_left
@@ -135,7 +136,11 @@ internal fun CharmForSaleSheet(
         BuyButton(
             price = climb.price(offer),
             affordable = climb.canPay(climb.price(offer)),
-            full = if (climb.hasPlace(offer)) null else stringResource(Res.string.places_full),
+            full = when {
+                climb.has(offer.charm) -> stringResource(Res.string.charm_owned)
+                climb.hasPlace(offer) -> null
+                else -> stringResource(Res.string.places_full)
+            },
             onBuy = {
                 onClose()
                 onBuy(offer)

@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.upstairs.presentation.board
 
-import androidx.compose.foundation.layout.size
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
 import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain

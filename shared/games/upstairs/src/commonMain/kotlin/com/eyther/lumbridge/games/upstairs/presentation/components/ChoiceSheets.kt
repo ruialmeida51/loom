@@ -72,7 +72,7 @@ internal fun TroubleSheet(
     SheetText(stringResource(Res.string.trouble_all))
     for (trouble in TroubleDomain.entries) {
         val open = trouble <= most
-        val chosen = trouble == minOf(record.trouble, most)
+        val chosen = trouble == record.troubleNow
         GameRow(
             modifier = Modifier
                 .testTag("stairs_trouble_${trouble.name.lowercase()}")

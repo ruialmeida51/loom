@@ -19,6 +19,7 @@ import com.eyther.lumbridge.games.duststorm.domain.night.StormFoe
 
 private const val DECORATIONS = 4
 private const val FLAMES = 3
+private const val MARBLES = 3
 
 /**
  * Everything the board draws, looked up once instead of by name on every frame.
@@ -47,7 +48,7 @@ internal class StormSprites(
     val decorations = List(DECORATIONS) { sheet["decor_${where}_${it}_$light"] }
     val flames = List(FLAMES) { sheet["flame_$it"] }
     val boxes = List(StormTuning.BOX_LOOKS) { sheet["box_$it"] }
-    val marbles = List(FLAMES) { sheet["shot_marbles_$it"] }
+    val marbles = List(MARBLES) { sheet["shot_marbles_$it"] }
     val smallCrumb = sheet["crumb_small"]
     val crumb = sheet["crumb_middle"]
     val bigCrumb = sheet["crumb_big"]

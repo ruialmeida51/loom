@@ -19,7 +19,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 fun ClimbDomain.canUse(treat: TreatDomain, picked: Int): Boolean {
     val finishable = charms.any { it.finish == null }
     return when (val effect = treat.effect) {
-        is TreatEffectDomain.FindsCharm -> charms.size < places
+        is TreatEffectDomain.FindsCharm -> charms.size < places && findsCharm(effect.rarity)
         is TreatEffectDomain.DoublesButtons -> buttons > 0
         is TreatEffectDomain.PaysForCharms -> charms.isNotEmpty()
         is TreatEffectDomain.MayFinishCharm, is TreatEffectDomain.Possesses,
@@ -73,12 +73,9 @@ internal fun ClimbDomain.did(treat: TreatDomain, picked: List<Int>): ClimbDomain
             this
         }
         is TreatEffectDomain.GivesHands -> copy(hands = hands + effect.hands)
-        is TreatEffectDomain.GivesTreats -> {
-            val room = (treatPlaces - treats.size).coerceAtLeast(0)
-            copy(treats = treats + dice.shuffle(OrdinaryTreats).take(minOf(effect.treats, room)))
-        }
+        is TreatEffectDomain.GivesTreats -> withTreats(count = effect.treats, dice = dice)
         is TreatEffectDomain.Practises -> dice.shuffle(HandKindDomain.entries)
-            .filter { !it.secret || it in played }
+            .filter(::canPractise)
             .take(effect.kinds)
             .fold(this) { climb, kind -> climb.better(kind = kind, levels = 1) }
         is TreatEffectDomain.PractisesAll -> HandKindDomain.entries
@@ -108,8 +105,12 @@ internal fun ClimbDomain.did(treat: TreatDomain, picked: List<Int>): ClimbDomain
     return after.copy(
         luck = dice.seed,
         charms = after.charms.grownBy(listOf(GrowthEventDomain.TREAT_USED)),
-        // An echo of an echo would never end.
-        lastTreat = if (treat.effect is TreatEffectDomain.RepeatsLast) lastTreat else treat,
+        // An echo of an echo would never end, and ghost notes only come in parcels.
+        lastTreat = if (treat.effect is TreatEffectDomain.RepeatsLast || treat.isGhostly) {
+            lastTreat
+        } else {
+            treat
+        },
     )
 }
 

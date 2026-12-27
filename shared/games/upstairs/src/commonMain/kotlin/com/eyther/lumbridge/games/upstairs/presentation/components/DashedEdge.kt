@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius

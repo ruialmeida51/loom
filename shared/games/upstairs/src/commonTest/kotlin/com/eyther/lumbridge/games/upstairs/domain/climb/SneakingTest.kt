@@ -3,8 +3,10 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.model.AlterationDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.GoalDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ShortcutDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
@@ -50,14 +52,14 @@ class SneakingTest {
     fun whatIsFoundWorksWhenItsMomentComes() {
         fun waiting(shortcut: ShortcutDomain) =
             newClimb(hero = HeroDomain.MOSS, seed = 3).copy(waiting = listOf(shortcut))
-        val free = waiting(ShortcutDomain.FREE_TABLE).opened()
+        val free = waiting(ShortcutDomain.FREE_TABLE).atShop()
         assertTrue(checkNotNull(free.shop).charms.all { free.price(it) == 0 })
         assertTrue(free.waiting.isEmpty())
         assertTrue(free.copy(buttons = 9).lookedAgain().treatPrice > 0)
-        assertEquals(0, waiting(ShortcutDomain.FREE_LOOK).opened().lookPrice)
-        val finished = waiting(ShortcutDomain.FINISHED_CHARM).opened()
+        assertEquals(0, waiting(ShortcutDomain.FREE_LOOK).atShop().lookPrice)
+        val finished = waiting(ShortcutDomain.FINISHED_CHARM).atShop()
         assertNotNull(checkNotNull(finished.shop).charms.first().finish)
-        assertEquals(2, waiting(ShortcutDomain.MORE_ALTERATIONS).opened().onSale.size)
+        assertEquals(2, waiting(ShortcutDomain.MORE_ALTERATIONS).atShop().onSale.size)
         val cards = waiting(ShortcutDomain.MORE_CARDS).startStair()
         assertEquals(StairsTuning.HAND_SIZE + StairsTuning.SHORTCUT_CARDS, cards.hand.size)
         val paid = waiting(ShortcutDomain.BIG_PAY).copy(stair = 3).startStair()
@@ -95,4 +97,41 @@ class SneakingTest {
     }
 
     private val ClimbDomain.pay get() = assertIs<StairsPageDomain.Paid>(page).pay
+
+    @Test
+    fun whatIsFoundTwiceIsUsedUpAtOnce() {
+        val climb = newClimb(hero = HeroDomain.MOSS, seed = 3)
+        val cards = climb.copy(waiting = List(2) { ShortcutDomain.MORE_CARDS }).startStair()
+        assertEquals(StairsTuning.HAND_SIZE + 2 * StairsTuning.SHORTCUT_CARDS, cards.hand.size)
+        assertTrue(cards.waiting.isEmpty())
+        val big = climb.copy(waiting = List(2) { ShortcutDomain.BIG_PAY }, stair = 3).startStair()
+        val won = big.copy(score = big.here.target).playedFirst(1).first
+        assertEquals(2 * StairsTuning.SHORTCUT_BIG_PAY, won.pay.found)
+        assertTrue(won.waiting.isEmpty())
+    }
+
+    @Test
+    fun aParcelOnTheWayCountsAsOpened() {
+        val climb = (1..200).map { newClimb(hero = HeroDomain.MOSS, seed = it) }
+            .first { it.shortcut(it.here)?.parcel != null }
+            .copy(waiting = listOf(ShortcutDomain.TWICE))
+        val stairs = StairsClimb(record = StairsRecordDomain(), climb = climb)
+        stairs.onSneaked()
+        assertEquals(2, stairs.record.done(GoalDomain.PARCELS_OPENED))
+    }
+
+    @Test
+    fun aGuardThatIsPassedByDoesNotWaitOnTheNextFloor() {
+        for (seed in 1..50) {
+            val climb = newClimb(hero = HeroDomain.MOSS, seed = seed).copy(rulesPassed = 1)
+            val rules = (3..21 step 3).map { climb.copy(stair = 1).floorRule(it) }
+            assertEquals(rules.size, rules.toSet().size)
+        }
+    }
+
+    private fun ClimbDomain.floorRule(stair: Int): RuleDomain? = stairAt(
+        seed = seed,
+        number = stair,
+        terms = StairTerms(rulesPassed = if (stair == 3) rulesPassed else 0),
+    ).rule
 }

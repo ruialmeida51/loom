@@ -42,7 +42,7 @@ data class StormNightDomain(
     val endless: Boolean = false,
 ) {
     // The last one of the room has been beaten, so the sun can come up.
-    val won: Boolean get() = room.bosses.last() in beaten
+    val won: Boolean get() = room.dawnBoss in beaten
 
     fun item(item: StormItemDomain): Int = items[item] ?: 0
 }

@@ -27,6 +27,7 @@ Somebody is adding stairs. Make a good hand.</string>
     <string name="close">Close</string>
     <string name="skip">Skip the counting</string>
     <string name="stair">Stair %1$d</string>
+    <string name="stair_state">%1$s · %2$s</string>
     <string name="score_of">%1$s of %2$s</string>
     <string name="score_spoken">%1$s of %2$s points</string>
     <string name="play">Play</string>
@@ -107,6 +108,7 @@ Somebody is adding stairs. Make a good hand.</string>
     <string name="buy">Buy for %1$d</string>
     <string name="too_dear">You need %1$d buttons</string>
     <string name="places_full">All your places are full. Sell one first</string>
+    <string name="charm_owned">You have this one already</string>
     <string name="pockets_full">Both pockets are full. Use one first</string>
     <string name="practise">Practise: %1$s</string>
     <string name="practise_does">Level %1$d: +%2$d points and +%3$d multiplier, for the whole climb</string>

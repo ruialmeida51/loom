@@ -38,6 +38,7 @@ internal data class SavedClimb(
     val cardsLost: Int = 0,
     val cardsMore: Int = 0,
     val rulesPassed: Int = 0,
+    val hasComplained: Boolean = false,
     val lastTreat: String? = null,
     val bestHand: String,
     val endless: Boolean,

@@ -43,11 +43,6 @@ internal fun ChoosePage(
         sprites = sprites,
         centred = false,
         actions = {
-            LoomButton(
-                modifier = Modifier.fillMaxWidth().testTag("stairs_start"),
-                text = stringResource(Res.string.choose_play),
-                onClick = actions.onStart,
-            )
             if (shortcut != null) {
                 LoomSecondaryButton(
                     modifier = Modifier.fillMaxWidth().testTag("stairs_sneak"),
@@ -59,6 +54,11 @@ internal fun ChoosePage(
                     onClick = actions.onSneak,
                 )
             }
+            LoomButton(
+                modifier = Modifier.fillMaxWidth().testTag("stairs_start"),
+                text = stringResource(Res.string.choose_play),
+                onClick = actions.onStart,
+            )
         },
     ) {
         ClimbHeader(

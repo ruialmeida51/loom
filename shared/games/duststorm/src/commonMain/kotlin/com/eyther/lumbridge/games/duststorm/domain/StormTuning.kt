@@ -5,8 +5,8 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormCompanyDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormKindDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
-import com.eyther.lumbridge.games.duststorm.domain.night.StormRules
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Every number that sets how hard a night is, but for the weapons, which are in
@@ -21,6 +21,7 @@ object StormTuning {
     const val MOST_FOES = 230
     const val MOST_FOES_ENDLESS = 280
     const val MOST_SHOTS = 170
+    const val MOST_POOLS = 40
     const val MOST_CRUMBS = 160
     const val SAFE_AFTER_HIT = 0.55f
     const val SAFE_AFTER_FALL = 3f
@@ -53,6 +54,10 @@ object StormTuning {
     const val SPITS = 12
     const val SPIT_SECONDS = 4f
     const val BURST_REACH = 48f
+    const val BURST_CHANCE = 0.2f
+    const val PETTY_REACH = 110f
+    const val PETTY_HARM = 6f
+    const val PAGES_APART = 0.35f
 
     // What it takes to find things.
     const val PIP_SECONDS = 200f
@@ -66,6 +71,7 @@ object StormTuning {
     const val FATIMA_CLEARED = 5_000f
     const val NUMBER_SIX_EVOLVED = 5f
 
+    private const val WILD_PAY = 1.5f
     private const val MINUTE = 60f
     private const val COMPANY_SECONDS = 150f
     private const val CROWN_SECONDS = 70f
@@ -194,6 +200,13 @@ object StormTuning {
         else -> StormLootDomain.CHILLI
     }
 
+    /** How many things are in a chest. */
+    fun inChest(roll: Float): Int = when {
+        roll < 0.06f -> 5
+        roll < 0.38f -> 3
+        else -> 1
+    }
+
     /** Crumbs it takes to leave [level] behind. */
     fun crumbsFor(level: Int): Float =
         5 + level * 6.5f + level * level * 1.6f + (level - 22).coerceAtLeast(0) * level * 4f
@@ -202,8 +215,13 @@ object StormTuning {
     fun crumbWorth(seconds: Float): Int = 1 + (seconds / 240).toInt()
 
     /** Buttons for a night: what was found, and something for every second of it. */
-    fun pay(night: StormNightDomain): Int {
-        val worth = night.room.pay * if (night.wild) StormRules.WILD_PAY else 1f
-        return night.buttons + (night.seconds / 6 * worth).toInt()
-    }
+    fun pay(night: StormNightDomain): Int =
+        night.buttons + (night.seconds / 6 * worth(night)).toInt()
+
+    /** What [buttons] come to in the room of this [night]. */
+    fun paid(buttons: Int, night: StormNightDomain): Int = (buttons * worth(night)).roundToInt()
+
+    /** How much more a button is worth tonight. */
+    fun worth(night: StormNightDomain): Float =
+        night.room.pay * if (night.wild) WILD_PAY else 1f
 }

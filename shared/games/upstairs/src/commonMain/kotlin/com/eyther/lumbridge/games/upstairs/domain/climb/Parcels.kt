@@ -19,13 +19,11 @@ import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TrimDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WaxDomain
 
-private const val GHOSTS_FOR_GHOSTS = 4
-
 /** The parcels on the table of this stair. */
 internal fun ClimbDomain.anyParcels(): List<ParcelDomain> {
     val dice = dice(seed = seed, chance = Chance.PARCELS, stair = stair)
     // Whoever is one of them hears from the others more often.
-    val more = if (hero == HeroDomain.GHOST) GHOSTS_FOR_GHOSTS else 1
+    val more = if (hero == HeroDomain.GHOST) StairsTuning.GHOSTS_FOR_GHOSTS else 1
     return List(StairsTuning.PARCELS_FOR_SALE) {
         ParcelDomain(
             kind = dice.weighed(ParcelKindDomain.entries) { kind ->
@@ -36,12 +34,16 @@ internal fun ClimbDomain.anyParcels(): List<ParcelDomain> {
     }
 }
 
-private fun <T> Dice.weighed(among: List<T>, weight: (each: T) -> Int): T {
-    var left = roll() * among.sumOf(weight)
-    return among.firstOrNull { each ->
+private fun <T> Dice.weighed(among: List<T>, weight: (each: T) -> Int): T = among
+    .firstWithin(roll = roll() * among.sumOf(weight)) { weight(it).toFloat() } ?: among.last()
+
+/** The one that [roll] lands on, when each is as long as its weight. Null when it is past all. */
+internal fun <T> List<T>.firstWithin(roll: Float, weight: (each: T) -> Float): T? {
+    var left = roll
+    return firstOrNull { each ->
         left -= weight(each)
         left < 0
-    } ?: among.last()
+    }
 }
 
 fun ClimbDomain.canBuy(parcel: ParcelDomain): Boolean =
@@ -49,7 +51,7 @@ fun ClimbDomain.canBuy(parcel: ParcelDomain): Boolean =
 
 internal fun ClimbDomain.bought(parcel: ParcelDomain): ClimbDomain =
     copy(buttons = buttons - price(parcel))
-        .onTable { it.copy(parcels = it.parcels - parcel) }
+        .withShop { it.copy(parcels = it.parcels - parcel) }
         .opened(parcel)
 
 /** Opens [parcel], and goes back to the page that is open now once it is done with. */
@@ -82,7 +84,7 @@ private fun ClimbDomain.inside(parcel: ParcelDomain, dice: Dice): List<ParcelIte
             treats.take(count).map(ParcelItemDomain::Treat)
         }
         ParcelKindDomain.LESSONS -> dice.shuffle(HandKindDomain.entries)
-            .filter { !it.secret || it in played }
+            .filter(::canPractise)
             .take(count)
             .map(ParcelItemDomain::Lesson)
         ParcelKindDomain.CHARMS ->
@@ -93,12 +95,11 @@ private fun ClimbDomain.inside(parcel: ParcelDomain, dice: Dice): List<ParcelIte
 
 // The two best notes hardly ever come.
 private fun Dice.ghostNotes(count: Int): List<TreatDomain> {
-    val rare = listOf(TreatDomain.PENTHOUSE_KEY, TreatDomain.LONG_NIGHT)
-        .filter { roll() < StairsTuning.ODD_THINGS_IN_PARCELS * count }
-    return (rare + shuffle(GhostNotes - OddNotes)).take(count)
+    val rare = OddNotes.filter { roll() < StairsTuning.ODD_THINGS_IN_PARCELS * count }
+    return (rare + shuffle(GhostNotes - OddNotes.toSet())).take(count)
 }
 
-private val OddNotes = setOf(TreatDomain.PENTHOUSE_KEY, TreatDomain.LONG_NIGHT)
+private val OddNotes = listOf(TreatDomain.PENTHOUSE_KEY, TreatDomain.LONG_NIGHT)
 
 /** Any card, now and then with something done to it. */
 internal fun Dice.anyCard(ranks: List<RankDomain> = RankDomain.entries): CardDomain {
@@ -114,8 +115,12 @@ internal fun Dice.anyCard(ranks: List<RankDomain> = RankDomain.entries): CardDom
 /** Whether [item] of the open parcel can be kept now, with this many cards [picked]. */
 fun ClimbDomain.canKeep(item: ParcelItemDomain, picked: Int): Boolean = when (item) {
     is ParcelItemDomain.Card, is ParcelItemDomain.Lesson -> true
-    is ParcelItemDomain.Charm -> hasPlace(item.offer)
-    is ParcelItemDomain.Treat -> canUse(treat = item.treat, picked = picked)
+    is ParcelItemDomain.Charm -> canTake(item.offer)
+    is ParcelItemDomain.Treat -> {
+        // Out of a pocket an echo makes its own room. Out of a parcel it does not.
+        val fits = item.treat != TreatDomain.ECHO || treats.size < treatPlaces
+        fits && canUse(treat = item.treat, picked = picked)
+    }
 }
 
 /** Keeps [item] of the open [parcel]. A treat is used at once, on the cards [picked]. */
@@ -127,7 +132,7 @@ internal fun ClimbDomain.kept(
     val open = parcel.copy(items = parcel.items - item, left = parcel.left - 1)
     val after = when (item) {
         is ParcelItemDomain.Card -> withCards(cards = listOf(item.card), areHeld = false)
-        is ParcelItemDomain.Charm -> with(item.offer)
+        is ParcelItemDomain.Charm -> withCharm(item.offer)
         is ParcelItemDomain.Lesson -> better(kind = item.kind, levels = 1)
         is ParcelItemDomain.Treat -> did(treat = item.treat, picked = picked)
     }.copy(page = open)

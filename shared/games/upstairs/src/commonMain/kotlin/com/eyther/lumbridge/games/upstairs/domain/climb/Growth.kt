@@ -21,11 +21,15 @@ internal fun List<OwnedCharmDomain>.grownBy(
     owned.copy(grown = grown)
 }
 
-/** The charms after [events] took something off them. One that crumbles is gone at nothing. */
+/**
+ * The charms after [events] took something off them, [times] over. One that crumbles is gone at
+ * nothing.
+ */
 internal fun List<OwnedCharmDomain>.shrunkBy(
     events: List<GrowthEventDomain>,
+    times: Int = 1,
 ): List<OwnedCharmDomain> = map { owned ->
     val less = owned.charm.rules.growth.filter { it.on in events }
         .sumOf { (it.by ?: 0).coerceAtMost(0) }
-    owned.copy(grown = (owned.grown + less).coerceAtLeast(0))
+    owned.copy(grown = (owned.grown + less * times).coerceAtLeast(0))
 }.filterNot { it.charm.rules.crumbles && it.grown == 0 }

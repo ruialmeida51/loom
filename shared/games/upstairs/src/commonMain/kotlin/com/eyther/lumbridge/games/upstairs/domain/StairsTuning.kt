@@ -22,6 +22,9 @@ import com.eyther.lumbridge.games.upstairs.domain.model.TroubleDomain
  */
 object StairsTuning {
     const val FLOORS = 8
+
+    // How much more often ghost notes come to somebody who is a ghost.
+    const val GHOSTS_FOR_GHOSTS = 4
     const val STAIRS_PER_FLOOR = 3
     const val STAIRS = FLOORS * STAIRS_PER_FLOOR
 

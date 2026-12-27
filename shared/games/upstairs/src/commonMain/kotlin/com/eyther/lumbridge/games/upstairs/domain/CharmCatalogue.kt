@@ -155,7 +155,7 @@ private fun rulesOf(charm: CharmDomain): CharmRules = when (charm) {
         effect = hand(per = PerDomain.GROWN, multiplier = 3),
         GrowthDomain(on = GrowthEventDomain.PARCEL_LEFT, by = 1),
     )
-    CharmDomain.SNAIL -> uncommon(each(CardMatchDomain.ACES_AND_SMALL_ODDS, multiplier = 8))
+    CharmDomain.SNAIL -> uncommon(each(CardMatchDomain.FIBONACCI, multiplier = 8))
     CharmDomain.THORN -> uncommon(each(CardMatchDomain.MOSS, points = 50))
     CharmDomain.TEASPOON -> uncommon(each(CardMatchDomain.PIP, multiplier = 7))
     CharmDomain.PRISM -> uncommon(each(CardMatchDomain.WICK, buttons = 1))

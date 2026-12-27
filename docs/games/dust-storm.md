@@ -8,7 +8,7 @@ Survivor game, with everything that makes Vampire Survivors work, under our own 
 | Things for the bag | 14 | Six weapons and six things fit in one night |
 | Heroes | 8 | One weapon to start with and one trick each |
 | Rooms | 4 | Own company, bosses, last boss, floor and pay (×1, 1.2, 1.4, 1.6) |
-| Bosses | 6 | At 3, 6 and 10 minutes. The last one of a room ends the night |
+| Bosses | 6 | At 3, 6 and 10 minutes. The last one of a room ends the night. Nobody can walk away from one: left behind, it turns up ahead |
 | Bad ideas | 12 | Choose one of three at 0, 200 and 400 s, once found. They change the rules for the night |
 | Upgrades | 15 | Bought with buttons between nights, and given back in full at any time |
 | Things to find | 18 | For having done something, never for waiting |
@@ -30,7 +30,7 @@ Survivor game, with everything that makes Vampire Survivors work, under our own 
 A switch on the menu for smaller players: a sunny room, no dark, no eyes. The rules are the same.
 
 ## How it is built
-- `domain/night` plays a night without a screen. `StormNight` is the way in, `StormCrowd` walks the enemies and `StormBosses` their bosses, `StormArms` fires (`StormThrown` what flies, `StormCompany` what stays), `StormFloor` keeps what lies about, `StormCalendar` decides when who comes, `StormBag` decides what is offered.
+- `domain/night` plays a night without a screen. `StormNight` is the way in, `StormCrowd` walks the enemies and `StormBosses` their bosses, `StormArms` fires (`StormThrown` what flies, `StormHelpers` what stays), `StormFloor` keeps what lies about, `StormCalendar` decides when who comes, `StormBag` decides what is offered.
 - Numbers are in `StormTuning`, `StormWeaponTuning` and `StormRules` only.
 - `tools/pixels/storm.py` draws everything into one sheet (`python3 tools/pixels/make.py storm`). `StormSprites` looks it all up once when a night starts. One pixel is 1.5 of the board. `PicturesTest` looks for every name.
 - What hurts from afar is always red and round. What helps is never red.

@@ -237,11 +237,6 @@ def dust(frame):
     return s.bake()
 
 
-def spark(frame):
-    rows = (['  y  ', '  y  ', 'yywyy', '  y  ', '  y  '], ['     ', '  y  ', ' ywy ', '  y  ', '     '], ['     ', '     ', '  w  ', '     ', '     '])[frame]
-    return put(None, rows, {'y': '#ffe98a', 'w': '#ffffff'})
-
-
 def loot(name):
     s = Sp(24, 26)
     G = ('#2f6a5c', '#4c9a66', '#86c76b')
@@ -293,12 +288,6 @@ def loot(name):
 
 
 LOOT = ['vase', 'geranium', 'gnome', 'trophy', 'urn', 'cake', 'pumpkin', 'crystal_ball', 'cartridges', 'robot', 'popcorn']
-
-
-def shard(n):
-    s = Sp(6, 6)
-    s.poly([[(0, 2), (3, 0), (5, 4), (2, 6)], [(1, 0), (6, 2), (3, 6)], [(0, 0), (4, 1), (5, 5), (1, 4)]][n], '#ffffff', False)
-    return s.bake()
 
 
 def wearing(name):

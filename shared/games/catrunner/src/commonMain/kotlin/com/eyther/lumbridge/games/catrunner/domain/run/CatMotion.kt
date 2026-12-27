@@ -60,6 +60,8 @@ private fun CatDomain.carriedOn(
         jumps = false,
         airJumps = mostAirJumps,
         slide = 0f,
+        // A press from before it was carried is no jump any more.
+        wants = 0f,
         carried = !solid || next > floor - RunTuning.CARRIED_ABOVE / 2,
     )
 }

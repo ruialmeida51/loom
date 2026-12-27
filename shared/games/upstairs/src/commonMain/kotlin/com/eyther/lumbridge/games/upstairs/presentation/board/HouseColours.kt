@@ -4,8 +4,6 @@ import androidx.compose.ui.graphics.Color
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 
 internal val Night = Color(0xFF0E1B1E)
-internal val Ink = Color(0xFF14191B)
-internal val Paper = Color(0xFFFBF3E1)
 internal val Gold = Color(0xFFFFCF5C)
 internal val DarkPane = Color(0xFF1F464B)
 internal val Track = Color(0xFF0B1A1C)

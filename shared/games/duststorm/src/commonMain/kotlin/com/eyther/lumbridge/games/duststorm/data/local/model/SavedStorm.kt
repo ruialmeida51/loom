@@ -14,6 +14,8 @@ data class SavedStorm(
     val boxes: Int = 0,
     val chests: Int = 0,
     val beaten: List<String> = emptyList(),
+    // Null in a save from before it was kept.
+    val dawned: List<String>? = null,
     val evolved: List<String> = emptyList(),
     val hero: String? = null,
     val room: String? = null,

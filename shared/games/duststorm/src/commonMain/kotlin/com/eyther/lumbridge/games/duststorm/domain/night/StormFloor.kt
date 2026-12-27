@@ -163,14 +163,17 @@ internal class StormFloor(
         field.night = field.night.copy(taken = field.night.taken + found.item)
         if (field.night.item(found.item) < found.item.most) {
             field.taking(StormPickDomain.Item(found.item))
+            field.news += StormNews.Lying(found.item)
+        } else {
+            getButtons(count = StormTuning.PURSE_BUTTONS, x = found.x, y = found.y)
         }
-        field.news += StormNews.Lying(found.item)
     }
 
     private fun take(loot: StormLoot) {
         when (loot.loot) {
-            StormLootDomain.BUTTON -> takeButtons(loot = loot, count = 1)
-            StormLootDomain.PURSE -> takeButtons(loot = loot, count = StormTuning.PURSE_BUTTONS)
+            StormLootDomain.BUTTON -> getButtons(count = 1, x = loot.x, y = loot.y)
+            StormLootDomain.PURSE ->
+                getButtons(count = StormTuning.PURSE_BUTTONS, x = loot.x, y = loot.y)
             StormLootDomain.BISCUIT -> {
                 field.heal(StormTuning.BISCUIT_LIFE.toFloat())
                 field.effects += StormEffect.Healed(StormTuning.BISCUIT_LIFE)
@@ -196,12 +199,12 @@ internal class StormFloor(
     }
 
     // What is left over after the whole buttons is a chance of one more.
-    private fun takeButtons(loot: StormLoot, count: Int) {
+    private fun getButtons(count: Int, x: Float, y: Float) {
         val worth = count * field.rules.buttonWorth
         val whole = worth.toInt()
         val got = whole + if (dice.chance(worth - whole)) 1 else 0
         field.night = field.night.copy(buttons = field.night.buttons + got)
         if (StormIdeaDomain.EARLY_BIRD in field.night.ideas) field.heal(got.toFloat())
-        field.effects += StormEffect.FoundButtons(x = loot.x, y = loot.y, count = got)
+        field.effects += StormEffect.FoundButtons(x = x, y = y, count = got)
     }
 }

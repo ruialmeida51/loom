@@ -7,6 +7,7 @@ import com.eyther.lumbridge.games.duststorm.domain.StormTuning
  *
  * @param longest in seconds.
  * @param lasted the longest night in each room.
+ * @param dawned where somebody saw the sun come up.
  * @param level the highest anybody got to in one night.
  * @param wild everybody is quicker, in a room that has seen the dawn.
  * @param bright a sunny room and friendly dust, for smaller players.
@@ -23,6 +24,7 @@ data class StormSaveDomain(
     val boxes: Int = 0,
     val chests: Int = 0,
     val beaten: Set<StormBossDomain> = emptySet(),
+    val dawned: Set<StormRoomDomain> = emptySet(),
     val evolved: Set<StormWeaponDomain> = emptySet(),
     val hero: StormHeroDomain = StormHeroDomain.MOSS,
     val room: StormRoomDomain = StormRoomDomain.LIVING_ROOM,
@@ -66,6 +68,7 @@ data class StormSaveDomain(
         boxes = boxes + ended.boxes,
         chests = chests + ended.chests,
         beaten = beaten + ended.beaten,
+        dawned = if (ended.won) dawned + ended.room else dawned,
         evolved = evolved + ended.evolved,
         night = null,
     )
@@ -73,7 +76,7 @@ data class StormSaveDomain(
     fun lastedIn(room: StormRoomDomain): Float = lasted[room] ?: 0f
 
     /** Somebody saw the sun come up in [room]. From then on it can be wild. */
-    fun hasDawned(room: StormRoomDomain): Boolean = room.bosses.last() in beaten
+    fun hasDawned(room: StormRoomDomain): Boolean = room in dawned
 
     /** From 0 to 1. */
     fun part(find: StormFindDomain): Float = when (find) {
@@ -85,7 +88,8 @@ data class StormSaveDomain(
         StormFindDomain.WICK -> evolved.size.toFloat()
         StormFindDomain.HANGER -> boxes / StormTuning.HANGER_BOXES
         StormFindDomain.TOAST -> beaten(StormBossDomain.LEFT_SOCK)
-        StormFindDomain.BRAM, StormFindDomain.ATTIC -> beaten(StormBossDomain.DUKE)
+        StormFindDomain.BRAM, StormFindDomain.ATTIC ->
+            if (hasDawned(StormRoomDomain.LIVING_ROOM)) 1f else 0f
         StormFindDomain.ROBOT -> lastedIn(StormRoomDomain.KITCHEN) / StormTuning.ROOM_SECONDS
         StormFindDomain.ALARM -> level / StormTuning.ALARM_LEVEL
         StormFindDomain.FATIMA -> cleared / StormTuning.FATIMA_CLEARED

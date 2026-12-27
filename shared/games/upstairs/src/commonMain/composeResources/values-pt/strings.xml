@@ -27,6 +27,7 @@ Anda alguém a pôr mais. Faz uma boa mão.</string>
     <string name="close">Fechar</string>
     <string name="skip">Saltar a contagem</string>
     <string name="stair">Degrau %1$d</string>
+    <string name="stair_state">%1$s · %2$s</string>
     <string name="score_of">%1$s de %2$s</string>
     <string name="score_spoken">%1$s de %2$s pontos</string>
     <string name="play">Jogar</string>
@@ -107,6 +108,7 @@ Anda alguém a pôr mais. Faz uma boa mão.</string>
     <string name="buy">Comprar por %1$d</string>
     <string name="too_dear">Precisas de %1$d botões</string>
     <string name="places_full">Já não tens lugares. Vende um primeiro</string>
+    <string name="charm_owned">Já tens este</string>
     <string name="pockets_full">Os dois bolsos estão cheios. Usa um primeiro</string>
     <string name="practise">Treinar: %1$s</string>
     <string name="practise_does">Nível %1$d: +%2$d pontos e +%3$d no multiplicador, durante toda a subida</string>

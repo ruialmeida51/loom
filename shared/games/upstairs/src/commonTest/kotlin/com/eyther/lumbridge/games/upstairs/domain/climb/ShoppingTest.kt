@@ -21,7 +21,7 @@ class ShoppingTest {
         for (seed in 1..200) {
             val climb = newClimb(hero = HeroDomain.MOSS, seed = seed, locked = locked)
                 .with(CharmDomain.CANDLE, CharmDomain.JAM)
-            val shop = checkNotNull(climb.opened().shop)
+            val shop = checkNotNull(climb.atShop().shop)
 
             assertEquals(StairsTuning.CHARMS_FOR_SALE, shop.charms.map { it.charm }.distinct().size)
             assertTrue(shop.charms.none { it.charm in locked || climb.has(it.charm) })
@@ -36,11 +36,11 @@ class ShoppingTest {
     fun whatSomebodyOwnsOnlyChangesItsOwnPlaceOnTheTable() {
         for (seed in 1..200) {
             val climb = newClimb(hero = HeroDomain.MOSS, seed = seed)
-            val table = checkNotNull(climb.opened().shop).charms
+            val table = checkNotNull(climb.atShop().shop).charms
             val other = CharmDomain.entries.first { charm -> table.none { it.charm == charm } }
 
             val owner = climb.with(other)
-            assertEquals(table, checkNotNull(owner.opened().shop).charms)
+            assertEquals(table, checkNotNull(owner.atShop().shop).charms)
         }
     }
 
@@ -102,7 +102,7 @@ class ShoppingTest {
 
     @Test
     fun whatMultipliesGoesLastByItself() {
-        val climb = newClimb(hero = HeroDomain.MOSS, seed = 1).copy(buttons = 99).opened()
+        val climb = newClimb(hero = HeroDomain.MOSS, seed = 1).copy(buttons = 99).atShop()
             .bought(CharmOfferDomain(CharmDomain.TWO_SHEETS))
             .bought(CharmOfferDomain(CharmDomain.WOODEN_SPOON))
 
@@ -143,6 +143,6 @@ class ShoppingTest {
         val climb: ClimbDomain = newClimb(hero = HeroDomain.MOSS, seed = 1)
             .with(*charms)
             .copy(buttons = buttons)
-        return StairsClimb(record = StairsRecordDomain(), climb = climb.opened())
+        return StairsClimb(record = StairsRecordDomain(), climb = climb.atShop())
     }
 }

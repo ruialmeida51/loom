@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.duststorm.presentation.screen
 
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +25,7 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.find
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.dawned
+import com.eyther.lumbridge.games.duststorm.generated.resources.room_dawned
 import com.eyther.lumbridge.games.duststorm.generated.resources.room_pays
 import com.eyther.lumbridge.games.duststorm.generated.resources.room_worth
 import com.eyther.lumbridge.games.duststorm.generated.resources.where
@@ -37,6 +37,7 @@ import com.eyther.lumbridge.games.duststorm.presentation.text.duration
 import com.eyther.lumbridge.games.duststorm.presentation.text.lockedText
 import com.eyther.lumbridge.games.duststorm.presentation.text.nameText
 import com.eyther.lumbridge.games.duststorm.presentation.viewmodel.contracts.StormHostViewModelContract
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -104,7 +105,11 @@ private fun roomTag(room: StormRoomDomain, save: StormSaveDomain): String {
     val worth = stringResource(Res.string.room_worth, pay)
     val longest = save.lastedIn(room)
     return when {
-        save.hasDawned(room) -> "$worth · ${stringResource(Res.string.dawned)}"
+        save.hasDawned(room) -> stringResource(
+            Res.string.room_dawned,
+            worth,
+            stringResource(Res.string.dawned),
+        )
         longest > 0 -> stringResource(Res.string.room_pays, worth, duration(longest))
         else -> worth
     }

@@ -11,6 +11,6 @@ class StartClimbUseCase {
         hero = record.hero,
         seed = Clock.System.now().toEpochMilliseconds().toInt(),
         locked = record.locked,
-        trouble = minOf(record.trouble, record.mostTrouble(record.hero)),
+        trouble = record.troubleNow,
     )
 }

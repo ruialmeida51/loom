@@ -18,9 +18,6 @@ private const val GOLDEN_ABOVE = 168f
 private const val FISH_UNDER = 3
 private const val HALF = 0.5f
 
-// Two this close together take one jump.
-private const val PAIR_BEATS = 1.5f
-
 /** Puts everything on a roof that its phrase says: what to jump, to break and to follow. */
 internal class RoofFurnisher(private val dice: Dice, private val place: PlaceDomain) {
     private val powers = ArrayDeque<PowerDomain>()
@@ -53,7 +50,7 @@ internal class RoofFurnisher(private val dice: Dice, private val place: PlaceDom
         obstacles: List<ObstacleDomain>,
         speed: Float,
     ): List<LooseThingDomain> {
-        val apart = RunTuning.BEAT * speed * PAIR_BEATS
+        val apart = RunTuning.BEAT * speed * RunTuning.PAIR_BEATS
         val jumps = mutableListOf<List<ObstacleDomain>>()
         for (obstacle in obstacles.filter { it.kind != ObstacleKindDomain.WASHING }) {
             val before = jumps.lastOrNull()

@@ -6,6 +6,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.FinishDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ParcelItemDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
@@ -147,7 +148,7 @@ class TreatsTest {
         assertTrue(climb.canUse(treat = TreatDomain.STARCH, picked = 2))
         assertFalse(climb.canUse(treat = TreatDomain.STARCH, picked = 3))
         assertFalse(climb.canUse(treat = TreatDomain.HAND_MIRROR, picked = 1))
-        val table = climb.copy(hand = emptyList()).opened()
+        val table = climb.copy(hand = emptyList()).atShop()
         assertFalse(table.canUse(treat = TreatDomain.STARCH, picked = 1))
         assertTrue(table.canUse(treat = TreatDomain.PIGGY_BANK, picked = 0))
     }
@@ -174,5 +175,26 @@ class TreatsTest {
 
     private companion object {
         val GivesMore = setOf(TreatDomain.ECHO, TreatDomain.HAMPER)
+    }
+
+    @Test
+    fun theKeyNeedsSomethingToFind() {
+        val odd = CharmDomain.entries.filter { it.rules.rarity == RarityDomain.ODD }
+        val empty = climb.copy(charms = emptyList())
+        assertTrue(empty.canUse(treat = TreatDomain.PENTHOUSE_KEY, picked = 0))
+        val locked = empty.copy(locked = odd.toSet())
+        assertFalse(locked.canUse(treat = TreatDomain.PENTHOUSE_KEY, picked = 0))
+    }
+
+    @Test
+    fun anEchoOutOfAParcelNeedsAPocketAndNeverRepeatsGhosts() {
+        val used = climb.copy(treats = emptyList())
+            .did(treat = TreatDomain.YEAST, picked = listOf(1))
+            .did(treat = TreatDomain.GOLD_WAX, picked = listOf(1))
+        assertEquals(TreatDomain.YEAST, used.lastTreat)
+        val echo = ParcelItemDomain.Treat(TreatDomain.ECHO)
+        assertTrue(used.canKeep(item = echo, picked = 0))
+        val full = used.copy(treats = List(used.treatPlaces) { TreatDomain.YEAST })
+        assertFalse(full.canKeep(item = echo, picked = 0))
     }
 }

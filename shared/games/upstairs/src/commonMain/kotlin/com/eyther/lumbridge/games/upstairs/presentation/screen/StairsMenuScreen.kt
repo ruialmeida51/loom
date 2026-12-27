@@ -98,7 +98,7 @@ private fun StairsMenuInnerScreen(
     // Whether today's climb was asked for while another is under way. Null when nothing was.
     var asking by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var choosing by rememberSaveable { mutableStateOf<StairsChoice?>(null) }
-    val trouble = minOf(record.trouble, record.mostTrouble(record.hero))
+    val trouble = record.troubleNow
     val start = { daily: Boolean -> if (saved == null) onStart(daily) else asking = daily }
     if (sprites == null || today == null || todaysHero == null) return
     GamePage(

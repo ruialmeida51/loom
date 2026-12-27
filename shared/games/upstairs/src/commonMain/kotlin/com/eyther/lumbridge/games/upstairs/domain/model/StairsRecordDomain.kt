@@ -34,6 +34,9 @@ data class StairsRecordDomain(
     fun has(hero: HeroDomain): Boolean =
         UnlockDomain.entries.none { it.hero == hero && it !in unlocked }
 
+    // As much as was asked for, as far as this hero has opened it.
+    val troubleNow: TroubleDomain get() = minOf(trouble, mostTrouble(hero))
+
     /** The most trouble [hero] can ask for: one step more than they got to the top with. */
     fun mostTrouble(hero: HeroDomain): TroubleDomain {
         val top = tops[hero] ?: return TroubleDomain.NONE

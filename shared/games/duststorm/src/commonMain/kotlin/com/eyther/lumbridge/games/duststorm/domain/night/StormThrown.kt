@@ -133,8 +133,10 @@ internal class StormThrown(
             radius = reach,
             x = field.x,
             y = field.y,
-            speedX = if (arm.evolved) cos(angle) * 230 else (dice.roll() - 0.5f) * 190,
-            speedY = if (arm.evolved) sin(angle) * 230 else -400 - dice.roll() * 70,
+            speedX = field.rules.flight *
+                if (arm.evolved) cos(angle) * 230 else (dice.roll() - 0.5f) * 190,
+            speedY = field.rules.flight *
+                if (arm.evolved) sin(angle) * 230 else -400 - dice.roll() * 70,
             harm = harm,
             left = THROUGH_EVERYONE,
             life = if (arm.evolved) 1.7f else 2.1f,
@@ -184,7 +186,7 @@ internal class StormThrown(
         shoot(
             StormShot(
                 weapon = weapon,
-                radius = StormWeaponTuning.reach(weapon, arm),
+                radius = StormWeaponTuning.reach(weapon, arm) * field.rules.reach,
                 x = x,
                 y = y,
                 speedX = cos(angle) * quick,

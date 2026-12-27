@@ -36,15 +36,16 @@ class StairsBalanceTest {
     fun somebodySensibleReachesTheTopAboutTwiceInFive() = runTest(timeout = 5.minutes) {
         val climbs = climbs(skill = Skill.SENSIBLE, each = 25)
 
-        // Over 320 climbs it was 45, and this few can be ten off by luck alone.
-        assertWins(climbs = climbs, percent = 34..56)
+        // Over 480 climbs it was 42, and this few can be ten off by luck alone.
+        assertWins(climbs = climbs, percent = 32..54)
     }
 
     @Test
     fun somebodyStrongReachesTheTopMoreOftenThanNot() = runTest(timeout = 5.minutes) {
-        val climbs = climbs(skill = Skill.STRONG, each = 8)
+        val climbs = climbs(skill = Skill.STRONG, each = 12)
 
-        assertWins(climbs = climbs, percent = 45..75)
+        // Over 480 climbs it was 56.
+        assertWins(climbs = climbs, percent = 41..71)
         val won = climbs.filter { it.endless }
         // A hand takes about fifteen seconds with its thinking, so this is ten to fifteen minutes.
         val hands = won.sumOf { it.handsPlayed } / won.size

@@ -57,7 +57,7 @@ internal fun ClimbDomain.swapped(picked: List<Int>): ClimbDomain {
     return copy(
         swaps = swaps - 1,
         hand = hand - picked.toSet(),
-        charms = charms.grownBy(events).shrunkBy(events),
+        charms = charms.grownBy(events).shrunkBy(events, times = picked.size),
         swappedAway = swappedAway + picked.size,
     ).withTreats(picked.count { card(it).wax == WaxDomain.PURPLE }).drawn()
 }

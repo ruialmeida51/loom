@@ -12,7 +12,6 @@ import kotlin.math.sin
 private const val TURN = 2 * PI.toFloat()
 private const val IN_SIGHT_ACROSS = 200f
 private const val IN_SIGHT_DOWN = 390f
-private const val TORCH_WIDE = 0.5f
 
 /** Fires everything the hero carries, each when it is ready. */
 internal class StormArms(
@@ -21,13 +20,13 @@ internal class StormArms(
     private val onHurt: StormHit,
 ) {
     private val thrown = StormThrown(field = field, dice = dice, onHurt = onHurt)
-    private val company = StormCompany(field = field, dice = dice, onHurt = onHurt)
+    private val helpers = StormHelpers(field = field, dice = dice, onHurt = onHurt)
     private val waits = mutableMapOf<StormWeaponDomain, Float>()
     private var side = 1
     private var turned = 0f
 
     fun fire(seconds: Float) {
-        company.walk(seconds)
+        helpers.walk(seconds)
         if (field.fireFor > 0) thrown.breatheFire(seconds)
         for ((weapon, arm) in field.night.weapons) {
             if (isReady(weapon, arm, seconds)) use(weapon = weapon, arm = arm)
@@ -80,7 +79,7 @@ internal class StormArms(
             }
             StormWeaponDomain.FORKS -> thrown.forks(arm, count)
             StormWeaponDomain.HANGER -> thrown.hangers(arm, count, reach, closest(count))
-            StormWeaponDomain.PUDDLE -> repeat(count) { company.spill(arm, reach, harm) }
+            StormWeaponDomain.PUDDLE -> repeat(count) { helpers.spill(arm, reach, harm) }
             StormWeaponDomain.CUSHION ->
                 field.cushions = (field.cushions + 1).coerceAtMost(count)
             StormWeaponDomain.ALARM -> ring(arm, harm)
@@ -151,7 +150,8 @@ internal class StormArms(
             )
             field.grid.near(x = field.x, y = field.y, reach = reach) { foe, distance ->
                 val across = (foe.x - field.x) * cos(facing) + (foe.y - field.y) * sin(facing)
-                val inside = across > distance * cos(TORCH_WIDE) || distance < foe.radius
+                val inside = across > distance * cos(StormWeaponTuning.TORCH_WIDE) ||
+                    distance < foe.radius
                 if (!inside) return@near
                 foe.stoppedLeft = maxOf(foe.stoppedLeft, stays)
                 onHurt(foe, harm, 0f, 0f)

@@ -21,11 +21,9 @@ internal val ComboColour = Color(0xFFFFC94A)
 internal val PraiseColour = Color(0xFF7FE3C4)
 internal val SoreColour = Color(0xFFFF9A8A)
 internal val OutlineColour = Color(0xFF2A1B2E)
-internal val FurColour = Color(0xFF0B0813)
 internal val EyeColour = Color(0xFFFFE05A)
 internal val PaleColour = Color(0xFFFFF6DC)
 internal val GoldColour = Color(0xFFFFD65A)
-internal val IceColour = Color(0xFFBFE9FF)
 internal val DangerColour = Color(0xFFFF5C4A)
 
 // Each power has its own, on the way, over the board and in the shop.

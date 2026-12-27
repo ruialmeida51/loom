@@ -70,4 +70,8 @@ enum class StormRoomDomain(
         pay = 1.6f,
         toughness = 2.4f,
     ),
+    ;
+
+    // Once this one is beaten the sun comes up.
+    val dawnBoss: StormBossDomain get() = bosses.last()
 }

@@ -19,7 +19,10 @@ private const val PIGEON_LOOKS = 0.7f
  * What is in the way. All that hurts has the same red line around it, which blinks when it is next,
  * and says so at the edge of the board before it comes into view.
  */
-internal class ObstacleDrawing(private val pictures: RunPictures) {
+internal class ObstacleDrawing(
+    private val pictures: RunPictures,
+    private val chase: ChaseDrawing,
+) {
 
     /**
      * @param speed how fast the cat gets there.
@@ -41,11 +44,7 @@ internal class ObstacleDrawing(private val pictures: RunPictures) {
             )
             if (at.x < area.left - obstacle.kind.width) continue
             // A crate is still in the fishmonger's hands by then.
-            if (obstacle.kind == ObstacleKindDomain.CRATE &&
-                !ChaseDrawing.hasLanded(x = middle, cat = camera.x, speed = speed)
-            ) {
-                continue
-            }
+            if (obstacle.kind == ObstacleKindDomain.CRATE && !chase.hasLanded(obstacle)) continue
             val outside = at.x - area.right
             when {
                 outside < obstacle.kind.width ->

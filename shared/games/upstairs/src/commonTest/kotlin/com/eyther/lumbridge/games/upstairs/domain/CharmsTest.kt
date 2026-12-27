@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.domain
 
+import com.eyther.lumbridge.games.upstairs.domain.climb.atShop
 import com.eyther.lumbridge.games.upstairs.domain.climb.bought
 import com.eyther.lumbridge.games.upstairs.domain.climb.canPay
 import com.eyther.lumbridge.games.upstairs.domain.climb.handSize
@@ -7,7 +8,6 @@ import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.climb.lessonPrice
 import com.eyther.lumbridge.games.upstairs.domain.climb.lookPrice
 import com.eyther.lumbridge.games.upstairs.domain.climb.lookedAgain
-import com.eyther.lumbridge.games.upstairs.domain.climb.opened
 import com.eyther.lumbridge.games.upstairs.domain.climb.practised
 import com.eyther.lumbridge.games.upstairs.domain.climb.price
 import com.eyther.lumbridge.games.upstairs.domain.climb.rule
@@ -219,7 +219,7 @@ class CharmsTest {
 
     @Test
     fun theSchoolbagMakesLessonsFree() {
-        val climb = climbWith("7M 7P").opened()
+        val climb = climbWith("7M 7P").atShop()
         val lessons = ParcelDomain(kind = ParcelKindDomain.LESSONS, size = ParcelSizeDomain.HUGE)
         assertEquals(0, climb.with(CharmDomain.SCHOOLBAG).lessonPrice)
         assertEquals(0, climb.with(CharmDomain.SCHOOLBAG).price(lessons))
@@ -263,9 +263,9 @@ class CharmsTest {
 
     @Test
     fun charmsThatHelpInTheShop() {
-        val climb = climbWith("7M 7P").opened()
+        val climb = climbWith("7M 7P").atShop()
 
-        assertEquals(0, climb.with(CharmDomain.CHICK).opened().lookPrice)
+        assertEquals(0, climb.with(CharmDomain.CHICK).atShop().lookPrice)
         assertTrue(climb.copy(buttons = 0).with(CharmDomain.MUG).canPay(15))
         assertTrue(!climb.copy(buttons = 0).with(CharmDomain.MUG).canPay(16))
         assertTrue(!climb.copy(buttons = 0).canPay(1))
@@ -343,14 +343,15 @@ class CharmsTest {
         assertEquals(
             1,
             after(CharmDomain.JUMBLE_SALE) {
-                opened().bought(CharmOfferDomain(CharmDomain.CANDLE)).sold(CharmDomain.CANDLE)
+                atShop().bought(CharmOfferDomain(CharmDomain.CANDLE)).sold(CharmDomain.CANDLE)
             }.first().grown,
         )
         assertEquals(9, after(CharmDomain.SODA, played).first().grown)
         assertEquals(95, after(CharmDomain.NOODLES) { swapped(hand.take(1)) }.first().grown)
+        assertEquals(85, after(CharmDomain.NOODLES) { swapped(hand.take(3)) }.first().grown)
         assertEquals(0, after(CharmDomain.TROUSERS, played).first().grown)
         assertEquals(1, after(CharmDomain.TROUSERS) { playedFirst(4).first }.first().grown)
-        assertEquals(1, after(CharmDomain.DISCO_BALL) { opened().lookedAgain() }.first().grown)
+        assertEquals(1, after(CharmDomain.DISCO_BALL) { atShop().lookedAgain() }.first().grown)
         assertEquals(
             1,
             after(CharmDomain.FORTUNE_COOKIE) {

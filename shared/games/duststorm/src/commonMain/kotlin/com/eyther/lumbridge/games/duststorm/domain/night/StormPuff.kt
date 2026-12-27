@@ -5,7 +5,7 @@ import com.eyther.lumbridge.games.duststorm.domain.model.StormWeaponDomain
 /**
  * Something that has done its work and is only seen.
  *
- * @param weapon what it came from, or null when somebody burst.
+ * @param weapon what it came from, or null when it was no weapon at all.
  * @param facing where it points, in radians.
  */
 class StormPuff internal constructor(

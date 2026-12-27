@@ -30,7 +30,8 @@ internal fun ClimbDomain.beaten(): ClimbDomain {
         hand = emptyList(),
         cardsMore = 0,
         rulesPassed = if (big) 0 else rulesPassed,
-        waiting = if (big) waiting - ShortcutDomain.BIG_PAY else waiting,
+        hasComplained = hasComplained && !big,
+        waiting = if (big) waiting - setOf(ShortcutDomain.BIG_PAY) else waiting,
         page = StairsPageDomain.Paid(pay),
     ).better(kind = playedHere.last(), levels = blue).withoutBroken()
     // There is new building work to be had on every floor.

@@ -42,6 +42,13 @@ internal object RunTuning {
     // A gap is never more than this part of what a full jump clears there.
     const val WIDEST_GAP = 0.84f
 
+    // Two this close together take one jump.
+    const val PAIR_BEATS = 1.5f
+
+    const val CHASES = 3
+    const val EASIER_CHANCE = 0.35f
+    const val GOLDEN_CHANCE = 0.3f
+
     const val LIVES = 3
     const val SAFE_AFTER = 1.9f
 

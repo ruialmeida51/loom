@@ -35,7 +35,7 @@ class TroubleTest {
     fun stickersComeOneAfterTheOther() {
         fun stickers(trouble: TroubleDomain) = (1..80).flatMap { seed ->
             val climb = newClimb(hero = HeroDomain.MOSS, seed = seed, trouble = trouble)
-            checkNotNull(climb.opened().shop).charms.flatMap { it.stickers }
+            checkNotNull(climb.atShop().shop).charms.flatMap { it.stickers }
         }.toSet()
         assertEquals(emptySet(), stickers(TroubleDomain.STEEP))
         assertEquals(setOf(StickerDomain.STUCK), stickers(TroubleDomain.STEEPER))
@@ -45,7 +45,7 @@ class TroubleTest {
     @Test
     fun aStuckCharmStaysAFadingOneGoesQuietAndARentedOneCosts() {
         val climb = climbWith("7M 7P")
-        fun with(sticker: StickerDomain) = climb.with(
+        fun with(sticker: StickerDomain) = climb.withCharm(
             CharmOfferDomain(charm = CharmDomain.WOODEN_SPOON, stickers = setOf(sticker)),
         )
         val stuck = StairsClimb(

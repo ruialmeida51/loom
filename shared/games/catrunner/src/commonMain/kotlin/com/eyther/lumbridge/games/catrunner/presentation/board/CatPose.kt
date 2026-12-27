@@ -3,7 +3,7 @@ package com.eyther.lumbridge.games.catrunner.presentation.board
 import com.eyther.lumbridge.games.catrunner.domain.model.CatDomain
 
 private const val POINTS_PER_FRAME = 13f
-private const val FRAMES = 8
+internal const val RUN_FRAMES = 8
 private const val NEARLY_STILL = 210f
 
 /** What the cat is doing, as far as there is a drawing for it. */
@@ -26,7 +26,7 @@ internal enum class CatPose {
         }
 
         /** Which part of a stride it is in at [x], so that its feet never slide. */
-        fun frameAt(x: Float): Int = (x / POINTS_PER_FRAME).toInt() % FRAMES
+        fun frameAt(x: Float): Int = (x / POINTS_PER_FRAME).toInt() % RUN_FRAMES
 
         private const val CROUCHES_FOR = 0.07f
     }

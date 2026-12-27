@@ -24,7 +24,6 @@ private const val FLASHES = 12
 private const val TRAIL_HOLDS = 0.7f
 private const val SHADOWS = 2
 private const val HURT_FOR = 0.45f
-private const val HALF_CAT = 24f
 private const val SOUND_UNDER = 0.5f
 
 // By then the cat is out of sight, behind the page that says how it went.
@@ -56,8 +55,8 @@ internal class RunScene(
     private val powers = PowerDrawing(pictures)
     private val loose = LooseDrawing(pictures)
     private val roofs = RoofDrawing(pictures, letters) { shouts().signs.getValue(run.place) }
-    private val obstacles = ObstacleDrawing(pictures)
     private val chase = ChaseDrawing(pictures)
+    private val obstacles = ObstacleDrawing(pictures = pictures, chase = chase)
     private val drawing = CatDrawing(sheet = pictures.things, runner = runner, worn = worn)
     private val gauges = RunGauges(pictures, letters, best)
     private val effects = RunEffects(run, pictures, roofs, camera, letters, shouts)

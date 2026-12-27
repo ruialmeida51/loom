@@ -70,6 +70,7 @@ private fun ClimbDomain.toSaved() = SavedClimb(
     cardsLost = cardsLost,
     cardsMore = cardsMore,
     rulesPassed = rulesPassed,
+    hasComplained = hasComplained,
     lastTreat = lastTreat?.name,
     bestHand = bestHand.toString(),
     endless = endless,

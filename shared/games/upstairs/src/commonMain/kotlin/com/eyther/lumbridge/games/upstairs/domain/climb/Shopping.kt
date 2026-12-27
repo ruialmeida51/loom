@@ -30,19 +30,19 @@ private val CharmOfferDomain.price: Int
         else -> charm.price + StairsTuning.price(finish)
     }
 
-fun ClimbDomain.price(offer: CharmOfferDomain): Int = onTable(offer.price)
+fun ClimbDomain.price(offer: CharmOfferDomain): Int = tablePrice(offer.price)
 
-val ClimbDomain.treatPrice: Int get() = onTable(StairsTuning.TREAT_PRICE)
+val ClimbDomain.treatPrice: Int get() = tablePrice(StairsTuning.TREAT_PRICE)
 
 val ClimbDomain.lessonPrice: Int
-    get() = if (bends(BendDomain.FREE_LESSONS)) 0 else onTable(StairsTuning.LESSON_PRICE)
+    get() = if (bends(BendDomain.FREE_LESSONS)) 0 else tablePrice(StairsTuning.LESSON_PRICE)
 
 fun ClimbDomain.price(parcel: ParcelDomain): Int {
     val isLesson = parcel.kind == ParcelKindDomain.LESSONS
     return if (isLesson && bends(BendDomain.FREE_LESSONS)) {
         0
     } else {
-        onTable(StairsTuning.price(parcel))
+        tablePrice(StairsTuning.price(parcel))
     }
 }
 
@@ -75,7 +75,7 @@ val ClimbDomain.lookPrice: Int
 fun ClimbDomain.canPay(price: Int): Boolean =
     price == 0 || buttons - price >= -amount(BendDomain.MAY_OWE)
 
-fun ClimbDomain.canBuy(offer: CharmOfferDomain): Boolean = hasPlace(offer) && canPay(price(offer))
+fun ClimbDomain.canBuy(offer: CharmOfferDomain): Boolean = canTake(offer) && canPay(price(offer))
 
 fun ClimbDomain.canBuy(treat: TreatDomain): Boolean =
     treat in shop?.treats.orEmpty() && treats.size < treatPlaces && canPay(treatPrice)
@@ -84,11 +84,11 @@ fun ClimbDomain.canBuy(treat: TreatDomain): Boolean =
 internal fun ClimbDomain.collected(pay: Int): ClimbDomain {
     val paid = copy(buttons = buttons + pay)
     val top = stair == StairsTuning.STAIRS && !endless
-    return if (top) paid.copy(page = StairsPageDomain.TopOfTheStairs) else paid.opened()
+    return if (top) paid.copy(page = StairsPageDomain.TopOfTheStairs) else paid.atShop()
 }
 
 /** Opens the shop after a stair, with everything on it that was promised on the way. */
-internal fun ClimbDomain.opened(): ClimbDomain {
+internal fun ClimbDomain.atShop(): ClimbDomain {
     val more = waiting.count { it == ShortcutDomain.MORE_ALTERATIONS }
     val stock = stock(looks = 0)
     val finished = waiting.count { it == ShortcutDomain.FINISHED_CHARM }
@@ -132,18 +132,18 @@ internal fun ClimbDomain.lookedAgain(): ClimbDomain {
 
 internal fun ClimbDomain.bought(offer: CharmOfferDomain): ClimbDomain =
     copy(buttons = buttons - price(offer))
-        .with(offer)
-        .onTable { it.copy(charms = it.charms - offer) }
+        .withCharm(offer)
+        .withShop { it.copy(charms = it.charms - offer) }
 
 internal fun ClimbDomain.bought(treat: TreatDomain): ClimbDomain = copy(
     buttons = buttons - treatPrice,
     treats = treats + treat,
-).onTable { it.copy(treats = it.treats - treat) }
+).withShop { it.copy(treats = it.treats - treat) }
 
 internal fun ClimbDomain.practised(kind: HandKindDomain): ClimbDomain =
     copy(buttons = buttons - lessonPrice)
         .better(kind = kind, levels = 1)
-        .onTable { it.copy(lessons = it.lessons - kind) }
+        .withShop { it.copy(lessons = it.lessons - kind) }
 
 internal fun ClimbDomain.sold(charm: CharmDomain): ClimbDomain {
     val owned = charms.first { it.charm == charm }
@@ -167,12 +167,12 @@ internal fun ClimbDomain.moved(charm: CharmDomain, places: Int): ClimbDomain {
 internal fun ClimbDomain.wentUp(): ClimbDomain =
     copy(stair = stair + 1, page = StairsPageDomain.Choosing)
 
-internal fun ClimbDomain.onTable(change: (shop: ShopDomain) -> ShopDomain): ClimbDomain {
+internal fun ClimbDomain.withShop(change: (shop: ShopDomain) -> ShopDomain): ClimbDomain {
     val open = shop ?: return this
     return copy(page = StairsPageDomain.Shop(change(open)))
 }
 
-private fun ClimbDomain.onTable(price: Int): Int =
+private fun ClimbDomain.tablePrice(price: Int): Int =
     if (shop?.isFree == true) 0 else reduced(price)
 
 private fun ClimbDomain.stock(looks: Int): ShopDomain {
@@ -182,7 +182,7 @@ private fun ClimbDomain.stock(looks: Int): ShopDomain {
         charms = anyOffers(dice = dice, count = StairsTuning.CHARMS_FOR_SALE + table),
         treats = dice.shuffle(OrdinaryTreats).take(StairsTuning.TREATS_FOR_SALE),
         lessons = dice.shuffle(HandKindDomain.entries)
-            .filter { !it.secret || it in played }
+            .filter(::canPractise)
             .take(StairsTuning.LESSONS_FOR_SALE),
         parcels = anyParcels(),
         looks = looks,

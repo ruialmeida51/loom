@@ -56,16 +56,24 @@ internal fun SavedStairs.toDomain(): StairsSaveDomain = StairsSaveDomain(
             DailyClimbDomain(day = LocalDate.parse(day), stairs = todaysStairs)
         },
         trouble = named<TroubleDomain>(trouble) ?: TroubleDomain.NONE,
-        tops = tops.entries.mapNotNull { (hero, trouble) ->
-            val climber = named<HeroDomain>(hero)
-            val most = named<TroubleDomain>(trouble)
-            if (climber == null || most == null) null else climber to most
-        }.toMap(),
+        tops = beaten(),
         bySuit = bySuit,
         quick = quick,
     ),
     climb = climbNow?.toDomain(),
 )
+
+// The first version only counted wins, so they go to whoever is chosen now.
+private fun SavedStairs.beaten(): Map<HeroDomain, TroubleDomain> {
+    val chosen = named<HeroDomain>(hero)
+    val wins = goals.byName<GoalDomain>()[GoalDomain.CLIMBS_WON] ?: 0
+    if (tops.isEmpty() && wins > 0 && chosen != null) return mapOf(chosen to TroubleDomain.NONE)
+    return tops.entries.mapNotNull { (hero, trouble) ->
+        val climber = named<HeroDomain>(hero)
+        val most = named<TroubleDomain>(trouble)
+        if (climber == null || most == null) null else climber to most
+    }.toMap()
+}
 
 // A climb this version cannot make whole is left out. Its records are kept.
 private fun SavedClimb.toDomain(): ClimbDomain? {
@@ -105,6 +113,7 @@ private fun SavedClimb.toDomain(): ClimbDomain? {
         cardsLost = cardsLost,
         cardsMore = cardsMore,
         rulesPassed = rulesPassed,
+        hasComplained = hasComplained,
         lastTreat = named<TreatDomain>(lastTreat),
         bestHand = number(bestHand),
         endless = endless,

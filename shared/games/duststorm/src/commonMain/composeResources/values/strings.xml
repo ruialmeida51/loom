@@ -344,6 +344,7 @@
     <string name="wild">Wild night</string>
     <string name="wild_text">They are 25% quicker. Buttons pay half as much again.</string>
     <string name="room_pays">%1$s. Your longest: %2$s</string>
+    <string name="room_dawned">%1$s · %2$s</string>
     <string name="room_worth">Buttons ×%1$s</string>
     <string name="dawned">Seen the dawn</string>
     <plurals name="swap_left">

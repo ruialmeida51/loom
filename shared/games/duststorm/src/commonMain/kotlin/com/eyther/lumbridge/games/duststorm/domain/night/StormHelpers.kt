@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.duststorm.domain.night
 
 import com.eyther.lumbridge.games.common.domain.chance.Dice
+import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.StormWeaponTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormArmDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormLootDomain
@@ -27,7 +28,7 @@ private const val ROBOT_LOST = 330f
 private const val ROBOT_TIP = 0.02f
 
 /** What keeps the hero company all the time: ducks, robots, beams of light and spilt coffee. */
-internal class StormCompany(
+internal class StormHelpers(
     private val field: StormField,
     private val dice: Dice,
     private val onHurt: StormHit,
@@ -47,6 +48,7 @@ internal class StormCompany(
 
     /** Coffee, somewhere near. Espresso finds its own way back to whoever spilt it. */
     fun spill(arm: StormArmDomain, reach: Float, harm: Float) {
+        if (field.pools.size >= StormTuning.MOST_POOLS) field.pools.removeFirst()
         val angle = dice.roll() * TURN
         val away = dice.between(from = 30f, to = 135f)
         field.pools += StormPool(

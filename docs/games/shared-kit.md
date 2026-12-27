@@ -43,7 +43,7 @@ The keys are older than the names and stay, because saves use them.
 - Button Box, Sock Match and Quiet Colours stay calm. Things in them may look unimpressed, but nobody shouts.
 
 ## Battery
-A frame that is drawn costs battery, so a board only asks for the ones it needs. `GameBoard` draws at most sixty a second on any phone, and none while `running` is false or the app is away.
+A frame that is drawn costs battery, so a board only asks for the ones it needs. `GameBoard` draws sixty a second, or the next number up that a faster screen can show evenly (ninety on a screen of ninety), and none while `running` is false or the app is away.
 - A scene says in `restsFor` how long nothing will move: nothing at all (`Duration.INFINITE`), a while (the hint in Button Box comes after six seconds) or only decoration (`GameScene.DRIFT`, thirty frames a second). A finger, or a change of any Compose state read there, wakes it at once. Read what comes from outside before anything else in it.
 - Decoration outside a board (a breathing guard) moves with `rememberDriftSeconds`, not with an infinite transition.
 - `StillPicture` paints a backdrop once and copies it after that. Brushes, paths and measured text are kept, never made again for every frame.
@@ -52,7 +52,7 @@ A frame that is drawn costs battery, so a board only asks for the ones it needs.
 ## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
 - No fail, only slower: Quiet Colours, Sock Match.
 - Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
-- Losable, never wasted: Up the Stairs (somebody sensible gets to the top about once in three climbs, and every loss unlocks something), Dust Storm (something permanent after every night).
+- Losable, never wasted: Up the Stairs (somebody sensible gets to the top a little under half the time, and every loss unlocks something), Dust Storm (something permanent after every night).
 - Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
 - Never: refilling lives, near-miss tricks, countdowns, spikes.
 - Difficulty numbers live in one file per game; bots assert the ranges in tests.

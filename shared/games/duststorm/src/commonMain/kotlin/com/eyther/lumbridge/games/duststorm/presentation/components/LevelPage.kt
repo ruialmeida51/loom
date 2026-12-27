@@ -55,7 +55,12 @@ internal fun LevelPage(
                     onClick = { refusing = false },
                 )
             } else {
-                OtherPicks(tonight = tonight, onSwap = onSwap, onRefuse = { refusing = true })
+                OtherPicks(
+                    swaps = tonight.swaps,
+                    refusals = if (picks.any { it.canBeRefused }) tonight.refusals else 0,
+                    onSwap = onSwap,
+                    onRefuse = { refusing = true },
+                )
                 LoomSecondaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.skip),
@@ -65,9 +70,7 @@ internal fun LevelPage(
         },
     ) {
         for (pick in picks) {
-            // Everybody wants a biscuit sooner or later.
-            val lasts = pick is StormPickDomain.Weapon || pick is StormPickDomain.Item
-            if (refusing && !lasts) continue
+            if (refusing && !pick.canBeRefused) continue
             PickRow(
                 modifier = Modifier.testTag("storm_pick"),
                 pick = pick,
@@ -80,27 +83,32 @@ internal fun LevelPage(
 }
 
 @Composable
-private fun OtherPicks(tonight: StormNightDomain, onSwap: () -> Unit, onRefuse: () -> Unit) {
-    if (tonight.swaps == 0 && tonight.refusals == 0) return
+private fun OtherPicks(
+    swaps: Int,
+    refusals: Int,
+    onSwap: () -> Unit,
+    onRefuse: () -> Unit,
+) {
+    if (swaps == 0 && refusals == 0) return
     Row(horizontalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        if (tonight.swaps > 0) {
+        if (swaps > 0) {
             LoomSecondaryButton(
                 modifier = Modifier.weight(1f),
                 text = pluralStringResource(
                     Res.plurals.swap_left,
-                    tonight.swaps,
-                    tonight.swaps,
+                    swaps,
+                    swaps,
                 ),
                 onClick = onSwap,
             )
         }
-        if (tonight.refusals > 0) {
+        if (refusals > 0) {
             LoomSecondaryButton(
                 modifier = Modifier.weight(1f).testTag("storm_refuse"),
                 text = pluralStringResource(
                     Res.plurals.never_left,
-                    tonight.refusals,
-                    tonight.refusals,
+                    refusals,
+                    refusals,
                 ),
                 onClick = onRefuse,
             )

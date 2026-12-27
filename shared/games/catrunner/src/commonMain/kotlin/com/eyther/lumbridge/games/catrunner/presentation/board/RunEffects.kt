@@ -24,7 +24,7 @@ private const val PIGEON_LEAVES = 1.2f
 private const val NAMED_FOR = 1.1f
 private const val HIT_JOLT = 5f
 private const val LOWEST_WORDS = 660f
-private const val HALF_CAT = 24f
+internal const val HALF_CAT = 24f
 private const val DUST_LASTS = 0.24f
 private const val DUST_FRAMES = 3
 private const val FLAPS = 12f
@@ -47,8 +47,8 @@ internal class RunEffects(
     private val bits = PixelBits()
     private val words = FloatingWords(letters = letters, outline = OutlineColour)
     private val flung = FlungThings(pictures)
-    private val leaving = mutableListOf<Leaving>()
-    private val dust = mutableListOf<Leaving>()
+    private val leaving = mutableListOf<Trace>()
+    private val dust = mutableListOf<Trace>()
     private var seconds = 0f
     private var mistakes = 0
     private var namedAt = 0f
@@ -77,15 +77,15 @@ internal class RunEffects(
     fun show(news: RunNewsDomain) {
         val feet = Offset(x = run.cat.x, y = run.cat.y)
         when (news) {
-            is RunNewsDomain.JumpedAgain -> dust += Leaving(feet)
-            is RunNewsDomain.Landed -> dust += Leaving(feet)
+            is RunNewsDomain.JumpedAgain -> dust += Trace(feet)
+            is RunNewsDomain.Landed -> dust += Trace(feet)
             is RunNewsDomain.Bounced -> {
                 roofs.give(awning = run.roofs.under(feet.x), seconds = run.seconds)
-                dust += Leaving(feet)
+                dust += Trace(feet)
             }
             is RunNewsDomain.FishCaught -> showFish(news)
             is RunNewsDomain.Smashed -> showSmashed(news)
-            is RunNewsDomain.PigeonLeft -> leaving += Leaving(Offset(x = news.x, y = news.y))
+            is RunNewsDomain.PigeonLeft -> leaving += Trace(Offset(x = news.x, y = news.y))
             is RunNewsDomain.PigeonLandedOn -> showPigeon(news)
             is RunNewsDomain.CloseShave -> praise(
                 text = shouts().closeShave,
@@ -134,7 +134,7 @@ internal class RunEffects(
 
     private fun showPigeon(news: RunNewsDomain.PigeonLandedOn) {
         val at = Offset(x = news.x, y = news.y)
-        leaving += Leaving(at)
+        leaving += Trace(at)
         bits.burst(at = at - Offset(x = 0f, y = 14f), count = 14, colours = Feathers, speed = 150f)
         praise(text = shouts().pigeon, at = at, colour = Color.White)
     }
@@ -224,12 +224,12 @@ internal class RunEffects(
         size = size,
     )
 
-    private fun DrawScope.drawDust(cloud: Leaving) = with(pictures) {
+    private fun DrawScope.drawDust(cloud: Trace) = with(pictures) {
         val frame = (cloud.goneFor / DUST_LASTS * DUST_FRAMES).toInt().coerceAtMost(DUST_FRAMES - 1)
         draw(name = "dust_$frame", at = camera.spot(x = cloud.from.x, y = cloud.from.y))
     }
 
-    private fun DrawScope.drawLeaving(pigeon: Leaving) = with(pictures) {
+    private fun DrawScope.drawLeaving(pigeon: Trace) = with(pictures) {
         val gone = Offset(x = pigeon.goneFor * 120, y = -pigeon.goneFor * 300)
         val at = pigeon.from + gone
         val flaps = (pigeon.goneFor * FLAPS).toInt() % 2
@@ -239,7 +239,8 @@ internal class RunEffects(
         )
     }
 
-    private class Leaving(val from: Offset, var goneFor: Float = 0f)
+    // Something that is left behind, or on its way out.
+    private class Trace(val from: Offset, var goneFor: Float = 0f)
 }
 
 private val ObstacleKindDomain.spriteName: String

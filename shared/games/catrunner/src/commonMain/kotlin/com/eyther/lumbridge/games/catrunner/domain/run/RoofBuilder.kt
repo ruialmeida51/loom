@@ -17,7 +17,6 @@ private const val FIRST_FISH_AT = 330f
 private const val FIRST_FISH = 8
 private const val HIGHEST = -96f
 private const val LOWEST = 42f
-private const val GOLDEN_CHANCE = 0.3f
 
 /** Builds the way one roof at a time. The same seed builds the same way. */
 internal class RoofBuilder(seed: Int, place: PlaceDomain) {
@@ -43,24 +42,23 @@ internal class RoofBuilder(seed: Int, place: PlaceDomain) {
         val built = furnisher.furnished(
             roof = roof,
             marks = plan.marks,
-            speed = pace(roof, speed),
+            speed = pace(roof.kind, speed),
         )
         return built.copy(loose = overGap(last = last, roof = roof, speed = speed) + built.loose)
     }
 
-    private fun pace(roof: RoofDomain, speed: Float): Float =
-        if (roof.kind == RoofKindDomain.ICE) speed * (1 + PlaceTuning.ICE_FASTER) else speed
+    private fun pace(kind: RoofKindDomain, speed: Float): Float =
+        if (kind == RoofKindDomain.ICE) speed * (1 + PlaceTuning.ICE_FASTER) else speed
 
     private fun placed(last: RoofDomain, plan: RoofPlan, speed: Float): RoofDomain {
         val kind = plan.kind
         val sways = if (kind == RoofKindDomain.LIFT) PlaceTuning.LIFT_SWAYS else 0f
         val y = (last.y - plan.step * RunTuning.ROOF_STEP).coerceIn(HIGHEST, LOWEST)
-        val ice = if (kind == RoofKindDomain.ICE) 1 + PlaceTuning.ICE_FASTER else 1f
         val width = when (kind) {
             RoofKindDomain.AWNING -> PlaceTuning.AWNING_WIDTH
             RoofKindDomain.LIFT ->
                 maxOf(speed * PlaceTuning.LIFT_LASTS, PlaceTuning.SHORTEST_LIFT)
-            else -> plan.marks.length * RunTuning.BEAT * speed * ice
+            else -> plan.marks.length * RunTuning.BEAT * pace(kind, speed)
         }
         val gap = if (last.kind == RoofKindDomain.AWNING) {
             afterAwning(kind = kind, speed = speed)
@@ -68,7 +66,7 @@ internal class RoofBuilder(seed: Int, place: PlaceDomain) {
             // Both ends of a gap can be at their worst at the same time.
             val rise = last.y - y + last.sways + sways
             val most = fullJump(speed = speed, rise = rise) * RunTuning.WIDEST_GAP
-            (plan.gap * RunTuning.BEAT * pace(last, speed))
+            (plan.gap * RunTuning.BEAT * pace(last.kind, speed))
                 .coerceIn(RunTuning.NARROWEST_GAP, maxOf(most, RunTuning.NARROWEST_GAP))
         }
         return RoofDomain(
@@ -103,7 +101,8 @@ internal class RoofBuilder(seed: Int, place: PlaceDomain) {
         }
         val trail = FishTrails.acrossGap(from = last, to = roof, start = start, speed = speed)
         val special = roof.kind != RoofKindDomain.ROOF || last.kind != RoofKindDomain.ROOF
-        if (!dice.chance(if (special) GOLDEN_CHANCE * 2 else GOLDEN_CHANCE)) return trail
+        val golden = if (special) RunTuning.GOLDEN_CHANCE * 2 else RunTuning.GOLDEN_CHANCE
+        if (!dice.chance(golden)) return trail
         return trail + FishTrails.goldenAcrossGap(
             from = last,
             to = roof,

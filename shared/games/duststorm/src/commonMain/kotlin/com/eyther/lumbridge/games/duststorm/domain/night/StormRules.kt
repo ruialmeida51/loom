@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.duststorm.domain.night
 
+import com.eyther.lumbridge.games.duststorm.domain.StormTuning
 import com.eyther.lumbridge.games.duststorm.domain.model.StormHeroDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormIdeaDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormItemDomain
@@ -80,7 +81,7 @@ class StormRules(
             (1 + night.item(StormItemDomain.COFFEE) * 0.12f) *
             (1 + calls * 0.1f)
     val buttonWorth: Float
-        get() = night.room.pay * (if (night.wild) WILD_PAY else 1f) *
+        get() = StormTuning.worth(night) *
             (1 + upgrade(StormUpgradeDomain.GREED) * 0.1f) *
             (1 + night.item(StormItemDomain.PIGGY_BANK) * 0.2f) *
             (if (night.hero == StormHeroDomain.LANDLORD) 1.3f else 1f) *
@@ -100,8 +101,4 @@ class StormRules(
 
     private fun factor(idea: StormIdeaDomain, factor: Float): Float =
         if (idea in night.ideas) factor else 1f
-
-    companion object {
-        const val WILD_PAY = 1.5f
-    }
 }
