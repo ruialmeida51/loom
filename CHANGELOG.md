@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.44] - 2026-12-28
+
 - Button Box has longer drawers, two bosses and a sewing shop to bring back to life. Hints only show when you ask.
 - Sock Match has trick socks, short lines to beat and twelve odd socks to find. The winning tune plays less often.
 
