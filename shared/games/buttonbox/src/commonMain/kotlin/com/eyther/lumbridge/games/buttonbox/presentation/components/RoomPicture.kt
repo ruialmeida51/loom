@@ -18,10 +18,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.eyther.lumbridge.games.buttonbox.domain.model.RoomDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ShopPieceDomain
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
-import com.eyther.lumbridge.games.buttonbox.generated.resources.shop
 import com.eyther.lumbridge.games.buttonbox.presentation.board.PIXEL
+import com.eyther.lumbridge.games.buttonbox.presentation.text.backText
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
@@ -37,17 +38,18 @@ private val Night = Color(0xFF221842)
 private val ShopArea = PlayArea(top = 0f, bottom = 260f)
 
 /**
- * Aunt Odile's shop with everything it has got back.
+ * One of Aunt Odile's rooms with everything it has got back.
  *
  * @param arriving the one of [back] that is only just coming, if any is.
  */
 @Composable
-internal fun ShopPicture(
+internal fun RoomPicture(
+    room: RoomDomain,
     back: List<ShopPieceDomain>,
     modifier: Modifier = Modifier,
     arriving: ShopPieceDomain? = null,
 ) {
-    val sprites = rememberPixelSheet(file = SHOP_SPRITES, read = Res::readBytes)
+    val sprites = rememberPixelSheet(file = room.sheet, read = Res::readBytes)
     val arrival = remember(arriving) { Animatable(if (arriving == null) 1f else 0f) }
     LaunchedEffect(arrival, sprites) {
         if (sprites != null && arriving != null) {
@@ -57,7 +59,8 @@ internal fun ShopPicture(
             )
         }
     }
-    val label = stringResource(Res.string.shop, back.size, ShopPieceDomain.entries.size)
+    val pieces = remember(room) { ShopOrder.filter { it.room == room } }
+    val label = stringResource(room.backText, pieces.count { it in back }, pieces.size)
     Box(
         modifier
             .fillMaxWidth()
@@ -67,7 +70,7 @@ internal fun ShopPicture(
     ) {
         if (sprites == null) return@Box
         BoardPicture(modifier = Modifier.fillMaxSize(), playArea = ShopArea) { area ->
-            drawShop(area = area, sprites = sprites) { piece ->
+            drawRoom(area = area, sprites = sprites, room = room, pieces = pieces) { piece ->
                 when (piece) {
                     arriving -> arrival.value
                     in back -> 1f
@@ -79,18 +82,20 @@ internal fun ShopPicture(
 }
 
 /** @param presence of each thing: 0 while it is gone, 1 once it is back. */
-private fun DrawScope.drawShop(
+private fun DrawScope.drawRoom(
     area: Rect,
     sprites: PixelSheet,
+    room: RoomDomain,
+    pieces: List<ShopPieceDomain>,
     presence: (piece: ShopPieceDomain) -> Float,
 ) {
     drawThing(sprites = sprites, name = ROOM, alpha = 1f)
-    for (piece in ShopOrder) {
+    for (piece in pieces) {
         val here = presence(piece)
         piece.oldSprite?.let { old -> drawThing(sprites = sprites, name = old, alpha = 1 - here) }
         drawThing(sprites = sprites, name = piece.sprite, alpha = here)
     }
-    val light = presence(ShopPieceDomain.LAMP)
+    val light = presence(room.light)
     drawThing(sprites = sprites, name = GLOW, alpha = light)
     drawRect(
         color = Night,

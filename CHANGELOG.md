@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - How people pay you is now a list: several IBANs or numbers, anything you want to write, a name for each and your favourite on top.
-- Button Box has longer drawers, two bosses and a sewing shop to bring back to life. Hints only show when you ask.
+- Button Box has longer drawers, two bosses, and a shop and a workroom to bring back to life. Hints only show when you ask.
 - Sock Match has trick socks, short lines to beat and twelve odd socks to find. The winning tune plays less often.
 
 ## [4.0.41] - 2026-12-27
