@@ -71,9 +71,9 @@ class ExpenseReceiptCaptureTest {
             runCurrent()
             assertEquals(1, fixture.saveCalls, "Photo retry must not repeat the financial write")
             assertEquals(2, fixture.receipts.saveCalls)
-            assertEquals(
-                ExpenseFormScreenViewModelContract.RedirectTo.Saved,
-                model.state.value.redirectTo,
+            assertTrue(
+                model.state.value.redirectTo is
+                    ExpenseFormScreenViewModelContract.RedirectTo.Saved,
             )
             assertFalse(model.state.value.receiptPending)
         } finally {
@@ -106,9 +106,9 @@ class ExpenseReceiptCaptureTest {
             model.onKeepExpense()
             runCurrent()
             assertEquals(1, fixture.saveCalls)
-            assertEquals(
-                ExpenseFormScreenViewModelContract.RedirectTo.Saved,
-                model.state.value.redirectTo,
+            assertTrue(
+                model.state.value.redirectTo is
+                    ExpenseFormScreenViewModelContract.RedirectTo.Saved,
             )
             assertNull(model.state.value.receiptPhoto)
         } finally {

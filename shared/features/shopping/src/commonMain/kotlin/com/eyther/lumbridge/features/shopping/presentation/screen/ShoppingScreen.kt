@@ -93,6 +93,7 @@ private val CardInset = 8.dp
 fun ShoppingScreen(
     viewModel: ShoppingScreenViewModelContract,
     accountAction: @Composable () -> Unit,
+    onScanReceipt: () -> Unit,
 ) {
     val state by viewModel.state.platformCollectAsStateOnStart()
     val share = rememberTextSharer()
@@ -123,6 +124,7 @@ fun ShoppingScreen(
     ) {
         InnerShoppingScreen(
             accountAction = accountAction,
+            onScanReceipt = onScanReceipt,
             lists = state.activeLists,
             selectedListId = state.selectedList?.id.orEmpty(),
             shownList = state.shownList,
@@ -226,6 +228,7 @@ fun ShoppingScreen(
 @Composable
 private fun InnerShoppingScreen(
     accountAction: @Composable () -> Unit,
+    onScanReceipt: () -> Unit,
     lists: ImmutableList<ShoppingListDomain>,
     selectedListId: String,
     shownList: ShoppingListDomain?,
@@ -330,6 +333,7 @@ private fun InnerShoppingScreen(
                 onManage = onShowLists,
                 onCreate = onCreateList,
                 onFavorites = onShowFavorites,
+                onScanReceipt = onScanReceipt,
                 onShare = onShare,
                 onEdit = onEditList,
                 onArchive = onArchiveList,

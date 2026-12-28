@@ -40,6 +40,10 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import com.eyther.lumbridge.features.household.domain.model.HouseholdDomain
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersUseCase
+import com.eyther.lumbridge.features.receipts.domain.usecase.FindBoughtItemsUseCase
+import com.eyther.lumbridge.features.receipts.domain.usecase.ReadReceiptUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.GetShoppingStreamUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.TickShoppingItemsUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +53,8 @@ import kotlinx.datetime.LocalDate
 
 class ExpenseFormFixture {
     val receipts = ReceiptFixtureDataSource()
+    val reader = ReceiptReaderFixtureDataSource()
+    val shopping = ShoppingFixtureDataSource()
     var saveCalls = 0
 
     val context =
@@ -252,6 +258,7 @@ class ExpenseFormFixture {
     fun viewModel(
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
         expenseId: String? = null,
+        scans: Boolean = false,
     ): ExpenseFormScreenViewModel =
         ExpenseFormScreenViewModel(
             getExpenseReceiptUseCase =
@@ -263,7 +270,15 @@ class ExpenseFormFixture {
             params = ExpenseFormScreenViewModelContract.Params(
                 accountId = account.id,
                 expenseId = expenseId,
+                scans = scans,
             ),
+            readReceiptUseCase = ReadReceiptUseCase(receiptReaderDataSource = reader),
+            findBoughtItemsUseCase =
+                FindBoughtItemsUseCase(
+                    getShoppingStreamUseCase =
+                        GetShoppingStreamUseCase(shoppingDataSource = shopping),
+                ),
+            tickShoppingItemsUseCase = TickShoppingItemsUseCase(shoppingDataSource = shopping),
             getExpenseFormUseCase =
                 GetExpenseFormUseCase(
                     expenseAccountDataSource = accounts,

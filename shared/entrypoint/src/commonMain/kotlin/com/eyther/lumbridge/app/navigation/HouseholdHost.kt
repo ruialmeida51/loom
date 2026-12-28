@@ -33,7 +33,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eyther.lumbridge.app.navigation.model.HouseholdDestination
 import com.eyther.lumbridge.app.navigation.model.HouseholdTab
-import com.eyther.lumbridge.app.navigation.page.ShoppingPage
 import com.eyther.lumbridge.app.navigation.page.TasksPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -178,9 +177,11 @@ fun HouseholdHost(
                             onInvite = { navigator.navigateTo(HouseholdDestination.More) },
                         )
                     HouseholdDestination.Shopping ->
-                        ShoppingPage(
+                        ShoppingHost(
+                            context = context,
                             accountAction = accountAction,
-                            onShown = { showTabs = true },
+                            onRootChanged = { showTabs = it },
+                            onSavedExpense = hostViewModel::onOpenSavedExpense,
                         )
                     HouseholdDestination.Balances ->
                         BalancesHost(

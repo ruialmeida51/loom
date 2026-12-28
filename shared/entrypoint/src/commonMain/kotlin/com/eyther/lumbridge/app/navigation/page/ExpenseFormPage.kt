@@ -28,8 +28,9 @@ internal fun ExpenseFormPage(
     accountId: String,
     expenseId: String?,
     recurring: Boolean = false,
+    scans: Boolean = false,
     onBack: () -> Unit,
-    onSaved: () -> Unit,
+    onSaved: (amount: String?, ticked: Int) -> Unit,
     onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onViewReceipt: () -> Unit = {},
     contentRevision: Int = 0,
@@ -41,6 +42,7 @@ internal fun ExpenseFormPage(
                 accountId = accountId,
                 expenseId = expenseId,
                 recurring = recurring,
+                scans = scans,
             ),
         )
     }
@@ -72,6 +74,9 @@ internal fun ExpenseFormPage(
                     controller.showBottomSheet(ExpenseFormSheets.Split(amountMinor = amount))
                 },
                 onChooseDate = { controller.showBottomSheet(ExpenseFormSheets.Date) },
+                onViewBoughtItems = {
+                    controller.showBottomSheet(ExpenseFormSheets.BoughtItems)
+                },
             )
         }
     }

@@ -30,6 +30,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitMethodDom
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.MoneyDomain
 import com.eyther.lumbridge.features.expenses.domain.model.OriginalAmountDomain
+import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExchangeRateUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseFormUseCase
 import com.eyther.lumbridge.features.expenses.domain.usecase.GetExpenseReceiptUseCase
@@ -40,14 +41,19 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.people_left
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
+import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.receipts.domain.usecase.FindBoughtItemsUseCase
+import com.eyther.lumbridge.features.receipts.domain.usecase.ReadReceiptUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.TickShoppingItemsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
@@ -59,6 +65,9 @@ class ExpenseFormScreenViewModel(
     private val getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
     private val prepareReceiptPhotoUseCase: PrepareReceiptPhotoUseCase,
     private val saveExpenseReceiptUseCase: SaveExpenseReceiptUseCase,
+    private val readReceiptUseCase: ReadReceiptUseCase,
+    private val findBoughtItemsUseCase: FindBoughtItemsUseCase,
+    private val tickShoppingItemsUseCase: TickShoppingItemsUseCase,
     private val params: ExpenseFormScreenViewModelContract.Params,
     private val getExpenseFormUseCase: GetExpenseFormUseCase,
     private val getExpenseUseCase: GetExpenseUseCase,
@@ -99,6 +108,13 @@ class ExpenseFormScreenViewModel(
             get() = hasPhoto || pickerOpen
     }
 
+    private data class ScannedInput(
+        val title: String,
+        val amount: String,
+        val day: LocalDate,
+        val category: ExpenseCategoryDomain,
+    )
+
     private val inputState = MutableStateFlow(
         InnerInputState(
             accountId = params.accountId,
@@ -133,6 +149,12 @@ class ExpenseFormScreenViewModel(
     // Only the newest currency and account wait for a rate.
     private var rateJob: Job? = null
 
+    // Preparing the photo and reading it, which Cancel stops.
+    private var receiptJob: Job? = null
+
+    // What the last receipt filled in. The next one may replace that, but nothing typed.
+    private var scannedInput: ScannedInput? = null
+
     // Its first fields are there while its people load.
     private val startsEmpty: Boolean = lookUpId == null
 
@@ -155,7 +177,11 @@ class ExpenseFormScreenViewModel(
             receiptLoading = lookUpId != null,
             receiptReady = lookUpId == null,
             opensAtOnce = startsEmpty,
-            redirectTo = if (savedDraft.wasSaved) RedirectTo.Saved else null,
+            redirectTo = when {
+                savedDraft.wasSaved -> RedirectTo.Saved(amount = null, ticked = 0)
+                params.scans && !savedDraft.isRestored -> RedirectTo.TakeReceiptPhoto
+                else -> null
+            },
         ),
     )
         .observeWith(viewModelScope) { state ->
@@ -215,28 +241,123 @@ class ExpenseFormScreenViewModel(
                 receiptPreparing = true,
                 receiptError = oldState.receiptLoadError,
                 photoNotKept = false,
+                scan = if (oldState.editing) {
+                    null
+                } else {
+                    (oldState.scan ?: ReceiptScanUi()).copy(reading = true)
+                },
             )
         }
-        launch {
-            val result = prepareReceiptPhotoUseCase(bytes = bytes)
-            if (result is AppResult.Failure)
-                rememberPhoto(
-                    chosen = state.value.receiptPhoto != null || !state.value.readyForInput,
-                )
-            mutableState.update { oldState ->
-                when (result) {
-                    is AppResult.Success ->
+        receiptJob = launch {
+            when (val result = prepareReceiptPhotoUseCase(bytes = bytes)) {
+                is AppResult.Success -> {
+                    mutableState.update { oldState ->
                         oldState.copy(
                             receiptPhoto = result.value,
-                            receiptPreparing = false,
                         )
-                    is AppResult.Failure ->
+                    }
+                    if (!state.value.editing) readReceipt(photo = result.value)
+                }
+                is AppResult.Failure -> {
+                    rememberPhoto(
+                        chosen = state.value.receiptPhoto != null || !state.value.readyForInput,
+                    )
+                    mutableState.update { oldState ->
                         oldState.copy(
-                            receiptPreparing = false,
                             receiptError = result.error.toExpensesTextResource(),
+                            scan = if (oldState.receiptPhoto == null) {
+                                null
+                            } else {
+                                oldState.scan?.copy(
+                                    reading = false,
+                                )
+                            },
                         )
+                    }
                 }
             }
+            mutableState.update { oldState ->
+                oldState.copy(
+                    receiptPreparing = false,
+                )
+            }
+        }
+    }
+
+    /** Fills in what the photo says. Whatever it doesn't say is typed as always. */
+    private suspend fun readReceipt(photo: ReceiptPhotoDomain) {
+        val today = today(context.timeZone)
+        val receipt = readReceiptUseCase(photo = photo.data, today = today).getOrNull()
+        val items = findBoughtItemsUseCase(rows = receipt?.items.orEmpty()).getOrNull().orEmpty()
+        // The reading may be done before what was kept is back on the form.
+        state.first { it.readyForInput }
+        val scanned = ScannedInput(
+            title = receipt?.shop.orEmpty(),
+            amount = receipt?.totalMinor
+                ?.let { MoneyDomain(minorUnits = it, currency = state.value.currency).inputText() }
+                .orEmpty(),
+            day = receipt?.day ?: today,
+            category = if (receipt?.groceries == true || items.any { it.sure }) {
+                ExpenseCategoryDomain.GROCERIES
+            } else {
+                ExpenseCategoryDomain.OTHER
+            },
+        )
+        fillIn(scanned = scanned, today = today)
+        mutableState.update { oldState ->
+            oldState.copy(
+                scan = oldState.scan?.copy(
+                    reading = false,
+                    totalMissing = receipt?.totalMinor == null,
+                    items = items,
+                    tickedIds = items.filter { it.sure }.map { it.item.id }.toSet(),
+                ),
+            )
+        }
+    }
+
+    /** Only goes over what is empty or what the receipt before this one said. */
+    private fun fillIn(scanned: ScannedInput, today: LocalDate) {
+        val before = scannedInput
+        inputState.update { oldState ->
+            val freeTitle = oldState.title.isBlank() || oldState.title == before?.title
+            val freeAmount = oldState.amount.isBlank() || oldState.amount == before?.amount
+            val freeDay = oldState.occurredOn == today || oldState.occurredOn == before?.day
+            val freeCategory = oldState.category == ExpenseCategoryDomain.OTHER ||
+                oldState.category == before?.category
+            oldState.copy(
+                title = if (freeTitle) scanned.title else oldState.title,
+                amount = if (freeAmount) scanned.amount else oldState.amount,
+                occurredOn = if (freeDay) scanned.day else oldState.occurredOn,
+                category = if (freeCategory) scanned.category else oldState.category,
+            )
+        }
+        scannedInput = scanned
+    }
+
+    override fun onBoughtItemToggled(id: String) {
+        logManager.debug(TAG, "📝 onBoughtItemToggled(id($id))")
+
+        if (state.value.receiptPending || state.value.busy) return
+        mutableState.update { oldState ->
+            oldState.copy(
+                scan = oldState.scan?.toggled(id = id),
+            )
+        }
+    }
+
+    override fun onKeepsPhotoChanged(value: Boolean) {
+        logManager.debug(TAG, "📝 onKeepsPhotoChanged(value($value))")
+
+        if (state.value.receiptPending || state.value.busy) return
+        // One that isn't kept is not missed either when Android closes the app.
+        rememberPhoto(chosen = value)
+        mutableState.update { oldState ->
+            oldState.copy(
+                scan = oldState.scan?.copy(
+                    keepsPhoto = value,
+                ),
+            )
         }
     }
 
@@ -255,10 +376,13 @@ class ExpenseFormScreenViewModel(
         logManager.debug(TAG, "📝 onReceiptDiscarded()")
 
         if (state.value.busy || state.value.receiptPending) return
+        receiptJob?.cancel()
         rememberPhoto(chosen = false)
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPhoto = null,
+                receiptPreparing = false,
+                scan = null,
                 receiptError = oldState.receiptLoadError,
             )
         }
@@ -290,7 +414,7 @@ class ExpenseFormScreenViewModel(
             oldState.copy(
                 receiptPending = false,
                 receiptPhoto = null,
-                redirectTo = RedirectTo.Saved,
+                redirectTo = RedirectTo.Saved(amount = oldState.saveAmount, ticked = 0),
             )
         }
         launch { trackExpenseSaved() }
@@ -621,7 +745,9 @@ class ExpenseFormScreenViewModel(
         val account = state.value.account ?: return
         val input = inputState.value
         val before = state.value.expense
-        val photo = state.value.receiptPhoto
+        val scan = state.value.scan
+        val photo = if (scan?.keepsPhoto == false) null else state.value.receiptPhoto
+        val tickedIds = scan?.tickedIds.orEmpty()
         // The server refuses the photo when somebody else has changed the receipt since.
         val receipt = state.value.receipt?.let { current ->
             current.copy(version = input.receiptVersion ?: current.version)
@@ -634,7 +760,6 @@ class ExpenseFormScreenViewModel(
             )
         }
         launch {
-            var savedReceipt: ExpenseReceiptDomain? = null
             val result = safeCall {
                 if (!financialAlreadySaved) {
                     val entered = EnteredAmountDomain(
@@ -669,16 +794,25 @@ class ExpenseFormScreenViewModel(
                         repeats = input.repeatChange(before = before),
                     )
                         .getOrThrow()
-                    if (photo != null)
+                    if (photo != null || tickedIds.isNotEmpty())
                         mutableState.update { oldState ->
                             oldState.copy(
                                 receiptPending = true,
                             )
                         }
                 }
-                if (photo != null && receipt != null)
-                    savedReceipt =
+                if (photo != null && receipt != null) {
+                    val savedReceipt =
                         saveExpenseReceiptUseCase(receipt = receipt, photo = photo).getOrThrow()
+                    // Trying again after this only has the ticks left to do.
+                    mutableState.update { oldState ->
+                        oldState.copy(
+                            receiptPhoto = null,
+                            receipt = savedReceipt,
+                        )
+                    }
+                }
+                tickShoppingItemsUseCase(itemIds = tickedIds).getOrThrow()
             }
             if (result is AppResult.Success) {
                 savedDraft.markSaved()
@@ -691,8 +825,10 @@ class ExpenseFormScreenViewModel(
                             busy = false,
                             receiptPending = false,
                             receiptPhoto = null,
-                            receipt = savedReceipt ?: oldState.receipt,
-                            redirectTo = RedirectTo.Saved,
+                            redirectTo = RedirectTo.Saved(
+                                amount = oldState.saveAmount,
+                                ticked = tickedIds.size,
+                            ),
                         )
                     is AppResult.Failure ->
                         oldState.copy(

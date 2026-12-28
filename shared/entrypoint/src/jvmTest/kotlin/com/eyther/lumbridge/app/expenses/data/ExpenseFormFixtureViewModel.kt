@@ -6,6 +6,7 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelection
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
 /** Shows one state of the expense form, and counts what is tried again. */
@@ -23,7 +24,13 @@ internal class ExpenseFormFixtureViewModel(
 
     override fun onReceiptPickFailed(error: ReceiptError) = Unit
 
-    override fun onReceiptDiscarded() = Unit
+    override fun onReceiptDiscarded() =
+        state.update { it.copy(scan = null, receiptPhoto = null) }
+
+    override fun onBoughtItemToggled(id: String) =
+        state.update { it.copy(scan = it.scan?.toggled(id)) }
+
+    override fun onKeepsPhotoChanged(value: Boolean) = Unit
 
     override fun onReceiptRetry() {
         retries++

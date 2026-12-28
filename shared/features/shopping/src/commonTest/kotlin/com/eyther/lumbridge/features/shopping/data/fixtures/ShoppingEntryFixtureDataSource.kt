@@ -25,6 +25,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     var deferItemWrites: Boolean = false
     val itemWrites = mutableMapOf<String, CompletableDeferred<AppResult<ShoppingItemDomain>>>()
     val requests = mutableListOf<List<ShoppingItemDomain>>()
+    val groupSaves = mutableListOf<List<ShoppingItemDomain>>()
     val insertAnchors = mutableListOf<String>()
     val reorders = mutableListOf<List<String>>()
     val reorderResponses =
@@ -82,6 +83,7 @@ class ShoppingEntryFixtureDataSource : ShoppingDataSource {
     override suspend fun saveGroup(
         items: List<ShoppingItemDomain>,
     ): AppResult<List<ShoppingItemDomain>> = safeCall {
+        groupSaves += items
         items.map { saveItem(it).getOrThrow() }
     }
 

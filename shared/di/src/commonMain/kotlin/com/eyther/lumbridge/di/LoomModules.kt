@@ -34,6 +34,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.receipts.domain.datasource.ReceiptReaderDataSource
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
@@ -74,6 +75,7 @@ fun providedHouseholdModules(
     memberAccountPositionDataSource: MemberAccountPositionDataSource,
     analyticsDataSource: AnalyticsDataSource,
     shoppingDataSource: ShoppingDataSource,
+    receiptReaderDataSource: ReceiptReaderDataSource,
     shoppingSelectionDataSource: ShoppingSelectionDataSource,
     shoppingListOrderDataSource: ShoppingListOrderDataSource,
     taskDataSource: TaskDataSource,
@@ -105,6 +107,7 @@ fun providedHouseholdModules(
                 memberAccountPositionDataSource = memberAccountPositionDataSource,
                 analyticsDataSource = analyticsDataSource,
                 shoppingDataSource = shoppingDataSource,
+                receiptReaderDataSource = receiptReaderDataSource,
                 shoppingSelectionDataSource = shoppingSelectionDataSource,
                 shoppingListOrderDataSource = shoppingListOrderDataSource,
                 taskDataSource = taskDataSource,

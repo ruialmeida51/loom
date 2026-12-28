@@ -10,17 +10,22 @@ import kotlinx.datetime.LocalDate
 
 abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
     /**
+     * @param scans Opens the camera at once, for somebody who only wants to add a receipt.
      * @param recurring Opens a new expense with "Repeat every month" already on.
      */
     data class Params(
         val accountId: String,
         val expenseId: String? = null,
         val recurring: Boolean = false,
+        val scans: Boolean = false,
     )
 
     @Stable
     sealed interface RedirectTo {
-        @Stable data object Saved : RedirectTo
+        /** @param ticked How many things it ticked off the shopping lists. */
+        @Stable data class Saved(val amount: String?, val ticked: Int) : RedirectTo
+
+        @Stable data object TakeReceiptPhoto : RedirectTo
 
         /** It had been saved before the app was closed, perhaps without the last changes. */
         @Stable
@@ -44,7 +49,13 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onReceiptPickFailed(error: ReceiptError)
 
+    /** Also stops reading it. */
     abstract fun onReceiptDiscarded()
+
+    /** Ticks something the receipt seems to hold, or leaves it on its list. */
+    abstract fun onBoughtItemToggled(id: String)
+
+    abstract fun onKeepsPhotoChanged(value: Boolean)
 
     abstract fun onReceiptRetry()
 

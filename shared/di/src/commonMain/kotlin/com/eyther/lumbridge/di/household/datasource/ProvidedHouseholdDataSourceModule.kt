@@ -22,6 +22,7 @@ import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDoma
 import com.eyther.lumbridge.features.insights.domain.datasource.StatementExportDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.receipts.domain.datasource.ReceiptReaderDataSource
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
 import com.eyther.lumbridge.features.shopping.domain.datasource.ShoppingDataSource
@@ -42,6 +43,7 @@ class ProvidedHouseholdDataSourceModule(
     private val analyticsDataSource: AnalyticsDataSource,
     private val shoppingSelectionDataSource: ShoppingSelectionDataSource,
     private val shoppingDataSource: ShoppingDataSource,
+    private val receiptReaderDataSource: ReceiptReaderDataSource,
     private val shoppingListOrderDataSource: ShoppingListOrderDataSource,
     private val taskDataSource: TaskDataSource,
     private val expenseAccountDataSource: ExpenseAccountDataSource,
@@ -88,6 +90,9 @@ class ProvidedHouseholdDataSourceModule(
     @Single
     fun provideShoppingSelectionDataSource(): ShoppingSelectionDataSource =
         shoppingSelectionDataSource
+
+    @Single
+    fun provideReceiptReaderDataSource(): ReceiptReaderDataSource = receiptReaderDataSource
 
     @Single fun provideShoppingDataSource(): ShoppingDataSource = shoppingDataSource
 

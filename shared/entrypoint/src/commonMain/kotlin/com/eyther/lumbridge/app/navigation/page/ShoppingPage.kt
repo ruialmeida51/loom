@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterShoppingBottomSheets
@@ -22,8 +21,7 @@ import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.S
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun ShoppingPage(accountAction: @Composable () -> Unit, onShown: () -> Unit) {
-    LaunchedEffect(Unit) { onShown() }
+internal fun ShoppingPage(accountAction: @Composable () -> Unit, onScanReceipt: () -> Unit) {
     ScreenAnalyticsEffect(screen = AnalyticsScreenDomain.SHOPPING)
     val viewModel: ShoppingScreenViewModelContract = koinViewModel()
     DisposableEffect(viewModel) { onDispose { viewModel.onDismissUndo() } }
@@ -56,7 +54,11 @@ internal fun ShoppingPage(accountAction: @Composable () -> Unit, onShown: () -> 
                     }
                 },
             ) {
-                ShoppingScreen(viewModel = viewModel, accountAction = accountAction)
+                ShoppingScreen(
+                    viewModel = viewModel,
+                    accountAction = accountAction,
+                    onScanReceipt = onScanReceipt,
+                )
             }
         }
     }

@@ -263,7 +263,7 @@ internal fun BalancesHost(
                             )
                         }
                     },
-                    onSaved = {
+                    onSaved = { _, _ ->
                         contentRevision++
                         hostViewModel.onContentChanged()
                         navigator.goBack()

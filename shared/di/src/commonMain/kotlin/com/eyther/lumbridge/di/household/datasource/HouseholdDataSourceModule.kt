@@ -39,6 +39,8 @@ import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseAc
 import com.eyther.lumbridge.features.notes.data.network.datasource.CommonHouseNotesDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseActivityDataSource
 import com.eyther.lumbridge.features.notes.domain.datasource.HouseNotesDataSource
+import com.eyther.lumbridge.features.receipts.data.reader.PhoneReceiptReaderDataSource
+import com.eyther.lumbridge.features.receipts.domain.datasource.ReceiptReaderDataSource
 import com.eyther.lumbridge.features.savings.data.network.datasource.CommonSavingsDataSource
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.settings.domain.datasource.SettingsDataSource
@@ -82,6 +84,9 @@ class HouseholdDataSourceModule(
     @Single fun provideHouseholdDataSource(): HouseholdDataSource = householdDataSource
 
     @Single fun provideAnalyticsDataSource(): AnalyticsDataSource = analyticsDataSource
+
+    @Single
+    fun provideReceiptReaderDataSource(): ReceiptReaderDataSource = PhoneReceiptReaderDataSource()
 
     @Single
     fun provideShoppingSelectionDataSource(

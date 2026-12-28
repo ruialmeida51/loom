@@ -145,6 +145,25 @@
     <string name="payment_person_paid_me">%1$s pagou-me</string>
     <string name="detail_recurring">Despesa fixa</string>
     <string name="detail_account">Conta</string>
+    <plurals name="scan_ticks">
+        <item quantity="one">Risca %1$d coisa</item>
+        <item quantity="many">Risca %1$d coisas</item>
+        <item quantity="other">Risca %1$d coisas</item>
+    </plurals>
+    <string name="scan_ticks_none">Não risca nada</string>
+    <string name="scan_on_list">Em %1$s</string>
+    <string name="scan_open">Adicionar a partir de um recibo</string>
+    <string name="scan_photo_description">Mudar a fotografia do recibo</string>
+    <string name="scan_reading">A ler…</string>
+    <string name="scan_reading_note">Só este telemóvel o lê</string>
+    <string name="scan_keep_photo">Guardar a fotografia</string>
+    <string name="scan_keep_photo_note">Para trocas e garantias</string>
+    <string name="scan_no_total">Não há total nesta fotografia. Escreve-o ou tira outra.</string>
+    <string name="scan_bought_title">Pelo que parece, compraste</string>
+    <string name="scan_bought_from_list">Estavam em %1$s. Ao guardar, ficam riscadas.</string>
+    <string name="scan_bought_from_lists">Estavam nas tuas listas. Ao guardar, ficam riscadas.</string>
+    <string name="scan_unsure">%1$s. É isto?</string>
+    <string name="scan_done">Concluído</string>
     <string name="receipt_title">Recibo</string>
     <string name="receipt_add">Adicionar recibo</string>
     <string name="receipt_view">Toca para ver a foto</string>
@@ -159,7 +178,7 @@
     <string name="receipt_photo_description">Fotografia do recibo</string>
     <string name="people_left">Alguém que tinhas escolhido já saiu. Confirma quem fica antes de guardar.</string>
     <string name="receipt_not_kept">A foto não ficou guardada enquanto estiveste fora. Adiciona-a de novo.</string>
-    <string name="receipt_pending">Despesa guardada. Tenta enviar a fotografia novamente ou mantém a despesa como está.</string>
+    <string name="receipt_pending">Despesa guardada. Tenta o resto outra vez ou deixa-a como está.</string>
     <string name="receipt_keep_expense">Manter despesa</string>
     <string name="receipt_error_invalid">Escolhe uma fotografia legível.</string>
     <string name="receipt_error_large">Experimenta uma fotografia mais pequena ou com menor resolução.</string>

@@ -15,7 +15,15 @@ internal object BoughtItemsDomain {
             val things = GroceryWordsDomain.thingsIn(item.displayName())
             printed.mapNotNull { row -> match(item = item, things = things, row = row) }
         }
-        return matches.bestOfEach()
+        val listNames = shopping.lists.associate { it.id to it.name }
+        return matches.bestOfEach().map { match ->
+            BoughtItemDomain(
+                item = match.item,
+                listName = listNames[match.item.listId].orEmpty(),
+                printed = match.row.text,
+                sure = match.sure,
+            )
+        }
     }
 
     // The heading of a group is not a thing to buy; what is under it is.
@@ -56,7 +64,7 @@ internal object BoughtItemsDomain {
     }
 
     /** Each row explains one item and each item needs one row, best pairs first. */
-    private fun List<Match>.bestOfEach(): List<BoughtItemDomain> {
+    private fun List<Match>.bestOfEach(): List<Match> {
         val itemIds = mutableSetOf<String>()
         val rows = mutableSetOf<PrintedRow>()
         return sortedWith(compareByDescending<Match> { it.sure }.thenByDescending { it.score })
@@ -67,9 +75,6 @@ internal object BoughtItemsDomain {
                     rows += match.row
                 }
                 free
-            }
-            .map { match ->
-                BoughtItemDomain(item = match.item, printed = match.row.text, sure = match.sure)
             }
     }
 

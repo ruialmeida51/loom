@@ -2,6 +2,7 @@ package com.eyther.lumbridge.features.expenses.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -24,11 +25,13 @@ import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
+import com.eyther.lumbridge.core.presentation.components.ToneNotice
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.menu.ChoiceRow
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.core.presentation.theme.LoomTone
 import com.eyther.lumbridge.features.expenses.domain.errors.ReceiptError
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
@@ -43,6 +46,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_ke
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
 import com.eyther.lumbridge.features.expenses.generated.resources.repeat_monthly
 import com.eyther.lumbridge.features.expenses.generated.resources.repeat_never
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_no_total
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
 import com.eyther.lumbridge.features.expenses.presentation.components.DayRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
@@ -51,11 +55,15 @@ import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseCat
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseSplitSection
 import com.eyther.lumbridge.features.expenses.presentation.components.guestQualifier
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ExpenseReceiptSection
+import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ReceiptPhotoButton
+import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ReceiptReading
+import com.eyther.lumbridge.features.expenses.presentation.components.receipt.ReceiptScanRows
 import com.eyther.lumbridge.features.expenses.presentation.components.receipt.rememberReceiptPickers
 import com.eyther.lumbridge.features.expenses.presentation.mapper.paidText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.saveText
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toTone
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
+import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import com.eyther.lumbridge.features.household.presentation.components.MemberPickerRow
@@ -65,10 +73,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ExpenseFormScreen(
     viewModel: ExpenseFormScreenViewModelContract,
-    onSaved: () -> Unit,
+    onSaved: (amount: String?, ticked: Int) -> Unit,
     onAlreadySaved: (accountId: String, expenseId: String, photoMayBeMissing: Boolean) -> Unit,
     onEditSplit: (amountMinor: Long) -> Unit,
     onChooseDate: () -> Unit,
+    onViewBoughtItems: () -> Unit,
     onViewReceipt: () -> Unit = {},
     onViewBill: (billId: String) -> Unit = {},
 ) {
@@ -81,9 +90,13 @@ fun ExpenseFormScreen(
     )
     LaunchedEffect(state.redirectTo) {
         when (val redirect = state.redirectTo) {
-            ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
+            is ExpenseFormScreenViewModelContract.RedirectTo.Saved -> {
                 viewModel.onNavigationHandled()
-                onSaved()
+                onSaved(redirect.amount, redirect.ticked)
+            }
+            ExpenseFormScreenViewModelContract.RedirectTo.TakeReceiptPhoto -> {
+                viewModel.onNavigationHandled()
+                if (pickers.camera.supported) pickers.camera.launch() else pickers.gallery()
             }
             is ExpenseFormScreenViewModelContract.RedirectTo.AlreadySaved -> {
                 viewModel.onNavigationHandled()
@@ -154,6 +167,11 @@ fun ExpenseFormScreen(
         onSave = viewModel::onSave,
         onDismiss = viewModel::onDismissError,
         onRetry = viewModel::onRetry,
+        editing = state.editing,
+        scan = state.scan,
+        totalMissing = state.totalMissing,
+        onViewBoughtItems = onViewBoughtItems,
+        onKeepsPhoto = viewModel::onKeepsPhotoChanged,
         receiptPhoto = state.receiptPhotoUi,
         receiptAttached = state.receipt?.objectPath != null,
         receiptLoading = state.receiptLoading,
@@ -218,6 +236,11 @@ private fun InnerExpenseFormScreen(
     onSave: () -> Unit,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
+    editing: Boolean,
+    scan: ReceiptScanUi?,
+    totalMissing: Boolean,
+    onViewBoughtItems: () -> Unit,
+    onKeepsPhoto: (keeps: Boolean) -> Unit,
     receiptPhoto: ReceiptPhotoUi?,
     receiptAttached: Boolean,
     receiptLoading: Boolean,
@@ -235,6 +258,14 @@ private fun InnerExpenseFormScreen(
     onKeepExpense: () -> Unit,
     onInvalidPhoto: () -> Unit,
 ) {
+    if (scan?.reading == true && readyForInput) {
+        ReceiptReading(
+            photo = receiptPhoto,
+            onInvalidPhoto = onInvalidPhoto,
+            onCancel = onReceiptDiscard,
+        )
+        return
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(LoomSpacing.content),
@@ -253,7 +284,28 @@ private fun InnerExpenseFormScreen(
                         onCurrency = if (canChooseCurrency && account != null) onCurrency else null,
                         conversion = conversion,
                         onChangeRate = onRate,
+                        corner = if (editing) {
+                            null
+                        } else {
+                            {
+                                ReceiptPhotoButton(
+                                    photo = receiptPhoto,
+                                    enabled = !busy && !receiptPending && !receiptPreparing,
+                                    cameraSupported = cameraSupported,
+                                    onCamera = onReceiptCamera,
+                                    onGallery = onReceiptGallery,
+                                    onDiscard = onReceiptDiscard,
+                                    onInvalidPhoto = onInvalidPhoto,
+                                )
+                            }
+                        },
                     )
+                    if (totalMissing)
+                        ToneNotice(
+                            tone = LoomTone.BUTTER,
+                            glyph = Glyph.BULB,
+                            text = stringResource(Res.string.scan_no_total),
+                        )
                     ExpenseCategoryPicker(
                         selected = category,
                         enabled = !busy && !receiptPending,
@@ -274,6 +326,13 @@ private fun InnerExpenseFormScreen(
             }
             if (loading && account == null && readyForInput) LoadingRow()
             if (account != null) {
+                if (scan != null)
+                    ReceiptScanRows(
+                        scan = scan,
+                        enabled = !busy && !receiptPending,
+                        onViewItems = onViewBoughtItems,
+                        onKeepsPhoto = onKeepsPhoto,
+                    )
                 GroupedSurface {
                     MemberPickerRow(
                         modifier = Modifier.testTag("expense_payer"),
@@ -308,53 +367,59 @@ private fun InnerExpenseFormScreen(
                 }
                 if (photoNotKept)
                     DraftNotice(message = TextResource.Resource(Res.string.receipt_not_kept))
-                ExpenseReceiptSection(
-                    photo = receiptPhoto,
-                    attached = receiptAttached,
-                    loading = receiptLoading,
-                    preparing = receiptPreparing,
-                    busy = busy || receiptPending || receiptPreparing,
-                    canManage = receiptReady,
-                    canReplace = true,
-                    cameraSupported = cameraSupported,
-                    showDraftActions = false,
-                    error = receiptError,
-                    onGallery = onReceiptGallery,
-                    onCamera = onReceiptCamera,
-                    onView = onReceiptView,
-                    onDiscard = onReceiptDiscard,
-                    onSave = onSave,
-                    onRetry = onReceiptRetry,
-                    onInvalidPhoto = onInvalidPhoto,
-                    header = {
-                        DayRow(
-                            tag = "expense_date",
-                            date = occurredOn,
-                            today = today,
-                            enabled = !busy && !receiptPending,
-                            onDay = onDay,
-                            onPickDay = onPickDay,
-                        )
+                val rows: @Composable ColumnScope.() -> Unit = {
+                    DayRow(
+                        tag = "expense_date",
+                        date = occurredOn,
+                        today = today,
+                        enabled = !busy && !receiptPending,
+                        onDay = onDay,
+                        onPickDay = onPickDay,
+                    )
+                    LoomDivider()
+                    RepeatRow(
+                        repeats = repeats,
+                        note = repeatNote,
+                        enabled = canRepeat,
+                        onRepeats = onRepeats,
+                    )
+                    if (billId != null) {
                         LoomDivider()
-                        RepeatRow(
-                            repeats = repeats,
-                            note = repeatNote,
-                            enabled = canRepeat,
-                            onRepeats = onRepeats,
+                        NavigationRow(
+                            modifier = Modifier.testTag("expense_bill"),
+                            title = stringResource(Res.string.form_bill),
+                            description = stringResource(Res.string.form_bill_description),
+                            glyph = Glyph.CALENDAR,
+                            enabled = !busy && !receiptPending,
+                            onClick = { onBill(billId) },
                         )
-                        if (billId != null) {
-                            LoomDivider()
-                            NavigationRow(
-                                modifier = Modifier.testTag("expense_bill"),
-                                title = stringResource(Res.string.form_bill),
-                                description = stringResource(Res.string.form_bill_description),
-                                glyph = Glyph.CALENDAR,
-                                enabled = !busy && !receiptPending,
-                                onClick = { onBill(billId) },
-                            )
-                        }
-                    },
-                )
+                    }
+                }
+                if (editing) {
+                    ExpenseReceiptSection(
+                        photo = receiptPhoto,
+                        attached = receiptAttached,
+                        loading = receiptLoading,
+                        preparing = receiptPreparing,
+                        busy = busy || receiptPending || receiptPreparing,
+                        canManage = receiptReady,
+                        canReplace = true,
+                        cameraSupported = cameraSupported,
+                        showDraftActions = false,
+                        error = receiptError,
+                        onGallery = onReceiptGallery,
+                        onCamera = onReceiptCamera,
+                        onView = onReceiptView,
+                        onDiscard = onReceiptDiscard,
+                        onSave = onSave,
+                        onRetry = onReceiptRetry,
+                        onInvalidPhoto = onInvalidPhoto,
+                        header = rows,
+                    )
+                } else {
+                    GroupedSurface(content = rows)
+                    receiptError?.let { ErrorNotice(message = it) }
+                }
                 if (receiptPending && !busy) {
                     Text(
                         stringResource(Res.string.receipt_pending),

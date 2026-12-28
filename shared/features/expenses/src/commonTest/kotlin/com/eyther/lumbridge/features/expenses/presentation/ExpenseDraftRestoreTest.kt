@@ -98,7 +98,7 @@ class ExpenseDraftRestoreTest {
             val savedPhotos = fixture.receipts.saveCalls
             after.onSave()
             runCurrent()
-            assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+            assertTrue(after.state.value.redirectTo is RedirectTo.Saved)
             assertEquals(savedPhotos + 1, fixture.receipts.saveCalls)
         }
     }
@@ -126,7 +126,7 @@ class ExpenseDraftRestoreTest {
         assertNull(after.state.value.receiptError)
         after.onSave()
         runCurrent()
-        assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+        assertTrue(after.state.value.redirectTo is RedirectTo.Saved)
         assertNotNull(fixture.receipts.photo)
     }
 
@@ -284,7 +284,7 @@ class ExpenseDraftRestoreTest {
         fixture.loadedExpense = fixture.saved?.copy(version = 1)
         val after = fixture.viewModel(savedStateHandle = closeApp())
         store.put("after", after)
-        assertEquals(RedirectTo.Saved, after.state.value.redirectTo)
+        assertTrue(after.state.value.redirectTo is RedirectTo.Saved)
         after.onNavigationHandled()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { after.state.collect() }
         runCurrent()

@@ -113,7 +113,7 @@ internal fun HomeHost(
                     accountId = key.accountId,
                     expenseId = null,
                     onBack = navigator::goBack,
-                    onSaved = navigator::goBack,
+                    onSaved = { _, _ -> navigator.goBack() },
                     onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
                         navigator.goBack()
                         onSavedExpense(accountId, expenseId, photoMayBeMissing)

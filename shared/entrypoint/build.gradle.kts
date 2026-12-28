@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.shared.features.shopping)
             implementation(projects.shared.features.tasks)
             implementation(projects.shared.features.expenses)
+            implementation(projects.shared.features.receipts)
             implementation(projects.shared.features.feed)
             implementation(projects.shared.features.wishlists)
             implementation(projects.shared.features.dinner)

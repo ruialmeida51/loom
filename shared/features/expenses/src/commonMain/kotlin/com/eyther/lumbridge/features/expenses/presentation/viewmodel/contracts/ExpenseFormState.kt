@@ -18,12 +18,15 @@ import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_pa
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_resumes
 import com.eyther.lumbridge.features.expenses.presentation.mapper.equalShareText
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
+import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.datetime.LocalDate
 
 /**
  * @param opensAtOnce The first fields can be typed in while the rest loads. What was kept from
  * before the app was closed has to load first, or it would replace what is typed.
+ * @param receiptPending The expense is saved, but its photo or the ticks are not yet.
+ * @param scan What the receipt of a new expense holds, once there is a photo of it.
  */
 data class ExpenseFormState(
     val userId: String,
@@ -59,6 +62,7 @@ data class ExpenseFormState(
     val receiptPreparing: Boolean = false,
     val receiptError: TextResource? = null,
     val receiptPending: Boolean = false,
+    val scan: ReceiptScanUi? = null,
     val photoNotKept: Boolean = false,
     val redirectTo: ExpenseFormScreenViewModelContract.RedirectTo? = null,
 ) {
@@ -70,6 +74,9 @@ data class ExpenseFormState(
     val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {
         ReceiptPhotoUi(id = it.id, data = it.data)
     }
+
+    // A total nobody has typed in yet either.
+    val totalMissing: Boolean = scan?.totalMissing == true && amount.isBlank()
 
     val currency: String = account?.currency ?: "EUR"
 
