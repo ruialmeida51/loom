@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.canSwap
-import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
@@ -34,7 +33,6 @@ internal fun HandPart(
     glance: HandGlanceDomain?,
     suggested: Set<Int>,
     counting: CountingGlance?,
-    part: Float,
     hints: Set<StairsHintDomain>,
     sprites: PixelSheet,
     actions: ClimbActions,
@@ -43,18 +41,16 @@ internal fun HandPart(
 ) {
     Box(modifier) {
         // It keeps its place while a hand is counted, so that nothing above it moves.
-        val hidden = if (counting == null) {
-            Modifier
-        } else {
-            Modifier.alpha(0f).clearAndSetSemantics { }
-        }
+        val silent = if (counting == null) Modifier else Modifier.clearAndSetSemantics { }
+        val hidden = if (counting == null) Modifier else Modifier.alpha(0f)
+        val played = counting?.counted?.cards.orEmpty().map { it.id }.toSet()
         Column(
-            modifier = Modifier.fillMaxWidth().then(hidden),
+            modifier = Modifier.fillMaxWidth().then(silent),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
         ) {
             HandValue(
-                modifier = Modifier.heightIn(min = 92.dp),
+                modifier = Modifier.heightIn(min = 92.dp).then(hidden),
                 glance = glance,
                 hint = hint(climb = climb, glance = glance, hints = hints),
             )
@@ -63,11 +59,13 @@ internal fun HandPart(
                 bySuit = bySuit,
                 picked = picked,
                 suggested = suggested,
+                played = played,
                 sprites = sprites,
                 onPicked = actions.onCard,
                 onExplained = { onOpened(Opened.Card(it)) },
             )
             PlayButtons(
+                modifier = hidden,
                 hands = climb.hands,
                 swaps = climb.swaps,
                 canSwap = climb.canSwap,
@@ -80,8 +78,6 @@ internal fun HandPart(
             CountingBoard(
                 modifier = Modifier.matchParentSize(),
                 counting = counting,
-                part = part,
-                target = climb.here.target,
                 sprites = sprites,
                 onSkipped = actions.onSkip,
             )

@@ -79,9 +79,9 @@ internal fun CharmTile(
     PictureTile(
         modifier = modifier
             .graphicsLayer {
-                scaleX = 1 + jump * 0.14f
-                scaleY = 1 + jump * 0.14f
-                rotationZ = jump * -4
+                scaleX = 1 + jump * 0.28f
+                scaleY = 1 + jump * 0.28f
+                rotationZ = jump * -9
             }
             .testTag("stairs_charm_${owned.charm.name.lowercase()}"),
         tag = tag,

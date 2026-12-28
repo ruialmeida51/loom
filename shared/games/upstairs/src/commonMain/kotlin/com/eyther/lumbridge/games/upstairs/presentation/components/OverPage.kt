@@ -79,7 +79,6 @@ internal fun OverPage(
             GuardPicture(
                 modifier = Modifier.fillMaxWidth().height(130.dp),
                 stair = stair,
-                hurt = 0f,
                 sprites = sprites,
             )
         } else {

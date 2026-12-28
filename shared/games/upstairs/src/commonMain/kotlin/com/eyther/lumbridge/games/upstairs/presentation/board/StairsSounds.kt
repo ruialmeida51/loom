@@ -15,13 +15,14 @@ internal fun GameSounds.hear(step: CountStepDomain, part: Float) {
     when {
         step.gain.times > WHOLE -> play(sound = GameSoundDomain.CRASH, step = high)
         step.gain.buttons > 0 -> play(sound = GameSoundDomain.COIN, step = high)
+        step.source is CountSourceDomain.Hand -> play(GameSoundDomain.THUMP)
         step.source is CountSourceDomain.Charm -> play(GameSoundDomain.CHIME, step = high)
         step.source is CountSourceDomain.Rule -> play(GameSoundDomain.REFUSE)
         else -> play(sound = GameSoundDomain.POP, step = high)
     }
 }
 
-/** The noise of the score. @param part how much of the whole stair it is. */
+/** The noise of the score. @param part how much of the whole stair is done with it. */
 internal fun GameSounds.hearTotal(part: Float) = when {
     part == 0f -> play(GameSoundDomain.REFUSE)
     part >= 1 -> play(GameSoundDomain.LEVEL_UP)
@@ -34,7 +35,7 @@ internal fun GameSounds.hear(page: StairsPageDomain) = when (page) {
     is StairsPageDomain.Choosing -> play(GameSoundDomain.THUMP)
     is StairsPageDomain.Parcel -> play(GameSoundDomain.SPARKLE)
     is StairsPageDomain.Playing -> play(GameSoundDomain.SWISH)
-    is StairsPageDomain.Paid -> play(GameSoundDomain.COIN)
+    is StairsPageDomain.Paid -> play(GameSoundDomain.SPARKLE)
     is StairsPageDomain.Shop -> play(GameSoundDomain.CHIME)
     is StairsPageDomain.TopOfTheStairs -> play(GameSoundDomain.WIN)
     is StairsPageDomain.Over -> play(GameSoundDomain.LOSE)

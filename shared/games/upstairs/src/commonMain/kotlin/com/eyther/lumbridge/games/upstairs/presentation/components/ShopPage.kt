@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -52,6 +53,9 @@ import com.eyther.lumbridge.games.upstairs.presentation.text.nameText
 import com.eyther.lumbridge.games.upstairs.presentation.text.words
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val SECOND = 2
+private const val THIRD = 3
 
 /** The ghost's table between two stairs. */
 @Composable
@@ -125,10 +129,11 @@ private fun TableOfCharms(
         return
     }
     Tiles {
-        for (offer in charms) {
+        charms.forEachIndexed { index, offer ->
             val price = climb.price(offer)
             SaleTile(
                 key = offer.charm.name,
+                order = index,
                 name = stringResource(offer.charm.words.name),
                 tag = charmTag(offer.charm),
                 price = price,
@@ -158,6 +163,7 @@ private fun SmallThings(
         val name = stringResource(treat.words.name)
         SaleTile(
             key = treat.name,
+            order = SECOND,
             name = name,
             tag = name,
             price = climb.treatPrice,
@@ -174,6 +180,7 @@ private fun SmallThings(
         )
         SaleTile(
             key = kind.name,
+            order = SECOND + 1,
             name = tag,
             tag = tag,
             price = climb.lessonPrice,
@@ -196,6 +203,7 @@ private fun LargeThings(
         val price = climb.price(parcel)
         SaleTile(
             key = "${parcel.kind.name}_${parcel.size.name}",
+            order = THIRD,
             name = name,
             tag = name,
             price = price,
@@ -208,6 +216,7 @@ private fun LargeThings(
         val name = stringResource(alteration.words.name)
         SaleTile(
             key = alteration.name,
+            order = THIRD,
             name = name,
             tag = name,
             price = climb.alterationPrice,
@@ -228,6 +237,7 @@ private fun Tiles(content: @Composable RowScope.() -> Unit) = Row(
 @Composable
 private fun RowScope.SaleTile(
     key: String,
+    order: Int,
     name: String,
     tag: String,
     price: Int,
@@ -238,31 +248,35 @@ private fun RowScope.SaleTile(
 ) {
     val cost = pluralStringResource(Res.plurals.buttons, price, price)
     val spoken = if (tag == name) name else stringResource(Res.string.charm_spoken, name, tag)
-    PictureTile(
-        modifier = Modifier
-            .weight(weight = 1f, fill = false)
-            .testTag("stairs_sale_${key.lowercase()}"),
-        tag = tag,
-        spoken = stringResource(Res.string.charm_spoken, spoken, cost),
-        onClick = onClick,
-        end = {
-            Row(
-                modifier = Modifier.alpha(if (affordable) 1f else 0.45f),
-                horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (price == 0) {
-                    Text(
-                        text = stringResource(Res.string.free),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Gold,
-                    )
-                } else {
-                    ButtonPicture(modifier = Modifier.size(14.dp), sprites = sprites)
-                    Text(text = price.toString(), style = MaterialTheme.typography.titleSmall)
+    // Something new is a new tile, and falls onto the table like the rest.
+    key(key) {
+        PictureTile(
+            modifier = Modifier
+                .weight(weight = 1f, fill = false)
+                .dropIn(order)
+                .testTag("stairs_sale_${key.lowercase()}"),
+            tag = tag,
+            spoken = stringResource(Res.string.charm_spoken, spoken, cost),
+            onClick = onClick,
+            end = {
+                Row(
+                    modifier = Modifier.alpha(if (affordable) 1f else 0.45f),
+                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (price == 0) {
+                        Text(
+                            text = stringResource(Res.string.free),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Gold,
+                        )
+                    } else {
+                        ButtonPicture(modifier = Modifier.size(14.dp), sprites = sprites)
+                        Text(text = price.toString(), style = MaterialTheme.typography.titleSmall)
+                    }
                 }
-            }
-        },
-        picture = picture,
-    )
+            },
+            picture = picture,
+        )
+    }
 }

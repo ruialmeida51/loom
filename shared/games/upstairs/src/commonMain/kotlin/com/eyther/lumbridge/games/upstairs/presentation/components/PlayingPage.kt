@@ -1,7 +1,5 @@
 package com.eyther.lumbridge.games.upstairs.presentation.components
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,25 +15,27 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
-import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
+import com.eyther.lumbridge.games.upstairs.presentation.board.LocalStairsStage
+import com.eyther.lumbridge.games.upstairs.presentation.board.StairsStage
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
-import kotlin.math.sin
 
 private const val LARGEST_LETTERS = 1.3f
 private val LowestTall = 620.dp
@@ -56,21 +56,14 @@ internal fun PlayingPage(
     actions: ClimbActions,
     onOpened: (opened: Opened) -> Unit,
 ) {
-    val shake = remember { Animatable(0f) }
-    val part = counting?.counted?.score?.partOf(climb.here.target) ?: 0f
-    val totalled = counting?.isTotalled == true
-    LaunchedEffect(totalled) {
-        if (totalled) {
-            shake.snapTo(1f)
-            shake.animateTo(targetValue = 0f, animationSpec = tween(durationMillis = 450))
-        }
-    }
+    val letters = rememberBoardLetters(MaterialTheme.typography.headlineMedium)
+    val stage = remember(sprites, letters) { StairsStage(sprites = sprites, letters = letters) }
+    StageEffects(stage = stage, climb = climb, counting = counting)
     val upper: @Composable (modifier: Modifier) -> Unit = { modifier ->
         StairPart(
             modifier = modifier,
             climb = climb,
             counting = counting,
-            hurt = if (totalled) part else 0f,
             sprites = sprites,
             actions = actions,
             onOpened = onOpened,
@@ -85,7 +78,6 @@ internal fun PlayingPage(
             glance = glance,
             suggested = suggested,
             counting = counting,
-            part = part,
             hints = hints,
             sprites = sprites,
             actions = actions,
@@ -98,16 +90,21 @@ internal fun PlayingPage(
             density = density.density,
             fontScale = density.fontScale.coerceAtMost(LARGEST_LETTERS),
         ),
+        LocalStairsStage provides stage,
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .houseWall(sprites)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .graphicsLayer {
-                    val strength = 4 + 14 * part.coerceAtMost(1f)
-                    translationX = sin(shake.value * 34) * shake.value * strength
+                .swirlingWall(heat = { stage.heat })
+                .onGloballyPositioned { page ->
+                    stage.page = page
+                    stage.density = density.density
                 }
+                .graphicsLayer {
+                    translationX = stage.shift.x
+                    translationY = stage.shift.y
+                }
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .testTag("stairs_playing"),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -139,6 +136,7 @@ internal fun PlayingPage(
                     }
                 }
             }
+            StageLayer(modifier = Modifier.matchParentSize(), stage = stage)
         }
     }
 }

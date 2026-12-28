@@ -24,6 +24,9 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.charm_place
 import com.eyther.lumbridge.games.upstairs.presentation.board.CHARM_HEIGHT
 import com.eyther.lumbridge.games.upstairs.presentation.board.CHARM_WIDTH
+import com.eyther.lumbridge.games.upstairs.presentation.board.LocalStairsStage
+import com.eyther.lumbridge.games.upstairs.presentation.board.StagePlace
+import com.eyther.lumbridge.games.upstairs.presentation.board.stagePlace
 import com.eyther.lumbridge.games.upstairs.presentation.text.charmTag
 import com.eyther.lumbridge.games.upstairs.presentation.text.shortGain
 import org.jetbrains.compose.resources.stringResource
@@ -58,6 +61,10 @@ internal fun CharmShelf(
                 CharmTile(
                     modifier = Modifier
                         .weight(weight = 1f, fill = false)
+                        .stagePlace(
+                            stage = LocalStairsStage.current,
+                            place = StagePlace.Charm(owned.charm),
+                        )
                         .draggedAlong { places -> onMoved?.invoke(owned.charm, places) },
                     owned = owned,
                     tag = gain?.let { shortGain(it) } ?: charmTag(owned.charm),

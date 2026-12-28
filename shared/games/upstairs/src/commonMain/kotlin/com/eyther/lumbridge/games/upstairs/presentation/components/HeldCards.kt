@@ -38,10 +38,17 @@ import com.eyther.lumbridge.games.upstairs.generated.resources.what_is_it
 import com.eyther.lumbridge.games.upstairs.presentation.board.FanPlace
 import com.eyther.lumbridge.games.upstairs.presentation.board.HandFan
 import com.eyther.lumbridge.games.upstairs.presentation.board.LIFT
+import com.eyther.lumbridge.games.upstairs.presentation.board.LocalStairsStage
+import com.eyther.lumbridge.games.upstairs.presentation.board.StagePlace
+import com.eyther.lumbridge.games.upstairs.presentation.board.stagePlace
 import com.eyther.lumbridge.games.upstairs.presentation.text.cardName
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 private const val DEAL_FROM = 220f
+private const val BETWEEN_CARDS = 45L
+private const val ASIDE = 96f
+private const val DIM = 0.5f
 private val SmallestCard = 64.dp
 private val LargestCard = 78.dp
 
@@ -49,6 +56,7 @@ private val LargestCard = 78.dp
  * The hand. A tap picks a card up or puts it down, and holding one tells what it is.
  *
  * @param suggested cards that go well together, for somebody's first hand.
+ * @param played the ones that are on the table by now. The rest makes room for them.
  */
 @Composable
 internal fun HeldCards(
@@ -60,8 +68,12 @@ internal fun HeldCards(
     onPicked: (id: Int) -> Unit,
     onExplained: (card: CardDomain) -> Unit,
     modifier: Modifier = Modifier,
+    played: Set<Int> = emptySet(),
 ) {
-    val cards = remember(climb, bySuit) { climb.handInOrder(bySuit) }
+    val cards = remember(climb, bySuit, played) {
+        climb.handInOrder(bySuit).filter { it.id !in played }
+    }
+    val aside by animateFloatAsState(if (played.isEmpty()) 0f else 1f)
     BoxWithConstraints(modifier.fillMaxWidth().testTag("stairs_hand")) {
         val width = (maxWidth / 5.2f).coerceIn(SmallestCard, LargestCard)
         val fan = remember(cards.size, maxWidth, width) {
@@ -72,11 +84,20 @@ internal fun HeldCards(
                 cardHeight = cardHeight(width).value,
             )
         }
-        Box(Modifier.fillMaxWidth().height(fan.height.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(fan.height.dp)
+                .graphicsLayer {
+                    translationY = aside * ASIDE * density
+                    alpha = 1 - aside * DIM
+                },
+        ) {
             cards.forEachIndexed { index, card ->
                 key(card.id) {
                     HeldCard(
                         card = card,
+                        index = index,
                         place = fan.places[index],
                         width = width,
                         picked = card.id in picked,
@@ -96,6 +117,7 @@ internal fun HeldCards(
 @Composable
 private fun HeldCard(
     card: CardDomain,
+    index: Int,
     place: FanPlace,
     width: Dp,
     picked: Boolean,
@@ -107,7 +129,10 @@ private fun HeldCard(
     onExplained: () -> Unit,
 ) {
     var dealt by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { dealt = true }
+    LaunchedEffect(Unit) {
+        delay(index * BETWEEN_CARDS)
+        dealt = true
+    }
     val across by animateFloatAsState(if (dealt) place.x else place.x + DEAL_FROM / 2)
     val down by animateFloatAsState(
         targetValue = when {
@@ -125,6 +150,7 @@ private fun HeldCard(
     CardFace(
         modifier = Modifier
             .offset { IntOffset(x = across.dp.roundToPx(), y = down.dp.roundToPx()) }
+            .stagePlace(stage = LocalStairsStage.current, place = StagePlace.Card(card.id))
             .graphicsLayer { rotationZ = place.turn }
             .combinedClickable(
                 interactionSource = null,

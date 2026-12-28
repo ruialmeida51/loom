@@ -74,7 +74,9 @@ class StairsClimb(record: StairsRecordDomain, climb: ClimbDomain) {
     /** Starts the stair ahead. */
     fun onStarted() {
         if (climb.page !is StairsPageDomain.Choosing) return
-        climb = climb.startStair()
+        val isFirst = climb.stair == 1 && climb.day == null
+        val isNew = StairsHintDomain.PICK !in record.hints
+        climb = climb.startStair(isTaught = isFirst && isNew)
     }
 
     fun onParcelBought(parcel: ParcelDomain) {

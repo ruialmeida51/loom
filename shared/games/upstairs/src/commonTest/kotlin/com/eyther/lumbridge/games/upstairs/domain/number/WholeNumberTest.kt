@@ -12,6 +12,7 @@ class WholeNumberTest {
         val numbers = listOf(0L, 1, 9, 100, 999_999_999, 1_000_000_000, 1_000_000_001, 2_147_483_647)
         for (left in numbers) for (right in numbers) {
             assertEquals("${left + right}", "${number(left) + number(right)}")
+            assertEquals("${(left - right).coerceAtLeast(0)}", "${number(left) - number(right)}")
             assertEquals("${left * right}", "${number(left) * number(right)}")
             assertEquals(left.compareTo(right), number(left).compareTo(number(right)))
         }
