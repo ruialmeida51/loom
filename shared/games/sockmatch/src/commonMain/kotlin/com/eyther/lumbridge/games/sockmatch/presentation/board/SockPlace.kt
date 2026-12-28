@@ -14,6 +14,7 @@ private const val CHAIR_Y = 741f
 private const val CHAIR_WIDTH = 204f
 private const val CHAIR_APART = 36f
 private const val FALL = 260f
+private const val FALL_TURNS = 200f
 private const val NEAR_ENOUGH = 0.1f
 
 /** Where a sock is on the board. It glides to where it should be instead of jumping there. */
@@ -30,7 +31,7 @@ internal class SockPlace(var x: Float, var y: Float, var scale: Float, var turn:
     }
 
     /** Off the line and out of sight. */
-    fun fallen() = SockPlace(x = x, y = y + FALL, scale = scale, turn = turn + FALL)
+    fun fallen() = SockPlace(x = x, y = y + FALL, scale = scale, turn = turn + FALL_TURNS)
 
     companion object {
         fun inPile(sock: SockDomain) =

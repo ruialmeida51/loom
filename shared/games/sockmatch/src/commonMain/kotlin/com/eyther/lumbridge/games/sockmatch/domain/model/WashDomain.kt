@@ -38,7 +38,7 @@ data class WashDomain(
     val rare: RareSockDomain? = null,
 ) {
     // Every third wash has a shorter line, and nowhere to put what does not fit.
-    val limited: Boolean get() = !endless && number % SockTuning.LIMITED_EVERY == 0
+    val limited: Boolean get() = !endless && SockTuning.isLimited(number)
     val pegs: Int get() = if (limited) SockTuning.LIMITED_PEGS else SockTuning.PEGS
 
     val lost: Boolean get() = limited && line.size >= pegs
@@ -46,6 +46,9 @@ data class WashDomain(
     val multiplier: Int
         get() = (1 + streak / SockTuning.STREAK_PER_MULTIPLIER)
             .coerceAtMost(SockTuning.HIGHEST_MULTIPLIER)
+
+    // Nobody has taken anything yet.
+    val untouched: Boolean get() = taken == 0 && folds == 0 && line.isEmpty()
 
     val finished: Boolean
         get() = !endless && pile.isEmpty() && line.isEmpty() && chair.isEmpty()

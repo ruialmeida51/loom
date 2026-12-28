@@ -45,20 +45,21 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_mustard
 import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_plum
 import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_sky
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun BoxGoalDomain.text(left: Int, theme: BoxThemeDomain): String = when (this) {
     is BoxGoalDomain.Collect ->
         stringResource(Res.string.goal_collect, left, stringResource(kind.nameText(theme)))
-    is BoxGoalDomain.Unpick -> stringResource(Res.string.goal_unpick, left)
-    is BoxGoalDomain.Untie -> stringResource(Res.string.goal_untie, left)
-    is BoxGoalDomain.OpenTins -> stringResource(Res.string.goal_tins, left)
-    is BoxGoalDomain.BringDown -> stringResource(Res.string.goal_keys, left)
-    is BoxGoalDomain.CatchMoths -> stringResource(Res.string.goal_moths, left)
+    is BoxGoalDomain.Unpick -> pluralStringResource(Res.plurals.goal_unpick, left, left)
+    is BoxGoalDomain.Untie -> pluralStringResource(Res.plurals.goal_untie, left, left)
+    is BoxGoalDomain.OpenTins -> pluralStringResource(Res.plurals.goal_tins, left, left)
+    is BoxGoalDomain.BringDown -> pluralStringResource(Res.plurals.goal_keys, left, left)
+    is BoxGoalDomain.CatchMoths -> pluralStringResource(Res.plurals.goal_moths, left, left)
     is BoxGoalDomain.Beat -> when (boss) {
-        BoxBossDomain.GIANT_KNOT -> stringResource(Res.string.goal_giant_knot, left)
-        BoxBossDomain.MOTH_QUEEN -> stringResource(Res.string.goal_moth_queen, left)
+        BoxBossDomain.GIANT_KNOT -> pluralStringResource(Res.plurals.goal_giant_knot, left, left)
+        BoxBossDomain.MOTH_QUEEN -> pluralStringResource(Res.plurals.goal_moth_queen, left, left)
     }
 }
 

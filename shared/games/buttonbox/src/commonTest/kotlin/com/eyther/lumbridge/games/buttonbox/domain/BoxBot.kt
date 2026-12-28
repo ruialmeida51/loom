@@ -36,6 +36,8 @@ internal object BoxBot {
         val after = BoxPlay(round).play(move).first { it is BoxStep.Fell }.round
         val done = round.left.sum() - after.left.sum()
         val tools = after.board.pieces.count { it is BoxPieceDomain.Tool }
-        return done * 3 + (after.board.keyDepth() - round.board.keyDepth()) * 2 + tools * 2 + (after.buttons - round.buttons) / 3
+        val lower = after.board.keyDepth() - round.board.keyDepth()
+        val gone = after.buttons - round.buttons
+        return done * 3 + lower * 2 + tools * 2 + gone / 3
     }
 }

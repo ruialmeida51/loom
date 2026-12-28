@@ -168,39 +168,23 @@ internal class BoxPlay(start: BoxRoundDomain) {
         made: Map<BoxCellDomain, BoxPieceDomain> = emptyMap(),
     ) {
         val board = round.board
-        val reach = BoxBlasts(board = board, targets = targets())
-        val everyBlast = blasts.toMutableList()
-        val hit = (cells + blasts.flatMap(BoxBlast::cells)).toMutableSet()
-        val used = blasts.mapTo(mutableSetOf(), BoxBlast::at).apply { addAll(cells) }
-        // A tool that is hit goes off too.
-        val waiting = ArrayDeque(hit.filter { it !in used })
-        while (waiting.isNotEmpty()) {
-            val cell = waiting.removeFirst()
-            val piece = board[cell]
-            if (piece !is BoxPieceDomain.Tool || !used.add(cell)) continue
-            val blast = reach.alone(at = cell, tool = piece.tool)
-            everyBlast += blast
-            waiting += blast.cells.filter(hit::add)
+        val everyBlast = blasts + blastsSetOffBy(cells = cells, blasts = blasts)
+        val hit = cells + everyBlast.flatMap(BoxBlast::cells)
+        val reached = board.shape.cells.filter { cell -> cell.isReachedBy(hit) }
+        val untied = reached.filterTo(mutableSetOf()) { cell ->
+            board.holds(cell = cell, wrap = BoxWrapDomain.KNOT)
         }
-        val untied = board.shape.cells.filterTo(mutableSetOf()) { cell ->
-            board.holds(cell = cell, wrap = BoxWrapDomain.KNOT) &&
-                (cell in hit || hit.any(cell::isBeside))
-        }
-        val tins = board.shape.cells.filter { cell ->
-            board.isTin(cell) && (cell in hit || hit.any(cell::isBeside))
-        }
-        val opened = tins.associateWith { cell -> board[cell].withoutALid() }
-        val struck = board.shape.cells.count { cell ->
-            board.isBoss(cell) && (cell in hit || hit.any(cell::isBeside))
-        }
+        val opened = reached.filter(board::isTin)
+            .associateWith { cell -> board[cell].withoutALid() }
+        val struck = reached.count(board::isBoss)
         val gone = hit.filterTo(mutableSetOf()) { cell ->
             board[cell] != null && cell !in untied && cell !in opened &&
                 !board.isKey(cell) && !board.isBoss(cell)
         }
         chain++
         val points = hit.size * BoxTuning.POINTS * chain
-        val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
-            val done = when (goal) {
+        val left = goalsLeft { goal ->
+            when (goal) {
                 is BoxGoalDomain.Collect -> gone.count { board.kind(it) == goal.kind }
                 is BoxGoalDomain.Unpick -> gone.count { board.patch(it) > 0 }
                 is BoxGoalDomain.Untie -> untied.size
@@ -210,14 +194,11 @@ internal class BoxPlay(start: BoxRoundDomain) {
                 is BoxGoalDomain.BringDown -> 0
                 is BoxGoalDomain.Beat -> struck
             }
-            (round.left[index] - done).coerceAtLeast(0)
         }
-        val beaten = round.drawer?.goals.orEmpty().indexOfFirst { it is BoxGoalDomain.Beat }
-        val leaves = if (left.getOrNull(beaten) == 0) {
-            board.shape.cells.filter(board::isBoss)
-        } else {
-            emptyList()
+        val bossIsBeaten = round.drawer?.goals.orEmpty().zip(left).any { (goal, missing) ->
+            goal is BoxGoalDomain.Beat && missing == 0
         }
+        val leaves = if (bossIsBeaten) board.shape.cells.filter(board::isBoss) else emptyList()
         val changes = (gone + leaves).associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
             untied.associateWith { cell -> board[cell].unwrapped() } + opened + made
         round = round.copy(
@@ -235,6 +216,31 @@ internal class BoxPlay(start: BoxRoundDomain) {
         )
     }
 
+    // A tool that is hit goes off too, and so does one that is hit by that.
+    private fun blastsSetOffBy(cells: Set<BoxCellDomain>, blasts: List<BoxBlast>): List<BoxBlast> {
+        val board = round.board
+        val reach = BoxBlasts(board = board, targets = targets())
+        val more = mutableListOf<BoxBlast>()
+        val used = cells + blasts.map(BoxBlast::at)
+        val seen = (used + blasts.flatMap(BoxBlast::cells)).toMutableSet()
+        val waiting = ArrayDeque(seen - used)
+        while (waiting.isNotEmpty()) {
+            val cell = waiting.removeFirst()
+            val piece = board[cell]
+            if (piece !is BoxPieceDomain.Tool) continue
+            val blast = reach.alone(at = cell, tool = piece.tool)
+            more += blast
+            waiting += blast.cells.filter(seen::add)
+        }
+        return more
+    }
+
+    /** What every goal still asks for once [done] of it is taken off. */
+    private fun goalsLeft(done: (goal: BoxGoalDomain) -> Int): List<Int> =
+        round.drawer?.goals.orEmpty().zip(round.left) { goal, missing ->
+            (missing - done(goal)).coerceAtLeast(0)
+        }
+
     private fun BoxPieceDomain?.unwrapped(): BoxPieceDomain? =
         if (this is BoxPieceDomain.Button) copy(wrap = null) else this
 
@@ -246,10 +252,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
         steps += BoxStep.Fell(round)
         val out = round.board.keysAtTheBottom()
         if (out.isEmpty()) return
-        val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
-            val done = if (goal is BoxGoalDomain.BringDown) out.size else 0
-            (round.left[index] - done).coerceAtLeast(0)
-        }
+        val left = goalsLeft { goal -> if (goal is BoxGoalDomain.BringDown) out.size else 0 }
         round = round.copy(board = round.board.with(out.associateWith { null }), left = left)
         steps += BoxStep.KeysOut(round = round, cells = out)
         settle()

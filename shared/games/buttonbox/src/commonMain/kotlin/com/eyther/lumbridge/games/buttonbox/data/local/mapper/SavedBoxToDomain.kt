@@ -46,20 +46,21 @@ private fun SavedRound.toDomain(): BoxRoundDomain? {
 }
 
 private fun piece(id: Int, name: String): BoxPieceDomain? {
-    val tool = BoxToolDomain.entries.firstOrNull { it.name == name }
-    if (tool != null) return BoxPieceDomain.Tool(id = id, tool = tool)
-    val mark = name.substringAfter(WRAP_MARK)
-    if (name == KEY) return BoxPieceDomain.Key(id = id)
-    if (name.startsWith(TIN)) return BoxPieceDomain.Tin(id = id, lids = mark.toIntOrNull() ?: 1)
-    val boss = BoxBossDomain.entries.firstOrNull { it.name == name.substringBefore(WRAP_MARK) }
-    if (boss != null) {
-        return BoxPieceDomain.Boss(id = id, boss = boss, part = mark.toIntOrNull() ?: 0)
+    val word = name.substringBefore(WRAP_MARK)
+    val mark = name.substringAfter(delimiter = WRAP_MARK, missingDelimiterValue = "")
+    val tool = BoxToolDomain.entries.firstOrNull { it.name == word }
+    val boss = BoxBossDomain.entries.firstOrNull { it.name == word }
+    val kind = ButtonKindDomain.entries.firstOrNull { it.name == word }
+    return when {
+        tool != null -> BoxPieceDomain.Tool(id = id, tool = tool)
+        word == KEY -> BoxPieceDomain.Key(id = id)
+        word == TIN -> BoxPieceDomain.Tin(id = id, lids = mark.toIntOrNull() ?: 1)
+        boss != null -> BoxPieceDomain.Boss(id = id, boss = boss, part = mark.toIntOrNull() ?: 0)
+        kind != null -> BoxPieceDomain.Button(
+            id = id,
+            kind = kind,
+            wrap = BoxWrapDomain.entries.firstOrNull { it.name == mark },
+        )
+        else -> null
     }
-    val kind = ButtonKindDomain.entries.firstOrNull { it.name == name.substringBefore(WRAP_MARK) }
-        ?: return null
-    return BoxPieceDomain.Button(
-        id = id,
-        kind = kind,
-        wrap = BoxWrapDomain.entries.firstOrNull { it.name == mark },
-    )
 }

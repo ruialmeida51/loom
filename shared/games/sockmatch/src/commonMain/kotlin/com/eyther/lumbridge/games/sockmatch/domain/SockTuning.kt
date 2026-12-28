@@ -58,4 +58,6 @@ internal object SockTuning {
     const val FIRST_HELPERS = 1
     const val FOLDS_PER_HELPER = 5
     const val FOLDS_FOR_A_NAME = 5
+
+    fun isLimited(wash: Int): Boolean = wash % LIMITED_EVERY == 0
 }

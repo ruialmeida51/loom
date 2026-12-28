@@ -30,7 +30,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         .eachCount()
 
     private val bossIsHit = step is BoxStep.Cleared && before.shape.cells.any { cell ->
-        before.isBoss(cell) && (cell in step.cells || step.cells.any(cell::isBeside))
+        before.isBoss(cell) && cell.isReachedBy(step.cells)
     }
 
     val seconds: Float = when (step) {

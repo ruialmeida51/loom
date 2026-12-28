@@ -86,11 +86,13 @@ class SockGame(start: SockProgressDomain) {
         return true
     }
 
-    // Not in every pile, and never one that is in the drawer already.
+    // Not in every pile, and never one that is in the drawer or in the other pile already.
     private fun rare(seed: Int): RareSockDomain? {
+        // The pile itself is dealt with the seed, so this must not be the same luck.
         val dice = Dice(seed = seed + 1)
         if (!dice.chance(SockTuning.RARE_CHANCE)) return null
-        return RareSockDomain.entries.firstOrNull { it !in progress.rares }
+        val known = progress.rares + setOfNotNull(progress.wash?.rare, progress.endlessWash?.rare)
+        return RareSockDomain.entries.firstOrNull { it !in known }
     }
 
     private fun remember(kind: SockKindDomain) {

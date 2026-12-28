@@ -1,7 +1,7 @@
 <resources>
     <string name="title">Sock Match</string>
     <string name="card_description">It is 3 am at the launderette. Find three the same.</string>
-    <string name="front_text">It is 3 am at the launderette. Find three the same. Nothing can go wrong.</string>
+    <string name="front_text">It is 3 am at the launderette. Find three the same. What could go wrong?</string>
     <string name="buttons_label">%1$s buttons</string>
     <string name="wash">Wash %1$d</string>
     <string name="fresh_wash">Fresh wash</string>
@@ -91,6 +91,7 @@
     <string name="done_4">The drum is empty</string>
     <string name="done_5">Somebody’s mum would cry</string>
     <string name="done_no_chair">The chair was not needed. It is a little hurt.</string>
+    <string name="done_short">Six pegs held. Nobody will believe it.</string>
     <plurals name="done_chair">
         <item quantity="one">The chair helped %1$d time.</item>
         <item quantity="other">The chair helped %1$d times.</item>

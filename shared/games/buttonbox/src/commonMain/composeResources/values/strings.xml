@@ -15,13 +15,34 @@
     <string name="show_move">Show me a move</string>
     <string name="play_for_me">Make a good move</string>
     <string name="goal_collect">%1$d %2$s to go</string>
-    <string name="goal_unpick">%1$d patches to go</string>
-    <string name="goal_untie">%1$d knots to go</string>
-    <string name="goal_moths">%1$d moths to go</string>
-    <string name="goal_tins">%1$d tins to go</string>
-    <string name="goal_giant_knot">%1$d hits to loosen the giant knot</string>
-    <string name="goal_moth_queen">%1$d hits to chase off the moth queen</string>
-    <string name="goal_keys">%1$d keys to bring down</string>
+    <plurals name="goal_unpick">
+        <item quantity="one">%1$d patch to go</item>
+        <item quantity="other">%1$d patches to go</item>
+    </plurals>
+    <plurals name="goal_untie">
+        <item quantity="one">%1$d knot to go</item>
+        <item quantity="other">%1$d knots to go</item>
+    </plurals>
+    <plurals name="goal_moths">
+        <item quantity="one">%1$d moth to go</item>
+        <item quantity="other">%1$d moths to go</item>
+    </plurals>
+    <plurals name="goal_tins">
+        <item quantity="one">%1$d tin to go</item>
+        <item quantity="other">%1$d tins to go</item>
+    </plurals>
+    <plurals name="goal_giant_knot">
+        <item quantity="one">%1$d hit to loosen the giant knot</item>
+        <item quantity="other">%1$d hits to loosen the giant knot</item>
+    </plurals>
+    <plurals name="goal_moth_queen">
+        <item quantity="one">%1$d hit to chase off the moth queen</item>
+        <item quantity="other">%1$d hits to chase off the moth queen</item>
+    </plurals>
+    <plurals name="goal_keys">
+        <item quantity="one">%1$d key to bring down</item>
+        <item quantity="other">%1$d keys to bring down</item>
+    </plurals>
     <string name="kind_coral">red round buttons</string>
     <string name="kind_mustard">square yellow buttons</string>
     <string name="kind_sky">blue stars</string>

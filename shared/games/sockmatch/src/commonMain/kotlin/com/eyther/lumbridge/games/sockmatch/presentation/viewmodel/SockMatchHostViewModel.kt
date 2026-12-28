@@ -5,6 +5,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockTrickDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.GetSockSaveUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.SaveSocksUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.wash.SockGame
@@ -67,7 +68,7 @@ class SockMatchHostViewModel(
         }
         publish()
         save()
-        introduction(endless = endless, wash = current.progress.nextWash)?.let { notice ->
+        current.wash?.let(::introduction)?.let { notice ->
             tell(notice = notice, millis = INTRODUCTION_MILLIS)
         }
     }
@@ -105,11 +106,10 @@ class SockMatchHostViewModel(
     }
 
     // What the first wash of its kind has to say.
-    private fun introduction(endless: Boolean, wash: Int): SockNotice? = when {
-        wash == 1 -> SockNotice.HowTo
-        endless -> null
-        else -> SockTrickDomain.entries.firstOrNull { it.from == wash }
-            ?.let { trick -> SockNotice.NewTrick(trick) }
+    private fun introduction(wash: WashDomain): SockNotice? = when {
+        !wash.untouched || wash.endless -> null
+        wash.number == 1 -> SockNotice.HowTo
+        else -> SockTrickDomain.newIn(wash.number)?.let { trick -> SockNotice.NewTrick(trick) }
     }
 
     private fun change(move: SockGame.() -> Boolean): Boolean {
@@ -118,7 +118,7 @@ class SockMatchHostViewModel(
         val news = current.takeNews()
         unseen = unseen + news
         news.mapNotNull { item -> notice(news = item, folds = current.wash?.folds ?: 0) }
-            .lastOrNull()?.let { news -> tell(news) }
+            .lastOrNull()?.let { notice -> tell(notice) }
         publish()
         save()
         return true

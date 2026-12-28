@@ -182,12 +182,16 @@ internal class SockScene(
             is SockNewsDomain.Tumbled -> whirl = WHIRL_SECONDS
             is SockNewsDomain.Loaded, is SockNewsDomain.Named, is SockNewsDomain.HelperFound,
             is SockNewsDomain.Chaired, is SockNewsDomain.Thawed -> Unit
-            is SockNewsDomain.RareFound -> confetti.burst(
-                at = Offset(x = news.sock.x, y = news.sock.y),
-                count = 60,
-                colours = GoldScraps,
-                speed = 300f,
-            )
+            is SockNewsDomain.RareFound -> {
+                // It can be the last one there is.
+                if (wash().finished) sounds.play(GameSoundDomain.WIN)
+                confetti.burst(
+                    at = Offset(x = news.sock.x, y = news.sock.y),
+                    count = 60,
+                    colours = GoldScraps,
+                    speed = 300f,
+                )
+            }
             is SockNewsDomain.LineFell -> shake = STRONGEST_SHAKE
         }
     }

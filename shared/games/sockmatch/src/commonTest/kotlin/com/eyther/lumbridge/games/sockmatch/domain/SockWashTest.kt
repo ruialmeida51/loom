@@ -126,7 +126,9 @@ class SockWashTest {
     @Test
     fun aFrozenSockThawsWithTheFolding() {
         val frozen = sock(id = 9, x = 900f, kind = SockKindDomain.BATS).copy(ice = 1)
-        val others = List(2) { sock(id = 10 + it, x = 1_000f + it * 60, kind = SockKindDomain.BATS) }
+        val others = List(2) {
+            sock(id = 10 + it, x = 1_000f + it * 60, kind = SockKindDomain.BATS)
+        }
         val wash = SockWash(wash(pile = List(3) { sock(id = it, x = it * 60f) } + frozen + others))
 
         assertFalse(wash.onTaken(9))
@@ -146,7 +148,9 @@ class SockWashTest {
     @Test
     fun aFullShortLineIsTheEndOfIt() {
         val kinds = SockKindDomain.entries.take(SockTuning.LIMITED_PEGS + 1)
-        val pile = kinds.mapIndexed { index, kind -> sock(id = index, kind = kind, x = index * 60f) }
+        val pile = kinds.mapIndexed { index, kind ->
+            sock(id = index, kind = kind, x = index * 60f)
+        }
         val limited = wash(pile = pile).copy(number = SockTuning.LIMITED_EVERY)
         val game = SockGame(SockProgressDomain(wash = limited))
         game.onOpened(endless = false, fresh = false, seed = 1)

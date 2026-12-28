@@ -1,7 +1,11 @@
 package com.eyther.lumbridge.games.buttonbox.domain
 
-/** Every number that sets how a drawer feels. The bot tests hold these to their promises. */
+/**
+ * The numbers every drawer shares. What a single one asks for is with its drawing in `BoxIdeas`.
+ * The bot tests hold both to their promises.
+ */
 object BoxTuning {
+    // One in so many jars is a rest.
     const val CYCLE = 5
 
     const val DRAWERS_PER_KEEPSAKE = 3

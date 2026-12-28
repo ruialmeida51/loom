@@ -9,6 +9,9 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
 
+// Goes up when a wash that is half done can no longer be carried on.
+internal const val EDITION = 2
+
 internal fun SockProgressDomain.toSaved(): SavedSocks = SavedSocks(
     nextWash = nextWash,
     buttons = buttons,
@@ -21,6 +24,7 @@ internal fun SockProgressDomain.toSaved(): SavedSocks = SavedSocks(
 )
 
 private fun WashDomain.toSaved() = SavedWash(
+    edition = EDITION,
     number = number,
     endless = endless,
     seed = seed,

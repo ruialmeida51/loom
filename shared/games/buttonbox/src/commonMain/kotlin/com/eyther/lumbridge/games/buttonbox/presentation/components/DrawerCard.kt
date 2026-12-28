@@ -71,7 +71,9 @@ internal fun DrawerCard(save: BoxSaveDomain, sprites: PixelSheet, onDrawer: () -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        ShopPieceDomain.entries.getOrNull(save.shop.size)?.let { next ->
+        // One that was finished before has given its thing already.
+        val next = ShopPieceDomain.entries.getOrNull(save.shop.size)
+        if (next != null && drawer.number == save.drawer) {
             Text(
                 text = stringResource(Res.string.shop_next, stringResource(next.nameText)),
                 style = MaterialTheme.typography.bodyMedium,

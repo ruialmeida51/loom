@@ -1,7 +1,7 @@
 # Button Box (Everyone)
 Built in `shared/games/buttonbox`. Match three by swapping, in Aunt Odile's sewing box. No lives and no waiting. Every third drawer has only so many swaps, and starts again at once with a new layout.
 
-- **Every number that sets the difficulty is in `domain/BoxTuning.kt`.** `BoxBalanceTest` plays forty drawers with a careful and a careless bot and prints how long they took and how many limited drawers were won, so run it after changing one.
+- **The numbers every drawer shares are in `domain/BoxTuning.kt`, and what one drawer asks for is with its drawing in `domain/play/BoxIdeas.kt`.** `BoxBalanceTest` plays forty drawers with a careful and a careless bot and prints how long they took and how many limited drawers were won, so run it after changing one.
 - `domain/play/BoxPlay.kt` plays one move out to the end and returns the steps. The board shows them in its own time, so the rules never wait for a drawing.
 - A drawer comes from its number: always the same one, and they never run out. The first ones are made by hand in `BoxIdeas.kt`, each around one idea.
 

@@ -4,6 +4,7 @@ import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedCat
 import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedSock
 import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedSocks
 import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedWash
+import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SleepingCatDomain
@@ -20,9 +21,13 @@ internal fun SavedSocks.toDomain(): SockProgressDomain = SockProgressDomain(
     drawer = byName<SockKindDomain>(drawer),
     things = things.mapNotNull { name -> named<LaunderetteThingDomain>(name) }.toSet(),
     rares = rares.mapNotNull { name -> named<RareSockDomain>(name) }.toSet(),
-    wash = wash?.toDomain(),
+    wash = wash?.let { saved -> if (saved.isOutdated) null else saved.toDomain() },
     endlessWash = endlessWash?.toDomain(),
 )
+
+// A short line used to be a long one, and too much hangs on it already.
+private val SavedWash.isOutdated: Boolean
+    get() = edition < EDITION && SockTuning.isLimited(number)
 
 private fun SavedWash.toDomain() = WashDomain(
     number = number,

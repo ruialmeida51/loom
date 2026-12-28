@@ -125,7 +125,7 @@ private fun SockFrontInnerScreen(
 @Composable
 private fun WashButtons(progress: SockProgressDomain, onOpened: (fresh: Boolean) -> Unit) {
     val halfDone = progress.wash != null
-    if (progress.nextWash % SockTuning.LIMITED_EVERY == 0) {
+    if (SockTuning.isLimited(progress.nextWash)) {
         Text(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.wash_short, SockTuning.LIMITED_PEGS),
