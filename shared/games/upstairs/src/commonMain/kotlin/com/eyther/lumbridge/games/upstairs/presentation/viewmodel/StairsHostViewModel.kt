@@ -165,7 +165,7 @@ class StairsHostViewModel(
         show(
             CountingGlance(
                 counted = counted,
-                beats = climb.climb.page is StairsPageDomain.Paid,
+                isBeaten = climb.climb.page is StairsPageDomain.Paid,
                 pace = if (state.value.record.quick) QUICK else 1f,
             ),
         )
@@ -363,7 +363,7 @@ class StairsHostViewModel(
             CountingBeat.HELD -> HELD_SECONDS
             CountingBeat.TOTALLED -> TOTAL_SECONDS
             CountingBeat.FLYING -> FLYING_SECONDS
-            CountingBeat.HIT -> if (counting.beats) BEATEN_SECONDS else HIT_SECONDS
+            CountingBeat.HIT -> if (counting.isBeaten) BEATEN_SECONDS else HIT_SECONDS
         }
         mutableState.update { oldState ->
             oldState.copy(

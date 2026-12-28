@@ -46,7 +46,7 @@ internal fun StageEffects(stage: StairsStage, climb: ClimbDomain, counting: Coun
                 share = counting.shareOfRest(currentClimb),
             )
             CountingBeat.LANDING, CountingBeat.HELD -> Unit
-            CountingBeat.TOTALLED -> stage.total(beats = counting.beats)
+            CountingBeat.TOTALLED -> stage.total(isBeaten = counting.isBeaten)
             CountingBeat.FLYING -> stage.throwScore(
                 text = score,
                 from = stage.areaOf(StagePlace.Values)?.center ?: return@LaunchedEffect,
@@ -57,7 +57,7 @@ internal fun StageEffects(stage: StairsStage, climb: ClimbDomain, counting: Coun
                 name = currentClimb.here.picture,
                 score = score,
                 share = counting.shareOfRest(currentClimb),
-                beats = counting.beats,
+                isBeaten = counting.isBeaten,
             )
         }
     }
@@ -82,19 +82,19 @@ private fun StairsStage.count(
     if (isTimes) ring(at = at, colour = TimesBright)
 }
 
-private fun StairsStage.total(beats: Boolean) {
+private fun StairsStage.total(isBeaten: Boolean) {
     val at = areaOf(StagePlace.Values)?.center ?: return
-    shake(strength = if (beats) 14f else 7f)
-    flash(strength = if (beats) 0.26f else 0.1f)
-    ring(at = at, colour = if (beats) Gold else Color.White)
-    sparks(at = at, count = if (beats) 26 else 10)
+    shake(strength = if (isBeaten) 14f else 7f)
+    flash(strength = if (isBeaten) 0.26f else 0.1f)
+    ring(at = at, colour = if (isBeaten) Gold else Color.White)
+    sparks(at = at, count = if (isBeaten) 26 else 10)
 }
 
 private suspend fun StairsStage.hit(
     name: String,
     score: String,
     share: Float,
-    beats: Boolean,
+    isBeaten: Boolean,
 ) {
     val area = areaOf(StagePlace.Guard) ?: return
     val strength = share.coerceIn(0.1f, 1f)
@@ -103,7 +103,7 @@ private suspend fun StairsStage.hit(
     flash(strength = 0.1f + 0.12f * strength)
     shatter(name = name, area = area, share = 0.02f + 0.05f * strength, piece = 2)
     say(text = score, at = area.center, colour = Color.White, size = 34 + 14 * strength)
-    if (!beats) return
+    if (!isBeaten) return
     delay(SHATTERS_AFTER)
     shatter(name = name, area = area, share = 0.9f, piece = 4)
     shake(strength = 22f)

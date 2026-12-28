@@ -12,14 +12,14 @@ import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 /**
  * A played hand while it is being counted on the screen. The climb itself is already past it.
  *
- * @param beats whether the stair is done with it. Rarely, that takes less than the target.
+ * @param isBeaten whether the stair is done with it. Rarely, that takes less than the target.
  * @param pace how long everything takes, 1 being as long as it usually does.
  * @param landed how many of its cards lie on the table.
  * @param shown how many steps of [counted] have been seen.
  */
 data class CountingGlance(
     val counted: CountedHandDomain,
-    val beats: Boolean,
+    val isBeaten: Boolean,
     val pace: Float = 1f,
     val beat: CountingBeat = CountingBeat.LANDING,
     val landed: Int = 0,
@@ -51,7 +51,7 @@ data class CountingGlance(
     fun shareOfStair(climb: ClimbDomain): Float =
         (climb.score + worth).partOf(climb.here.target)
 
-    /** The same for what the hands before it have left. From 1 on, nothing is. */
+    /** How much of what is still left of the target this hand takes. From 1 on, all of it. */
     fun shareOfRest(climb: ClimbDomain): Float = worth.partOf(climb.here.target - climb.score)
 
     /** What comes next, or null when all of it has been seen. */
@@ -63,7 +63,12 @@ data class CountingGlance(
             copy(beat = CountingBeat.HELD)
         }
         CountingBeat.HELD -> copy(beat = CountingBeat.TOTALLED)
-        CountingBeat.TOTALLED -> if (isRefused) null else copy(beat = CountingBeat.FLYING)
+        // A hand that comes to nothing hurts nobody, unless the stair is done with it all the same.
+        CountingBeat.TOTALLED -> if (isRefused && !isBeaten) {
+            null
+        } else {
+            copy(beat = CountingBeat.FLYING)
+        }
         CountingBeat.FLYING -> copy(beat = CountingBeat.HIT)
         CountingBeat.HIT -> null
     }

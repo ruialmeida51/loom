@@ -54,7 +54,6 @@ import com.eyther.lumbridge.games.upstairs.presentation.text.words
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-
 // The rows fall one after the other. The higher, the later.
 private const val SMALL_THINGS_FALL = 2
 private const val LARGE_THINGS_FALL = 3

@@ -25,7 +25,7 @@ internal fun GameSounds.hear(step: CountStepDomain, part: Float) {
 
 /** The noise of the score. @param share how much of what was left it takes. */
 internal fun GameSounds.hearTotal(counting: CountingGlance, share: Float) = when {
-    counting.beats -> play(GameSoundDomain.LEVEL_UP)
+    counting.isBeaten -> play(GameSoundDomain.LEVEL_UP)
     counting.isRefused -> play(GameSoundDomain.REFUSE)
     share > 0.3f -> play(GameSoundDomain.SPARKLE)
     else -> play(GameSoundDomain.THUMP)

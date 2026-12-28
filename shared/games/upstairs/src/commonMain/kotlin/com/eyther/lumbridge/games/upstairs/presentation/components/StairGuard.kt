@@ -53,7 +53,6 @@ internal fun StairGuard(
     val stair = climb.here
     val lines = stair.lines
     val isHit = counting?.beat == CountingBeat.HIT
-    val share = counting?.shareOfRest(climb) ?: 0f
     val drop = remember(stair.number) { Animatable(1f) }
     val squeeze = remember { Animatable(0f) }
     val white = remember { Animatable(0f) }
@@ -69,15 +68,16 @@ internal fun StairGuard(
         stage?.areaOf(StagePlace.Guard)?.let { stage.dust(at = it.bottomCenter, count = 14) }
         said = lines.hello
     }
-    // Whatever it was, and whoever said it: the hand may be put away before they have finished.
+    // Apart from the hit, which ends when the hand is put away, so that a line always goes.
     LaunchedEffect(said) {
         delay(SAYS_FOR)
         said = null
     }
     LaunchedEffect(isHit) {
         if (counting == null || !isHit) return@LaunchedEffect
-        val wins = counting.beats
-        said = if (wins) lines.bye else lines.hurt
+        val share = counting.shareOfRest(climb)
+        val isBeaten = counting.isBeaten
+        said = if (isBeaten) lines.bye else lines.hurt
         scope.launch {
             white.snapTo(1f)
             white.animateTo(targetValue = 0f, animationSpec = tween(durationMillis = 160))
@@ -86,7 +86,7 @@ internal fun StairGuard(
             squeeze.snapTo(0.4f + 0.6f * share.coerceAtMost(1f))
             squeeze.animateTo(0f, spring(dampingRatio = 0.3f, stiffness = 320f))
         }
-        if (wins) {
+        if (isBeaten) {
             delay(SHATTERS_AFTER)
             isGone = true
         }

@@ -26,6 +26,15 @@ class CountingGlanceTest {
         assertNull(counting.copy(beat = CountingBeat.TOTALLED).next())
     }
 
+    // Teddy can end a stair with a hand that is worth nothing.
+    @Test
+    fun whoeverIsBeatenIsHitWhateverTheHandIsWorth() {
+        val counting = pair.under(RuleDomain.FIVE_CARDS_ONLY).counted()
+            .copy(beat = CountingBeat.TOTALLED, isBeaten = true)
+
+        assertEquals(CountingBeat.FLYING, counting.next()?.beat)
+    }
+
     @Test
     fun aHandIsWorthMoreOfTheRestThanOfTheWholeStair() {
         val counting = pair.counted().totalled()
@@ -46,5 +55,5 @@ class CountingGlanceTest {
     }
 
     private fun ClimbDomain.counted() =
-        CountingGlance(counted = playedFirst(2).second, beats = false)
+        CountingGlance(counted = playedFirst(2).second, isBeaten = false)
 }

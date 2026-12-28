@@ -88,6 +88,7 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
     }
 
     fun areaOf(place: StagePlace): Rect? {
+        // Read even when it is not needed, so that whoever draws by it is drawn again.
         val last = lastAreas[place]
         return places[place]?.let(::areaOf) ?: last
     }

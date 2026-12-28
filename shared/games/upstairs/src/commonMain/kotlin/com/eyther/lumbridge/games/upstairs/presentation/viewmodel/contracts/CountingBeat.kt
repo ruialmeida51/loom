@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
+// These two are here because something on the board moves for just as long.
 internal const val HELD_SECONDS = 0.4f
 internal const val FLYING_SECONDS = 0.24f
 
