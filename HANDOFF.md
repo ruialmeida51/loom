@@ -4,28 +4,29 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 08:30 UTC.
+Last updated: 28 December 2026, 12:15 UTC.
 
 ## Where things are
 
 | What | Branch | State |
 | --- | --- | --- |
 | Payment options | merged with #77 | Live in tester build **4.0.43**, with its migration and the new privacy wording. |
-| Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, pull request #78 into `main` | Audited (pass) and fully checked. Merge `8407abf` as soon as its CI is green. |
-| Button Box workroom, Dust Storm, four hardest pictures in Quiet Colours | `claude/pensive-maxwell-ko358x-storm`, on top of the games branch (holds `…-workroom` too) | Built, tests pass, audit running. Then: a pull request, green CI, merge. |
-| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat` @ `58287e0`, on top of the games branch | Audited: nothing blocking or should-fix left, the three small points are fixed. **Before the merge the owner has to say yes to applying `20261228120000_cat_levels.sql`** (adds one name to the list of allowed high scores). Everybody starts fresh, as the owner chose. |
-| Up the Stairs, one floor to try | this branch, `handoff/stairs` | Waiting for the owner to play it: https://claude.ai/artifact/BkuJiLM1bhLZK9n8rNTQHb (private to the owner). |
+| Button Box and Sock Match | merged with #78 | Its tester build (4.0.44) is being made. |
+| Workroom, Dust Storm, four hardest pictures, The Cat Did It | `claude/pensive-maxwell-ko358x-storm`, pull request #80 into `main` | Audited (pass). The cat's migration is applied. Waits for the 4.0.44 changelog commit, see below. |
+| Music and volumes | `claude/pensive-maxwell-ko358x-music`, on top of the storm branch | Written with its tests, not compiled or audited yet. How it works: `docs/games/shared-kit.md` there. |
+| Up the Stairs, one floor to try | this branch, `handoff/stairs` | The owner played it: "it was fun". Next to build in the app. |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
 
 ## What to do next, in this order
 
-1. **Merge #78** when CI is green on its last commit: a merge commit, never a squash, no "[skip ci]".
-2. After its tester build, `main` gets a changelog commit. Merge `main` into the storm branch (only
-   `CHANGELOG.md` conflicts: keep the notes that are not out yet under Unreleased), open its pull
-   request, wait for CI, merge.
-3. **Ask the owner about the cat's migration**, apply it, then the same for the cat branch.
-4. **Music** (below), on a branch of its own.
-5. **Up the Stairs**: once the owner has played the floor, bring it into the app.
+1. After the tester build, `main` gets a changelog commit. **Merge `main` into the storm branch** (only
+   `CHANGELOG.md` conflicts: keep the notes that are not out yet under Unreleased). The quick checks of
+   #80 fail until then, because the notes together are over 500 characters. Wait for green CI on that
+   commit, then merge #80: a merge commit, never a squash, no "[skip ci]".
+2. **Music**: compile for JVM, Android and iOS, run the games' tests and detekt, look at the screenshots,
+   audit, pull request.
+3. **Up the Stairs**: redraw the playing board in `shared/games/upstairs` after `handoff/stairs/page/game.js`.
+   The rules (`HandCounter`, `StairsTuning`) stay as they are.
 
 ## What the owner wants from the games
 
