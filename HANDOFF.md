@@ -23,7 +23,7 @@ Last updated: 29 December 2026, 00:20 UTC.
    December: the photo fills the form at once with no check page, it starts from Add expense and from Shopping's
    dots, and lists can be in Portuguese or English. The rules live in `shared/features/receipts`
    (`docs/architecture.md`, `docs/design-language.md#shopping-groups-and-receipt-photos`). No database change.
-   - Pull request #82. The audit passed on `3f9ff97` and the owner agreed to the new privacy wording, which goes
+   - Pull request #82. The audit passed on `3f9ff97`, with only phone tests since, and the owner agreed to the new privacy wording, which goes
      live with the merge. Left to do: green CI on that commit, then merge (`merge_method=merge`, sha pinned) and
      tell the owner the tester version.
    - Never tried on a real phone or with a real receipt. Ask the owner to try a few and send what goes wrong.
