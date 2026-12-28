@@ -23,6 +23,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.best
 import com.eyther.lumbridge.games.buttonbox.generated.resources.bottomless
 import com.eyther.lumbridge.games.buttonbox.generated.resources.drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.leave
+import com.eyther.lumbridge.games.buttonbox.generated.resources.show_move
 import com.eyther.lumbridge.games.buttonbox.generated.resources.swaps_of
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
@@ -35,12 +36,17 @@ import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The way out, and how it is going, over the top of the board. */
+/**
+ * The way out, and how it is going, over the top of the board.
+ *
+ * @param onHint null when there is no move left to show.
+ */
 @Composable
 internal fun BoxStatus(
     round: BoxRoundDomain,
     best: Int,
     sprites: PixelSheet,
+    onHint: (() -> Unit)?,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,6 +92,7 @@ internal fun BoxStatus(
                     }
                 }
             }
+            if (onHint != null) HintControl(onHint)
             SoundControl()
         }
         if (drawer == null) {
@@ -98,6 +105,21 @@ internal fun BoxStatus(
                 sprites = sprites,
             )
         }
+    }
+}
+
+@Composable
+private fun HintControl(onHint: () -> Unit) {
+    FloatingControl(
+        modifier = Modifier.testTag("box_hint"),
+        label = stringResource(Res.string.show_move),
+        onClick = onHint,
+    ) {
+        LoomIcon(
+            modifier = Modifier.size(22.dp),
+            glyph = Glyph.BULB,
+            decorative = true,
+        )
     }
 }
 

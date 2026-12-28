@@ -21,6 +21,7 @@ Tap a tool or swap it to set it off. Two together do more than both alone.
 - One to three spools for how few swaps it took. Finishing always earns one.
 - The buttons change looks every three drawers: sewing, spooky, animals, arcade, unexplained. They play the same. A new look is a theme in `BoxThemeDomain` and six drawings in `tools/pixels/drawings/guests.txt`.
 - Every third drawer has a keepsake at the back, twelve in all.
+- The bulb in the bar shakes a good move. Nothing is shown to somebody who did not ask.
 - The bottomless box never ends. Each jar of 120 buttons brings a tool and the next look.
 
 ## Art

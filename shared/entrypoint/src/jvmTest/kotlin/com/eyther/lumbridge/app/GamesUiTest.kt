@@ -198,6 +198,9 @@ class GamesUiTest {
             awaitTag("box_board")
             mainClock.advanceTimeBy(1_000)
             capture("games-box-drawer")
+            onNodeWithTag("box_hint").performClick()
+            waitForPictures()
+            capture("games-box-hint")
             var moves = 0
             while (onAllNodesWithTag("box_done").fetchSemanticsNodes().isEmpty()) {
                 assertTrue(moves++ < 120, "The drawer never ends")
@@ -210,6 +213,7 @@ class GamesUiTest {
                 mainClock.advanceTimeBy(2_000)
             }
             capture("games-box-done")
+            onNodeWithTag("box_hint").assertDoesNotExist()
             onNodeWithTag("box_next").performClick()
             mainClock.advanceTimeBy(1_000)
             capture("games-box-spooky")

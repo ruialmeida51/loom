@@ -12,6 +12,7 @@
     <string name="best">Recorde %1$s</string>
     <string name="jar">Frasco: %1$d de %2$d botões</string>
     <string name="board">Tabuleiro de botões</string>
+    <string name="show_move">Mostrar uma jogada</string>
     <string name="play_for_me">Fazer uma boa jogada</string>
     <string name="goal_collect">Faltam %1$d %2$s</string>
     <string name="goal_unpick">Faltam %1$d remendos</string>

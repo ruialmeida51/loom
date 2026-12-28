@@ -4,6 +4,9 @@ import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 
+// Climbs this often and starts again, so that it never stays at the top.
+private const val CLIMBS = 5
+
 /** The noise of what just happened. A set is heard when it has flown together, not before. */
 internal fun GameSounds.hear(news: SockNewsDomain) = when (news) {
     is SockNewsDomain.Folded -> Unit
@@ -15,9 +18,17 @@ internal fun GameSounds.hear(news: SockNewsDomain) = when (news) {
     is SockNewsDomain.CatLeft -> play(GameSoundDomain.MEOW)
 }
 
-/** @param streak how many sets in a row, this one included. */
-internal fun GameSounds.hear(fold: SockNewsDomain.Folded, streak: Int) = when {
-    fold.emptied -> play(GameSoundDomain.WIN)
+/**
+ * @param neatInARow how many neat sets in a row, this one included.
+ * @param finished nothing is left to fold. Only that earns the long tune.
+ */
+internal fun GameSounds.hear(
+    fold: SockNewsDomain.Folded,
+    neatInARow: Int,
+    finished: Boolean,
+) = when {
+    finished -> play(GameSoundDomain.WIN)
     fold.gold -> play(GameSoundDomain.LEVEL_UP)
-    else -> play(sound = GameSoundDomain.CHIME, step = streak - 1)
+    neatInARow > 0 -> play(sound = GameSoundDomain.CHIME, step = (neatInARow - 1) % CLIMBS)
+    else -> play(GameSoundDomain.PUT_DOWN)
 }
