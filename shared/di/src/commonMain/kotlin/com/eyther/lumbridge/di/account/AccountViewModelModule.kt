@@ -7,7 +7,9 @@ import com.eyther.lumbridge.features.account.domain.usecase.SavePaymentHandlesUs
 import com.eyther.lumbridge.features.account.domain.usecase.SetProfilePictureUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.UpdateNicknameUseCase
 import com.eyther.lumbridge.features.account.presentation.viewmodel.AccountScreenViewModel
+import com.eyther.lumbridge.features.account.presentation.viewmodel.PaymentOptionsScreenViewModel
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.AccountScreenViewModelContract
+import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.PaymentOptionsScreenViewModelContract
 import com.eyther.lumbridge.features.admin.domain.usecase.GetAdminAccessUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetAppLanguageStreamUseCase
 import com.eyther.lumbridge.features.settings.domain.usecase.GetSettingsStreamUseCase
@@ -31,8 +33,6 @@ class AccountViewModelModule {
         setLanguageUseCase: SetLanguageUseCase,
         setNotificationsUseCase: SetNotificationsUseCase,
         setProfilePictureUseCase: SetProfilePictureUseCase,
-        getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
-        savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
         getAdminAccessUseCase: GetAdminAccessUseCase,
         logManager: LogManager,
     ): AccountScreenViewModelContract =
@@ -46,9 +46,21 @@ class AccountViewModelModule {
             setLanguageUseCase = setLanguageUseCase,
             setNotificationsUseCase = setNotificationsUseCase,
             setProfilePictureUseCase = setProfilePictureUseCase,
+            getAdminAccessUseCase = getAdminAccessUseCase,
+            logManager = logManager,
+        )
+
+    @KoinViewModel(binds = [PaymentOptionsScreenViewModelContract::class])
+    fun providePaymentOptionsScreenViewModel(
+        @InjectedParam params: PaymentOptionsScreenViewModelContract.Params,
+        getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
+        savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
+        logManager: LogManager,
+    ): PaymentOptionsScreenViewModelContract =
+        PaymentOptionsScreenViewModel(
+            params = params,
             getPaymentHandlesUseCase = getPaymentHandlesUseCase,
             savePaymentHandlesUseCase = savePaymentHandlesUseCase,
-            getAdminAccessUseCase = getAdminAccessUseCase,
             logManager = logManager,
         )
 }

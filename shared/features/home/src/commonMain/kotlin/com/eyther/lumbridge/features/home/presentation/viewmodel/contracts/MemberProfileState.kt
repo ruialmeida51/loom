@@ -50,7 +50,6 @@ data class MemberProfileState(
                 .firstOrNull { it.from == userId && it.to == profile.member.id }
                 ?.let { MoneyDomain(it.amountMinor, currency).inputText() },
             currency = currency,
-            linkWithoutAmount = true,
         )
     } else {
         null

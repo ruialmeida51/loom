@@ -10,10 +10,7 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.errorOrNull
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
-import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
-import com.eyther.lumbridge.features.account.domain.usecase.SavePaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.SetProfilePictureUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.UpdateNicknameUseCase
 import com.eyther.lumbridge.features.account.presentation.mapper.toAccountTextResource
@@ -27,7 +24,6 @@ import com.eyther.lumbridge.features.settings.domain.usecase.SetNotificationsUse
 import com.eyther.lumbridge.features.settings.domain.usecase.SetThemeUseCase
 import com.eyther.lumbridge.features.settings.presentation.mapper.toSettingsTextResource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -47,31 +43,20 @@ class AccountScreenViewModel(
     private val setLanguageUseCase: SetLanguageUseCase,
     private val setNotificationsUseCase: SetNotificationsUseCase,
     private val setProfilePictureUseCase: SetProfilePictureUseCase,
-    private val getPaymentHandlesUseCase: GetPaymentHandlesUseCase,
-    private val savePaymentHandlesUseCase: SavePaymentHandlesUseCase,
     private val getAdminAccessUseCase: GetAdminAccessUseCase,
     private val logManager: LogManager,
 ) : AccountScreenViewModelContract() {
     private data class InnerInputState(
         val nickname: String = "",
-        val mbwayPhone: String = "",
-        val revolutUsername: String = "",
-        val paypalUsername: String = "",
-        val iban: String = "",
     )
 
     private val inputState = MutableStateFlow(InnerInputState())
     private val refreshRequests = MutableStateFlow(0)
-    private var paymentDetailsJob: Job? = null
     private val mutableState = MutableStateFlow(AccountState())
         .observeWith(viewModelScope) { state ->
             inputState.updateState(state) { input ->
                 copy(
                     nickname = input.nickname,
-                    mbwayPhone = input.mbwayPhone,
-                    revolutUsername = input.revolutUsername,
-                    paypalUsername = input.paypalUsername,
-                    iban = input.iban,
                 )
             }
         }
@@ -188,144 +173,6 @@ class AccountScreenViewModel(
                 showNickname = false,
                 nicknameError = null,
             )
-        }
-    }
-
-    override fun onEditPaymentDetails() {
-        logManager.debug(TAG, "📝 onEditPaymentDetails()")
-
-        mutableState.update { oldState ->
-            oldState.copy(
-                showPaymentDetails = true,
-            )
-        }
-        loadPaymentDetails()
-    }
-
-    override fun onRetryPaymentDetails() {
-        logManager.debug(TAG, "📝 onRetryPaymentDetails()")
-
-        loadPaymentDetails()
-    }
-
-    // Saving writes all of them at once, so nothing can be typed or saved before they are here.
-    private fun loadPaymentDetails() {
-        mutableState.update { oldState ->
-            oldState.copy(
-                paymentDetailsReady = false,
-                paymentError = null,
-            )
-        }
-        paymentDetailsJob?.cancel()
-        paymentDetailsJob = launch {
-            val result = getPaymentHandlesUseCase(userIds = listOf(params.userId))
-            if (result is AppResult.Success) {
-                val handles = result.value.firstOrNull()
-                inputState.update { oldState ->
-                    oldState.copy(
-                        mbwayPhone = handles?.mbwayPhone.orEmpty(),
-                        revolutUsername = handles?.revolutUsername.orEmpty(),
-                        paypalUsername = handles?.paypalUsername.orEmpty(),
-                        iban = handles?.iban.orEmpty(),
-                    )
-                }
-            }
-            mutableState.update { oldState ->
-                oldState.copy(
-                    paymentDetailsReady = result is AppResult.Success,
-                    paymentError = result.errorOrNull()?.toAccountTextResource(),
-                )
-            }
-        }
-    }
-
-    override fun onMbwayPhoneChanged(value: String) {
-        logManager.debug(TAG, "📝 onMbwayPhoneChanged()")
-
-        inputState.update { oldState ->
-            oldState.copy(
-                mbwayPhone = value,
-            )
-        }
-    }
-
-    override fun onRevolutUsernameChanged(value: String) {
-        logManager.debug(TAG, "📝 onRevolutUsernameChanged()")
-
-        inputState.update { oldState ->
-            oldState.copy(
-                revolutUsername = value,
-            )
-        }
-    }
-
-    override fun onPaypalUsernameChanged(value: String) {
-        logManager.debug(TAG, "📝 onPaypalUsernameChanged()")
-
-        inputState.update { oldState ->
-            oldState.copy(
-                paypalUsername = value,
-            )
-        }
-    }
-
-    override fun onIbanChanged(value: String) {
-        logManager.debug(TAG, "📝 onIbanChanged()")
-
-        inputState.update { oldState ->
-            oldState.copy(
-                iban = value,
-            )
-        }
-    }
-
-    override fun onClosePaymentDetails() {
-        logManager.debug(TAG, "📝 onClosePaymentDetails()")
-
-        if (state.value.busy) return
-        paymentDetailsJob?.cancel()
-        mutableState.update { oldState ->
-            oldState.copy(
-                showPaymentDetails = false,
-            )
-        }
-    }
-
-    override fun onSavePaymentDetails() {
-        logManager.debug(TAG, "📝 onSavePaymentDetails()")
-
-        if (state.value.busy || !state.value.paymentDetailsReady) return
-        val input = inputState.value
-        mutableState.update { oldState ->
-            oldState.copy(
-                busy = true,
-                paymentError = null,
-            )
-        }
-        launch {
-            val result = savePaymentHandlesUseCase(
-                handles = PaymentHandlesDomain(
-                    userId = params.userId,
-                    mbwayPhone = input.mbwayPhone,
-                    revolutUsername = input.revolutUsername,
-                    paypalUsername = input.paypalUsername,
-                    iban = input.iban,
-                ),
-            )
-            mutableState.update { oldState ->
-                when (result) {
-                    is AppResult.Success ->
-                        oldState.copy(
-                            busy = false,
-                            showPaymentDetails = false,
-                        )
-                    is AppResult.Failure ->
-                        oldState.copy(
-                            busy = false,
-                            paymentError = result.error.toAccountTextResource(),
-                        )
-                }
-            }
         }
     }
 

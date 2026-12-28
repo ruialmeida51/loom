@@ -25,8 +25,8 @@
     <string name="picture_description">A tua fotografia, visível nas tuas casas</string>
     <string name="notifications_blocked_description">Desligadas nas definições do telemóvel. Liga-as para resolver.</string>
     <string name="payment_details_title">Como te pagam</string>
-    <string name="payment_details_empty">MB Way, Revolut, PayPal ou IBAN</string>
-    <string name="payment_details_help">Só quem partilha casa contigo vê isto. Preenche os que usas.</string>
+    <string name="payment_details_empty">MB Way, IBAN, Revolut, PayPal ou outra forma</string>
+    <string name="payment_details_help">Só quem partilha casa contigo vê isto.</string>
     <string name="payment_details_mbway">Número MB Way</string>
     <string name="payment_details_mbway_hint">Por exemplo 912 345 678</string>
     <string name="payment_details_revolut">Nome de utilizador do Revolut</string>
@@ -36,7 +36,7 @@
     <string name="payment_details_iban">IBAN</string>
     <string name="payment_details_iban_hint">Por exemplo PT50 0002 0123 1234 5678 9015 4</string>
     <string name="invalid_iban">Verifica o teu IBAN: há algo que não bate certo. Copia-o outra vez da app do teu banco.</string>
-    <string name="invalid_payment_handle">Verifica estes dados: um número de telemóvel com o indicativo do país e nomes de utilizador sem espaços.</string>
+    <string name="invalid_payment_handle">Verifica estes dados: os nomes de utilizador não têm espaços e o nome pode ter até 40 caracteres.</string>
     <string name="nickname_change">Mudar o teu nome</string>
     <string name="privacy_title">Privacidade</string>
     <string name="sign_out_stay">Ficar</string>
@@ -44,4 +44,27 @@
     <string name="admin_description">Números e estado</string>
     <string name="app_version">Loom %1$s</string>
     <string name="admin_only_you">Só vocês os dois veem isto</string>
+    <string name="payment_details_order">Só quem partilha casa contigo vê isto. Arrasta a tua preferida para o topo.</string>
+    <string name="payment_details_other">O que dizer</string>
+    <string name="payment_details_other_hint">Por exemplo: dinheiro, na gaveta da cozinha</string>
+    <string name="payment_kind_mbway">MB Way</string>
+    <string name="payment_kind_iban">IBAN</string>
+    <string name="payment_kind_revolut">Revolut</string>
+    <string name="payment_kind_paypal">PayPal</string>
+    <string name="payment_kind_other">Outra</string>
+    <string name="payment_option_new">Nova forma de pagamento</string>
+    <string name="payment_option_edit">Editar forma de pagamento</string>
+    <string name="payment_option_kind">Tipo</string>
+    <string name="payment_option_name">Nome (opcional)</string>
+    <string name="payment_option_name_hint">Por exemplo: Conta conjunta</string>
+    <string name="payment_option_favourite">Primeira</string>
+    <string name="payment_option_saved">Forma de pagamento guardada</string>
+    <string name="payment_option_deleted">Forma de pagamento eliminada</string>
+    <string name="payment_option_delete_title">Eliminar esta forma de pagamento?</string>
+    <string name="payment_option_delete_message">Quem vive contigo deixa de ver “%1$s”.</string>
+    <string name="payment_option_delete">Eliminar</string>
+    <string name="payment_option_keep">Manter</string>
+    <string name="payment_options_empty_title">Como preferes que te paguem?</string>
+    <string name="payment_options_empty_text">Adiciona um número, um IBAN ou outra forma. Só quem partilha casa contigo a vê.</string>
+    <string name="invalid_phone">Verifica o número. Se não for português, começa pelo indicativo do país, como +44.</string>
 </resources>

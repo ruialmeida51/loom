@@ -49,6 +49,7 @@ import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdsSheets
 import com.eyther.lumbridge.app.navigation.page.AccountPage
 import com.eyther.lumbridge.app.navigation.page.AdminPage
+import com.eyther.lumbridge.app.navigation.page.PaymentOptionsPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
@@ -169,6 +170,7 @@ internal fun DemoPortalHost(
             subclass(PortalDestination.CreateHousehold::class)
             subclass(PortalDestination.JoinHousehold::class)
             subclass(PortalDestination.Account::class)
+            subclass(PortalDestination.PaymentOptions::class)
             subclass(PortalDestination.Admin::class)
         }
         val navigator = remember(navigationState) { Navigator(state = navigationState) }
@@ -261,6 +263,11 @@ internal fun DemoPortalHost(
                                 }
                             }
                         }
+                    PortalDestination.PaymentOptions ->
+                        PaymentOptionsPage(
+                            userId = DemoHouseholdStore.USER,
+                            onBack = navigator::goBack,
+                        )
                     PortalDestination.Admin -> AdminPage(onBack = navigator::goBack)
                     PortalDestination.Account ->
                         AccountPage(
@@ -269,6 +276,9 @@ internal fun DemoPortalHost(
                             onBack = navigator::goBack,
                             onSignOut = onSignOut,
                             onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
+                            onPaymentOptions = {
+                                navigator.navigateTo(PortalDestination.PaymentOptions)
+                            },
                             signingOut = signingOut,
                             signOutError = signOutError,
                             onSignOutDismissed = onSignOutDismissed,

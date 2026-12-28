@@ -6,6 +6,8 @@ import com.eyther.lumbridge.features.account.data.fixtures.signedIn
 import com.eyther.lumbridge.features.account.data.fixtures.signedInClient
 import com.eyther.lumbridge.features.account.data.network.datasource.CommonPaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.RefreshFailureCause
@@ -28,21 +30,28 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
 @OptIn(ExperimentalCoroutinesApi::class, SupabaseInternal::class)
 class PaymentHandlesDataSourceTest {
-    private val iban = "PT50000201231234567890154"
+    private val iban =
+        PaymentOptionDomain(
+            id = "a",
+            kind = PaymentOptionKindDomain.IBAN,
+            value = "PT50000201231234567890154",
+            name = "Joint account",
+        )
+    private val wire =
+        """{"id":"a","kind":"iban","value":"PT50000201231234567890154","name":"Joint account"}"""
 
     @Test
-    fun theIbanIsReadBesideColumnsTheAppDoesNotKnow() = runTest {
+    fun theListIsReadBesideWhatTheAppDoesNotKnow() = runTest {
         val client =
             signedInClient {
                 respond(
-                    content = """[{"user_id":"you","iban":"$iban","something_new":"later"}]""",
+                    content = """[{"user_id":"you","something_new":"later","options":[
+                        {"id":"b","kind":"from_a_newer_app","value":"x"},$wire]}]""",
                     headers = headersOf(HttpHeaders.ContentType, "application/json"),
                 )
             }
@@ -53,7 +62,7 @@ class PaymentHandlesDataSourceTest {
             )
             val result = source.get(userIds = listOf("you"))
             assertEquals(
-                listOf(PaymentHandlesDomain(userId = "you", iban = iban)),
+                listOf(PaymentHandlesDomain(userId = "you", options = listOf(iban))),
                 assertIs<AppResult.Success<List<PaymentHandlesDomain>>>(result).value,
             )
         } finally {
@@ -67,7 +76,7 @@ class PaymentHandlesDataSourceTest {
         val client = signedInClient {
             asked++
             respond(
-                content = """[{"user_id":"alex","iban":"$iban"}]""",
+                content = """[{"user_id":"alex","options":[$wire]}]""",
                 headers = headersOf(HttpHeaders.ContentType, "application/json"),
             )
         }
@@ -87,7 +96,7 @@ class PaymentHandlesDataSourceTest {
 
             client.auth.setSessionStatus(signedIn())
             assertEquals(
-                listOf(PaymentHandlesDomain(userId = "alex", iban = iban)),
+                listOf(PaymentHandlesDomain(userId = "alex", options = listOf(iban))),
                 assertIs<AppResult.Success<List<PaymentHandlesDomain>>>(result.await()).value,
             )
         } finally {
@@ -96,7 +105,7 @@ class PaymentHandlesDataSourceTest {
     }
 
     @Test
-    fun savingWritesTheIbanAndClearsWhatWasEmptied() = runTest {
+    fun savingWritesTheWholeListInItsOrder() = runTest {
         var saved: Map<String, JsonElement> = emptyMap()
         val client =
             createSupabaseClient(supabaseUrl = "https://loom.test", supabaseKey = "test-key") {
@@ -120,13 +129,23 @@ class PaymentHandlesDataSourceTest {
                 userId = "you",
             )
             assertIs<AppResult.Success<PaymentHandlesDomain>>(
-                source.save(handles = PaymentHandlesDomain(userId = "you", iban = iban)),
+                source.save(handles = PaymentHandlesDomain(userId = "you", options = listOf(iban))),
             )
-            assertEquals(JsonPrimitive(iban), saved["iban"])
-            assertEquals(JsonNull, saved["mbway_phone"])
+            assertEquals(setOf("user_id", "options"), saved.keys)
+            assertEquals(Json.parseToJsonElement("[$wire]"), saved["options"])
 
-            source.save(handles = PaymentHandlesDomain(userId = "you", paypalUsername = "Sample"))
-            assertEquals(JsonNull, saved["iban"])
+            val cash = PaymentOptionDomain(
+                id = "b",
+                kind = PaymentOptionKindDomain.OTHER,
+                value = "Cash",
+            )
+            source.save(handles = PaymentHandlesDomain(userId = "you", options = listOf(cash, iban)))
+            assertEquals(
+                Json.parseToJsonElement(
+                    """[{"id":"b","kind":"other","value":"Cash","name":null},$wire]""",
+                ),
+                saved["options"],
+            )
         } finally {
             client.close()
         }

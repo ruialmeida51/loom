@@ -52,4 +52,5 @@
     <string name="bill_pause">Pausar</string>
     <string name="bill_resume">Retomar</string>
     <string name="toolbar_delete_receipt">Eliminar recibo</string>
+    <string name="flow_payment_options">Como te pagam</string>
 </resources>

@@ -52,4 +52,5 @@
     <string name="bill_pause">Pause</string>
     <string name="bill_resume">Resume</string>
     <string name="toolbar_delete_receipt">Delete receipt</string>
+    <string name="flow_payment_options">How people pay you</string>
 </resources>

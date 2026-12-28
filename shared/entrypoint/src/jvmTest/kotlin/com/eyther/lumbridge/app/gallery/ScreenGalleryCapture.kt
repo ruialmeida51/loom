@@ -220,9 +220,9 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             awaitTag("payment_sender")
             pickMember(row = "payment_sender", name = "You")
             pickMember(row = "payment_recipient", name = "Alex")
-            onNodeWithTag("pay_iban").performScrollTo()
+            onNodeWithTag("pay_alex-iban").performScrollTo()
             save("pay-back")
-            onNodeWithTag("pay_iban").tap()
+            onNodeWithTag("pay_alex-iban").tap()
             save("pay-back-iban-copied")
         },
         householdTour("money-accounts") { save ->
@@ -437,18 +437,21 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("open_my_account").tap()
             awaitLoadedDestination("account_content")
             save("account")
-            onNodeWithTag("edit_payment_details").performScrollTo().tap()
-            awaitTag("payment_mbway")
-            save("account-payment-details")
-            onNodeWithTag("payment_iban").performScrollTo()
-            onNodeWithTag("payment_iban").performTextInput("PT50 0002 0123 1234 5678 9015 4")
-            save("account-payment-details-iban")
-            onNodeWithTag("payment_iban")
+            onNodeWithTag("open_payment_options").performScrollTo().tap()
+            awaitText("How should people pay you?")
+            save("payment-options-empty")
+            addPaymentOption(value = "912 345 678")
+            addPaymentOption(value = "PT50 0002 0123 1234 5678 9015 4", name = "Joint account")
+            addPaymentOption(value = "DE89 3704 0044 0532 0130 00", name = "Mine")
+            save("payment-options")
+            onNodeWithText("Joint account").tap()
+            awaitTag("payment_option_value")
+            save("payment-option-edit")
+            onNodeWithTag("payment_option_value")
                 .performTextReplacement("PT51 0002 0123 1234 5678 9015 4")
-            onNodeWithTag("save_payment_details").tap()
+            onNodeWithTag("save_payment_option").tap()
             awaitText("Check your IBAN", substring = true)
-            onNodeWithText("Check your IBAN", substring = true).performScrollTo()
-            save("account-payment-details-iban-error")
+            save("payment-option-error")
         },
         householdTour("admin") { save ->
             onNodeWithTag("open_my_account").tap()
@@ -562,6 +565,17 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         waitForIdle()
+    }
+
+    private fun SkikoComposeUiTest.addPaymentOption(value: String, name: String? = null) {
+        onNodeWithTag("add_payment_option").tap()
+        awaitTag("payment_option_value")
+        onNodeWithTag("payment_option_value").performTextInput(value)
+        name?.let { onNodeWithTag("payment_option_name").performTextInput(it) }
+        onNodeWithTag("save_payment_option").tap()
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithTag("save_payment_option").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     private fun SkikoComposeUiTest.pickMember(row: String, name: String) {

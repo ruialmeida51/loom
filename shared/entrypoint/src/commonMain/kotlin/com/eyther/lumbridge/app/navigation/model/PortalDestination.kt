@@ -15,5 +15,7 @@ internal sealed interface PortalDestination : NavDestination {
 
     @Stable @Serializable data object Account : PortalDestination
 
+    @Stable @Serializable data object PaymentOptions : PortalDestination
+
     @Stable @Serializable data object Admin : PortalDestination
 }

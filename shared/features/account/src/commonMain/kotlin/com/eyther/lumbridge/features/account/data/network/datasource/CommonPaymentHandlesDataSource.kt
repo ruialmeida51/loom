@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.data.network.safeApiCall
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.account.data.network.mapper.toDomain
+import com.eyther.lumbridge.features.account.data.network.mapper.toRequest
 import com.eyther.lumbridge.features.account.data.network.model.request.SavePaymentHandlesRequest
 import com.eyther.lumbridge.features.account.data.network.model.response.PaymentHandlesResponse
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
@@ -37,10 +38,7 @@ class CommonPaymentHandlesDataSource(
                         .upsert(
                             SavePaymentHandlesRequest(
                                 userId = userId,
-                                mbwayPhone = handles.mbwayPhone,
-                                revolutUsername = handles.revolutUsername,
-                                paypalUsername = handles.paypalUsername,
-                                iban = handles.iban,
+                                options = handles.options.map { it.toRequest() },
                             ),
                         )
             }

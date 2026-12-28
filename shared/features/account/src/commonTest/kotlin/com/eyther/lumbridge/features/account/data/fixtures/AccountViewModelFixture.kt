@@ -3,10 +3,7 @@ package com.eyther.lumbridge.features.account.data.fixtures
 import com.eyther.lumbridge.core.domain.AppLanguage
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
-import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
-import com.eyther.lumbridge.features.account.domain.usecase.GetPaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.GetProfileStreamUseCase
-import com.eyther.lumbridge.features.account.domain.usecase.SavePaymentHandlesUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.SetProfilePictureUseCase
 import com.eyther.lumbridge.features.account.domain.usecase.UpdateNicknameUseCase
 import com.eyther.lumbridge.features.account.presentation.viewmodel.AccountScreenViewModel
@@ -26,7 +23,7 @@ import com.eyther.lumbridge.features.settings.domain.usecase.SetThemeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-internal class AccountViewModelFixture(private val paymentHandles: PaymentHandlesDataSource) {
+internal class AccountViewModelFixture {
     private val profiles = FakeProfileDataSource()
     private val settings = object : SettingsDataSource {
         override fun stream(): StateFlow<SettingsDomain> = MutableStateFlow(SettingsDomain())
@@ -67,12 +64,6 @@ internal class AccountViewModelFixture(private val paymentHandles: PaymentHandle
         setLanguageUseCase = SetLanguageUseCase(settingsDataSource = settings),
         setNotificationsUseCase = SetNotificationsUseCase(settingsDataSource = settings),
         setProfilePictureUseCase = SetProfilePictureUseCase(profileDataSource = profiles),
-        getPaymentHandlesUseCase = GetPaymentHandlesUseCase(
-            paymentHandlesDataSource = paymentHandles,
-        ),
-        savePaymentHandlesUseCase = SavePaymentHandlesUseCase(
-            paymentHandlesDataSource = paymentHandles,
-        ),
         getAdminAccessUseCase = GetAdminAccessUseCase(adminDataSource = admin),
         logManager = LogManager(),
     )

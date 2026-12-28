@@ -36,6 +36,7 @@ internal fun AccountPage(
     onBack: () -> Unit,
     onSignOut: () -> Unit,
     onAdmin: () -> Unit,
+    onPaymentOptions: () -> Unit,
     signingOut: Boolean = false,
     signOutError: TextResource? = null,
     onSignOutDismissed: () -> Unit = {},
@@ -57,7 +58,6 @@ internal fun AccountPage(
     val uriHandler = LocalUriHandler.current
     LaunchedEffect(
         state.showNickname,
-        state.showPaymentDetails,
         consentState.visible,
         consentState.busy,
         consentState.error,
@@ -69,7 +69,6 @@ internal fun AccountPage(
             consentState.visible -> controller.showBottomSheet(AccountSheets.UsageData)
             notificationState.visible -> controller.showBottomSheet(AccountSheets.Notifications)
             state.showNickname -> controller.showBottomSheet(AccountSheets.Nickname)
-            state.showPaymentDetails -> controller.showBottomSheet(AccountSheets.PaymentDetails)
             else -> controller.hideBottomSheet()
         }
     }
@@ -89,7 +88,6 @@ internal fun AccountPage(
             when {
                 consentState.visible -> consentViewModel.onDismiss()
                 notificationState.visible -> notificationViewModel.onNotNow()
-                state.showPaymentDetails -> viewModel.onClosePaymentDetails()
                 else -> viewModel.onCloseNickname()
             }
         },
@@ -108,6 +106,7 @@ internal fun AccountPage(
                 onSignOutDismissed = onSignOutDismissed,
                 onUsageData = consentViewModel::onOpen,
                 onAdmin = onAdmin,
+                onPaymentOptions = onPaymentOptions,
                 onAllowNotifications = notificationViewModel::onOpen,
                 notificationsBlocked = notificationState.permission ==
                     NotificationPermissionDomain.DENIED,

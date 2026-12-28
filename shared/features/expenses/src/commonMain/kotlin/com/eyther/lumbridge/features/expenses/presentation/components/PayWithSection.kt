@@ -2,6 +2,8 @@ package com.eyther.lumbridge.features.expenses.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,22 +16,33 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import com.eyther.lumbridge.core.presentation.components.GroupHeading
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
+import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
+import com.eyther.lumbridge.core.presentation.components.LoomSecondaryButton
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
-import com.eyther.lumbridge.core.presentation.components.icon.Glyph
+import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
+import com.eyther.lumbridge.features.account.presentation.mapper.details
+import com.eyther.lumbridge.features.account.presentation.mapper.glyph
+import com.eyther.lumbridge.features.account.presentation.mapper.label
+import com.eyther.lumbridge.features.account.presentation.mapper.title
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_copied
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_copy
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_copy_iban
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_copy_number
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_hint
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_iban_number_copied
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_copied
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_mbway_number_copied
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_open
+import com.eyther.lumbridge.features.expenses.generated.resources.pay_other_ways
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_paypal_amount
-import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_revolut_hint
 import com.eyther.lumbridge.features.expenses.generated.resources.pay_title
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
@@ -37,18 +50,13 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MbWayAppLink = "mbway://"
 
-/** "+351912345678" as "+351 912 345 678", the way it is read aloud and typed. */
-internal fun formatPhone(phone: String): String =
-    if (phone.startsWith("+351") && phone.length == 13)
-        "+351 ${phone.substring(4, 7)} ${phone.substring(7, 10)} ${phone.substring(10)}"
-    else phone
-
 /**
- * Sends the money in another app: PayPal opens with the amount filled in (or their page when there
- * is no amount), Revolut opens the profile, and MB Way, which has no link that fills anything in,
- * copies the number and opens the app. An IBAN is only copied, since banks share no link. The
- * payment form passes its own [hint] about coming back to record the payment; a profile passes null
- * for [title] and puts its own section heading above.
+ * Sends the money in another app. Their favourite way comes first with a button of its own, and
+ * the others are listed below. PayPal opens with the amount filled in, Revolut opens the
+ * profile, and MB Way, which has no link that fills anything in, copies the number and opens the
+ * app. An IBAN and free text are only copied. The payment form passes its own [hint] about coming
+ * back to record the payment; a profile passes null for [title] and puts its own heading above.
+ * [isMainAction] fills the favourite's button, for a page with no Save of its own.
  */
 @Composable
 fun PayWithSection(
@@ -56,105 +64,53 @@ fun PayWithSection(
     modifier: Modifier = Modifier,
     title: String? = stringResource(Res.string.pay_title, options.recipientName),
     hint: String? = stringResource(Res.string.pay_hint),
+    isMainAction: Boolean = false,
 ) {
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     // Belongs to these details: somebody else's number or IBAN is not what was copied.
-    var copied by remember(options.handles) { mutableStateOf<String?>(null) }
+    var copiedId by remember(options.handles) { mutableStateOf<String?>(null) }
+    val pay: (option: PaymentOptionDomain) -> Unit = { option ->
+        val copied = option.textToCopy(amount = options.amount)
+        copied?.let {
+            clipboard.setText(AnnotatedString(it))
+            copiedId = option.id
+        }
+        option.appToOpen(options = options)?.let { runCatching { uriHandler.openUri(it) } }
+    }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
-        GroupedSurface {
-            val rows = listOfNotNull(
-                options.handles.mbwayPhone?.let { phone ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_mbway"),
-                            title = stringResource(Res.string.pay_mbway),
-                            description = when {
-                                copied != "mbway" -> formatPhone(phone)
-                                options.amount != null ->
-                                    stringResource(
-                                        Res.string.pay_mbway_copied,
-                                        options.amountLabel,
-                                    )
-                                else -> stringResource(Res.string.pay_mbway_number_copied)
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = {
-                                // MB Way offers no link that fills in someone and an amount, so
-                                // copy the number and open the app at its home.
-                                clipboard.setText(AnnotatedString(phone))
-                                copied = "mbway"
-                                runCatching { uriHandler.openUri(MbWayAppLink) }
-                            },
-                        )
-                    }
-                },
-                options.revolutLink?.let { link ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_revolut"),
-                            title = stringResource(Res.string.pay_revolut),
-                            description = if (options.amount != null) {
-                                stringResource(Res.string.pay_revolut_hint)
-                            } else {
-                                "@${options.handles.revolutUsername}"
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = {
-                                options.amount?.let {
-                                    clipboard.setText(AnnotatedString(it))
-                                    copied = "amount"
-                                }
-                                runCatching { uriHandler.openUri(link) }
-                            },
-                        )
-                    }
-                },
-                options.paypalLink?.let { link ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_paypal"),
-                            title = stringResource(Res.string.pay_paypal),
-                            description = if (options.amount != null) {
-                                stringResource(
-                                    Res.string.pay_paypal_amount,
-                                    options.amountLabel,
-                                )
-                            } else {
-                                options.handles.paypalUsername
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = { runCatching { uriHandler.openUri(link) } },
-                        )
-                    }
-                },
-                options.handles.iban?.let { iban ->
-                    @Composable {
-                        NavigationRow(
-                            modifier = Modifier.testTag("pay_iban"),
-                            title = stringResource(Res.string.pay_iban),
-                            description = when {
-                                copied != "iban" -> options.handles.formattedIban()
-                                options.amount != null ->
-                                    stringResource(
-                                        Res.string.pay_iban_copied,
-                                        options.amountLabel,
-                                    )
-                                else -> stringResource(Res.string.pay_iban_number_copied)
-                            },
-                            glyph = Glyph.MONEY,
-                            onClick = {
-                                clipboard.setText(AnnotatedString(iban))
-                                copied = "iban"
-                            },
-                        )
-                    }
-                },
+        title?.let { GroupHeading(text = it) }
+        options.favourite?.let { option ->
+            GroupedSurface {
+                PayRow(
+                    option = option,
+                    options = options,
+                    copied = copiedId == option.id,
+                    onClick = { pay(option) },
+                )
+            }
+            FavouriteButton(
+                text = option.actionLabel(),
+                isMainAction = isMainAction,
+                onClick = { pay(option) },
             )
-            rows.forEachIndexed { index, row ->
-                if (index > 0) LoomDivider()
-                row()
+        }
+        if (options.others.isNotEmpty()) {
+            TitledGroup(
+                modifier = Modifier.padding(top = LoomSpacing.content),
+                title = stringResource(Res.string.pay_other_ways),
+            ) {
+                GroupedSurface {
+                    options.others.forEachIndexed { index, option ->
+                        if (index > 0) LoomDivider()
+                        PayRow(
+                            option = option,
+                            options = options,
+                            copied = copiedId == option.id,
+                            onClick = { pay(option) },
+                        )
+                    }
+                }
             }
         }
         hint?.let {
@@ -166,3 +122,79 @@ fun PayWithSection(
         }
     }
 }
+
+@Composable
+private fun FavouriteButton(text: String, isMainAction: Boolean, onClick: () -> Unit) {
+    val modifier = Modifier.fillMaxWidth().testTag("pay_favourite")
+    if (isMainAction) LoomButton(modifier = modifier, text = text, onClick = onClick)
+    else LoomSecondaryButton(modifier = modifier, text = text, onClick = onClick)
+}
+
+@Composable
+private fun PayRow(
+    option: PaymentOptionDomain,
+    options: PayOptionsUi,
+    copied: Boolean,
+    onClick: () -> Unit,
+) {
+    NavigationRow(
+        modifier = Modifier.testTag("pay_${option.id}"),
+        title = option.title(),
+        description = option.tapHint(amount = options.amountLabel, copied = copied)
+            ?: option.details(),
+        glyph = option.kind.glyph(),
+        onClick = onClick,
+    )
+}
+
+/**
+ * What a tap did or will do, in place of the details. Null while those say more. Before a tap it
+ * keeps the details, which tell two of a kind apart.
+ */
+@Composable
+private fun PaymentOptionDomain.tapHint(amount: String?, copied: Boolean): String? =
+    when (kind) {
+        PaymentOptionKindDomain.MB_WAY ->
+            when {
+                !copied -> null
+                amount != null -> stringResource(Res.string.pay_mbway_copied, amount)
+                else -> stringResource(Res.string.pay_mbway_number_copied)
+            }
+        PaymentOptionKindDomain.IBAN ->
+            when {
+                !copied -> null
+                amount != null -> stringResource(Res.string.pay_iban_copied, amount)
+                else -> stringResource(Res.string.pay_iban_number_copied)
+            }
+        PaymentOptionKindDomain.REVOLUT ->
+            amount?.let { "${details()} · ${stringResource(Res.string.pay_revolut_hint)}" }
+        PaymentOptionKindDomain.PAYPAL ->
+            amount?.let { "${details()} · ${stringResource(Res.string.pay_paypal_amount, it)}" }
+        PaymentOptionKindDomain.OTHER ->
+            if (copied) stringResource(Res.string.pay_copied) else null
+    }
+
+@Composable
+private fun PaymentOptionDomain.actionLabel(): String =
+    when (kind) {
+        PaymentOptionKindDomain.MB_WAY -> stringResource(Res.string.pay_copy_number)
+        PaymentOptionKindDomain.IBAN -> stringResource(Res.string.pay_copy_iban)
+        PaymentOptionKindDomain.REVOLUT,
+        PaymentOptionKindDomain.PAYPAL,
+        -> stringResource(Res.string.pay_open, stringResource(kind.label()))
+        PaymentOptionKindDomain.OTHER -> stringResource(Res.string.pay_copy)
+    }
+
+/** Revolut fills nothing in, so the amount is what helps there. */
+private fun PaymentOptionDomain.textToCopy(amount: String?): String? =
+    when (kind) {
+        PaymentOptionKindDomain.MB_WAY,
+        PaymentOptionKindDomain.IBAN,
+        PaymentOptionKindDomain.OTHER,
+        -> value
+        PaymentOptionKindDomain.REVOLUT -> amount
+        PaymentOptionKindDomain.PAYPAL -> null
+    }
+
+private fun PaymentOptionDomain.appToOpen(options: PayOptionsUi): String? =
+    if (kind == PaymentOptionKindDomain.MB_WAY) MbWayAppLink else options.link(option = this)

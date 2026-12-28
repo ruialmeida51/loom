@@ -229,6 +229,11 @@ A wish, a gift idea and a note open by tapping them, with Delete behind the dots
 a part of a present is also taken back. Home shows tonight's dinner among what is
 next, and opens it in House.
 
+How to pay you back is a page of its own: each way is a row with its type, the number or username and
+an optional name, and dragging one by its dots to the top makes it the favourite. Unlike lists and
+accounts, this order is saved for everybody at home, who see the favourite first with a button of its
+own and the rest under Other ways.
+
 The feed opens only from Home. You groups how people pay you, how Loom looks on this phone, and
 privacy, with sign out and account deletion last. Avoid importing unrelated personal-finance calculators while daily usability is the priority.
 
