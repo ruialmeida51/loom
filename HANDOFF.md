@@ -4,7 +4,7 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 18:35 UTC.
+Last updated: 28 December 2026, 19:35 UTC.
 
 ## Where things are
 
@@ -19,16 +19,15 @@ Last updated: 28 December 2026, 18:35 UTC.
 
 ## What to do next
 
-1. **Receipt scanning** is next, picked by the owner on 28 December. It is drawn and waits for their yes; build
-   nothing before that. `handoff/receipts/gen.py` makes the drawings (a private canvas called "Receipt scanning").
-   - A camera in the amount card of Add expense. The phone reads the photo itself: ML Kit on Android, Vision
-     on iOS. Both are free. The photo is only uploaded when it is kept, as today.
-   - Portuguese receipts carry a QR code with the exact day (field F) and total (field O): read it first, then
-     the printed text for the shop and the items. Check the fields in the tax authority's "Especificações
-     Técnicas Código QR" before relying on them.
-   - It fills in total, shop and day, ticks off things already on a shopping list, and asks each time whether to
-     keep the photo. What it is not sure of stays unticked.
-   - Open: fill the form at once or show a check page first; whether Shopping gets an entry too; list language.
+1. **Receipt scanning** is built on `claude/pensive-maxwell-ko358x-receipts`, as the owner approved it on 28
+   December: the photo fills the form at once with no check page, it starts from Add expense and from Shopping's
+   dots, and lists can be in Portuguese or English. The rules live in `shared/features/receipts`
+   (`docs/architecture.md`, `docs/design-language.md#shopping-groups-and-receipt-photos`). No database change.
+   - Left to do: the audit (`ai/SKILLS_AUDIT.md`), full checks, a pull request, green CI, merge.
+   - Before merging, the owner has to agree to new privacy wording (`tools/build_legal_site.py`): on Android
+     Google's ML Kit sends Google technical information each time a receipt is read, never the photo or its text.
+     Set `POLICY_VERSION` in `config/loom-legal.properties` to the day it goes live.
+   - Never tried on a real phone or with a real receipt. Ask the owner to try a few and send what goes wrong.
 2. **The games plan is done.** The owner plays 4.0.46 first; go by what they say. No new content before that.
 3. Later, picked but not started: a shared calendar, home upkeep, home screen widgets. Draw each one and get a yes
    before building it.
