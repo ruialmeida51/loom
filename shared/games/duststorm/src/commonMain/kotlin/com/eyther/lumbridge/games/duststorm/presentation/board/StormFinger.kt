@@ -5,10 +5,14 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 
 private const val STILL = 5f
-private const val FULL_SPEED = 34f
-private const val LONGEST = 48f
 
-/** Put a finger anywhere and pull. The stick follows a thumb that wanders off. */
+// Short, so that turning back takes a small move of the thumb.
+private const val LONGEST = 32f
+
+/**
+ * Put a finger anywhere and pull. There is one speed: the hero goes at once and stops at once. The
+ * stick follows a thumb that wanders off.
+ */
 internal class StormFinger : BoardTouch {
     var middle: Offset? = null
         private set
@@ -21,8 +25,7 @@ internal class StormFinger : BoardTouch {
             if (middle == null) return null
             val length = pull.getDistance()
             if (length < STILL) return StormWay.Still
-            val pace = (length / FULL_SPEED).coerceAtMost(1f) / length
-            return StormWay(x = pull.x * pace, y = pull.y * pace)
+            return StormWay(x = pull.x / length, y = pull.y / length)
         }
 
     override fun onDown(at: Offset) {
@@ -30,9 +33,9 @@ internal class StormFinger : BoardTouch {
         pull = Offset.Zero
     }
 
+    // A finger that stayed down while a page was open goes on from where it is.
     override fun onMove(at: Offset) {
-        val from = middle ?: return
-        val pulled = at - from
+        val pulled = at - (middle ?: at)
         val length = pulled.getDistance()
         pull = if (length > LONGEST) pulled * (LONGEST / length) else pulled
         middle = at - pull

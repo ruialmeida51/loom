@@ -31,7 +31,10 @@ import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
 import com.eyther.lumbridge.games.duststorm.domain.night.StormWay
 import com.eyther.lumbridge.games.duststorm.generated.resources.Res
 import com.eyther.lumbridge.games.duststorm.generated.resources.board
+import com.eyther.lumbridge.games.duststorm.generated.resources.how_to_fire
+import com.eyther.lumbridge.games.duststorm.generated.resources.how_to_grow
 import com.eyther.lumbridge.games.duststorm.generated.resources.how_to_walk
+import com.eyther.lumbridge.games.duststorm.presentation.board.StormLesson
 import com.eyther.lumbridge.games.duststorm.presentation.board.StormScene
 import com.eyther.lumbridge.games.duststorm.presentation.board.hear
 import com.eyther.lumbridge.games.duststorm.presentation.components.BossBar
@@ -214,12 +217,16 @@ private fun rememberStormScene(
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val currentPlayed by rememberUpdatedState(onPlayed)
-    val hint = stringResource(Res.string.how_to_walk)
+    val lessons = mapOf(
+        StormLesson.WALK to stringResource(Res.string.how_to_walk),
+        StormLesson.FIRES to stringResource(Res.string.how_to_fire),
+        StormLesson.CRUMBS to stringResource(Res.string.how_to_grow),
+    )
     return remember(night, sprites, letters, save.bright) {
         StormScene(
             night = night,
             bright = save.bright,
-            hint = if (save.walksAlone || save.cleared > 0) null else hint,
+            lessons = if (save.walksAlone || save.cleared > 0) emptyMap() else lessons,
             letters = letters,
             sounds = sounds,
             onPlayed = { seconds, way -> currentPlayed(seconds, way) },

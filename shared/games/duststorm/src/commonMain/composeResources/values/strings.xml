@@ -8,6 +8,8 @@
     <string name="leave">Leave</string>
     <string name="board">The room at night</string>
     <string name="how_to_walk">Drag anywhere to walk</string>
+    <string name="how_to_fire">It all fires by itself. Just keep away.</string>
+    <string name="how_to_grow">Pick up the crumbs. You get stronger.</string>
     <string name="clock">%1$s:%2$s am</string>
     <string name="midnight_hour">12</string>
     <string name="duration">%1$d:%2$s</string>

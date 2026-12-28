@@ -273,7 +273,7 @@ class StormNight(
         val done = harm * rules.harm * dice.between(from = 0.9f, to = 1.1f) *
             if (lucky) rules.luckyTimes else 1
         foe.life -= done
-        foe.hurtLeft = 0.09f
+        foe.hurtLeft = StormTuning.HURT_SECONDS
         foe.pushX += pushX * foe.lightness
         foe.pushY += pushY * foe.lightness
         world.effects += StormEffect.Hit(x = foe.x, y = foe.y, harm = done, lucky = lucky)
@@ -288,12 +288,7 @@ class StormNight(
             floor.dropGift(x = world.x + dice.between(from = -70f, to = 70f), y = world.y - 90)
             world.news += StormNews.Combo(combo)
         }
-        world.effects += StormEffect.Gone(
-            x = foe.x,
-            y = foe.y,
-            company = foe.company,
-            boss = foe.boss != null,
-        )
+        world.effects += StormEffect.Gone(foe)
         floor.leave(foe)
         val bursting = StormIdeaDomain.LEFTOVERS in progress.ideas &&
             dice.chance(StormTuning.BURST_CHANCE)

@@ -12,6 +12,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+private const val SHOVES = 0.3f
 private const val TURN = 2 * PI.toFloat()
 private const val THROUGH_EVERYONE = 999
 private const val REMEMBERED = 14
@@ -38,7 +39,7 @@ internal class StormThrown(
                 shot.met += foe
                 if (shot.met.size > REMEMBERED) shot.met.removeFirst()
                 shot.left--
-                onHurt(foe, shot.harm, shot.speedX * 0.22f, shot.speedY * 0.22f)
+                onHurt(foe, shot.harm, shot.speedX * SHOVES, shot.speedY * SHOVES)
                 if (shot.splits && field.shots.size + splits.size < 90) splits += splinter(shot)
             }
         }

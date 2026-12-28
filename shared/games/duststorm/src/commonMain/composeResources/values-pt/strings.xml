@@ -8,6 +8,8 @@
     <string name="leave">Sair</string>
     <string name="board">A divisão à noite</string>
     <string name="how_to_walk">Arrasta em qualquer sítio para andar</string>
+    <string name="how_to_fire">Dispara tudo sozinho. Tu só foges.</string>
+    <string name="how_to_grow">Apanha migalhas e ficas mais forte.</string>
     <string name="clock">%1$s:%2$s</string>
     <string name="midnight_hour">0</string>
     <string name="duration">%1$d:%2$s</string>
