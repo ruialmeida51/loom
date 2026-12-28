@@ -149,7 +149,7 @@ private fun PayRow(
 
 /**
  * What a tap did or will do, in place of the details. Null while those say more. Before a tap it
- * keeps the username, which tells two of a kind apart.
+ * keeps the details, which tell two of a kind apart.
  */
 @Composable
 private fun PaymentOptionDomain.tapHint(amount: String?, copied: Boolean): String? =
@@ -167,9 +167,9 @@ private fun PaymentOptionDomain.tapHint(amount: String?, copied: Boolean): Strin
                 else -> stringResource(Res.string.pay_iban_number_copied)
             }
         PaymentOptionKindDomain.REVOLUT ->
-            amount?.let { "${formatted()} · ${stringResource(Res.string.pay_revolut_hint)}" }
+            amount?.let { "${details()} · ${stringResource(Res.string.pay_revolut_hint)}" }
         PaymentOptionKindDomain.PAYPAL ->
-            amount?.let { "${formatted()} · ${stringResource(Res.string.pay_paypal_amount, it)}" }
+            amount?.let { "${details()} · ${stringResource(Res.string.pay_paypal_amount, it)}" }
         PaymentOptionKindDomain.OTHER ->
             if (copied) stringResource(Res.string.pay_copied) else null
     }
