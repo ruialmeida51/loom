@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.46] - 2026-12-28
+
 - Up the Stairs hits harder: cards slam down, good hands catch fire and the guards talk back.
 - The games have new music that grows with the action, with a volume for music and one for effects.
 
