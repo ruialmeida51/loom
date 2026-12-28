@@ -29,8 +29,9 @@ Last updated: 28 December 2026, 13:27 UTC.
    the owner pictures. The rules (`HandCounter`, `StairsTuning`) stay as they are.
 4. **Then nothing is left of the agreed plan for the games.** Ask the owner to play the tester build on a
    real phone, sound on, and go by what they say. Nothing below is agreed yet, so ask first: more rooms for
-   Dust Storm, more of the hardest pictures, more places for the cat, and the four hidden features
-   (Calendar, Upkeep, Receipts, Widgets), which are planned but wait behind a switch.
+   Dust Storm, more of the hardest pictures, more places for the cat. The owner
+   also picked four features for later that nobody has started: a shared calendar, home upkeep, receipt
+   scanning on the phone, and home screen widgets. Draw each one and get a yes before building it.
 
 ## What the owner wants from the games
 
