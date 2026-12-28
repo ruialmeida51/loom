@@ -1,0 +1,137 @@
+package com.eyther.lumbridge.features.receipts.domain
+
+import com.eyther.lumbridge.features.receipts.domain.model.ReceiptDomain
+import com.eyther.lumbridge.features.receipts.domain.model.ReceiptLineDomain
+import com.eyther.lumbridge.features.receipts.domain.model.ReceiptPrintDomain
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+
+class ReceiptTest {
+    private val today = LocalDate(2026, 12, 28)
+
+    @Test
+    fun theCodeGivesTheExactTotalAndDay() {
+        val receipt = receipt(
+            "PADARIA CENTRAL, LDA",
+            "TOTAL 99,99",
+            code = "A:123456789*B:999999990*C:PT*D:FS*E:N*F:20261227*G:FS 1/2*H:ABCD-2*I1:PT" +
+                "*N:1.20*O:23.47*Q:abcd*R:1234",
+        )
+
+        assertEquals(2347, receipt.totalMinor)
+        assertEquals(LocalDate(2026, 12, 27), receipt.day)
+    }
+
+    @Test
+    fun aRefundOrAnotherCodeIsNotAPurchase() {
+        val refund = "A:123456789*D:NC*F:20261227*O:5.00"
+        listOf(refund, "https://example.com/win", "", "A:1*F:*O:").forEach { code ->
+            assertNull(receipt("Loja", code = code).totalMinor, code)
+        }
+    }
+
+    @Test
+    fun aPrintedReceiptIsReadWithoutItsCode() {
+        val receipt = receipt(
+            "Pingo Doce - Distribuicao Alimentar, S.A.",
+            "NIF 500000000  Tel. 210000000",
+            "27/12/2026 18:42",
+            "C ABACATE HASS KG 2,38",
+            "TOM CHERRY 250G 1,79",
+            "2 X 0,99",
+            "SUBTOTAL 25,17",
+            "TOTAL POUPANCA 1,70",
+            "TOTAL A PAGAR 23, 47",
+            "TOTAL IVA 1,33",
+            "MULTIBANCO 23,47",
+            "Trocas ate 27/01/2027",
+        )
+
+        assertEquals(2347, receipt.totalMinor)
+        assertEquals(LocalDate(2026, 12, 27), receipt.day)
+        assertEquals("Pingo Doce", receipt.shop)
+        assertTrue(receipt.groceries)
+        assertTrue("ABACATE HASS KG" in receipt.items, receipt.items.toString())
+        assertTrue("TOM CHERRY 250G" in receipt.items)
+        assertFalse(receipt.items.any { "PAGAR" in it || "MULTIBANCO" in it })
+    }
+
+    @Test
+    fun aTotalBeforeADiscountGivesWayToWhatWasPaid() {
+        assertEquals(1800, receipt("TOTAL 20,00", "DESCONTO 2,00", "TOTAL A PAGAR 18,00").totalMinor)
+        assertEquals(123_450, receipt("T0TAL 1.234,50").totalMinor)
+        assertEquals(1250, receipt("TOTAL", "12.50").totalMinor)
+        assertEquals(990, receipt("CARTAO VISA 9,90").totalMinor)
+    }
+
+    @Test
+    fun aMissingTotalStaysMissing() {
+        val receipt = receipt("Cafe da Esquina", "IVA 23% 1,20", "TOTAL IVA 1,20", "2 cafes 1,40")
+
+        assertNull(receipt.totalMinor)
+        assertNull(receipt.day)
+        assertEquals("Cafe da Esquina", receipt.shop)
+    }
+
+    @Test
+    fun aSmallShopIsNamedAtTheTopOfThePaper() {
+        assertEquals("Mercado da Vila", receipt("*** MERCADO DA VILA ***", "Rua Nova 3").shop)
+        assertEquals("Padaria Central", receipt("PADARIA CENTRAL, LDA.", "Fatura").shop)
+        assertEquals("Quiosque do Rio", receipt("FATURA FS 1/2", "QUIOSQUE DO RIO").shop)
+        assertNull(receipt("NIF 500000000", "FATURA", "www.example.pt").shop)
+    }
+
+    @Test
+    fun onlyAPossibleDayIsUsed() {
+        assertEquals(LocalDate(2026, 12, 3), receipt("Data: 2026-12-03 10:00").day)
+        assertEquals(LocalDate(2026, 12, 3), receipt("03.12.26").day)
+        assertNull(receipt("31/02/2026").day)
+        assertNull(receipt("Validade 01/03/2027").day)
+        assertNull(receipt("27/12/2019").day)
+    }
+
+    @Test
+    fun aTiltedPhotoKeepsEachPriceBesideItsName() {
+        val names = listOf("ABACATE HASS", "PAO MISTURA", "OVOS SOLO M", "TOTAL A PAGAR")
+        val prices = listOf("2,38", "1,95", "2,49", "6,82")
+        listOf(-0.35, -0.1, 0.0, 0.1, 0.35).forEach { angle ->
+            // Read in no particular order.
+            val lines = names.mapIndexed { row, name -> line(name, 40.0, row * 30.0, 200.0, angle) } +
+                prices.mapIndexed { row, price -> line(price, 600.0, row * 30.0, 60.0, angle) }
+            val rows = ReceiptPrintDomain(lines = lines.reversed()).rows()
+
+            assertEquals(names.zip(prices) { name, price -> "$name $price" }, rows, "$angle")
+        }
+    }
+
+    private fun line(
+        text: String,
+        x: Double,
+        y: Double,
+        width: Double,
+        angle: Double,
+    ): ReceiptLineDomain =
+        ReceiptLineDomain(
+            text = text,
+            startX = x * cos(angle) - y * sin(angle),
+            startY = x * sin(angle) + y * cos(angle),
+            endX = (x + width) * cos(angle) - y * sin(angle),
+            endY = (x + width) * sin(angle) + y * cos(angle),
+            height = 22.0,
+        )
+
+    private fun receipt(vararg rows: String, code: String? = null): ReceiptDomain =
+        ReceiptDomain.from(
+            print = ReceiptPrintDomain(
+                lines = rows.mapIndexed { row, text -> line(text, 0.0, row * 30.0, 300.0, 0.0) },
+                codes = listOfNotNull(code),
+            ),
+            today = today,
+        )
+}

@@ -57,6 +57,7 @@ include(":shared:features:savings")
 include(":shared:features:dinner")
 include(":shared:features:wishlists")
 include(":shared:features:legal")
+include(":shared:features:receipts")
 
 include(":shared:features:account")
 

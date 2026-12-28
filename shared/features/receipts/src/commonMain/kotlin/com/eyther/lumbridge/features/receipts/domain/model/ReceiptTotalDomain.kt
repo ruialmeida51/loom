@@ -1,0 +1,45 @@
+package com.eyther.lumbridge.features.receipts.domain.model
+
+/** Finds what was paid, on receipts whose QR code can't be read. */
+internal object ReceiptTotalDomain {
+    // Surest first: a plain "total" may come before a discount.
+    private val Labels = listOf(
+        Regex("""\b(total (a )?pagar|valor a pagar|total pago|amount due|total due)\b"""),
+        Regex("""\bt[o0]ta[l1i]\b"""),
+        Regex("""\b(multibanco|cartao|mb ?way|visa|mastercard)\b"""),
+    )
+
+    // Totals of something else: tax, what was saved, how many things, points on a card.
+    private val OtherTotals = Regex(
+        """sub ?-?total|\biva\b|\bvat\b|desconto|poupanc|poupou|artigo|\bitens\b|incidencia""" +
+            """|liquido|\btaxa\b|saldo|pontos|acumulad|\bbase\b|troco""",
+    )
+
+    fun find(rows: List<String>): Long? =
+        Labels.firstNotNullOfOrNull { label ->
+            rows.indices
+                .filter { rows.isLabelled(index = it, label = label) }
+                .mapNotNull { rows.amountAt(index = it) }
+                .maxOrNull()
+        }
+
+    /** Where the things bought end, or null when no total is printed. */
+    fun rowIndex(rows: List<String>): Int? =
+        rows.indices.firstOrNull { index ->
+            rows[index].folded().contains(TotalWord)
+        }
+
+    private fun List<String>.isLabelled(index: Int, label: Regex): Boolean {
+        val row = this[index].folded()
+        return label.containsMatchIn(row) && !OtherTotals.containsMatchIn(row)
+    }
+
+    // A total in large print can end up on the row below its label.
+    private fun List<String>.amountAt(index: Int): Long? =
+        this[index].lastAmountMinor()
+            ?: getOrNull(index + 1)?.let { next ->
+                if (next.any { it.isLetter() }) null else next.lastAmountMinor()
+            }
+
+    private val TotalWord = Regex("""\bt[o0]ta[l1i]\b|\ba pagar\b""")
+}
