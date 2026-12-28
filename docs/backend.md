@@ -239,11 +239,17 @@ privacy policy says so: apply `former_member_pictures` before publishing it.
 
 ## Payment details
 
-`payment_handles` holds how each person likes to be paid back: an MB Way number, Revolut and PayPal
-usernames and an IBAN. Its policies let only the owner write the row and only people who currently
-share a household with them read it. `loom_private.is_iban` checks an IBAN's shape and check digits.
-Apply the `payment_iban` migration before distributing a build with the IBAN field, which cannot
-save without the column.
+`payment_handles` holds how each person likes to be paid back, their favourite first: up to twenty
+`options`, each a phone number for MB Way, an IBAN, a Revolut or PayPal username or free text, with a
+name when they gave it one. Its policies let only the owner write the row and only people who
+currently share a household with them read it. `loom_private.is_payment_options` checks the whole
+list, and `loom_private.is_iban` an IBAN's shape and check digits.
+
+Apps from before the list read and write one column for each kind. The `payment_options_sync`
+trigger keeps those columns equal to the first of each kind, and turns what such an app writes into a
+change of that first one, so the others and the free text survive. Only an app that empties all four
+deletes the row, and the list with it. Apply the `payment_options` migration before distributing a
+build with the list, which can neither read nor save without the column.
 
 ## Dinner, savings, wishlists and notes
 

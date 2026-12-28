@@ -131,8 +131,8 @@ class SafetyAndDetailsUiTest {
             onNodeWithTag("member_balance").assertExists()
             onNodeWithTag("member_profile")
                 .performScrollToNode(hasTestTag("member_payment"))
-            onNodeWithTag("pay_mbway").assertExists()
-            onNodeWithTag("pay_paypal").assertExists()
+            onNodeWithTag("pay_alex-mbway").assertExists()
+            onNodeWithTag("pay_alex-paypal").assertExists()
             onNodeWithText("Alex’s chores").assertExists()
             capture("member-profile-light")
         }

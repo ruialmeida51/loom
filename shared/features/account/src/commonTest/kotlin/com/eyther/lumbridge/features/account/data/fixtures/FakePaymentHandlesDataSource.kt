@@ -9,6 +9,7 @@ internal class FakePaymentHandlesDataSource(
     var stored: PaymentHandlesDomain?,
 ) : PaymentHandlesDataSource {
     var loadFailure: AppResult.Failure? = null
+    var saveFailure: AppResult.Failure? = null
     var saveCalls = 0
 
     override suspend fun get(
@@ -18,6 +19,7 @@ internal class FakePaymentHandlesDataSource(
 
     override suspend fun save(handles: PaymentHandlesDomain): AppResult<PaymentHandlesDomain> {
         saveCalls++
+        saveFailure?.let { return it }
         stored = if (handles.isEmpty) null else handles
         return AppResult.Success(handles)
     }

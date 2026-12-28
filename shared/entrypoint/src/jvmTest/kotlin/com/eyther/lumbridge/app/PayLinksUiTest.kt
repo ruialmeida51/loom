@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSection
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
@@ -29,9 +31,11 @@ class PayLinksUiTest {
         }
         val handles = PaymentHandlesDomain(
             userId = "alex",
-            mbwayPhone = "+351912345678",
-            revolutUsername = "alex",
-            paypalUsername = "alex",
+            options = listOf(
+                PaymentOptionDomain(id = "mbway", kind = PaymentOptionKindDomain.MB_WAY, value = "+351912345678"),
+                PaymentOptionDomain(id = "revolut", kind = PaymentOptionKindDomain.REVOLUT, value = "alex"),
+                PaymentOptionDomain(id = "paypal", kind = PaymentOptionKindDomain.PAYPAL, value = "alex"),
+            ),
         )
         setContent {
             CompositionLocalProvider(LocalUriHandler provides noBrowser) {

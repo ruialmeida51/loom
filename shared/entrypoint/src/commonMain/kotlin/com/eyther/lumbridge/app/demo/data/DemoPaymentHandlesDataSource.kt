@@ -4,6 +4,8 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.domain.wrapper.safeCall
 import com.eyther.lumbridge.features.account.domain.datasource.PaymentHandlesDataSource
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -17,10 +19,29 @@ class DemoPaymentHandlesDataSource : PaymentHandlesDataSource {
             DemoHouseholdStore.ALEX to
                 PaymentHandlesDomain(
                     userId = DemoHouseholdStore.ALEX,
-                    mbwayPhone = "+351912345678",
-                    revolutUsername = "alexsample",
-                    paypalUsername = "AlexSample",
-                    iban = "PT50000201231234567890154",
+                    options = listOf(
+                        PaymentOptionDomain(
+                            id = "alex-mbway",
+                            kind = PaymentOptionKindDomain.MB_WAY,
+                            value = "+351912345678",
+                        ),
+                        PaymentOptionDomain(
+                            id = "alex-iban",
+                            kind = PaymentOptionKindDomain.IBAN,
+                            value = "PT50000201231234567890154",
+                            name = "Joint account",
+                        ),
+                        PaymentOptionDomain(
+                            id = "alex-revolut",
+                            kind = PaymentOptionKindDomain.REVOLUT,
+                            value = "alexsample",
+                        ),
+                        PaymentOptionDomain(
+                            id = "alex-paypal",
+                            kind = PaymentOptionKindDomain.PAYPAL,
+                            value = "AlexSample",
+                        ),
+                    ),
                 ),
         ),
     )

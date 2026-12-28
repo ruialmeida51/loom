@@ -2,6 +2,8 @@ package com.eyther.lumbridge.app.share
 
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import com.eyther.lumbridge.features.expenses.domain.model.AccountSpendingDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountIconDomain
@@ -36,10 +38,14 @@ class BalanceShareTextTest {
     private val handles =
         PaymentHandlesDomain(
             userId = "rui",
-            mbwayPhone = "+351912345678",
-            revolutUsername = "rui",
-            paypalUsername = "RuiA",
-            iban = "PT50000201231234567890154",
+            options =
+                listOf(
+                    PaymentOptionDomain(id = "a", kind = PaymentOptionKindDomain.MB_WAY, value = "+351912345678"),
+                    PaymentOptionDomain(id = "b", kind = PaymentOptionKindDomain.REVOLUT, value = "rui"),
+                    PaymentOptionDomain(id = "c", kind = PaymentOptionKindDomain.PAYPAL, value = "RuiA"),
+                    PaymentOptionDomain(id = "d", kind = PaymentOptionKindDomain.IBAN, value = "PT50000201231234567890154", name = "Joint account"),
+                    PaymentOptionDomain(id = "e", kind = PaymentOptionKindDomain.OTHER, value = "Cash is fine"),
+                ),
         )
 
     @BeforeTest fun english() = Locale.setDefault(Locale.UK)
@@ -78,7 +84,8 @@ class BalanceShareTextTest {
             MB Way: +351 912 345 678
             Revolut: revolut.me/rui
             PayPal: paypal.me/RuiA
-            IBAN: PT50 0002 0123 1234 5678 9015 4
+            Joint account (IBAN): PT50 0002 0123 1234 5678 9015 4
+            Other: Cash is fine
 
             Shared from Loom
             """

@@ -12,22 +12,11 @@ import com.eyther.lumbridge.features.account.generated.resources.sign_out_stay
 import com.eyther.lumbridge.features.account.generated.resources.sign_out_title
 import com.eyther.lumbridge.features.settings.domain.model.SettingsDomain
 
-/**
- * @param paymentDetailsReady The stored payment details are in the sheet's fields, so they can be
- *   changed and saved.
- */
 data class AccountState(
     val isAdmin: Boolean = false,
     val profile: ProfileDomain? = null,
     val nickname: String = "",
     val showNickname: Boolean = false,
-    val showPaymentDetails: Boolean = false,
-    val paymentDetailsReady: Boolean = false,
-    val mbwayPhone: String = "",
-    val revolutUsername: String = "",
-    val paypalUsername: String = "",
-    val iban: String = "",
-    val paymentError: TextResource? = null,
     val showSignOutConfirmation: Boolean = false,
     val nicknameError: TextResource? = null,
     val preferences: SettingsDomain = SettingsDomain(),

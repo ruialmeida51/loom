@@ -28,6 +28,8 @@ import com.eyther.lumbridge.app.testutil.awaitLoadedDestination
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
 import com.eyther.lumbridge.core.presentation.theme.ThemeMode
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import com.eyther.lumbridge.features.expenses.presentation.components.PayWithSection
 import com.eyther.lumbridge.features.expenses.presentation.model.PayOptionsUi
 import kotlin.test.Test
@@ -55,12 +57,12 @@ class PayWithIbanUiTest {
             awaitLoadedDestination("member_profile")
             onNodeWithTag("member_profile").performScrollToNode(hasTestTag("member_payment"))
 
-            onNodeWithTag("pay_iban")
+            onNodeWithTag("pay_alex-iban")
                 .performScrollTo()
-                .assertTextContains("PT50 0002 0123 1234 5678 9015 4")
+                .assertTextContains("PT50 0002 0123 1234 5678 9015 4", substring = true)
                 .performClick()
 
-            onNodeWithTag("pay_iban").assertTextContains("IBAN copied")
+            onNodeWithTag("pay_alex-iban").assertTextContains("IBAN copied")
             assertEquals("PT50000201231234567890154", clipboard.getText()?.text)
         }
 
@@ -79,9 +81,9 @@ class PayWithIbanUiTest {
             pick(row = "payment_recipient", name = "Alex")
             onNodeWithTag("repayment_amount").performTextReplacement("12.50")
 
-            onNodeWithTag("pay_iban").performScrollTo().performClick()
+            onNodeWithTag("pay_alex-iban").performScrollTo().performClick()
 
-            onNodeWithTag("pay_iban").assertTextContains("€12.50", substring = true)
+            onNodeWithTag("pay_alex-iban").assertTextContains("€12.50", substring = true)
             assertEquals("PT50000201231234567890154", clipboard.getText()?.text)
         }
 
@@ -106,7 +108,12 @@ class PayWithIbanUiTest {
     private fun payOptions(name: String, iban: String) =
         PayOptionsUi(
             recipientName = name,
-            handles = PaymentHandlesDomain(userId = name, iban = iban),
+            handles = PaymentHandlesDomain(
+                userId = name,
+                options = listOf(
+                    PaymentOptionDomain(id = "iban", kind = PaymentOptionKindDomain.IBAN, value = iban),
+                ),
+            ),
             amount = "12.50",
             currency = "EUR",
         )

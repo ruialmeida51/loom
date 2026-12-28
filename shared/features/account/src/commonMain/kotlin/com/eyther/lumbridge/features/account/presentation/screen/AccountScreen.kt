@@ -70,6 +70,7 @@ fun AccountScreen(
     onUsageData: () -> Unit,
     onAllowNotifications: () -> Unit,
     onAdmin: () -> Unit,
+    onPaymentOptions: () -> Unit,
     notificationsBlocked: Boolean = false,
     onOpenLegalDocument: (document: LegalDocumentDomain) -> Unit,
     signingOut: Boolean = false,
@@ -102,7 +103,7 @@ fun AccountScreen(
             busy = state.busy || signingOut,
             error = state.displayError,
             onEditNickname = viewModel::onEditNickname,
-            onEditPaymentDetails = viewModel::onEditPaymentDetails,
+            onPaymentOptions = onPaymentOptions,
             onTheme = viewModel::onThemeSelected,
             onLanguage = viewModel::onLanguageSelected,
             onNotifications = { enabled ->
@@ -154,7 +155,7 @@ private fun InnerAccountScreen(
     busy: Boolean,
     error: TextResource?,
     onEditNickname: () -> Unit,
-    onEditPaymentDetails: () -> Unit,
+    onPaymentOptions: () -> Unit,
     onTheme: (theme: String) -> Unit,
     onLanguage: (language: AppLanguage) -> Unit,
     onNotifications: (enabled: Boolean) -> Unit,
@@ -201,12 +202,12 @@ private fun InnerAccountScreen(
             else
                 GroupedSurface {
                     NavigationRow(
-                        modifier = Modifier.testTag("edit_payment_details"),
+                        modifier = Modifier.testTag("open_payment_options"),
                         title = stringResource(Res.string.payment_details_title),
                         description = stringResource(Res.string.payment_details_empty),
-                        onClick = onEditPaymentDetails,
+                        onClick = onPaymentOptions,
                         glyph = Glyph.MONEY,
-                        enabled = canEditNickname,
+                        enabled = !busy,
                     )
                 }
         }

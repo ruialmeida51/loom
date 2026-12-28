@@ -22,22 +22,6 @@ abstract class AccountScreenViewModelContract : LoomViewModel() {
 
     abstract fun onCloseNickname()
 
-    abstract fun onEditPaymentDetails()
-
-    abstract fun onRetryPaymentDetails()
-
-    abstract fun onMbwayPhoneChanged(value: String)
-
-    abstract fun onRevolutUsernameChanged(value: String)
-
-    abstract fun onPaypalUsernameChanged(value: String)
-
-    abstract fun onIbanChanged(value: String)
-
-    abstract fun onSavePaymentDetails()
-
-    abstract fun onClosePaymentDetails()
-
     abstract fun onThemeSelected(value: String)
 
     abstract fun onLanguageSelected(language: AppLanguage)

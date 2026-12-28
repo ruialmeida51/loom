@@ -2,6 +2,8 @@ package com.eyther.lumbridge.features.home.presentation
 
 import com.eyther.lumbridge.core.domain.errors.CommonError
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import com.eyther.lumbridge.features.home.domain.model.MemberProfileDomain
 import com.eyther.lumbridge.features.home.presentation.viewmodel.contracts.MemberProfileState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
@@ -16,7 +18,18 @@ class MemberProfileStateTest {
     private val you = MemberDomain(id = "you", name = "You", role = "owner")
     private val alex = MemberDomain(id = "alex", name = "Alex", role = "member")
     private val sam = MemberDomain(id = "sam", name = "Sam", role = "member")
-    private val handles = PaymentHandlesDomain(userId = "alex", paypalUsername = "AlexS")
+    private val handles =
+        PaymentHandlesDomain(
+            userId = "alex",
+            options =
+                listOf(
+                    PaymentOptionDomain(
+                        id = "paypal",
+                        kind = PaymentOptionKindDomain.PAYPAL,
+                        value = "AlexS",
+                    ),
+                ),
+        )
 
     private fun state(
         member: MemberDomain,
@@ -67,14 +80,14 @@ class MemberProfileStateTest {
     fun whenYouOweThemPayPalOpensWithThatAmount() {
         val options = state(alex, mapOf("you" to -1200L, "alex" to 1200L)).payOptions
         assertEquals("12.00", options?.amount)
-        assertEquals("https://paypal.me/AlexS/12.00EUR", options?.paypalLink)
+        assertEquals("https://paypal.me/AlexS/12.00EUR", options?.let { it.link(option = it.handles.options.single()) })
     }
 
     @Test
     fun otherwiseTheirPayPalPageIsOffered() {
         val options = state(alex, mapOf("you" to 500L, "alex" to -500L)).payOptions
         assertNull(options?.amount)
-        assertEquals("https://paypal.me/AlexS", options?.paypalLink)
+        assertEquals("https://paypal.me/AlexS", options?.let { it.link(option = it.handles.options.single()) })
     }
 
     @Test

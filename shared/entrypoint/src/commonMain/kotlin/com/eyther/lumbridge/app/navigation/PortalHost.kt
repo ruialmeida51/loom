@@ -17,6 +17,7 @@ import com.eyther.lumbridge.app.navigation.model.PortalDestination
 import com.eyther.lumbridge.app.navigation.model.sheet.HouseholdsSheets
 import com.eyther.lumbridge.app.navigation.page.AccountPage
 import com.eyther.lumbridge.app.navigation.page.AdminPage
+import com.eyther.lumbridge.app.navigation.page.PaymentOptionsPage
 import com.eyther.lumbridge.core.data.network.SupabaseAccess
 import com.eyther.lumbridge.core.navigation.composables.navigation3.DefaultNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
@@ -120,6 +121,7 @@ internal fun PortalHost(
             subclass(PortalDestination.CreateHousehold::class)
             subclass(PortalDestination.JoinHousehold::class)
             subclass(PortalDestination.Account::class)
+            subclass(PortalDestination.PaymentOptions::class)
             subclass(PortalDestination.Admin::class)
         }
         val navigator = remember(state) { Navigator(state = state) }
@@ -244,6 +246,8 @@ internal fun PortalHost(
                             },
                             onBack = navigator::goBack,
                         )
+                    PortalDestination.PaymentOptions ->
+                        PaymentOptionsPage(userId = userId, onBack = navigator::goBack)
                     PortalDestination.Admin -> AdminPage(onBack = navigator::goBack)
                     PortalDestination.Account ->
                         AccountPage(
@@ -252,6 +256,9 @@ internal fun PortalHost(
                             onBack = navigator::goBack,
                             onSignOut = onSignOut,
                             onAdmin = { navigator.navigateTo(PortalDestination.Admin) },
+                            onPaymentOptions = {
+                                navigator.navigateTo(PortalDestination.PaymentOptions)
+                            },
                             signingOut = signingOut,
                             signOutError = signOutError,
                             onSignOutDismissed = onSignOutDismissed,

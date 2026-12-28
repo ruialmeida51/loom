@@ -315,6 +315,7 @@ private fun PaymentSection(name: String, payOptions: PayOptionsUi?, error: TextR
                 options = payOptions,
                 title = null,
                 hint = null,
+                isMainAction = true,
             )
         else
             GroupedSurface(modifier = Modifier.testTag("member_no_payment")) {
