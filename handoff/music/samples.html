@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loom music samples</title>
+<meta name="claude:search" content="Seven jazz and funk tracks for the Loom games, to listen to and compare. Press play on one, then move between calm, busy and full on while it plays to hear how the music would follow a game. Dark night-sky page with one coloured band per style.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1535;color:#fbf3e4;font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:36px max(20px,calc((100vw - 900px)/2))}
+h1{font:600 clamp(34px,7vw,50px)/1.05 'Space Grotesk',system-ui,sans-serif;margin:0 0 12px}
+h2{font:600 28px/1.1 'Space Grotesk',system-ui,sans-serif;margin:0 0 6px}
+p{margin:0;max-width:62ch}
+section{color:#1a1330}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+button{font:600 16px/1 Inter,system-ui,sans-serif;min-height:52px;padding:0 22px;border-radius:26px;border:2px solid #1a1330;background:transparent;color:#1a1330;cursor:pointer}
+button[aria-pressed=true]{background:#1a1330;color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.play{min-width:112px}
+.bar{height:8px;border-radius:4px;background:#1a133033;margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#1a1330}
+small{display:block;margin-top:12px;font-size:14px}
+footer{font-size:15px}footer a{color:#ffc94a}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+</head><body>
+<header><h1>Seven tracks in the Persona direction</h1><p>Jazz, funk and a lot of bass. Press play, then switch between calm, busy and full on: calm sounds like the band is next door, and the door opens as the game heats up. Turn your phone’s sound on.</p></header>
+<main id="list"></main>
+<footer><h2>Who made it</h2><p id="credits"></p></footer>
+<script>
+{
+const calm=[['Calm','X',650],['Busy','X',2600],['Full on','X']];
+const make=(id,name,bg,text,fit)=>({id,name,bg,text,fit,stages:calm.map(c=>[c[0],id,c[2]].filter(v=>v))});
+const styles=[
+make('battle','Jazz battle','#ffc94a','The one you liked. Fast, smoky, with a saxophone.','I’d use it for the big guards in Up the Stairs.'),
+make('midnight','Midnight cruiser','#ff8a7a','Jazz funk, made after an old PlayStation 2 driving game.','I’d use it for the cat on the rooftops.'),
+make('freeway','Freeway fumes','#7fe0d0','Lighter jazz funk by the same musician.','I’d use it for the cat in daytime places.'),
+make('oiled','Well oiled, shiny oscillators','#9cc7ff','Dry, tight funk with a lot of bass.','I’d use it for Up the Stairs between guards.'),
+make('wednesday','Wednesday night','#c9a7ff','Funk fusion that takes its time.','I’d use it for Sock Match and Button Box.'),
+make('urbania','Urbania','#ffb13d','Street funk, the heaviest of these.','I’d use it for Dust Storm.'),
+make('funked','Funked up','#8fdc7c','A short groove that goes round and round.','I’d use it for menus and shops.')];
+const credits=[['Jazzy Battle Theme','MintoDog','CC0','jazzy-battle-theme'],['Midnight Cruiser','Zane Little Music','CC0','midnight-cruiser'],['Freeway Fumes','Zane Little Music','CC0','freeway-fumes'],['Well oiled, shiny Oscillators','Viktor Kraus','CC BY 3.0','well-oiled-shiny-oscillators'],['Wednesday Night Funk Fusion','Zane Little Music','CC0','wednesday-night-funk-fusion'],['Urbania','Macro','CC BY 3.0','urbania'],['Funked Up','Joth','CC0','funked-up']];
+const $=q=>document.querySelector(q);
+$('#list').innerHTML=styles.map(s=>`<section style="background:${s.bg}"><h2>${s.name}</h2><p>${s.text} ${s.fit}</p><div class="row"><button class="play" id="play-${s.id}" data-s="${s.id}" aria-pressed="false">Play</button>${s.stages.length>1?s.stages.map((g,i)=>`<button id="${s.id}-${i}" data-s="${s.id}" data-g="${i}" aria-pressed="${i==0}">${g[0]}</button>`).join(''):''}</div><div class="bar"><i id="bar-${s.id}"></i></div><small id="note-${s.id}" role="status"></small></section>`).join('');
+$('#credits').innerHTML=credits.map(c=>`<a href="https://opengameart.org/content/${c[3]}">${c[0]}</a> by ${c[1]} (${c[2]})`).join('. ')+'. Shortened into loops here, and evened out in loudness.';
+let ctx,now,ask=0;const cache={},chosen={};
+const load=f=>cache[f]??=fetch(f+'.ogg').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(e=>{delete cache[f];throw e});
+const show=()=>styles.forEach(s=>{const on=now?.id===s.id;const p=$('#play-'+s.id);p.textContent=on?'Stop':'Play';p.setAttribute('aria-pressed',on);s.stages.forEach((_,i)=>$(`#${s.id}-${i}`)?.setAttribute('aria-pressed',(chosen[s.id]??0)===i))});
+const stop=()=>{if(!now)return;now.parts.forEach(p=>{p.gain.gain.setTargetAtTime(0,ctx.currentTime,.05);p.src.stop(ctx.currentTime+.4)});now=null};
+const mix=()=>{const s=styles.find(x=>x.id===now.id),g=chosen[s.id]??0;now.parts.forEach(p=>{const on=p.file===s.stages[g][1];p.gain.gain.setTargetAtTime(on?1:0,ctx.currentTime,.25);if(on)p.filter.frequency.setTargetAtTime(s.stages[g][2]??16000,ctx.currentTime,.25)})};
+async function start(id){const mine=++ask;ctx??=new AudioContext();ctx.resume();stop();show();const s=styles.find(x=>x.id===id),note=$('#note-'+id);note.textContent='Loading…';
+try{const files=[...new Set(s.stages.map(g=>g[1]))],bufs=await Promise.all(files.map(load));if(mine!==ask){note.textContent='';return}
+const at=ctx.currentTime+.06;now={id,at,long:bufs[0].duration,parts:files.map((file,i)=>{const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=bufs[i];src.loop=true;filter.type='lowpass';filter.frequency.value=16000;gain.gain.value=0;src.connect(filter).connect(gain).connect(ctx.destination);src.start(at);return{file,src,filter,gain}})};note.textContent='';mix()}catch(e){note.textContent='This one did not load. Press play to try again.'}show()}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.s;if(b.dataset.g!=null){chosen[id]=+b.dataset.g;if(now?.id===id)mix();else return void start(id);show()}else if(now?.id===id){ask++;stop();show()}else start(id)});
+setInterval(()=>styles.forEach(s=>$('#bar-'+s.id).style.width=now?.id===s.id?Math.max(0,(ctx.currentTime-now.at)%now.long/now.long*100)+'%':'0'),200);
+}
+</script></body></html>
