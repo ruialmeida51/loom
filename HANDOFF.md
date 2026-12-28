@@ -4,7 +4,7 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 16:14 UTC.
+Last updated: 28 December 2026, 18:35 UTC.
 
 ## Where things are
 
@@ -19,11 +19,19 @@ Last updated: 28 December 2026, 16:14 UTC.
 
 ## What to do next
 
-1. **Nothing is left of the agreed plan for the games.** Ask the owner to play the tester build on a
-   real phone, sound on, and go by what they say. Nothing below is agreed yet, so ask first: more rooms for
-   Dust Storm, more of the hardest pictures, more places for the cat. The owner
-   also picked four features for later that nobody has started: a shared calendar, home upkeep, receipt
-   scanning on the phone, and home screen widgets. Draw each one and get a yes before building it.
+1. **Receipt scanning** is next, picked by the owner on 28 December. It is drawn and waits for their yes; build
+   nothing before that. `handoff/receipts/gen.py` makes the drawings (a private canvas called "Receipt scanning").
+   - A camera in the amount card of Add expense. The phone reads the photo itself: ML Kit on Android, Vision
+     on iOS. Both are free. The photo is only uploaded when it is kept, as today.
+   - Portuguese receipts carry a QR code with the exact day (field F) and total (field O): read it first, then
+     the printed text for the shop and the items. Check the fields in the tax authority's "Especificações
+     Técnicas Código QR" before relying on them.
+   - It fills in total, shop and day, ticks off things already on a shopping list, and asks each time whether to
+     keep the photo. What it is not sure of stays unticked.
+   - Open: fill the form at once or show a check page first; whether Shopping gets an entry too; list language.
+2. **The games plan is done.** The owner plays 4.0.46 first; go by what they say. No new content before that.
+3. Later, picked but not started: a shared calendar, home upkeep, home screen widgets. Draw each one and get a yes
+   before building it.
 
 ## What the owner wants from the games
 
