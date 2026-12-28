@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.common.data.sound
 
 import com.eyther.lumbridge.games.common.domain.datasource.GameMusicDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameVolumesDataSource
+import com.eyther.lumbridge.games.common.domain.sound.EASY_INTENSITY
 import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
 import com.eyther.lumbridge.games.common.generated.resources.Res
 import kotlin.math.abs
@@ -41,7 +42,7 @@ class CommonGameMusicDataSource(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : GameMusicDataSource {
     private val wanted = MutableStateFlow<GameTuneDomain?>(null)
-    private val intensity = MutableStateFlow(0f)
+    private val intensity = MutableStateFlow(EASY_INTENSITY)
     private val hushes = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,

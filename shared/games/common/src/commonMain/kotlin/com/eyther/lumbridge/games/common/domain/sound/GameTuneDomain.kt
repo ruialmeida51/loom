@@ -1,5 +1,8 @@
 package com.eyther.lumbridge.games.common.domain.sound
 
+// How intense music is where nothing is going on: menus, shops and galleries.
+const val EASY_INTENSITY = 0.6f
+
 /**
  * A tune the way one place of a game plays it.
  *

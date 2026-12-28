@@ -33,7 +33,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private val BoardArea = PlayArea(top = 62f, bottom = 772f)
 
-/** The roofs, and a cat on them. */
 // Two tunes for five places, so each has a speed of its own.
 private val PlaceDomain.music: GameMusicDomain
     get() = when (this) {
@@ -48,6 +47,7 @@ private val PlaceDomain.pace: Float
         PlaceDomain.SNOW -> 0.94f
     }
 
+/** The roofs, and a cat on them. */
 @Composable
 internal fun RunBoard(
     run: EscapeRun,
