@@ -11,6 +11,6 @@ class SaveCatUseCase(
 ) {
     suspend operator fun invoke(progress: CatProgressDomain) {
         catSaveDataSource.save(progress)
-        keepBestUseCase(game = GameDomain.CAT_RUNNER, best = progress.best)
+        keepBestUseCase(game = GameDomain.CAT_RUNNER, best = progress.finished)
     }
 }

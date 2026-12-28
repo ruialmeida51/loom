@@ -9,14 +9,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
-import com.eyther.lumbridge.games.catrunner.domain.PersonBot
-import com.eyther.lumbridge.games.catrunner.domain.RunTuning
-import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.FeelTuning
+import com.eyther.lumbridge.games.catrunner.domain.LevelExplorer
+import com.eyther.lumbridge.games.catrunner.domain.give
+import com.eyther.lumbridge.games.catrunner.domain.level.LevelBuilder
 import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RoofKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
-import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
+import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.StandKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.ThingKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.catrunner.presentation.board.RunPictures
 import com.eyther.lumbridge.games.catrunner.presentation.board.RunScene
 import com.eyther.lumbridge.games.catrunner.presentation.board.rememberCatSheet
@@ -29,39 +31,41 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration
 import org.jetbrains.skia.EncodedImageFormat
 
-private const val FURTHEST = 620
 private const val STEPS_PER_FRAME = 2
-private const val FRAMES_MOST = 60 * 60 * 3
+private const val FRAMES_MOST = 60 * 60 * 4
 private const val LOADING_ROUNDS = 40
 private const val LOADING_PAUSE = 50L
+private const val LEVELS_TO_A_PLACE = 3
 
-/** Plays one run in each place over the real board, and keeps a picture of all there is to see. */
+/** Plays a level in each place over the real board, and keeps a picture of all there is to see. */
 class RunPicturesTest {
     private val taken = mutableSetOf<String>()
 
     @Test
-    fun everyPlacePowerAndChaseIsDrawn() {
-        for (place in PlaceDomain.entries) play(place)
+    fun everyPlaceAndEverythingInItIsDrawn() {
+        val levels = PlaceDomain.entries.indices.map { it * LEVELS_TO_A_PLACE + 1 }
+        for (level in levels) play(level)
 
         val places = PlaceDomain.entries.flatMap { place ->
-            listOf("place", "chase", "fatima").map { "$it-${place.name.lowercase()}" }
+            listOf("place", "chase", "counts", "breaks").map { "$it-${place.name.lowercase()}" }
         }
-        val powers = PowerDomain.entries.map { "power-${it.name.lowercase()}" }
-        val steps = RoofKindDomain.entries.map { "step-${it.name.lowercase()}" }
-        val things = ObstacleKindDomain.entries.map { "thing-${it.name.lowercase()}" }
-        assertEquals(emptySet(), (places + powers + steps + things).toSet() - taken)
+        val things = ThingKindDomain.entries.map { "thing-${it.name.lowercase()}" }
+        val stands = StandKindDomain.entries.map { "stand-${it.name.lowercase()}" }
+        assertEquals(emptySet(), (places + things + stands).toSet() - taken)
     }
 
-    private fun play(place: PlaceDomain) {
-        val seed = generateSequence(1) { it + 1 }.first { getsFarEnough(it, place) }
-        val run = RoofRun(seed = seed, place = place)
-        val bot = PersonBot(run = run, seed = seed, misses = 0f, late = 0f)
+    private fun play(number: Int) {
+        val level = LevelBuilder(number).build()
+        val way = LevelExplorer(level).also { it.explore() }.wayHome
+        val run = EscapeRun(level)
         var scene: RunScene? = null
         var frame by mutableStateOf(0)
         val stage = ImageComposeScene(width = 780, height = 1688, density = Density(2f)) {
-            Board(run = run, bot = bot, frame = { frame }, onScene = { scene = it })
+            Board(run = run, player = Player(run, way), frame = { frame }, onScene = { scene = it })
         }
         repeat(LOADING_ROUNDS) {
             if (scene != null) return@repeat
@@ -69,38 +73,37 @@ class RunPicturesTest {
             Thread.sleep(LOADING_PAUSE)
         }
         val playing = checkNotNull(scene)
-        while (frame < FRAMES_MOST && run.counts.metres < FURTHEST) {
-            playing.onFrame(STEPS_PER_FRAME * RunTuning.STEP)
+        // The board has to stay awake until the results can show.
+        while (frame < FRAMES_MOST && playing.restsFor != Duration.INFINITE) {
+            playing.onFrame(STEPS_PER_FRAME * FeelTuning.STEP)
             frame++
             for (name in shown(run)) take(name = name, stage = stage)
         }
         stage.close()
+        assertTrue(run.isOver, "Level $number ends")
     }
 
     // Whatever is worth a picture right now.
-    private fun shown(run: RoofRun): List<String> = buildList {
-        val place = run.place.name.lowercase()
-        val ahead = run.roofs.flatMap { it.obstacles }.filter { it.x - run.cat.x in 60f..200f }
-        if (run.counts.metres < 6) add("arrive-$place")
-        if (run.counts.metres > 40 && ahead.isNotEmpty()) add("place-$place")
-        if (run.counts.metres > 60 && ahead.any { it.x - run.cat.x < 74 }) add("near-$place")
-        if (!run.cat.onRoof && run.counts.metres > 50) add("jump-$place")
-        for (obstacle in ahead) add("thing-${obstacle.kind.name.lowercase()}")
-        for (power in run.powers) {
-            if (power.lasts - power.left > 1.6f) add("power-${power.power.name.lowercase()}")
+    private fun shown(run: EscapeRun): List<String> = buildList {
+        val place = run.level.place.name.lowercase()
+        val near = run.cat.x + 50..run.cat.x + 150
+        val things = run.level.things.filter { it.x in near && !run.isGone(it) }
+        for (thing in things) add("thing-${thing.kind.name.lowercase()}")
+        for (stand in run.level.houses + run.level.ledges) {
+            if (stand.x in near) add("stand-${stand.kind.name.lowercase()}")
         }
-        if (run.chase != null && ahead.any { it.kind == ObstacleKindDomain.CRATE }) {
+        if (run.cat.x > run.level.lanterns.first() && things.any { it.kind.hurts }) {
+            add("place-$place")
+        }
+        if (run.cat.x in run.level.chase && things.any { it.kind == ThingKindDomain.CRATE }) {
             add("chase-$place")
         }
-        if (run.chase != null && run.roofs.any { roof -> roof.obstacles.any { it.passed } }) {
-            add("fatima-$place")
-        }
-        for (kind in RoofKindDomain.entries) {
-            val isNear = run.roofs.any { roof ->
-                roof.kind == kind && roof.middle - run.cat.x in 60f..160f
-            }
-            if (isNear) add("step-${kind.name.lowercase()}")
-        }
+        if (run.cat.slams) add("slam-$place")
+        if (run.cat.dashing > 0) add("dash-$place")
+        if (run.phase == RunPhaseDomain.ESCAPING) add("leap-$place")
+        if (run.phase != RunPhaseDomain.HOME) return@buildList
+        if (run.phaseSeconds > run.tale.pawAt) add("counts-$place")
+        if (run.phaseSeconds > run.tale.fallsAt + 0.4f) add("breaks-$place")
     }
 
     private fun take(name: String, stage: ImageComposeScene) {
@@ -111,28 +114,31 @@ class RunPicturesTest {
         File(folder, "games-cat-$name.png").writeBytes(picture.bytes)
     }
 
-    private fun getsFarEnough(seed: Int, place: PlaceDomain): Boolean {
-        val run = RoofRun(seed = seed, place = place)
-        val bot = PersonBot(run = run, seed = seed, misses = 0f, late = 0f)
-        repeat(FRAMES_MOST * STEPS_PER_FRAME) {
-            if (run.over) return false
-            if (run.counts.metres >= FURTHEST) return true
-            bot.step()
+    /** Does again what the explorer found out. */
+    private class Player(private val run: EscapeRun, way: LevelExplorer.Way) {
+        private val inputs = ArrayDeque(way.inputs)
+        private var steps = 0
+
+        fun step() {
+            while (inputs.isNotEmpty() && inputs.first().first <= steps) {
+                run.give(inputs.removeFirst().second)
+            }
+            run.advance(FeelTuning.STEP)
+            steps++
         }
-        return false
     }
 
     @Composable
     private fun Board(
-        run: RoofRun,
-        bot: PersonBot,
+        run: EscapeRun,
+        player: Player,
         frame: () -> Int,
         onScene: (scene: RunScene) -> Unit,
     ) {
         val sheet = rememberCatSheet() ?: return
-        val placeSheet = rememberPlaceSheet(run.place) ?: return
+        val placeSheet = rememberPlaceSheet(run.level.place) ?: return
         val letters = rememberBoardLetters()
-        val shouts = runShouts()
+        val shouts = runShouts(run.level.number)
         val scene = remember(sheet, placeSheet, letters, shouts) {
             RunScene(
                 run = run,
@@ -141,15 +147,15 @@ class RunPicturesTest {
                 sounds = GameSounds { _, _, _ -> },
                 runner = RunnerDomain.BLACK_CAT,
                 worn = null,
-                best = 300,
                 paused = { false },
                 shouts = { shouts },
                 onAdvance = {
-                    repeat(STEPS_PER_FRAME) { bot.step() }
+                    repeat(STEPS_PER_FRAME) { player.step() }
                     run.takeNews()
                 },
                 onPress = {},
                 onRelease = {},
+                onSwipeDown = {},
             )
         }
         onScene(scene)

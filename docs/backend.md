@@ -267,7 +267,9 @@ well.
 
 `game_scores` holds one number for each household, person and game, their best there, readable by
 the household. It is written through `save_game_score`, which never lowers it. Nothing else about
-playing is stored. Apply it before distributing a build with high scores.
+playing is stored. Apply it before distributing a build with high scores. A game that starts a new
+score needs its name in the check first: apply `20261228120000_cat_levels.sql` before a build with
+the levels of The Cat Did It.
 
 `household_activity` gathers What's new from records the household can already read, and never from
 wishlists. The household worker also books monthly savings and sends savings and birthday reminders,

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import com.eyther.lumbridge.games.common.domain.model.GameDomain
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.hub.generated.resources.Res
-import com.eyther.lumbridge.games.hub.generated.resources.best_metres
+import com.eyther.lumbridge.games.hub.generated.resources.best_levels
 import com.eyther.lumbridge.games.hub.generated.resources.best_pictures
 import com.eyther.lumbridge.games.hub.generated.resources.best_points
 import com.eyther.lumbridge.games.hub.generated.resources.best_sets
@@ -28,7 +28,7 @@ internal fun bestText(game: GameDomain, best: Int): String {
         GameDomain.BUTTON_BOX -> Res.plurals.best_points
         GameDomain.UP_THE_STAIRS -> Res.plurals.best_stairs
         GameDomain.SOCK_MATCH -> Res.plurals.best_sets
-        GameDomain.CAT_RUNNER -> Res.plurals.best_metres
+        GameDomain.CAT_RUNNER -> Res.plurals.best_levels
     }
     return pluralStringResource(words, best, gameNumber(best.toDouble()))
 }

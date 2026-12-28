@@ -11,7 +11,7 @@ internal val GameDomain.key: String
         GameDomain.DUST_STORM -> "dust-storm"
         GameDomain.UP_THE_STAIRS -> "up-the-stairs-climbed"
         GameDomain.SOCK_MATCH -> "sock-match"
-        GameDomain.CAT_RUNNER -> "cat-runner"
+        GameDomain.CAT_RUNNER -> "cat-runner-levels"
     }
 
 /** Null for a game this version of the app does not have. */

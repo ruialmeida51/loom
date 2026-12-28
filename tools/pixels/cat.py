@@ -3,7 +3,7 @@ import math
 
 from PIL import Image, ImageDraw
 
-from kit import Sp, hx, put
+from kit import Sp, hx
 
 W, H, GROUND = 58, 46, 42
 
@@ -16,6 +16,9 @@ LOOKS = {
     'grandad': dict(fur=('#6fb7cf', '#a9e3ea', '#e6fffb'), eye='#ffffff', halo=True, ghost=True),
 }
 RUN = 8
+
+# Every pose, and how many drawings there are of it.
+POSES = {'run': RUN, 'rise': 1, 'top': 1, 'fall': 1, 'land': 1, 'hurt': 1, 'slide': 1, 'pounce': 1, 'crouch': 3, 'sit': 2, 'paw': 1, 'push': 1}
 
 
 def leg(s, hip, paw, bend, width, dark, light=None):
@@ -79,6 +82,24 @@ def cat(look, pose='run', frame=0):
         hips, chest, arch, tail = 31, 31, 1.5, -3
         back = [(x0 - 1, GROUND - 1.5), (x0 + 5, GROUND - 1.5)]
         front = [(x1 + 8, GROUND - 1.5), (x1 + 3, GROUND - 1.5)]
+    elif pose == 'slide':
+        hips, chest, arch, tail = 37, 38, .6, -9
+        back = [(x0 - 9, 41), (x0 - 5, 41)]
+        front = [(x1 + 14, 40), (x1 + 11, 41)]
+    elif pose == 'pounce':
+        hips, chest, arch, tail = 25, 27, -1.2, -7
+        back = [(x0 - 11, 26), (x0 - 9, 30)]
+        front = [(x1 + 14, 27), (x1 + 13, 32)]
+    elif pose == 'crouch':
+        hips, chest, arch, tail = 32, 35, .5, math.sin(frame) * 3
+        back = [(x0 + 2, 40.5), (x0 + 6, 40.5)]
+        front = [(x1 + 6, 40.5), (x1 + 3, 40.5)]
+    elif pose in ('sit', 'paw', 'push'):
+        x0, x1 = 15, 25
+        hips, chest, arch, tail = 35, 25, 0, -1 + frame * 2
+        back = [(x0 + 7, 40.5), (x0 + 11, 40.5)]
+        reach = {'sit': (4, 40.5), 'paw': (11, 29), 'push': (16, 33)}[pose]
+        front = [(x1 + reach[0], reach[1]), (x1 + 1, 40.5)]
     else:  # hurt: a ball with a surprised face
         hips, chest, arch, tail = 27, 27, 3, 5
         back = [(x0 + 11, 38), (x0 + 6, 38)]
@@ -119,7 +140,10 @@ def cat(look, pose='run', frame=0):
     cx, cy = x1 + 7.6, chest - 9
     if pose == 'hurt':
         cx, cy = x1 + 4, chest - 5
-    hy = cy
+    elif pose == 'slide':
+        cx, cy = x1 + 9, chest - 6
+    elif pose == 'pounce':
+        cx, cy = x1 + 8.5, chest - 6
     if k.get('dog'):
         s.poly([(cx - 5, cy - 1), (cx - 2, cy - 5.4), (cx + 3, cy - 5.4), (cx + 6, cy - 2), (cx + 11.6, cy + .6), (cx + 11.6, cy + 3.4), (cx + 5, cy + 5), (cx - 2, cy + 5)], dark)
         s.poly([(cx - 4, cy - 1), (cx - 1, cy - 4.8), (cx + 3, cy - 4.8), (cx + 6, cy - 1.4), (cx + 11, cy + 1), (cx + 5, cy + 1.6), (cx, cy + 1.6)], mid, clip=[dark])
@@ -133,7 +157,7 @@ def cat(look, pose='run', frame=0):
             s.poly([(cx + ex + .6, cy - 10), (cx + ex + 2.8, cy - 4.8), (cx + ex + 1, cy - 4.8)], '#e2c4a8', False)
         top = cy - 8
     else:
-        back_ear = 1.5 if pose in ('fall', 'hurt') else 0
+        back_ear = 1.5 if pose in ('fall', 'hurt', 'slide', 'pounce') else 0
         s.poly([(cx - 5, cy - 1), (cx - 5.6 - back_ear, cy - 9.2 + back_ear), (cx - .4, cy - 4.6)], dark, False)
         s.poly([(cx + 2, cy - 4.6), (cx + 6 - back_ear, cy - 9.4 + back_ear), (cx + 7, cy - 1)], dark, False)
         s.poly([(cx + 3.6, cy - 4.4), (cx + 5.8 - back_ear, cy - 7.6 + back_ear), (cx + 6.2, cy - 3)], '#e07a92', False)
@@ -196,15 +220,6 @@ def cat(look, pose='run', frame=0):
     if k.get('halo'):
         dots([(ex + i, ey - 10) for i in range(-2, 6)] + [(ex - 3, ey - 9), (ex + 6, ey - 9)] + [(ex + i, ey - 8) for i in range(-2, 6)], '#ffe98a')
         dots([(ex + i, ey - 10) for i in range(0, 3)], '#fffbe0')
-    if pose != 'hurt':
-        fx = ex + (9 if k.get('dog') else 5)
-        im.alpha_composite(loot_fish(), (min(fx, W - 10), ey + 3))
     if k.get('ghost'):
         im.putalpha(im.getchannel('A').point(lambda v: int(v * .82)))
     return im, (ex + 1, round(top))
-
-
-def loot_fish():
-    """The reason for all of this."""
-    return put(None, [' ooooo  oo', 'oshhaaaoao', 'okhhaaaaao', 'ossaaaboao', ' ooooo  oo'],
-               {'o': '#2c3a66', 'h': '#e8fbff', 'a': '#9fd0e6', 's': '#c4e6f0', 'b': '#6897c2', 'k': '#1b2140'})

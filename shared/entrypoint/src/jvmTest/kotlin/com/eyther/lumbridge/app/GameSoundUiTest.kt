@@ -273,7 +273,7 @@ class GameSoundUiTest {
             save = """{"nextWash":128}""",
         ),
         CAT_RUNNER(
-            key = "cat-runner",
+            key = "cat-runner-levels",
             card = "open_cat_runner",
             start = "cat_run",
             board = "cat_board",

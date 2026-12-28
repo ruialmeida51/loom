@@ -1,142 +1,98 @@
 package com.eyther.lumbridge.games.catrunner.domain.run
 
+import com.eyther.lumbridge.games.catrunner.domain.level.LevelBuilder
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.MissionDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.MissionKindDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunCountsDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.EscapeOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.LevelBestDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
 
-/** One person's cat: the run it is on, and what it gets out of it. */
-class CatGame(start: CatProgressDomain) {
-    private val told = mutableSetOf<MissionDomain>()
-
+/** The levels one after another, and what the fish from them buy. */
+internal class CatGame(start: CatProgressDomain) {
     var progress: CatProgressDomain = start
         private set
-
-    var run: RoofRun? = null
+    var run: EscapeRun? = null
         private set
 
-    fun onStarted(seed: Int) {
-        told.clear()
-        run = RoofRun(seed = seed, place = progress.place, gear = progress.gear)
+    // Set as soon as the cat is home.
+    var outcome: EscapeOutcomeDomain? = null
+        private set
+
+    fun onLevel(level: Int): Boolean {
+        if (level !in 1..progress.open) return false
+        progress = progress.copy(level = level)
+        return true
     }
 
-    /** Runs on, and says what happened, missions included. */
-    fun advance(seconds: Float): List<RunNewsDomain> {
+    fun onStarted() {
+        outcome = null
+        run = EscapeRun(level = LevelBuilder(progress.level).build(), gear = progress.gear)
+    }
+
+    fun advance(seconds: Float): List<EscapeNewsDomain> {
         val current = run ?: return emptyList()
         current.advance(seconds)
-        val finished = progress.missions.filter { mission ->
-            mission !in told && isDone(mission, current.counts)
-        }
-        told += finished
-        return current.takeNews() + finished.map(RunNewsDomain::MissionDone)
+        val news = current.takeNews()
+        if (EscapeNewsDomain.CameHome in news) finish(current)
+        return news
     }
 
-    /** Ends the run where it is and hands out what it earned. Null when there is none. */
-    fun onEnded(): RunOutcomeDomain? {
-        val ended = run ?: return null
+    /** What the cat had so far counts. False when there was nothing to leave. */
+    fun onLeft(): Boolean {
+        val current = run ?: return false
         run = null
-        val counts = ended.counts
-        val done = progress.missions.map { mission -> mission to isDone(mission, counts) }
-        val paid = done.sumOf { (mission, isDone) -> if (isDone) mission.pay else 0 }
-        val extra = (counts.fish * progress.gear.perks.fish).toInt()
-        val record = counts.metres > progress.best
-        val kinds = LootDomain.entries.filter { it in progress.loot || it in counts.loot }
-        progress = progress.copy(
-            fish = progress.fish + counts.fish + extra + paid,
-            best = maxOf(progress.best, counts.metres),
-            runs = progress.runs + 1,
-            pigeons = progress.pigeons + counts.pigeons,
-            loot = kinds.associateWith { loot ->
-                (progress.loot[loot] ?: 0) + (counts.loot[loot] ?: 0)
-            },
-        )
-        for ((mission, isDone) in done) if (isDone) replace(mission)
-        return RunOutcomeDomain(
-            counts = counts,
-            points = ended.points.toInt(),
-            record = record,
-            extraFish = extra,
-            done = done,
-            progress = progress,
-        )
-    }
-
-    /** Runs there from now on, once it is open. */
-    fun onPlace(place: PlaceDomain): Boolean {
-        if (!progress.isOpen(place)) return false
-        progress = progress.copy(place = place)
+        if (outcome != null) return true
+        progress = progress.copy(fish = progress.fish + progress.paidFor(current.fish))
         return true
     }
 
-    /** Buys it when it is not yours yet, and puts it on or takes it off when it is. */
-    fun onDisguise(disguise: DisguiseDomain): Boolean {
-        val owned = disguise in progress.disguises
-        if (!owned && progress.fish < disguise.price) return false
-        progress = if (owned) {
-            progress.copy(worn = if (progress.worn == disguise) null else disguise)
-        } else {
-            progress.copy(
-                fish = progress.fish - disguise.price,
-                disguises = progress.disguises + disguise,
-                worn = disguise,
-            )
-        }
-        return true
-    }
-
-    /** Buys the next level. */
     fun onUpgrade(upgrade: UpgradeDomain): Boolean {
         val price = progress.priceOf(upgrade) ?: return false
-        if (progress.fish < price) return false
-        val level = (progress.upgrades[upgrade] ?: 0) + 1
-        progress = progress.copy(
-            fish = progress.fish - price,
-            upgrades = progress.upgrades + (upgrade to level),
-        )
-        return true
+        val level = progress.upgrades[upgrade] ?: 0
+        return pay(price) { copy(upgrades = upgrades + (upgrade to level + 1)) }
     }
 
-    /** Buys them when they are not yours yet, and sends them out next either way. */
     fun onRunner(runner: RunnerDomain): Boolean {
         val price = if (runner in progress.runners) 0 else runner.price
-        if (progress.fish < price) return false
-        progress = progress.copy(
-            fish = progress.fish - price,
-            runners = progress.runners + runner,
-            runner = runner,
-        )
+        return pay(price) { copy(runners = runners + runner, runner = runner) }
+    }
+
+    fun onDisguise(disguise: DisguiseDomain): Boolean {
+        val price = if (disguise in progress.disguises) 0 else disguise.price
+        val worn = if (disguise == progress.worn) null else disguise
+        return pay(price) { copy(disguises = disguises + disguise, worn = worn) }
+    }
+
+    private fun pay(price: Int, change: CatProgressDomain.() -> CatProgressDomain): Boolean {
+        if (price > progress.fish) return false
+        progress = progress.copy(fish = progress.fish - price).change()
         return true
     }
 
-    private fun isDone(mission: MissionDomain, counts: RunCountsDomain): Boolean =
-        mission.isDone(counts = counts, pigeons = progress.pigeons + counts.pigeons)
-
-    // They come round in order and get harder each time they have all been round.
-    private fun replace(mission: MissionDomain) {
-        val kinds = MissionKindDomain.entries
-        val done = progress.missionsDone + 1
-        var next = MissionDomain(
-            kind = progress.nextMission,
-            level = (done / kinds.size).coerceAtMost(MissionDomain.HARDEST),
+    private fun finish(run: EscapeRun) {
+        val number = run.level.number
+        val before = progress.bests[number]
+        val best = LevelBestDomain(
+            fish = maxOf(run.fish, before?.fish ?: 0),
+            secrets = maxOf(run.secrets.size, before?.secrets ?: 0),
         )
-        // Pigeons are never forgotten, so a level can be done before it is asked for.
-        while (next.kind == MissionKindDomain.PIGEONS && next.goal <= progress.pigeons) {
-            next = next.copy(level = next.level + 1)
-        }
-        val missions = progress.missions.map { if (it == mission) next else it }
-        val open = missions.map(MissionDomain::kind)
-        val after = generateSequence(next.kind) { kinds[(it.ordinal + 1) % kinds.size] }
+        val paid = progress.paidFor(run.fish)
+        outcome = EscapeOutcomeDomain(
+            level = number,
+            loot = run.level.loot,
+            paid = paid,
+            secrets = run.secrets.size,
+            secretsOf = run.level.secrets,
+            clean = run.isClean,
+            isBest = before != null && run.fish > before.fish,
+        )
         progress = progress.copy(
-            missions = missions,
-            missionsDone = done,
-            nextMission = after.first { it !in open },
+            fish = progress.fish + paid,
+            open = maxOf(progress.open, number + 1),
+            level = number + 1,
+            bests = progress.bests + (number to best),
         )
     }
 }

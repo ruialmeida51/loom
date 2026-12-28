@@ -10,9 +10,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
-import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
+import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.board
 import com.eyther.lumbridge.games.catrunner.presentation.board.RunPictures
@@ -32,22 +32,22 @@ private val BoardArea = PlayArea(top = 62f, bottom = 772f)
 /** The roofs, and a cat on them. */
 @Composable
 internal fun RunBoard(
-    run: RoofRun,
+    run: EscapeRun,
     sheet: PixelSheet,
     margins: BoardMargins,
     runner: RunnerDomain,
     worn: DisguiseDomain?,
-    best: Int,
     paused: Boolean,
-    onAdvance: (seconds: Float) -> List<RunNewsDomain>,
+    onAdvance: (seconds: Float) -> List<EscapeNewsDomain>,
     onPress: () -> Unit,
     onRelease: () -> Unit,
+    onSwipeDown: () -> Unit,
 ) {
-    val placeSheet = rememberPlaceSheet(run.place) ?: return
+    val placeSheet = rememberPlaceSheet(run.level.place) ?: return
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val currentPaused by rememberUpdatedState(paused)
-    val shouts by rememberUpdatedState(runShouts())
+    val shouts by rememberUpdatedState(runShouts(run.level.number))
     val scene = remember(run, sheet, placeSheet, letters) {
         RunScene(
             run = run,
@@ -56,12 +56,12 @@ internal fun RunBoard(
             sounds = sounds,
             runner = runner,
             worn = worn,
-            best = best,
             paused = { currentPaused },
             shouts = { shouts },
             onAdvance = onAdvance,
             onPress = onPress,
             onRelease = onRelease,
+            onSwipeDown = onSwipeDown,
         )
     }
     val label = stringResource(Res.string.board)

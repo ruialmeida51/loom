@@ -1,36 +1,39 @@
 package com.eyther.lumbridge.games.catrunner.domain.model
 
+import com.eyther.lumbridge.core.domain.wrapper.getOrNull
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeGear
+import kotlin.math.roundToInt
+
+private const val HUNDRED = 100
+
 /**
  * One person's cat.
  *
- * @param pigeons every one ever landed on.
- * @param nextMission the kind that comes after the three [missions] being worked on.
+ * @param open how many levels can be played, and [level] is the one that is next.
+ * @param bests what was brought home from each finished level.
  * @param upgrades how many levels of each were bought.
  * @param runners the cats that are yours, and [runner] is the one that runs.
- * @param place where the next run takes place.
- * @param loot everything ever knocked off.
  */
 data class CatProgressDomain(
     val fish: Int = 0,
-    val best: Int = 0,
-    val runs: Int = 0,
-    val pigeons: Int = 0,
-    val missions: List<MissionDomain> = MissionKindDomain.entries.take(3).map(::MissionDomain),
-    val nextMission: MissionKindDomain = MissionKindDomain.CLOSE,
-    val missionsDone: Int = 0,
+    val open: Int = 1,
+    val level: Int = 1,
+    val bests: Map<Int, LevelBestDomain> = emptyMap(),
     val disguises: Set<DisguiseDomain> = emptySet(),
     val worn: DisguiseDomain? = null,
     val upgrades: Map<UpgradeDomain, Int> = emptyMap(),
     val runners: Set<RunnerDomain> = setOf(RunnerDomain.BLACK_CAT),
     val runner: RunnerDomain = RunnerDomain.BLACK_CAT,
-    val place: PlaceDomain = PlaceDomain.ROOFTOPS,
-    val loot: Map<LootDomain, Int> = emptyMap(),
 ) {
-    // What the next run is set off with.
-    val gear: RunGearDomain
-        get() = RunGearDomain(
-            levels = upgrades,
-            perks = runner.perks + (worn?.perks ?: PerksDomain()),
+    val finished: Int get() = open - 1
+
+    // What the next level is set off with.
+    val gear: EscapeGear
+        get() = EscapeGear(
+            magnetSeconds = now(UpgradeDomain.MAGNET),
+            springSeconds = now(UpgradeDomain.SPRINGS),
+            closeSeconds = now(UpgradeDomain.BOOTS),
+            bubble = now(UpgradeDomain.BUBBLE) > 0,
         )
 
     // Whether it could pay for something in the shop that it does not have yet.
@@ -42,8 +45,12 @@ data class CatProgressDomain(
             return prices.any { it <= fish }
         }
 
-    fun isOpen(place: PlaceDomain): Boolean = best >= place.opensAt
-
     /** What the next level of [upgrade] costs. Null when there is none. */
     fun priceOf(upgrade: UpgradeDomain): Int? = upgrade.prices.getOrNull(upgrades[upgrade] ?: 0)
+
+    /** What [caught] fish are worth, with what fits into the pockets on top. */
+    fun paidFor(caught: Int): Int =
+        caught + (caught * now(UpgradeDomain.POCKETS) / HUNDRED).roundToInt()
+
+    private fun now(upgrade: UpgradeDomain): Float = upgrade.at(upgrades[upgrade] ?: 0)
 }
