@@ -4,7 +4,7 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 12:35 UTC.
+Last updated: 28 December 2026, 13:27 UTC.
 
 ## Where things are
 
@@ -12,9 +12,9 @@ Last updated: 28 December 2026, 12:35 UTC.
 | --- | --- | --- |
 | Payment options | merged with #77 | Live in tester build **4.0.43**, with its migration and the new privacy wording. |
 | Button Box and Sock Match | merged with #78 | Live in tester build **4.0.44**. |
-| Workroom, Dust Storm, four hardest pictures, The Cat Did It | `claude/pensive-maxwell-ko358x-storm`, pull request #80 into `main` | Audited (pass). The cat's migration is applied. `main` is merged in; its last commit waits for CI. |
-| Music and volumes | `claude/pensive-maxwell-ko358x-music`, on top of the storm branch | Its tests passed and the first audit found ten things to fix. They are written (last commits) and being tested. Then audit the final diff again. How it works: `docs/games/shared-kit.md` there. |
-| Up the Stairs, the new board in the app | `claude/pensive-maxwell-ko358x-stairs`, on top of music | Written, not compiled yet. Merge music into it first. |
+| Workroom, Dust Storm, four hardest pictures, The Cat Did It | `claude/pensive-maxwell-ko358x-storm`, pull request #80 into `main` | Audited (pass). The cat's migration is applied. `main` is merged in; green on its last commit but for `ios-release`, which was still building. |
+| Music and volumes | `claude/pensive-maxwell-ko358x-music`, on top of the storm branch | Finished: tests pass and the audit of the final diff says pass. Waits for #80. How it works: `docs/games/shared-kit.md` there. |
+| Up the Stairs, the new board in the app | `claude/pensive-maxwell-ko358x-stairs`, on top of music | Built, tests pass. The first audit's findings are fixed. The final diff still needs its second audit. Described under "On the board" in `docs/games/up-the-stairs.md`. |
 | Up the Stairs, one floor to try | this branch, `handoff/stairs` | The owner played it: "it was fun". The model for the board. |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
 
@@ -22,12 +22,15 @@ Last updated: 28 December 2026, 12:35 UTC.
 
 1. **#80**: wait for green CI on its last commit, then merge it: a merge commit, never a squash, no
    "[skip ci]". A tester build follows by itself, and then a changelog commit on `main`.
-2. **Music**: finish its tests, audit the final diff again, merge `main` in after that changelog commit
-   (in `CHANGELOG.md` keep only the notes that are not out yet under Unreleased; together they must stay
-   under 500 characters), open a pull request, merge when green.
-3. **Up the Stairs**: compile, test, look at the pictures, describe the board in
-   `docs/games/up-the-stairs.md`, audit, pull request, merge, and send the owner pictures. The rules
-   (`HandCounter`, `StairsTuning`) stay as they are.
+2. **Music**: merge `main` in after that changelog commit (in `CHANGELOG.md` keep only the notes that are
+   not out yet under Unreleased; together they must stay under 500 characters), open a pull request, merge
+   when green.
+3. **Up the Stairs**: audit the final diff again, fix what comes up, then the same steps as for music. Send
+   the owner pictures. The rules (`HandCounter`, `StairsTuning`) stay as they are.
+4. **Then nothing is left of the agreed plan for the games.** Ask the owner to play the tester build on a
+   real phone, sound on, and go by what they say. Nothing below is agreed yet, so ask first: more rooms for
+   Dust Storm, more of the hardest pictures, more places for the cat, and the four hidden features
+   (Calendar, Upkeep, Receipts, Widgets), which are planned but wait behind a switch.
 
 ## What the owner wants from the games
 
@@ -65,9 +68,9 @@ that every piece can be done; `node check.js` plays whole levels.
   poses and belongs in `tools/pixels/cat.py`. `LevelTest` is
   `check.js` in Kotlin. `handoff/cat/generate` holds the scripts that wrote the Kotlin pieces.
 
-### Up the Stairs
-The owner finds it flat and wants a clone of Balatro's feel: cards slam down one by one, numbers climb
-and catch fire, guards react, music builds, and the first run teaches. One floor first, on a web page.
+### Up the Stairs (built)
+A clone of Balatro's feel: cards slam down one by one, numbers climb and catch fire, guards react and
+shatter, the music builds, and the first hand teaches. The web floor in `handoff/stairs` was the model.
 
 ### Dust Storm (built)
 Modelled on Vampire Survivors. One speed under a thumb stick that appears where the thumb lands, hits that
@@ -76,7 +79,7 @@ shake, hold and send dust flying, and a first night that explains itself. Nothin
 ### Quiet Colours (built)
 Four pictures of 1,200 to 1,400 pieces in 64 close shades, under "The hardest".
 
-### Music
+### Music (built)
 Seven loops are in `handoff/music`, cut to repeat without a gap. All of them are to be used:
 
 | File | Track and artist | Licence | For |
@@ -89,9 +92,7 @@ Seven loops are in `handoff/music`, cut to repeat without a gap. All of them are
 | `urbania` | Urbania, Macro | CC BY 3.0 | Dust Storm |
 | `funked` | Funked Up, Joth | CC0 | Menus and shops |
 
-All come from OpenGameArt; read each licence again on its page before shipping. Still to build: playback without
-a gap (today a looping media player, see `CommonGameMusicDataSource`), a muffled calm version that opens
-up when things get intense, separate volume sliders for music and effects, and credits in the app.
+All come from OpenGameArt. The app credits the artists.
 Intensity rises with crowds and bosses (Dust Storm), speed and chases (cat), big guards and the last hand
 (Up the Stairs), and few tries left (limited levels). Relaxed levels stay calm.
 
