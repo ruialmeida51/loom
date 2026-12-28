@@ -35,6 +35,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.board.TimesRed
 private const val HOLDS = 380
 private val Closer = 14.dp
 private val FlameHeight = 120.dp
+private val FlameInset = 6.dp
 
 /**
  * Points in blue times the multiplier in red, always in that order.
@@ -55,6 +56,8 @@ internal fun ValueBoxes(
         Flames(
             modifier = Modifier
                 .matchParentSize()
+                // The fire begins behind the numbers, not under them.
+                .padding(start = FlameInset, end = FlameInset, bottom = FlameInset)
                 .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
                 .height(FlameHeight),
             strength = heat,

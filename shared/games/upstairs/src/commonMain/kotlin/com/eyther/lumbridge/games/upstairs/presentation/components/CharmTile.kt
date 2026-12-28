@@ -50,6 +50,8 @@ private const val FADED_ALPHA = 0.45f
 private const val SEE_THROUGH_ALPHA = 0.6f
 private const val STICKER_STEP = 11f
 
+private const val GROWS = 0.14f
+
 /**
  * A charm as a card, with a few words under it.
  *
@@ -79,9 +81,9 @@ internal fun CharmTile(
     PictureTile(
         modifier = modifier
             .graphicsLayer {
-                scaleX = 1 + jump * 0.28f
-                scaleY = 1 + jump * 0.28f
-                rotationZ = jump * -9
+                scaleX = 1 + jump * GROWS
+                scaleY = 1 + jump * GROWS
+                rotationZ = jump * -5
             }
             .testTag("stairs_charm_${owned.charm.name.lowercase()}"),
         tag = tag,
