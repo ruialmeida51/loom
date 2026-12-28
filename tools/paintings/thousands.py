@@ -12,7 +12,7 @@ LIBRARY = {
 BOOKS = ("red", "wine", "orange", "ochre", "green", "moss", "teal", "blue", "violet", "rose", "cream", "grey")
 
 
-def books(p, c, x, y, wide, high):
+def fill_shelf(p, c, x, y, wide, high):
     """A shelf of them, standing, leaning and lying on their sides."""
     r, end, before = p.random, x + wide, None
     while x < end - 5:
@@ -42,7 +42,7 @@ def library(p):
         p.box(left, -5, wide, 512, c["woodshade"])
         for row in range(11):
             y = 2 + row * 45
-            books(p, c, left + 8, y, wide - 16, 38)
+            fill_shelf(p, c, left + 8, y, wide - 16, 38)
             p.box(left + 4, y + 38, wide - 8, 6, c["woodlit"])
         p.box(left, -5, 8, 512, c["wood"]); p.box(left + wide - 8, -5, 8, 512, c["wood"])
         p.box(left + wide - 8, -5, 3.6, 512, c["woodlit"])
@@ -69,7 +69,7 @@ def library(p):
     # Below the window more books, and what somebody left on top.
     p.box(108, 297, 144, 210, c["woodshade"])
     for row in range(4):
-        books(p, c, 114, 302 + row * 50, 132, 41); p.box(110, 343 + row * 50, 140, 7, c["woodlit"])
+        fill_shelf(p, c, 114, 302 + row * 50, 132, 41); p.box(110, 343 + row * 50, 140, 7, c["woodlit"])
     plant(p, c, 132, 288, 26); plant(p, c, 236, 288, 18)
     p.round(178, 272, 14, 14, c["teal"]); p.shape([(168, 266), (178, 262), (186, 270), (178, 280), (170, 276)], c["moss"]); p.box(174, 285, 8, 4, c["ochre"])
     # The floor, a rug and a ladder.

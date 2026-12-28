@@ -13,13 +13,13 @@ private const val MOST = 40
 
 /** Those who have just been beaten: they fly back a little and tip over. */
 internal class StormFallen {
-    private class Fallen(val foe: StormFoe, var age: Float = 0f)
+    private class Fallen(val foe: StormFoe, val looksLeft: Boolean, var age: Float = 0f)
 
     private val fallen = ArrayDeque<Fallen>()
 
-    fun add(foe: StormFoe) {
+    fun add(foe: StormFoe, looksLeft: Boolean) {
         if (fallen.size == MOST) fallen.removeAt(0)
-        fallen.addLast(Fallen(foe))
+        fallen.addLast(Fallen(foe = foe, looksLeft = looksLeft))
     }
 
     fun onFrame(seconds: Float) {
@@ -38,6 +38,7 @@ internal class StormFallen {
                     sprite = foe.boss?.let(::boss) ?: foe(foe)[0],
                     at = view.place(foe.x, foe.y) + back,
                     scale = foe.size * (1 - part * part),
+                    flip = one.looksLeft,
                     turn = side * part * TIPS_OVER,
                     tint = if (one.age < FLASHES_FOR) Color.White else null,
                 )

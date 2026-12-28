@@ -25,8 +25,8 @@ BIG = TOWNS | GARDENS
 # Their pieces may be this narrow, so that nobody gets far without zooming in.
 NARROWEST_BIG = 1.7
 # The hardest: smaller pieces again, in shades that are closer than anywhere else.
-NARROWEST_THOUSAND = 1.5
-STEP_THOUSAND = 4.0
+NARROWEST_HARDEST = 1.5
+STEP_HARDEST = 4.0
 
 
 def make(task):
@@ -36,11 +36,11 @@ def make(task):
         scene, box, many, count, wide, still = (BIG | THOUSANDS)[name]
         brush = Brush(seed=7, background=next(iter(box.values())))
         scene(brush)
-        hard = name in THOUSANDS
-        step = STEP_THOUSAND if hard else STEP
+        hardest = name in THOUSANDS
+        step = STEP_HARDEST if hardest else STEP
         image, box = shaded(brush.image, box, many, wide, still, step=step)
         colours = list(box.values())
-        narrowest = NARROWEST_THOUSAND if hard else NARROWEST_BIG
+        narrowest = NARROWEST_HARDEST if hardest else NARROWEST_BIG
     elif name in BOXED:
         scene, box, count = BOXED[name]
         colours = list(box.values())

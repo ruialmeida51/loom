@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class StormGuideTest {
-    private val guide = StormGuide()
+    private val guide = StormGuide(first = StormLesson.WALK)
 
     @Test
     fun eachLessonWaitsUntilItIsDone() {

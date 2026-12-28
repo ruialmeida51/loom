@@ -112,7 +112,7 @@ private fun DrawScope.drawCharge(foe: StormFoe, at: Offset) {
     )
 }
 
-private fun StormFoe.looksLeft(night: StormNight): Boolean =
+internal fun StormFoe.looksLeft(night: StormNight): Boolean =
     if (kind == StormKindDomain.RUNNER) way.x < 0 else x > night.x
 
 private fun DrawScope.drawHero(night: StormNight, sprites: StormSprites, seconds: Float) {

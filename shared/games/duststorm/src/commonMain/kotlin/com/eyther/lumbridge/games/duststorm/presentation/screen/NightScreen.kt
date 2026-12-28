@@ -226,11 +226,19 @@ private fun rememberStormScene(
         StormScene(
             night = night,
             bright = save.bright,
-            lessons = if (save.walksAlone || save.cleared > 0) emptyMap() else lessons,
+            firstLesson = firstLesson(save = save, night = night),
+            lessons = lessons,
             letters = letters,
             sounds = sounds,
             onPlayed = { seconds, way -> currentPlayed(seconds, way) },
             sprites = sprites,
         )
     }
+}
+
+// A first night that was left goes on with what it has not explained yet.
+private fun firstLesson(save: StormSaveDomain, night: StormNight): StormLesson? = when {
+    save.walksAlone || save.cleared > 0 || night.progress.level > 1 -> null
+    night.progress.cleared > 0 -> StormLesson.CRUMBS
+    else -> StormLesson.WALK
 }

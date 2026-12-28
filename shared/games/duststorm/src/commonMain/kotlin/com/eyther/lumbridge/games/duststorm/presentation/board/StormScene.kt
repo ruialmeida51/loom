@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.duststorm.presentation.board
 
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -35,19 +34,23 @@ private const val CROWN_JOLT = 6f
 private const val BOSS_HOLDS = 0.2f
 private const val BOSS_JOLT = 12f
 private const val WHOOSH_JOLT = 8f
+// The biggest jolt there is: the room is drawn this far past the edges, so that none shows.
+private const val MARGIN = BOSS_JOLT
 private const val LESSON_UP = 130f
 private val BoxColours = listOf(Color(0xFFA8704A), Color(0xFFD89A64), Color(0xFF6B4A3A))
-private val HintPlace = Offset(x = 195f, y = 210f)
+private val StickPlace = Offset(x = 195f, y = 210f)
 
 /**
  * The night as it is seen.
  *
- * @param lessons what a first night explains, or empty for somebody who knows.
+ * @param firstLesson where the explaining starts, or null for somebody who knows.
+ * @param lessons the words of each.
  * @param onPlayed moves the night on, with the way a finger points.
  */
 internal class StormScene(
     private val night: StormNight,
     private val bright: Boolean,
+    firstLesson: StormLesson?,
     private val lessons: Map<StormLesson, String>,
     private val letters: BoardLetters,
     private val sounds: GameSounds,
@@ -64,7 +67,7 @@ internal class StormScene(
     private val scraps = Confetti()
     private val words = FloatingWords(letters = letters, outline = NightInk)
     private val dice = Dice(seed = 1)
-    private val guide = StormGuide()
+    private val guide = StormGuide(first = firstLesson)
     private val jolt = StormJolt()
     private val fallen = StormFallen()
     private var holdsFor = 0f
@@ -94,26 +97,33 @@ internal class StormScene(
 
     override fun DrawScope.draw(area: Rect) {
         val offset = jolt.offset
-        translate(left = offset.x, top = offset.y) { drawNight(area.inflate(BOSS_JOLT)) }
+        translate(left = offset.x, top = offset.y) { drawNight(area) }
         drawFlashes(area)
         drawStick()
         drawLesson()
     }
 
     private fun DrawScope.drawNight(area: Rect) {
-        val view = StormView(night = night, area = area)
-        drawRoom(night = night, area = area, sprites = sprites)
+        val drawn = area.inflate(MARGIN)
+        val view = StormView(night = night, area = drawn)
+        drawRoom(night = night, area = drawn, sprites = sprites)
         drawPools(night = night, view = view, sprites = sprites)
         drawLamplight(night)
         with(fallen) { draw(view = view, sprites = sprites) }
         drawCrowd(night = night, view = view, sprites = sprites, seconds = seconds)
         if (!bright) {
-            drawDark(night = night, area = area, seconds = seconds)
+            drawDark(night = night, area = drawn, seconds = seconds)
             drawEyes(night = night, view = view, sprites = sprites)
         }
         drawCrowns(night = night, view = view, sprites = sprites)
         drawBeams(night)
-        drawLoot(night = night, view = view, area = area, sprites = sprites, seconds = seconds)
+        drawLoot(
+            night = night,
+            view = StormView(night = night, area = area),
+            area = area,
+            sprites = sprites,
+            seconds = seconds,
+        )
         drawArms(night = night, view = view, sprites = sprites, seconds = seconds)
         drawSpits(night = night, view = view, sprites = sprites, seconds = seconds)
         translate(left = HeroPlace.x - night.x, top = HeroPlace.y - night.y) {
@@ -160,7 +170,7 @@ internal class StormScene(
 
     private fun showGone(foe: StormFoe) {
         val isBoss = foe.boss != null
-        fallen.add(foe)
+        fallen.add(foe = foe, looksLeft = foe.looksLeft(night))
         scraps.burst(
             at = Offset(x = foe.x, y = foe.y),
             count = if (isBoss) 60 else MOST_SCRAPS,
@@ -212,13 +222,13 @@ internal class StormScene(
             drawKnob(middle = middle, pull = finger.pull)
             return
         }
-        if (lessons.isEmpty() || guide.lesson != StormLesson.WALK) return
+        if (guide.lesson != StormLesson.WALK) return
         val turn = seconds * 2.4f
-        drawKnob(middle = HintPlace, pull = Offset(x = cos(turn), y = sin(turn)) * 22f)
+        drawKnob(middle = StickPlace, pull = Offset(x = cos(turn), y = sin(turn)) * 22f)
     }
 
     private fun DrawScope.drawLesson() {
-        val text = lessons[guide.lesson ?: return] ?: return
+        val text = lessons.getValue(guide.lesson ?: return)
         with(letters) {
             write(
                 text = text,
