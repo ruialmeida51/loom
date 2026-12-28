@@ -34,6 +34,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.leave
 import com.eyther.lumbridge.games.catrunner.generated.resources.level
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunBoard
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunResults
+import com.eyther.lumbridge.games.catrunner.presentation.text.effectText
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface

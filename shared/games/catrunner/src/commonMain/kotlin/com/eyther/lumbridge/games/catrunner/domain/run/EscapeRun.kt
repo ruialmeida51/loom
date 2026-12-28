@@ -35,7 +35,7 @@ private const val CLOSE_ENOUGH = 0.5f
  * One way home from the fishmonger, without a screen and in fixed steps. The player only presses,
  * lets go and swipes down. Whoever is caught goes on from the last lantern, as often as it takes.
  */
-internal class EscapeRun private constructor(private val state: EscapeState) {
+class EscapeRun private constructor(private val state: EscapeState) {
     constructor(level: LevelDomain, gear: EscapeGear = EscapeGear()) :
         this(EscapeState(level = level, gear = gear))
 

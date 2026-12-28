@@ -19,6 +19,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_clean
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_everything
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_home
 import com.eyther.lumbridge.games.catrunner.generated.resources.verdict_record
+import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
 import com.eyther.lumbridge.games.common.presentation.components.GameFact
 import com.eyther.lumbridge.games.common.presentation.components.GameResults
 import com.eyther.lumbridge.games.common.presentation.components.GameRow

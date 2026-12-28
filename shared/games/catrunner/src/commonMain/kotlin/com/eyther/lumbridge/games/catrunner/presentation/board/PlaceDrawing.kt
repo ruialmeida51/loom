@@ -65,7 +65,8 @@ internal class PlaceDrawing(private val sheet: PixelSheet, private val place: Pl
         )
         drawPixels(sheet = sheet, sprite = sun, at = sunAt, scale = PIXEL)
         for (cloud in clouds) drawCloud(cloud = cloud, area = area, x = x, seconds = seconds)
-        drawStrip(area = area, strip = far, from = x * FAR_PACE, y = FAR_TOP + camera.up * FAR_SINKS)
+        val farTop = FAR_TOP + camera.up * FAR_SINKS
+        drawStrip(area = area, strip = far, from = x * FAR_PACE, y = farTop)
         val townTop = TOWN_TOP + camera.up * TOWN_SINKS
         drawStrip(area = area, strip = town, from = x * TOWN_PACE, y = townTop)
         val townEnds = townTop + town.size.height * PIXEL

@@ -18,7 +18,7 @@ private const val LONG_AGO = 9f
  * @param ledge it stands on, when that is no house.
  * @param climbs a wall it hangs on to.
  */
-internal data class EscapingCat(
+data class EscapingCat(
     var x: Float,
     var height: Float,
     var rising: Float = 0f,

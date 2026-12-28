@@ -71,13 +71,16 @@ class RunPicturesTest {
             Thread.sleep(LOADING_PAUSE)
         }
         val playing = checkNotNull(scene)
-        while (frame < FRAMES_MOST && run.phaseSeconds < run.tale.endsAt) {
+        while (frame < FRAMES_MOST && !run.isOver) {
             playing.onFrame(STEPS_PER_FRAME * FeelTuning.STEP)
             frame++
             for (name in shown(run)) take(name = name, stage = stage)
         }
         stage.close()
     }
+
+    private val EscapeRun.isOver: Boolean
+        get() = phase == RunPhaseDomain.HOME && phaseSeconds > tale.endsAt
 
     // Whatever is worth a picture right now.
     private fun shown(run: EscapeRun): List<String> = buildList {

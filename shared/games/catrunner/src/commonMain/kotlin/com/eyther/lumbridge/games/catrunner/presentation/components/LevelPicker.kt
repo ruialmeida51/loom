@@ -28,6 +28,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.level
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_best
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_new
+import com.eyther.lumbridge.games.catrunner.presentation.board.cardName
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels

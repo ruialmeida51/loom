@@ -141,7 +141,7 @@ internal class RoofDrawing(private val pictures: RunPictures) {
     ) {
         val at = camera.spot(x = awning.x, height = awning.height)
         for (across in listOf(POST + 1, awning.width - POST * 2)) {
-            drawBlock(at = at, across = across, down = 4f, wide = POST, high = posts - 4, PostColour)
+            drawBlock(at, across = across, down = 4f, wide = POST, high = posts - 4, PostColour)
         }
         val gives = awning == gave && seconds - gaveAt < GIVES_FOR
         val sprite = awnings[if (gives) 1 else 0]

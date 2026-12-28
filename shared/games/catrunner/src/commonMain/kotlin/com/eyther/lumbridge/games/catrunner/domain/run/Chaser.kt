@@ -18,7 +18,7 @@ private const val HOP = 130f
  * @param close how many more seconds she is right behind it.
  * @param wakes how much longer she sleeps. Null while nobody has touched her things.
  */
-internal data class Chaser(
+data class Chaser(
     var x: Float,
     var height: Float = 0f,
     var behind: Float = FeelTuning.FAR_BEHIND,

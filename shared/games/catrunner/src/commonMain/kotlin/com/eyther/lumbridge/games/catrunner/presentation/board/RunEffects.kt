@@ -12,6 +12,7 @@ import com.eyther.lumbridge.games.catrunner.domain.run.heightAt
 import com.eyther.lumbridge.games.catrunner.presentation.theme.GoldColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.SoreColour
+import com.eyther.lumbridge.games.catrunner.presentation.theme.pieces
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 
@@ -88,7 +89,8 @@ internal class RunEffects(
                 cat.press(-1f)
                 if (news.slammed) bits.burst(at = feet, 14, Gold, speed = 150f)
             }
-            is EscapeNewsDomain.FishCaught -> bits.burst(news.thing.spot, 4, Gold, speed = 50f, size = 1)
+            is EscapeNewsDomain.FishCaught ->
+                bits.burst(at = news.thing.spot, count = 4, colours = Gold, speed = 50f, size = 1)
             is EscapeNewsDomain.SecretFound -> {
                 bits.burst(at = news.thing.spot, count = 22, colours = Gold, speed = 130f)
                 say(text = shouts().secret, at = news.thing.spot, colour = GoldColour)
@@ -153,6 +155,7 @@ internal class RunEffects(
     )
 
     private fun showLanding(news: EscapeNewsDomain.Landed) {
+        if (!news.slammed && news.speed <= HARD_LANDING) return
         if (news.slammed) {
             camera.jolt(points = 6f)
             cat.press(1f)
@@ -162,7 +165,7 @@ internal class RunEffects(
                 puff(across = side * 24, pace = side * 60)
             }
             bits.burst(at = feet, count = 10, colours = listOf(Cream), speed = 120f)
-        } else if (news.speed > HARD_LANDING) {
+        } else {
             cat.press((news.speed / 420).coerceIn(0.25f, 0.9f))
             cat.swing(pace = -news.speed / 4)
             puff(across = -12f, pace = -30f)

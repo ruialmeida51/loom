@@ -82,7 +82,7 @@ internal class RunScene(
     override val restsFor: Duration
         get() = when {
             paused() || homeFor > run.tale.endsAt -> Duration.INFINITE
-            run.phase == RunPhaseDomain.READY -> DRIFT
+            run.phase == RunPhaseDomain.READY -> GameScene.DRIFT
             else -> Duration.ZERO
         }
 
