@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     androidTestImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.12.1")
     androidTestImplementation(projects.shared.features.expenses)
+    androidTestImplementation(projects.shared.features.receipts)
     androidTestImplementation(projects.shared.features.authentication)
     androidTestImplementation(libs.ktor.mock)
     androidTestImplementation("androidx.test:runner:1.7.0")
