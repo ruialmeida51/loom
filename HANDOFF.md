@@ -4,25 +4,24 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 05:55 UTC.
+Last updated: 28 December 2026, 06:15 UTC.
 
 ## Where things are
 
 | What | Branch | State |
 | --- | --- | --- |
-| Payment options (several IBANs, numbers, links) | `claude/pensive-maxwell-ko358x`, pull request #77 into `main` | Audited and passed. The database migration `20261228090000_payment_options.sql` is already on the live server. One job failed only because Maven Central answered "too many requests". |
+| Payment options (several IBANs, numbers, links) | `claude/pensive-maxwell-ko358x`, pull request #77 into `main` | Audited and passed; the database migration is live. CI was green on `ce4f62b`, then `main` was merged in for the changelog only (`0f2fc72`), so CI runs once more. Green there means merge. |
 | Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, stacked on #77 | At `a4409ed` the audit says **pass** with nothing open. Left: full check, point at `main` after #77, green CI, merge. |
-| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat`, on top of the games branch | Levels, moving and the test that explores every piece are written (`domain/level`, `domain/run/Escape*`, `CatMoves`, `CatHits`, `Chaser`). The screens still use the old run (`RoofRun`, `RoofBuilder`, `Phrases`, `Conductor`, missions). Next: new board and level picker, save, shop, then delete the old run. |
+| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat`, on top of the games branch | Everything is written: levels, board, shop, save, texts, docs, tests, pictures. **Not compiled since the screens were written**; next is `scripts/cat.sh`, then the UI tests, then the audit. `20261228120000_cat_levels.sql` is a new migration that is NOT applied: ask the owner first. |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
+| Up the Stairs, one floor to try | this branch, `handoff/stairs` | Ready, waiting for the owner to play it: https://claude.ai/artifact/BkuJiLM1bhLZK9n8rNTQHb (private to the owner). `node test.js <folder>` plays it and takes pictures, `node touch.js` tries real taps. |
 
 Tester version now out: **4.0.42**.
 
 ## What to do next, in this order
 
-1. **Merge #77.** When its CI run has ended, re-run the failed jobs once
-   (`gh api -X POST repos/ruialmeida51/loom/actions/runs/52227121080/rerun-failed-jobs`). When it is
-   green on that exact commit, merge with a merge commit (never squash, no "[skip ci]"). That sends
-   a tester build and puts the new privacy wording online; check that both happened.
+1. **Merge #77** when CI is green on its last commit, with a merge commit (never squash, no
+   "[skip ci]"). That sends a tester build and puts the new privacy wording online; check both.
 2. **Finish Sock Match and Button Box, then merge both.** The owner said yes to merging them once
    the audit and all checks pass.
    - Point the games pull request at `main` after #77 is merged, and update it from `main`.
@@ -32,7 +31,7 @@ Tester version now out: **4.0.42**.
    costumes, a wall of thread, something odd in the wardrobe. Same way of working as the shop:
    `tools/pixels/shop.py`, `ShopPieceDomain`, `ShopPicture`.
 4. **The cat game in Kotlin**, from the level the owner approved (`handoff/cat`). See below.
-5. **Up the Stairs: one floor to try, on a web page**, before anything else changes in that game.
+5. **Up the Stairs**: wait for what the owner says about the floor to try, then bring it into the app.
 6. **Dust Storm**, **Quiet Colours**, then **music** (all below).
 
 ## What the owner wants from the games
