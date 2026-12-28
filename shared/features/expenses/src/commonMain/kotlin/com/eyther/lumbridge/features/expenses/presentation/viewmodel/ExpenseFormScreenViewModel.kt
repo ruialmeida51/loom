@@ -391,12 +391,13 @@ class ExpenseFormScreenViewModel(
             val freeTitle = oldState.title.isBlank() || oldState.title == before?.title
             val freeAmount = oldState.amount.isBlank() || oldState.amount == before?.amount
             val freeDay = oldState.occurredOn == (before?.day ?: today)
-            val untouched = before?.category ?: ExpenseCategoryDomain.OTHER
+            val earlierCategory = before?.category ?: ExpenseCategoryDomain.OTHER
+            val freeCategory = oldState.category == earlierCategory
             oldState.copy(
                 title = if (freeTitle) scanned.title else oldState.title,
                 amount = if (freeAmount) scanned.amount else oldState.amount,
                 occurredOn = if (freeDay) scanned.day else oldState.occurredOn,
-                category = if (oldState.category == untouched) scanned.category else oldState.category,
+                category = if (freeCategory) scanned.category else oldState.category,
             )
         }
         scannedInput = scanned
