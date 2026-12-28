@@ -285,8 +285,8 @@ class ExpenseFormScreenViewModel(
         val today = today(context.timeZone)
         val reading = readReceiptUseCase(photo = photo.data, today = today)
         val receipt = reading.getOrNull()
-        receiptRows = receipt?.itemRows.orEmpty()
-        val bought = findBoughtItemsUseCase(rows = receiptRows)
+        val rows = receipt?.itemRows.orEmpty()
+        val bought = findBoughtItemsUseCase(rows = rows)
         val items = bought.getOrNull().orEmpty()
         // The reading may be done before what was kept is back on the form.
         state.first { it.readyForInput }
@@ -303,6 +303,7 @@ class ExpenseFormScreenViewModel(
             },
         )
         fillIn(scanned = scanned, today = today)
+        receiptRows = rows
         mutableState.update { oldState ->
             oldState.copy(
                 receiptPreparing = false,

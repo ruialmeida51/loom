@@ -22,7 +22,7 @@ data class ReceiptScanUi(
     // The list they are all on, or null when there are several.
     val listName: String? = items.map { it.listName }.distinct().singleOrNull()
 
-    // Without it there is no photo to keep, or nothing to say what to tick.
+    // The photo is still to be uploaded, or its ticks would be lost with it.
     val needsPhoto: Boolean = keepsPhoto || items.isNotEmpty()
 
     fun toggled(id: String): ReceiptScanUi =

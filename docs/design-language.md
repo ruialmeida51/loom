@@ -268,7 +268,8 @@ what is empty or what an earlier photo said, never over what was typed. "Ticks o
 what was found on the shopping lists beside what the paper says; a doubtful one is listed unticked
 as "Is this it?". Saving ticks them. "Keep the photo" is on unless turned off. Without a total the
 form says so and stays usable; when the lists could not be loaded, a row says that and tries again.
-Wherever it was opened from, a pill then says what was saved and how much was ticked off. Editing an expense keeps a Receipt row below the day and Repeat,
+Wherever it was opened from, a pill then says what was saved and how much was ticked off.
+Editing an expense keeps a Receipt row below the day and Repeat,
 whose menu also shows a photo already kept, and reads nothing.
 A local preview is kept through retries;
 financial writes are not repeated after an attachment failure. Details opens a dedicated photo viewer
