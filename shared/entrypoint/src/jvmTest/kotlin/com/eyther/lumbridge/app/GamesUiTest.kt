@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -251,6 +252,23 @@ class GamesUiTest {
             }
         }
     }
+
+    @Test
+    fun theWorkroomOpensBehindTheFullShop() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = BOX_KEY, value = """{"drawer":19}""")
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_button_box"))
+            onNodeWithTag("open_button_box").performClick()
+            awaitTag("box_room_workroom")
+            onNodeWithTag("box_room_workroom").assertIsSelected()
+            waitForPictures()
+            capture("games-box-workroom")
+            onNodeWithTag("box_room_shop").performClick()
+            onNodeWithTag("box_room_shop").assertIsSelected()
+            waitForPictures()
+            capture("games-box-workroom-shop")
+        }
 
     private fun openDrawer(save: String, block: SkikoComposeUiTest.() -> Unit) =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {

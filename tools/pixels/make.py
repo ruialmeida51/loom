@@ -1,6 +1,6 @@
 """Draws the pixel art of the games and packs it into one sheet per file.
 
-    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box] [shop]
+    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box] [shop] [workroom]
 
 A sheet is a picture and a list of what is where in it: name, x, y, width, height, and the point of
 the sprite that goes where it is put. A cat has one more, for whatever is on its head.
@@ -19,6 +19,7 @@ import shop
 import stairs
 import storm
 import things
+import workroom
 
 GAMES = Path(__file__).resolve().parents[2] / 'shared' / 'games'
 CAT_FILES = GAMES / 'catrunner/src/commonMain/composeResources/files/pixels'
@@ -173,6 +174,7 @@ SHEETS = {
     'socks': lambda: save(SOCK_FILES, 'socks', laundry.sheet(), width=1024),
     'box': lambda: save(BOX_FILES, 'box', sewing.sheet(), width=1024),
     'shop': lambda: save(BOX_FILES, 'shop', shop.sheet(), width=512),
+    'workroom': lambda: save(BOX_FILES, 'workroom', workroom.sheet(), width=512),
 }
 
 if __name__ == '__main__':

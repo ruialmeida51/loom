@@ -5,6 +5,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.RoomDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ShopPieceDomain
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
 import com.eyther.lumbridge.games.buttonbox.presentation.board.DOUBLE_PATCH
@@ -20,10 +21,10 @@ import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.components.BOX_SPRITES
 import com.eyther.lumbridge.games.buttonbox.presentation.components.GLOW
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ROOM
-import com.eyther.lumbridge.games.buttonbox.presentation.components.SHOP_SPRITES
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ShopOrder
 import com.eyther.lumbridge.games.buttonbox.presentation.components.goalSprite
 import com.eyther.lumbridge.games.buttonbox.presentation.components.oldSprite
+import com.eyther.lumbridge.games.buttonbox.presentation.components.sheet
 import com.eyther.lumbridge.games.buttonbox.presentation.components.sprite
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,12 +39,14 @@ class PicturesTest {
     }
 
     @Test
-    fun everythingInTheShopHasItsPictureAndItsPlace() = runTest {
-        val things = ShopPieceDomain.entries
-        val names = things.map { it.sprite } + things.mapNotNull { it.oldSprite } + ROOM + GLOW
+    fun everythingInTheRoomsHasItsPictureAndItsPlace() = runTest {
+        for (room in RoomDomain.entries) {
+            val things = ShopPieceDomain.entries.filter { it.room == room }
+            val names = things.map { it.sprite } + things.mapNotNull { it.oldSprite } + ROOM + GLOW
 
-        assertEquals(emptySet(), names.toSet() - drawn(SHOP_SPRITES))
-        assertEquals(things.toSet(), ShopOrder.toSet())
+            assertEquals(emptySet(), names.toSet() - drawn(room.sheet))
+        }
+        assertEquals(ShopPieceDomain.entries.toSet(), ShopOrder.toSet())
     }
 
     private suspend fun drawn(sheet: String): Set<String> =

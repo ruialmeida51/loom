@@ -28,8 +28,8 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.done_title
 import com.eyther.lumbridge.games.buttonbox.generated.resources.found
 import com.eyther.lumbridge.games.buttonbox.generated.resources.next_drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.same_drawer
-import com.eyther.lumbridge.games.buttonbox.generated.resources.shop_back
 import com.eyther.lumbridge.games.buttonbox.presentation.text.nameText
+import com.eyther.lumbridge.games.buttonbox.presentation.text.restoredText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.storyText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.BoxDone
@@ -60,7 +60,9 @@ internal fun DoneCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            done.restored?.let { restored -> ShopPicture(back = shop, arriving = restored) }
+            done.restored?.let { restored ->
+                ShopPicture(room = restored.room, back = shop, arriving = restored)
+            }
             Spools(count = done.spools, sprites = sprites, size = 44.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -93,7 +95,7 @@ internal fun DoneCard(
 private fun RestoredText(restored: ShopPieceDomain) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = stringResource(Res.string.shop_back, stringResource(restored.nameText)),
+            text = stringResource(restored.room.restoredText, stringResource(restored.nameText)),
             style = MaterialTheme.typography.titleSmall,
         )
         Text(

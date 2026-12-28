@@ -22,7 +22,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.title
 import com.eyther.lumbridge.games.buttonbox.presentation.components.BottomlessCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.DrawerCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.KeepsakesCard
-import com.eyther.lumbridge.games.buttonbox.presentation.components.ShopPicture
+import com.eyther.lumbridge.games.buttonbox.presentation.components.RoomsView
 import com.eyther.lumbridge.games.buttonbox.presentation.components.rememberBoxSprites
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.common.presentation.components.GameScaffold
@@ -66,7 +66,7 @@ private fun SewingBoxInnerScreen(
                 .padding(LoomSpacing.content),
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
-            ShopPicture(back = save.shop)
+            RoomsView(rooms = save.rooms, back = save.shop)
             DrawerCard(save = save, sprites = sprites, onDrawer = onDrawer)
             BottomlessCard(save = save, onBottomless = onBottomless)
             KeepsakesCard(

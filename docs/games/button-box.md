@@ -22,7 +22,7 @@ Tap a tool or swap it to set it off. Two together do more than both alone.
 - The buttons change looks every three drawers: sewing, spooky, animals, arcade, unexplained. They play the same. A new look is a theme in `BoxThemeDomain` and six drawings in `tools/pixels/drawings/guests.txt`.
 - Every third drawer, the limited one, has a keepsake at the back, twelve in all.
 - Two have a boss: the giant knot, undone by matches beside it, and the moth queen, who flies off after each move (`MoveBoss.kt`).
-- Each finished drawer brings one of twelve things back to the shop (`ShopPieceDomain`), drawn by `tools/pixels/shop.py`.
+- Each finished drawer brings one thing back (`ShopPieceDomain`): twelve for the shop, then twelve for the workroom behind it, which opens when the shop is full. `tools/pixels/shop.py` and `workroom.py` draw them.
 - The bulb in the bar shakes a good move. Nothing is shown to somebody who did not ask.
 - The bottomless box never ends. Each jar of 120 buttons brings a tool and the next look.
 
