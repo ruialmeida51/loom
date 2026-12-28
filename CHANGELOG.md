@@ -5,6 +5,7 @@
 - How people pay you is now a list: several IBANs or numbers, anything you want to write, a name for each and your favourite on top.
 - Button Box has longer drawers, two bosses and a sewing shop to bring back to life. Hints only show when you ask.
 - Sock Match has trick socks, short lines to beat and twelve odd socks to find. The winning tune plays less often.
+- The Cat Did It now has levels that end at home: hold to jump higher, dash, slam and find golden fish.
 
 ## [4.0.41] - 2026-12-27
 

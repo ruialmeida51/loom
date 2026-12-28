@@ -124,10 +124,10 @@ private fun UpgradeDomain.effect(level: Int, isLast: Boolean): String {
         } else {
             stringResource(Res.string.close_now, now, next)
         }
-        UpgradeDomain.POCKETS -> if (isLast) {
-            stringResource(Res.string.pockets_most, now)
-        } else {
-            stringResource(Res.string.pockets_now, now, next)
+        UpgradeDomain.POCKETS -> when {
+            isLast -> stringResource(Res.string.pockets_most, now)
+            level == 0 -> stringResource(Res.string.pockets_most, next)
+            else -> stringResource(Res.string.pockets_now, now, next)
         }
         UpgradeDomain.BUBBLE -> stringResource(Res.string.bubble_effect)
     }

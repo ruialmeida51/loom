@@ -52,7 +52,6 @@ class EscapeRun private constructor(private val state: EscapeState) {
     val phase: RunPhaseDomain get() = state.phase
     val phaseSeconds: Float get() = state.phaseSeconds
     val seconds: Float get() = state.seconds
-    val isPausing: Boolean get() = state.pause > 0
     val wasCaught: Boolean get() = state.caught
     val fish: Int get() = state.fish
     val secrets: Set<Int> get() = state.secrets
