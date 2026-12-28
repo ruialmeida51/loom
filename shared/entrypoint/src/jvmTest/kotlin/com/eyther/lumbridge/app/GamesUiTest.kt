@@ -51,7 +51,7 @@ class GamesUiTest {
                 onAllNodesWithText("8340 points").fetchSemanticsNodes().isNotEmpty()
             }
             capture("games-high-scores")
-            onNodeWithTag("high_scores").performScrollToNode(hasText("1204 m"))
+            onNodeWithTag("high_scores").performScrollToNode(hasText("12 levels"))
             capture("games-high-scores-end")
         }
 
