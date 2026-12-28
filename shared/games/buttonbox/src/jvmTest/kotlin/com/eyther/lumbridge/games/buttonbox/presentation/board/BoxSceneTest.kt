@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 class BoxSceneTest {
     private var round = BoxDrawers.open(number = 1, luck = 1)
@@ -43,16 +42,18 @@ class BoxSceneTest {
     )
 
     @Test
-    fun restsUntilTheHintAndThenOnlyWigglesIt() {
-        assertEquals(expected = 6.seconds, actual = scene.restsFor)
+    fun aMoveIsOnlyShownWhenAskedFor() {
+        scene.onFrame(60f)
+        assertEquals(expected = Duration.INFINITE, actual = scene.restsFor)
 
-        scene.onFrame(6f)
+        scene.showHint()
 
         assertEquals(expected = GameScene.DRIFT, actual = scene.restsFor)
     }
 
     @Test
     fun aMoveEndsTheRestUntilEverythingHasLanded() {
+        scene.showHint()
         scene.playForMe()
         assertEquals(expected = Duration.ZERO, actual = scene.restsFor)
 
@@ -64,7 +65,7 @@ class BoxSceneTest {
 
         assertEquals(expected = 1, actual = restedFrames)
         assertTrue(frames in 30..1_100, "It took $frames frames")
-        assertTrue(scene.restsFor > 1.seconds)
+        assertEquals(expected = Duration.INFINITE, actual = scene.restsFor)
     }
 }
 

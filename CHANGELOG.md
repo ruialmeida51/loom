@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Sock Match no longer plays the long winning tune, and stops the music, every time your line is empty.
+- Button Box only shows you a move when you tap the bulb.
+
 ## [4.0.41] - 2026-12-27
 
 - The Cat Did It is made again: one place per run, smoother jumps, and what hurts warns you first.

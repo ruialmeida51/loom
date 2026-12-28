@@ -126,6 +126,8 @@ class TasksUiTest {
             onNodeWithTag("calendar_today").assertDoesNotExist()
             onNodeWithTag("calendar_toggle").performClick()
             capture("plan-month")
+            // Two months on: the first week of the next one can still be this week.
+            onNodeWithTag("calendar_next").performClick()
             onNodeWithTag("calendar_next").performClick()
             onNodeWithTag("calendar_today").assertDoesNotExist()
             onNodeWithTag("calendar_toggle").performClick()

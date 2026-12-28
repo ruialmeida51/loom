@@ -12,6 +12,7 @@
     <string name="best">Best %1$s</string>
     <string name="jar">Jar: %1$d of %2$d buttons</string>
     <string name="board">Board of buttons</string>
+    <string name="show_move">Show me a move</string>
     <string name="play_for_me">Make a good move</string>
     <string name="goal_collect">%1$d %2$s to go</string>
     <string name="goal_unpick">%1$d patches to go</string>

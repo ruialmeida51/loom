@@ -83,6 +83,7 @@ internal class SockScene(
     private val places = mutableMapOf<Int, SockPlace>()
     private var folds = emptyList<FoldDrawing>()
     private var seconds = 0f
+    private var neatInARow = 0
     private var whirl = 0f
     private var poked = 0f
     private var shake = 0f
@@ -186,7 +187,11 @@ internal class SockScene(
     }
 
     private fun celebrate(fold: SockNewsDomain.Folded) {
-        sounds.hear(fold = fold, streak = wash().streak)
+        neatInARow = if (fold.neat) neatInARow + 1 else 0
+        // Two sets can land together at the very end.
+        val finished = wash().finished && folds.last().fold == fold
+        sounds.hear(fold = fold, neatInARow = neatInARow, finished = finished)
+        if (finished) neatInARow = 0
         val middle = Offset(x = 195f, y = 640f)
         shake = if (fold.gold || fold.emptied) STRONGEST_SHAKE else 2f
         confetti.burst(

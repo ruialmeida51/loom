@@ -44,7 +44,7 @@ The keys are older than the names and stay, because saves use them.
 
 ## Battery
 A frame that is drawn costs battery, so a board only asks for the ones it needs. `GameBoard` draws sixty a second, or the next number up that a faster screen can show evenly (ninety on a screen of ninety), and none while `running` is false or the app is away.
-- A scene says in `restsFor` how long nothing will move: nothing at all (`Duration.INFINITE`), a while (the hint in Button Box comes after six seconds) or only decoration (`GameScene.DRIFT`, thirty frames a second). A finger, or a change of any Compose state read there, wakes it at once. Read what comes from outside before anything else in it.
+- A scene says in `restsFor` how long nothing will move: nothing at all (`Duration.INFINITE`) or only decoration (`GameScene.DRIFT`, thirty frames a second). A finger, or a change of any Compose state read there, wakes it at once. Read what comes from outside before anything else in it.
 - Decoration outside a board (a breathing guard) moves with `rememberDriftSeconds`, not with an infinite transition.
 - `StillPicture` paints a backdrop once and copies it after that. Brushes, paths and measured text are kept, never made again for every frame.
 - `GameBoardUiTest` counts the frames. A new game with a board that can be still gets a test that it is.

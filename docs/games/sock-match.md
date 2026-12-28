@@ -7,6 +7,7 @@ Built in `shared/games/sockmatch`. The launderette at 3 am. Tap socks on top of 
 - Streak never falls. Multiplier is 1 + streak ÷ 4, up to ×9. A set within 3 socks counts double for the streak ("Neat"). Gold socks × 5, an empty line × 2.
 - **The Chair**: a full line is not a loss. Three socks move to the chair and still count towards sets.
 - Helpers (Any sock, Tumble, Drum ball): one each to start, another every 5 folds. Undo is free.
+- Only the end of a wash earns the long tune. Neat sets climb five notes and start again, a gold one has its own sound, and any other set is just put down.
 - A cat sleeps on part of the pile and leaves after 4 folds. Inside-out socks hide their pattern.
 - Five folds of a kind gives it a name. Buttons buy decorations only.
 - The endless pile opens after wash 3 and refills for ever. Best is sets folded.

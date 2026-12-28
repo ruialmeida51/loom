@@ -128,6 +128,7 @@ private fun DrawerInnerScreen(
             round = round,
             best = state.save?.best ?: 0,
             sprites = sprites,
+            onHint = if (state.done == null) scene::showHint else null,
             onLeave = onLeave,
         )
         state.done?.let { done ->

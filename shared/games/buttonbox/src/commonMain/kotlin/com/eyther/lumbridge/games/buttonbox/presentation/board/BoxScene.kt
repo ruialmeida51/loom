@@ -26,9 +26,7 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import kotlin.math.sin
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
-private const val HINT_AFTER = 6f
 private const val WIGGLE = 9f
 private const val FIRST_SHOUT = 3
 private const val PATCH_WORTH = 2
@@ -63,8 +61,8 @@ internal class BoxScene(
     // Compose state, because a move made for somebody comes without a finger on the board.
     private var motion by mutableStateOf<BoxMotion?>(null)
     private var passed = 0f
-    private var idle = 0f
-    private var hint = emptySet<BoxCellDomain>()
+    // Compose state too: it is asked for from beside the board.
+    private var hint by mutableStateOf(emptySet<BoxCellDomain>())
     private var next: BoxMoveDomain? = null
 
     val finger = BoxFinger(board = { board }, onMove = ::play)
@@ -74,11 +72,20 @@ internal class BoxScene(
         bestMove()?.let(::play)
     }
 
+    /** Shakes the buttons of a good move until one is made. */
+    fun showHint() {
+        if (motion != null) return
+        hint = when (val move = bestMove()) {
+            is BoxMoveDomain.Swap -> setOf(move.from, move.to)
+            is BoxMoveDomain.Use -> setOf(move.at)
+            null -> emptySet()
+        }
+    }
+
     override val restsFor: Duration
         get() = when {
             motion != null || !confetti.settled || !words.settled -> Duration.ZERO
             hint.isNotEmpty() -> GameScene.DRIFT
-            idle < HINT_AFTER -> (HINT_AFTER - idle).toDouble().seconds
             else -> Duration.INFINITE
         }
 
@@ -86,11 +93,8 @@ internal class BoxScene(
         confetti.onFrame(seconds)
         words.onFrame(seconds)
         passed += seconds
-        val current = motion
-        when {
-            current == null -> rest(seconds)
-            passed >= current.seconds -> finishStep()
-        }
+        val current = motion ?: return
+        if (passed >= current.seconds) finishStep()
     }
 
     override fun DrawScope.draw(area: Rect) {
@@ -118,7 +122,6 @@ internal class BoxScene(
     }
 
     private fun play(move: BoxMoveDomain) {
-        idle = 0f
         hint = emptySet()
         // A move made while things still fall is kept for when they have landed.
         if (motion != null) {
@@ -149,16 +152,6 @@ internal class BoxScene(
         if (step == null && move != null) {
             next = null
             play(move)
-        }
-    }
-
-    private fun rest(seconds: Float) {
-        idle += seconds
-        if (idle < HINT_AFTER || hint.isNotEmpty()) return
-        hint = when (val move = bestMove()) {
-            is BoxMoveDomain.Swap -> setOf(move.from, move.to)
-            is BoxMoveDomain.Use -> setOf(move.at)
-            null -> emptySet()
         }
     }
 
