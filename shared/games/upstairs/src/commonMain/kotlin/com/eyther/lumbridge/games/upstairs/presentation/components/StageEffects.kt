@@ -2,8 +2,8 @@ package com.eyther.lumbridge.games.upstairs.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -22,9 +22,11 @@ import com.eyther.lumbridge.games.upstairs.presentation.text.colour
 import com.eyther.lumbridge.games.upstairs.presentation.text.shortGain
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingBeat
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.FLYING_SECONDS
 import kotlinx.coroutines.delay
 
-private const val SHATTERS_AFTER = 450L
+// Whoever is beaten takes the blow first.
+internal const val SHATTERS_AFTER = 450L
 private const val SMOULDERS = 0.5f
 private const val BURNS = 0.75f
 
@@ -37,44 +39,37 @@ internal fun StageEffects(stage: StairsStage, climb: ClimbDomain, counting: Coun
     LaunchedEffect(counting) {
         when (counting?.beat) {
             null -> stage.warm(to = 0f)
-            CountingBeat.LANDING -> stage.land(counting)
             CountingBeat.COUNTING -> stage.count(
                 step = counting.step ?: return@LaunchedEffect,
                 shown = counting.shown,
                 gain = gain.orEmpty(),
-                part = counting.partOf(currentClimb),
+                share = counting.shareOfRest(currentClimb),
             )
-            CountingBeat.HELD -> Unit
-            CountingBeat.TOTALLED -> stage.total(part = counting.partOf(currentClimb))
+            CountingBeat.LANDING, CountingBeat.HELD -> Unit
+            CountingBeat.TOTALLED -> stage.total(beats = counting.beats)
             CountingBeat.FLYING -> stage.throwScore(
                 text = score,
                 from = stage.areaOf(StagePlace.Values)?.center ?: return@LaunchedEffect,
                 to = stage.areaOf(StagePlace.Guard)?.center ?: return@LaunchedEffect,
+                seconds = FLYING_SECONDS * counting.pace,
             )
             CountingBeat.HIT -> stage.hit(
                 name = currentClimb.here.picture,
                 score = score,
-                part = counting.partOf(currentClimb),
+                share = counting.shareOfRest(currentClimb),
+                beats = counting.beats,
             )
         }
     }
 }
 
-/** How much of the whole stair is done if the hand ended now. It is beaten from 1 on. */
-internal fun CountingGlance.partOf(climb: ClimbDomain): Float {
-    val hand = if (isTotalled) counted.score else step.worth()
-    return (climb.score + hand).partOf(climb.here.target)
-}
-
-private fun StairsStage.land(counting: CountingGlance) {
-    val card = counting.counted.cards.getOrNull(counting.landed - 1) ?: return
-    val area = areaOf(StagePlace.Card(card.id)) ?: return
-    dust(at = area.bottomCenter, count = 5)
-    shake(strength = 3f)
-}
-
-private fun StairsStage.count(step: CountStepDomain, shown: Int, gain: String, part: Float) {
-    warm(to = if (part >= 1) BURNS + (part - 1).coerceAtMost(1f) / 4 else part * SMOULDERS)
+private fun StairsStage.count(
+    step: CountStepDomain,
+    shown: Int,
+    gain: String,
+    share: Float,
+) {
+    warm(to = heatOf(share))
     val isTimes = step.gain.times > WHOLE
     val at = placeOf(step.source) ?: return
     if (step.source is CountSourceDomain.Hand) {
@@ -87,24 +82,28 @@ private fun StairsStage.count(step: CountStepDomain, shown: Int, gain: String, p
     if (isTimes) ring(at = at, colour = TimesBright)
 }
 
-private fun StairsStage.total(part: Float) {
+private fun StairsStage.total(beats: Boolean) {
     val at = areaOf(StagePlace.Values)?.center ?: return
-    val wins = part >= 1
-    shake(strength = if (wins) 14f else 7f)
-    flash(strength = if (wins) 0.26f else 0.1f)
-    ring(at = at, colour = if (wins) Gold else Color.White)
-    sparks(at = at, count = if (wins) 26 else 10)
+    shake(strength = if (beats) 14f else 7f)
+    flash(strength = if (beats) 0.26f else 0.1f)
+    ring(at = at, colour = if (beats) Gold else Color.White)
+    sparks(at = at, count = if (beats) 26 else 10)
 }
 
-private suspend fun StairsStage.hit(name: String, score: String, part: Float) {
+private suspend fun StairsStage.hit(
+    name: String,
+    score: String,
+    share: Float,
+    beats: Boolean,
+) {
     val area = areaOf(StagePlace.Guard) ?: return
-    val strength = part.coerceIn(0.1f, 1f)
+    val strength = share.coerceIn(0.1f, 1f)
     warm(to = 0f)
     shake(strength = 8 + 12 * strength)
     flash(strength = 0.1f + 0.12f * strength)
     shatter(name = name, area = area, share = 0.02f + 0.05f * strength, piece = 2)
     say(text = score, at = area.center, colour = Color.White, size = 34 + 14 * strength)
-    if (part < 1) return
+    if (!beats) return
     delay(SHATTERS_AFTER)
     shatter(name = name, area = area, share = 0.9f, piece = 4)
     shake(strength = 22f)
@@ -112,6 +111,10 @@ private suspend fun StairsStage.hit(name: String, score: String, part: Float) {
     ring(at = area.center, colour = Color.White)
     sparks(at = area.center, count = 40)
 }
+
+// It smoulders on the way to the target, and burns from there on.
+private fun heatOf(share: Float): Float =
+    if (share < 1) share * SMOULDERS else BURNS + (share - 1).coerceAtMost(1f) * (1 - BURNS)
 
 // Over a card, under a charm, and on whatever else it was.
 private fun StairsStage.placeOf(source: CountSourceDomain): Offset? = when (source) {

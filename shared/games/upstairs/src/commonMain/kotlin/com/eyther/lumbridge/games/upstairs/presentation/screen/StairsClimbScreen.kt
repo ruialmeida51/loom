@@ -31,7 +31,6 @@ import com.eyther.lumbridge.games.upstairs.presentation.components.ParcelPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.PlayingPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.ShopPage
 import com.eyther.lumbridge.games.upstairs.presentation.components.TopPage
-import com.eyther.lumbridge.games.upstairs.presentation.components.partOf
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingBeat
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
@@ -200,7 +199,7 @@ private fun ClimbTune(climb: ClimbDomain, counting: CountingGlance?) {
         intensity = when (counting?.beat) {
             null -> calm
             CountingBeat.HELD -> 0f
-            else -> maxOf(calm, counting.partOf(climb).coerceAtMost(1f))
+            else -> maxOf(calm, counting.shareOfRest(climb).coerceAtMost(1f))
         },
     )
 }

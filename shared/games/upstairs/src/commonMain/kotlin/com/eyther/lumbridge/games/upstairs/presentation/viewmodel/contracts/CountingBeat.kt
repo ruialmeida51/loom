@@ -1,5 +1,8 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
+internal const val HELD_SECONDS = 0.4f
+internal const val FLYING_SECONDS = 0.24f
+
 /** The moments of a played hand, in this order. */
 enum class CountingBeat {
     // The cards go down one by one.

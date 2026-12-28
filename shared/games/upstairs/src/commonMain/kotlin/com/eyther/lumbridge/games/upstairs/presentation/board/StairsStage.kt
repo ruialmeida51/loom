@@ -26,7 +26,6 @@ private const val DARKENS = 2.6f
 private const val STILL = 0.02f
 private const val RING_SECONDS = 0.45f
 private const val RING_WIDTH = 190f
-private const val COMET_SECONDS = 0.24f
 private const val COMET_SIZE = 64f
 
 private val Sparks = listOf(Color.White, Gold, Gold)
@@ -46,14 +45,16 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
     private val shards = Shards(sprites)
     private val rings = mutableListOf<Ring>()
     private val places = mutableMapOf<StagePlace, LayoutCoordinates>()
+
+    // Where something was before it left: a card on its way from the hand to the table.
+    private val lastAreas = mutableMapOf<StagePlace, Rect>()
+    private var page: LayoutCoordinates? = null
+    private var density = 1f
     private var comet: Comet? = null
     private var shake = 0f
     private var flash = 0f
     private var heatTo = 0f
     private var seconds by mutableFloatStateOf(0f)
-
-    var page: LayoutCoordinates? = null
-    var density = 1f
 
     var isBusy by mutableStateOf(false)
         private set
@@ -66,13 +67,20 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
     val shift: Offset
         get() = Offset(x = sin(seconds * 71), y = sin(seconds * 63 + 1)) * shake * density
 
-    fun put(place: StagePlace, at: LayoutCoordinates) {
-        places[place] = at
+    /** Everything is measured from the corner of [page], which is where the stage draws, too. */
+    fun onPagePlaced(page: LayoutCoordinates, density: Float) {
+        this.page = page
+        this.density = density
     }
 
-    fun areaOf(place: StagePlace): Rect? = places[place]?.let(::areaOf)
+    fun put(place: StagePlace, at: LayoutCoordinates) {
+        places[place] = at
+        areaOf(at)?.let { lastAreas[place] = it }
+    }
 
-    fun areaOf(place: LayoutCoordinates): Rect? {
+    fun areaOf(place: StagePlace): Rect? = places[place]?.let(::areaOf) ?: lastAreas[place]
+
+    private fun areaOf(place: LayoutCoordinates): Rect? {
         val page = page ?: return null
         if (!page.isAttached || !place.isAttached) return null
         val area = page.localBoundingBoxOf(sourceCoordinates = place, clipBounds = false)
@@ -119,9 +127,9 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
         isBusy = true
     }
 
-    /** Sends the score off. */
-    fun throwScore(text: String, from: Offset, to: Offset) {
-        comet = Comet(text = text, from = from, to = to)
+    /** Sends the score off. It is there after [seconds]. */
+    fun throwScore(text: String, from: Offset, to: Offset, seconds: Float) {
+        comet = Comet(text = text, from = from, to = to, seconds = seconds)
         isBusy = true
     }
 
@@ -139,7 +147,7 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
         comet?.let { flying ->
             flying.age += passed
             confetti.burst(at = flying.at, count = 3, colours = Sparks, speed = 120f)
-            if (flying.age >= COMET_SECONDS) comet = null
+            if (flying.age >= flying.seconds) comet = null
         }
         if (shake < STILL) shake = 0f
         isBusy = !isSettled()
@@ -188,9 +196,10 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
         val text: String,
         val from: Offset,
         val to: Offset,
+        val seconds: Float,
         var age: Float = 0f,
     ) {
-        val part: Float get() = (age / COMET_SECONDS).coerceAtMost(1f)
+        val part: Float get() = (age / seconds).coerceAtMost(1f)
 
         val at: Offset get() = from + (to - from) * (part * part)
     }

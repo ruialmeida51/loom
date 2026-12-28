@@ -34,25 +34,25 @@ private val Edge = 3.dp
 /** What somebody on the board says. It pops up as soon as it is there. */
 @Composable
 internal fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
-    val size = remember(text) { Animatable(0.3f) }
+    val scale = remember(text) { Animatable(0.3f) }
     LaunchedEffect(text) {
-        size.animateTo(targetValue = 1f, spring(dampingRatio = 0.45f, stiffness = 700f))
+        scale.animateTo(targetValue = 1f, spring(dampingRatio = 0.45f, stiffness = 700f))
     }
     Text(
         modifier = modifier
             .graphicsLayer {
-                scaleX = size.value
-                scaleY = size.value
+                scaleX = scale.value
+                scaleY = scale.value
                 transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)
             }
             .widthIn(max = 230.dp)
             .drawBehind {
                 val edge = Edge.toPx()
                 val step = edge * 2
-                val high = this.size.height - Tail.toPx()
+                val high = size.height - Tail.toPx()
                 drawRoundRect(
                     color = Night,
-                    size = Size(width = this.size.width, height = high),
+                    size = Size(width = size.width, height = high),
                     cornerRadius = CornerRadius(Corner.toPx()),
                 )
                 // The tail is steps, like everything else in the house.
@@ -60,7 +60,7 @@ internal fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
                     drawRect(
                         color = Cream,
                         topLeft = Offset(
-                            x = this.size.width / 2 - TailWidth.toPx() / 2,
+                            x = size.width / 2 - TailWidth.toPx() / 2,
                             y = high - step + index * edge,
                         ),
                         size = Size(width = TailWidth.toPx() - index * step, height = step),
@@ -69,7 +69,7 @@ internal fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
                 drawRoundRect(
                     color = Cream,
                     topLeft = Offset(x = edge, y = edge),
-                    size = Size(width = this.size.width - step, height = high - step),
+                    size = Size(width = size.width - step, height = high - step),
                     cornerRadius = CornerRadius((Corner - Edge).toPx()),
                 )
             }

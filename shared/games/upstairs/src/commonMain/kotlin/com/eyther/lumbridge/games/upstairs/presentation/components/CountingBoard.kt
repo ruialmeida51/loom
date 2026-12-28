@@ -30,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.CountStepDomain
-import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
 import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
 import com.eyther.lumbridge.games.upstairs.generated.resources.skip
@@ -86,9 +84,11 @@ internal fun CountingBoard(
                 contentAlignment = Alignment.Center,
             ) {
                 when {
-                    counting.beat > CountingBeat.TOTALLED -> Unit
-                    counting.isTotalled -> Total(score = counting.counted.score, kind = kind)
-                    step != null -> ValueBoxes(
+                    counting.beat == CountingBeat.TOTALLED -> Total(
+                        score = counting.counted.score,
+                        kind = kind,
+                    )
+                    !counting.isTotalled && step != null -> ValueBoxes(
                         heat = { stage?.heat ?: 0f },
                         isHeld = counting.beat == CountingBeat.HELD,
                         points = bigNumber(step.points),
@@ -130,12 +130,12 @@ private fun PlayedCards(counting: CountingGlance, sprites: PixelSheet) {
 // What kind of hand it is, stamped on the table.
 @Composable
 private fun KindName(text: String) {
-    val size = remember { Animatable(2.2f) }
-    LaunchedEffect(Unit) { size.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 900f)) }
+    val scale = remember { Animatable(2.2f) }
+    LaunchedEffect(Unit) { scale.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 900f)) }
     OutlinedText(
         modifier = Modifier.graphicsLayer {
-            scaleX = size.value
-            scaleY = size.value
+            scaleX = scale.value
+            scaleY = scale.value
             rotationZ = -1.5f
         },
         text = text,
@@ -171,7 +171,3 @@ private fun Total(score: WholeNumber, kind: String) {
         colour = Gold,
     )
 }
-
-// What the hand would come to if it ended here.
-internal fun CountStepDomain?.worth(): WholeNumber =
-    if (this == null) WholeNumber.Zero else points * multiplier / WHOLE

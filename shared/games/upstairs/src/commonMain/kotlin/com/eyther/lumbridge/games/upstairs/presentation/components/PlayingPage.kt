@@ -18,7 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -84,6 +87,9 @@ internal fun PlayingPage(
             onOpened = onOpened,
         )
     }
+    // Turning the phone only moves them, so nobody comes in or lands a second time.
+    val movedUpper = rememberMoved(upper)
+    val movedLower = rememberMoved(lower)
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides Density(
@@ -92,51 +98,64 @@ internal fun PlayingPage(
         ),
         LocalStairsStage provides stage,
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
+        // It draws behind the bars of the phone too, so that a place is the same for everybody.
+        Box(
+            Modifier
                 .fillMaxSize()
                 .swirlingWall(heat = { stage.heat })
-                .onGloballyPositioned { page ->
-                    stage.page = page
-                    stage.density = density.density
-                }
                 .graphicsLayer {
                     translationX = stage.shift.x
                     translationY = stage.shift.y
                 }
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .testTag("stairs_playing"),
-            contentAlignment = Alignment.TopCenter,
+                .onGloballyPositioned { page ->
+                    stage.onPagePlaced(page = page, density = density.density)
+                },
         ) {
-            val wide = maxWidth > maxHeight
-            val height = maxOf(maxHeight, if (wide) LowestWide else LowestTall)
-            Box(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .testTag("stairs_playing"),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                if (wide) {
-                    Row(
-                        modifier = Modifier.height(height).padding(LoomSpacing.small),
-                        horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
-                    ) {
-                        upper(Modifier.weight(0.8f).fillMaxHeight())
-                        lower(Modifier.weight(1f).fillMaxHeight())
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .height(height)
-                            .widthIn(max = WidestBoard)
-                            .padding(horizontal = LoomSpacing.medium)
-                            .padding(vertical = LoomSpacing.small),
-                        verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
-                    ) {
-                        upper(Modifier.weight(1f))
-                        lower(Modifier)
+                val wide = maxWidth > maxHeight
+                val height = maxOf(maxHeight, if (wide) LowestWide else LowestTall)
+                Box(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    if (wide) {
+                        Row(
+                            modifier = Modifier.height(height).padding(LoomSpacing.small),
+                            horizontalArrangement = Arrangement.spacedBy(LoomSpacing.content),
+                        ) {
+                            movedUpper(Modifier.weight(0.8f).fillMaxHeight())
+                            movedLower(Modifier.weight(1f).fillMaxHeight())
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .height(height)
+                                .widthIn(max = WidestBoard)
+                                .padding(horizontal = LoomSpacing.medium)
+                                .padding(vertical = LoomSpacing.small),
+                            verticalArrangement = Arrangement.spacedBy(LoomSpacing.small),
+                        ) {
+                            movedUpper(Modifier.weight(1f))
+                            movedLower(Modifier)
+                        }
                     }
                 }
             }
             StageLayer(modifier = Modifier.matchParentSize(), stage = stage)
         }
     }
+}
+
+@Composable
+private fun rememberMoved(
+    content: @Composable (modifier: Modifier) -> Unit,
+): @Composable (modifier: Modifier) -> Unit {
+    val current by rememberUpdatedState(content)
+    return remember { movableContentOf { modifier: Modifier -> current(modifier) } }
 }

@@ -29,6 +29,8 @@ import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingBeat
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.FLYING_SECONDS
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.HELD_SECONDS
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsState
 import kotlin.math.pow
@@ -47,9 +49,7 @@ private const val FASTER = 0.92f
 private const val QUICK = 0.45f
 private const val LARGE_STEP_SECONDS = 0.2f
 private const val LANDING_SECONDS = 0.13f
-private const val HELD_SECONDS = 0.4f
 private const val TOTAL_SECONDS = 0.65f
-private const val FLYING_SECONDS = 0.24f
 private const val HIT_SECONDS = 1.3f
 private const val BEATEN_SECONDS = 1.9f
 
@@ -162,7 +162,13 @@ class StairsHostViewModel(
         val counted = climb.onPlayed(pickedInOrder()) ?: return
         save(climb)
         untilNext = 0f
-        show(CountingGlance(counted))
+        show(
+            CountingGlance(
+                counted = counted,
+                beats = climb.climb.page is StairsPageDomain.Paid,
+                pace = if (state.value.record.quick) QUICK else 1f,
+            ),
+        )
     }
 
     override fun onSwapped() {
@@ -350,17 +356,14 @@ class StairsHostViewModel(
         return if (isLarge) step + LARGE_STEP_SECONDS else step
     }
 
-    private fun isBeaten() = stairs?.climb?.page is StairsPageDomain.Paid
-
     private fun show(counting: CountingGlance) {
-        val pace = if (state.value.record.quick) QUICK else 1f
-        untilNext = pace * when (counting.beat) {
+        untilNext = counting.pace * when (counting.beat) {
             CountingBeat.LANDING -> LANDING_SECONDS
             CountingBeat.COUNTING -> stepSeconds(counting)
             CountingBeat.HELD -> HELD_SECONDS
             CountingBeat.TOTALLED -> TOTAL_SECONDS
             CountingBeat.FLYING -> FLYING_SECONDS
-            CountingBeat.HIT -> if (isBeaten()) BEATEN_SECONDS else HIT_SECONDS
+            CountingBeat.HIT -> if (counting.beats) BEATEN_SECONDS else HIT_SECONDS
         }
         mutableState.update { oldState ->
             oldState.copy(

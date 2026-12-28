@@ -93,7 +93,7 @@ internal class HandCounter(
             hand = hand,
             cards = cards,
             steps = steps,
-            score = points * multiplier / WHOLE,
+            score = worth(points = points, multiplier = multiplier),
             charms = grown.shrunkBy(events),
             buttons = buttons,
             broken = broken,

@@ -32,7 +32,10 @@ internal fun ClimbSounds(climb: ClimbDomain, picked: Int, counting: CountingGlan
                     part = counting.shown.toFloat() / counting.counted.steps.size,
                 )
             }
-            CountingBeat.TOTALLED -> sounds.hearTotal(counting.partOf(climb))
+            CountingBeat.TOTALLED -> sounds.hearTotal(
+                counting = counting,
+                share = counting.shareOfRest(climb),
+            )
             CountingBeat.FLYING -> sounds.play(GameSoundDomain.SWISH)
             CountingBeat.HIT -> sounds.play(GameSoundDomain.CRASH)
         }

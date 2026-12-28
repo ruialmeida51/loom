@@ -31,8 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.upstairs.presentation.board.PointsBlue
 import com.eyther.lumbridge.games.upstairs.presentation.board.TimesRed
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.HELD_SECONDS
 
-private const val HOLDS = 380
+private const val HOLDS = (HELD_SECONDS * 1_000).toInt()
 private val Closer = 14.dp
 private val FlameHeight = 120.dp
 private val FlameInset = 6.dp

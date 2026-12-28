@@ -1,24 +1,36 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountStepDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountedHandDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.GainDomain
+import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 
 /**
  * A played hand while it is being counted on the screen. The climb itself is already past it.
  *
+ * @param beats whether the stair is done with it. Rarely, that takes less than the target.
+ * @param pace how long everything takes, 1 being as long as it usually does.
  * @param landed how many of its cards lie on the table.
  * @param shown how many steps of [counted] have been seen.
  */
 data class CountingGlance(
     val counted: CountedHandDomain,
+    val beats: Boolean,
+    val pace: Float = 1f,
     val beat: CountingBeat = CountingBeat.LANDING,
     val landed: Int = 0,
     val shown: Int = 0,
 ) {
     val step: CountStepDomain? get() = counted.steps.getOrNull(shown - 1)
+
+    // Something in the house said no, and it came to nothing.
+    val isRefused: Boolean get() = counted.score == WholeNumber.Zero
+
+    private val worth: WholeNumber
+        get() = if (isTotalled) counted.score else step?.worth ?: WholeNumber.Zero
 
     val isTotalled: Boolean get() = beat >= CountingBeat.TOTALLED
 
@@ -34,6 +46,13 @@ data class CountingGlance(
             }.toMap()
         }
 
+    /** How much of the target of [climb] is reached if the hand ends now, with those before it. */
+    fun shareOfStair(climb: ClimbDomain): Float =
+        (climb.score + worth).partOf(climb.here.target)
+
+    /** The same for what the hands before it have left. From 1 on, nothing is. */
+    fun shareOfRest(climb: ClimbDomain): Float = worth.partOf(climb.here.target - climb.score)
+
     /** What comes next, or null when all of it has been seen. */
     fun next(): CountingGlance? = when (beat) {
         CountingBeat.LANDING if landed < counted.cards.size -> copy(landed = landed + 1)
@@ -43,7 +62,7 @@ data class CountingGlance(
             copy(beat = CountingBeat.HELD)
         }
         CountingBeat.HELD -> copy(beat = CountingBeat.TOTALLED)
-        CountingBeat.TOTALLED -> copy(beat = CountingBeat.FLYING)
+        CountingBeat.TOTALLED -> if (isRefused) null else copy(beat = CountingBeat.FLYING)
         CountingBeat.FLYING -> copy(beat = CountingBeat.HIT)
         CountingBeat.HIT -> null
     }

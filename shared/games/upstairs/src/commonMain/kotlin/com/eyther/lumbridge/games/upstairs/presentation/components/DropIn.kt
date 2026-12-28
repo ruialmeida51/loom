@@ -14,7 +14,7 @@ private const val TILT = 14f
 private const val BETWEEN = 60L
 private const val LATEST = 4
 
-/** Lets something fall into its place when it is first seen. @param order what falls later. */
+/** Lets something fall into its place when it is first seen. @param order a higher one falls later. */
 @Composable
 internal fun Modifier.dropIn(order: Int): Modifier {
     val left = remember { Animatable(1f) }

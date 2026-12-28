@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +21,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.generated.resources.Res
@@ -43,7 +43,7 @@ internal fun LifeBar(climb: ClimbDomain, counting: CountingGlance?, modifier: Mo
     val isHit = counting?.beat == CountingBeat.HIT
     val score = if (counting != null && isHit) climb.score + counting.counted.score else climb.score
     val left = 1 - score.partOf(target).coerceIn(0f, 1f)
-    val after = if (counting == null) left else 1 - counting.partOf(climb).coerceIn(0f, 1f)
+    val after = if (counting == null) left else 1 - counting.shareOfStair(climb).coerceIn(0f, 1f)
     val shown by animateFloatAsState(targetValue = left, animationSpec = tween(140))
     val lag by animateFloatAsState(
         targetValue = left,
@@ -55,7 +55,7 @@ internal fun LifeBar(climb: ClimbDomain, counting: CountingGlance?, modifier: Mo
             .widthIn(max = 320.dp)
             .fillMaxWidth()
             .heightIn(min = 28.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(CircleShape)
             .drawBehind {
                 drawRect(Track)
                 drawRect(color = Color.White, size = size.copy(width = size.width * lag))

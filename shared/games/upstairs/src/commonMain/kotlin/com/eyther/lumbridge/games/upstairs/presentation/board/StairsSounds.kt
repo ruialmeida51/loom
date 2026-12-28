@@ -6,6 +6,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountStepDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.WHOLE
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 
 private const val HIGHEST = 7
 
@@ -22,11 +23,11 @@ internal fun GameSounds.hear(step: CountStepDomain, part: Float) {
     }
 }
 
-/** The noise of the score. @param part how much of the whole stair is done with it. */
-internal fun GameSounds.hearTotal(part: Float) = when {
-    part == 0f -> play(GameSoundDomain.REFUSE)
-    part >= 1 -> play(GameSoundDomain.LEVEL_UP)
-    part > 0.3f -> play(GameSoundDomain.SPARKLE)
+/** The noise of the score. @param share how much of what was left it takes. */
+internal fun GameSounds.hearTotal(counting: CountingGlance, share: Float) = when {
+    counting.beats -> play(GameSoundDomain.LEVEL_UP)
+    counting.isRefused -> play(GameSoundDomain.REFUSE)
+    share > 0.3f -> play(GameSoundDomain.SPARKLE)
     else -> play(GameSoundDomain.THUMP)
 }
 

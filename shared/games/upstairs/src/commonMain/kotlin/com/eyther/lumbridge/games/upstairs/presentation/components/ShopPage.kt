@@ -54,8 +54,10 @@ import com.eyther.lumbridge.games.upstairs.presentation.text.words
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val SECOND = 2
-private const val THIRD = 3
+
+// The rows fall one after the other. The higher, the later.
+private const val SMALL_THINGS_FALL = 2
+private const val LARGE_THINGS_FALL = 3
 
 /** The ghost's table between two stairs. */
 @Composable
@@ -163,7 +165,7 @@ private fun SmallThings(
         val name = stringResource(treat.words.name)
         SaleTile(
             key = treat.name,
-            order = SECOND,
+            order = SMALL_THINGS_FALL,
             name = name,
             tag = name,
             price = climb.treatPrice,
@@ -180,7 +182,7 @@ private fun SmallThings(
         )
         SaleTile(
             key = kind.name,
-            order = SECOND + 1,
+            order = SMALL_THINGS_FALL,
             name = tag,
             tag = tag,
             price = climb.lessonPrice,
@@ -203,7 +205,7 @@ private fun LargeThings(
         val price = climb.price(parcel)
         SaleTile(
             key = "${parcel.kind.name}_${parcel.size.name}",
-            order = THIRD,
+            order = LARGE_THINGS_FALL,
             name = name,
             tag = name,
             price = price,
@@ -216,7 +218,7 @@ private fun LargeThings(
         val name = stringResource(alteration.words.name)
         SaleTile(
             key = alteration.name,
-            order = THIRD,
+            order = LARGE_THINGS_FALL,
             name = name,
             tag = name,
             price = climb.alterationPrice,

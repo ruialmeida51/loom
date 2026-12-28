@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FALLS = 1.4f
 private const val LANDS_AFTER = 240L
 private const val SAYS_FOR = 2_000L
-private const val STAYS_FOR = 440L
 private const val TILT = 11f
 private val GuardMargin = 52.dp
 
@@ -53,10 +53,12 @@ internal fun StairGuard(
     val stair = climb.here
     val lines = stair.lines
     val isHit = counting?.beat == CountingBeat.HIT
-    val part = counting?.partOf(climb) ?: 0f
+    val share = counting?.shareOfRest(climb) ?: 0f
     val drop = remember(stair.number) { Animatable(1f) }
     val squeeze = remember { Animatable(0f) }
     val white = remember { Animatable(0f) }
+    // They get over a hit in their own time, even if the hand is put away at once.
+    val scope = rememberCoroutineScope()
     var said by remember { mutableStateOf<StringResource?>(null) }
     var isGone by remember(stair.number) { mutableStateOf(false) }
     LaunchedEffect(stair.number) {
@@ -66,27 +68,28 @@ internal fun StairGuard(
         stage?.shake(strength = 7f)
         stage?.areaOf(StagePlace.Guard)?.let { stage.dust(at = it.bottomCenter, count = 14) }
         said = lines.hello
+    }
+    // Whatever it was, and whoever said it: the hand may be put away before they have finished.
+    LaunchedEffect(said) {
         delay(SAYS_FOR)
         said = null
     }
     LaunchedEffect(isHit) {
-        if (!isHit) return@LaunchedEffect
-        val wins = part >= 1
+        if (counting == null || !isHit) return@LaunchedEffect
+        val wins = counting.beats
         said = if (wins) lines.bye else lines.hurt
-        launch {
+        scope.launch {
             white.snapTo(1f)
             white.animateTo(targetValue = 0f, animationSpec = tween(durationMillis = 160))
         }
-        launch {
-            squeeze.snapTo(0.4f + 0.6f * part.coerceAtMost(1f))
+        scope.launch {
+            squeeze.snapTo(0.4f + 0.6f * share.coerceAtMost(1f))
             squeeze.animateTo(0f, spring(dampingRatio = 0.3f, stiffness = 320f))
         }
         if (wins) {
-            delay(STAYS_FOR)
+            delay(SHATTERS_AFTER)
             isGone = true
         }
-        delay(SAYS_FOR)
-        said = null
     }
     Box(modifier) {
         GuardPicture(

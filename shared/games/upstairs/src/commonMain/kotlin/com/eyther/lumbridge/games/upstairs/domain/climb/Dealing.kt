@@ -16,9 +16,9 @@ import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 /**
  * Shuffles everything and deals the first hand of the stair the climb is on.
  *
- * @param isTaught it is anybody's very first hand, so there is something good in it.
+ * @param isFirstHand it is anybody's very first hand, so there is something good in it.
  */
-internal fun ClimbDomain.startStair(isTaught: Boolean = false): ClimbDomain {
+internal fun ClimbDomain.startStair(isFirstHand: Boolean = false): ClimbDomain {
     val dice = dice(seed = seed, chance = Chance.CARDS, stair = stair)
     val extra = waiting.count { it == ShortcutDomain.MORE_CARDS } * StairsTuning.SHORTCUT_CARDS
     return copy(
@@ -26,7 +26,7 @@ internal fun ClimbDomain.startStair(isTaught: Boolean = false): ClimbDomain {
         hands = if (rule == RuleDomain.TWO_HANDS) StairsTuning.FEWER_HANDS else handsAStair,
         swaps = if (rule == RuleDomain.NO_SWAPS) 0 else swapsAStair,
         hand = emptyList(),
-        pile = if (isTaught) pile(dice).withFirstHand(deck) else pile(dice),
+        pile = if (isFirstHand) pile(dice).withFirstHand(deck) else pile(dice),
         playedHere = emptyList(),
         napping = emptyList(),
         ignored = null,
