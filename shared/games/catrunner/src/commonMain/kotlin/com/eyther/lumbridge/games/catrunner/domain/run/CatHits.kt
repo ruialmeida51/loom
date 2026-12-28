@@ -88,6 +88,7 @@ internal class CatHits(private val state: EscapeState) {
             }
             state.chaser.close > 0 -> state.lose(EscapeNewsDomain.Caught)
             else -> {
+                state.clean = false
                 state.chaser.close = state.gear.closeSeconds
                 cat.safe = FeelTuning.SAFE_SECONDS
                 state.news += EscapeNewsDomain.Bumped(thing)
@@ -107,7 +108,7 @@ internal class CatHits(private val state: EscapeState) {
         when (thing.kind) {
             ThingKindDomain.FISH -> {
                 val pulled = cat.power == PowerDomain.MAGNET &&
-                    hypot(across, up) < state.gear.magnetReach
+                    hypot(across, up) < FeelTuning.MAGNET_REACH
                 if (across < FISH_ACROSS && up < FISH_UP || pulled) {
                     take(thing)
                     state.fish++
@@ -155,7 +156,10 @@ internal class CatHits(private val state: EscapeState) {
             cat.bubble = true
         } else {
             cat.power = level.power
-            cat.powerLeft = state.gear.powerSeconds
+            cat.powerLeft = when (level.power) {
+                PowerDomain.SPRINGS -> state.gear.springSeconds
+                else -> state.gear.magnetSeconds
+            }
         }
         state.news += EscapeNewsDomain.PowerTaken(thing)
     }

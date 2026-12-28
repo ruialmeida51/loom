@@ -1,53 +1,32 @@
 <resources>
     <string name="title">The Cat Did It</string>
-    <string name="card_description">One stolen fish, one long roof and no remorse.</string>
-    <string name="front_text">One stolen fish. One long roof. Tap to jump, hold to jump higher.</string>
-    <string name="where">Where to</string>
-    <string name="place_opens">Opens after a run of %1$d m</string>
-    <string name="run">Run</string>
+    <string name="card_description">It was the cat. It is always the cat.</string>
+    <string name="front_text">Steal something. Get it home. Push it off a shelf.</string>
     <string name="wear">Wear</string>
-    <string name="charges">The charge sheet</string>
-    <string name="charges_text">Everything you have ever knocked off. On purpose.</string>
-    <string name="charges_count">%1$d things, so far</string>
-    <string name="charge_unknown">Still standing</string>
-    <string name="not_yet">Not yet. Give it time</string>
-    <string name="furthest">Furthest</string>
-    <string name="metres_short">%1$d m</string>
-    <string name="points_short">%1$s points</string>
     <plurals name="fish_count">
         <item quantity="one">%1$d fish</item>
         <item quantity="other">%1$d fish</item>
     </plurals>
-    <string name="board">A cat running over the roofs. Tap to jump</string>
+    <string name="board">A cat running over the roofs. Tap to jump, hold to jump higher, swipe down to slam</string>
     <string name="leave">Stop running</string>
-    <string name="mission_far">Run %1$d m in one go</string>
-    <string name="mission_smash">Knock off %1$d things in one run</string>
-    <string name="mission_fish">Collect %1$d fish in one run</string>
-    <string name="mission_close">%1$d close shaves in one run</string>
-    <string name="mission_pigeons">Land on %1$d pigeons, ever</string>
-    <string name="mission_combo">Reach a combo of %1$d</string>
-    <string name="mission_done">Done. %1$d fish</string>
-    <string name="mission_open">Still to do</string>
-    <string name="note_first">Tap to jump, hold to go higher. A red outline hurts</string>
-    <string name="note_done">Done: %1$s</string>
     <string name="disguise_bow">Bow tie</string>
-    <string name="disguise_bow_text">For court. 5% more fish</string>
+    <string name="disguise_bow_text">For court</string>
     <string name="disguise_thimble">Thimble helmet</string>
-    <string name="disguise_thimble_text">Not approved by anybody. The bubble lasts 2 s longer</string>
+    <string name="disguise_thimble_text">Not approved by anybody</string>
     <string name="disguise_witch">Witch’s hat</string>
-    <string name="disguise_witch_text">The witch wants it back. The magnet lasts 1 s longer</string>
+    <string name="disguise_witch_text">The witch wants it back</string>
     <string name="disguise_cosy">Tea cosy</string>
-    <string name="disguise_cosy_text">Warm ears, cold heart. Combos hold ½ s longer</string>
+    <string name="disguise_cosy_text">Warm ears, cold heart</string>
     <string name="disguise_glasses">Eight-bit glasses</string>
-    <string name="disguise_glasses_text">Sees gold in sixteen colours. Golden fish are worth 2 more</string>
+    <string name="disguise_glasses_text">Sees the world in sixteen colours</string>
     <string name="disguise_nightcap">Stolen nightcap</string>
-    <string name="disguise_nightcap_text">The Duke is missing one. Springs last 1 s longer</string>
+    <string name="disguise_nightcap_text">The Duke is missing one</string>
     <string name="disguise_detective">Detective’s hat</string>
-    <string name="disguise_detective_text">Investigating himself. Escapes pay a quarter more</string>
+    <string name="disguise_detective_text">Investigating himself</string>
     <string name="disguise_space">Space helmet</string>
-    <string name="disguise_space_text">Nobody hears the vases. The chilli lasts ½ s longer</string>
+    <string name="disguise_space_text">Nobody hears the vases</string>
     <string name="disguise_crown">Paper crown</string>
-    <string name="disguise_crown_text">Self appointed. Nobody dared vote. 10% more fish</string>
+    <string name="disguise_crown_text">Self appointed. Nobody dared vote</string>
     <string name="loot_vase">A vase. Inherited. Ugly</string>
     <string name="loot_geranium">A geranium. It was dead anyway</string>
     <string name="loot_gnome">A gnome. It saw your face</string>
@@ -59,88 +38,14 @@
     <string name="loot_cartridges">Three rare games. Were</string>
     <string name="loot_robot">A small robot. It had two days left</string>
     <string name="loot_popcorn">Popcorn. Large. They were on a bad date</string>
-    <plurals name="vases">
-        <item quantity="one">%1$d vase</item>
-        <item quantity="other">%1$d vases</item>
-    </plurals>
-    <plurals name="geraniums">
-        <item quantity="one">%1$d geranium</item>
-        <item quantity="other">%1$d geraniums</item>
-    </plurals>
-    <plurals name="gnomes">
-        <item quantity="one">%1$d gnome</item>
-        <item quantity="other">%1$d gnomes</item>
-    </plurals>
-    <plurals name="trophies">
-        <item quantity="one">%1$d trophy</item>
-        <item quantity="other">%1$d trophies</item>
-    </plurals>
-    <plurals name="grandads">
-        <item quantity="one">%1$d grandad</item>
-        <item quantity="other">%1$d grandads</item>
-    </plurals>
-    <plurals name="cakes">
-        <item quantity="one">%1$d cake</item>
-        <item quantity="other">%1$d cakes</item>
-    </plurals>
-    <plurals name="pumpkins">
-        <item quantity="one">%1$d pumpkin</item>
-        <item quantity="other">%1$d pumpkins</item>
-    </plurals>
-    <plurals name="crystal_balls">
-        <item quantity="one">%1$d crystal ball</item>
-        <item quantity="other">%1$d crystal balls</item>
-    </plurals>
-    <plurals name="cartridges">
-        <item quantity="one">%1$d pile of games</item>
-        <item quantity="other">%1$d piles of games</item>
-    </plurals>
-    <plurals name="robots">
-        <item quantity="one">%1$d robot</item>
-        <item quantity="other">%1$d robots</item>
-    </plurals>
-    <plurals name="popcorns">
-        <item quantity="one">%1$d popcorn</item>
-        <item quantity="other">%1$d popcorns</item>
-    </plurals>
-    <string name="metres">Metres</string>
-    <string name="points">Points</string>
     <string name="fish">Fish</string>
-    <string name="close_shaves">Close shaves</string>
-    <string name="evidence">Evidence: %1$s.</string>
-    <string name="evidence_none">No evidence. Suspicious.</string>
-    <string name="verdict_record">A record. For shame</string>
-    <string name="verdict_1">The cat wants a lawyer</string>
-    <string name="verdict_2">Guilty</string>
-    <string name="verdict_3">Caught. By a chimney</string>
-    <string name="verdict_4">No further questions</string>
+    <string name="verdict_record">More than last time</string>
     <string name="go_home">Go home</string>
-    <string name="again">Again</string>
-    <string name="pigeon">Excuse me</string>
-    <string name="close_shave">Close shave</string>
-    <string name="in_a_row">%1$s in a row</string>
-    <string name="your_best">Your best</string>
+    <string name="again">Once more</string>
     <string name="carry_on">Tap to carry on</string>
-    <string name="fell_1">Meant to do that</string>
-    <string name="fell_2">Gravity. Again</string>
-    <string name="bumped_1">Ow. I will sue</string>
-    <string name="bumped_2">Who put that there</string>
-    <string name="bumped_3">That was not there before</string>
-    <string name="district_old_town">The old town</string>
-    <string-array name="signs_old_town">
-        <item>Number 14</item>
-        <item>No cats</item>
-        <item>The bakery</item>
-        <item>Mind the gap</item>
-        <item>Still no cats</item>
-        <item>Dentist. No refunds</item>
-        <item>Your ex lives here</item>
-        <item>Wanted: cat</item>
-    </string-array>
-    <string name="mission_escape">Get away from Fátima %1$d× in one run</string>
     <string name="shop">The back-alley shop</string>
     <string name="shop_text">Fish only. No receipts, no questions.</string>
-    <string name="shop_row">Longer powers, other cats and disguises</string>
+    <string name="shop_row">Upgrades, other cats and disguises</string>
     <string name="shop_affordable">There is something you can afford</string>
     <string name="tab_upgrades">Upgrades</string>
     <string name="tab_runners">Cats</string>
@@ -149,80 +54,27 @@
     <string name="level_of">Level %1$d of %2$d</string>
     <string name="lasts_now">Lasts %1$s s. Next: %2$s s</string>
     <string name="lasts_most">Lasts %1$s s</string>
-    <string name="head_start_first">Dash through the first %1$d m</string>
-    <string name="head_start_now">Dashes for %1$d m. Next: %2$d m</string>
-    <string name="head_start_most">Dashes for %1$d m</string>
     <string name="take_off">Take off</string>
     <string name="send_out">Choose</string>
     <string name="runs_now">Running</string>
     <string name="upgrade_magnet">Magnet</string>
-    <string name="upgrade_shield">Bubble</string>
     <string name="upgrade_springs">Springs</string>
-    <string name="upgrade_dash">Chilli</string>
-    <string name="upgrade_head_start">Head start</string>
-    <string name="power_magnet">Magnet. Every fish nearby comes to you</string>
-    <string name="power_shield">Bubble. One mistake does not count</string>
-    <string name="power_springs">Springs. Jump three times</string>
-    <string name="power_dash">Chilli. Nothing can stop you. Nothing</string>
-    <string name="shout_magnet">Magnet!</string>
-    <string name="shout_shield">Bubble!</string>
-    <string name="shout_springs">Springs!</string>
-    <string name="shout_dash">CHILLI!</string>
-    <string name="shield_burst">Pop! Saved</string>
+    <string name="upgrade_head_start">Stolen boots</string>
+    <string name="power_magnet">Magnet. Fish come to you</string>
+    <string name="power_shield">Bubble. One mistake is free</string>
+    <string name="power_springs">Springs. Dash twice</string>
     <string name="runner_black_cat">The cat</string>
     <string name="runner_black_cat_text">Did it</string>
     <string name="runner_marmalade">Marmalade</string>
-    <string name="runner_marmalade_text">Went straight. Mostly. 10% more fish</string>
+    <string name="runner_marmalade_text">Went straight. Mostly</string>
     <string name="runner_granny">Granny Mittens</string>
-    <string name="runner_granny_text">Three husbands, no witnesses. Combos hold 1 s longer</string>
+    <string name="runner_granny_text">Three husbands, no witnesses</string>
     <string name="runner_sausage">Definitely a Cat</string>
-    <string name="runner_sausage_text">Woof. Meow. The chilli lasts 1 s longer</string>
+    <string name="runner_sausage_text">Woof. Meow</string>
     <string name="runner_baron">The Baron</string>
-    <string name="runner_baron_text">Has people for this. The magnet reaches a third further</string>
+    <string name="runner_baron_text">Has people for this</string>
     <string name="runner_grandad">Grandad’s cat</string>
-    <string name="runner_grandad_text">Came with the urn. Starts every run in a bubble</string>
-    <string name="chased">Fátima is coming!</string>
-    <string name="jump_the_crates">Jump what she throws</string>
-    <string name="escape_pays">Got away! +%1$s fish</string>
-    <string name="clean_escape">Not a scratch. Double</string>
-    <string name="escapes">Escapes</string>
-    <string name="hint_rooftops">Mind the chimneys</string>
-    <string name="hint_gardens">Washing day. Run under it</string>
-    <string name="hint_market">The awnings bounce</string>
-    <string name="hint_harbour">The pallets go up and down</string>
-    <string name="hint_snow">Ice. Too late to slow down</string>
-    <string name="district_gardens">The back gardens</string>
-    <string name="district_market">The night market</string>
-    <string name="district_harbour">The harbour</string>
-    <string name="district_snow">Winter Street</string>
-    <string-array name="signs_gardens">
-        <item>Beware of the gnome</item>
-        <item>Fresh eggs. No cats</item>
-        <item>Allotment 7</item>
-        <item>Whose sock is this</item>
-        <item>Prize marrow inside</item>
-    </string-array>
-    <string-array name="signs_market">
-        <item>Noodles, all night</item>
-        <item>Fortunes told, twice</item>
-        <item>Fish. One missing</item>
-        <item>Lanterns</item>
-        <item>Hot soup, cold stares</item>
-    </string-array>
-    <string-array name="signs_harbour">
-        <item>This side up</item>
-        <item>Pier 9 and a bit</item>
-        <item>Lost and found and lost</item>
-        <item>No fishing. No cats fishing</item>
-        <item>Customs</item>
-    </string-array>
-    <string-array name="signs_snow">
-        <item>Shut. It is cold</item>
-        <item>Skates for hire</item>
-        <item>Hot chocolate</item>
-        <item>Do not lick</item>
-        <item>Snowman, do not feed</item>
-    </string-array>
+    <string name="runner_grandad_text">Came with the urn</string>
     <string-array name="chase_lines">
         <item>That is my fish!</item>
         <item>That was for my sister’s wedding!</item>
@@ -235,11 +87,28 @@
         <item>I do not even like fish!</item>
         <item>I know where you sleep! Everywhere!</item>
     </string-array>
-    <string-array name="escape_lines">
-        <item>One moment. My boot</item>
-        <item>Who hangs out washing at night</item>
-        <item>Ooh, noodles</item>
-        <item>Wrong boat. WRONG BOAT</item>
-        <item>I will just lie here a while</item>
-    </string-array>
+    <string name="play_level">Play level %1$d</string>
+    <string name="level">Level %1$d</string>
+    <string name="level_new">Not yet</string>
+    <string name="level_best">%1$d fish, %2$d golden</string>
+    <string name="golden">Golden fish</string>
+    <string name="golden_of">Golden fish %1$d of %2$d</string>
+    <string name="next_level">Level %1$d</string>
+    <string name="verdict_everything">Every last golden fish</string>
+    <string name="verdict_clean">Not a scratch</string>
+    <string name="verdict_home">Got away with it</string>
+    <string name="lesson_tap">Tap</string>
+    <string name="lesson_hold">Hold</string>
+    <string name="lesson_slide">Swipe down</string>
+    <string name="lesson_dash">Tap, tap</string>
+    <string name="lesson_slam">Slam</string>
+    <string name="secret">Golden!</string>
+    <string name="tap_to_start">Tap to start</string>
+    <string name="close_now">Fátima stays close for %1$s s. Next: %2$s s</string>
+    <string name="close_most">Fátima stays close for %1$s s</string>
+    <string name="pockets_now">%1$s% more fish. Next: %2$s%</string>
+    <string name="pockets_most">%1$s% more fish</string>
+    <string name="bubble_effect">Every level starts in one</string>
+    <string name="upgrade_pockets">Deep pockets</string>
+    <string name="upgrade_bubble">Bubble</string>
 </resources>

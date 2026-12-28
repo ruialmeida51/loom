@@ -4,244 +4,199 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.ObstacleKindDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
-import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
-import com.eyther.lumbridge.games.catrunner.domain.run.under
-import com.eyther.lumbridge.games.catrunner.presentation.theme.ComboColour
-import com.eyther.lumbridge.games.catrunner.presentation.theme.EyeColour
+import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.LevelThingDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.ThingKindDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
+import com.eyther.lumbridge.games.catrunner.domain.run.heightAt
 import com.eyther.lumbridge.games.catrunner.presentation.theme.GoldColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
-import com.eyther.lumbridge.games.catrunner.presentation.theme.PraiseColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.SoreColour
-import com.eyther.lumbridge.games.catrunner.presentation.theme.colour
-import com.eyther.lumbridge.games.catrunner.presentation.theme.pieces
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 
-private const val PIGEON_LEAVES = 1.2f
-private const val NAMED_FOR = 1.1f
-private const val HIT_JOLT = 5f
-private const val LOWEST_WORDS = 660f
-internal const val HALF_CAT_HIGH = 24f
-private const val DUST_LASTS = 0.24f
-private const val DUST_FRAMES = 3
-private const val FLAPS = 12f
+private const val HARD_LANDING = 60f
+private const val LETTERS = 20f
+private const val WORDS_UP = 60f
 
-private val Ouch = listOf(Color.White, Color(0xFFFFC94A))
-private val Feathers = listOf(Color(0xFFC9CFDA), Color.White, Color(0xFF8E97A8))
-private val Gold = listOf(GoldColour, Color.White)
-private val Neon = listOf(Color(0xFFFF7BD5), PraiseColour, EyeColour)
-private val Splinters = listOf(Color(0xFFB8793F), Color(0xFFFFE0B0), Color(0xFFFF8A3C))
+private val Cream = Color(0xFFFFF6E4)
+private val Gold = listOf(GoldColour, Color(0xFFFFF7CF), Color(0xFFFFB03A))
+private val Feathers = listOf(Color(0xFFCFD6E6), Color(0xFF9AA3BD), Color(0xFFEEF2FA))
+private val Splinters = listOf(Color(0xFFD79A5B), Color(0xFF8A5A3C), Color(0xFFF3C583))
+private val Bubbles = listOf(Color(0xFF6FD0F5), Color(0xFFE6FBFF))
+private val Sore = listOf(Cream, Color(0xFFFF5B6E))
 
-/** Everything that flies, falls or is shouted when something happens. The run knows none of it. */
+/** Everything that flies, shakes or is shouted when something happens. The run knows none of it. */
 internal class RunEffects(
-    private val run: RoofRun,
-    private val pictures: RunPictures,
-    private val roofs: RoofDrawing,
+    private val run: EscapeRun,
     private val camera: RunCamera,
+    private val roofs: RoofDrawing,
+    private val cat: RunnerDrawing,
+    pictures: RunPictures,
     letters: BoardLetters,
     private val shouts: () -> RunShouts,
 ) {
-    private val bits = PixelBits()
+    private val bits = PixelBits(pictures)
     private val words = FloatingWords(letters = letters, outline = OutlineColour)
-    private val flung = FlungThings(pictures)
-    private val leaving = mutableListOf<Trace>()
-    private val dust = mutableListOf<Trace>()
-    private var seconds = 0f
-    private var mistakes = 0
-    private var namedAt = 0f
+    private val feet: Offset get() = Offset(x = run.cat.x, y = run.cat.height)
 
     fun onFrame(seconds: Float) {
-        this.seconds += seconds
         bits.onFrame(seconds)
         words.onFrame(seconds)
-        flung.onFrame(seconds)
-        for (thing in leaving + dust) thing.goneFor += seconds
-        leaving.removeAll { it.goneFor > PIGEON_LEAVES }
-        dust.removeAll { it.goneFor > DUST_LASTS }
     }
 
     fun DrawScope.draw() {
-        for (cloud in dust) drawDust(cloud)
-        for (pigeon in leaving) drawLeaving(pigeon)
-        with(flung) { draw() }
         with(bits) { draw(camera) }
         with(words) { draw() }
     }
 
-    /** Something thrown came down at [at]. */
-    fun land(at: Offset) = bits.burst(at = at, count = 8, colours = Splinters, speed = 110f)
-
-    fun show(news: RunNewsDomain) {
-        val feet = Offset(x = run.cat.x, y = run.cat.y)
+    /** @param seconds how long the board has been open. */
+    fun show(news: EscapeNewsDomain, seconds: Float) {
         when (news) {
-            is RunNewsDomain.JumpedAgain -> dust += Trace(feet)
-            is RunNewsDomain.Landed -> dust += Trace(feet)
-            is RunNewsDomain.Bounced -> {
-                roofs.give(awning = run.roofs.under(feet.x), seconds = run.seconds)
-                dust += Trace(feet)
+            EscapeNewsDomain.Grabbed -> {
+                bits.burst(at = feet + Offset(x = 8f, y = 20f), 10, Gold, speed = 90f)
+                cat.press(-0.6f)
             }
-            is RunNewsDomain.FishCaught -> showFish(news)
-            is RunNewsDomain.Smashed -> showSmashed(news)
-            is RunNewsDomain.PigeonLeft -> leaving += Trace(Offset(x = news.x, y = news.y))
-            is RunNewsDomain.PigeonLandedOn -> showPigeon(news)
-            is RunNewsDomain.CloseShave -> praise(
-                text = shouts().closeShave,
-                at = Offset(x = news.x, y = news.y),
-                colour = PraiseColour,
-            )
-            is RunNewsDomain.Hurt -> showHurt(fell = news.fell, feet = feet)
-            is RunNewsDomain.ShieldBurst -> {
-                val bubbles = listOf(PowerDomain.SHIELD.colour, Color.White)
-                bits.burst(at = cat(), count = 34, colours = bubbles, speed = 260f)
-                shout(text = shouts().shield, colour = PowerDomain.SHIELD.colour, size = 24f)
+            EscapeNewsDomain.Jumped -> {
+                cat.press(-0.75f)
+                puff(across = -10f)
             }
-            is RunNewsDomain.ComboEnded -> shout(
-                text = shouts().inARow.replace(RunShouts.COUNT, news.count.toString()),
-                colour = ComboColour,
-                size = 26f,
-            )
-            is RunNewsDomain.PowerTaken -> {
-                val colours = listOf(news.power.colour, Color.White)
-                bits.burst(at = cat(), count = 34, colours = colours, speed = 280f)
-                words.say(
-                    text = shouts().powers.getValue(news.power),
-                    // Below the note that says what it does.
-                    at = Offset(x = 195f, y = 306f),
-                    colour = Color.White,
-                    size = 36f,
-                    life = 1.3f,
+            EscapeNewsDomain.Dashed -> {
+                cat.press(-0.35f)
+                cat.swing(pace = 60f)
+                puff(across = -16f, pace = -40f)
+            }
+            EscapeNewsDomain.Slid -> {
+                cat.press(0.35f)
+                puff(across = -14f)
+            }
+            EscapeNewsDomain.Climbed -> {
+                cat.press(-0.4f)
+                puff(across = 8f, pace = -20f)
+            }
+            is EscapeNewsDomain.Landed -> showLanding(news)
+            is EscapeNewsDomain.WentThrough -> {
+                camera.jolt(points = 5f)
+                val middle = Offset(
+                    x = (news.planks.x + news.planks.end) / 2,
+                    y = news.planks.height,
                 )
+                bits.burst(at = middle, count = 18, colours = Splinters, speed = 110f, size = 5)
             }
-            is RunNewsDomain.GotAway -> showEscape(news)
-            is RunNewsDomain.MissionDone ->
-                bits.burst(at = feet, count = 20, colours = Neon, speed = 200f)
-            is RunNewsDomain.ChaseBegan -> Unit
+            is EscapeNewsDomain.ThrownUp -> {
+                roofs.give(awning = news.awning, seconds = seconds)
+                cat.press(-1f)
+                if (news.slammed) bits.burst(at = feet, 14, Gold, speed = 150f)
+            }
+            is EscapeNewsDomain.FishCaught -> bits.burst(news.thing.spot, 4, Gold, speed = 50f, size = 1)
+            is EscapeNewsDomain.SecretFound -> {
+                bits.burst(at = news.thing.spot, count = 22, colours = Gold, speed = 130f)
+                say(text = shouts().secret, at = news.thing.spot, colour = GoldColour)
+            }
+            is EscapeNewsDomain.PowerTaken ->
+                bits.burst(at = news.thing.spot, count = 14, colours = Bubbles, speed = 110f)
+            is EscapeNewsDomain.Smashed -> showSmashed(news.thing)
+            is EscapeNewsDomain.PigeonLandedOn -> {
+                bits.burst(at = news.thing.spot, count = 12, colours = Feathers, speed = 80f)
+                cat.press(-0.7f)
+            }
+            is EscapeNewsDomain.PigeonLeft -> {
+                bits.burst(at = news.thing.spot, count = 6, colours = Feathers, speed = 60f)
+                bits.fling(sprite = "pigeon_2", at = news.thing.spot, across = 70f, rises = 260f)
+            }
+            is EscapeNewsDomain.LanternLit -> {
+                val lamp = Offset(x = news.x, y = run.level.heightAt(news.x) + 40)
+                bits.burst(at = lamp, count = 12, colours = Gold, speed = 70f)
+            }
+            is EscapeNewsDomain.BubbleBurst -> {
+                bits.burst(at = feet + Offset(x = 0f, y = 16f), 20, Bubbles, speed = 140f)
+                fling(news.thing)
+            }
+            is EscapeNewsDomain.Bumped -> {
+                camera.jolt(points = 7f)
+                cat.press(0.7f)
+                bits.burst(at = feet + Offset(x = 10f, y = 16f), 10, Sore, speed = 90f)
+                fling(news.thing)
+            }
+            EscapeNewsDomain.Caught -> camera.jolt(points = 8f)
+            EscapeNewsDomain.StartedAgain -> {
+                bits.clear()
+                camera.jumpTo(run)
+            }
+            EscapeNewsDomain.Leapt,
+            EscapeNewsDomain.SlamBegan,
+            EscapeNewsDomain.PowerEnded,
+            EscapeNewsDomain.Fell,
+            EscapeNewsDomain.JumpedHome,
+            EscapeNewsDomain.CameHome,
+            -> Unit
         }
     }
 
-    private fun showFish(news: RunNewsDomain.FishCaught) {
-        val at = Offset(x = news.x, y = news.y)
-        if (news.worth == 1) {
-            bits.burst(at = at, count = 2, colours = Gold, speed = 110f)
+    /** Behind a cat that slides. */
+    fun trail() = puff(across = -18f, pace = -20f)
+
+    /** What stood on the edge goes over it. */
+    fun push(loot: LootDomain) = bits.fling(
+        sprite = loot.spriteName,
+        at = Offset(x = run.level.shelf + 6, y = 0f),
+        across = 34f,
+        rises = 40f,
+    )
+
+    fun shout(text: String) = words.say(
+        text = text,
+        at = Offset(x = 195f, y = 230f),
+        colour = SoreColour,
+        size = LETTERS,
+        life = 2.2f,
+    )
+
+    private fun showLanding(news: EscapeNewsDomain.Landed) {
+        if (news.slammed) {
+            camera.jolt(points = 6f)
+            cat.press(1f)
+            cat.swing(pace = -120f)
+            for (side in listOf(-1f, 1f)) {
+                puff(across = side * 14, pace = side * 90)
+                puff(across = side * 24, pace = side * 60)
+            }
+            bits.burst(at = feet, count = 10, colours = listOf(Cream), speed = 120f)
+        } else if (news.speed > HARD_LANDING) {
+            cat.press((news.speed / 420).coerceIn(0.25f, 0.9f))
+            cat.swing(pace = -news.speed / 4)
+            puff(across = -12f, pace = -30f)
+            puff(across = 14f, pace = 30f)
+        }
+    }
+
+    private fun showSmashed(thing: LevelThingDomain) {
+        val middle = thing.spot + Offset(x = 0f, y = 12f)
+        val loot = thing.loot
+        if (loot == null) {
+            bits.burst(at = middle, count = 16, colours = Splinters, speed = 150f, size = 3)
             return
         }
-        bits.burst(at = at, count = 18, colours = Gold, speed = 190f)
-        praise(text = "+${news.worth}", at = at, colour = GoldColour, size = 24f)
+        bits.burst(at = middle, count = 12, colours = loot.pieces, speed = 130f)
+        bits.fling(sprite = loot.spriteName, at = middle)
     }
 
-    private fun showPigeon(news: RunNewsDomain.PigeonLandedOn) {
-        val at = Offset(x = news.x, y = news.y)
-        leaving += Trace(at)
-        bits.burst(at = at - Offset(x = 0f, y = 14f), count = 14, colours = Feathers, speed = 150f)
-        praise(text = shouts().pigeon, at = at, colour = Color.White)
+    // Washing stays where it hangs.
+    private fun fling(thing: LevelThingDomain?) {
+        if (thing == null || thing.kind == ThingKindDomain.WASHING) return
+        bits.fling(sprite = thing.kind.name.lowercase(), at = thing.spot, across = 210f)
     }
 
-    private fun showHurt(fell: Boolean, feet: Offset) {
-        val ways = if (fell) shouts().fell else shouts().bumped
-        val hit = feet + Offset(x = 16f, y = -14f)
-        bits.burst(at = hit, count = 20, colours = Ouch, speed = 220f)
-        camera.jolt(HIT_JOLT)
-        words.say(
-            text = ways[mistakes++ % ways.size],
-            at = Offset(x = 195f, y = camera.down(feet.y).coerceAtMost(LOWEST_WORDS) - 90),
-            colour = SoreColour,
-            size = 20f,
-            life = 1.1f,
-        )
-    }
+    private fun puff(across: Float, pace: Float = 0f) =
+        bits.dust(at = feet + Offset(x = across, y = 0f), across = pace)
 
-    private fun showEscape(news: RunNewsDomain.GotAway) {
-        bits.burst(at = cat(), count = 60, colours = Gold + Neon, speed = 330f)
-        shout(
-            text = shouts().escapePays.replace(RunShouts.COUNT, news.pay.toString()),
-            colour = GoldColour,
-            size = 34f,
-        )
-        if (!news.clean) return
-        words.say(
-            text = shouts().cleanEscape,
-            at = Offset(x = 195f, y = 292f),
-            colour = PraiseColour,
-            size = 19f,
-            life = 1.6f,
-        )
-    }
-
-    private fun showSmashed(news: RunNewsDomain.Smashed) {
-        val at = Offset(x = news.x, y = news.y)
-        val loot = news.loot
-        val dashes = run.has(PowerDomain.DASH)
-        bits.burst(
-            at = at - Offset(x = 0f, y = 14f),
-            count = if (dashes) 18 else 12,
-            colours = loot?.pieces ?: Splinters,
-            speed = if (dashes) 340f else 230f,
-        )
-        if (dashes) fling(news = news, at = at)
-        if (loot != null) nameLoot(loot = loot, at = at)
-    }
-
-    private fun fling(news: RunNewsDomain.Smashed, at: Offset) {
-        val sprite = news.loot?.spriteName ?: run.roofs.under(news.x)
-            ?.obstacles
-            ?.firstOrNull { it.x == news.x }
-            ?.kind
-            ?.spriteName
-        if (sprite != null) flung.fling(sprite = sprite, at = camera.spot(x = at.x, y = at.y))
-    }
-
-    // The first time it breaks. Grandad gets a mention every time.
-    private fun nameLoot(loot: LootDomain, at: Offset) {
-        val worthNaming = run.counts.loot[loot] == 1 || loot == LootDomain.URN
-        if (!worthNaming || seconds - namedAt < NAMED_FOR) return
-        namedAt = seconds
-        words.say(
-            text = shouts().loot.getValue(loot),
-            at = Offset(x = 195f, y = camera.down(at.y) - 130),
-            colour = Color.White,
-            size = 14f,
-            life = NAMED_FOR,
-        )
-    }
-
-    private fun cat() = Offset(x = run.cat.x, y = run.cat.y - HALF_CAT_HIGH)
-
-    private fun shout(text: String, colour: Color, size: Float) = words.say(
+    private fun say(text: String, at: Offset, colour: Color) = words.say(
         text = text,
-        at = Offset(x = 195f, y = 262f),
+        at = camera.spot(x = at.x, height = at.y) - Offset(x = 0f, y = WORDS_UP),
         colour = colour,
-        size = size,
-        life = 1.3f,
+        size = LETTERS,
+        life = 1.1f,
     )
 
-    private fun praise(text: String, at: Offset, colour: Color, size: Float = 17f) = words.say(
-        text = text,
-        at = camera.spot(x = at.x, y = at.y - 60).let { it.copy(x = it.x.coerceAtLeast(110f)) },
-        colour = colour,
-        size = size,
-    )
-
-    private fun DrawScope.drawDust(cloud: Trace) = with(pictures) {
-        val frame = (cloud.goneFor / DUST_LASTS * DUST_FRAMES).toInt().coerceAtMost(DUST_FRAMES - 1)
-        draw(name = "dust_$frame", at = camera.spot(x = cloud.from.x, y = cloud.from.y))
-    }
-
-    private fun DrawScope.drawLeaving(pigeon: Trace) = with(pictures) {
-        val gone = Offset(x = pigeon.goneFor * 120, y = -pigeon.goneFor * 300)
-        val at = pigeon.from + gone
-        val flaps = (pigeon.goneFor * FLAPS).toInt() % 2
-        draw(
-            name = if (flaps == 0) "pigeon_2" else "pigeon_3",
-            at = camera.spot(x = at.x, y = at.y),
-        )
-    }
-
-    // Something that is left behind, or on its way out.
-    private class Trace(val from: Offset, var goneFor: Float = 0f)
+    private val LevelThingDomain.spot: Offset get() = Offset(x = x, y = height)
 }
-
-private val ObstacleKindDomain.spriteName: String
-    get() = if (this == ObstacleKindDomain.PIGEON) "pigeon_2" else name.lowercase()

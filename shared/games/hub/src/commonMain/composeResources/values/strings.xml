@@ -34,8 +34,8 @@
         <item quantity="one">%1$s set</item>
         <item quantity="other">%1$s sets</item>
     </plurals>
-    <plurals name="best_metres">
-        <item quantity="one">%1$s m</item>
-        <item quantity="other">%1$s m</item>
+    <plurals name="best_levels">
+        <item quantity="one">%1$s level</item>
+        <item quantity="other">%1$s levels</item>
     </plurals>
 </resources>

@@ -58,11 +58,9 @@ internal object FeelTuning {
     const val THROWN_BEFORE = 1.55f
     const val CRATE_FLIES = 0.55f
 
-    const val POWER_SECONDS = 8f
     const val MAGNET_REACH = 74f
 
     // How far behind she is. Caught means bumping into something while she is close.
-    const val CLOSE_SECONDS = 4.5f
     const val FAR_BEHIND = 150f
     const val BEHIND_IN_CHASE = 74f
     const val CLOSE_BEHIND = 50f

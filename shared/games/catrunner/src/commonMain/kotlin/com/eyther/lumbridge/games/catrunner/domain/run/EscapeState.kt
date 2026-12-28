@@ -25,6 +25,7 @@ internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
     var tries = 1
     var lantern = -1
     var caught = false
+    var clean = true
     val gone = mutableSetOf<Int>()
     val secrets = mutableSetOf<Int>()
     val broken = mutableSetOf<StandDomain>()
@@ -37,6 +38,7 @@ internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
 
     fun lose(news: EscapeNewsDomain) {
         goTo(RunPhaseDomain.LOST)
+        clean = false
         caught = news == EscapeNewsDomain.Caught
         pause = LOST_PAUSE
         this.news += news
@@ -71,6 +73,7 @@ internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
             tries = from.tries
             lantern = from.lantern
             caught = from.caught
+            clean = from.clean
             gone += from.gone
             secrets += from.secrets
             broken += from.broken

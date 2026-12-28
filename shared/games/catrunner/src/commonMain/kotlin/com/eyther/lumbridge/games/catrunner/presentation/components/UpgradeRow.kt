@@ -9,35 +9,34 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eyther.lumbridge.games.catrunner.domain.PowerTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.UpgradeDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
-import com.eyther.lumbridge.games.catrunner.generated.resources.head_start_first
-import com.eyther.lumbridge.games.catrunner.generated.resources.head_start_most
-import com.eyther.lumbridge.games.catrunner.generated.resources.head_start_now
+import com.eyther.lumbridge.games.catrunner.generated.resources.bubble_effect
+import com.eyther.lumbridge.games.catrunner.generated.resources.close_most
+import com.eyther.lumbridge.games.catrunner.generated.resources.close_now
 import com.eyther.lumbridge.games.catrunner.generated.resources.lasts_most
 import com.eyther.lumbridge.games.catrunner.generated.resources.lasts_now
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_of
-import com.eyther.lumbridge.games.catrunner.presentation.board.CatDrawing
-import com.eyther.lumbridge.games.catrunner.presentation.board.CatPose
+import com.eyther.lumbridge.games.catrunner.generated.resources.pockets_most
+import com.eyther.lumbridge.games.catrunner.generated.resources.pockets_now
 import com.eyther.lumbridge.games.catrunner.presentation.board.spriteName
 import com.eyther.lumbridge.games.catrunner.presentation.text.nameText
+import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
-import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.oneDecimal
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 private const val TENTHS = 10
-private const val POWER_SPAN = 34f
+private const val PICTURE_SPAN = 34f
 
 /** One upgrade: what it does now, what the next level brings and what that costs. */
 @Composable
@@ -53,7 +52,7 @@ internal fun UpgradeRow(
     ShopRow(
         title = name,
         text = upgrade.effect(level = level, isLast = price == null),
-        picture = { modifier -> UpgradePicture(modifier, upgrade, progress, sheet) },
+        picture = { modifier -> UpgradePicture(modifier, upgrade, sheet) },
         more = { Levels(level = level, most = upgrade.prices.size) },
         button = if (price == null) {
             null
@@ -73,32 +72,15 @@ internal fun UpgradeRow(
 }
 
 @Composable
-private fun UpgradePicture(
-    modifier: Modifier,
-    upgrade: UpgradeDomain,
-    progress: CatProgressDomain,
-    sheet: PixelSheet,
-) {
-    val power = upgrade.power
-    if (power != null) {
-        SpriteImage(modifier = modifier, span = POWER_SPAN) { middle ->
-            drawPixels(sheet = sheet, sprite = sheet[power.spriteName], at = middle, scale = 1f)
-        }
-        return
-    }
-    val cat = remember(sheet, progress.runner) {
-        CatDrawing(sheet = sheet, runner = progress.runner, worn = null)
-    }
-    SpriteImage(modifier = modifier, span = CAT_SPAN) { middle ->
-        drawPixels(
-            sheet = sheet,
-            sprite = sheet["flame_0"],
-            at = middle - Offset(x = 8f, y = 0f),
-            scale = 1f,
+private fun UpgradePicture(modifier: Modifier, upgrade: UpgradeDomain, sheet: PixelSheet) =
+    SpriteImage(modifier = modifier, span = PICTURE_SPAN) { middle ->
+        val sprite = sheet[upgrade.spriteName]
+        val centre = Offset(
+            x = sprite.anchor.x - sprite.size.width / 2f,
+            y = sprite.anchor.y - sprite.size.height / 2f,
         )
-        with(cat) { draw(at = middle + FeetBelow, pose = CatPose.RUN, scale = 1f) }
+        drawPixels(sheet = sheet, sprite = sprite, at = middle + centre, scale = 1f)
     }
-}
 
 @Composable
 private fun Levels(level: Int, most: Int) {
@@ -129,27 +111,40 @@ private fun Levels(level: Int, most: Int) {
 
 @Composable
 private fun UpgradeDomain.effect(level: Int, isLast: Boolean): String {
-    val power = power ?: return headStart(level = level, isLast = isLast)
-    val now = seconds(PowerTuning.lasts(power = power, level = level))
-    if (isLast) return stringResource(Res.string.lasts_most, now)
-    val next = seconds(PowerTuning.lasts(power = power, level = level + 1))
-    return stringResource(Res.string.lasts_now, now, next)
+    val now = number(at(level))
+    val next = number(at(level + 1))
+    return when (this) {
+        UpgradeDomain.MAGNET, UpgradeDomain.SPRINGS -> if (isLast) {
+            stringResource(Res.string.lasts_most, now)
+        } else {
+            stringResource(Res.string.lasts_now, now, next)
+        }
+        UpgradeDomain.HEAD_START -> if (isLast) {
+            stringResource(Res.string.close_most, now)
+        } else {
+            stringResource(Res.string.close_now, now, next)
+        }
+        UpgradeDomain.POCKETS -> if (isLast) {
+            stringResource(Res.string.pockets_most, now)
+        } else {
+            stringResource(Res.string.pockets_now, now, next)
+        }
+        UpgradeDomain.BUBBLE -> stringResource(Res.string.bubble_effect)
+    }
 }
 
 @Composable
-private fun seconds(value: Float): String {
+private fun number(value: Float): String {
     val tenths = (value * TENTHS).roundToInt()
     if (tenths % TENTHS == 0) return (tenths / TENTHS).toString()
     return oneDecimal(tenths / TENTHS.toDouble())
 }
 
-@Composable
-private fun headStart(level: Int, isLast: Boolean): String {
-    val now = level * PowerTuning.HEAD_START_METRES
-    val next = now + PowerTuning.HEAD_START_METRES
-    return when {
-        isLast -> stringResource(Res.string.head_start_most, now)
-        level == 0 -> stringResource(Res.string.head_start_first, next)
-        else -> stringResource(Res.string.head_start_now, now, next)
+private val UpgradeDomain.spriteName: String
+    get() = when (this) {
+        UpgradeDomain.MAGNET -> PowerDomain.MAGNET.spriteName
+        UpgradeDomain.SPRINGS -> PowerDomain.SPRINGS.spriteName
+        UpgradeDomain.HEAD_START -> "warn"
+        UpgradeDomain.POCKETS -> "fish_0"
+        UpgradeDomain.BUBBLE -> PowerDomain.SHIELD.spriteName
     }
-}

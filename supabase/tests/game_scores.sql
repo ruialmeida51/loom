@@ -36,18 +36,18 @@ declare
     outsider uuid := '00000000-0000-4000-8000-00000000f2a4';
 begin
     perform pg_temp.sign_in(ana);
-    perform public.save_game_score(home, 'cat-runner', 1204);
-    perform public.save_game_score(home, 'cat-runner', 300);
+    perform public.save_game_score(home, 'cat-runner-levels', 12);
+    perform public.save_game_score(home, 'cat-runner-levels', 3);
     -- The games that began again keep their new score apart from the old one.
     perform public.save_game_score(home, 'nest-guard', 60);
     perform public.save_game_score(home, 'nest-guard-waves', 12);
     perform public.save_game_score(home, 'up-the-stairs-climbed', 9);
     assert (select best from public.game_scores where game = 'nest-guard-waves') = 12, 'An old score never counts for the new game';
-    assert (select best from public.game_scores where user_id = ana and game = 'cat-runner') = 1204, 'A best never goes down';
+    assert (select best from public.game_scores where user_id = ana and game = 'cat-runner-levels') = 12, 'A best never goes down';
     perform pg_temp.sign_in(ben);
-    perform public.save_game_score(home, 'cat-runner', 1500);
+    perform public.save_game_score(home, 'cat-runner-levels', 15);
     perform public.save_game_score(home, 'tidy-up', 12);
-    assert (select array_agg(best order by best) from public.game_scores where game = 'cat-runner') = array[1204, 1500],
+    assert (select array_agg(best order by best) from public.game_scores where game = 'cat-runner-levels') = array[12, 15],
         'Everyone at home sees both, and nobody changes what somebody else did';
     assert pg_temp.fails_with(format('select public.save_game_score(%L, ''chess'', 5)', home),
         'new row for relation "game_scores" violates check constraint "game_scores_game_check"');

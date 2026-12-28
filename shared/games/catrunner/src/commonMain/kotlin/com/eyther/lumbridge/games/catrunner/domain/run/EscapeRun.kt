@@ -2,11 +2,14 @@ package com.eyther.lumbridge.games.catrunner.domain.run
 
 import com.eyther.lumbridge.games.catrunner.domain.FeelTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.HomeTaleDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.LevelDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.LevelThingDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.SeenRunDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.StandDomain
 
+private const val NEXT_FROM = 4f
 private const val GRABS_AT = 44f
 private const val GRAB_SECONDS = 0.3f
 private const val STALL_TOP = 14f
@@ -40,6 +43,8 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
     private val moves = CatMoves(state = state, hits = hits)
     private var kept = Kept(fish = 0, gone = emptySet(), secrets = emptySet())
     private var jumpedFrom = 0f
+    private var before = now()
+    private var left = 0f
 
     val level: LevelDomain get() = state.level
     val cat: EscapingCat get() = state.cat
@@ -53,6 +58,11 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
     val secrets: Set<Int> get() = state.secrets
     val tries: Int get() = state.tries
     val lantern: Int get() = state.lantern
+    val isClean: Boolean get() = state.clean
+
+    // Where everybody is between two steps, so that nothing stutters on a fast screen.
+    val seen: SeenRunDomain get() = before.towards(now(), left / FeelTuning.STEP)
+    val tale: HomeTaleDomain get() = HomeTaleDomain(fish = fish, secrets = level.secrets)
 
     init {
         cat.bubble = state.gear.bubble
@@ -61,6 +71,11 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
     fun isGone(thing: LevelThingDomain): Boolean = thing.index in state.gone
 
     fun isBroken(ledge: StandDomain): Boolean = ledge in state.broken
+
+    /** The next thing that hurts. */
+    fun nextDanger(): LevelThingDomain? = level.things.firstOrNull { thing ->
+        thing.kind.hurts && thing.x > cat.x + NEXT_FROM && !isGone(thing)
+    }
 
     /** How far a crate has flown, from 0 to 1. Null before it is thrown. */
     fun crateFlown(crate: LevelThingDomain): Float? = state.crateFlown(crate)
@@ -114,6 +129,15 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
         state.news += EscapeNewsDomain.SlamBegan
     }
 
+    fun advance(seconds: Float) {
+        left += seconds
+        while (left >= FeelTuning.STEP) {
+            left -= FeelTuning.STEP
+            before = now()
+            step()
+        }
+    }
+
     fun step() {
         if (state.pause > 0) {
             state.pause -= FeelTuning.STEP
@@ -130,6 +154,8 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
             RunPhaseDomain.COMING_HOME -> comeHome()
         }
     }
+
+    private fun now() = SeenRunDomain(x = cat.x, height = cat.height, chaserX = chaser.x)
 
     private fun grab() {
         val part = (phaseSeconds / GRAB_SECONDS).coerceAtMost(1f)
@@ -191,6 +217,7 @@ internal class EscapeRun private constructor(private val state: EscapeState) {
         val x = level.lanterns.getOrNull(lantern) ?: FIRST_TRY_FROM
         state.cat = EscapingCat(x = x + 1, height = level.heightAt(x + 1))
         state.chaser = Chaser.behind(x)
+        before = now()
         state.goTo(RunPhaseDomain.RUNNING)
         state.news += EscapeNewsDomain.StartedAgain
     }

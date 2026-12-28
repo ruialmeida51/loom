@@ -2,40 +2,22 @@ package com.eyther.lumbridge.games.catrunner.presentation.board
 
 import androidx.compose.runtime.Immutable
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.LessonDomain
 
 /**
  * What the board writes, already in the player's language.
  *
- * @param hints how a place is played, below its name, and [signs] are what its houses say.
- * @param inARow has a [COUNT] where the number goes, as has [escapePays].
- * @param loot what something is called the first time it breaks.
- * @param chases what the fishmonger shouts, one after another, and [escapes] is how it ends.
+ * @param lessons what the signs in the first level say.
+ * @param loot what there is to steal.
+ * @param chases what the fishmonger shouts when she starts throwing.
  */
 @Immutable
 internal data class RunShouts(
-    val places: Map<PlaceDomain, String>,
-    val hints: Map<PlaceDomain, String>,
-    val signs: Map<PlaceDomain, List<String>>,
+    val lessons: Map<LessonDomain, String>,
     val loot: Map<LootDomain, String>,
-    val powers: Map<PowerDomain, String>,
-    val fell: List<String>,
-    val bumped: List<String>,
     val chases: List<String>,
-    val escapes: List<String>,
-    val pigeon: String,
-    val closeShave: String,
-    val shield: String,
-    val chased: String,
-    val jumpTheCrates: String,
-    val escapePays: String,
-    val cleanEscape: String,
-    val inARow: String,
-    val best: String,
+    val level: String,
+    val secret: String,
+    val start: String,
     val carryOn: String,
-) {
-    companion object {
-        const val COUNT = "#"
-    }
-}
+)

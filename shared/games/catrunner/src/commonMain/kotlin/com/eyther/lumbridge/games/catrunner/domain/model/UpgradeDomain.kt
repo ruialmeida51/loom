@@ -3,13 +3,25 @@ package com.eyther.lumbridge.games.catrunner.domain.model
 /**
  * What fish buy for good, one level at a time.
  *
- * @param power the one that lasts longer. Null for the head start.
  * @param prices what each level costs.
+ * @param first what there is without any, and [each] is what a level adds to that.
  */
-enum class UpgradeDomain(val power: PowerDomain?, val prices: List<Int>) {
-    MAGNET(power = PowerDomain.MAGNET, prices = listOf(120, 400, 1_100, 2_800, 6_500)),
-    SHIELD(power = PowerDomain.SHIELD, prices = listOf(180, 550, 1_400, 3_400, 7_500)),
-    SPRINGS(power = PowerDomain.SPRINGS, prices = listOf(150, 450, 1_200, 3_000, 7_000)),
-    DASH(power = PowerDomain.DASH, prices = listOf(220, 700, 1_800, 4_200, 9_000)),
-    HEAD_START(power = null, prices = listOf(300, 1_000, 3_200, 8_000)),
+enum class UpgradeDomain(val prices: List<Int>, private val first: Float, private val each: Float) {
+    // How many seconds a magnet lasts.
+    MAGNET(prices = listOf(150, 400, 900), first = 8f, each = 2f),
+
+    // How many seconds springs last.
+    SPRINGS(prices = listOf(150, 400, 900), first = 8f, each = 2f),
+
+    // How many seconds the fishmonger stays close after a mistake.
+    HEAD_START(prices = listOf(250, 600, 1_300), first = 4.5f, each = -0.7f),
+
+    // How many fish in a hundred come on top.
+    POCKETS(prices = listOf(300, 800, 1_600), first = 0f, each = 10f),
+
+    // Every level starts in one.
+    BUBBLE(prices = listOf(1_500), first = 0f, each = 1f),
+    ;
+
+    fun at(level: Int): Float = first + each * level
 }

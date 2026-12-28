@@ -1,7 +1,6 @@
 package com.eyther.lumbridge.games.catrunner.domain.level
 
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.LessonDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.LevelDomain
@@ -61,10 +60,9 @@ internal class LevelBuilder(private val number: Int) {
         val chase = chaseFrom..x + beat * CHASE_ENDS_AFTER
         val edge = addWayDown()
         val home = addHome()
-        val places = PlaceDomain.entries
         return LevelDomain(
             number = number,
-            place = places[(number - 1) / LevelTuning.LEVELS_TO_A_PLACE % places.size],
+            place = LevelTuning.placeOf(number),
             loot = loot,
             power = PowerDomain.entries[(number - 1) % PowerDomain.entries.size],
             speed = speed,

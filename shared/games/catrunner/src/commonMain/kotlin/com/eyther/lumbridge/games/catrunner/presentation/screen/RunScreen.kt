@@ -22,29 +22,27 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.EscapeOutcomeDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
-import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
+import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
 import com.eyther.lumbridge.games.catrunner.generated.resources.fish_count
+import com.eyther.lumbridge.games.catrunner.generated.resources.golden_of
 import com.eyther.lumbridge.games.catrunner.generated.resources.leave
-import com.eyther.lumbridge.games.catrunner.generated.resources.metres_short
-import com.eyther.lumbridge.games.catrunner.generated.resources.points_short
+import com.eyther.lumbridge.games.catrunner.generated.resources.level
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunBoard
 import com.eyther.lumbridge.games.catrunner.presentation.components.RunResults
-import com.eyther.lumbridge.games.catrunner.presentation.text.text
 import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.CatRunnerHostViewModelContract
-import com.eyther.lumbridge.games.catrunner.presentation.viewmodel.contracts.RunNotice
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
 import com.eyther.lumbridge.games.common.presentation.components.FloatingSurface
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
-import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
+import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
-import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,20 +62,24 @@ fun RunScreen(
     RunInnerScreen(
         run = state.run,
         outcome = state.outcome,
-        metres = state.metres,
-        points = state.points,
+        part = state.part,
         fish = state.fish,
-        best = state.progress.best,
+        secrets = state.secrets,
         runner = state.progress.runner,
         worn = state.progress.worn,
         canBuy = state.progress.canBuy,
         paused = state.paused,
-        notice = state.notice,
+        taken = state.taken,
         sheet = sheet,
         onAdvance = viewModel::advance,
         onPress = viewModel::onPress,
         onRelease = viewModel::onRelease,
-        onAgain = viewModel::onStarted,
+        onSwipeDown = viewModel::onSwipeDown,
+        onNext = viewModel::onStarted,
+        onAgain = { level ->
+            viewModel.onLevel(level)
+            viewModel.onStarted()
+        },
         onLeave = onLeave,
         onShop = onShop,
     )
@@ -85,22 +87,23 @@ fun RunScreen(
 
 @Composable
 private fun RunInnerScreen(
-    run: RoofRun?,
-    outcome: RunOutcomeDomain?,
-    metres: Int,
-    points: Int,
+    run: EscapeRun?,
+    outcome: EscapeOutcomeDomain?,
+    part: Float,
     fish: Int,
-    best: Int,
+    secrets: Int,
     runner: RunnerDomain,
     worn: DisguiseDomain?,
     canBuy: Boolean,
     paused: Boolean,
-    notice: RunNotice?,
+    taken: PowerDomain?,
     sheet: PixelSheet?,
-    onAdvance: (seconds: Float) -> List<RunNewsDomain>,
+    onAdvance: (seconds: Float) -> List<EscapeNewsDomain>,
     onPress: () -> Unit,
     onRelease: () -> Unit,
-    onAgain: () -> Unit,
+    onSwipeDown: () -> Unit,
+    onNext: () -> Unit,
+    onAgain: (level: Int) -> Unit,
     onLeave: () -> Unit,
     onShop: () -> Unit,
 ) {
@@ -114,21 +117,22 @@ private fun RunInnerScreen(
                     margins = margins,
                     runner = runner,
                     worn = worn,
-                    best = best,
                     paused = paused,
                     onAdvance = onAdvance,
                     onPress = onPress,
                     onRelease = onRelease,
+                    onSwipeDown = onSwipeDown,
                 )
             },
             hud = {
                 if (outcome == null) {
                     RunHud(
-                        metres = metres,
-                        points = points,
+                        level = run.level.number,
+                        part = part,
                         fish = fish,
-                        best = best,
-                        notice = notice,
+                        secrets = secrets,
+                        secretsOf = run.level.secrets,
+                        taken = taken,
                         sheet = sheet,
                         onLeave = onLeave,
                     )
@@ -140,7 +144,8 @@ private fun RunInnerScreen(
                 outcome = outcome,
                 canBuy = canBuy,
                 onLeave = onLeave,
-                onAgain = onAgain,
+                onNext = onNext,
+                onAgain = { onAgain(outcome.level) },
                 onShop = onShop,
             )
         }
@@ -149,29 +154,27 @@ private fun RunInnerScreen(
 
 @Composable
 private fun RunHud(
-    metres: Int,
-    points: Int,
+    level: Int,
+    part: Float,
     fish: Int,
-    best: Int,
-    notice: RunNotice?,
+    secrets: Int,
+    secretsOf: Int,
+    taken: PowerDomain?,
     sheet: PixelSheet,
     onLeave: () -> Unit,
 ) = Column(
-    // Below the lives and the combo, which the board draws.
-    verticalArrangement = Arrangement.spacedBy(112.dp),
+    verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     GameHud(
-        title = stringResource(Res.string.metres_short, metres),
-        detail = stringResource(Res.string.points_short, gameNumber(points.toDouble())),
-        part = if (metres < best) metres / best.toFloat() else 1f,
+        title = stringResource(Res.string.level, level),
+        detail = stringResource(Res.string.golden_of, secrets, secretsOf),
+        part = part.coerceIn(0f, 1f),
         leaveLabel = stringResource(Res.string.leave),
         onLeave = onLeave,
-        extra = {
-            FishCount(fish = fish, sheet = sheet)
-        },
+        extra = { FishCount(fish = fish, sheet = sheet) },
     )
-    notice?.let { GameNote(it.text()) }
+    taken?.let { power -> GameNote(stringResource(power.effectText)) }
 }
 
 @Composable

@@ -10,7 +10,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private const val KEY = "cat-runner"
+// The old roof without an end was another game.
+private const val KEY = "cat-runner-levels"
 
 class LocalCatSaveDataSource(
     private val gameSaveDataSource: GameSaveDataSource,

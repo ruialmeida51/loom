@@ -1,66 +1,38 @@
 # The Cat Did It (Everyone)
-Built in `shared/games/catrunner`. Side-on endless runner: a black cat with a stolen fish crosses the rooftops and knocks things off, and Fátima the fishmonger wants it back. One thumb: tap to jump, hold to go higher, tap again in the air.
+Built in `shared/games/catrunner`. Side-on levels over the rooftops: a black cat steals something, Fátima the fishmonger wants it back, and at the end of every level the cat gets home and pushes the thing off a shelf anyway. One thumb.
 
-- **Every number that sets the difficulty is in `domain/RunTuning.kt`, `PlaceTuning.kt` and `PowerTuning.kt`.** Prices stay with what they buy, in `UpgradeDomain`, `RunnerDomain` and `DisguiseDomain`. `RunBalanceTest` prints how far bots get, so run it after changing one.
-- `domain/run/RoofRun.kt` is one run without a screen, on seeded luck and in fixed steps of 1/120 s. What is drawn is `seen`, between the last two steps, so no frame shows the same moment twice. 40 points is one metre.
-- The camera never zooms and never follows the cat up or down. The cat stays at the same spot, so a jump always looks the same.
-- A jump goes up fast, hangs a moment at the top and comes down a little faster. Letting go ends it early. A jump still counts just after the edge, and one pressed just before landing is kept.
-- Three lives. A bump or a fall costs one. After a fall the cat is carried on to the next roof without the picture ever jumping.
-- Combo from smashing, close shaves and landing on pigeons, up to ×20, held for 3 s. When it ends the points stay.
-- The trail of fish is the good line: up the arc of the right jump and down where to land. Golden ones hang where it takes a second jump, and are worth 5.
-- Three small missions at a time, paid in fish. Your best hangs in the sky at its distance.
-
-## What hurts
-Only four things and the gaps, and they look the same in every place: a cactus (tap), a chimney (hold), washing (run under it) and the crates Fátima throws. **Each has a red line around it, a red nothing else has.** It shows a “!” at the edge of the board before it comes into view, and blinks when it is next. Pigeons never hurt: land on one to bounce, or it just flies off.
-
-Powers are always in a blue bubble and fish are always gold.
-
-## The way is written, not random
-`domain/run/Phrases.kt` holds short pieces of the way as text, one letter to a beat of 0.2 s. They get longer with speed, so the same piece asks for the same presses at the same moments at any speed. The file says what each letter is.
-
-`Conductor` puts them in the same order every time: something known, something new twice, a rest, what the place is about twice, one more, then a chase. After every second chase the next level of pieces joins in. The first piece of a place only shows what it is about.
-
-To add a piece, write a line and run `RunBalanceTest`: a careful bot that only uses single jumps, and never needs to let go at an exact moment, has to get through.
-
-## Places
-You choose one before the run, and it stays the same to the end. They open with the furthest you have been anywhere.
-
-| Place | Opens at | Plays with |
+| Press | On the ground | In the air |
 |---|---|---|
-| The old town | 0 m | Chimneys to jump |
-| The back gardens | 250 m | Washing to run under, so the reflex to jump is wrong |
-| The night market | 500 m | Awnings that throw you on to the next |
-| The harbour | 900 m | Pallets on cranes that go up and down |
-| Winter Street | 1,400 m | Ice that carries you off faster than you meant |
+| Tap | A small jump | A dash straight ahead, once |
+| Hold | A higher jump, and another as soon as it lands | |
+| Swipe down | A slide | A slam: harder on an awning, and through loose planks |
 
-In a chase Fátima runs behind you with her cleaver and throws crates to jump, each with a mark where it lands. Getting away pays 20 to 60 fish, double without a mistake.
+## A level
+Levels never run out. Each takes about a minute and a half, has a start and an end, and is the same every time it is played. `domain/level/LevelBuilder.kt` puts it together from the pieces in `domain/level`: something known, what the level is about, a climb, a high road, a drop, twice over, and then a chase home.
+
+- **Pieces are written, not random.** One is a few rows of text, one letter to a beat of 0.2 s and one row to 36 pixels of height. `LevelPiece` says what each letter is. They get longer with speed, so a piece asks for the same presses at the same moments at any speed.
+- **There is nearly always more than one way.** The high road takes a climb and has more fish, and golden fish hang off the easy way. Falling off it lands you on the low one.
+- To add a piece, write it and run `LevelTest`. `LevelExplorer` tries every move from everywhere it gets to: the first twelve levels have to be finishable with every golden fish and without a scratch, and every piece at the slowest and the fastest speed.
+- Three levels in a row share a place: the old town, the back gardens, the night market, the harbour, Winter Street, and round again.
+
+## When it goes wrong
+There are no lives. A bump brings Fátima close for a few seconds, and only another one while she is close ends it. A gap always does. The cat then goes on at the last lantern it lit, at once, with the fish it had.
+
+Only five things hurt, and they look the same everywhere: a cactus (tap), a chimney (hold), washing (slide), the crates Fátima throws in the chase, and the gaps. **Each thing has a red line around it, a red nothing else has.** It shows a “!” at the edge of the board before it comes into view, and blinks when it is next. Pigeons never hurt: land on one to bounce.
+
+## How it feels
+- **Every number of it is in `domain/FeelTuning.kt`, and those of the levels in `LevelTuning.kt`.**
+- `domain/run/EscapeRun.kt` is one run without a screen, in fixed steps of 1/120 s. What is drawn is `seen`, between the last two steps, so no frame shows the same moment twice.
+- A jump goes up fast and comes down faster. It still counts just after the edge, and one pressed just before landing is kept. A cat that hits a wall near its top pulls itself up.
+- The board stays with the cat along the way. It goes up with it slowly and never for a jump on the spot.
 
 ## Powers
-One every 90 metres or so, the first within ten seconds. All four come before any comes twice, on a roof with nothing else on it. Each shows on the cat while it lasts and blinks before it ends.
-
-| Power | Does | Lasts |
-|---|---|---|
-| Magnet | Draws every fish nearby | 7 s, up to 14.5 |
-| Bubble | Forgives one mistake | 10 s, up to 25 |
-| Springs | A third jump | 8 s, up to 15.5 |
-| Chilli | Runs through everything and over gaps | 3 s, up to 6 |
-
-The chilli never runs out in the middle of a jump or right before an edge.
-
-## The drawings
-Pixel art made by `python3 tools/pixels/make.py`: one sheet with the cats and things, and one for each place. A sheet is a picture and a list of what is where on it. The board is 270 of these pixels across, so one is exactly 4 pixels on most phones. They are images on the graphics chip and not paths, which is what keeps it smooth.
+One kind in each level, always in a blue bubble: a magnet that draws fish, a bubble that forgives one mistake, and springs for a second dash. Each shows on the cat and blinks before it ends.
 
 ## The shop
-Fish buy five upgrades (longer powers and a head start), five other cats and nine disguises. Most cats and all disguises have a small perk. Saves from before the shop open with everything they had.
+Fish buy five upgrades (longer powers, Fátima gives up sooner, more fish, a bubble to start with), five other cats and nine disguises. Cats and disguises are only looks. Prices stay with what they buy, in `UpgradeDomain`, `RunnerDomain` and `DisguiseDomain`. A level pays 100 to 200 fish.
 
-## What the bots do
-The careful one is never caught in 359 km, in every place.
+The high score is how many levels are finished. It counts under `cat-runner-levels`, because the old endless roof counted metres.
 
-| Player | Median of 200 runs |
-|---|---|
-| Clumsy | 410 m |
-| Average | 872 m |
-| Good | 1,551 m |
-| Good, everything bought | 1,718 m |
-
-A first upgrade takes one run, three at the slowest. An average run pays about 340 fish and everything costs 109,290, so about 320 runs.
+## The drawings
+Pixel art made by `python3 tools/pixels/make.py cat`: one sheet with the cats and things, and one for each place. A sheet is a picture and a list of what is where on it. The board is 270 of these pixels across, so one is exactly 4 pixels on most phones. They are images on the graphics chip and not paths, which is what keeps it smooth.

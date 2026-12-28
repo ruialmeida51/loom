@@ -34,8 +34,8 @@
         <item quantity="one">%1$s trio</item>
         <item quantity="other">%1$s trios</item>
     </plurals>
-    <plurals name="best_metres">
-        <item quantity="one">%1$s m</item>
-        <item quantity="other">%1$s m</item>
+    <plurals name="best_levels">
+        <item quantity="one">%1$s nível</item>
+        <item quantity="other">%1$s níveis</item>
     </plurals>
 </resources>
