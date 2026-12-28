@@ -4,35 +4,28 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 06:15 UTC.
+Last updated: 28 December 2026, 08:30 UTC.
 
 ## Where things are
 
 | What | Branch | State |
 | --- | --- | --- |
-| Payment options (several IBANs, numbers, links) | `claude/pensive-maxwell-ko358x`, pull request #77 into `main` | Audited and passed; the database migration is live. CI was green on `ce4f62b`, then `main` was merged in for the changelog only (`0f2fc72`), so CI runs once more. Green there means merge. |
-| Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, stacked on #77 | At `a4409ed` the audit says **pass** with nothing open. Left: full check, point at `main` after #77, green CI, merge. |
-| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat`, on top of the games branch | Everything is written: levels, board, shop, save, texts, docs, tests, pictures. **Not compiled since the screens were written**; next is `scripts/cat.sh`, then the UI tests, then the audit. `20261228120000_cat_levels.sql` is a new migration that is NOT applied: ask the owner first. |
+| Payment options | merged with #77 | Live in tester build **4.0.43**, with its migration and the new privacy wording. |
+| Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, pull request #78 into `main` | Audited (pass) and fully checked. Merge `8407abf` as soon as its CI is green. |
+| Button Box workroom, Dust Storm, four hardest pictures in Quiet Colours | `claude/pensive-maxwell-ko358x-storm`, on top of the games branch (holds `…-workroom` too) | Built, tests pass, audit running. Then: a pull request, green CI, merge. |
+| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat` @ `58287e0`, on top of the games branch | Audited: nothing blocking or should-fix left, the three small points are fixed. **Before the merge the owner has to say yes to applying `20261228120000_cat_levels.sql`** (adds one name to the list of allowed high scores). Everybody starts fresh, as the owner chose. |
+| Up the Stairs, one floor to try | this branch, `handoff/stairs` | Waiting for the owner to play it: https://claude.ai/artifact/BkuJiLM1bhLZK9n8rNTQHb (private to the owner). |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
-| Up the Stairs, one floor to try | this branch, `handoff/stairs` | Ready, waiting for the owner to play it: https://claude.ai/artifact/BkuJiLM1bhLZK9n8rNTQHb (private to the owner). `node test.js <folder>` plays it and takes pictures, `node touch.js` tries real taps. |
-
-Tester version now out: **4.0.42**.
 
 ## What to do next, in this order
 
-1. **Merge #77** when CI is green on its last commit, with a merge commit (never squash, no
-   "[skip ci]"). That sends a tester build and puts the new privacy wording online; check both.
-2. **Finish Sock Match and Button Box, then merge both.** The owner said yes to merging them once
-   the audit and all checks pass.
-   - Point the games pull request at `main` after #77 is merged, and update it from `main`.
-   - The changelog notes and the audit are done. A change after `a4409ed` needs a short new audit.
-   - Run the full check (below), wait for green CI on the exact commit, merge.
-3. **Button Box: Odile's workroom** opens after the shop's 12 things: a big table, half-made
-   costumes, a wall of thread, something odd in the wardrobe. Same way of working as the shop:
-   `tools/pixels/shop.py`, `ShopPieceDomain`, `ShopPicture`.
-4. **The cat game in Kotlin**, from the level the owner approved (`handoff/cat`). See below.
-5. **Up the Stairs**: wait for what the owner says about the floor to try, then bring it into the app.
-6. **Dust Storm**, **Quiet Colours**, then **music** (all below).
+1. **Merge #78** when CI is green on its last commit: a merge commit, never a squash, no "[skip ci]".
+2. After its tester build, `main` gets a changelog commit. Merge `main` into the storm branch (only
+   `CHANGELOG.md` conflicts: keep the notes that are not out yet under Unreleased), open its pull
+   request, wait for CI, merge.
+3. **Ask the owner about the cat's migration**, apply it, then the same for the cat branch.
+4. **Music** (below), on a branch of its own.
+5. **Up the Stairs**: once the owner has played the floor, bring it into the app.
 
 ## What the owner wants from the games
 
@@ -56,7 +49,7 @@ A hint only shows when asked for. `BoxBalanceTest` plays every drawer and prints
 - Washes start with 14 sets and grow to 36. `SockBalanceTest` prints how many short lines a careful
   bot wins (now 93% at wash 3, about half later).
 
-### The Cat Did It (level approved, app version still to build)
+### The Cat Did It (built)
 Open `handoff/cat/page/index.html` through a small web server to play it. `node check.js pieces` proves
 that every piece can be done; `node check.js` plays whole levels.
 - One thumb. Tap jumps low, holding jumps higher and keeps jumping on landing. A tap in the air dashes.
@@ -74,13 +67,12 @@ that every piece can be done; `node check.js` plays whole levels.
 The owner finds it flat and wants a clone of Balatro's feel: cards slam down one by one, numbers climb
 and catch fire, guards react, music builds, and the first run teaches. One floor first, on a web page.
 
-### Dust Storm
-Modelled on Vampire Survivors. Movement is awkward: use a thumb stick that appears wherever the thumb
-lands, start and stop at once, and glide around furniture. Punchier hits, a first-time guide, runs of
-about 10 minutes.
+### Dust Storm (built)
+Modelled on Vampire Survivors. One speed under a thumb stick that appears where the thumb lands, hits that
+shake, hold and send dust flying, and a first night that explains itself. Nothing on the floor blocks the way.
 
-### Quiet Colours
-Only harder: closer shades and smaller pieces in the late pictures.
+### Quiet Colours (built)
+Four pictures of 1,200 to 1,400 pieces in 64 close shades, under "The hardest".
 
 ### Music
 Seven loops are in `handoff/music`, cut to repeat without a gap. All of them are to be used:
