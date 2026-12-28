@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.42] - 2026-12-28
+
 - Sock Match no longer plays the long winning tune, and stops the music, every time your line is empty.
 - Button Box only shows you a move when you tap the bulb.
 
