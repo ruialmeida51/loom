@@ -31,8 +31,6 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import org.jetbrains.skia.EncodedImageFormat
 
 private const val STEPS_PER_FRAME = 2

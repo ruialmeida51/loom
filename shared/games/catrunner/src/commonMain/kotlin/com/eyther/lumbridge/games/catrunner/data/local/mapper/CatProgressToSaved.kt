@@ -3,7 +3,6 @@ package com.eyther.lumbridge.games.catrunner.data.local.mapper
 import com.eyther.lumbridge.games.catrunner.data.local.model.SavedCat
 import com.eyther.lumbridge.games.catrunner.data.local.model.SavedLevelBest
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
-import kotlinx.coroutines.flow.map
 
 internal fun CatProgressDomain.toSaved(): SavedCat = SavedCat(
     fish = fish,

@@ -3,7 +3,6 @@ package com.eyther.lumbridge.games.catrunner.domain.model
 import com.eyther.lumbridge.core.domain.wrapper.getOrNull
 import com.eyther.lumbridge.games.catrunner.domain.run.EscapeGear
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.map
 
 private const val HUNDRED = 100
 
