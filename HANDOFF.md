@@ -4,7 +4,7 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 13:27 UTC.
+Last updated: 28 December 2026, 14:08 UTC.
 
 ## Where things are
 
@@ -12,22 +12,17 @@ Last updated: 28 December 2026, 13:27 UTC.
 | --- | --- | --- |
 | Payment options | merged with #77 | Live in tester build **4.0.43**, with its migration and the new privacy wording. |
 | Button Box and Sock Match | merged with #78 | Live in tester build **4.0.44**. |
-| Workroom, Dust Storm, four hardest pictures, The Cat Did It | `claude/pensive-maxwell-ko358x-storm`, pull request #80 into `main` | Audited (pass). The cat's migration is applied. `main` is merged in; green on its last commit but for `ios-release`, which was still building. |
-| Music and volumes | `claude/pensive-maxwell-ko358x-music`, on top of the storm branch | Finished: tests pass and the audit of the final diff says pass. Waits for #80. How it works: `docs/games/shared-kit.md` there. |
-| Up the Stairs, the new board in the app | `claude/pensive-maxwell-ko358x-stairs`, on top of music | Built, tests pass. The first audit's findings are fixed. The final diff still needs its second audit. Described under "On the board" in `docs/games/up-the-stairs.md`. |
+| Workroom, Dust Storm, four hardest pictures, The Cat Did It | merged with #80 | Live in tester build **4.0.45**. |
+| Music, volumes and the new board of Up the Stairs | `claude/pensive-maxwell-ko358x-stairs`, pull request #81 into `main` (it contains the music branch) | Both audited (pass). Waits for CI. How the music works: `docs/games/shared-kit.md`. The board: "On the board" in `docs/games/up-the-stairs.md`. |
 | Up the Stairs, one floor to try | this branch, `handoff/stairs` | The owner played it: "it was fun". The model for the board. |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
 
 ## What to do next, in this order
 
-1. **#80**: wait for green CI on its last commit, then merge it: a merge commit, never a squash, no
-   "[skip ci]". A tester build follows by itself, and then a changelog commit on `main`.
-2. **Music**: merge `main` in after that changelog commit (in `CHANGELOG.md` keep only the notes that are
-   not out yet under Unreleased; together they must stay under 500 characters), open a pull request, merge
-   when green.
-3. **Up the Stairs**: audit the final diff again, fix what comes up, then the same steps as for music. Send
-   the owner pictures. The rules (`HandCounter`, `StairsTuning`) stay as they are.
-4. **Then nothing is left of the agreed plan for the games.** Ask the owner to play the tester build on a
+1. **#81**: wait for green CI on its last commit, then merge it: a merge commit, never a squash, no
+   "[skip ci]". A tester build follows by itself, and then a changelog commit on `main`. Tell the owner its
+   version.
+2. **Then nothing is left of the agreed plan for the games.** Ask the owner to play the tester build on a
    real phone, sound on, and go by what they say. Nothing below is agreed yet, so ask first: more rooms for
    Dust Storm, more of the hardest pictures, more places for the cat. The owner
    also picked four features for later that nobody has started: a shared calendar, home upkeep, receipt
