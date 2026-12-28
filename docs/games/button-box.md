@@ -27,7 +27,7 @@ Tap a tool or swap it to set it off. Two together do more than both alone.
 - The bottomless box never ends. Each jar of 120 buttons brings a tool and the next look.
 
 ## Art
-`tools/pixels/sewing.py` draws everything into one sheet (`python3 tools/pixels/make.py box`). One pixel is 1.3 of the board. `PicturesTest` looks for every name.
+`tools/pixels/sewing.py` draws the board into one sheet, and `shop.py` and `workroom.py` the two rooms (`python3 tools/pixels/make.py box shop workroom`). One pixel is 1.3 of the board. `PicturesTest` looks for every name.
 
 ## What the bots do
 The needle and the easier knots came from the first run: the last patch of a drawer could take 230 swaps. Now careful play earns about 2.7 spools a drawer and wins 40 to 90% of the limited ones. Swapping anything at all still finishes the others.

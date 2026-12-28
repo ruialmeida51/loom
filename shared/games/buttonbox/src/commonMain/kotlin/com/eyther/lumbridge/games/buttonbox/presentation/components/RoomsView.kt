@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -18,10 +19,12 @@ import org.jetbrains.compose.resources.stringResource
 /** The room being filled, and the way back to the ones that are done. */
 @Composable
 internal fun RoomsView(rooms: List<RoomDomain>, back: List<ShopPieceDomain>) {
-    // A room that has only just opened is the one to look at.
-    var room by rememberSaveable(rooms.size) { mutableStateOf(rooms.last()) }
+    // A room that has only just opened is the one to look at, also on the way back from its drawer.
+    var room by key(rooms.size) {
+        rememberSaveable { mutableStateOf(rooms.last()) }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.small)) {
-        ShopPicture(room = room, back = back)
+        RoomPicture(room = room, back = back)
         if (rooms.size > 1) {
             SegmentedTabs(
                 tabs = rooms.map { SegmentedTab(stringResource(it.nameText), it.tag) },

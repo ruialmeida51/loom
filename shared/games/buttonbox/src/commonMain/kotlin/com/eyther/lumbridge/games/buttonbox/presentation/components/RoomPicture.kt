@@ -43,7 +43,7 @@ private val ShopArea = PlayArea(top = 0f, bottom = 260f)
  * @param arriving the one of [back] that is only just coming, if any is.
  */
 @Composable
-internal fun ShopPicture(
+internal fun RoomPicture(
     room: RoomDomain,
     back: List<ShopPieceDomain>,
     modifier: Modifier = Modifier,

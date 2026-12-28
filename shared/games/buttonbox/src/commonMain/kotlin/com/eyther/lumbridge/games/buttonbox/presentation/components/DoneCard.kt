@@ -61,7 +61,7 @@ internal fun DoneCard(
             verticalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
         ) {
             done.restored?.let { restored ->
-                ShopPicture(room = restored.room, back = shop, arriving = restored)
+                RoomPicture(room = restored.room, back = shop, arriving = restored)
             }
             Spools(count = done.spools, sprites = sprites, size = 44.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
