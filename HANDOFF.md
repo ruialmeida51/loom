@@ -4,14 +4,15 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 05:30 UTC.
+Last updated: 28 December 2026, 05:55 UTC.
 
 ## Where things are
 
 | What | Branch | State |
 | --- | --- | --- |
 | Payment options (several IBANs, numbers, links) | `claude/pensive-maxwell-ko358x`, pull request #77 into `main` | Audited and passed. The database migration `20261228090000_payment_options.sql` is already on the live server. One job failed only because Maven Central answered "too many requests". |
-| Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, stacked on #77 | Built and tested here. Not audited yet. |
+| Button Box and Sock Match | `claude/pensive-maxwell-ko358x-games`, stacked on #77 | At `a4409ed` the audit says **pass** with nothing open. Left: full check, point at `main` after #77, green CI, merge. |
+| The Cat Did It in Kotlin | `claude/pensive-maxwell-ko358x-cat`, on top of the games branch | Levels, moving and the test that explores every piece are written (`domain/level`, `domain/run/Escape*`, `CatMoves`, `CatHits`, `Chaser`). The screens still use the old run (`RoofRun`, `RoofBuilder`, `Phrases`, `Conductor`, missions). Next: new board and level picker, save, shop, then delete the old run. |
 | Cat level, music loops, helper scripts | this branch, folder `handoff/` | Reference material, not app code. |
 
 Tester version now out: **4.0.42**.
@@ -25,9 +26,7 @@ Tester version now out: **4.0.42**.
 2. **Finish Sock Match and Button Box, then merge both.** The owner said yes to merging them once
    the audit and all checks pass.
    - Point the games pull request at `main` after #77 is merged, and update it from `main`.
-   - Add short `[Unreleased]` notes to `CHANGELOG.md` (500 characters in total).
-   - Run the audit in `ai/SKILLS_AUDIT.md` on the final diff. Fix everything it calls blocking or
-     should-fix, then run it again.
+   - The changelog notes and the audit are done. A change after `a4409ed` needs a short new audit.
    - Run the full check (below), wait for green CI on the exact commit, merge.
 3. **Button Box: Odile's workroom** opens after the shop's 12 things: a big table, half-made
    costumes, a wall of thread, something odd in the wardrobe. Same way of working as the shop:
@@ -69,7 +68,8 @@ that every piece can be done; `node check.js` plays whole levels.
 - Fish buy looks and small upgrades.
 - What hurts has one look and a "!" sign. Power-ups are in a blue bubble, fish are gold.
 - Numbers to copy: `FEEL` in `run.js`, the pieces in `levels.js`. `handoff/cat/more.py` draws the new
-  poses and belongs in `tools/pixels/cat.py`. Turn `check.js` into a Kotlin test.
+  poses and belongs in `tools/pixels/cat.py`. `LevelTest` is
+  `check.js` in Kotlin. `handoff/cat/generate` holds the scripts that wrote the Kotlin pieces.
 
 ### Up the Stairs
 The owner finds it flat and wants a clone of Balatro's feel: cards slam down one by one, numbers climb
