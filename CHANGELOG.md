@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - How people pay you is now a list: several IBANs or numbers, anything you want to write, a name for each and your favourite on top.
+
+## [4.0.42] - 2026-12-28
+
 - Sock Match no longer plays the long winning tune, and stops the music, every time your line is empty.
 - Button Box only shows you a move when you tap the bulb.
 
