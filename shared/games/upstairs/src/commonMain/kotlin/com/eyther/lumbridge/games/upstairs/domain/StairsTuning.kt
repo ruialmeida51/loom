@@ -9,6 +9,7 @@ import com.eyther.lumbridge.games.upstairs.domain.model.HeroRulesDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ParcelDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ParcelKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ParcelSizeDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.RankDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RarityDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
@@ -28,6 +29,18 @@ object StairsTuning {
     const val HAND_SIZE = 8
     const val MOST_PICKED = 5
     const val TREAT_PLACES = 2
+
+    // For whoever has never played: queens and sevens, and three cards that go with nothing.
+    internal val FirstHand = listOf(
+        RankDomain.QUEEN to SuitDomain.WICK,
+        RankDomain.QUEEN to SuitDomain.PIP,
+        RankDomain.SEVEN to SuitDomain.MOSS,
+        RankDomain.SEVEN to SuitDomain.BRAM,
+        RankDomain.KING to SuitDomain.MOSS,
+        RankDomain.TEN to SuitDomain.BRAM,
+        RankDomain.FIVE to SuitDomain.PIP,
+        RankDomain.THREE to SuitDomain.WICK,
+    )
 
     // What a score has to reach on the first stair of each floor.
     private val FloorTargets = listOf(250, 650, 1_600, 4_000, 8_500, 15_000, 26_000, 38_000)

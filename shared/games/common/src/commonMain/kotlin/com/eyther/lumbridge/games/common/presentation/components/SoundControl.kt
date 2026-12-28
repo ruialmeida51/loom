@@ -11,42 +11,37 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.games.common.generated.resources.Res
-import com.eyther.lumbridge.games.common.generated.resources.all_sound_off
-import com.eyther.lumbridge.games.common.generated.resources.all_sound_on
-import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSoundSwitch
+import com.eyther.lumbridge.games.common.generated.resources.sound_settings
+import com.eyther.lumbridge.games.common.presentation.sound.LocalSoundSettings
 import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "game_sound"
 
-/** All that can be heard, off and on. It is the last thing in the top bar of every game. */
+/** Opens the volumes. It is the last thing in the top bar of every game. */
 @Composable
 fun SoundControl(modifier: Modifier = Modifier) {
-    val switch = LocalGameSoundSwitch.current
+    val settings = LocalSoundSettings.current
     FloatingControl(
         modifier = modifier.testTag(TAG),
-        label = soundLabel(on = switch.on),
-        onClick = switch.onTurned,
+        label = stringResource(Res.string.sound_settings),
+        onClick = settings.onOpen,
     ) {
-        SoundIcon(on = switch.on)
+        SoundIcon(on = settings.heard)
     }
 }
 
 /** [SoundControl] for the pages around a game, which have a toolbar. */
 @Composable
 internal fun SoundAction() {
-    val switch = LocalGameSoundSwitch.current
-    val label = soundLabel(on = switch.on)
+    val settings = LocalSoundSettings.current
+    val label = stringResource(Res.string.sound_settings)
     IconButton(
         modifier = Modifier.testTag(TAG).semantics { contentDescription = label },
-        onClick = switch.onTurned,
+        onClick = settings.onOpen,
     ) {
-        SoundIcon(on = switch.on)
+        SoundIcon(on = settings.heard)
     }
 }
-
-@Composable
-private fun soundLabel(on: Boolean): String =
-    stringResource(if (on) Res.string.all_sound_off else Res.string.all_sound_on)
 
 @Composable
 private fun SoundIcon(on: Boolean) = LoomIcon(

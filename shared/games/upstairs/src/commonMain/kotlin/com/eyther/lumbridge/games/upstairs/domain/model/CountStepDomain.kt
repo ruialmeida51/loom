@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.domain.model
 
+import com.eyther.lumbridge.games.upstairs.domain.counting.worth
 import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 
 /**
@@ -13,4 +14,7 @@ data class CountStepDomain(
     val gain: GainDomain,
     val points: WholeNumber,
     val multiplier: WholeNumber,
-)
+) {
+    // If the hand ended here.
+    val worth: WholeNumber get() = worth(points = points, multiplier = multiplier)
+}

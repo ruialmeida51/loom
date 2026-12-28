@@ -1,6 +1,5 @@
 <resources>
     <string name="decimal_mark">,</string>
     <string name="for_older">Para jogadores mais crescidos</string>
-    <string name="all_sound_off">Desligar todo o som</string>
-    <string name="all_sound_on">Ligar todo o som</string>
+    <string name="sound_settings">Som e música</string>
 </resources>

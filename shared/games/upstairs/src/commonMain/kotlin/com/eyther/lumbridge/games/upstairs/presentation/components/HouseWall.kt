@@ -19,7 +19,7 @@ private val WallShade = Brush.verticalGradient(
     colors = listOf(Color.Transparent, WallBottom.copy(alpha = SHADE)),
 )
 
-/** The wall behind everything: papered, and darker the further down it goes. */
+/** The wall behind every page but the played one: papered, and darker the further down it goes. */
 @Composable
 internal fun Modifier.houseWall(sprites: PixelSheet): Modifier = background(WallTop).drawBehind {
     val sprite = sprites["wall"]

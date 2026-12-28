@@ -1,4 +1,4 @@
-"""Makes the sounds and the music of the games from recordings that are free for any use (CC0).
+"""Makes the sounds of the games from recordings that are free for any use (CC0).
 
     python3 make.py <folder for the downloads>
 
@@ -30,15 +30,6 @@ SOURCES = {
     "steel": ("jingleSounds_Kenney.zip", "85-short-music-jingles, by Kenney"),
     "cat": ("cat_mewfood.wav", "cat-purr-meow"),
     "ends": ("ogg_cozy_puzzle_jingle_result.zip", "cozy-puzzle-jingle-result"),
-    "title": ("cozy_puzzle_title_bpm95_0.ogg", "cozy-puzzle-title"),
-    "first": ("cozy_puzzle_in-game_1_bpm118_0.ogg", "cozy-puzzle-in-game-1"),
-    "second": ("cozy_puzzle_in-game_2_bpm90_0.ogg", "cozy-puzzle-in-game-2"),
-    "third": ("cozy_puzzle_in-game_3_bpm108_0.ogg", "cozy-puzzle-in-game-3"),
-    "quest": ("16_bit.zip", "spooky-action-loop-hallow-quest"),
-    "lanterns": (
-        "lanterns_in_the_hollowed_forest_loop.flac",
-        "lanterns-in-the-hollowed-forest",
-    ),
 }
 
 # Sound: layers of (source, part of the file name, speed, how loud, filters of ffmpeg).
@@ -76,17 +67,6 @@ SOUNDS = {
     "lose": [("ends", "Failure (Jingle)", 1.0, 1.0, "")],
 }
 
-# Tune: the source, part of the file name, and how many seconds of it. A long one ends after a
-# whole number of bars, where its first half does.
-MUSIC = {
-    "calm": ("title", "title", 60.63),
-    "running": ("first", "in-game_1", 65.08),
-    "easy": ("second", "in-game_2", 64.0),
-    "merry": ("third", "in-game_3", 62.22),
-    "quest": ("quest", "Hallow Quest_2.ogg", 59.08),
-    "lanterns": ("lanterns", "lanterns", 38.4),
-}
-
 
 def fetch(downloads: Path, source: str) -> Path:
     name, _ = SOURCES[source]
@@ -103,7 +83,7 @@ def fetch(downloads: Path, source: str) -> Path:
 
 
 def find(downloads: Path, source: str, part: str) -> Path:
-    kinds = {".ogg", ".wav", ".flac"}
+    kinds = {".ogg", ".wav"}
     found = [
         file
         for file in sorted(fetch(downloads, source).rglob("*"))
@@ -148,26 +128,13 @@ def sound(downloads: Path, layers: list) -> np.ndarray:
 
 def main():
     downloads = Path(sys.argv[1])
-    for folder in ("sounds", "music"):
-        (FILES / folder).mkdir(parents=True, exist_ok=True)
+    (FILES / "sounds").mkdir(parents=True, exist_ok=True)
     for name, layers in SOUNDS.items():
         samples = (sound(downloads, layers) * 32767).astype("<i2")
         with wave.open(str(FILES / "sounds" / f"{name}.wav"), "wb") as file:
             file.setparams((1, 2, PER_SECOND, 0, "NONE", ""))
             file.writeframes(samples.tobytes())
         print(f"{name:10}{len(samples) / PER_SECOND:6.2f} s")
-    for name, (source, part, seconds) in MUSIC.items():
-        # The ends are soft, because a phone may leave a moment between them.
-        filters = (
-            f"atrim=0:{seconds},loudnorm=I=-20:TP=-2,aresample=44100,"
-            f"afade=t=in:d=0.05,afade=t=out:st={seconds - 0.5}:d=0.5"
-        )
-        target = FILES / "music" / f"{name}.m4a"
-        command = ["ffmpeg", "-y", "-v", "error", "-i", find(downloads, source, part)]
-        command += ["-map", "0:a", "-map_metadata", "-1", "-af", filters, "-ac", "1"]
-        command += ["-c:a", "aac", "-b:a", "56k", "-movflags", "+faststart", target]
-        subprocess.run(command, check=True)
-        print(f"{name:10}{target.stat().st_size // 1024:5} KB")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,20 @@ class WholeNumber private constructor(private val parts: IntArray) : Comparable<
 
     operator fun plus(other: Int): WholeNumber = this + wholeNumber(other)
 
+    /** Never less than nothing. */
+    operator fun minus(other: WholeNumber): WholeNumber {
+        if (other >= this) return Zero
+        val rest = parts.copyOf()
+        for (place in rest.indices) {
+            rest[place] -= other.part(place)
+            if (rest[place] < 0) {
+                rest[place] += BASE
+                rest[place + 1]--
+            }
+        }
+        return of(rest)
+    }
+
     operator fun times(other: WholeNumber): WholeNumber {
         val product = IntArray(parts.size + other.parts.size)
         for (place in parts.indices) {

@@ -24,7 +24,14 @@ Built in `shared/games/upstairs`. Poker hands against a house that is slightly w
 Name it in `CharmDomain`, say what it does in `CharmCatalogue`, give it words in both languages, a drawing in `tools/pixels/belongings.py`, and a row in `CharmsTest`, which fails for a charm without one. Its text takes its numbers from the catalogue.
 
 ## On the board
-A first climb shows which cards go together and says one thing at a time. Holding a card says what it is, a tap on a charm or a treat does too. Charms are dragged into another order, or moved with the two buttons on their sheet. The hands page is always one tap away, with the deck and what is left of it. A tap skips the counting. A screen reader hears every card, whether it is picked, what the hand is worth, and what it came to.
+Counting a hand is the show. `CountingGlance` goes through its moments one by one (`CountingBeat`): the cards land, each step is counted a little faster than the last, everything holds its breath, the total slams down, flies into whoever guards the stair and hits. `StairsHostViewModel` keeps the time, so every number on the screen belongs to the same moment.
+
+- `StairsStage` is all that flies about: scraps, words, rings, splinters, the score on its way, the shaking and the heat. It takes frames only while something moves, and `StageEffects` tells it what a moment looks like. `Modifier.stagePlace` tells it where things are.
+- Fire starts behind the numbers, and the wall turns red, once a hand takes a good part of what is left.
+- Guards say something when they are met, when it hurts and when they are beaten (`text/GuardLines.kt`), and then they break into pieces.
+- The first tap on a hand being counted jumps to its total, the second puts it away.
+
+The very first hand holds two pairs (`StairsTuning.FirstHand`), and the climb shows which cards go together and says one thing at a time. Holding a card says what it is, a tap on a charm or a treat does too. Charms are dragged into another order, or moved with the two buttons on their sheet. The hands page is always one tap away, with the deck and what is left of it. A screen reader hears every card, whether it is picked, what the hand is worth, and what it came to.
 
 ## What the bots do
 The careless one plays the best hand it sees and buys at random. Half its climbs get past stair 6 or 7, and it practically never reaches the top. A sensible one swaps for something better and buys what adds up: 42% of climbs won. A strong one tries every charm on a few hands before buying it, and keeps enough buttons for the interest: 56%. A won climb takes about 41 hands, which is 10 to 15 minutes. All of that is without any trouble.

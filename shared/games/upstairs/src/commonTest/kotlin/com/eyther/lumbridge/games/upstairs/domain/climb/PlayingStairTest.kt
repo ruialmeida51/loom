@@ -3,12 +3,14 @@ package com.eyther.lumbridge.games.upstairs.domain.climb
 import com.eyther.lumbridge.games.upstairs.domain.StairsTuning
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
 import com.eyther.lumbridge.games.upstairs.domain.dealtClimb
+import com.eyther.lumbridge.games.upstairs.domain.model.CardDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmOfferDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandKindDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HeroDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain
+import com.eyther.lumbridge.games.upstairs.domain.model.StairsHintDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsPageDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.StairsRecordDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
@@ -165,4 +167,29 @@ class PlayingStairTest {
     }
 
     private fun ClimbDomain.on(rule: RuleDomain): ClimbDomain = under(rule).startStair()
+
+    @Test
+    fun theVeryFirstHandHoldsTwoPairs() {
+        val dealt = (1..20).map { seed -> firstHand(record = StairsRecordDomain(), seed = seed) }
+
+        assertTrue(dealt.all { pairsIn(it) == 2 })
+    }
+
+    @Test
+    fun laterHandsAreLeftToLuck() {
+        val record = StairsRecordDomain(hints = setOf(StairsHintDomain.PICK))
+        val dealt = (1..20).map { seed -> firstHand(record = record, seed = seed) }
+
+        assertTrue(dealt.map(::pairsIn).distinct().size > 1)
+    }
+
+    private fun firstHand(record: StairsRecordDomain, seed: Int): List<CardDomain> {
+        val climb = newClimb(hero = HeroDomain.MOSS, seed = seed)
+        val stairs = StairsClimb(record = record, climb = climb)
+        stairs.onStarted()
+        return stairs.climb.hand.map { id -> stairs.climb.deck.first { it.id == id } }
+    }
+
+    private fun pairsIn(hand: List<CardDomain>): Int =
+        hand.groupingBy { it.rank }.eachCount().count { (_, count) -> count == 2 }
 }

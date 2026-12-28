@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Up the Stairs hits harder: cards slam down, good hands catch fire and the guards talk back.
+- The games have new music that grows with the action, with a volume for music and one for effects.
+
 ## [4.0.45] - 2026-12-28
 
 - Fill the Button Box shop and a workroom opens behind it.

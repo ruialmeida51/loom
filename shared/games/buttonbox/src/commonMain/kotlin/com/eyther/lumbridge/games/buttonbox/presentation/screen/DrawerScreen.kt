@@ -40,10 +40,12 @@ import com.eyther.lumbridge.games.buttonbox.presentation.components.RanOutCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.rememberBoxSprites
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxState
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.GameTune
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import kotlin.math.max
@@ -71,6 +73,11 @@ fun DrawerScreen(
     )
 }
 
+// The same tune as at the launderette, a little slower.
+private const val PACE = 0.94f
+private const val CALM = 0.4f
+private const val TENSE_FROM = 8
+
 private val BoxArea = PlayArea(top = -14f, bottom = 432f)
 private val StatusHeight = 108.dp
 private val MaxWidth = 480.dp
@@ -90,6 +97,7 @@ private fun DrawerInnerScreen(
     val round = state.round
     // Until the right box is out, the other one may still be there from before.
     if (round == null || sprites == null || (round.drawer == null) != bottomless) return
+    GameTune(music = GameMusicDomain.WEDNESDAY, pace = PACE, intensity = round.intensity)
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val scene = rememberBoxScene(
         deal = state.deal,
@@ -152,6 +160,14 @@ private fun DrawerInnerScreen(
         }
     }
 }
+
+// It opens up over the last few swaps.
+private val BoxRoundDomain.intensity: Float
+    get() {
+        val left = swapsLeft ?: return CALM
+        if (finished) return CALM
+        return CALM + (1 - CALM) * (TENSE_FROM - left).coerceAtLeast(0) / TENSE_FROM
+    }
 
 @Composable
 private fun rememberBoxScene(

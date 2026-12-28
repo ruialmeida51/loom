@@ -14,7 +14,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -53,28 +52,6 @@ class GamesUiTest {
             capture("games-high-scores")
             onNodeWithTag("high_scores").performScrollToNode(hasText("12 levels"))
             capture("games-high-scores-end")
-        }
-
-    @Test
-    fun soundAndMusicAreTurnedOffAndStayOff() =
-        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            openGames(theme = "DARK")
-            capture("games-sound-dark")
-            onNodeWithContentDescription("Turn sound off").performClick()
-            onNodeWithContentDescription("Turn music off").performClick()
-            waitUntil(timeoutMillis = 10_000) {
-                onAllNodesWithContentDescription("Turn sound on")
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
-            onNodeWithContentDescription("Turn music on").assertIsDisplayed()
-            capture("games-silent-dark")
-            onNodeWithTag("open_quiet_colours").performClick()
-            awaitTag("open_current_picture")
-            onNodeWithContentDescription("Back").performClick()
-            awaitTag("open_quiet_colours")
-            onNodeWithContentDescription("Turn music on").assertIsDisplayed().performClick()
-            onNodeWithContentDescription("Turn sound on").assertIsDisplayed().performClick()
         }
 
     @Test
@@ -496,7 +473,9 @@ class GamesUiTest {
             waitForIdle()
             mainClock.autoAdvance = false
             onNodeWithTag("stairs_play").performClick()
-            passTime(2_300)
+            passTime(190)
+            capture("games-stairs-landing")
+            passTime(2_110)
             capture("games-stairs-counting")
             onNodeWithTag("stairs_counting").performClick()
             passTime(350)

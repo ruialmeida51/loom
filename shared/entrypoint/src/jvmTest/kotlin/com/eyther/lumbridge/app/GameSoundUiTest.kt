@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -14,14 +15,13 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -46,7 +46,7 @@ class GameSoundUiTest {
     @BeforeTest
     @AfterTest
     fun soundAndMusicAreOn() {
-        for (key in listOf("sound", "music")) PlatformStorage.put(key = keyOf(key), value = null)
+        for (key in listOf("sound", "music", "volumes")) PlatformStorage.put(key = keyOf(key), value = null)
     }
 
     @Test
@@ -71,30 +71,36 @@ class GameSoundUiTest {
     fun theSwitchFitsInUpTheStairs() = fits(Game.UP_THE_STAIRS)
 
     @Test
-    fun theSwitchInAGameAndTheTwoOnTheGamesPageAgree() =
+    fun theVolumesInAGameAreThoseOfTheGamesPage() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             openGames()
-            onNodeWithTag("games_music").performClick()
-            onNodeWithTag("open_quiet_colours").performClick()
-            awaitTag("open_current_picture")
-            onNodeWithTag("game_sound").performClick()
-            awaitLabel("Turn all sound on")
-            capture("games-front-muted")
-            onNodeWithContentDescription("Back").performClick()
-            awaitTag("games_sound")
-            onNodeWithTag("game_sound").assertDoesNotExist()
-            onNodeWithContentDescription("Turn sound on").assertIsDisplayed()
-            onNodeWithContentDescription("Turn music on").assertIsDisplayed()
+            sound().performClick()
+            awaitTag("music_volume")
+            onNodeWithTag("music_volume")
+                .performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+            capture("games-volumes")
+            closeSheet()
 
-            // The music was off before, so only the noises come back.
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("open_current_picture")
-            onNodeWithTag("game_sound").performClick()
-            awaitLabel("Turn all sound off")
-            onNodeWithContentDescription("Back").performClick()
-            awaitTag("games_sound")
-            onNodeWithContentDescription("Turn sound off").assertIsDisplayed()
-            onNodeWithContentDescription("Turn music on").assertIsDisplayed()
+            sound().performClick()
+            awaitTag("music_volume")
+            assertEquals(0f, progressOf("music_volume"))
+            assertTrue(progressOf("effects_volume") > 0f)
+        }
+
+    // Nothing may happen behind the volumes that somebody would want to see.
+    @Test
+    fun theNightWaitsWhileTheVolumesAreOpen() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            openGames()
+            play(Game.DUST_STORM)
+            sound().performClick()
+            awaitTag("music_volume")
+            waitForIdle()
+            val before = board(Game.DUST_STORM)
+            mainClock.advanceTimeBy(2_000)
+            assertTrue(before.contentEquals(board(Game.DUST_STORM)), "The night went on")
         }
 
     private fun fits(game: Game) {
@@ -119,21 +125,20 @@ class GameSoundUiTest {
                 capture("games-sound-${game.name.lowercase()}-${shape.name.lowercase()}")
                 checkTopBar(where = "$game $shape")
 
-                val portuguese = shape.language == "pt-PT"
                 sound().assertContentDescriptionEquals(
-                    if (portuguese) "Desligar todo o som" else "Turn all sound off",
+                    if (shape.language == "pt-PT") "Som e música" else "Sound and music",
                 )
                 val heard = sound().captureToImage().toPixelMap().buffer
                 sound().performClick()
-                awaitLabel(if (portuguese) "Ligar todo o som" else "Turn all sound on")
+                awaitTag("sound_on")
+                capture("games-volumes-${game.name.lowercase()}-${shape.name.lowercase()}")
+                onNodeWithTag("sound_on").performClick()
+                closeSheet()
                 // The board may be resting; the picture on the button has to change all the same.
                 val muted = sound().captureToImage().toPixelMap().buffer
                 assertFalse(heard.contentEquals(muted), "$game $shape: the icon stays")
-                assertEquals("muted", PlatformStorage.get(keyOf("sound")))
-                assertEquals("muted", PlatformStorage.get(keyOf("music")))
-                sound().performClick()
-                awaitLabel(if (portuguese) "Desligar todo o som" else "Turn all sound off")
-                assertEquals(null, PlatformStorage.get(keyOf("music")))
+                val saved = checkNotNull(PlatformStorage.get(keyOf("volumes")))
+                assertTrue("\"on\":false" in saved, saved)
             }
         } finally {
             Locale.setDefault(original)
@@ -212,10 +217,21 @@ class GameSoundUiTest {
             onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
 
-    private fun SkikoComposeUiTest.awaitLabel(label: String) =
+    private fun SkikoComposeUiTest.closeSheet() {
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+            .performSemanticsAction(SemanticsActions.Dismiss)
         waitUntil(timeoutMillis = 10_000) {
-            onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithTag("modal_sheet").fetchSemanticsNodes().isEmpty()
         }
+    }
+
+    private fun SkikoComposeUiTest.progressOf(tag: String): Float =
+        onNodeWithTag(tag).fetchSemanticsNode()
+            .config[SemanticsProperties.ProgressBarRangeInfo]
+            .current
+
+    private fun SkikoComposeUiTest.board(game: Game): IntArray =
+        onNodeWithTag(game.board).captureToImage().toPixelMap().buffer
 
     private enum class Shape(
         val width: Float,

@@ -7,8 +7,4 @@ abstract class GamesOverviewHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<GamesOverviewHostState>
 
     abstract fun onRefresh()
-
-    abstract fun onSoundTurned()
-
-    abstract fun onMusicTurned()
 }

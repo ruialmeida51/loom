@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,7 +33,6 @@ import com.eyther.lumbridge.games.upstairs.presentation.text.ruleDoes
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 import org.jetbrains.compose.resources.stringResource
 
-private val GuardMargin = 52.dp
 private val LowestForTwo = 100.dp
 
 /** The half of the board that says how the stair is going. */
@@ -42,18 +40,12 @@ private val LowestForTwo = 100.dp
 internal fun StairPart(
     climb: ClimbDomain,
     counting: CountingGlance?,
-    hurt: Float,
     sprites: PixelSheet,
     actions: ClimbActions,
     onOpened: (opened: Opened) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val stair = climb.here
-    val score = if (hurt > 0 && counting != null) {
-        climb.score + counting.counted.score
-    } else {
-        climb.score
-    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,13 +68,12 @@ internal fun StairPart(
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // Beside each other where two of them under each other would not fit.
             val low = maxHeight < LowestForTwo
-            GuardPicture(
-                modifier = Modifier.fillMaxSize().padding(horizontal = GuardMargin),
-                stair = stair,
-                hurt = hurt,
+            StairGuard(
+                modifier = Modifier.fillMaxSize(),
+                climb = climb,
+                counting = counting,
                 sprites = sprites,
             )
-            ScoreBurst(modifier = Modifier.fillMaxSize(), part = hurt)
             Two(modifier = Modifier.align(Alignment.TopStart), beside = low) {
                 HandsButton { onOpened(Opened.Hands) }
                 FloatingControl(
@@ -114,7 +105,7 @@ internal fun StairPart(
                 textAlign = TextAlign.Center,
             )
         }
-        TargetBar(score = score, target = stair.target)
+        LifeBar(climb = climb, counting = counting)
     }
 }
 

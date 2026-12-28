@@ -22,12 +22,11 @@ private val Fire = listOf(
 
 /** Fire behind a number that is worth it. @param strength from 0, which is none, to 1. */
 @Composable
-internal fun Flames(strength: Float, modifier: Modifier = Modifier) {
-    if (strength <= 0f) return
+internal fun Flames(strength: () -> Float, modifier: Modifier = Modifier) {
     val seconds by rememberDriftSeconds()
     Canvas(modifier) {
         val dot = DOT * density
-        val rows = size.height / dot * strength
+        val rows = size.height / dot * strength()
         val columns = (size.width / dot).toInt()
         val turn = (seconds * PER_SECOND).toInt()
         for (column in 0 until columns) {

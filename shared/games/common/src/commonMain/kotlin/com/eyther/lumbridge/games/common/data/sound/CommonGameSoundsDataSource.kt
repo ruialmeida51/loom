@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.common.data.sound
 
-import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameSoundsDataSource
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.domain.sound.SoundScale
@@ -13,24 +12,18 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 
-private const val KEY = "sound"
 private const val PER_SECOND = 22_050
 
 // A crowd hitting a crowd would otherwise be one long noise.
 private val Apart = 55.milliseconds
 
 class CommonGameSoundsDataSource(
-    gameSaveDataSource: GameSaveDataSource,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : GameSoundsDataSource {
-    private val switch = SavedSwitch(key = KEY, gameSaveDataSource = gameSaveDataSource)
     private val played = mutableMapOf<GameSoundDomain, TimeSource.Monotonic.ValueTimeMark>()
     private var player: SoundPlayer? = null
 
-    override val on = switch.on
-
     override suspend fun run() = withContext(dispatcher) {
-        switch.load()
         val current = SoundPlayer()
         player = current
         try {
@@ -52,14 +45,7 @@ class CommonGameSoundsDataSource(
         }
     }
 
-    override suspend fun turn(on: Boolean) = switch.turn(on = on)
-
-    override suspend fun mute() = switch.mute()
-
-    override suspend fun unmute(): Boolean = switch.unmute()
-
     override fun play(sound: GameSoundDomain, step: Int, volume: Float) {
-        if (!on.value) return
         val before = played[sound]
         if (before != null && before.elapsedNow() < Apart) return
         played[sound] = TimeSource.Monotonic.markNow()

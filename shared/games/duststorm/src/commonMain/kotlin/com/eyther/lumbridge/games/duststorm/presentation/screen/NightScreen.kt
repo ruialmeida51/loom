@@ -19,12 +19,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.GameTune
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameMusic
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.model.StormNightDomain
+import com.eyther.lumbridge.games.duststorm.domain.model.StormRoomDomain
 import com.eyther.lumbridge.games.duststorm.domain.model.StormSaveDomain
 import com.eyther.lumbridge.games.duststorm.domain.night.StormNight
 import com.eyther.lumbridge.games.duststorm.domain.night.StormPage
@@ -85,6 +89,15 @@ fun NightScreen(
     )
 }
 
+// Every room plays it at a speed of its own.
+private val StormRoomDomain.pace: Float
+    get() = when (this) {
+        StormRoomDomain.LIVING_ROOM -> 1f
+        StormRoomDomain.KITCHEN -> 1.06f
+        StormRoomDomain.ATTIC -> 0.89f
+        StormRoomDomain.GARDEN -> 0.94f
+    }
+
 // The hero is in the middle, with this much of the room above and below for certain.
 private val NightArea = PlayArea(top = -330f, bottom = 330f)
 
@@ -94,6 +107,7 @@ private fun NightInnerScreen(state: StormState, sprites: PixelSheet?, actions: N
     val tonight = state.tonight
     val save = state.save
     if (night == null || tonight == null || save == null || sprites == null) return
+    GameTune(music = GameMusicDomain.URBANIA, pace = night.progress.room.pace)
     val walking = state.page == StormPage.Walking && !state.paused
     val scene = rememberStormScene(
         night = night,
@@ -216,6 +230,7 @@ private fun rememberStormScene(
 ): StormScene {
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
+    val music = LocalGameMusic.current
     val currentPlayed by rememberUpdatedState(onPlayed)
     val lessons = mapOf(
         StormLesson.WALK to stringResource(Res.string.how_to_walk),
@@ -230,6 +245,7 @@ private fun rememberStormScene(
             lessons = lessons,
             letters = letters,
             sounds = sounds,
+            music = music,
             onPlayed = { seconds, way -> currentPlayed(seconds, way) },
             sprites = sprites,
         )

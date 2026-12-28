@@ -11,11 +11,13 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.presentation.components.FloatingAction
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
 import com.eyther.lumbridge.games.common.presentation.components.GameHud
 import com.eyther.lumbridge.games.common.presentation.components.GameNote
 import com.eyther.lumbridge.games.common.presentation.components.GameTable
+import com.eyther.lumbridge.games.common.presentation.sound.GameTune
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.text.gameNumber
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
@@ -35,6 +37,8 @@ import com.eyther.lumbridge.games.sockmatch.presentation.text.text
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchHostViewModelContract
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockMatchState
 import org.jetbrains.compose.resources.stringResource
+
+private const val CALM = 0.4f
 
 @Composable
 fun WashScreen(
@@ -74,6 +78,7 @@ private fun WashInnerScreen(
 ) {
     val wash = state.wash
     if (wash == null || sprites == null) return
+    GameTune(music = GameMusicDomain.WEDNESDAY, intensity = wash.intensity)
     GameTable(
         board = { margins ->
             WashBoard(
@@ -105,6 +110,10 @@ private fun WashInnerScreen(
         wash.lost -> LineFellCard(onTryAgain = onNext, onLeave = onLeave)
     }
 }
+
+// A long line can go wrong in one tap. The rest is only washing.
+private val WashDomain.intensity: Float
+    get() = if (limited) CALM + (1 - CALM) * line.size / pegs else CALM
 
 @Composable
 private fun WashHud(wash: WashDomain, onUndo: () -> Unit, onLeave: () -> Unit) {

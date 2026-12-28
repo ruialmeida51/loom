@@ -4,15 +4,13 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.games.common.data.local.LocalGameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
-import com.eyther.lumbridge.games.common.domain.usecase.GetMusicOnStreamUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeGameVolumesUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeMusicIntensityUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.GetGameVolumesStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesOverviewHostViewModel
@@ -41,21 +39,21 @@ class GamesModule {
 
     @KoinViewModel(binds = [GamesHostViewModelContract::class])
     fun provideGamesHostViewModel(
-        getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
-        getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
-        turnAllSoundUseCase: TurnAllSoundUseCase,
+        getGameVolumesStreamUseCase: GetGameVolumesStreamUseCase,
+        changeGameVolumesUseCase: ChangeGameVolumesUseCase,
         playSoundUseCase: PlaySoundUseCase,
         playMusicUseCase: PlayMusicUseCase,
+        changeMusicIntensityUseCase: ChangeMusicIntensityUseCase,
         runSoundsUseCase: RunSoundsUseCase,
         sendBestsUseCase: SendBestsUseCase,
         logManager: LogManager,
     ): GamesHostViewModelContract =
         GamesHostViewModel(
-            getSoundOnStreamUseCase = getSoundOnStreamUseCase,
-            getMusicOnStreamUseCase = getMusicOnStreamUseCase,
-            turnAllSoundUseCase = turnAllSoundUseCase,
+            getGameVolumesStreamUseCase = getGameVolumesStreamUseCase,
+            changeGameVolumesUseCase = changeGameVolumesUseCase,
             playSoundUseCase = playSoundUseCase,
             playMusicUseCase = playMusicUseCase,
+            changeMusicIntensityUseCase = changeMusicIntensityUseCase,
             runSoundsUseCase = runSoundsUseCase,
             sendBestsUseCase = sendBestsUseCase,
             logManager = logManager,
@@ -64,18 +62,10 @@ class GamesModule {
     @KoinViewModel(binds = [GamesOverviewHostViewModelContract::class])
     fun provideGamesOverviewHostViewModel(
         getHighScoresStreamUseCase: GetHighScoresStreamUseCase,
-        getSoundOnStreamUseCase: GetSoundOnStreamUseCase,
-        turnSoundUseCase: TurnSoundUseCase,
-        getMusicOnStreamUseCase: GetMusicOnStreamUseCase,
-        turnMusicUseCase: TurnMusicUseCase,
         logManager: LogManager,
     ): GamesOverviewHostViewModelContract =
         GamesOverviewHostViewModel(
             getHighScoresStreamUseCase = getHighScoresStreamUseCase,
-            getSoundOnStreamUseCase = getSoundOnStreamUseCase,
-            turnSoundUseCase = turnSoundUseCase,
-            getMusicOnStreamUseCase = getMusicOnStreamUseCase,
-            turnMusicUseCase = turnMusicUseCase,
             logManager = logManager,
         )
 }

@@ -13,8 +13,12 @@ import com.eyther.lumbridge.games.upstairs.domain.model.SuitDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.TreatDomain
 import com.eyther.lumbridge.games.upstairs.domain.number.WholeNumber
 
-/** Shuffles everything and deals the first hand of the stair the climb is on. */
-internal fun ClimbDomain.startStair(): ClimbDomain {
+/**
+ * Shuffles everything and deals the first hand of the stair the climb is on.
+ *
+ * @param isFirstHand it is anybody's very first hand, so there is something good in it.
+ */
+internal fun ClimbDomain.startStair(isFirstHand: Boolean = false): ClimbDomain {
     val dice = dice(seed = seed, chance = Chance.CARDS, stair = stair)
     val extra = waiting.count { it == ShortcutDomain.MORE_CARDS } * StairsTuning.SHORTCUT_CARDS
     return copy(
@@ -22,7 +26,7 @@ internal fun ClimbDomain.startStair(): ClimbDomain {
         hands = if (rule == RuleDomain.TWO_HANDS) StairsTuning.FEWER_HANDS else handsAStair,
         swaps = if (rule == RuleDomain.NO_SWAPS) 0 else swapsAStair,
         hand = emptyList(),
-        pile = dice.shuffle(deck.map { it.id }),
+        pile = if (isFirstHand) pile(dice).withFirstHand(deck) else pile(dice),
         playedHere = emptyList(),
         napping = emptyList(),
         ignored = null,
@@ -30,6 +34,16 @@ internal fun ClimbDomain.startStair(): ClimbDomain {
         waiting = waiting - setOf(ShortcutDomain.MORE_CARDS),
         page = StairsPageDomain.Playing,
     ).withTreats(treatsBrought()).unsettled().drawn()
+}
+
+private fun ClimbDomain.pile(dice: Dice): List<Int> = dice.shuffle(deck.map { it.id })
+
+// Two pairs that somebody finds, and nothing better.
+private fun List<Int>.withFirstHand(deck: List<CardDomain>): List<Int> {
+    val first = StairsTuning.FirstHand.mapNotNull { (rank, suit) ->
+        deck.find { it.rank == rank && it.suit == suit }?.id
+    }
+    return first + (this - first.toSet())
 }
 
 /** Deals a hand that a treat out of a parcel can be used on. */

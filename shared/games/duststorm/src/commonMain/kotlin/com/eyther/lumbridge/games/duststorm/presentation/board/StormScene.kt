@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.Confetti
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
+import com.eyther.lumbridge.games.common.presentation.sound.GameMusic
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.duststorm.domain.night.StormEffect
@@ -36,6 +37,8 @@ private const val BOSS_JOLT = 12f
 private const val WHOOSH_JOLT = 8f
 // The biggest jolt there is: the room is drawn this far past the edges, so that none shows.
 private const val MARGIN = BOSS_JOLT
+private const val CALM = 0.2f
+private const val CROWD = 0.6f
 private const val LESSON_UP = 130f
 private val BoxColours = listOf(Color(0xFFA8704A), Color(0xFFD89A64), Color(0xFF6B4A3A))
 private val StickPlace = Offset(x = 195f, y = 210f)
@@ -54,6 +57,7 @@ internal class StormScene(
     private val lessons: Map<StormLesson, String>,
     private val letters: BoardLetters,
     private val sounds: GameSounds,
+    private val music: GameMusic,
     private val onPlayed: (seconds: Float, way: StormWay?) -> Unit,
     sprites: PixelSheet,
 ) : GameScene {
@@ -87,6 +91,7 @@ internal class StormScene(
         words.onFrame(seconds)
         fallen.onFrame(seconds)
         jolt.onFrame(seconds)
+        music.changeIntensity(intensity())
         guide.onFrame(
             seconds = seconds,
             walks = night.walking != StormWay.Still,
@@ -101,6 +106,12 @@ internal class StormScene(
         drawFlashes(area)
         drawStick()
         drawLesson()
+    }
+
+    // A boss opens the music up, and so does a crowd, but not all the way.
+    private fun intensity(): Float = when {
+        night.foes.any { it.boss != null } -> 1f
+        else -> CALM + CROWD * (night.foes.size / BUSY.toFloat()).coerceAtMost(1f)
     }
 
     private fun DrawScope.drawNight(area: Rect) {

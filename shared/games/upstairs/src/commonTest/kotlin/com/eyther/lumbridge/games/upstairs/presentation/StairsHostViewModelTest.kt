@@ -20,6 +20,7 @@ import com.eyther.lumbridge.games.upstairs.domain.usecase.SaveStairsUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartClimbUseCase
 import com.eyther.lumbridge.games.upstairs.domain.usecase.StartDailyClimbUseCase
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.StairsHostViewModel
+import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingBeat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -51,15 +52,30 @@ class StairsHostViewModelTest {
         assertNotNull(state().glance)
 
         viewModel.onPlayed()
-        assertEquals(0, state().counting?.shown)
+        assertEquals(0, state().counting?.landed)
         viewModel.advance(1f)
-        assertEquals(1, state().counting?.shown)
+        assertEquals(1, state().counting?.landed)
         viewModel.onCountingSkipped()
         assertEquals(true, state().counting?.isTotalled)
         viewModel.onCountingSkipped()
         assertNull(state().counting)
         assertEquals(4, state().climb?.hands)
         assertTrue(state().suggested.isEmpty())
+    }
+
+    @Test
+    fun everyMomentOfAHandIsSeenInOrder() = climbing { viewModel ->
+        viewModel.state.value.suggested.forEach(viewModel::onCardPicked)
+        viewModel.onPlayed()
+
+        val seen = generateSequence {
+            viewModel.state.value.counting?.also { viewModel.advance(9f) }
+        }
+            .toList()
+        assertEquals(CountingBeat.entries, seen.map { it.beat }.distinct())
+        assertEquals(seen.first().counted.cards.size, seen.last().landed)
+        assertEquals(seen.first().counted.steps.size, seen.last().shown)
+        assertEquals(4, viewModel.state.value.climb?.hands)
     }
 
     @Test
