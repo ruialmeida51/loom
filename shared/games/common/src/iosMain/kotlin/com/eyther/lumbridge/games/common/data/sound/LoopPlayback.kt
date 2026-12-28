@@ -57,7 +57,7 @@ internal class LoopPlayback(private val loop: AVAudioPCMBuffer, pace: Float) {
             changes?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
             changes = null
         }
-        // Not under the lock: the engine may wait for somebody who waits for it.
+        // Not under the lock: the engine may wait for a notification that waits for the lock.
         engine.stop()
     }
 
