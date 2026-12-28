@@ -76,18 +76,13 @@ internal fun HeldCards(
     val aside by animateFloatAsState(if (played.isEmpty()) 0f else 1f)
     BoxWithConstraints(modifier.fillMaxWidth().testTag("stairs_hand")) {
         val width = (maxWidth / 5.2f).coerceIn(SmallestCard, LargestCard)
-        val fan = remember(cards.size, maxWidth, width) {
-            HandFan(
-                count = cards.size,
-                width = maxWidth.value,
-                cardWidth = width.value,
-                cardHeight = cardHeight(width).value,
-            )
-        }
+        val fan = rememberFan(count = cards.size, width = maxWidth, cardWidth = width)
+        // As high as with every card in it, so that nothing above it moves when some are played.
+        val whole = rememberFan(count = climb.hand.size, width = maxWidth, cardWidth = width)
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(fan.height.dp)
+                .height(whole.height.dp)
                 .graphicsLayer {
                     translationY = aside * ASIDE * density
                     alpha = 1 - aside * DIM
@@ -113,6 +108,17 @@ internal fun HeldCards(
         }
     }
 }
+
+@Composable
+private fun rememberFan(count: Int, width: Dp, cardWidth: Dp): HandFan =
+    remember(count, width, cardWidth) {
+        HandFan(
+            count = count,
+            width = width.value,
+            cardWidth = cardWidth.value,
+            cardHeight = cardHeight(cardWidth).value,
+        )
+    }
 
 @Composable
 private fun HeldCard(
