@@ -93,13 +93,13 @@ def find_roughly(samples: np.ndarray, shortest: int, longest: int) -> tuple:
         together = together[window - 1 : count - lag]
         starts = len(together)
         alike = together / np.sqrt(energy[:starts] * energy[lag : lag + starts] + 1e-9)
-        # Not in the last second, where there would be nothing left to mix the join with.
-        start = int(np.argmax(alike[: max(1, starts - int(rate))]))
-        value = alike[start] + WORTH_OF_A_SECOND * lag / rate
+        # Not in the last second, where most tunes only fade away.
+        at = int(np.argmax(alike[: max(1, starts - int(rate))]))
+        value = alike[at] + WORTH_OF_A_SECOND * lag / rate
         if value > best[0]:
-            best = (value, start, lag)
-    _, start, lag = best
-    start = (start + window // 2) * HOP
+            best = (value, at, lag)
+    _, at, lag = best
+    start = (at + window // 2) * HOP
     return start, start + lag * HOP
 
 

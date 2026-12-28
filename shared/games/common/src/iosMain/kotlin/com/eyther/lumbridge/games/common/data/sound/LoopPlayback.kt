@@ -47,14 +47,17 @@ internal class LoopPlayback(private val loop: AVAudioPCMBuffer, pace: Float) {
         begin()
     }
 
-    fun turnTo(volume: Float, highest: Float) = guarded {
+    fun turnTo(volume: Float, highest: Float) {
         engine.mainMixerNode.outputVolume = volume
         band.frequency = highest
     }
 
-    fun stop() = guarded {
-        changes?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
-        changes = null
+    fun stop() {
+        guarded {
+            changes?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
+            changes = null
+        }
+        // Not under the lock: the engine may wait for somebody who waits for it.
         engine.stop()
     }
 

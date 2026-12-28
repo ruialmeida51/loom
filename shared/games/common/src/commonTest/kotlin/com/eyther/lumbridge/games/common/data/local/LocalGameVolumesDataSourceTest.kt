@@ -33,6 +33,10 @@ class LocalGameVolumesDataSourceTest {
         saves.saved["music"] = "muted"
         saves.saved["sound"] = "muted"
         assertEquals(GameVolumesDomain(on = false), loaded())
+
+        // Or somebody had already brought back the music alone.
+        saves.saved.remove("music")
+        assertEquals(GameVolumesDomain(effects = 0f), loaded())
     }
 
     @Test
