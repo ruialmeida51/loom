@@ -41,6 +41,7 @@ import com.eyther.lumbridge.features.expenses.domain.usecase.SaveExpenseUseCase
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.people_left
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_no_total
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_refund
 import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
@@ -48,6 +49,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.ExpenseSplitSelectionSerializer
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.draft.PayingDraft
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
+import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemDomain
 import com.eyther.lumbridge.features.receipts.domain.model.ReceiptDomain
 import com.eyther.lumbridge.features.receipts.domain.usecase.FindBoughtItemsUseCase
 import com.eyther.lumbridge.features.receipts.domain.usecase.ReadReceiptUseCase
@@ -157,6 +159,9 @@ class ExpenseFormScreenViewModel(
     // What the last receipt filled in. The next one may replace that, but nothing typed.
     private var scannedInput: ScannedInput? = null
 
+    // What it holds, to look for again when the shopping lists could not be loaded.
+    private var receiptRows: List<String> = emptyList()
+
     // Its first fields are there while its people load.
     private val startsEmpty: Boolean = lookUpId == null
 
@@ -257,7 +262,7 @@ class ExpenseFormScreenViewModel(
                         }
                     else readReceipt(photo = result.value)
                 is AppResult.Failure -> {
-                    rememberPhoto(chosen = needsPhoto() || !state.value.readyForInput)
+                    rememberPhoto(chosen = holdsNeededPhoto() || !state.value.readyForInput)
                     mutableState.update { oldState ->
                         oldState.copy(
                             receiptPreparing = false,
@@ -280,7 +285,8 @@ class ExpenseFormScreenViewModel(
         val today = today(context.timeZone)
         val reading = readReceiptUseCase(photo = photo.data, today = today)
         val receipt = reading.getOrNull()
-        val bought = findBoughtItemsUseCase(rows = receipt?.itemRows.orEmpty())
+        receiptRows = receipt?.itemRows.orEmpty()
+        val bought = findBoughtItemsUseCase(rows = receiptRows)
         val items = bought.getOrNull().orEmpty()
         // The reading may be done before what was kept is back on the form.
         state.first { it.readyForInput }
@@ -303,28 +309,41 @@ class ExpenseFormScreenViewModel(
                 photoBeingRead = null,
                 receiptPhoto = photo,
                 scan = ReceiptScanUi(
-                    notice = reading.missingTotal(),
+                    notice = reading.totalNotice(),
                     keepsPhoto = oldState.scan?.keepsPhoto ?: true,
-                    items = items,
-                    tickedIds = items.filter { it.sure }.map { it.item.id }.toSet(),
-                    listsUnread = bought is AppResult.Failure,
-                ),
+                )
+                    .withBought(bought = bought),
             )
         }
-        rememberPhoto(chosen = needsPhoto())
+        rememberPhoto(chosen = holdsNeededPhoto())
     }
 
-    private fun AppResult<ReceiptDomain>.missingTotal(): TextResource? =
+    private fun ReceiptScanUi.withBought(bought: AppResult<List<BoughtItemDomain>>): ReceiptScanUi {
+        val items = bought.getOrNull().orEmpty()
+        return copy(
+            items = items,
+            tickedIds = items.filter { it.sure }.map { it.item.id }.toSet(),
+            listsUnread = bought is AppResult.Failure,
+        )
+    }
+
+    /** Why the total is still to be typed in, when it is. */
+    private fun AppResult<ReceiptDomain>.totalNotice(): TextResource? =
         when (this) {
             is AppResult.Failure -> error.toExpensesTextResource()
             is AppResult.Success ->
-                if (value.totalMinor == null) TextResource.Resource(Res.string.scan_no_total)
-                else null
+                when {
+                    value.refund -> TextResource.Resource(Res.string.scan_refund)
+                    value.totalMinor == null -> TextResource.Resource(Res.string.scan_no_total)
+                    else -> null
+                }
         }
 
-    /** Whether the form would miss something without the photo it holds. */
-    private fun needsPhoto(): Boolean =
-        state.value.receiptPhoto != null && state.value.scan?.needsPhoto != false
+    /** Whether the form holds a photo that has to be added again if Android closes the app. */
+    private fun holdsNeededPhoto(): Boolean {
+        val scan = state.value.scan
+        return state.value.receiptPhoto != null && (scan == null || scan.needsPhoto)
+    }
 
     override fun onReadingCancelled() {
         logManager.debug(TAG, "📝 onReadingCancelled()")
@@ -336,21 +355,33 @@ class ExpenseFormScreenViewModel(
                 photoBeingRead = null,
             )
         }
-        rememberPhoto(chosen = needsPhoto())
+        rememberPhoto(chosen = holdsNeededPhoto())
     }
 
-    override fun onReadingRetried() {
-        logManager.debug(TAG, "📝 onReadingRetried()")
+    override fun onListsRetried() {
+        logManager.debug(TAG, "📝 onListsRetried()")
 
-        val photo = state.value.receiptPhoto
         if (
-            photo == null ||
-                state.value.busy ||
+            state.value.busy ||
                 state.value.receiptPending ||
                 state.value.receiptPreparing
         )
             return
-        receiptJob = launch { readReceipt(photo = photo) }
+        mutableState.update { oldState ->
+            oldState.copy(
+                receiptPreparing = true,
+            )
+        }
+        receiptJob = launch {
+            val bought = findBoughtItemsUseCase(rows = receiptRows)
+            mutableState.update { oldState ->
+                oldState.copy(
+                    receiptPreparing = false,
+                    scan = oldState.scan?.withBought(bought = bought),
+                )
+            }
+            rememberPhoto(chosen = holdsNeededPhoto())
+        }
     }
 
     /** Only goes over what is empty or what the receipt before this one said. */
@@ -359,14 +390,13 @@ class ExpenseFormScreenViewModel(
         inputState.update { oldState ->
             val freeTitle = oldState.title.isBlank() || oldState.title == before?.title
             val freeAmount = oldState.amount.isBlank() || oldState.amount == before?.amount
-            val freeDay = oldState.occurredOn == today || oldState.occurredOn == before?.day
-            val freeCategory = oldState.category == ExpenseCategoryDomain.OTHER ||
-                oldState.category == before?.category
+            val freeDay = oldState.occurredOn == (before?.day ?: today)
+            val untouched = before?.category ?: ExpenseCategoryDomain.OTHER
             oldState.copy(
                 title = if (freeTitle) scanned.title else oldState.title,
                 amount = if (freeAmount) scanned.amount else oldState.amount,
                 occurredOn = if (freeDay) scanned.day else oldState.occurredOn,
-                category = if (freeCategory) scanned.category else oldState.category,
+                category = if (oldState.category == untouched) scanned.category else oldState.category,
             )
         }
         scannedInput = scanned
@@ -394,7 +424,7 @@ class ExpenseFormScreenViewModel(
                 ),
             )
         }
-        rememberPhoto(chosen = needsPhoto())
+        rememberPhoto(chosen = holdsNeededPhoto())
     }
 
     override fun onReceiptPickFailed(error: ReceiptError) {

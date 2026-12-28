@@ -171,7 +171,7 @@ fun ExpenseFormScreen(
         scanNotice = state.scanNotice,
         readingReceipt = state.readingReceipt,
         onReadingCancelled = viewModel::onReadingCancelled,
-        onReadingRetried = viewModel::onReadingRetried,
+        onListsRetried = viewModel::onListsRetried,
         onViewBoughtItems = onViewBoughtItems,
         onKeepsPhoto = viewModel::onKeepsPhotoChanged,
         receiptPhoto = state.receiptPhotoUi,
@@ -243,7 +243,7 @@ private fun InnerExpenseFormScreen(
     scanNotice: TextResource?,
     readingReceipt: Boolean,
     onReadingCancelled: () -> Unit,
-    onReadingRetried: () -> Unit,
+    onListsRetried: () -> Unit,
     onViewBoughtItems: () -> Unit,
     onKeepsPhoto: (keeps: Boolean) -> Unit,
     receiptPhoto: ReceiptPhotoUi?,
@@ -337,7 +337,7 @@ private fun InnerExpenseFormScreen(
                         scan = scan,
                         enabled = !busy && !receiptPending,
                         onViewItems = onViewBoughtItems,
-                        onRetryLists = onReadingRetried,
+                        onRetryLists = onListsRetried,
                         onKeepsPhoto = onKeepsPhoto,
                     )
                 GroupedSurface {

@@ -58,8 +58,8 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
     /** Leaves the form, and any photo before this one, as they were. */
     abstract fun onReadingCancelled()
 
-    /** Reads the photo again, as when the shopping lists could not be loaded. */
-    abstract fun onReadingRetried()
+    /** Looks for what was bought again, after the shopping lists could not be loaded. */
+    abstract fun onListsRetried()
 
     /** Ticks something the receipt seems to hold, or leaves it on its list. */
     abstract fun onBoughtItemToggled(id: String)

@@ -83,6 +83,15 @@ class BoughtItemsTest {
     }
 
     @Test
+    fun aWordManyThingsBeginWithIsOnlyAGuess() {
+        val names = listOf("Toothbrush", "Toilet paper", "Dish soap")
+        val rows = listOf("ESCOVA CABELO", "PAPEL A4", "DETERG ROUP")
+
+        assertTrue(find(names = names, rows = rows).none { it.sure })
+        assertEquals(emptyList(), find(names = listOf("Toilet paper"), rows = listOf("PAPEL COZ")))
+    }
+
+    @Test
     fun englishPluralsAreTheSameThings() {
         val names = listOf("Cookies", "Peaches", "Mangoes", "Potatoes", "Cherries", "Toothbrushes")
         val rows = listOf("BOLACHA MARIA", "PESSEGO", "MANGA", "BATATA", "CEREJA", "ESCOVA DENTES")

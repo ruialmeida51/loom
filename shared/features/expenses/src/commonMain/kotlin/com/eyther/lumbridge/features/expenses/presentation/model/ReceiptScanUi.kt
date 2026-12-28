@@ -22,7 +22,7 @@ data class ReceiptScanUi(
     // The list they are all on, or null when there are several.
     val listName: String? = items.map { it.listName }.distinct().singleOrNull()
 
-    // What is lost with the photo when Android closes the app: itself, or what it ticks.
+    // Without it there is no photo to keep, or nothing to say what to tick.
     val needsPhoto: Boolean = keepsPhoto || items.isNotEmpty()
 
     fun toggled(id: String): ReceiptScanUi =

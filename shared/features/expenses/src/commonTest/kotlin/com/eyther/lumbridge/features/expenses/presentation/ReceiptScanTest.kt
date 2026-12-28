@@ -159,11 +159,16 @@ class ReceiptScanTest {
         assertEquals("23.47", model.state.value.amount)
         assertEquals(true, model.state.value.scan?.listsUnread)
 
+        // Chosen after the reading, so trying again leaves it alone.
+        model.onDateChanged(today("UTC"))
+        model.onCategoryChanged(ExpenseCategoryDomain.OTHER)
         fixture.shopping.loadFailure = null
-        model.onReadingRetried()
+        model.onListsRetried()
         runCurrent()
         assertEquals(false, model.state.value.scan?.listsUnread)
         assertEquals(setOf("Ovos"), model.state.value.scan?.tickedIds)
+        assertEquals(today("UTC"), model.state.value.occurredOn)
+        assertEquals(ExpenseCategoryDomain.OTHER, model.state.value.category)
     }
 
     @Test

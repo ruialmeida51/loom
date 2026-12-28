@@ -164,6 +164,7 @@
     <string name="scan_bought_from_lists">Estavam nas tuas listas. Ao guardar, ficam riscadas.</string>
     <string name="scan_unsure">%1$s. É isto?</string>
     <string name="scan_close">Fechar</string>
+    <string name="scan_refund">Isto parece uma devolução, por isso não há total a adicionar.</string>
     <string name="scan_unreadable">Não deu para ler esta fotografia. Escreve o total ou tira outra.</string>
     <string name="scan_lists_unread">Não deu para ver as tuas listas</string>
     <string name="scan_lists_retry">Toca para tentar outra vez</string>

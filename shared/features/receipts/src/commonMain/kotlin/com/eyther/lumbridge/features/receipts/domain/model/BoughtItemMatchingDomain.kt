@@ -5,7 +5,7 @@ import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomai
 
 /** Pairs what is still to buy with the rows of a receipt. Nothing is ever added to a list. */
 internal object BoughtItemMatchingDomain {
-    // Cut short by the till: "DETERG" is surely detergent, "TOM" could be a few things.
+    // Cut short by the till: "IOGUR" is surely yoghurt, "TOM" could be a few things.
     private const val CLEAR_LETTERS = 5
     private const val FEWEST_LETTERS = 3
 
@@ -65,6 +65,8 @@ internal object BoughtItemMatchingDomain {
             !longer.startsWith(shorter) || shorter.length < FEWEST_LETTERS -> 0
             // Tea is no short way to write shampoo, though "cha" begins "champo".
             GroceryWordsDomain.isKnown(shorter) && GroceryWordsDomain.isKnown(longer) -> 0
+            // "Papel" begins toilet paper, but also paper to write on.
+            ' ' in longer -> SHORT_BEGINNING
             shorter.length >= CLEAR_LETTERS -> CLEAR_BEGINNING
             else -> SHORT_BEGINNING
         }

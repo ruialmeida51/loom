@@ -20,17 +20,22 @@ internal object ReceiptShopDomain {
             """|obrigado|receipt|invoice|welcome|date|table)\b|www|\.pt|\.com|@""",
     )
 
-    fun find(rows: List<String>): String? =
+    fun find(rows: List<String>): PrintedShop? =
         rows
             .take(TOP_ROWS)
-            .map { it.replace(CompanyForm, "").trim(' ', ',', '.', '-', '*', '"') }
-            .firstOrNull { it.isName() }
-            ?.readable()
+            .mapIndexed { index, text ->
+                val name = text.replace(CompanyForm, "").trim(' ', ',', '.', '-', '*', '"')
+                PrintedShop(name = name, row = index)
+            }
+            .firstOrNull { it.name.isName() }
+            ?.let { shop -> shop.copy(name = shop.name.readable()) }
 
     private fun String.isName(): Boolean {
         val letters = count { it.isLetter() }
         return letters in FEWEST_LETTERS..MOST_LETTERS &&
             letters >= count { !it.isWhitespace() } * MOSTLY_LETTERS &&
+            // Something with a price is what was bought.
+            lastAmountMinor() == null &&
             !NotAName.containsMatchIn(folded())
     }
 
@@ -46,4 +51,6 @@ internal object ReceiptShopDomain {
             }
             .joinToString(separator = " ")
     }
+
+    data class PrintedShop(val name: String, val row: Int)
 }

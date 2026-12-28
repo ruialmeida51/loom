@@ -7,12 +7,14 @@ import kotlinx.datetime.LocalDate
  *
  * @param itemRows The rows of things bought, as printed, without their prices.
  * @param groceries It comes from a supermarket.
+ * @param refund Money was given back, so there is no total to pay.
  */
 data class ReceiptDomain(
     val totalMinor: Long? = null,
     val day: LocalDate? = null,
     val shop: String? = null,
     val groceries: Boolean = false,
+    val refund: Boolean = false,
     val itemRows: List<String> = emptyList(),
 ) {
     companion object {
@@ -21,6 +23,7 @@ data class ReceiptDomain(
             val rows = print.rows()
             val code = print.codes.firstNotNullOfOrNull { FiscalCodeDomain.parse(text = it) }
             val known = KnownShopDomain.find(rows = rows)
+            val printedShop = if (known == null) ReceiptShopDomain.find(rows = rows) else null
             val printed = ReceiptTotalDomain.find(rows = rows)
             // Money given back is not an expense, and what came back is still to buy.
             val refund = code?.refund == true
@@ -33,12 +36,17 @@ data class ReceiptDomain(
                 } else {
                     codeDay
                 },
-                shop = known?.title ?: ReceiptShopDomain.find(rows = rows),
+                shop = known?.title ?: printedShop?.name,
                 groceries = known?.groceries == true,
+                refund = refund,
                 itemRows = if (refund) {
                     emptyList()
                 } else {
-                    ReceiptItemsDomain.find(rows = rows, totalRow = printed?.row)
+                    ReceiptItemsDomain.find(
+                        rows = rows,
+                        shopRow = printedShop?.row,
+                        totalRow = printed?.row,
+                    )
                 },
             )
         }

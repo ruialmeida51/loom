@@ -163,6 +163,7 @@
     <string name="scan_bought_from_lists">These were on your lists. Saving ticks them off.</string>
     <string name="scan_unsure">%1$s. Is this it?</string>
     <string name="scan_close">Close</string>
+    <string name="scan_refund">This looks like a refund, so there is no total to add.</string>
     <string name="scan_unreadable">This photo couldn’t be read. Type the total in, or take another.</string>
     <string name="scan_lists_unread">Couldn’t check your lists</string>
     <string name="scan_lists_retry">Tap to try again</string>

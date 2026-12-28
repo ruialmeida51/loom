@@ -107,7 +107,7 @@ internal object GroceryWordsDomain {
         pao forma|sliced bread|toast bread
         pao ralado|breadcrumb
         papel aluminio|foil|aluminium foil|tin foil|folha aluminio
-        papel cozinha|kitchen roll|paper towel|kitchen paper|rolo cozinha
+        papel cozinha|kitchen roll|paper towel|kitchen paper|rolo cozinha|papel coz
         papel higienico|toilet paper|toilet roll|loo roll|pap higienico|papel hig|pap hig
         pasta dentes|toothpaste|pasta dentifrica|dentifrico|pasta dent
         peixe|fish

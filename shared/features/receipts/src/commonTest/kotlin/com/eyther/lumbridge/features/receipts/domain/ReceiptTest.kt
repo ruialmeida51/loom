@@ -37,6 +37,7 @@ class ReceiptTest {
             code = "A:123456789*D:NC*F:20261227*O:5.00",
         )
 
+        assertTrue(receipt.refund)
         assertNull(receipt.totalMinor)
         assertEquals(emptyList(), receipt.itemRows)
     }
@@ -58,7 +59,10 @@ class ReceiptTest {
 
     @Test
     fun aStreetIsNotTheShopItIsNamedAfter() {
-        assertEquals("Cafe Central", receipt("CAFE CENTRAL", "Rua de Santa Apolonia 12").shop)
+        val cafe = receipt("CAFE CENTRAL", "Rua de Santa Apolonia 12", "SUMO 2,00", "TOTAL 2,00")
+        assertEquals("Cafe Central", cafe.shop)
+        assertFalse("CAFE CENTRAL" in cafe.itemRows)
+        assertTrue("SUMO" in cafe.itemRows)
         assertEquals("Lidl", receipt("Lidl & Cia, Av. da Liberdade").shop)
     }
 
@@ -119,6 +123,14 @@ class ReceiptTest {
         assertEquals("Padaria Central", receipt("PADARIA CENTRAL, LDA.", "Fatura").shop)
         assertEquals("Quiosque do Rio", receipt("FATURA FS 1/2", "QUIOSQUE DO RIO").shop)
         assertNull(receipt("NIF 500000000", "FATURA", "www.example.pt").shop)
+    }
+
+    @Test
+    fun aThingWithAPriceIsNotTheShop() {
+        val receipt = receipt("NIF 500000000", "PAO MISTURA 1,95", "TOTAL 1,95")
+
+        assertNull(receipt.shop)
+        assertEquals("PAO MISTURA", receipt.itemRows.last())
     }
 
     @Test

@@ -11,7 +11,6 @@ import com.eyther.lumbridge.app.navigation.page.ShoppingPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
-import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
@@ -38,7 +37,6 @@ internal fun ShoppingHost(
     HostFeedback(
         message = savedExpense.feedback,
         onDismiss = savedExpenseViewModel::onFeedbackDismissed,
-        bottomPadding = FloatingActionContentPadding,
     ) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
