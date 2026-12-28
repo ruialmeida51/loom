@@ -35,12 +35,12 @@ internal class LoopPlayback(private val mixer: LoopMixer) {
 
     fun start() {
         thread(name = "game-music") {
-            val heard = ShortArray(CHUNK)
+            val output = ShortArray(CHUNK)
             track.play()
             while (!stopped) {
-                mixer.fill(output = heard, volume = volume, highest = highest)
+                mixer.fill(output = output, volume = volume, highest = highest)
                 // Waits until there is room. A loudspeaker that is gone says so with an error.
-                if (track.write(heard, 0, heard.size) < 0) break
+                if (track.write(output, 0, heard.size) < 0) break
             }
             track.release()
         }

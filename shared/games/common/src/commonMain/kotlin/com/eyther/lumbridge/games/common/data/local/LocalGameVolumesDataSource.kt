@@ -66,11 +66,14 @@ class LocalGameVolumesDataSource(
         val usual = GameVolumesDomain()
         val music = gameSaveDataSource.load(OLD_MUSIC_KEY)
         val effects = gameSaveDataSource.load(OLD_EFFECTS_KEY)
-        // What was off by itself stays so when everything is heard again.
-        return usual.copy(
-            on = music != OLD_MUTED && effects != OLD_MUTED,
-            music = if (music == OLD_OFF) 0f else usual.music,
-            effects = if (effects == OLD_OFF) 0f else usual.effects,
-        )
+        return when {
+            // One tap silenced whatever was still on, and only that comes back.
+            music == OLD_OFF && effects == OLD_MUTED -> usual.copy(on = false, music = 0f)
+            music == OLD_MUTED && effects == OLD_OFF -> usual.copy(on = false, effects = 0f)
+            music != null && effects != null -> usual.copy(on = false)
+            music != null -> usual.copy(music = 0f)
+            effects != null -> usual.copy(effects = 0f)
+            else -> usual
+        }
     }
 }
