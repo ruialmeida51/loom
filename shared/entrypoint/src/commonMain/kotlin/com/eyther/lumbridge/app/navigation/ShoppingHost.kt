@@ -11,9 +11,10 @@ import com.eyther.lumbridge.app.navigation.page.ShoppingPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
-import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingHostViewModelContract
 import kotlinx.serialization.modules.subclass
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -30,11 +31,15 @@ internal fun ShoppingHost(
         subclass(ShoppingDestination.ScanReceipt::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
-    val hostViewModel: ShoppingHostViewModelContract = koinViewModel()
-    val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+    val savedExpenseViewModel: SavedExpenseViewModelContract = koinViewModel()
+    val savedExpense by savedExpenseViewModel.state.platformCollectAsStateOnStart()
     val destination = state.getActiveBackStack()?.lastOrNull()
     LaunchedEffect(destination) { onRootChanged(destination == ShoppingDestination.Lists) }
-    HostFeedback(message = hostState.feedback, onDismiss = hostViewModel::onFeedbackDismissed) {
+    HostFeedback(
+        message = savedExpense.feedback,
+        onDismiss = savedExpenseViewModel::onFeedbackDismissed,
+        bottomPadding = FloatingActionContentPadding,
+    ) {
         HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
             when (key) {
                 ShoppingDestination.Lists ->
@@ -54,7 +59,7 @@ internal fun ShoppingHost(
                         scans = true,
                         onBack = navigator::goBack,
                         onSaved = { amount, ticked ->
-                            hostViewModel.onReceiptSaved(amount = amount, ticked = ticked)
+                            savedExpenseViewModel.onExpenseSaved(amount = amount, ticked = ticked)
                             navigator.goBack()
                         },
                         onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->

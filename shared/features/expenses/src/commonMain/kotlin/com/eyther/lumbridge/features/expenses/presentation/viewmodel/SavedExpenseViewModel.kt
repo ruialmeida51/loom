@@ -1,42 +1,43 @@
-package com.eyther.lumbridge.features.shopping.presentation.viewmodel
+package com.eyther.lumbridge.features.expenses.presentation.viewmodel
 
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.core.presentation.components.snackbar.DEFAULT_ALERT_DURATION
 import com.eyther.lumbridge.core.presentation.resources.TextResource
-import com.eyther.lumbridge.features.shopping.generated.resources.Res
-import com.eyther.lumbridge.features.shopping.generated.resources.receipt_saved
-import com.eyther.lumbridge.features.shopping.generated.resources.receipt_saved_and_ticked
-import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingHostState
-import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingHostViewModelContract
+import com.eyther.lumbridge.features.expenses.generated.resources.Res
+import com.eyther.lumbridge.features.expenses.generated.resources.expense_saved
+import com.eyther.lumbridge.features.expenses.generated.resources.expense_saved_and_ticked
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseState
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-private const val TAG = "ShoppingHostViewModel"
+private const val TAG = "SavedExpenseViewModel"
 
-/** What scanning a receipt did, shown over the lists once its form has closed. */
-class ShoppingHostViewModel(
+/** Says what the expense form saved, over whichever page comes after it. */
+class SavedExpenseViewModel(
     private val logManager: LogManager,
-) : ShoppingHostViewModelContract() {
+) : SavedExpenseViewModelContract() {
     private var feedbackJob: Job? = null
-    private val mutableState = MutableStateFlow(ShoppingHostState())
+    private val mutableState = MutableStateFlow(SavedExpenseState())
 
     override val state = mutableState.asStateFlow()
 
-    override fun onReceiptSaved(amount: String?, ticked: Int) {
-        logManager.debug(TAG, "📝 onReceiptSaved(ticked($ticked))")
+    override fun onExpenseSaved(amount: String?, ticked: Int) {
+        logManager.debug(TAG, "📝 onExpenseSaved(ticked($ticked))")
 
         if (amount == null) return
         mutableState.update { oldState ->
             oldState.copy(
                 feedback = if (ticked == 0) {
-                    TextResource.Resource(Res.string.receipt_saved, listOf(amount))
+                    TextResource.Resource(Res.string.expense_saved, listOf(amount))
                 } else {
-                    TextResource.Resource(
-                        Res.string.receipt_saved_and_ticked,
-                        listOf(amount, ticked),
+                    TextResource.Plural(
+                        res = Res.plurals.expense_saved_and_ticked,
+                        quantity = ticked,
+                        args = listOf(amount, ticked),
                     )
                 },
             )

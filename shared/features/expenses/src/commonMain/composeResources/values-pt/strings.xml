@@ -163,7 +163,16 @@
     <string name="scan_bought_from_list">Estavam em %1$s. Ao guardar, ficam riscadas.</string>
     <string name="scan_bought_from_lists">Estavam nas tuas listas. Ao guardar, ficam riscadas.</string>
     <string name="scan_unsure">%1$s. É isto?</string>
-    <string name="scan_done">Concluído</string>
+    <string name="scan_close">Fechar</string>
+    <string name="scan_unreadable">Não deu para ler esta fotografia. Escreve o total ou tira outra.</string>
+    <string name="scan_lists_unread">Não deu para ver as tuas listas</string>
+    <string name="scan_lists_retry">Toca para tentar outra vez</string>
+    <string name="expense_saved">%1$s guardado</string>
+    <plurals name="expense_saved_and_ticked">
+        <item quantity="one">%1$s guardado, %2$d coisa riscada</item>
+        <item quantity="many">%1$s guardado, %2$d coisas riscadas</item>
+        <item quantity="other">%1$s guardado, %2$d coisas riscadas</item>
+    </plurals>
     <string name="receipt_title">Recibo</string>
     <string name="receipt_add">Adicionar recibo</string>
     <string name="receipt_view">Toca para ver a foto</string>

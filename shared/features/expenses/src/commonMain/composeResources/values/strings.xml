@@ -162,7 +162,15 @@
     <string name="scan_bought_from_list">These were on %1$s. Saving ticks them off.</string>
     <string name="scan_bought_from_lists">These were on your lists. Saving ticks them off.</string>
     <string name="scan_unsure">%1$s. Is this it?</string>
-    <string name="scan_done">Done</string>
+    <string name="scan_close">Close</string>
+    <string name="scan_unreadable">This photo couldn’t be read. Type the total in, or take another.</string>
+    <string name="scan_lists_unread">Couldn’t check your lists</string>
+    <string name="scan_lists_retry">Tap to try again</string>
+    <string name="expense_saved">%1$s saved</string>
+    <plurals name="expense_saved_and_ticked">
+        <item quantity="one">%1$s saved, %2$d thing ticked off</item>
+        <item quantity="other">%1$s saved, %2$d things ticked off</item>
+    </plurals>
     <string name="receipt_title">Receipt</string>
     <string name="receipt_add">Add receipt</string>
     <string name="receipt_view">Tap to see the photo</string>

@@ -94,13 +94,13 @@ class ReceiptScanTest {
     fun aReceiptThatCannotBeReadIsKeptAsAPhoto() = scanTest {
         val model = open()
         pick(model)
-        assertTrue(model.state.value.totalMissing)
+        assertNotNull(model.state.value.scanNotice)
         assertNotNull(model.state.value.receiptPhoto)
 
         model.onTitleChanged("Bakery")
         model.onAmountChanged("3.00")
         runCurrent()
-        assertFalse(model.state.value.totalMissing)
+        assertNull(model.state.value.scanNotice)
         save(model)
         assertEquals(1, fixture.receipts.saveCalls)
         assertEquals(0, fixture.shopping.saveCalls)
@@ -113,10 +113,10 @@ class ReceiptScanTest {
         fixture.reader.gate = gate
         val model = open()
         pick(model)
-        assertEquals(true, model.state.value.scan?.reading)
+        assertTrue(model.state.value.readingReceipt)
         assertFalse(model.state.value.canSave)
 
-        model.onReceiptDiscarded()
+        model.onReadingCancelled()
         gate.complete(Unit)
         runCurrent()
         assertNull(model.state.value.scan)
@@ -126,6 +126,61 @@ class ReceiptScanTest {
         model.onAmountChanged("2.00")
         runCurrent()
         assertTrue(model.state.value.canSave)
+    }
+
+    @Test
+    fun cancellingTheNextPhotoKeepsTheOneBefore() = scanTest {
+        fixture.shopping.put("Ovos")
+        fixture.reader.rows = market
+        val model = open()
+        pick(model)
+        val photo = assertNotNull(model.state.value.receiptPhoto)
+        val scan = assertNotNull(model.state.value.scan)
+
+        fixture.reader.gate = CompletableDeferred()
+        pick(model)
+        assertTrue(model.state.value.readingReceipt)
+        model.onReadingCancelled()
+        runCurrent()
+
+        assertFalse(model.state.value.readingReceipt)
+        assertEquals(photo, model.state.value.receiptPhoto)
+        assertEquals(scan, model.state.value.scan)
+        assertEquals("23.47", model.state.value.amount)
+    }
+
+    @Test
+    fun listsThatCannotBeLoadedAreSaidSoAndTriedAgain() = scanTest {
+        fixture.shopping.put("Ovos")
+        fixture.shopping.loadFailure = AppResult.Failure(CommonError.NoConnection())
+        fixture.reader.rows = market
+        val model = open()
+        pick(model)
+        assertEquals("23.47", model.state.value.amount)
+        assertEquals(true, model.state.value.scan?.listsUnread)
+
+        fixture.shopping.loadFailure = null
+        model.onReadingRetried()
+        runCurrent()
+        assertEquals(false, model.state.value.scan?.listsUnread)
+        assertEquals(setOf("Ovos"), model.state.value.scan?.tickedIds)
+    }
+
+    @Test
+    fun aPhotoNobodyNeedsIsNotMissedAfterTheAppWasClosed() = scanTest {
+        listOf(false to emptyList(), true to listOf("Ovos")).forEach { (missed, onTheList) ->
+            fixture.shopping.put(*onTheList.toTypedArray())
+            fixture.reader.rows = market
+            val handle = SavedStateHandle()
+            val model = open(handle = handle)
+            pick(model)
+            model.onKeepsPhotoChanged(false)
+            // Another photo is no more to be kept than the one before.
+            pick(model)
+
+            val after = open(handle = handle.closeApp())
+            assertEquals(missed, after.state.value.photoNotKept)
+        }
     }
 
     @Test

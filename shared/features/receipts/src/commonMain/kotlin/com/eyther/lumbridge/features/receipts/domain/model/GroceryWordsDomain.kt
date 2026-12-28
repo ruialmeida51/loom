@@ -5,7 +5,8 @@ package com.eyther.lumbridge.features.receipts.domain.model
  * then finds a receipt in Portuguese, and "Dish soap" finds "DETERG LOICA".
  */
 internal object GroceryWordsDomain {
-    // One thing per line. The first name stands for all of them.
+    // One thing per line. The first name stands for all of them. A plural only needs a name of its
+    // own where singular() gets it wrong.
     private val Things = """
         abacate|avocado
         abacaxi|ananas|pineapple
@@ -22,7 +23,7 @@ internal object GroceryWordsDomain {
         ameixa|plum
         amendoa|almond
         amendoim|peanut
-        areia gato|cat litter|areia gatos|litter
+        areia gato|cat litter|litter
         arroz|rice
         atum|tuna
         aveia|oat|flocos aveia
@@ -36,9 +37,9 @@ internal object GroceryWordsDomain {
         batata frita|crisps|chips|bat frita|batata pala
         beringela|aubergine|eggplant
         beterraba|beetroot|beet
-        bolacha|biscuit|cookie|bol maria|bolachas|bol
+        bolacha|biscuit|cookie|cookies|bol maria|bol
         bolo|cake
-        brocolo|broccoli|brocolos|broc
+        brocolo|broccoli|broc
         cafe|coffee
         camarao|shrimp|prawn|camar
         canela|cinnamon
@@ -46,7 +47,7 @@ internal object GroceryWordsDomain {
         carne picada|mince|minced meat|ground beef|beef mince|carne pic|pic novilho
         cebola|onion
         cenoura|carrot|cen
-        cereal|cereais
+        cereal
         cereja|cherry
         cerveja|beer|cerv
         cha|tea
@@ -58,8 +59,8 @@ internal object GroceryWordsDomain {
         couve flor|cauliflower
         detergente loica|dish soap|washing up liquid|deterg loica|det loica|detergente louca
         detergente roupa|laundry detergent|washing powder|deterg roupa|det roupa|laundry
-        ervilha|pea|peas
-        escova dentes|toothbrush
+        ervilha|pea
+        escova dentes|toothbrush|toothbrushes
         esparguete|spaghetti|esparg
         espinafre|spinach|espin
         esponja|sponge
@@ -77,16 +78,17 @@ internal object GroceryWordsDomain {
         laranja|orange|lar
         leite|milk|leite mg|leite meio gordo
         leite aveia|bebida aveia|beb aveia|oat milk
+        leite condensado|condensed milk
         leite amendoa|bebida amendoa|beb amendoa|almond milk
         leite soja|bebida soja|beb soja|soy milk
-        lenco papel|tissue|tissues|lencos
+        lenco papel|tissue|lenco
         lentilha|lentil
         lima|lime
         limao|lemon
         lixivia|bleach
         maca|apple
         maionese|mayo|mayonnaise|maion
-        manga|mango
+        manga|mango|mangoes
         manteiga|butter|mant
         manteiga amendoim|peanut butter|mant amendoim|creme amendoim
         massa|pasta|macarrao
@@ -97,21 +99,22 @@ internal object GroceryWordsDomain {
         mirtilo|blueberry
         morango|strawberry
         mostarda|mustard
-        nata|cream|natas
+        nata|cream
         noz|nut|walnut|nozes
         oleo|vegetable oil|sunflower oil|oleo girassol
         ovo|egg
         pao|bread
-        pao forma|sliced bread|toast bread|pao de forma
+        pao forma|sliced bread|toast bread
+        pao ralado|breadcrumb
         papel aluminio|foil|aluminium foil|tin foil|folha aluminio
-        papel cozinha|kitchen roll|paper towel|kitchen paper|rolo cozinha|rolos cozinha
+        papel cozinha|kitchen roll|paper towel|kitchen paper|rolo cozinha
         papel higienico|toilet paper|toilet roll|loo roll|pap higienico|papel hig|pap hig
         pasta dentes|toothpaste|pasta dentifrica|dentifrico|pasta dent
         peixe|fish
         pepino|cucumber
         pera|pear
         peru|turkey
-        pessego|peach
+        pessego|peach|peaches
         pilha|battery
         pimenta|black pepper
         pimento|bell pepper|pepper
@@ -124,7 +127,7 @@ internal object GroceryWordsDomain {
         requeijao|ricotta
         rucula|rocket|arugula
         sabonete|soap|hand soap|sabonete liquido
-        saco lixo|bin bag|trash bag|garbage bag|rubbish bag|sacos lixo
+        saco lixo|bin bag|trash bag|garbage bag|rubbish bag
         sal|salt
         salada|salad
         salmao|salmon
@@ -155,13 +158,17 @@ internal object GroceryWordsDomain {
     private const val LONGEST_NAME = 3
     private val Words = Regex("[a-z]{2,}")
 
-    private val thingByName: Map<String, String> = Things
+    // Short for "salsicha". Without its "s" it would be salt.
+    private const val SAUSAGE_AT_THE_TILL = "sals"
+
+    // Every name beside the thing it stands for. No name may stand for two.
+    internal val names: List<Pair<String, String>> = Things
         .lines()
         .flatMap { line ->
             val names = line.split('|').map { it.words().joinToString(separator = " ") }
             names.map { it to names.first() }
         }
-        .toMap()
+    private val thingByName: Map<String, String> = names.toMap()
 
     /** What [text] names, in one vocabulary and in the order it is written. */
     fun thingsIn(text: String): List<String> {
@@ -196,7 +203,7 @@ internal object GroceryWordsDomain {
     /** The same crude rule for lists, receipts and the names above, so its mistakes agree. */
     private fun String.singular(): String =
         when {
-            length <= 3 || endsWith("ss") -> this
+            length <= 3 || endsWith("ss") || this == SAUSAGE_AT_THE_TILL -> this
             endsWith("oes") || endsWith("aes") -> dropLast(3) + "ao"
             endsWith("ais") -> dropLast(2) + "l"
             endsWith("ies") -> dropLast(3) + "y"

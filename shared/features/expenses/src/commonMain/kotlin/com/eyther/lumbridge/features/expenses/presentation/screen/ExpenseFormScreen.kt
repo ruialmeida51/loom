@@ -46,7 +46,6 @@ import com.eyther.lumbridge.features.expenses.generated.resources.receipt_not_ke
 import com.eyther.lumbridge.features.expenses.generated.resources.receipt_pending
 import com.eyther.lumbridge.features.expenses.generated.resources.repeat_monthly
 import com.eyther.lumbridge.features.expenses.generated.resources.repeat_never
-import com.eyther.lumbridge.features.expenses.generated.resources.scan_no_total
 import com.eyther.lumbridge.features.expenses.presentation.components.ConversionUi
 import com.eyther.lumbridge.features.expenses.presentation.components.DayRow
 import com.eyther.lumbridge.features.expenses.presentation.components.ExpenseAccountPickerRow
@@ -94,7 +93,7 @@ fun ExpenseFormScreen(
                 viewModel.onNavigationHandled()
                 onSaved(redirect.amount, redirect.ticked)
             }
-            ExpenseFormScreenViewModelContract.RedirectTo.TakeReceiptPhoto -> {
+            is ExpenseFormScreenViewModelContract.RedirectTo.TakeReceiptPhoto -> {
                 viewModel.onNavigationHandled()
                 if (pickers.camera.supported) pickers.camera.launch() else pickers.gallery()
             }
@@ -169,7 +168,10 @@ fun ExpenseFormScreen(
         onRetry = viewModel::onRetry,
         editing = state.editing,
         scan = state.scan,
-        totalMissing = state.totalMissing,
+        scanNotice = state.scanNotice,
+        readingReceipt = state.readingReceipt,
+        onReadingCancelled = viewModel::onReadingCancelled,
+        onReadingRetried = viewModel::onReadingRetried,
         onViewBoughtItems = onViewBoughtItems,
         onKeepsPhoto = viewModel::onKeepsPhotoChanged,
         receiptPhoto = state.receiptPhotoUi,
@@ -238,7 +240,10 @@ private fun InnerExpenseFormScreen(
     onRetry: () -> Unit,
     editing: Boolean,
     scan: ReceiptScanUi?,
-    totalMissing: Boolean,
+    scanNotice: TextResource?,
+    readingReceipt: Boolean,
+    onReadingCancelled: () -> Unit,
+    onReadingRetried: () -> Unit,
     onViewBoughtItems: () -> Unit,
     onKeepsPhoto: (keeps: Boolean) -> Unit,
     receiptPhoto: ReceiptPhotoUi?,
@@ -258,11 +263,11 @@ private fun InnerExpenseFormScreen(
     onKeepExpense: () -> Unit,
     onInvalidPhoto: () -> Unit,
 ) {
-    if (scan?.reading == true && readyForInput) {
+    if (readingReceipt) {
         ReceiptReading(
             photo = receiptPhoto,
             onInvalidPhoto = onInvalidPhoto,
-            onCancel = onReceiptDiscard,
+            onCancel = onReadingCancelled,
         )
         return
     }
@@ -300,12 +305,13 @@ private fun InnerExpenseFormScreen(
                             }
                         },
                     )
-                    if (totalMissing)
+                    scanNotice?.let { notice ->
                         ToneNotice(
                             tone = LoomTone.BUTTER,
                             glyph = Glyph.BULB,
-                            text = stringResource(Res.string.scan_no_total),
+                            text = notice.getString(),
                         )
+                    }
                     ExpenseCategoryPicker(
                         selected = category,
                         enabled = !busy && !receiptPending,
@@ -331,6 +337,7 @@ private fun InnerExpenseFormScreen(
                         scan = scan,
                         enabled = !busy && !receiptPending,
                         onViewItems = onViewBoughtItems,
+                        onRetryLists = onReadingRetried,
                         onKeepsPhoto = onKeepsPhoto,
                     )
                 GroupedSurface {
@@ -367,33 +374,20 @@ private fun InnerExpenseFormScreen(
                 }
                 if (photoNotKept)
                     DraftNotice(message = TextResource.Resource(Res.string.receipt_not_kept))
-                val rows: @Composable ColumnScope.() -> Unit = {
-                    DayRow(
-                        tag = "expense_date",
-                        date = occurredOn,
+                val dayAndRepeat: @Composable ColumnScope.() -> Unit = {
+                    DayAndRepeatRows(
+                        occurredOn = occurredOn,
                         today = today,
+                        repeats = repeats,
+                        repeatNote = repeatNote,
+                        canRepeat = canRepeat,
+                        billId = billId,
                         enabled = !busy && !receiptPending,
                         onDay = onDay,
                         onPickDay = onPickDay,
-                    )
-                    LoomDivider()
-                    RepeatRow(
-                        repeats = repeats,
-                        note = repeatNote,
-                        enabled = canRepeat,
                         onRepeats = onRepeats,
+                        onBill = onBill,
                     )
-                    if (billId != null) {
-                        LoomDivider()
-                        NavigationRow(
-                            modifier = Modifier.testTag("expense_bill"),
-                            title = stringResource(Res.string.form_bill),
-                            description = stringResource(Res.string.form_bill_description),
-                            glyph = Glyph.CALENDAR,
-                            enabled = !busy && !receiptPending,
-                            onClick = { onBill(billId) },
-                        )
-                    }
                 }
                 if (editing) {
                     ExpenseReceiptSection(
@@ -414,10 +408,10 @@ private fun InnerExpenseFormScreen(
                         onSave = onSave,
                         onRetry = onReceiptRetry,
                         onInvalidPhoto = onInvalidPhoto,
-                        header = rows,
+                        header = dayAndRepeat,
                     )
                 } else {
-                    GroupedSurface(content = rows)
+                    GroupedSurface(content = dayAndRepeat)
                     receiptError?.let { ErrorNotice(message = it) }
                 }
                 if (receiptPending && !busy) {
@@ -442,6 +436,49 @@ private fun InnerExpenseFormScreen(
             onClick = onSave,
             enabled = canSave,
             loading = busy,
+        )
+    }
+}
+
+/** When it was, whether it repeats and its regular bill, if it has one. */
+@Composable
+private fun DayAndRepeatRows(
+    occurredOn: LocalDate?,
+    today: LocalDate?,
+    repeats: Boolean,
+    repeatNote: TextResource?,
+    canRepeat: Boolean,
+    billId: String?,
+    enabled: Boolean,
+    onDay: (day: LocalDate) -> Unit,
+    onPickDay: () -> Unit,
+    onRepeats: (enabled: Boolean) -> Unit,
+    onBill: (billId: String) -> Unit,
+) {
+    DayRow(
+        tag = "expense_date",
+        date = occurredOn,
+        today = today,
+        enabled = enabled,
+        onDay = onDay,
+        onPickDay = onPickDay,
+    )
+    LoomDivider()
+    RepeatRow(
+        repeats = repeats,
+        note = repeatNote,
+        enabled = canRepeat,
+        onRepeats = onRepeats,
+    )
+    if (billId != null) {
+        LoomDivider()
+        NavigationRow(
+            modifier = Modifier.testTag("expense_bill"),
+            title = stringResource(Res.string.form_bill),
+            description = stringResource(Res.string.form_bill_description),
+            glyph = Glyph.CALENDAR,
+            enabled = enabled,
+            onClick = { onBill(billId) },
         )
     }
 }

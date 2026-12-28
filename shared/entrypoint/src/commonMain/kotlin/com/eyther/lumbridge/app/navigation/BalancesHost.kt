@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.eyther.lumbridge.app.navigation.bottomsheet.RegisterExpensesBottomSheets
 import com.eyther.lumbridge.app.navigation.components.BusyNavigationGuard
 import com.eyther.lumbridge.app.navigation.components.FlowScaffold
+import com.eyther.lumbridge.app.navigation.components.HostFeedback
 import com.eyther.lumbridge.app.navigation.components.RecordMenu
 import com.eyther.lumbridge.app.navigation.components.ScreenAnalyticsEffect
 import com.eyther.lumbridge.app.navigation.model.BalancesDestination
@@ -30,6 +31,7 @@ import com.eyther.lumbridge.app.navigation.page.RecurringExpenseFormPage
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.FloatingActionContentPadding
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
@@ -48,6 +50,7 @@ import com.eyther.lumbridge.features.expenses.presentation.screen.SettleUpScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpensesScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import com.eyther.lumbridge.navigation.presentation.viewmodel.contracts.HouseholdHostViewModelContract.RedirectTo
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.Res
 import com.eyther.lumbridge.shared.entrypoint.generated.resources.toolbar_balances
@@ -84,6 +87,8 @@ internal fun BalancesHost(
     var contentRevision by remember { mutableIntStateOf(0) }
     val hostViewModel: BalancesHostViewModelContract = koinViewModel()
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+    val savedExpenseViewModel: SavedExpenseViewModelContract = koinViewModel()
+    val savedExpense by savedExpenseViewModel.state.platformCollectAsStateOnStart()
     val overviewViewModel: ExpensesScreenViewModelContract = koinViewModel()
     val billsViewModel: RecurringExpensesViewModelContract = koinViewModel()
     val overviewState by overviewViewModel.state.platformCollectAsStateOnStart()
@@ -140,292 +145,303 @@ internal fun BalancesHost(
             BalancesDestination.Payment(accountId = payment.accountId, paymentId = payment.id),
         )
     }
-    HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
-        when (key) {
-            BalancesDestination.Overview -> {
-                LaunchedEffect(destination, contentRevision) {
-                    if (destination == key) billsViewModel.onContentChanged()
-                }
-                val onCreateAccount: () -> Unit = {
-                    navigator.navigateTo(BalancesDestination.AccountForm())
-                }
-                val onEditAccount: (account: ExpenseAccountDomain) -> Unit = { account ->
-                    navigator.navigateTo(BalancesDestination.AccountForm(accountId = account.id))
-                }
-                val controller = rememberBottomSheetController()
-                RegisterExpensesBottomSheets(
-                    controller = controller,
-                    viewModel = overviewViewModel,
-                    hostViewModel = hostViewModel,
-                    onSelectAccount = hostViewModel::onAccountSelected,
-                    onCreateAccount = onCreateAccount,
-                )
-                HandleBottomSheet(
-                    controller = controller,
-                    sheet = if (overviewState.showAccounts) ExpensesSheets.Accounts else null,
-                )
-                Scaffold { padding ->
-                    Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-                        BottomSheetLayout(
-                            controller = controller,
-                            dismissEnabled = !hostState.busy,
-                            onDismissed = { overviewViewModel.onAccountsVisibilityChanged(false) },
-                        ) {
-                            ExpensesScreen(
-                                viewModel = overviewViewModel,
-                                hostViewModel = hostViewModel,
-                                billsViewModel = billsViewModel,
-                                accountAction = accountAction,
-                                onSelectAccount = hostViewModel::onAccountSelected,
-                                onCreateAccount = onCreateAccount,
-                                onEditAccount = onEditAccount,
-                                onAddExpense = {
-                                    hostViewModel.state.value.account?.let {
+    HostFeedback(
+        message = savedExpense.feedback,
+        onDismiss = savedExpenseViewModel::onFeedbackDismissed,
+        bottomPadding = FloatingActionContentPadding,
+    ) {
+        HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
+            when (key) {
+                BalancesDestination.Overview -> {
+                    LaunchedEffect(destination, contentRevision) {
+                        if (destination == key) billsViewModel.onContentChanged()
+                    }
+                    val onCreateAccount: () -> Unit = {
+                        navigator.navigateTo(BalancesDestination.AccountForm())
+                    }
+                    val onEditAccount: (account: ExpenseAccountDomain) -> Unit = { account ->
+                        navigator.navigateTo(
+                            BalancesDestination.AccountForm(accountId = account.id),
+                        )
+                    }
+                    val controller = rememberBottomSheetController()
+                    RegisterExpensesBottomSheets(
+                        controller = controller,
+                        viewModel = overviewViewModel,
+                        hostViewModel = hostViewModel,
+                        onSelectAccount = hostViewModel::onAccountSelected,
+                        onCreateAccount = onCreateAccount,
+                    )
+                    HandleBottomSheet(
+                        controller = controller,
+                        sheet = if (overviewState.showAccounts) ExpensesSheets.Accounts else null,
+                    )
+                    Scaffold { padding ->
+                        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                            BottomSheetLayout(
+                                controller = controller,
+                                dismissEnabled = !hostState.busy,
+                                onDismissed = {
+                                    overviewViewModel.onAccountsVisibilityChanged(false)
+                                },
+                            ) {
+                                ExpensesScreen(
+                                    viewModel = overviewViewModel,
+                                    hostViewModel = hostViewModel,
+                                    billsViewModel = billsViewModel,
+                                    accountAction = accountAction,
+                                    onSelectAccount = hostViewModel::onAccountSelected,
+                                    onCreateAccount = onCreateAccount,
+                                    onEditAccount = onEditAccount,
+                                    onAddExpense = {
+                                        hostViewModel.state.value.account?.let {
+                                            navigator.navigateTo(
+                                                BalancesDestination.Form(accountId = it.id),
+                                            )
+                                        }
+                                    },
+                                    onOpenExpense = onOpenExpense,
+                                    onOpenPayment = onOpenPayment,
+                                    onSearch = {
+                                        hostViewModel.state.value.account?.let {
+                                            navigator.navigateTo(
+                                                BalancesDestination.Search(accountId = it.id),
+                                            )
+                                        }
+                                    },
+                                    onSettleUp = {
+                                        navigator.navigateTo(BalancesDestination.SettleUp)
+                                    },
+                                    onBalances = {
+                                        navigator.navigateTo(BalancesDestination.Balances)
+                                    },
+                                    onAddBill = { accountId ->
                                         navigator.navigateTo(
-                                            BalancesDestination.Form(accountId = it.id),
+                                            BalancesDestination.Form(
+                                                accountId = accountId,
+                                                recurring = true,
+                                            ),
                                         )
-                                    }
-                                },
-                                onOpenExpense = onOpenExpense,
-                                onOpenPayment = onOpenPayment,
-                                onSearch = {
-                                    hostViewModel.state.value.account?.let {
+                                    },
+                                    onOpenBill = { bill ->
                                         navigator.navigateTo(
-                                            BalancesDestination.Search(accountId = it.id),
+                                            BalancesDestination.RecurringForm(
+                                                accountId = bill.accountId,
+                                                ruleId = bill.id,
+                                            ),
                                         )
-                                    }
-                                },
-                                onSettleUp = {
-                                    navigator.navigateTo(BalancesDestination.SettleUp)
-                                },
-                                onBalances = {
-                                    navigator.navigateTo(BalancesDestination.Balances)
-                                },
-                                onAddBill = { accountId ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.Form(
-                                            accountId = accountId,
-                                            recurring = true,
-                                        ),
-                                    )
-                                },
-                                onOpenBill = { bill ->
-                                    navigator.navigateTo(
-                                        BalancesDestination.RecurringForm(
-                                            accountId = bill.accountId,
-                                            ruleId = bill.id,
-                                        ),
-                                    )
-                                },
-                            )
+                                    },
+                                )
+                            }
                         }
                     }
                 }
-            }
-            is BalancesDestination.Search ->
-                ExpenseSearchPage(
-                    accountId = key.accountId,
-                    hostViewModel = hostViewModel,
-                    contentRevision = contentRevision,
-                    active = destination == key,
-                    onBack = navigator::goBack,
-                    onOpenExpense = onOpenExpense,
-                    onOpenPayment = onOpenPayment,
-                )
-            is BalancesDestination.Receipt ->
-                ReceiptViewerPage(
-                    accountId = key.accountId,
-                    expenseId = key.expenseId,
-                    onBack = navigator::goBack,
-                )
-            is BalancesDestination.Form ->
-                ExpenseFormPage(
-                    accountId = key.accountId,
-                    expenseId = key.expenseId,
-                    recurring = key.recurring,
-                    onBack = navigator::goBack,
-                    contentRevision = contentRevision,
-                    onViewBill = { billId ->
-                        navigator.navigateTo(
-                            BalancesDestination.RecurringForm(
-                                accountId = key.accountId,
-                                ruleId = billId,
-                            ),
-                        )
-                    },
-                    onViewReceipt = {
-                        key.expenseId?.let {
+                is BalancesDestination.Search ->
+                    ExpenseSearchPage(
+                        accountId = key.accountId,
+                        hostViewModel = hostViewModel,
+                        contentRevision = contentRevision,
+                        active = destination == key,
+                        onBack = navigator::goBack,
+                        onOpenExpense = onOpenExpense,
+                        onOpenPayment = onOpenPayment,
+                    )
+                is BalancesDestination.Receipt ->
+                    ReceiptViewerPage(
+                        accountId = key.accountId,
+                        expenseId = key.expenseId,
+                        onBack = navigator::goBack,
+                    )
+                is BalancesDestination.Form ->
+                    ExpenseFormPage(
+                        accountId = key.accountId,
+                        expenseId = key.expenseId,
+                        recurring = key.recurring,
+                        onBack = navigator::goBack,
+                        contentRevision = contentRevision,
+                        onViewBill = { billId ->
+                            navigator.navigateTo(
+                                BalancesDestination.RecurringForm(
+                                    accountId = key.accountId,
+                                    ruleId = billId,
+                                ),
+                            )
+                        },
+                        onViewReceipt = {
+                            key.expenseId?.let {
+                                navigator.navigateTo(
+                                    BalancesDestination.Receipt(
+                                        accountId = key.accountId,
+                                        expenseId = it,
+                                    ),
+                                )
+                            }
+                        },
+                        onSaved = { amount, ticked ->
+                            savedExpenseViewModel.onExpenseSaved(amount = amount, ticked = ticked)
+                            contentRevision++
+                            hostViewModel.onContentChanged()
+                            navigator.goBack()
+                        },
+                        onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
+                            navigator.goBack()
+                            navigator.navigateTo(
+                                BalancesDestination.Expense(
+                                    accountId = accountId,
+                                    expenseId = expenseId,
+                                    savedWhileAway = true,
+                                    photoMayBeMissing = photoMayBeMissing,
+                                ),
+                            )
+                        },
+                    )
+                is BalancesDestination.PaymentForm ->
+                    PaymentFormPage(
+                        accountId = key.accountId,
+                        paymentId = key.paymentId,
+                        suggestion = if (
+                            key.suggestedFrom != null &&
+                                key.suggestedTo != null &&
+                                key.suggestedAmountMinor != null
+                        ) {
+                            SuggestedSettlementDomain(
+                                from = key.suggestedFrom,
+                                to = key.suggestedTo,
+                                amountMinor = key.suggestedAmountMinor,
+                            )
+                        } else {
+                            null
+                        },
+                        onBack = navigator::goBack,
+                        onSaved = {
+                            contentRevision++
+                            hostViewModel.onContentChanged()
+                            navigator.goBack()
+                        },
+                        onAlreadySaved = { accountId, paymentId ->
+                            navigator.goBack()
+                            navigator.navigateTo(
+                                BalancesDestination.Payment(
+                                    accountId = accountId,
+                                    paymentId = paymentId,
+                                    savedWhileAway = true,
+                                ),
+                            )
+                        },
+                    )
+                is BalancesDestination.Payment ->
+                    PaymentDetailsPage(
+                        accountId = key.accountId,
+                        paymentId = key.paymentId,
+                        contentRevision = contentRevision,
+                        active = destination == key,
+                        savedWhileAway = key.savedWhileAway,
+                        onBack = navigator::goBack,
+                        onEdit = {
+                            navigator.navigateTo(
+                                BalancesDestination.PaymentForm(
+                                    accountId = key.accountId,
+                                    paymentId = key.paymentId,
+                                ),
+                            )
+                        },
+                        onDeleted = {
+                            hostViewModel.onPaymentDeleted()
+                            navigator.goBack()
+                        },
+                    )
+                is BalancesDestination.Expense ->
+                    ExpenseDetailsPage(
+                        accountId = key.accountId,
+                        expenseId = key.expenseId,
+                        contentRevision = contentRevision,
+                        active = destination == key,
+                        savedWhileAway = key.savedWhileAway,
+                        photoMayBeMissing = key.photoMayBeMissing,
+                        onBack = navigator::goBack,
+                        onEdit = {
+                            navigator.navigateTo(
+                                BalancesDestination.Form(
+                                    accountId = key.accountId,
+                                    expenseId = key.expenseId,
+                                ),
+                            )
+                        },
+                        onViewReceipt = {
                             navigator.navigateTo(
                                 BalancesDestination.Receipt(
                                     accountId = key.accountId,
-                                    expenseId = it,
+                                    expenseId = key.expenseId,
                                 ),
                             )
-                        }
-                    },
-                    onSaved = { _, _ ->
-                        contentRevision++
-                        hostViewModel.onContentChanged()
-                        navigator.goBack()
-                    },
-                    onAlreadySaved = { accountId, expenseId, photoMayBeMissing ->
-                        navigator.goBack()
-                        navigator.navigateTo(
-                            BalancesDestination.Expense(
-                                accountId = accountId,
-                                expenseId = expenseId,
-                                savedWhileAway = true,
-                                photoMayBeMissing = photoMayBeMissing,
-                            ),
-                        )
-                    },
-                )
-            is BalancesDestination.PaymentForm ->
-                PaymentFormPage(
-                    accountId = key.accountId,
-                    paymentId = key.paymentId,
-                    suggestion = if (
-                        key.suggestedFrom != null &&
-                            key.suggestedTo != null &&
-                            key.suggestedAmountMinor != null
-                    ) {
-                        SuggestedSettlementDomain(
-                            from = key.suggestedFrom,
-                            to = key.suggestedTo,
-                            amountMinor = key.suggestedAmountMinor,
-                        )
-                    } else {
-                        null
-                    },
+                        },
+                        onDeleted = {
+                            hostViewModel.onExpenseDeleted()
+                            navigator.goBack()
+                        },
+                    )
+                is BalancesDestination.AccountForm ->
+                    ExpenseAccountFormPage(
+                        accountId = key.accountId,
+                        savedWhileAway = key.savedWhileAway,
+                        onBack = navigator::goBack,
+                        onSaved = { id ->
+                            hostViewModel.onAccountSelected(id)
+                            hostViewModel.onContentChanged()
+                            navigator.goBack()
+                        },
+                        onAlreadySaved = { id ->
+                            hostViewModel.onAccountSelected(id)
+                            navigator.goBack()
+                            navigator.navigateTo(
+                                BalancesDestination.AccountForm(
+                                    accountId = id,
+                                    savedWhileAway = true,
+                                ),
+                            )
+                        },
+                    )
+                is BalancesDestination.RecurringForm ->
+                    RecurringExpenseFormPage(
+                        accountId = key.accountId,
+                        ruleId = key.ruleId,
+                        onBack = navigator::goBack,
+                        onSaved = {
+                            contentRevision++
+                            hostViewModel.onContentChanged()
+                            navigator.goBack()
+                        },
+                        onDeleted = {
+                            contentRevision++
+                            navigator.goBack()
+                        },
+                    )
+                BalancesDestination.SettleUp -> MoneyFlow(
+                    title = stringResource(Res.string.toolbar_settle_up),
+                    viewModel = hostViewModel,
                     onBack = navigator::goBack,
-                    onSaved = {
-                        contentRevision++
-                        hostViewModel.onContentChanged()
-                        navigator.goBack()
-                    },
-                    onAlreadySaved = { accountId, paymentId ->
-                        navigator.goBack()
-                        navigator.navigateTo(
-                            BalancesDestination.Payment(
-                                accountId = accountId,
-                                paymentId = paymentId,
-                                savedWhileAway = true,
-                            ),
-                        )
-                    },
-                )
-            is BalancesDestination.Payment ->
-                PaymentDetailsPage(
-                    accountId = key.accountId,
-                    paymentId = key.paymentId,
-                    contentRevision = contentRevision,
-                    active = destination == key,
-                    savedWhileAway = key.savedWhileAway,
-                    onBack = navigator::goBack,
-                    onEdit = {
-                        navigator.navigateTo(
-                            BalancesDestination.PaymentForm(
-                                accountId = key.accountId,
-                                paymentId = key.paymentId,
-                            ),
-                        )
-                    },
-                    onDeleted = {
-                        hostViewModel.onPaymentDeleted()
-                        navigator.goBack()
-                    },
-                )
-            is BalancesDestination.Expense ->
-                ExpenseDetailsPage(
-                    accountId = key.accountId,
-                    expenseId = key.expenseId,
-                    contentRevision = contentRevision,
-                    active = destination == key,
-                    savedWhileAway = key.savedWhileAway,
-                    photoMayBeMissing = key.photoMayBeMissing,
-                    onBack = navigator::goBack,
-                    onEdit = {
-                        navigator.navigateTo(
-                            BalancesDestination.Form(
-                                accountId = key.accountId,
-                                expenseId = key.expenseId,
-                            ),
-                        )
-                    },
-                    onViewReceipt = {
-                        navigator.navigateTo(
-                            BalancesDestination.Receipt(
-                                accountId = key.accountId,
-                                expenseId = key.expenseId,
-                            ),
-                        )
-                    },
-                    onDeleted = {
-                        hostViewModel.onExpenseDeleted()
-                        navigator.goBack()
-                    },
-                )
-            is BalancesDestination.AccountForm ->
-                ExpenseAccountFormPage(
-                    accountId = key.accountId,
-                    savedWhileAway = key.savedWhileAway,
-                    onBack = navigator::goBack,
-                    onSaved = { id ->
-                        hostViewModel.onAccountSelected(id)
-                        hostViewModel.onContentChanged()
-                        navigator.goBack()
-                    },
-                    onAlreadySaved = { id ->
-                        hostViewModel.onAccountSelected(id)
-                        navigator.goBack()
-                        navigator.navigateTo(
-                            BalancesDestination.AccountForm(
-                                accountId = id,
-                                savedWhileAway = true,
-                            ),
-                        )
-                    },
-                )
-            is BalancesDestination.RecurringForm ->
-                RecurringExpenseFormPage(
-                    accountId = key.accountId,
-                    ruleId = key.ruleId,
-                    onBack = navigator::goBack,
-                    onSaved = {
-                        contentRevision++
-                        hostViewModel.onContentChanged()
-                        navigator.goBack()
-                    },
-                    onDeleted = {
-                        contentRevision++
-                        navigator.goBack()
-                    },
-                )
-            BalancesDestination.SettleUp -> MoneyFlow(
-                title = stringResource(Res.string.toolbar_settle_up),
-                viewModel = hostViewModel,
-                onBack = navigator::goBack,
-            ) {
-                SettleUpScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
-            }
-            BalancesDestination.Balances -> MoneyFlow(
-                title = stringResource(Res.string.toolbar_balances),
-                viewModel = hostViewModel,
-                onBack = navigator::goBack,
-            ) {
-                BalancesScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
-            }
-            // Old saved routes open what they used to lead to.
-            BalancesDestination.Recurring ->
-                LaunchedEffect(Unit) {
-                    overviewViewModel.onSectionSelected(MoneySectionUi.BILLS)
-                    navigator.resetTo(BalancesDestination.Overview)
+                ) {
+                    SettleUpScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
                 }
-            BalancesDestination.Insights ->
-                LaunchedEffect(Unit) {
-                    navigator.resetTo(BalancesDestination.Overview)
-                    navigator.navigateTo(BalancesDestination.Balances)
+                BalancesDestination.Balances -> MoneyFlow(
+                    title = stringResource(Res.string.toolbar_balances),
+                    viewModel = hostViewModel,
+                    onBack = navigator::goBack,
+                ) {
+                    BalancesScreen(viewModel = hostViewModel, onOpen = onOpenSuggestion)
                 }
+                // Old saved routes open what they used to lead to.
+                BalancesDestination.Recurring ->
+                    LaunchedEffect(Unit) {
+                        overviewViewModel.onSectionSelected(MoneySectionUi.BILLS)
+                        navigator.resetTo(BalancesDestination.Overview)
+                    }
+                BalancesDestination.Insights ->
+                    LaunchedEffect(Unit) {
+                        navigator.resetTo(BalancesDestination.Overview)
+                        navigator.navigateTo(BalancesDestination.Balances)
+                    }
+            }
         }
     }
 }

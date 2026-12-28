@@ -100,6 +100,4 @@
     <string name="list_archived_shown">“%1$s” is archived. Restore it to write on it again.</string>
     <string name="favorite_remove_named">Remove %1$s from favourites</string>
     <string name="scan_receipt">Scan receipt</string>
-    <string name="receipt_saved">%1$s saved</string>
-    <string name="receipt_saved_and_ticked">%1$s saved, %2$d ticked off</string>
 </resources>

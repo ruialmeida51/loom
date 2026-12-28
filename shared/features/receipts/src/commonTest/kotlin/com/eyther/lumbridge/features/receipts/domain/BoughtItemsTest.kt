@@ -1,7 +1,8 @@
 package com.eyther.lumbridge.features.receipts.domain
 
 import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemDomain
-import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemsDomain
+import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemMatchingDomain
+import com.eyther.lumbridge.features.receipts.domain.model.GroceryWordsDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingListDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingSnapshotDomain
@@ -47,8 +48,8 @@ class BoughtItemsTest {
     @Test
     fun whatIsNotOnTheReceiptStaysOnTheList() {
         val names = listOf(
-            "Papel de cozinha", "Vinho tinto", "Tea", "Chá", "Sal", "Salmão", "Batteries", "Gift for Ana",
-            "https://example.com/lamp", "🎉", "12",
+            "Papel de cozinha", "Vinho tinto", "Tea", "Chá", "Sal", "Salmão", "Batteries",
+            "Gift for Ana", "https://example.com/lamp", "🎉", "12",
         )
 
         assertEquals(emptyList(), find(names = names).map { it.item.name to it.printed })
@@ -60,6 +61,34 @@ class BoughtItemsTest {
 
         assertTrue(found.none { it.sure }, found.toString())
         assertEquals("CHOC LEITE AVELA", found.first { it.item.name == "Leite" }.printed)
+    }
+
+    @Test
+    fun noNameStandsForTwoThings() {
+        val things = GroceryWordsDomain.names.groupBy(
+            keySelector = { (name) -> name },
+            valueTransform = { (_, thing) -> thing },
+        )
+
+        assertEquals(emptyMap(), things.filterValues { it.distinct().size > 1 })
+    }
+
+    @Test
+    fun saltIsNotSausagesNorBreadBreadcrumbs() {
+        val rows = listOf("SALS FRANK 1,99", "SALSICHA PERU", "PAO RALADO")
+
+        assertEquals(emptyList(), find(names = listOf("Sal", "Salt", "Bread"), rows = rows))
+        assertEquals(1, find(names = listOf("Sausages"), rows = rows).size)
+        assertTrue(find(names = listOf("Salt"), rows = listOf("SAL MARINHO")).single().sure)
+    }
+
+    @Test
+    fun englishPluralsAreTheSameThings() {
+        val names = listOf("Cookies", "Peaches", "Mangoes", "Potatoes", "Cherries", "Toothbrushes")
+        val rows = listOf("BOLACHA MARIA", "PESSEGO", "MANGA", "BATATA", "CEREJA", "ESCOVA DENTES")
+
+        val found = find(names = names, rows = rows).filter { it.sure }
+        assertEquals(names, found.map { it.item.name })
     }
 
     @Test
@@ -85,7 +114,7 @@ class BoughtItemsTest {
             ),
         )
 
-        val found = BoughtItemsDomain.find(shopping = shopping, rows = receipt)
+        val found = BoughtItemMatchingDomain.find(shopping = shopping, rows = receipt)
 
         assertEquals(listOf("under"), found.map { it.item.id })
     }
@@ -93,13 +122,16 @@ class BoughtItemsTest {
     private fun sure(names: List<String>): Set<String> =
         find(names = names).filter { it.sure }.map { it.item.name }.toSet()
 
-    private fun find(names: List<String>): List<BoughtItemDomain> =
-        BoughtItemsDomain.find(
+    private fun find(
+        names: List<String>,
+        rows: List<String> = receipt,
+    ): List<BoughtItemDomain> =
+        BoughtItemMatchingDomain.find(
             shopping = ShoppingSnapshotDomain(
                 lists = listOf(ShoppingListDomain(id = "home", name = "Groceries")),
                 items = names.mapIndexed { index, name -> item(id = "$index", name = name) },
             ),
-            rows = receipt,
+            rows = rows,
         )
 
     private fun item(id: String, name: String): ShoppingItemDomain =

@@ -69,10 +69,6 @@ internal fun ShoppingListHeader(
                 modifier = Modifier.testTag("shopping_actions"),
                 heading = true,
                 items = listOfNotNull(
-                    ActionMenuItem(
-                        text = TextResource.Resource(Res.string.scan_receipt),
-                        onClick = onScanReceipt,
-                    ),
                     managedList?.let {
                         ActionMenuItem(
                             text = TextResource.Resource(Res.string.list_edit),
@@ -80,6 +76,10 @@ internal fun ShoppingListHeader(
                             enabled = canManage,
                         )
                     },
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.scan_receipt),
+                        onClick = onScanReceipt,
+                    ),
                     ActionMenuItem(
                         text = TextResource.Resource(Res.string.share_list),
                         onClick = onShare,

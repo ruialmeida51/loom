@@ -292,11 +292,11 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
                 awaitTag("receipt_ticks")
                 save("receipt-filled")
                 onNodeWithTag("receipt_ticks").tap()
-                awaitTag("bought_items_done")
+                awaitTag("bought_items_close")
                 save("receipt-ticks")
-                onNodeWithTag("bought_items_done").tap()
+                onNodeWithTag("bought_items_close").tap()
                 receiptScan.state.value = scannedReceipt(total = "")
-                awaitText("No total on this photo", substring = true)
+                awaitText("This photo couldn’t be read", substring = true)
                 save("receipt-no-total")
             },
         ),

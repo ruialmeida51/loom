@@ -29,9 +29,42 @@ class ReceiptTest {
     }
 
     @Test
-    fun aRefundOrAnotherCodeIsNotAPurchase() {
-        val refund = "A:123456789*D:NC*F:20261227*O:5.00"
-        listOf(refund, "https://example.com/win", "", "A:1*F:*O:").forEach { code ->
+    fun aRefundIsNotAPurchase() {
+        val receipt = receipt(
+            "Loja",
+            "PAO MISTURA 5,00",
+            "TOTAL 5,00",
+            code = "A:123456789*D:NC*F:20261227*O:5.00",
+        )
+
+        assertNull(receipt.totalMinor)
+        assertEquals(emptyList(), receipt.itemRows)
+    }
+
+    @Test
+    fun theWordTotalAmongTheThingsBoughtDoesNotEndThem() {
+        val receipt = receipt(
+            "QTD DESCRICAO PRECO TOTAL",
+            "COLGATE TOTAL 2,99",
+            "PAO MISTURA 1,95",
+            "TOTAL 4,94",
+            "OBRIGADO PELA VISITA",
+        )
+
+        assertEquals(494, receipt.totalMinor)
+        assertTrue("PAO MISTURA" in receipt.itemRows)
+        assertFalse("OBRIGADO PELA VISITA" in receipt.itemRows)
+    }
+
+    @Test
+    fun aStreetIsNotTheShopItIsNamedAfter() {
+        assertEquals("Cafe Central", receipt("CAFE CENTRAL", "Rua de Santa Apolonia 12").shop)
+        assertEquals("Lidl", receipt("Lidl & Cia, Av. da Liberdade").shop)
+    }
+
+    @Test
+    fun anotherCodeSaysNothing() {
+        listOf("https://example.com/win", "", "A:1*F:*O:").forEach { code ->
             assertNull(receipt("Loja", code = code).totalMinor, code)
         }
     }
@@ -57,14 +90,15 @@ class ReceiptTest {
         assertEquals(LocalDate(2026, 12, 27), receipt.day)
         assertEquals("Pingo Doce", receipt.shop)
         assertTrue(receipt.groceries)
-        assertTrue("ABACATE HASS KG" in receipt.items, receipt.items.toString())
-        assertTrue("TOM CHERRY 250G" in receipt.items)
-        assertFalse(receipt.items.any { "PAGAR" in it || "MULTIBANCO" in it })
+        assertTrue("ABACATE HASS KG" in receipt.itemRows, receipt.itemRows.toString())
+        assertTrue("TOM CHERRY 250G" in receipt.itemRows)
+        assertFalse(receipt.itemRows.any { "PAGAR" in it || "MULTIBANCO" in it })
     }
 
     @Test
     fun aTotalBeforeADiscountGivesWayToWhatWasPaid() {
-        assertEquals(1800, receipt("TOTAL 20,00", "DESCONTO 2,00", "TOTAL A PAGAR 18,00").totalMinor)
+        val discounted = receipt("TOTAL 20,00", "DESCONTO 2,00", "TOTAL A PAGAR 18,00")
+        assertEquals(1800, discounted.totalMinor)
         assertEquals(123_450, receipt("T0TAL 1.234,50").totalMinor)
         assertEquals(1250, receipt("TOTAL", "12.50").totalMinor)
         assertEquals(990, receipt("CARTAO VISA 9,90").totalMinor)

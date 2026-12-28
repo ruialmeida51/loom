@@ -75,6 +75,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.PaymentForm
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ReceiptViewerScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpenseFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.SavedExpenseViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
@@ -88,6 +89,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.P
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ReceiptViewerScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import com.eyther.lumbridge.features.feed.domain.usecase.FollowFeedUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedPageUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -158,9 +160,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrd
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.TickShoppingItemsUseCase
-import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingHostViewModel
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
-import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingHostViewModelContract
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
@@ -709,11 +709,11 @@ class HouseholdViewModelModule {
             savedStateHandle = savedStateHandle,
         )
 
-    @KoinViewModel(binds = [ShoppingHostViewModelContract::class])
-    fun provideShoppingHostViewModel(
+    @KoinViewModel(binds = [SavedExpenseViewModelContract::class])
+    fun provideSavedExpenseViewModel(
         logManager: LogManager,
-    ): ShoppingHostViewModelContract =
-        ShoppingHostViewModel(
+    ): SavedExpenseViewModelContract =
+        SavedExpenseViewModel(
             logManager = logManager,
         )
 

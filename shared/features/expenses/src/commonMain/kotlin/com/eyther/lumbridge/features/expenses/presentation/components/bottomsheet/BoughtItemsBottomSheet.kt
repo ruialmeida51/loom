@@ -22,7 +22,7 @@ import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_bought_from_list
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_bought_from_lists
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_bought_title
-import com.eyther.lumbridge.features.expenses.generated.resources.scan_done
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_close
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_unsure
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemDomain
@@ -39,8 +39,8 @@ fun BoughtItemsBottomSheet(
         title = stringResource(Res.string.scan_bought_title),
         subtitle = scan.listName?.let { stringResource(Res.string.scan_bought_from_list, it) }
             ?: stringResource(Res.string.scan_bought_from_lists),
-        actionLabel = stringResource(Res.string.scan_done),
-        actionModifier = Modifier.testTag("bought_items_done"),
+        actionLabel = stringResource(Res.string.scan_close),
+        actionModifier = Modifier.testTag("bought_items_close"),
         onAction = onClose,
     ) {
         GroupedSurface {

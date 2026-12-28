@@ -28,7 +28,7 @@ class ReceiptScanUiTest {
         waitUntilExactlyOneExists(hasTestTag("bought_Leite"))
         onNodeWithText("CHOC LEITE AVELA. Is this it?").assertExists()
         onNodeWithTag("bought_Leite").assertIsOff().performClick().assertIsOn()
-        onNodeWithTag("bought_items_done").performClick()
+        onNodeWithTag("bought_items_close").performClick()
         onNodeWithText("Ticks off 5 things").assertExists()
         assertEquals(5, viewModel.state.value.scan?.tickedIds?.size)
     }

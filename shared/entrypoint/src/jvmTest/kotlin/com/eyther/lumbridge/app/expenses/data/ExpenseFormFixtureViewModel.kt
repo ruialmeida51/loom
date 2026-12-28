@@ -30,6 +30,10 @@ internal class ExpenseFormFixtureViewModel(
     override fun onBoughtItemToggled(id: String) =
         state.update { it.copy(scan = it.scan?.toggled(id)) }
 
+    override fun onReadingCancelled() = Unit
+
+    override fun onReadingRetried() = Unit
+
     override fun onKeepsPhotoChanged(value: Boolean) = Unit
 
     override fun onReceiptRetry() {

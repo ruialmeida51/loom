@@ -1,7 +1,7 @@
-package com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts
+package com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts
 
 import com.eyther.lumbridge.core.presentation.resources.TextResource
 
-data class ShoppingHostState(
+data class SavedExpenseState(
     val feedback: TextResource? = null,
 )

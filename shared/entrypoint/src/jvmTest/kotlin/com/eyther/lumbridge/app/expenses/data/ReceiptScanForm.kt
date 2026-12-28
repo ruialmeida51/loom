@@ -15,10 +15,12 @@ import com.eyther.lumbridge.features.expenses.domain.model.ExpenseAccountDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseCategoryDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ExpenseSplitSelectionDomain
 import com.eyther.lumbridge.features.expenses.domain.model.ReceiptPhotoDomain
+import com.eyther.lumbridge.features.expenses.presentation.mapper.toExpensesTextResource
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.expenses.presentation.screen.ExpenseFormScreen
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormState
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
+import com.eyther.lumbridge.features.receipts.domain.errors.ReceiptReadingError
 import com.eyther.lumbridge.features.receipts.domain.model.BoughtItemDomain
 import com.eyther.lumbridge.features.shopping.domain.model.ShoppingItemDomain
 import kotlinx.coroutines.runBlocking
@@ -83,8 +85,7 @@ internal fun scannedReceipt(reading: Boolean = false, total: String = "23.47"): 
         receiptReady = true,
         receiptPreparing = reading,
         scan = ReceiptScanUi(
-            reading = reading,
-            totalMissing = total.isEmpty(),
+            notice = ReceiptReadingError.UnreadablePhoto().toExpensesTextResource(),
             items = listOf(
                 bought(name = "Abacates", printed = "ABACATE HASS KG"),
                 bought(name = "Cherry tomatoes", printed = "TOM CHERRY 250G"),

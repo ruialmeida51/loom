@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flow
 class ShoppingFixtureDataSource : ShoppingDataSource {
     var items: List<ShoppingItemDomain> = emptyList()
     var saveFailure: AppResult.Failure? = null
+    var loadFailure: AppResult.Failure? = null
     var saveCalls = 0
 
     fun put(vararg names: String) {
@@ -32,7 +33,7 @@ class ShoppingFixtureDataSource : ShoppingDataSource {
 
     override fun stream(): Flow<AppResult<ShoppingSnapshotDomain>> = flow {
         emit(
-            AppResult.Success(
+            loadFailure ?: AppResult.Success(
                 ShoppingSnapshotDomain(
                     lists = listOf(ShoppingListDomain(id = "groceries", name = "Groceries")),
                     items = items,

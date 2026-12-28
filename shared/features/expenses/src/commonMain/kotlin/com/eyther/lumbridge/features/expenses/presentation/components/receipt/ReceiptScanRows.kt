@@ -11,6 +11,8 @@ import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.features.expenses.generated.resources.Res
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_keep_photo
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_keep_photo_note
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_lists_retry
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_lists_unread
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_on_list
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_ticks
 import com.eyther.lumbridge.features.expenses.generated.resources.scan_ticks_none
@@ -24,6 +26,7 @@ internal fun ReceiptScanRows(
     scan: ReceiptScanUi,
     enabled: Boolean,
     onViewItems: () -> Unit,
+    onRetryLists: () -> Unit,
     onKeepsPhoto: (keeps: Boolean) -> Unit,
 ) {
     GroupedSurface {
@@ -40,6 +43,17 @@ internal fun ReceiptScanRows(
                 glyph = Glyph.SHOPPING,
                 enabled = enabled,
                 onClick = onViewItems,
+            )
+            LoomDivider()
+        }
+        if (scan.listsUnread) {
+            NavigationRow(
+                modifier = Modifier.testTag("receipt_lists_retry"),
+                title = stringResource(Res.string.scan_lists_unread),
+                description = stringResource(Res.string.scan_lists_retry),
+                glyph = Glyph.SHOPPING,
+                enabled = enabled,
+                onClick = onRetryLists,
             )
             LoomDivider()
         }

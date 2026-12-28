@@ -157,7 +157,7 @@ quantity or note and the category, and its dots hold favourite, Move to a list, 
 Delete; they keep what was typed too. Checked items sit under In the basket with one Clear action, and
 tapping one opens its sheet right away. A peach card above the list counts what is left and what is in the basket, and becomes
 an All bought picture, with the add row still below it, when nothing is left. Favourites is an
-icon beside the title. The dots act on the list on show: Edit, Share list, Archive or Restore, and
+icon beside the title. The dots act on the list on show: Edit, Scan receipt, Share list, Archive or Restore, and
 Delete, with Your lists among them; the pills only switch lists. An archived list opened from Your
 lists can be read but not written on until it is restored. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.

@@ -32,7 +32,10 @@ import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
 import org.jetbrains.compose.resources.stringResource
 
 private val ButtonSize = 48.dp
+
+// Taller than wide, as receipts are, without making the amount card any higher.
 private val PhotoHeight = 58.dp
+private val PhotoBorder = 1.dp
 
 /** A camera in the corner of the amount card, and the photo itself once there is one. */
 @Composable
@@ -75,7 +78,7 @@ internal fun ReceiptPhotoButton(
                     .size(width = ButtonSize, height = PhotoHeight)
                     .clip(shape)
                     .border(
-                        width = 1.dp,
+                        width = PhotoBorder,
                         color = MaterialTheme.colorScheme.outlineVariant,
                         shape = shape,
                     )

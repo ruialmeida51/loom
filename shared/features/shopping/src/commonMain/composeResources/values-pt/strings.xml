@@ -100,6 +100,4 @@
     <string name="list_archived_shown">“%1$s” está arquivada. Repõe-na para voltares a escrever nela.</string>
     <string name="favorite_remove_named">Remover %1$s dos favoritos</string>
     <string name="scan_receipt">Digitalizar recibo</string>
-    <string name="receipt_saved">%1$s guardado</string>
-    <string name="receipt_saved_and_ticked">%1$s guardado, %2$d riscados</string>
 </resources>

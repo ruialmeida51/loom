@@ -58,9 +58,16 @@ import com.eyther.lumbridge.features.expenses.generated.resources.recurring_erro
 import com.eyther.lumbridge.features.expenses.generated.resources.recurring_error_invalid_anchor_day
 import com.eyther.lumbridge.features.expenses.generated.resources.recurring_error_not_found
 import com.eyther.lumbridge.features.expenses.generated.resources.recurring_error_permission_denied
+import com.eyther.lumbridge.features.expenses.generated.resources.scan_unreadable
+import com.eyther.lumbridge.features.receipts.domain.errors.ReceiptReadingError
+import com.eyther.lumbridge.features.shopping.domain.errors.ShoppingError
+import com.eyther.lumbridge.features.shopping.presentation.mapper.toShoppingTextResource
 
 fun AppError.toExpensesTextResource(): TextResource =
     when (this) {
+        // Saving an expense can also tick off what its receipt holds.
+        is ShoppingError -> toShoppingTextResource()
+        is ReceiptReadingError.UnreadablePhoto -> TextResource.Resource(Res.string.scan_unreadable)
         is RecurringExpenseError.InvalidDate -> TextResource.Resource(Res.string.bill_error_date)
         is SettlementError.Changed -> TextResource.Resource(Res.string.payment_error_changed)
         is SettlementError.PermissionDenied ->

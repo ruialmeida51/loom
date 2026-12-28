@@ -1,6 +1,6 @@
 package com.eyther.lumbridge.features.receipts.domain.model
 
-/** The rows of things bought: everything with a name above the total. */
+/** The rows of things bought: everything with a name above the total, if one is printed. */
 internal object ReceiptItemsDomain {
     private const val FEWEST_LETTERS = 3
 
@@ -8,13 +8,11 @@ internal object ReceiptItemsDomain {
     private val Marks = Regex("""\d+([.,]\d+)? ?%|\([A-Za-z]\)|(^| )[A-Za-z*€](?= |$)""")
     private val Spaces = Regex("""\s+""")
 
-    fun find(rows: List<String>): List<String> {
-        val end = ReceiptTotalDomain.rowIndex(rows = rows) ?: rows.size
-        return rows
-            .take(end)
+    fun find(rows: List<String>, totalRow: Int?): List<String> =
+        rows
+            .take(totalRow ?: rows.size)
             .map { row ->
                 row.withoutAmounts().replace(Marks, " ").replace(Spaces, " ").trim()
             }
             .filter { name -> name.count { it.isLetter() } >= FEWEST_LETTERS }
-    }
 }

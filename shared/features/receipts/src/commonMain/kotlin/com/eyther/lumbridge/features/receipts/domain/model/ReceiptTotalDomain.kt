@@ -15,18 +15,16 @@ internal object ReceiptTotalDomain {
             """|liquido|\btaxa\b|saldo|pontos|acumulad|\bbase\b|troco""",
     )
 
-    fun find(rows: List<String>): Long? =
+    fun find(rows: List<String>): PrintedTotal? =
         Labels.firstNotNullOfOrNull { label ->
             rows.indices
                 .filter { rows.isLabelled(index = it, label = label) }
-                .mapNotNull { rows.amountAt(index = it) }
-                .maxOrNull()
-        }
-
-    /** Where the things bought end, or null when no total is printed. */
-    fun rowIndex(rows: List<String>): Int? =
-        rows.indices.firstOrNull { index ->
-            rows[index].folded().contains(TotalWord)
+                .mapNotNull { index ->
+                    rows.amountAt(index = index)?.let { minorUnits ->
+                        PrintedTotal(minorUnits = minorUnits, row = index)
+                    }
+                }
+                .maxByOrNull { it.minorUnits }
         }
 
     private fun List<String>.isLabelled(index: Int, label: Regex): Boolean {
@@ -41,5 +39,6 @@ internal object ReceiptTotalDomain {
                 if (next.any { it.isLetter() }) null else next.lastAmountMinor()
             }
 
-    private val TotalWord = Regex("""\bt[o0]ta[l1i]\b|\ba pagar\b""")
+    /** @param row Where it is printed, which is where the things bought end. */
+    data class PrintedTotal(val minorUnits: Long, val row: Int)
 }

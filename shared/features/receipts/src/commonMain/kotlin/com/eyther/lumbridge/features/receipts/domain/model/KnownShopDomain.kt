@@ -25,21 +25,23 @@ internal enum class KnownShopDomain(val title: String, val groceries: Boolean = 
     WORTEN("Worten", groceries = false);
 
     // Web addresses run the words together.
-    private val print = title.folded().replace(" ", " ?").let { name ->
-        Regex("""(?<![a-z])$name(?![a-z])""")
-    }
+    private val letters = title.folded().replace(" ", " ?")
+    private val pattern = Regex("""(?<![a-z])$letters(?![a-z])""")
 
     companion object {
         // A supermarket's own brand is printed among the items, so the top of the paper wins.
         private const val TOP_ROWS = 8
+
+        // Streets are named after some of them: "Rua de Santa Apolonia".
+        private val Street = Regex("""\b(rua|av|avenida|praca|largo|estrada|travessa)\b""")
 
         fun find(rows: List<String>): KnownShopDomain? =
             firstOn(rows = rows.take(TOP_ROWS)) ?: firstOn(rows = rows.drop(TOP_ROWS))
 
         private fun firstOn(rows: List<String>): KnownShopDomain? =
             rows.firstNotNullOfOrNull { row ->
-                val text = row.folded()
-                entries.firstOrNull { it.print.containsMatchIn(text) }
+                val text = row.folded().split(Street).first()
+                entries.firstOrNull { it.pattern.containsMatchIn(text) }
             }
     }
 }

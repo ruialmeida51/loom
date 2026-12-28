@@ -22,7 +22,11 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     @Stable
     sealed interface RedirectTo {
-        /** @param ticked How many things it ticked off the shopping lists. */
+        /**
+         * @param amount As it is written for people, or null when it was saved before the app
+         * was closed.
+         * @param ticked How many things it ticked off the shopping lists.
+         */
         @Stable data class Saved(val amount: String?, val ticked: Int) : RedirectTo
 
         @Stable data object TakeReceiptPhoto : RedirectTo
@@ -49,8 +53,13 @@ abstract class ExpenseFormScreenViewModelContract : LoomViewModel() {
 
     abstract fun onReceiptPickFailed(error: ReceiptError)
 
-    /** Also stops reading it. */
     abstract fun onReceiptDiscarded()
+
+    /** Leaves the form, and any photo before this one, as they were. */
+    abstract fun onReadingCancelled()
+
+    /** Reads the photo again, as when the shopping lists could not be loaded. */
+    abstract fun onReadingRetried()
 
     /** Ticks something the receipt seems to hold, or leaves it on its list. */
     abstract fun onBoughtItemToggled(id: String)
