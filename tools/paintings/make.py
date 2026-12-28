@@ -14,7 +14,8 @@ from japan import JAPAN
 from pieces import NARROWEST, cut, lines
 from rivers import RIVERS
 from scenes import SCENES, paint
-from shades import shaded
+from shades import STEP, shaded
+from thousands import THOUSANDS
 from towns import TOWNS
 
 # Painted flat, each from its own box of colours.
@@ -23,17 +24,23 @@ BOXED = JAPAN | RIVERS | FLOWERS
 BIG = TOWNS | GARDENS
 # Their pieces may be this narrow, so that nobody gets far without zooming in.
 NARROWEST_BIG = 1.7
+# The hardest: smaller pieces again, in shades that are closer than anywhere else.
+NARROWEST_THOUSAND = 1.5
+STEP_THOUSAND = 4.0
 
 
 def make(task):
     folder, name = task
     narrowest = NARROWEST
-    if name in BIG:
-        scene, box, many, count, wide, still = BIG[name]
+    if name in BIG or name in THOUSANDS:
+        scene, box, many, count, wide, still = (BIG | THOUSANDS)[name]
         brush = Brush(seed=7, background=next(iter(box.values())))
         scene(brush)
-        image, box = shaded(brush.image, box, many, wide, still)
-        colours, narrowest = list(box.values()), NARROWEST_BIG
+        hard = name in THOUSANDS
+        step = STEP_THOUSAND if hard else STEP
+        image, box = shaded(brush.image, box, many, wide, still, step=step)
+        colours = list(box.values())
+        narrowest = NARROWEST_THOUSAND if hard else NARROWEST_BIG
     elif name in BOXED:
         scene, box, count = BOXED[name]
         colours = list(box.values())
@@ -57,7 +64,7 @@ def make(task):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    names = sys.argv[2:] or [*SCENES, *BOXED, *BIG]
+    names = sys.argv[2:] or [*SCENES, *BOXED, *BIG, *THOUSANDS]
     with ProcessPoolExecutor(3) as pool:
         for told in pool.map(make, [(folder, name) for name in names]):
             print(told)

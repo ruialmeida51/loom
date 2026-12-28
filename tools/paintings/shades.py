@@ -6,7 +6,6 @@ from skimage import color
 
 from easel import SCALE, rgb
 
-# How far apart two shades of one colour are, in lightness out of 100.
 STEP = 5.5
 
 
@@ -23,11 +22,12 @@ def soft_noise(random, shape, wide, high):
     return total / total.std()
 
 
-def shaded(image, box, count, wide=(), still=(), grain=6.5, seed=11):
+def shaded(image, box, count, wide=(), still=(), grain=6.5, seed=11, step=STEP):
     """Gives (the picture in shades, the box of all its colours), [count] of them in all.
 
     [wide] names what lies flat, such as water and sky, whose shades run across the page. [still]
-    names what keeps its one colour, such as a lit window."""
+    names what keeps its one colour, such as a lit window. [step] is how far apart two shades of
+    one colour are, in lightness out of 100."""
     random = np.random.default_rng(seed)
     names = list(box)
     flat = np.array([rgb(box[name]) for name in names])
@@ -52,7 +52,7 @@ def shaded(image, box, count, wide=(), still=(), grain=6.5, seed=11):
         edges = np.quantile(light[here], np.linspace(0, 1, many + 1)[1:-1])
         level = np.digitize(light, edges)
         for k in range(many):
-            up = (k - (many - 1) / 2) * STEP
+            up = (k - (many - 1) / 2) * step
             # Light is a little warm and shade a little cold, as it is outside.
             tone = lab + [up, 0.16 * up, 0.42 * up]
             shown = np.clip(color.lab2rgb(tone[None, None])[0, 0] * 255, 0, 255).round()

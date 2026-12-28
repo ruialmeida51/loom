@@ -10,6 +10,8 @@
     <string name="gallery_look">Ver</string>
     <string name="gallery_big">As grandes</string>
     <string name="gallery_big_description">500 peças ou mais. Traz os óculos</string>
+    <string name="gallery_hardest">As mais difíceis</string>
+    <string name="gallery_hardest_description">Mais de 1000 peças em 64 tons. Até à primavera</string>
     <string name="gallery_pictures">Mais imagens</string>
     <string name="patterns">Padrões sem fim</string>
     <string name="patterns_description">Para quando acabares tudo. Não vais acabar.</string>
@@ -71,6 +73,10 @@
     <string name="title_peonies">Mais pesadas do que parecem</string>
     <string name="title_street">Cem lojas, um guarda-chuva</string>
     <string name="title_onsen">O último a entrar fecha a porta</string>
+    <string name="title_books">Chiu, há alguém a dormir</string>
+    <string name="title_reef">Meio-dia, e anda tudo na rua</string>
+    <string name="title_rain">O último autocarro foi às nove</string>
+    <string name="title_glasshouse">Regada uma vez, em 1987</string>
     <string name="title_ceiling">O teto da tia Odile</string>
     <string name="title_calm_explosion">Uma explosão muito calma</string>
     <string name="title_big_plate">O prato grande</string>

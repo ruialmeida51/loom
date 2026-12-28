@@ -10,7 +10,7 @@ internal class DrawnPicture(
 )
 
 // In the order of the gallery, so that no two alike hang together.
-internal val DrawnPictures = BigPictures + listOf(
+internal val DrawnPictures = BigPictures + HardestPictures + listOf(
     DrawnPicture(
         id = "torii",
         title = PictureTitleDomain.TORII,

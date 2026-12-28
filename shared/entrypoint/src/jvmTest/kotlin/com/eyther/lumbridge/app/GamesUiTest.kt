@@ -112,6 +112,10 @@ class GamesUiTest {
             openGames(theme = "DARK")
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("quiet_colours_gallery")
+            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_rain"))
+            onNodeWithTag("picture_rain").performScrollTo()
+            waitForPictures()
+            capture("games-hardest-dark")
             onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("open_patterns"))
             onNodeWithTag("open_patterns").performClick()
             awaitTag("picture_pattern-1")
@@ -310,6 +314,27 @@ class GamesUiTest {
             onNodeWithTag("storm_leave").performClick()
             awaitTag("storm_start")
             assertTrue(PlatformStorage.get(STORM_KEY).orEmpty().contains("night"))
+        }
+
+    @Test
+    fun theFirstNightOfDustStormExplainsItself() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STORM_KEY, value = null)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_dust_storm"))
+            onNodeWithTag("open_dust_storm").performClick()
+            awaitTag("storm_start")
+            onNodeWithTag("storm_start").performClick()
+            awaitTag("storm_board")
+            mainClock.advanceTimeBy(600)
+            capture("games-storm-first-walk")
+            onNodeWithTag("storm_board").performTouchInput {
+                down(center)
+                moveBy(Offset(x = 60f, y = 0f))
+            }
+            mainClock.advanceTimeBy(1_200)
+            capture("games-storm-first-fires")
+            onNodeWithTag("storm_board").performTouchInput { up() }
         }
 
     @Test

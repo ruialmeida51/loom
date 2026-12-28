@@ -10,6 +10,8 @@
     <string name="gallery_look">Look</string>
     <string name="gallery_big">Big ones</string>
     <string name="gallery_big_description">500 pieces or more. Bring your glasses</string>
+    <string name="gallery_hardest">The hardest</string>
+    <string name="gallery_hardest_description">Over 1,000 pieces in 64 shades. See you in spring</string>
     <string name="gallery_pictures">More pictures</string>
     <string name="patterns">Never-ending patterns</string>
     <string name="patterns_description">For when you run out. You won’t run out.</string>
@@ -71,6 +73,10 @@
     <string name="title_peonies">Heavier than they look</string>
     <string name="title_street">A hundred shops, one umbrella</string>
     <string name="title_onsen">Last one in shuts the door</string>
+    <string name="title_books">Shh, somebody is asleep</string>
+    <string name="title_reef">Noon, and everybody is out</string>
+    <string name="title_rain">The last bus left at nine</string>
+    <string name="title_glasshouse">Watered once, in 1987</string>
     <string name="title_ceiling">Aunt Odile’s ceiling</string>
     <string name="title_calm_explosion">A very calm explosion</string>
     <string name="title_big_plate">The big plate</string>

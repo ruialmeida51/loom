@@ -37,6 +37,8 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_big
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_big_description
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_carry_on
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_finished
+import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_hardest
+import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_hardest_description
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_left_off
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_look
 import com.eyther.lumbridge.games.quietcolours.generated.resources.gallery_pictures
@@ -100,9 +102,19 @@ private fun InnerGalleryScreen(
                 CurrentCard(painting = gallery.current, onPicture = onPicture)
             }
             item(key = "big", span = { GridItemSpan(maxLineSpan) }) {
-                BigHeading()
+                HeadingWithText(
+                    heading = stringResource(Res.string.gallery_big),
+                    text = stringResource(Res.string.gallery_big_description),
+                )
             }
             pictures(paintings = gallery.big, onPicture = onPicture)
+            item(key = "hardest", span = { GridItemSpan(maxLineSpan) }) {
+                HeadingWithText(
+                    heading = stringResource(Res.string.gallery_hardest),
+                    text = stringResource(Res.string.gallery_hardest_description),
+                )
+            }
+            pictures(paintings = gallery.hardest, onPicture = onPicture)
             item(key = "small", span = { GridItemSpan(maxLineSpan) }) {
                 GroupHeading(stringResource(Res.string.gallery_pictures))
             }
@@ -128,12 +140,12 @@ private fun LazyGridScope.pictures(
 }
 
 @Composable
-private fun BigHeading() {
+private fun HeadingWithText(heading: String, text: String) {
     Column {
-        GroupHeading(stringResource(Res.string.gallery_big))
+        GroupHeading(heading)
         Text(
             modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
-            text = stringResource(Res.string.gallery_big_description),
+            text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
