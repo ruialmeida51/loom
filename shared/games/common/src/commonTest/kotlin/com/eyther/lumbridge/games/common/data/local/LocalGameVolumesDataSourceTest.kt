@@ -1,0 +1,39 @@
+package com.eyther.lumbridge.games.common.data.local
+
+import com.eyther.lumbridge.games.common.data.fixtures.GameSaveFixture
+import com.eyther.lumbridge.games.common.domain.sound.GameVolumesDomain
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+
+class LocalGameVolumesDataSourceTest {
+    private val saves = GameSaveFixture()
+
+    @Test
+    fun whatWasSetIsThereNextTime() = runTest {
+        val volumes = GameVolumesDomain(on = false, music = 0.25f, effects = 1f)
+        LocalGameVolumesDataSource(saves).change(volumes)
+
+        assertEquals(volumes, loaded())
+    }
+
+    @Test
+    fun aGameThatWasTurnedOffBeforeThereWereVolumesStaysQuiet() = runTest {
+        saves.saved["music"] = "off"
+        assertEquals(0f, loaded().music)
+        assertEquals(GameVolumesDomain().effects, loaded().effects)
+
+        // One tap turned both off, and one brings both back.
+        saves.saved["sound"] = "muted"
+        assertEquals(GameVolumesDomain(on = false), loaded())
+    }
+
+    @Test
+    fun aSaveThatCannotBeReadIsAsNew() = runTest {
+        saves.saved["volumes"] = "loud"
+        assertEquals(GameVolumesDomain(), loaded())
+    }
+
+    private suspend fun loaded(): GameVolumesDomain =
+        LocalGameVolumesDataSource(saves).also { it.load() }.volumes.value
+}

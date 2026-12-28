@@ -4,24 +4,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation3.runtime.NavKey
 import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSlideNavDisplay
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
 import com.eyther.lumbridge.games.catrunner.presentation.navigation.CatRunnerHost
 import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
+import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
+import com.eyther.lumbridge.games.common.presentation.board.LocalBoardHeld
 import com.eyther.lumbridge.games.common.presentation.sound.GameBuzzer
-import com.eyther.lumbridge.games.common.presentation.sound.GameSoundSwitch
+import com.eyther.lumbridge.games.common.presentation.sound.GameMusic
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
-import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSoundSwitch
+import com.eyther.lumbridge.games.common.presentation.sound.LocalGameMusic
 import com.eyther.lumbridge.games.common.presentation.sound.LocalGameSounds
+import com.eyther.lumbridge.games.common.presentation.sound.LocalSoundSettings
+import com.eyther.lumbridge.games.common.presentation.sound.SoundSettings
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
+import com.eyther.lumbridge.games.hub.presentation.navigation.bottomsheet.RegisterGamesBottomSheets
+import com.eyther.lumbridge.games.hub.presentation.navigation.model.GamesSheets
 import com.eyther.lumbridge.games.hub.presentation.screen.HighScoresScreen
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
@@ -54,52 +64,66 @@ fun GamesHost(onBack: () -> Unit) {
     val sounds = remember(hostViewModel, haptics) {
         GameSounds(buzzer = GameBuzzer(haptics = haptics), onPlay = hostViewModel::play)
     }
-    val music = state.getActiveBackStack()?.lastOrNull().music()
-    LifecycleResumeEffect(music) {
-        hostViewModel.onMusicChanged(music)
-        onPauseOrDispose { hostViewModel.onMusicChanged(null) }
+    var pageTune by remember { mutableStateOf<GameTuneDomain?>(null) }
+    val music = remember(hostViewModel) {
+        GameMusic(
+            onTune = { changed -> pageTune = changed },
+            onIntensity = hostViewModel::onIntensityChanged,
+        )
+    }
+    val tune = pageTune ?: state.getActiveBackStack()?.lastOrNull().tune()
+    LifecycleResumeEffect(tune) {
+        hostViewModel.onTuneChanged(tune)
+        onPauseOrDispose { hostViewModel.onTuneChanged(null) }
     }
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
+    val controller = rememberBottomSheetController()
+    var isSheetOpen by remember { mutableStateOf(false) }
+    RegisterGamesBottomSheets(controller = controller, viewModel = hostViewModel)
     CompositionLocalProvider(
         LocalGameSounds provides sounds,
-        LocalGameSoundSwitch provides GameSoundSwitch(
-            on = hostState.anythingHeard,
-            onTurned = hostViewModel::onAllSoundTurned,
+        LocalGameMusic provides music,
+        LocalBoardHeld provides isSheetOpen,
+        LocalSoundSettings provides SoundSettings(
+            heard = hostState.volumes.anythingHeard,
+            onOpened = {
+                isSheetOpen = true
+                controller.showBottomSheet(GamesSheets.Sound)
+            },
         ),
     ) {
-        HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
-            when (key) {
-                GamesDestination.Overview -> {
-                    val quietColours: GalleryScreenViewModelContract = koinViewModel()
-                    GamesPage(
+        BottomSheetLayout(controller = controller, onDismissed = { isSheetOpen = false }) {
+            HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
+                when (key) {
+                    GamesDestination.Overview -> {
+                        val quietColours: GalleryScreenViewModelContract = koinViewModel()
+                        GamesPage(
+                            viewModel = viewModel,
+                            quietColoursViewModel = quietColours,
+                            onBack = onBack,
+                            onGame = navigator::navigateTo,
+                        )
+                    }
+                    GamesDestination.HighScores -> HighScoresScreen(
                         viewModel = viewModel,
-                        quietColoursViewModel = quietColours,
-                        onBack = onBack,
-                        onGame = navigator::navigateTo,
+                        onBack = navigator::goBack,
                     )
+                    GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
+                    GamesDestination.DustStorm -> DustStormHost(onBack = navigator::goBack)
+                    GamesDestination.ButtonBox -> ButtonBoxHost(onBack = navigator::goBack)
+                    GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
+                    GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
+                    GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
+                    GamesDestination.Removed -> LaunchedEffect(key) { navigator.goBack() }
                 }
-                GamesDestination.HighScores -> HighScoresScreen(
-                    viewModel = viewModel,
-                    onBack = navigator::goBack,
-                )
-                GamesDestination.QuietColours -> QuietColoursHost(onBack = navigator::goBack)
-                GamesDestination.DustStorm -> DustStormHost(onBack = navigator::goBack)
-                GamesDestination.ButtonBox -> ButtonBoxHost(onBack = navigator::goBack)
-                GamesDestination.UpTheStairs -> UpTheStairsHost(onBack = navigator::goBack)
-                GamesDestination.SockMatch -> SockMatchHost(onBack = navigator::goBack)
-                GamesDestination.CatRunner -> CatRunnerHost(onBack = navigator::goBack)
-                GamesDestination.Removed -> LaunchedEffect(key) { navigator.goBack() }
             }
         }
     }
 }
 
-private fun NavKey?.music(): GameMusicDomain? = when (this) {
-    GamesDestination.QuietColours -> GameMusicDomain.CALM
-    GamesDestination.DustStorm -> GameMusicDomain.QUEST
-    GamesDestination.ButtonBox -> GameMusicDomain.MERRY
-    GamesDestination.UpTheStairs -> GameMusicDomain.LANTERNS
-    GamesDestination.SockMatch -> GameMusicDomain.EASY
-    GamesDestination.CatRunner -> GameMusicDomain.RUNNING
-    else -> null
+// The menus and shops of every game sound alike. Play has a tune of its own.
+private fun NavKey?.tune(): GameTuneDomain? = when (this) {
+    null, GamesDestination.Overview, GamesDestination.HighScores, GamesDestination.Removed -> null
+    GamesDestination.QuietColours -> GameTuneDomain(music = GameMusicDomain.CALM)
+    else -> GameTuneDomain(music = GameMusicDomain.FUNKED)
 }

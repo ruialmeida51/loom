@@ -2,54 +2,37 @@ package com.eyther.lumbridge.games.common.data.sound
 
 import android.media.AudioAttributes
 import android.media.AudioManager
-import android.media.MediaPlayer
 import com.eyther.lumbridge.core.data.local.PlatformStorage
-import java.io.File
 import java.io.IOException
 
 internal actual class MusicPlayer {
-    private val context = PlatformStorage.applicationContext
-    private val folder = File(context.cacheDir, "game-music")
-    private var player: MediaPlayer? = null
+    private var playback: LoopPlayback? = null
 
-    actual fun play(name: String, m4a: ByteArray, volume: Float) {
+    actual fun play(m4a: ByteArray, length: Int, pace: Float) {
         if (hasMusicOfItsOwn()) return
-        val next = MediaPlayer()
-        try {
-            // The player only reads files.
-            folder.mkdirs()
-            val file = File(folder, "$name.m4a")
-            file.writeBytes(m4a)
-            next.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            next.setDataSource(file.path)
-            next.isLooping = true
-            next.setVolume(volume, volume)
-            next.prepare()
-            next.start()
-            player = next
+        val samples = try {
+            decodeMusic(m4a)
         } catch (_: IOException) {
-            // A full phone plays on without the tune.
-            next.release()
+            // A phone that cannot read it plays on without the tune.
+            return
         }
+        if (samples.size < MusicLoop.START + length) return
+        val mixer = LoopMixer(samples = samples, length = length, pace = pace)
+        playback = LoopPlayback(mixer).also { it.start() }
     }
 
-    actual fun turnTo(volume: Float) {
-        player?.setVolume(volume, volume)
+    actual fun turnTo(volume: Float, highest: Float) {
+        playback?.turnTo(volume = volume, highest = highest)
     }
 
     actual fun stop() {
-        player?.release()
-        player = null
+        playback?.stop()
+        playback = null
     }
 
     // The noises of the games are not media, so they do not count.
     private fun hasMusicOfItsOwn(): Boolean =
-        context.getSystemService(AudioManager::class.java)
+        PlatformStorage.applicationContext.getSystemService(AudioManager::class.java)
             .activePlaybackConfigurations
             .any { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }
 }

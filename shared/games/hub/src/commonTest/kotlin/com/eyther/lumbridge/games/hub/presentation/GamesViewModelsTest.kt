@@ -5,27 +5,27 @@ import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.features.household.domain.model.HouseholdContextDomain
 import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.GetMusicOnStreamUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.GetSoundOnStreamUseCase
+import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
+import com.eyther.lumbridge.games.common.domain.sound.GameVolumesDomain
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeGameVolumesUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.FeelMusicUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.GetGameVolumesStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.RunSoundsUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.SendBestsUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnAllSoundUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnMusicUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.TurnSoundUseCase
 import com.eyther.lumbridge.games.hub.data.fixtures.MembersFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.MusicFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.OwnBestsFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.ScoresFixture
 import com.eyther.lumbridge.games.hub.data.fixtures.SoundsFixture
+import com.eyther.lumbridge.games.hub.data.fixtures.VolumesFixture
 import com.eyther.lumbridge.games.hub.domain.usecase.GetHighScoresStreamUseCase
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesHostViewModel
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.GamesOverviewHostViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -41,25 +41,24 @@ private const val A_WHILE = 10_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GamesViewModelsTest {
+    private val volumes = VolumesFixture()
     private val sounds = SoundsFixture()
     private val music = MusicFixture()
     private val scores = ScoresFixture(AppResult.Success(emptyList()))
     private val bests = OwnBestsFixture(emptyMap())
 
     @Test
-    fun theSwitchInsideAGameBringsBackOnlyWhatWasOn() = gamesOpen { page, host ->
-        page.onMusicTurned()
+    fun aNoiseIsAsLoudAsTheSliderSays() = gamesOpen { _, host ->
+        host.onVolumesChanged(GameVolumesDomain(effects = 0.5f))
         advanceTimeBy(1)
-        assertTrue(host.state.value.anythingHeard)
+        host.play(sound = GameSoundDomain.POP, step = 0, volume = 0.8f)
 
-        host.onAllSoundTurned()
+        host.onVolumesChanged(GameVolumesDomain(on = false))
         advanceTimeBy(1)
-        assertFalse(host.state.value.anythingHeard)
-        assertFalse(page.state.value.soundOn)
+        host.play(sound = GameSoundDomain.POP, step = 0, volume = 0.8f)
 
-        host.onAllSoundTurned()
-        advanceTimeBy(1)
-        assertEquals(true to false, page.state.value.run { soundOn to musicOn })
+        assertEquals(listOf(0.4f), sounds.volumes)
+        assertFalse(host.state.value.volumes.anythingHeard)
     }
 
     @Test
@@ -130,26 +129,21 @@ class GamesViewModelsTest {
                 householdDataSource = MembersFixture(listOf("me")),
             ),
         ),
-        getSoundOnStreamUseCase = GetSoundOnStreamUseCase(sounds),
-        turnSoundUseCase = TurnSoundUseCase(sounds),
-        getMusicOnStreamUseCase = GetMusicOnStreamUseCase(music),
-        turnMusicUseCase = TurnMusicUseCase(music),
         logManager = LogManager(),
     )
 
     private fun host() = GamesHostViewModel(
-        getSoundOnStreamUseCase = GetSoundOnStreamUseCase(sounds),
-        getMusicOnStreamUseCase = GetMusicOnStreamUseCase(music),
-        turnAllSoundUseCase = TurnAllSoundUseCase(
-            gameSoundsDataSource = sounds,
-            gameMusicDataSource = music,
-        ),
+        getGameVolumesStreamUseCase = GetGameVolumesStreamUseCase(volumes),
+        changeGameVolumesUseCase = ChangeGameVolumesUseCase(volumes),
         playSoundUseCase = PlaySoundUseCase(
+            gameVolumesDataSource = volumes,
             gameSoundsDataSource = sounds,
             gameMusicDataSource = music,
         ),
         playMusicUseCase = PlayMusicUseCase(music),
+        feelMusicUseCase = FeelMusicUseCase(music),
         runSoundsUseCase = RunSoundsUseCase(
+            gameVolumesDataSource = volumes,
             gameSoundsDataSource = sounds,
             gameMusicDataSource = music,
         ),

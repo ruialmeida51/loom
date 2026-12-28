@@ -38,6 +38,7 @@ fun GameBoard(
     running: Boolean = true,
     touch: BoardTouch? = null,
 ) {
+    val plays = running && !LocalBoardHeld.current
     val currentScene by rememberUpdatedState(scene)
     val currentFrame by rememberUpdatedState { density: Density, screen: Size ->
         density.boardFrame(screen = screen, playArea = playArea, margins = margins)
@@ -59,11 +60,11 @@ fun GameBoard(
     }
     val loop = remember { BoardLoop(ticks = ticks, scene = { currentScene }) }
     val focused by stateManager.isFocused.collectAsState()
-    LaunchedEffect(running, focused) {
+    LaunchedEffect(plays, focused) {
         ticks.start()
         viewportManager.size.first { !it.isEmpty() }
-        stateManager.updateIsRunning(running && focused)
-        if (running && focused) loop.play() else loop.drawOnce()
+        stateManager.updateIsRunning(plays && focused)
+        if (plays && focused) loop.play() else loop.drawOnce()
     }
     DisposableEffect(kubriko) {
         onDispose { kubriko.dispose() }

@@ -7,6 +7,7 @@
 - Fill the Button Box shop and a workroom opens behind it.
 - Dust Storm walks at once and hits harder. The first night explains itself.
 - Quiet Colours has four pictures of over 1,000 pieces.
+- The games have new music that grows with the action, with a volume for music and one for effects.
 - The Cat Did It now has levels that end at home: hold to jump higher, dash, slam and find golden fish. Everyone starts fresh.
 
 ## [4.0.43] - 2026-12-28

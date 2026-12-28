@@ -7,8 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
+import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
+import com.eyther.lumbridge.games.common.presentation.sound.GameTune
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.upstairs.domain.climb.glance
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.climb.shop
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.HandGlanceDomain
@@ -32,6 +35,9 @@ import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.Coun
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 
 /** The climb itself: a stair, what it pays, the shop, and the end. */
+private const val SMALL = 0.4f
+private const val BIG = 0.7f
+
 @Composable
 fun StairsClimbScreen(
     viewModel: StairsHostViewModelContract,
@@ -103,6 +109,7 @@ private fun StairsClimbInnerScreen(
 ) {
     var opened by remember { mutableStateOf<Opened?>(null) }
     if (climb == null || sprites == null) return
+    ClimbTune(climb)
     CountingClock(running = counting != null, onAdvance = onAdvance)
     ClimbSounds(climb = climb, picked = picked.size, counting = counting)
     when (val page = climb.page) {
@@ -174,4 +181,18 @@ private fun StairsClimbInnerScreen(
             onClose = { opened = null },
         )
     }
+}
+
+// Shops and pages in between keep the tune of the menus. The last hand is the tense one.
+@Composable
+private fun ClimbTune(climb: ClimbDomain) {
+    if (climb.page !is StairsPageDomain.Playing) return
+    GameTune(
+        music = if (climb.here.isBig) GameMusicDomain.BATTLE else GameMusicDomain.OILED,
+        intensity = when {
+            climb.hands <= 1 -> 1f
+            climb.here.isBig -> BIG
+            else -> SMALL
+        },
+    )
 }

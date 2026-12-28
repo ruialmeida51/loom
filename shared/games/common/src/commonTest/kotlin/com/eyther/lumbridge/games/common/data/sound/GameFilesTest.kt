@@ -40,7 +40,20 @@ class GameFilesTest {
             val file = Res.readBytes("files/music/${music.name.lowercase()}.m4a")
 
             assertEquals("ftypM4A ", file.decodeToString(startIndex = 4, endIndex = 12), "$music")
-            assertTrue(file.size in 100_000..700_000, "$music takes ${file.size} bytes")
+            assertTrue(file.size in 100_000..1_000_000, "$music takes ${file.size} bytes")
+        }
+    }
+
+    // A loop of the wrong length has a seam, so the file and the number go together.
+    @Test
+    fun everyTuneHoldsHalfASecondMoreThanItsLoop() = runTest {
+        for (music in GameMusicDomain.entries) {
+            val file = Res.readBytes("files/music/${music.name.lowercase()}.m4a")
+            val header = file.indexOf(word = "mdhd")
+            val more = file.bigNumber(at = header + 20) - MusicLoop.lengthOf(music)
+
+            assertEquals(MusicLoop.PER_SECOND, file.bigNumber(at = header + 16), "$music")
+            assertTrue(more in MusicLoop.PER_SECOND / 2..MusicLoop.PER_SECOND, "$music: $more")
         }
     }
 
@@ -72,4 +85,10 @@ class GameFilesTest {
 
     private fun ByteArray.number(at: Int): Int =
         (0 until 4).sumOf { index -> (this[at + index].toInt() and 0xff) shl (index * 8) }
+
+    private fun ByteArray.indexOf(word: String): Int =
+        indices.first { at -> word.indices.all { this[at + it] == word[it].code.toByte() } }
+
+    private fun ByteArray.bigNumber(at: Int): Int =
+        (0..3).fold(0) { number, index -> number shl 8 or (this[at + index].toInt() and 0xFF) }
 }

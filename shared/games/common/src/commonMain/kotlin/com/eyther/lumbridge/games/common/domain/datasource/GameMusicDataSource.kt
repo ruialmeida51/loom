@@ -1,25 +1,17 @@
 package com.eyther.lumbridge.games.common.domain.datasource
 
-import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
-import kotlinx.coroutines.flow.StateFlow
+import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
 
-/** The tune behind a game, and whether it may be heard. */
+/** The tune behind a game. */
 interface GameMusicDataSource {
-    val on: StateFlow<Boolean>
-
     /** Plays what is asked for, until it is cancelled. */
     suspend fun run()
 
-    suspend fun turn(on: Boolean)
+    /** @param tune nothing stops the music. */
+    fun play(tune: GameTuneDomain?)
 
-    /** Off until [unmute], unless it was off already. */
-    suspend fun mute()
-
-    /** @return whether it was [mute] that had turned it off, and it is on again. */
-    suspend fun unmute(): Boolean
-
-    /** @param music nothing stops the tune. */
-    fun play(music: GameMusicDomain?)
+    /** @param intensity from 0, calm and muffled, to 1, everything open. */
+    fun feel(intensity: Float)
 
     /** Quiet for a moment, because something else has a tune of its own. */
     fun hush()

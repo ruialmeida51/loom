@@ -6,19 +6,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.NavigationRow
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
-import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.buttonbox.presentation.components.ButtonBoxCard
@@ -32,10 +28,6 @@ import com.eyther.lumbridge.games.hub.generated.resources.games
 import com.eyther.lumbridge.games.hub.generated.resources.games_description
 import com.eyther.lumbridge.games.hub.generated.resources.games_engine
 import com.eyther.lumbridge.games.hub.generated.resources.high_scores
-import com.eyther.lumbridge.games.hub.generated.resources.turn_music_off
-import com.eyther.lumbridge.games.hub.generated.resources.turn_music_on
-import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_off
-import com.eyther.lumbridge.games.hub.generated.resources.turn_sound_on
 import com.eyther.lumbridge.games.hub.presentation.navigation.GamesDestination
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
 import com.eyther.lumbridge.games.quietcolours.presentation.components.QuietColoursCard
@@ -57,12 +49,6 @@ internal fun GamesPage(
     GameScaffold(
         title = stringResource(Res.string.games),
         onBack = onBack,
-        // Here the noises and the music have a switch each.
-        showsSoundControl = false,
-        actions = {
-            MusicSwitch(on = state.musicOn, onTurned = viewModel::onMusicTurned)
-            SoundSwitch(on = state.soundOn, onTurned = viewModel::onSoundTurned)
-        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).testTag("games_content"),
@@ -140,27 +126,5 @@ private fun WithRecord(
     Column {
         card()
         if (record != null) RecordLine(game = game, record = record)
-    }
-}
-
-@Composable
-private fun SoundSwitch(on: Boolean, onTurned: () -> Unit) {
-    val label = stringResource(if (on) Res.string.turn_sound_off else Res.string.turn_sound_on)
-    IconButton(
-        modifier = Modifier.testTag("games_sound").semantics { contentDescription = label },
-        onClick = onTurned,
-    ) {
-        LoomIcon(glyph = if (on) Glyph.SOUND else Glyph.SOUND_OFF, decorative = true)
-    }
-}
-
-@Composable
-private fun MusicSwitch(on: Boolean, onTurned: () -> Unit) {
-    val label = stringResource(if (on) Res.string.turn_music_off else Res.string.turn_music_on)
-    IconButton(
-        modifier = Modifier.testTag("games_music").semantics { contentDescription = label },
-        onClick = onTurned,
-    ) {
-        LoomIcon(glyph = if (on) Glyph.MUSIC else Glyph.MUSIC_OFF, decorative = true)
     }
 }
