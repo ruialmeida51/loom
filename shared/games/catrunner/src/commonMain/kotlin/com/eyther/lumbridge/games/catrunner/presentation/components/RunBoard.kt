@@ -59,7 +59,8 @@ internal fun RunBoard(
     onSwipeDown: () -> Unit,
 ) {
     val placeSheet = rememberPlaceSheet(run.level.place) ?: return
-    GameTune(music = run.level.place.music, pace = run.level.place.pace)
+    val tune = run.level.place.tune
+    GameTune(music = tune.music, pace = tune.pace)
     val letters = rememberBoardLetters()
     val sounds = LocalGameSounds.current
     val music = LocalGameMusic.current
