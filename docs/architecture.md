@@ -36,6 +36,7 @@ Sharing a model does not change which domain owns it. A feature imports another 
 | `household/domain/model` | Household, member, selected household context, and supported household currency policy |
 | `account/domain/model` | Global profile and nickname, independent of household membership |
 | `expenses/domain/model` | Spending accounts, participants, integer money, split methods, repayments, and ledger rules |
+| `receipts` | Reads a receipt photo on the phone (ML Kit, Vision) and finds its shop, total, day and the shopping items it holds. Only `data/reader` knows the platform; the rules are plain domain code |
 | `dinner` | Meals (starter ones come from the server in both languages, own ones are the household's), the week's plan and sending ingredients to a shopping list |
 | `savings` | Goals, what each person put aside or took out, and monthly amounts; it only counts, no money moves |
 | `wishlists` | Wishes, who is getting them, gift ideas and birthdays; the server never sends an owner anything about who took their wish |
@@ -167,7 +168,10 @@ Expenses owns receipt metadata, immutable photo bytes, typed media errors and fo
 UseCases. Its data adapter re-encodes bounded JPEGs and uses private authenticated Supabase Storage
 with unique, non-upsert paths. DTOs and mappers remain separate. Central annotated DI supplies both
 production and isolated demo ports. The dedicated viewer owns a route; the image component owns
-only transient zoom/pan. See the backend guide for RLS, version checks and Storage cleanup.
+only transient zoom/pan. Reading a photo belongs to `receipts`, which knows shopping but not expenses:
+the form asks it what a photo says, saves the expense, then the photo, then the ticks through
+Shopping's `TickShoppingItemsUseCase`, and trying again repeats none of what already went.
+See the backend guide for RLS, version checks and Storage cleanup.
 
 
 Session presentation belongs to authentication. `SessionScreenViewModel` coordinates the existing

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,7 +61,11 @@ internal fun ReceiptPhotoButton(
                     contentColor = MaterialTheme.colorScheme.primary,
                 ),
             ) {
-                LoomIcon(glyph = Glyph.CAMERA, decorative = true)
+                LoomIcon(
+                    glyph = Glyph.CAMERA,
+                    decorative = true,
+                    tint = LocalContentColor.current,
+                )
             }
         } else {
             val description = stringResource(Res.string.scan_photo_description)

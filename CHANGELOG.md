@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add an expense from a photo of the receipt: the shop, total and day fill themselves in.
+- What was on your shopping lists is ticked off when you save. Shopping has Scan receipt behind the dots.
+- Your phone reads the receipt itself, and you choose whether to keep the photo.
+
 ## [4.0.46] - 2026-12-28
 
 - Up the Stairs hits harder: cards slam down, good hands catch fire and the guards talk back.

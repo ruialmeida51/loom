@@ -17,7 +17,10 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The day of an expense, how it is split and what its receipt ticks off. Closing the split keeps the one it had. */
+/**
+ * The day of an expense, how it is split and what its receipt ticks off. Closing the split keeps
+ * the one it had.
+ */
 @Composable
 internal fun RegisterExpenseFormBottomSheets(
     controller: BottomSheetController,

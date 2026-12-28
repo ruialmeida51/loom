@@ -244,7 +244,9 @@ class ExpenseFormScreenViewModel(
                 scan = if (oldState.editing) {
                     null
                 } else {
-                    (oldState.scan ?: ReceiptScanUi()).copy(reading = true)
+                    (oldState.scan ?: ReceiptScanUi()).copy(
+                        reading = true,
+                    )
                 },
             )
         }
@@ -802,8 +804,8 @@ class ExpenseFormScreenViewModel(
                         }
                 }
                 if (photo != null && receipt != null) {
-                    val savedReceipt =
-                        saveExpenseReceiptUseCase(receipt = receipt, photo = photo).getOrThrow()
+                    val savedReceipt = saveExpenseReceiptUseCase(receipt = receipt, photo = photo)
+                        .getOrThrow()
                     // Trying again after this only has the ticks left to do.
                     mutableState.update { oldState ->
                         oldState.copy(

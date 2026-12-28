@@ -14,9 +14,9 @@ internal object ReceiptShopDomain {
         RegexOption.IGNORE_CASE,
     )
     private val NotAName = Regex(
-        """\b(fatura|factura|recibo|talao|nif|nipc|contribuinte|contrib|tel|telef|telefone|rua""" +
-            """|av|avenida|praca|largo|estrada|travessa|original|duplicado|segunda via|data|hora""" +
-            """|cliente|consumidor|mesa|caixa|operador|capital|matricula|bem vindo|obrigado""" +
+        """\b(fatura|factura|recibo|talao|nif|nipc|contribuinte|contrib|tel|telef|telefone""" +
+            """|rua|av|avenida|praca|largo|estrada|travessa|original|duplicado|segunda via""" +
+            """|data|hora|cliente|consumidor|mesa|caixa|operador|capital|matricula|bem vindo|obrigado""" +
             """|receipt|invoice|welcome|date|table)\b|www|\.pt|\.com|@""",
     )
 

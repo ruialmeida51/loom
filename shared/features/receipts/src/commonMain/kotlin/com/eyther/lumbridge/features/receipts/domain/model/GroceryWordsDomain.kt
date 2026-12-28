@@ -148,9 +148,9 @@ internal object GroceryWordsDomain {
 
     // Sizes, packaging and little words, which say nothing about what a thing is.
     private val Ignored = setOf(
-        "beb", "bebida", "bio", "cx", "em", "emb", "extra", "for", "fresco", "fresh", "grande", "kg",
-        "large", "lt", "ml", "nac", "nacional", "no", "pack", "para", "pct", "sem", "small", "some",
-        "the", "un", "uni", "with",
+        "beb", "bebida", "bio", "cx", "em", "emb", "extra", "for", "fresco", "fresh", "grande",
+        "kg", "large", "lt", "ml", "nac", "nacional", "no", "pack", "para", "pct", "sem", "small",
+        "some", "the", "un", "uni", "with",
     )
     private const val LONGEST_NAME = 3
     private val Words = Regex("[a-z]{2,}")

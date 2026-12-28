@@ -25,7 +25,9 @@ internal enum class KnownShopDomain(val title: String, val groceries: Boolean = 
     WORTEN("Worten", groceries = false);
 
     // Web addresses run the words together.
-    private val print = Regex("""(?<![a-z])""" + title.folded().replace(" ", " ?") + """(?![a-z])""")
+    private val print = title.folded().replace(" ", " ?").let { name ->
+        Regex("""(?<![a-z])$name(?![a-z])""")
+    }
 
     companion object {
         // A supermarket's own brand is printed among the items, so the top of the paper wins.

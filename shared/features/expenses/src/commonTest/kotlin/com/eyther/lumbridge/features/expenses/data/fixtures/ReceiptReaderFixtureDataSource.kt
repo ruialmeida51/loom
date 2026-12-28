@@ -2,7 +2,7 @@ package com.eyther.lumbridge.features.expenses.data.fixtures
 
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.features.receipts.domain.datasource.ReceiptReaderDataSource
-import com.eyther.lumbridge.features.receipts.domain.errors.ReceiptReadError
+import com.eyther.lumbridge.features.receipts.domain.errors.ReceiptReadingError
 import com.eyther.lumbridge.features.receipts.domain.model.ReceiptLineDomain
 import com.eyther.lumbridge.features.receipts.domain.model.ReceiptPrintDomain
 import kotlinx.coroutines.CompletableDeferred
@@ -15,7 +15,7 @@ class ReceiptReaderFixtureDataSource : ReceiptReaderDataSource {
 
     override suspend fun read(photo: ByteString): AppResult<ReceiptPrintDomain> {
         gate?.await()
-        val printed = rows ?: return AppResult.Failure(ReceiptReadError())
+        val printed = rows ?: return AppResult.Failure(ReceiptReadingError.UnreadablePhoto())
         return AppResult.Success(
             ReceiptPrintDomain(
                 lines = printed.mapIndexed { index, text ->

@@ -84,6 +84,7 @@ shared/
     tasks/                   domain/ · data/ · presentation/
     expenses/                domain/ · data/ · presentation/
     feed/                    domain/ · data/ · presentation/
+    receipts/                domain/ · data/
     insights/                domain/ · data/
     settings/                domain/ · data/ · presentation/
     admin/                   domain/ · data/ · presentation/

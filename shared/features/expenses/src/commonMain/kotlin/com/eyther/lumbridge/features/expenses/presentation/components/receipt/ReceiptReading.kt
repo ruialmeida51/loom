@@ -100,7 +100,7 @@ internal fun ReceiptReading(
 @Composable
 private fun Modifier.readingLine(): Modifier {
     val color = MaterialTheme.colorScheme.primary
-    val transition = rememberInfiniteTransition(label = "Reading")
+    val transition = rememberInfiniteTransition()
     val progress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -108,7 +108,6 @@ private fun Modifier.readingLine(): Modifier {
             animation = tween(durationMillis = SWEEP_MILLIS),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "Line",
     )
     return drawWithContent {
         drawContent()
