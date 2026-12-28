@@ -37,8 +37,9 @@ class CatGameTest {
         game.playToTheEnd()
         val fish = game.progress.fish
 
-        assertEquals(fish, game.onLeft()?.fish)
-        assertNull(game.onLeft())
+        assertTrue(game.onLeft())
+        assertEquals(fish, game.progress.fish)
+        assertFalse(game.onLeft())
     }
 
     @Test

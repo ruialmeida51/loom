@@ -31,27 +31,27 @@ internal class RunnerDrawing(
     private val cat: CatDrawing,
 ) {
     private var squash = 0f
-    private var squashes = 0f
+    private var squashSpeed = 0f
     private var swing = 0f
-    private var swings = 0f
+    private var swingSpeed = 0f
     private val shadows = ArrayDeque<Offset>()
 
     /** Squashes it, or stretches it for less than zero. */
     fun press(part: Float) {
         squash = part
-        squashes = 0f
+        squashSpeed = 0f
     }
 
     /** What it carries is thrown up, or down for less than zero. */
     fun swing(pace: Float) {
-        swings += pace
+        swingSpeed += pace
     }
 
     fun onFrame(seconds: Float) {
-        squashes += (-squash * STIFF - squashes * CALMS) * seconds
-        squash = (squash + squashes * seconds).coerceIn(-1f, 1f)
-        swings += (-swing * SWING_STIFF - swings * SWING_CALMS) * seconds
-        swing = (swing + swings * seconds).coerceIn(-SWINGS_MOST, SWINGS_MOST)
+        squashSpeed += (-squash * STIFF - squashSpeed * CALMS) * seconds
+        squash = (squash + squashSpeed * seconds).coerceIn(-1f, 1f)
+        swingSpeed += (-swing * SWING_STIFF - swingSpeed * SWING_CALMS) * seconds
+        swing = (swing + swingSpeed * seconds).coerceIn(-SWINGS_MOST, SWINGS_MOST)
         shadows.addLast(Offset(x = run.seen.x, y = run.seen.height))
         if (shadows.size > SHADOWS) shadows.removeAt(0)
     }
@@ -74,7 +74,7 @@ internal class RunnerDrawing(
                     pose = pose,
                     frame = frame,
                     carries = if (carries()) run.level.loot else null,
-                    swings = swing,
+                    swing = swing,
                 )
             }
         }
@@ -123,7 +123,7 @@ internal class RunnerDrawing(
                 name = PowerDomain.MAGNET.spriteName,
                 at = at + Offset(x = -6f, y = -52f) * PIXEL,
             )
-            PowerDomain.SHIELD, null -> Unit
+            PowerDomain.BUBBLE, null -> Unit
         }
     }
 }

@@ -1,11 +1,10 @@
 package com.eyther.lumbridge.games.catrunner.domain.model.level
 
-import com.eyther.lumbridge.games.catrunner.domain.level.LevelTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
 
-private const val SHELF_IN = 12f
+private const val SHELF_BEFORE_END = 12f
 
 /**
  * One way home over the roofs. Heights go up from the street, and one is a pixel of the drawings.
@@ -37,12 +36,7 @@ data class LevelDomain(
 ) {
     // The one that throws the cat home.
     val lastAwning: StandDomain get() = houses[houses.lastIndex - 1]
-    // Its own roof ends there, and what lies on the edge falls.
-    val shelf: Float get() = houses.last().end - SHELF_IN
+    // The edge that things are pushed over, just before its own roof ends.
+    val shelf: Float get() = houses.last().end - SHELF_BEFORE_END
     val secrets: Int get() = things.count { it.kind == ThingKindDomain.SECRET }
-
-    // All there is to have, pots included.
-    val fish: Int
-        get() = things.count { it.kind == ThingKindDomain.FISH } +
-            things.count { it.kind == ThingKindDomain.POT } * LevelTuning.FISH_IN_A_POT
 }

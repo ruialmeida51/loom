@@ -32,7 +32,7 @@ data class CatProgressDomain(
         get() = EscapeGear(
             magnetSeconds = now(UpgradeDomain.MAGNET),
             springSeconds = now(UpgradeDomain.SPRINGS),
-            closeSeconds = now(UpgradeDomain.HEAD_START),
+            closeSeconds = now(UpgradeDomain.BOOTS),
             bubble = now(UpgradeDomain.BUBBLE) > 0,
         )
 

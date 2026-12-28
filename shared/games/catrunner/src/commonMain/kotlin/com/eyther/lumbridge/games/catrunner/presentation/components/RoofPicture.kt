@@ -23,7 +23,7 @@ import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 
 private val PictureArea = PlayArea(top = 0f, bottom = 190f)
 
-// How far down the board this looks, and where along the first level.
+// How far down the board this looks.
 private const val LOOKS_AT = 440f
 
 /** The cat with something that is not its own, wherever it runs next. */

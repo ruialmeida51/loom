@@ -29,7 +29,8 @@ private const val WIPES_FOR = 0.3f
 private const val OPENS_IN = 0.25f
 private const val DUST_EVERY = 0.05f
 private const val PURRS = 0.4f
-private const val FIRST_TAP = 0.9f
+private const val COINS_A_SECOND = 14
+private const val FISH_TO_A_NOTE = 12
 
 private val WipeColour = Color(0xFF1D1535)
 
@@ -74,14 +75,17 @@ internal class RunScene(
     private var dustLeft = 0f
     private var opens = 0f
     private var from: Offset? = null
-    private var isChased = false
-    private var shownFish = 0
-    private var shownSecrets = 0
-    private var homeFor = 0f
+
+    // A board that is made again goes on where the run is, and so does what it looks at.
+    private var isChased = run.cat.x in run.level.chase
+
+    init {
+        camera.jumpTo(run)
+    }
 
     override val restsFor: Duration
         get() = when {
-            paused() || homeFor > run.tale.endsAt -> Duration.INFINITE
+            paused() || run.isOver -> Duration.INFINITE
             run.phase == RunPhaseDomain.READY -> GameScene.DRIFT
             else -> Duration.ZERO
         }
@@ -92,9 +96,10 @@ internal class RunScene(
         trailLeft -= seconds
         opens = (opens - seconds / OPENS_IN).coerceAtLeast(0f)
         if (trailLeft <= 0) trail = 0
+        val before = secondsAtHome()
         for (news in onAdvance(seconds)) hear(news)
+        tellTale(from = before, to = secondsAtHome())
         if (!isChased && run.cat.x in run.level.chase) beginChase()
-        if (run.phase == RunPhaseDomain.HOME) tellTale(seconds)
         leaveDust(seconds)
         cat.onFrame(seconds)
         camera.follow(run = run, seconds = seconds)
@@ -122,9 +127,7 @@ internal class RunScene(
     }
 
     override fun DrawScope.draw(area: Rect) {
-        val isHome = run.phase == RunPhaseDomain.ESCAPING ||
-            run.phase == RunPhaseDomain.COMING_HOME || run.phase == RunPhaseDomain.HOME
-        camera.lookAt(area = area, isHome = isHome)
+        camera.lookAt(area = area, isHome = run.phase.gotAway)
         with(place) { draw(area = area, camera = camera, seconds = seconds) }
         with(roofs) { draw(run = run, camera = camera, area = area, seconds = seconds) }
         with(street) {
@@ -166,26 +169,27 @@ internal class RunScene(
         val slides = run.phase == RunPhaseDomain.RUNNING && run.cat.sliding > 0
         if (!slides || dustLeft > 0) return
         dustLeft = DUST_EVERY
-        effects.trail()
+        effects.dust()
     }
 
-    // Every noise of it once, in time with what is drawn.
-    private fun tellTale(seconds: Float) {
-        val before = homeFor
-        homeFor += seconds
+    private fun secondsAtHome(): Float =
+        if (run.phase == RunPhaseDomain.HOME) run.phaseSeconds else 0f
+
+    // Every noise of what happens at home once, in time with what is drawn.
+    private fun tellTale(from: Float, to: Float) {
+        if (to <= from) return
         val tale = run.tale
-        val fish = tale.fishAt(homeFor)
-        if (fish != shownFish && (homeFor * 14).toInt() != (before * 14).toInt()) {
-            sounds.play(sound = GameSoundDomain.COIN, step = fish / 12, volume = PURRS)
+        fun isNow(at: Float) = at > from && at <= to
+        val fish = tale.fishAt(to)
+        val isNextCoin = (to * COINS_A_SECOND).toInt() != (from * COINS_A_SECOND).toInt()
+        if (fish != tale.fishAt(from) && isNextCoin) {
+            sounds.play(sound = GameSoundDomain.COIN, step = fish / FISH_TO_A_NOTE, volume = PURRS)
         }
-        shownFish = fish
-        val secrets = tale.secretsAt(homeFor)
-        if (secrets > shownSecrets && secrets <= run.secrets.size) {
+        val secrets = tale.secretsAt(to)
+        if (secrets > tale.secretsAt(from) && secrets <= run.secrets.size) {
             sounds.play(sound = GameSoundDomain.CHIME, step = secrets)
         }
-        shownSecrets = secrets
-        fun isNow(at: Float) = at in before..homeFor
-        if (isNow(tale.pawAt) || isNow(tale.pawAt + FIRST_TAP)) {
+        if (isNow(tale.pawAt) || isNow(tale.secondPawAt)) {
             sounds.play(sound = GameSoundDomain.LAND, volume = PURRS)
         }
         if (isNow(tale.fallsAt)) effects.push(run.level.loot)

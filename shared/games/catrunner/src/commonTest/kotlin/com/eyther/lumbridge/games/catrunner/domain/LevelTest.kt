@@ -36,7 +36,7 @@ class LevelTest {
         for (number in 1..12) {
             val level = LevelBuilder(number).build()
             check(level = level, name = "Level $number")
-            println("Level $number ${(level.edge / level.speed).toInt()} s ${level.fish} fish")
+            println("Level $number ${(level.edge / level.speed).toInt()} s")
         }
     }
 

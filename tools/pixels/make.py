@@ -100,7 +100,7 @@ def cat_sheet():
         out.append((f'fish_{frame}', im, middle(im)))
     im = things.golden()
     out.append(('golden', im, middle(im)))
-    for name in ('magnet', 'shield', 'springs'):
+    for name in ('magnet', 'bubble', 'springs'):
         im = things.power(name)
         out.append((f'power_{name}', im, middle(im)))
     im = things.bubble(60)

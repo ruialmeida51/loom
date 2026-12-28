@@ -17,12 +17,10 @@ import com.eyther.lumbridge.games.catrunner.domain.model.level.StandDomain
 internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
     var phase = RunPhaseDomain.READY
     var phaseSeconds = 0f
-    var seconds = 0f
     var pause = 0f
     var cat = EscapingCat(x = 0f, height = level.heightAt(0f))
     var chaser = Chaser.asleep()
     var fish = 0
-    var tries = 1
     var lantern = -1
     var caught = false
     var clean = true
@@ -65,12 +63,10 @@ internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
         return EscapeState(level = level, gear = gear).apply {
             phase = from.phase
             phaseSeconds = from.phaseSeconds
-            seconds = from.seconds
             pause = from.pause
             cat = from.cat.copy()
             chaser = from.chaser.copy()
             fish = from.fish
-            tries = from.tries
             lantern = from.lantern
             caught = from.caught
             clean = from.clean

@@ -82,8 +82,7 @@ class CatRunnerHostViewModel(
         val news = current.advance(seconds)
         if (EscapeNewsDomain.CameHome in news) save()
         if (news.any { it is EscapeNewsDomain.PowerTaken }) tell(run.level.power)
-        val isOver = run.phase == RunPhaseDomain.HOME && run.phaseSeconds > run.tale.endsAt
-        if (isOver && state.value.outcome == null) showOutcome()
+        if (run.isOver && state.value.outcome == null) showOutcome()
         publishedFor += seconds
         if (publishedFor >= PUBLISH_SECONDS) publish()
         return news
@@ -124,7 +123,7 @@ class CatRunnerHostViewModel(
     override fun onLeft() {
         logManager.debug(TAG, "📝 onLeft()")
 
-        if (game?.onLeft() == null) return
+        if (game?.onLeft() != true) return
         publish()
         save()
     }

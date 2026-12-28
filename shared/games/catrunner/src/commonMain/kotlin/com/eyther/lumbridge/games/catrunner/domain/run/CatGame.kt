@@ -39,13 +39,13 @@ internal class CatGame(start: CatProgressDomain) {
         return news
     }
 
-    /** What the cat had so far counts. Null when there was nothing to leave. */
-    fun onLeft(): CatProgressDomain? {
-        val current = run ?: return null
+    /** What the cat had so far counts. False when there was nothing to leave. */
+    fun onLeft(): Boolean {
+        val current = run ?: return false
         run = null
-        if (outcome != null) return progress
+        if (outcome != null) return true
         progress = progress.copy(fish = progress.fish + progress.paidFor(current.fish))
-        return progress
+        return true
     }
 
     fun onUpgrade(upgrade: UpgradeDomain): Boolean {

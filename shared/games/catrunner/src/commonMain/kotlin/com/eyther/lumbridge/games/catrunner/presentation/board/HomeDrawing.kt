@@ -7,6 +7,7 @@ import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.catrunner.presentation.theme.GoldColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
+import kotlin.math.ceil
 import kotlin.math.sin
 
 private const val HEAP_FROM_SPOT = -72f
@@ -21,9 +22,8 @@ private const val NOT_FOUND = 0.22f
 private const val IN_THE_AIR = 4
 private const val THROWS = 3f
 private const val THROWN_HIGH = 160f
-private const val SHELF_IN = 6f
+private const val STANDS_IN = 6f
 private const val FIRST_PUSH = 3f
-private const val SECOND_PUSH_AT = 0.9f
 private const val WOBBLES = 40f
 private const val WOBBLES_FOR = 0.25f
 
@@ -39,23 +39,24 @@ internal class HomeDrawing(
     fun DrawScope.draw(camera: RunCamera) {
         if (run.phase != RunPhaseDomain.HOME) return
         val seconds = run.phaseSeconds
-        val down = run.tale.fishAt(seconds)
+        val counted = run.tale.fishAt(seconds)
         val middle = spot + HEAP_FROM_SPOT
-        val each = (run.fish + heap.lastIndex) / heap.size
-        val lying = if (each == 0) 0 else (down + each - 1) / each
+        // With more fish than the heap has room for, one drawing stands for several.
+        val fishPerDrawing = maxOf(1, ceil(run.fish / heap.size.toFloat()).toInt())
+        val drawings = ceil(counted / fishPerDrawing.toFloat()).toInt()
         with(pictures) {
-            for (index in 0 until lying.coerceAtMost(heap.size)) {
+            for (index in 0 until drawings) {
                 val at = heap[index]
                 draw(
                     name = "fish_${index % 2}",
                     at = camera.spot(x = middle + at.x, height = at.y),
                 )
             }
-            if (down in 1 until run.fish) drawThrown(camera, middle, seconds)
+            if (counted in 1 until run.fish) drawThrown(camera, middle, seconds)
         }
         with(letters) {
             write(
-                text = down.toString(),
+                text = counted.toString(),
                 at = camera.spot(x = middle, height = COUNT_UP),
                 size = COUNT_SIZE,
                 colour = GoldColour,
@@ -63,7 +64,7 @@ internal class HomeDrawing(
             )
         }
         drawSecrets(camera, middle, shown = run.tale.secretsAt(seconds))
-        drawLoot(camera, since = seconds - run.tale.pawAt)
+        drawLoot(camera)
     }
 
     private fun DrawScope.drawThrown(camera: RunCamera, middle: Float, seconds: Float) =
@@ -88,20 +89,21 @@ internal class HomeDrawing(
             }
         }
 
-    private fun DrawScope.drawLoot(camera: RunCamera, since: Float) {
+    private fun DrawScope.drawLoot(camera: RunCamera) {
         if (run.phaseSeconds > run.tale.fallsAt) return
+        val sinceFirst = run.phaseSeconds - run.tale.pawAt
+        val sinceSecond = run.phaseSeconds - run.tale.secondPawAt
         val pushed = when {
-            since < 0 -> 0f
-            since < SECOND_PUSH_AT -> FIRST_PUSH
+            sinceFirst < 0 -> 0f
+            sinceSecond < 0 -> FIRST_PUSH
             else -> FIRST_PUSH * 2
         }
-        val wobbles = since in 0f..WOBBLES_FOR ||
-            since in SECOND_PUSH_AT..SECOND_PUSH_AT + WOBBLES_FOR
+        val wobbles = sinceFirst in 0f..WOBBLES_FOR || sinceSecond in 0f..WOBBLES_FOR
         with(pictures) {
             draw(
                 name = run.level.loot.spriteName,
-                at = camera.spot(x = run.level.shelf - SHELF_IN + pushed, height = 0f),
-                turn = if (wobbles) sin(since * WOBBLES) * 4 else 0f,
+                at = camera.spot(x = run.level.shelf - STANDS_IN + pushed, height = 0f),
+                turn = if (wobbles) sin(sinceFirst * WOBBLES) * 4 else 0f,
             )
         }
     }

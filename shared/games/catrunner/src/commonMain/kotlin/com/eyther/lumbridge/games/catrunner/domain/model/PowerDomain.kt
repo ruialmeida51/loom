@@ -6,7 +6,7 @@ enum class PowerDomain {
     MAGNET,
 
     // One mistake does not count.
-    SHIELD,
+    BUBBLE,
 
     // One more dash before it lands.
     SPRINGS,

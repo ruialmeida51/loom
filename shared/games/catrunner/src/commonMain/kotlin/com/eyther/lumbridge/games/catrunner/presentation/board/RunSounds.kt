@@ -7,7 +7,6 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 private const val FOOTSTEP = 0.35f
 private const val NIBBLE = 0.45f
 private const val HALF = 0.5f
-private const val HARD_LANDING = 60f
 
 /**
  * The noise of what just happened.
@@ -15,18 +14,18 @@ private const val HARD_LANDING = 60f
  * @param trail how many fish in a row, which climb a scale of their own.
  */
 internal fun GameSounds.hear(news: EscapeNewsDomain, trail: Int) = when (news) {
-    EscapeNewsDomain.Grabbed -> play(GameSoundDomain.MEOW)
-    EscapeNewsDomain.Jumped -> play(sound = GameSoundDomain.JUMP, volume = HALF)
-    EscapeNewsDomain.Leapt,
-    EscapeNewsDomain.Dashed,
-    EscapeNewsDomain.SlamBegan,
-    EscapeNewsDomain.Slid,
-    EscapeNewsDomain.Fell,
+    is EscapeNewsDomain.Grabbed -> play(GameSoundDomain.MEOW)
+    is EscapeNewsDomain.Jumped -> play(sound = GameSoundDomain.JUMP, volume = HALF)
+    is EscapeNewsDomain.Leapt,
+    is EscapeNewsDomain.Dashed,
+    is EscapeNewsDomain.SlamBegan,
+    is EscapeNewsDomain.Slid,
+    is EscapeNewsDomain.Fell,
     -> play(sound = GameSoundDomain.SWISH, volume = HALF)
-    EscapeNewsDomain.Climbed -> play(sound = GameSoundDomain.SWISH, volume = FOOTSTEP)
+    is EscapeNewsDomain.Climbed -> play(sound = GameSoundDomain.SWISH, volume = FOOTSTEP)
     is EscapeNewsDomain.Landed -> when {
         news.slammed -> play(sound = GameSoundDomain.THUMP, volume = HALF)
-        news.speed > HARD_LANDING -> play(sound = GameSoundDomain.LAND, volume = FOOTSTEP)
+        news.isFelt -> play(sound = GameSoundDomain.LAND, volume = FOOTSTEP)
         else -> Unit
     }
     is EscapeNewsDomain.ThrownUp -> play(sound = GameSoundDomain.POP, step = 2)
@@ -41,12 +40,11 @@ internal fun GameSounds.hear(news: EscapeNewsDomain, trail: Int) = when (news) {
     is EscapeNewsDomain.LanternLit -> play(sound = GameSoundDomain.SPARKLE, volume = NIBBLE)
     is EscapeNewsDomain.BubbleBurst -> play(sound = GameSoundDomain.POP, step = 0)
     is EscapeNewsDomain.Bumped,
-    EscapeNewsDomain.Caught,
+    is EscapeNewsDomain.Caught,
     -> play(GameSoundDomain.OUCH)
-    EscapeNewsDomain.JumpedHome -> play(GameSoundDomain.MEOW)
+    is EscapeNewsDomain.JumpedHome -> play(GameSoundDomain.MEOW)
     is EscapeNewsDomain.PigeonLeft,
-    EscapeNewsDomain.PowerEnded,
-    EscapeNewsDomain.StartedAgain,
-    EscapeNewsDomain.CameHome,
+    is EscapeNewsDomain.StartedAgain,
+    is EscapeNewsDomain.CameHome,
     -> Unit
 }

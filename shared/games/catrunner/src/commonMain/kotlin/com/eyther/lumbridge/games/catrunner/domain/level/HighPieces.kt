@@ -34,7 +34,7 @@ internal object HighPieces {
             ################################
             """,
         ),
-        tall(
+        flat(
             """
                  f   f  f   f
 
@@ -43,7 +43,7 @@ internal object HighPieces {
             ######################
             """,
         ),
-        tall(
+        flat(
             """
                   f    f    f
 

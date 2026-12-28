@@ -11,9 +11,8 @@ private const val SORE_FOR = 0.25f
 private const val BREATHES = 2.4f
 private const val TAIL = 2.2f
 
-// How long it takes to lift a paw, twice, and then to push.
-private const val FIRST_PAW = 0.22f
-private const val SECOND_PAW = 0.9f
+// How long it lifts a paw, and when it pushes after the first.
+private const val LIFTS_PAW = 0.22f
 private const val PUSHES = 2f
 private const val PUSHED = 2.45f
 
@@ -64,8 +63,9 @@ internal enum class CatPose(val frames: Int = 1) {
 
         private fun atHome(run: EscapeRun, seconds: Float): Pair<CatPose, Int> {
             val since = run.phaseSeconds - run.tale.pawAt
+            val sinceSecond = run.phaseSeconds - run.tale.secondPawAt
             return when {
-                since in 0f..FIRST_PAW || since in SECOND_PAW..SECOND_PAW + FIRST_PAW -> PAW to 0
+                since in 0f..LIFTS_PAW || sinceSecond in 0f..LIFTS_PAW -> PAW to 0
                 since in PUSHES..PUSHED -> PUSH to 0
                 since > 0 && since < PUSHED -> SIT to 0
                 else -> SIT to if (sin(seconds * TAIL) > 0) 1 else 0

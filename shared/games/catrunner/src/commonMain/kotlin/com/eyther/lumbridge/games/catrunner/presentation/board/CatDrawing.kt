@@ -25,7 +25,7 @@ internal class CatDrawing(
 
     /**
      * @param at where its feet are.
-     * @param carries what it has in its mouth, and [swings] how far that has been thrown up.
+     * @param carries what it has in its mouth, and [swing] how far that has been thrown up.
      */
     fun DrawScope.draw(
         at: Offset,
@@ -34,7 +34,7 @@ internal class CatDrawing(
         scale: Float = PIXEL,
         alpha: Float = 1f,
         carries: LootDomain? = null,
-        swings: Float = 0f,
+        swing: Float = 0f,
     ) {
         val sprite = poses.getValue(pose)[frame]
         val head = at + sprite.headFromFeet() * scale
@@ -42,9 +42,9 @@ internal class CatDrawing(
             drawPixels(
                 sheet = sheet,
                 sprite = sheet[carries.spriteName],
-                at = head + (Mouth - Offset(x = 0f, y = swings)) * scale,
+                at = head + (Mouth - Offset(x = 0f, y = swing)) * scale,
                 scale = scale,
-                turn = swings * 2,
+                turn = swing * 2,
             )
         }
         drawPixels(sheet = sheet, sprite = sprite, at = at, scale = scale, alpha = alpha)

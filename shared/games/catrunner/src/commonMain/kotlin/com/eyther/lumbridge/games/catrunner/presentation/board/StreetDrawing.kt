@@ -4,13 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.eyther.lumbridge.games.catrunner.domain.FeelTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 
 private const val STALL_X = 38f
 private const val STALL_WIDE = 34f
-private const val STALL_TOP = 14f
 private const val LOOT_X = 55f
 private const val SIGN_UP = 46f
 private const val SIGN_TEXT_DOWN = 14f
@@ -32,7 +32,7 @@ internal class StreetDrawing(
     fun DrawScope.drawStall(camera: RunCamera) {
         val waits = run.phase == RunPhaseDomain.READY || run.phase == RunPhaseDomain.GRABBING
         if (!waits) return
-        val at = camera.spot(x = STALL_X, height = STALL_TOP)
+        val at = camera.spot(x = STALL_X, height = FeelTuning.STALL_TOP)
         drawBlock(at, across = 4f, down = 4f, wide = 3f, high = 10f, LegColour)
         drawBlock(at, across = STALL_WIDE - 7, down = 4f, wide = 3f, high = 10f, LegColour)
         drawBlock(at, across = 0f, down = 0f, wide = STALL_WIDE, high = 4f, StallColour)
@@ -40,7 +40,7 @@ internal class StreetDrawing(
         with(pictures) {
             draw(
                 name = run.level.loot.spriteName,
-                at = camera.spot(x = LOOT_X, height = STALL_TOP),
+                at = camera.spot(x = LOOT_X, height = FeelTuning.STALL_TOP),
             )
         }
     }

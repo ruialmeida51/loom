@@ -3,13 +3,18 @@ package com.eyther.lumbridge.games.catrunner.domain.level
 import com.eyther.lumbridge.games.catrunner.domain.model.PlaceDomain
 import kotlin.math.exp
 
-/** What sets how long and how fast a level is. */
+/** What sets how fast a level is, where it is and what it asks for. */
 internal object LevelTuning {
     // Seconds to one letter of a piece.
     const val BEAT = 0.2f
 
     private const val LEVELS_TO_A_PLACE = 3
     const val FISH_IN_A_POT = 3
+
+    // From here on a level has a second idea in it, and a third stretch of chase.
+    const val SECOND_IDEA_FROM = 6
+    const val LONG_CHASE_FROM = 9
+    const val LEVELS_TO_A_CHASE = 3
 
     // One row of a piece. A tap climbs one, a longer press two, an awning three, and a slam on
     // one five.
@@ -27,7 +32,6 @@ internal object LevelTuning {
     fun speedOf(level: Int): Float =
         SLOWEST + FASTER * (1 - exp(-(level - 1) / GETS_FAST_OVER))
 
-    // Three levels at a time.
     fun placeOf(level: Int): PlaceDomain {
         val places = PlaceDomain.entries
         return places[(level - 1) / LEVELS_TO_A_PLACE % places.size]

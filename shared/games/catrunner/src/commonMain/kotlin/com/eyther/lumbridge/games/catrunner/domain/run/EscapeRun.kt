@@ -12,7 +12,6 @@ import com.eyther.lumbridge.games.catrunner.domain.model.level.StandDomain
 private const val NEXT_FROM = 4f
 private const val GRABS_AT = 44f
 private const val GRAB_SECONDS = 0.3f
-private const val STALL_TOP = 14f
 private const val GRAB_ARC = 90f
 private const val GRAB_THROWS = 120f
 private const val GRAB_PAUSE = 0.14f
@@ -44,24 +43,27 @@ class EscapeRun private constructor(private val state: EscapeState) {
     private var kept = Kept(fish = 0, gone = emptySet(), secrets = emptySet())
     private var jumpedFrom = 0f
     private var before = now()
-    private var left = 0f
+
+    // Time that is not yet enough for a step.
+    private var unspent = 0f
 
     val level: LevelDomain get() = state.level
     val cat: EscapingCat get() = state.cat
     val chaser: Chaser get() = state.chaser
     val phase: RunPhaseDomain get() = state.phase
     val phaseSeconds: Float get() = state.phaseSeconds
-    val seconds: Float get() = state.seconds
     val wasCaught: Boolean get() = state.caught
     val fish: Int get() = state.fish
     val secrets: Set<Int> get() = state.secrets
-    val tries: Int get() = state.tries
     val lantern: Int get() = state.lantern
     val isClean: Boolean get() = state.clean
 
     // Where everybody is between two steps, so that nothing stutters on a fast screen.
-    val seen: SeenRunDomain get() = before.towards(now(), left / FeelTuning.STEP)
+    val seen: SeenRunDomain get() = before.towards(now(), unspent / FeelTuning.STEP)
     val tale: HomeTaleDomain get() = HomeTaleDomain(fish = fish, secrets = level.secrets)
+
+    // Home, counted, and the thing is in pieces.
+    val isOver: Boolean get() = phase == RunPhaseDomain.HOME && phaseSeconds > tale.endsAt
 
     init {
         cat.bubble = state.gear.bubble
@@ -82,7 +84,7 @@ class EscapeRun private constructor(private val state: EscapeState) {
     /** What happened since the last call. */
     fun takeNews(): List<EscapeNewsDomain> = state.news.toList().also { state.news.clear() }
 
-    /** A second run that goes its own way from here. */
+    /** A second run that goes its own way from here. The tests try every way with it. */
     fun copy(): EscapeRun = EscapeRun(state.copy()).also { copy ->
         copy.kept = kept
         copy.jumpedFrom = jumpedFrom
@@ -121,7 +123,7 @@ class EscapeRun private constructor(private val state: EscapeState) {
             slideWanted = FeelTuning.SLIDE_WAITS
             held = true
             swiped = true
-            if (onFeet || slams) return
+            if (onFeet || slams || climbs != null) return
             slams = true
             rising = -FeelTuning.SLAM
         }
@@ -129,9 +131,9 @@ class EscapeRun private constructor(private val state: EscapeState) {
     }
 
     fun advance(seconds: Float) {
-        left += seconds
-        while (left >= FeelTuning.STEP) {
-            left -= FeelTuning.STEP
+        unspent += seconds
+        while (unspent >= FeelTuning.STEP) {
+            unspent -= FeelTuning.STEP
             before = now()
             step()
         }
@@ -142,7 +144,6 @@ class EscapeRun private constructor(private val state: EscapeState) {
             state.pause -= FeelTuning.STEP
             return
         }
-        state.seconds += FeelTuning.STEP
         state.phaseSeconds += FeelTuning.STEP
         when (phase) {
             RunPhaseDomain.READY, RunPhaseDomain.HOME -> Unit
@@ -160,7 +161,7 @@ class EscapeRun private constructor(private val state: EscapeState) {
         val part = (phaseSeconds / GRAB_SECONDS).coerceAtMost(1f)
         cat.onFeet = false
         cat.x = part * GRABS_AT
-        cat.height = STALL_TOP * part + GRAB_ARC * part * (1 - part)
+        cat.height = FeelTuning.STALL_TOP * part + GRAB_ARC * part * (1 - part)
         cat.rising = GRAB_ARC * (1 - 2 * part)
         if (part < 1) return
         state.goTo(RunPhaseDomain.RUNNING)
@@ -212,7 +213,6 @@ class EscapeRun private constructor(private val state: EscapeState) {
         state.secrets.clear()
         state.secrets += kept.secrets
         state.broken.clear()
-        state.tries++
         val x = level.lanterns.getOrNull(lantern) ?: FIRST_TRY_FROM
         state.cat = EscapingCat(x = x + 1, height = level.heightAt(x + 1))
         state.chaser = Chaser.behind(x)
@@ -237,9 +237,9 @@ class EscapeRun private constructor(private val state: EscapeState) {
 
     private fun comeHome() {
         cat.sinceLanding += FeelTuning.STEP
-        val left = level.spot - cat.x
-        if (left > CLOSE_ENOUGH) {
-            val pace = (left * SLOWS_DOWN + SLOWEST).coerceAtMost(level.speed)
+        val toGo = level.spot - cat.x
+        if (toGo > CLOSE_ENOUGH) {
+            val pace = (toGo * SLOWS_DOWN + SLOWEST).coerceAtMost(level.speed)
             cat.x += pace * FeelTuning.STEP
             return
         }

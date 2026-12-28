@@ -13,6 +13,9 @@ import com.eyther.lumbridge.games.common.domain.chance.Dice
 import kotlin.math.abs
 
 private const val SEED = 31
+
+// Things get their index once all of them are there, from left to right.
+private const val NOT_COUNTED = -1
 private const val STARTS_AT = -260f
 private const val FIRST_HOUSE_ENDS = 250f
 private const val LOOKS = 3
@@ -50,8 +53,8 @@ internal class LevelBuilder(private val number: Int) {
         for (part in parts) {
             when (part) {
                 is LevelPart.Roofs -> add(part.piece)
-                LevelPart.ChaseStarts -> chaseFrom = x
-                LevelPart.Lantern -> {
+                is LevelPart.ChaseStarts -> chaseFrom = x
+                is LevelPart.Lantern -> {
                     lanterns += x + HANGS
                     growTo(x + beat * LANTERN_BEATS)
                 }
@@ -166,7 +169,7 @@ internal class LevelBuilder(private val number: Int) {
             kind == ThingKindDomain.SECRET ||
             kind == ThingKindDomain.POWER
         things += LevelThingDomain(
-            index = things.size,
+            index = NOT_COUNTED,
             kind = kind,
             x = x,
             height = if (hangs) height + HANGS else height,

@@ -5,9 +5,6 @@ import com.eyther.lumbridge.games.catrunner.domain.model.level.LevelDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.StandKindDomain
 
 private const val STARTS_AT = 104f
-private const val WAKES_IN = 0.55f
-private const val CATCHES_UP = 3.2f
-private const val FALLS_BACK = 0.8f
 private const val STEADY = 16f
 private const val HOP = 130f
 
@@ -27,7 +24,7 @@ data class Chaser(
     var runs: Boolean = false,
 ) {
     fun wake() {
-        wakes = WAKES_IN
+        wakes = FeelTuning.WAKES_IN
     }
 
     fun follow(cat: EscapingCat, level: LevelDomain) {
@@ -45,7 +42,7 @@ data class Chaser(
             cat.x in level.chase -> FeelTuning.BEHIND_IN_CHASE
             else -> FeelTuning.FAR_BEHIND
         }
-        val pace = if (wanted < behind) CATCHES_UP else FALLS_BACK
+        val pace = if (wanted < behind) FeelTuning.CATCHES_UP else FeelTuning.FALLS_BACK
         behind += (wanted - behind) * pace * FeelTuning.STEP
         x = cat.x - behind
         height += (level.wayAt(x) - height) * (STEADY * FeelTuning.STEP)

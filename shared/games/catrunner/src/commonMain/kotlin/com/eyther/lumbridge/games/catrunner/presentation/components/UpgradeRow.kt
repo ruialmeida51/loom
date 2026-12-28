@@ -119,7 +119,7 @@ private fun UpgradeDomain.effect(level: Int, isLast: Boolean): String {
         } else {
             stringResource(Res.string.lasts_now, now, next)
         }
-        UpgradeDomain.HEAD_START -> if (isLast) {
+        UpgradeDomain.BOOTS -> if (isLast) {
             stringResource(Res.string.close_most, now)
         } else {
             stringResource(Res.string.close_now, now, next)
@@ -144,7 +144,7 @@ private val UpgradeDomain.spriteName: String
     get() = when (this) {
         UpgradeDomain.MAGNET -> PowerDomain.MAGNET.spriteName
         UpgradeDomain.SPRINGS -> PowerDomain.SPRINGS.spriteName
-        UpgradeDomain.HEAD_START -> "warn"
+        UpgradeDomain.BOOTS -> "warn"
         UpgradeDomain.POCKETS -> "fish_0"
-        UpgradeDomain.BUBBLE -> PowerDomain.SHIELD.spriteName
+        UpgradeDomain.BUBBLE -> PowerDomain.BUBBLE.spriteName
     }

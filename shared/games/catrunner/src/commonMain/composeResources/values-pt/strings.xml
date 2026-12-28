@@ -7,6 +7,10 @@
         <item quantity="one">%1$d peixe</item>
         <item quantity="other">%1$d peixes</item>
     </plurals>
+    <plurals name="golden_count">
+        <item quantity="one">%1$d dourado</item>
+        <item quantity="other">%1$d dourados</item>
+    </plurals>
     <string name="board">Um gato a correr pelos telhados. Toca para saltar, mantém para saltar mais alto, desliza para baixo para cair a pique</string>
     <string name="leave">Parar de correr</string>
     <string name="disguise_bow">Laço</string>
@@ -59,9 +63,9 @@
     <string name="runs_now">A correr</string>
     <string name="upgrade_magnet">Íman</string>
     <string name="upgrade_springs">Molas</string>
-    <string name="upgrade_head_start">Botas roubadas</string>
+    <string name="upgrade_boots">Botas roubadas</string>
     <string name="power_magnet">Íman. O peixe vem ter contigo</string>
-    <string name="power_shield">Bolha. Um erro não conta</string>
+    <string name="power_bubble">Bolha. Um erro não conta</string>
     <string name="power_springs">Molas. Arranca duas vezes</string>
     <string name="runner_black_cat">O gato</string>
     <string name="runner_black_cat_text">Foi ele</string>
@@ -90,7 +94,7 @@
     <string name="play_level">Jogar nível %1$d</string>
     <string name="level">Nível %1$d</string>
     <string name="level_new">Ainda não</string>
-    <string name="level_best">%1$d peixes, %2$d dourados</string>
+    <string name="level_best">%1$s, %2$s</string>
     <string name="golden">Peixes dourados</string>
     <string name="golden_of">Peixes dourados: %1$d de %2$d</string>
     <string name="next_level">Nível %1$d</string>

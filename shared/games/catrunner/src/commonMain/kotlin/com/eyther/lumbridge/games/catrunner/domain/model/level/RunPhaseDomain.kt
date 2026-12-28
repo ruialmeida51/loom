@@ -16,4 +16,8 @@ enum class RunPhaseDomain {
     ESCAPING,
     COMING_HOME,
     HOME,
+    ;
+
+    // Nobody can catch it any more.
+    val gotAway: Boolean get() = this == ESCAPING || this == COMING_HOME || this == HOME
 }

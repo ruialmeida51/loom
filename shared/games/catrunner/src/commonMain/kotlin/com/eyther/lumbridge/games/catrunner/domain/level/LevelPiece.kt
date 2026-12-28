@@ -10,7 +10,9 @@ package com.eyther.lumbridge.games.catrunner.domain.level
  * `o` a power, and `1` to `5` a sign.
  *
  * @param rows from the highest to the lowest. All begin with the house the cat comes from.
- * @param tall the houses in it have different heights, one row for each step.
+ * @param tall it is drawn like a view from the side: a house or a ledge is as high as the row its
+ * letter is on. Otherwise the roofs are on the lowest row, go up and down by their letters, and
+ * everything above is counted from the roof below it.
  */
 internal data class LevelPiece(val rows: List<String>, val tall: Boolean) {
     val beats: Int = rows.maxOf(String::length)

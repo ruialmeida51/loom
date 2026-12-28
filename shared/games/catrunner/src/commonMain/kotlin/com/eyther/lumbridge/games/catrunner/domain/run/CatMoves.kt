@@ -40,10 +40,7 @@ internal class CatMoves(private val state: EscapeState, private val hits: CatHit
         bumped = (bumped - step).coerceAtLeast(0f)
         if (power != null) {
             powerLeft -= step
-            if (powerLeft <= 0) {
-                power = null
-                state.news += EscapeNewsDomain.PowerEnded
-            }
+            if (powerLeft <= 0) power = null
         }
     }
 
@@ -227,19 +224,22 @@ internal class CatMoves(private val state: EscapeState, private val hits: CatHit
     }
 
     /**
-     * Close to the top the cat gets hold of a wall. Further down that costs it time, and too far
-     * down it falls.
+     * Close to the top the cat gets hold of a wall. Further down it runs into the wall of a house
+     * next door, which counts as a mistake, and falls down one across a gap.
      */
     private fun meet(wall: StandDomain) {
         val deep = wall.height - cat.height
-        val isStep = level.houses.any { house ->
+        val isNextDoor = level.houses.any { house ->
             house.kind == StandKindDomain.HOUSE && abs(house.end - wall.x) < 1
         }
-        if (deep > FeelTuning.GRABS && (!isStep || deep >= FeelTuning.HIGHEST_WALL)) {
-            fallOutOfSight()
-            return
+        when {
+            deep <= FeelTuning.GRABS -> Unit
+            isNextDoor && deep < FeelTuning.HIGHEST_WALL -> hits.bumpInto(null)
+            else -> {
+                fallOutOfSight()
+                return
+            }
         }
-        if (deep > FeelTuning.GRABS) hits.bumpInto(null)
         if (state.phase != RunPhaseDomain.RUNNING) return
         cat.climbs = wall
         cat.rising = 0f

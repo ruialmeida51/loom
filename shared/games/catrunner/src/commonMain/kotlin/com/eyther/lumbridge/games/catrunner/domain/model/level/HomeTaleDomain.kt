@@ -5,6 +5,7 @@ private const val EACH_FISH = 0.03f
 private const val ALL_FISH = 1.5f
 private const val EACH_SECRET = 0.45f
 private const val SITS_STILL = 0.5f
+private const val SECOND_PAW_AFTER = 0.9f
 private const val PUSHES_FOR = 2.1f
 private const val FALLS_FOR = 1f
 private const val ENJOYS_IT = 1.4f
@@ -19,6 +20,7 @@ data class HomeTaleDomain(private val fish: Int, private val secrets: Int) {
     private val eachFish = minOf(EACH_FISH, ALL_FISH / maxOf(1, fish))
     private val secretsAt = STARTS + eachFish * fish
     val pawAt: Float = secretsAt + EACH_SECRET * secrets + SITS_STILL
+    val secondPawAt: Float = pawAt + SECOND_PAW_AFTER
     val fallsAt: Float = pawAt + PUSHES_FOR
     val breaksAt: Float = fallsAt + FALLS_FOR
     val endsAt: Float = breaksAt + ENJOYS_IT

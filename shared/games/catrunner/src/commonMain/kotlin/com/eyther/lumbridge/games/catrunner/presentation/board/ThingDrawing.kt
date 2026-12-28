@@ -9,7 +9,6 @@ import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.ThingKindDomain
 import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
 import com.eyther.lumbridge.games.catrunner.domain.run.EscapingCat
-import com.eyther.lumbridge.games.catrunner.domain.run.crateFlown
 import com.eyther.lumbridge.games.catrunner.domain.run.heightAt
 import kotlin.math.sin
 

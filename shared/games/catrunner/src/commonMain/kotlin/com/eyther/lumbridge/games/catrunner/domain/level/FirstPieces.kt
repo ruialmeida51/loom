@@ -44,7 +44,7 @@ internal object FirstPieces {
         """,
     )
 
-    val slam: LevelPiece = tall(
+    val slam: LevelPiece = flat(
         """
            5
                  b     b     b

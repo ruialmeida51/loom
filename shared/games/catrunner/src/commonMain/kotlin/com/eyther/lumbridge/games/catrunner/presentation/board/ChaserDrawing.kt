@@ -24,8 +24,7 @@ internal class ChaserDrawing(private val pictures: RunPictures) {
     fun DrawScope.draw(run: EscapeRun, camera: RunCamera, seconds: Float) = with(pictures) {
         val chaser = run.chaser
         val x = minOf(run.seen.chaserX, run.level.edge - STANDS_BEFORE_EDGE)
-        val gaveUp = run.phase == RunPhaseDomain.ESCAPING ||
-            run.phase == RunPhaseDomain.COMING_HOME || run.phase == RunPhaseDomain.HOME
+        val gaveUp = run.phase.gotAway
         val height = if (gaveUp) {
             run.level.heightAt(x) + abs(sin(seconds * HOPS)) * HOPS_HIGH
         } else {

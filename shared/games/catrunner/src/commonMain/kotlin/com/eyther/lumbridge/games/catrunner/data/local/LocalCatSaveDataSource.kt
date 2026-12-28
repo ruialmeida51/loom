@@ -10,7 +10,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-// The old roof without an end was another game.
+// Saves under "cat-runner" have another shape and are left alone.
 private const val KEY = "cat-runner-levels"
 
 class LocalCatSaveDataSource(

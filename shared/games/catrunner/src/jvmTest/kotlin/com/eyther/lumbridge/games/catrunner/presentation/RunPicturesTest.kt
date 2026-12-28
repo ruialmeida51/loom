@@ -31,6 +31,8 @@ import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration
 import org.jetbrains.skia.EncodedImageFormat
 
 private const val STEPS_PER_FRAME = 2
@@ -71,16 +73,15 @@ class RunPicturesTest {
             Thread.sleep(LOADING_PAUSE)
         }
         val playing = checkNotNull(scene)
-        while (frame < FRAMES_MOST && !run.isOver) {
+        // The board has to stay awake until the results can show.
+        while (frame < FRAMES_MOST && playing.restsFor != Duration.INFINITE) {
             playing.onFrame(STEPS_PER_FRAME * FeelTuning.STEP)
             frame++
             for (name in shown(run)) take(name = name, stage = stage)
         }
         stage.close()
+        assertTrue(run.isOver, "Level $number ends")
     }
-
-    private val EscapeRun.isOver: Boolean
-        get() = phase == RunPhaseDomain.HOME && phaseSeconds > tale.endsAt
 
     // Whatever is worth a picture right now.
     private fun shown(run: EscapeRun): List<String> = buildList {

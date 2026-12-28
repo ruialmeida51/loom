@@ -16,9 +16,11 @@ import com.eyther.lumbridge.games.catrunner.presentation.theme.pieces
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 
-private const val HARD_LANDING = 60f
 private const val LETTERS = 20f
 private const val WORDS_UP = 60f
+
+// How far over the edge a thing is when it goes.
+private const val PUSHED_OUT = 6f
 
 private val Cream = Color(0xFFFFF6E4)
 private val Gold = listOf(GoldColour, Color(0xFFFFF7CF), Color(0xFFFFB03A))
@@ -54,24 +56,24 @@ internal class RunEffects(
     /** @param seconds how long the board has been open. */
     fun show(news: EscapeNewsDomain, seconds: Float) {
         when (news) {
-            EscapeNewsDomain.Grabbed -> {
+            is EscapeNewsDomain.Grabbed -> {
                 bits.burst(at = feet + Offset(x = 8f, y = 20f), 10, Gold, speed = 90f)
                 cat.press(-0.6f)
             }
-            EscapeNewsDomain.Jumped -> {
+            is EscapeNewsDomain.Jumped -> {
                 cat.press(-0.75f)
                 puff(across = -10f)
             }
-            EscapeNewsDomain.Dashed -> {
+            is EscapeNewsDomain.Dashed -> {
                 cat.press(-0.35f)
                 cat.swing(pace = 60f)
                 puff(across = -16f, pace = -40f)
             }
-            EscapeNewsDomain.Slid -> {
+            is EscapeNewsDomain.Slid -> {
                 cat.press(0.35f)
                 puff(across = -14f)
             }
-            EscapeNewsDomain.Climbed -> {
+            is EscapeNewsDomain.Climbed -> {
                 cat.press(-0.4f)
                 puff(across = 8f, pace = -20f)
             }
@@ -120,28 +122,27 @@ internal class RunEffects(
                 bits.burst(at = feet + Offset(x = 10f, y = 16f), 10, Sore, speed = 90f)
                 fling(news.thing)
             }
-            EscapeNewsDomain.Caught -> camera.jolt(points = 8f)
-            EscapeNewsDomain.StartedAgain -> {
+            is EscapeNewsDomain.Caught -> camera.jolt(points = 8f)
+            is EscapeNewsDomain.StartedAgain -> {
                 bits.clear()
                 camera.jumpTo(run)
             }
-            EscapeNewsDomain.Leapt,
-            EscapeNewsDomain.SlamBegan,
-            EscapeNewsDomain.PowerEnded,
-            EscapeNewsDomain.Fell,
-            EscapeNewsDomain.JumpedHome,
-            EscapeNewsDomain.CameHome,
+            is EscapeNewsDomain.Leapt,
+            is EscapeNewsDomain.SlamBegan,
+            is EscapeNewsDomain.Fell,
+            is EscapeNewsDomain.JumpedHome,
+            is EscapeNewsDomain.CameHome,
             -> Unit
         }
     }
 
     /** Behind a cat that slides. */
-    fun trail() = puff(across = -18f, pace = -20f)
+    fun dust() = puff(across = -18f, pace = -20f)
 
     /** What stood on the edge goes over it. */
     fun push(loot: LootDomain) = bits.fling(
         sprite = loot.spriteName,
-        at = Offset(x = run.level.shelf + 6, y = 0f),
+        at = Offset(x = run.level.shelf + PUSHED_OUT, y = 0f),
         across = 34f,
         rises = 40f,
     )
@@ -155,7 +156,7 @@ internal class RunEffects(
     )
 
     private fun showLanding(news: EscapeNewsDomain.Landed) {
-        if (!news.slammed && news.speed <= HARD_LANDING) return
+        if (!news.isFelt) return
         if (news.slammed) {
             camera.jolt(points = 6f)
             cat.press(1f)

@@ -64,4 +64,12 @@ internal object FeelTuning {
     const val FAR_BEHIND = 150f
     const val BEHIND_IN_CHASE = 74f
     const val CLOSE_BEHIND = 50f
+
+    // How long she takes to wake up, and how quickly she comes closer and lets go again.
+    const val WAKES_IN = 0.55f
+    const val CATCHES_UP = 3.2f
+    const val FALLS_BACK = 0.8f
+
+    // Where the first leap ends: on her stall, this high.
+    const val STALL_TOP = 14f
 }

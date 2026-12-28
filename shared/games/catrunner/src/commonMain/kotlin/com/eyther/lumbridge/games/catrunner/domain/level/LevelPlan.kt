@@ -3,9 +3,6 @@ package com.eyther.lumbridge.games.catrunner.domain.level
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 
 private const val SEED = 7_919
-private const val SECOND_IDEA_FROM = 6
-private const val LONG_CHASE_FROM = 9
-private const val LEVELS_TO_A_CHASE = 3
 
 /** The parts of a level in order. The first is made by hand, and after that they never run out. */
 internal fun levelPlan(level: Int): List<LevelPart> =
@@ -59,14 +56,14 @@ private class LevelPlan(private val level: Int) {
     }
 
     private fun secondIdea(): List<LevelPart> {
-        if (level < SECOND_IDEA_FROM) return emptyList()
+        if (level < LevelTuning.SECOND_IDEA_FROM) return emptyList()
         val idea = dice.pick(IdeaPieces.ideas)
         return stretch(idea[harder.coerceAtMost(idea.lastIndex)])
     }
 
     private fun chase(): List<LevelPart> {
-        val chases = ChasePieces.chases.take(2 + level / LEVELS_TO_A_CHASE)
-        val times = if (level < LONG_CHASE_FROM) 2 else 3
+        val chases = ChasePieces.chases.take(2 + level / LevelTuning.LEVELS_TO_A_CHASE)
+        val times = if (level < LevelTuning.LONG_CHASE_FROM) 2 else 3
         return List(times) { LevelPart.Roofs(fresh(chases)) }
     }
 }

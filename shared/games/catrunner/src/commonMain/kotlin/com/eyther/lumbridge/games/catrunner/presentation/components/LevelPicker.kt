@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -25,6 +26,8 @@ import com.eyther.lumbridge.games.catrunner.domain.level.LevelTuning
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.LevelBestDomain
 import com.eyther.lumbridge.games.catrunner.generated.resources.Res
+import com.eyther.lumbridge.games.catrunner.generated.resources.fish_count
+import com.eyther.lumbridge.games.catrunner.generated.resources.golden_count
 import com.eyther.lumbridge.games.catrunner.generated.resources.level
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_best
 import com.eyther.lumbridge.games.catrunner.generated.resources.level_new
@@ -32,6 +35,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.board.cardName
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CardWidth = 128.dp
@@ -49,6 +53,11 @@ internal fun LevelPicker(
     val list = rememberLazyListState(
         initialFirstVisibleItemIndex = (progress.level - 2).coerceAtLeast(0),
     )
+    // The next levels are chosen while they are played, with this page out of sight.
+    LaunchedEffect(progress.level) {
+        val isInSight = list.layoutInfo.visibleItemsInfo.any { it.index == progress.level - 1 }
+        if (!isInSight) list.scrollToItem((progress.level - 2).coerceAtLeast(0))
+    }
     LazyRow(
         modifier = Modifier.selectableGroup(),
         state = list,
@@ -111,7 +120,11 @@ private fun LevelCard(
             text = if (best == null) {
                 stringResource(Res.string.level_new)
             } else {
-                stringResource(Res.string.level_best, best.fish, best.secrets)
+                stringResource(
+                    Res.string.level_best,
+                    pluralStringResource(Res.plurals.fish_count, best.fish, best.fish),
+                    pluralStringResource(Res.plurals.golden_count, best.secrets, best.secrets),
+                )
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

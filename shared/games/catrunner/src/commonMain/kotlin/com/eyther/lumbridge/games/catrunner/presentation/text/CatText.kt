@@ -36,7 +36,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.loot_trophy
 import com.eyther.lumbridge.games.catrunner.generated.resources.loot_urn
 import com.eyther.lumbridge.games.catrunner.generated.resources.loot_vase
 import com.eyther.lumbridge.games.catrunner.generated.resources.power_magnet
-import com.eyther.lumbridge.games.catrunner.generated.resources.power_shield
+import com.eyther.lumbridge.games.catrunner.generated.resources.power_bubble
 import com.eyther.lumbridge.games.catrunner.generated.resources.power_springs
 import com.eyther.lumbridge.games.catrunner.generated.resources.runner_baron
 import com.eyther.lumbridge.games.catrunner.generated.resources.runner_baron_text
@@ -51,7 +51,7 @@ import com.eyther.lumbridge.games.catrunner.generated.resources.runner_marmalade
 import com.eyther.lumbridge.games.catrunner.generated.resources.runner_sausage
 import com.eyther.lumbridge.games.catrunner.generated.resources.runner_sausage_text
 import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_bubble
-import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_head_start
+import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_boots
 import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_magnet
 import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_pockets
 import com.eyther.lumbridge.games.catrunner.generated.resources.upgrade_springs
@@ -87,7 +87,7 @@ internal val DisguiseDomain.descriptionText: StringResource
 internal val PowerDomain.effectText: StringResource
     get() = when (this) {
         PowerDomain.MAGNET -> Res.string.power_magnet
-        PowerDomain.SHIELD -> Res.string.power_shield
+        PowerDomain.BUBBLE -> Res.string.power_bubble
         PowerDomain.SPRINGS -> Res.string.power_springs
     }
 
@@ -95,7 +95,7 @@ internal val UpgradeDomain.nameText: StringResource
     get() = when (this) {
         UpgradeDomain.MAGNET -> Res.string.upgrade_magnet
         UpgradeDomain.SPRINGS -> Res.string.upgrade_springs
-        UpgradeDomain.HEAD_START -> Res.string.upgrade_head_start
+        UpgradeDomain.BOOTS -> Res.string.upgrade_boots
         UpgradeDomain.POCKETS -> Res.string.upgrade_pockets
         UpgradeDomain.BUBBLE -> Res.string.upgrade_bubble
     }

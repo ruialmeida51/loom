@@ -152,7 +152,7 @@ internal class CatHits(private val state: EscapeState) {
 
     private fun takePower(thing: LevelThingDomain) {
         take(thing)
-        if (level.power == PowerDomain.SHIELD) {
+        if (level.power == PowerDomain.BUBBLE) {
             cat.bubble = true
         } else {
             cat.power = level.power

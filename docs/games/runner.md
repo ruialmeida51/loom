@@ -18,10 +18,10 @@ Levels never run out. Each takes about a minute and a half, has a start and an e
 ## When it goes wrong
 There are no lives. A bump brings Fátima close for a few seconds, and only another one while she is close ends it. A gap always does. The cat then goes on at the last lantern it lit, at once, with the fish it had.
 
-Only five things hurt, and they look the same everywhere: a cactus (tap), a chimney (hold), washing (slide), the crates Fátima throws in the chase, and the gaps. **Each thing has a red line around it, a red nothing else has.** It shows a “!” at the edge of the board before it comes into view, and blinks when it is next. Pigeons never hurt: land on one to bounce.
+Only five things hurt, and they look the same everywhere: a cactus (tap), a chimney (hold), washing (slide), the crates Fátima throws in the chase, and the gaps. Running into the side of a house well below its top counts as a bump too. **Each thing has a red line around it, a red nothing else has.** It shows a “!” at the edge of the board before it comes into view, and blinks when it is next. Pigeons never hurt: land on one to bounce.
 
 ## How it feels
-- **Every number of it is in `domain/FeelTuning.kt`, and those of the levels in `LevelTuning.kt`.**
+- How the cat and Fátima move is in `domain/FeelTuning.kt`, and pace, places and what gets harder in `LevelTuning.kt`. How near counts as a hit is at the top of `CatHits.kt`.
 - `domain/run/EscapeRun.kt` is one run without a screen, in fixed steps of 1/120 s. What is drawn is `seen`, between the last two steps, so no frame shows the same moment twice.
 - A jump goes up fast and comes down faster. It still counts just after the edge, and one pressed just before landing is kept. A cat that hits a wall near its top pulls itself up.
 - The board stays with the cat along the way. It goes up with it slowly and never for a jump on the spot.

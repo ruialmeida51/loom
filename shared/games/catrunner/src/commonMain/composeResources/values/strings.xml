@@ -7,6 +7,10 @@
         <item quantity="one">%1$d fish</item>
         <item quantity="other">%1$d fish</item>
     </plurals>
+    <plurals name="golden_count">
+        <item quantity="one">%1$d golden</item>
+        <item quantity="other">%1$d golden</item>
+    </plurals>
     <string name="board">A cat running over the roofs. Tap to jump, hold to jump higher, swipe down to slam</string>
     <string name="leave">Stop running</string>
     <string name="disguise_bow">Bow tie</string>
@@ -59,9 +63,9 @@
     <string name="runs_now">Running</string>
     <string name="upgrade_magnet">Magnet</string>
     <string name="upgrade_springs">Springs</string>
-    <string name="upgrade_head_start">Stolen boots</string>
+    <string name="upgrade_boots">Stolen boots</string>
     <string name="power_magnet">Magnet. Fish come to you</string>
-    <string name="power_shield">Bubble. One mistake is free</string>
+    <string name="power_bubble">Bubble. One mistake is free</string>
     <string name="power_springs">Springs. Dash twice</string>
     <string name="runner_black_cat">The cat</string>
     <string name="runner_black_cat_text">Did it</string>
@@ -90,7 +94,7 @@
     <string name="play_level">Play level %1$d</string>
     <string name="level">Level %1$d</string>
     <string name="level_new">Not yet</string>
-    <string name="level_best">%1$d fish, %2$d golden</string>
+    <string name="level_best">%1$s, %2$s</string>
     <string name="golden">Golden fish</string>
     <string name="golden_of">Golden fish %1$d of %2$d</string>
     <string name="next_level">Level %1$d</string>
