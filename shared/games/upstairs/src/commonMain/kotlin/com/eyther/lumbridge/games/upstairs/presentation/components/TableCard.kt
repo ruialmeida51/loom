@@ -30,7 +30,6 @@ private const val LARGER = 0.45f
 private const val ASIDE = 12f
 private const val WAY_OUT = 504f
 private const val LANDS_AFTER = 90L
-private const val FROM_BELOW = 200f
 
 /**
  * A played card. It flies here from where it was in the hand, slams down, and hops when it counts.
@@ -86,11 +85,13 @@ internal fun TableCard(
                     val left = 1 - way.value
                     val onTable = stage?.areaOf(tablePlace)
                     val start = onTable?.let { inHand?.center?.minus(it.center) }
-                        ?: Offset(x = 0f, y = FROM_BELOW)
+                        ?: Offset.Zero
                     // It is nearest halfway, as if it were thrown.
                     val near = sin(way.value.coerceIn(0f, 1f) * PI).toFloat()
                     translationX = (start.x * left - out.value * WAY_OUT) * density
                     translationY = (start.y * left + low * ASIDE - hop * HOP / 3) * density
+                    // For one frame nobody knows yet where it is.
+                    alpha = if (onTable == null) 0f else 1f
                     val large = 1 + near * LARGER + hop * 0.16f - low * 0.1f
                     scaleX = large
                     scaleY = large

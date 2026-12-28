@@ -473,7 +473,9 @@ class GamesUiTest {
             waitForIdle()
             mainClock.autoAdvance = false
             onNodeWithTag("stairs_play").performClick()
-            passTime(2_300)
+            passTime(190)
+            capture("games-stairs-landing")
+            passTime(2_110)
             capture("games-stairs-counting")
             onNodeWithTag("stairs_counting").performClick()
             passTime(350)

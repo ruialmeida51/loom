@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.presentation
 
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.climbWith
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.RuleDomain

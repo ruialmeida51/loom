@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts
 
+import com.eyther.lumbridge.games.upstairs.domain.climb.here
 import com.eyther.lumbridge.games.upstairs.domain.model.CharmDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.ClimbDomain
 import com.eyther.lumbridge.games.upstairs.domain.model.CountSourceDomain

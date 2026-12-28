@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.upstairs.presentation.board
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -46,8 +47,9 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
     private val rings = mutableListOf<Ring>()
     private val places = mutableMapOf<StagePlace, LayoutCoordinates>()
 
-    // Where something was before it left: a card on its way from the hand to the table.
-    private val lastAreas = mutableMapOf<StagePlace, Rect>()
+    // Where something is, or was before it left: a card on its way from the hand to the table.
+    // Whoever draws by it is told when it moves.
+    private val lastAreas = mutableStateMapOf<StagePlace, Rect>()
     private var page: LayoutCoordinates? = null
     private var density = 1f
     private var comet: Comet? = null
@@ -71,14 +73,24 @@ internal class StairsStage(sprites: PixelSheet, private val letters: BoardLetter
     fun onPagePlaced(page: LayoutCoordinates, density: Float) {
         this.page = page
         this.density = density
+        // Whatever is on it was placed first.
+        places.keys.forEach(::remember)
     }
 
     fun put(place: StagePlace, at: LayoutCoordinates) {
         places[place] = at
-        areaOf(at)?.let { lastAreas[place] = it }
+        remember(place)
     }
 
-    fun areaOf(place: StagePlace): Rect? = places[place]?.let(::areaOf) ?: lastAreas[place]
+    private fun remember(place: StagePlace) {
+        val area = places[place]?.let(::areaOf) ?: return
+        if (lastAreas[place] != area) lastAreas[place] = area
+    }
+
+    fun areaOf(place: StagePlace): Rect? {
+        val last = lastAreas[place]
+        return places[place]?.let(::areaOf) ?: last
+    }
 
     private fun areaOf(place: LayoutCoordinates): Rect? {
         val page = page ?: return null
