@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.43] - 2026-12-28
+
 - How people pay you is now a list: several IBANs or numbers, anything you want to write, a name for each and your favourite on top.
 
 ## [4.0.42] - 2026-12-28
