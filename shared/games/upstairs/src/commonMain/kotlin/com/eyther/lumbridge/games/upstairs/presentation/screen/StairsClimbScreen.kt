@@ -34,10 +34,10 @@ import com.eyther.lumbridge.games.upstairs.presentation.components.TopPage
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.CountingGlance
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 
-/** The climb itself: a stair, what it pays, the shop, and the end. */
 private const val SMALL = 0.4f
 private const val BIG = 0.7f
 
+/** The climb itself: a stair, what it pays, the shop, and the end. */
 @Composable
 fun StairsClimbScreen(
     viewModel: StairsHostViewModelContract,
