@@ -10,7 +10,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private const val KEY = "cat-runner"
+// Everybody started again with the levels, so what is under "cat-runner" is left alone.
+private const val KEY = "cat-runner-levels"
 
 class LocalCatSaveDataSource(
     private val gameSaveDataSource: GameSaveDataSource,

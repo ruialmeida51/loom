@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.common.presentation.sprites
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -20,11 +21,12 @@ private val sheetsMutex = Mutex()
 fun rememberPixelSheet(
     file: String,
     read: suspend (file: String) -> ByteArray,
-): PixelSheet? {
-    val sheet by produceState(initialValue = sheets[file], file) {
+): PixelSheet? = key(file) {
+    // With another file this starts over, so nobody gets the drawings of the last one.
+    val sheet by produceState(initialValue = sheets[file]) {
         value = withContext(Dispatchers.Default) { sheet(file = file, read = read) }
     }
-    return sheet
+    sheet
 }
 
 // Read once and kept, so coming back to a game draws straight away.

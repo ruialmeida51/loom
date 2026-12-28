@@ -3,13 +3,15 @@ package com.eyther.lumbridge.games.catrunner.presentation.board
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.PowerDomain
-import com.eyther.lumbridge.games.catrunner.domain.model.RunNewsDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
-import com.eyther.lumbridge.games.catrunner.domain.run.RoofRun
-import com.eyther.lumbridge.games.catrunner.presentation.theme.DangerColour
+import com.eyther.lumbridge.games.catrunner.domain.model.level.EscapeNewsDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapeRun
+import com.eyther.lumbridge.games.catrunner.domain.run.EscapingCat
 import com.eyther.lumbridge.games.catrunner.presentation.theme.OutlineColour
 import com.eyther.lumbridge.games.catrunner.presentation.theme.PaleColour
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
@@ -17,188 +19,219 @@ import com.eyther.lumbridge.games.common.presentation.board.BoardTouch
 import com.eyther.lumbridge.games.common.presentation.board.GameScene
 import com.eyther.lumbridge.games.common.presentation.effects.BoardLetters
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
+import kotlin.math.abs
 import kotlin.time.Duration
 
-private const val GETS_READY = 0.6f
-private const val FLASHES = 12
 private const val TRAIL_HOLDS = 0.7f
-private const val SHADOWS = 2
-private const val HURT_FOR = 0.45f
-private const val SOUND_UNDER = 0.5f
+private const val SWIPE = 26f
+private const val WIPES_FROM = 0.22f
+private const val WIPES_FOR = 0.3f
+private const val OPENS_IN = 0.25f
+private const val DUST_EVERY = 0.05f
+private const val PURRS = 0.4f
+private const val COINS_A_SECOND = 14
+private const val FISH_TO_A_NOTE = 12
 
-// By then the cat is out of sight, behind the page that says how it went.
-private const val TUMBLES_FOR = 2f
+private val WipeColour = Color(0xFF1D1535)
 
 /**
- * One run. A press jumps, and holding it jumps higher.
+ * One level. A press jumps and holding it jumps higher, a press in the air dashes, and a swipe down
+ * slams or slides.
  *
  * @param paused it waits for a tap.
  * @param onAdvance moves the run on and says what happened in it.
  */
 internal class RunScene(
-    private val run: RoofRun,
-    private val pictures: RunPictures,
+    private val run: EscapeRun,
+    pictures: RunPictures,
     private val letters: BoardLetters,
     private val sounds: GameSounds,
     runner: RunnerDomain,
     worn: DisguiseDomain?,
-    best: Int,
     private val paused: () -> Boolean,
     private val shouts: () -> RunShouts,
-    private val onAdvance: (seconds: Float) -> List<RunNewsDomain>,
+    private val onAdvance: (seconds: Float) -> List<EscapeNewsDomain>,
     private val onPress: () -> Unit,
     private val onRelease: () -> Unit,
+    private val onSwipeDown: () -> Unit,
 ) : GameScene, BoardTouch {
 
     private val camera = RunCamera()
-    private val place = PlaceDrawing(sheet = pictures.place, place = run.place)
-    private val powers = PowerDrawing(pictures)
-    private val loose = LooseDrawing(pictures)
-    private val roofs = RoofDrawing(pictures, letters) { shouts().signs.getValue(run.place) }
-    private val chase = ChaseDrawing(pictures)
-    private val obstacles = ObstacleDrawing(pictures = pictures, chase = chase)
-    private val drawing = CatDrawing(sheet = pictures.things, runner = runner, worn = worn)
-    private val gauges = RunGauges(pictures, letters, best)
-    private val effects = RunEffects(run, pictures, roofs, camera, letters, shouts)
-    private val banner = RunBanner(at = 316f, letterSize = 34f)
-    private val hint = RunBanner(at = 354f, letterSize = 19f)
+    private val place = PlaceDrawing(sheet = pictures.place, place = run.level.place)
+    private val roofs = RoofDrawing(pictures)
+    private val street = StreetDrawing(run, pictures, letters, shouts)
+    private val things = ThingDrawing(run = run, pictures = pictures)
+    private val chaser = ChaserDrawing(pictures)
+    private val home = HomeDrawing(run = run, pictures = pictures, letters = letters)
+    private val cat = RunnerDrawing(
+        run = run,
+        pictures = pictures,
+        cat = CatDrawing(sheet = pictures.things, runner = runner, worn = worn),
+    )
+    private val effects = RunEffects(run, camera, roofs, cat, pictures, letters, shouts)
     private var seconds = 0f
-    private var overFor = 0f
-    private var landedFor = 1f
-    private var hurtFor = HURT_FOR
     private var trail = 0
     private var trailLeft = 0f
+    private var dustLeft = 0f
+    private var opens = 0f
+    private var from: Offset? = null
+
+    // A board that is made again goes on where the run is, and so does what it looks at.
+    private var isChased = run.cat.x in run.level.chase
 
     init {
-        camera.follow(run.seen.x)
+        camera.jumpTo(run)
     }
 
     override val restsFor: Duration
-        get() = if (paused() || overFor > TUMBLES_FOR) Duration.INFINITE else Duration.ZERO
+        get() = when {
+            paused() || run.isOver -> Duration.INFINITE
+            run.phase == RunPhaseDomain.READY -> GameScene.DRIFT
+            else -> Duration.ZERO
+        }
 
     override fun onFrame(seconds: Float) {
         if (paused()) return
-        // Says where it is before anything has to be jumped.
-        if (this.seconds == 0f) sayWhere()
         this.seconds += seconds
-        if (this.seconds < GETS_READY) return
         trailLeft -= seconds
+        opens = (opens - seconds / OPENS_IN).coerceAtLeast(0f)
         if (trailLeft <= 0) trail = 0
-        landedFor += seconds
-        hurtFor += seconds
-        for (news in onAdvance(seconds)) show(news)
-        if (run.over) {
-            if (overFor == 0f) sounds.play(GameSoundDomain.LOSE)
-            overFor += seconds
-        }
-        camera.follow(run.seen.x)
-        camera.onFrame(seconds)
-        chase.onFrame(run = run, seconds = seconds)?.let { landed ->
-            sounds.play(sound = GameSoundDomain.THUMP, volume = SOUND_UNDER)
-            effects.land(landed)
-        }
+        val before = secondsAtHome()
+        for (news in onAdvance(seconds)) hear(news)
+        tellTale(from = before, to = secondsAtHome())
+        if (!isChased && run.cat.x in run.level.chase) beginChase()
+        leaveDust(seconds)
+        cat.onFrame(seconds)
+        camera.follow(run = run, seconds = seconds)
         effects.onFrame(seconds)
-        banner.onFrame(seconds)
-        hint.onFrame(seconds)
     }
 
     override fun onDown(at: Offset) {
-        if (!paused() && run.cat.onRoof) sounds.play(GameSoundDomain.JUMP)
+        from = at
         onPress()
     }
 
-    override fun onUp(at: Offset) = onRelease()
+    override fun onMove(at: Offset) {
+        val start = from ?: return
+        val moved = at - start
+        if (moved.y < SWIPE || moved.y < abs(moved.x)) return
+        from = null
+        onSwipeDown()
+    }
 
-    override fun onCancel() = onRelease()
+    override fun onUp(at: Offset) = onCancel()
+
+    override fun onCancel() {
+        from = null
+        onRelease()
+    }
 
     override fun DrawScope.draw(area: Rect) {
-        with(place) { draw(area = area, x = camera.x, seconds = seconds) }
-        for (roof in run.roofs) with(roofs) { draw(roof, camera, area, run.seconds) }
-        with(gauges) { drawBest(camera, PaleColour, shouts().best) }
-        for (thing in run.loose) with(loose) { draw(thing, camera, area, seconds) }
-        for (roof in run.roofs) {
-            with(obstacles) { draw(roof, camera, area, run.speed, run.seconds) }
+        camera.lookAt(area = area, isHome = run.phase.gotAway)
+        with(place) { draw(area = area, camera = camera, seconds = seconds) }
+        with(roofs) { draw(run = run, camera = camera, area = area, seconds = seconds) }
+        with(street) {
+            drawSigns(camera = camera, area = area)
+            drawStall(camera)
         }
-        with(chase) { draw(run, camera, area) }
-        drawCat()
+        with(chaser) { draw(run = run, camera = camera, seconds = seconds) }
+        with(things) { draw(camera = camera, area = area, seconds = seconds) }
+        with(home) { draw(camera) }
+        with(cat) { draw(camera = camera, seconds = seconds) }
         with(effects) { draw() }
-        with(gauges) {
-            drawLives(run.lives)
-            drawCombo(run)
-        }
-        with(powers) { drawLeft(run.powers, seconds) }
-        with(banner) { draw(letters) }
-        with(hint) { draw(letters) }
+        if (run.phase == RunPhaseDomain.READY) drawTitle()
+        drawWipe(area)
         if (paused()) drawPaused(area)
     }
 
-    private fun sayWhere() {
-        banner.say(shouts().places.getValue(run.place))
-        hint.say(shouts().hints.getValue(run.place))
-    }
-
-    private fun show(news: RunNewsDomain) {
-        if (news is RunNewsDomain.FishCaught) {
+    private fun hear(news: EscapeNewsDomain) {
+        if (news is EscapeNewsDomain.FishCaught) {
             trail++
             trailLeft = TRAIL_HOLDS
         }
-        sounds.hear(news = news, combo = run.combo, trail = trail)
-        effects.show(news)
-        when (news) {
-            is RunNewsDomain.Landed -> landedFor = 0f
-            is RunNewsDomain.Hurt -> hurtFor = 0f
-            is RunNewsDomain.ChaseBegan -> {
-                banner.say(shouts().chased, colour = DangerColour)
-                // The first time it is more use to know what to do.
-                val lines = shouts().chases
-                hint.say(
-                    if (news.index == 0) {
-                        shouts().jumpTheCrates
-                    } else {
-                        lines[(news.index - 1) % lines.size]
-                    },
-                )
-            }
-            is RunNewsDomain.GotAway -> {
-                val lines = shouts().escapes
-                hint.say(lines[news.index % lines.size])
-            }
-            else -> Unit
+        if (news == EscapeNewsDomain.StartedAgain) {
+            opens = 1f
+            isChased = false
+        }
+        sounds.hear(news = news, trail = trail)
+        effects.show(news = news, seconds = seconds)
+    }
+
+    private fun beginChase() {
+        isChased = true
+        sounds.play(GameSoundDomain.ROAR)
+        val lines = shouts().chases
+        effects.shout(lines[(run.level.number - 1) % lines.size])
+    }
+
+    private fun leaveDust(seconds: Float) {
+        dustLeft -= seconds
+        val slides = run.phase == RunPhaseDomain.RUNNING && run.cat.sliding > 0
+        if (!slides || dustLeft > 0) return
+        dustLeft = DUST_EVERY
+        effects.dust()
+    }
+
+    private fun secondsAtHome(): Float =
+        if (run.phase == RunPhaseDomain.HOME) run.phaseSeconds else 0f
+
+    // Every noise of what happens at home once, in time with what is drawn.
+    private fun tellTale(from: Float, to: Float) {
+        if (to <= from) return
+        val tale = run.tale
+        fun isNow(at: Float) = at > from && at <= to
+        val fish = tale.fishAt(to)
+        val isNextCoin = (to * COINS_A_SECOND).toInt() != (from * COINS_A_SECOND).toInt()
+        if (fish != tale.fishAt(from) && isNextCoin) {
+            sounds.play(sound = GameSoundDomain.COIN, step = fish / FISH_TO_A_NOTE, volume = PURRS)
+        }
+        val secrets = tale.secretsAt(to)
+        if (secrets > tale.secretsAt(from) && secrets <= run.secrets.size) {
+            sounds.play(sound = GameSoundDomain.CHIME, step = secrets)
+        }
+        if (isNow(tale.pawAt) || isNow(tale.secondPawAt)) {
+            sounds.play(sound = GameSoundDomain.LAND, volume = PURRS)
+        }
+        if (isNow(tale.fallsAt)) effects.push(run.level.loot)
+        if (isNow(tale.breaksAt)) {
+            camera.jolt(points = 6f)
+            sounds.play(GameSoundDomain.CRASH)
         }
     }
 
-    private fun DrawScope.drawCat() {
-        val cat = run.seen
-        val at = camera.spot(x = cat.x, y = cat.y)
-        if (run.over) {
-            drawTumble(at)
-            return
+    private fun DrawScope.drawTitle() = with(letters) {
+        val lines = listOf(
+            Triple(shouts().level, 190f, 44f),
+            Triple(shouts().loot.getValue(run.level.loot), 232f, 18f),
+            Triple(shouts().start, 690f, 24f),
+        )
+        for ((text, y, size) in lines) {
+            write(
+                text = text,
+                at = Offset(x = 195f, y = y),
+                size = size,
+                colour = PaleColour,
+                outline = OutlineColour,
+            )
         }
-        // It flickers while nothing can hurt it.
-        if (run.safeFor > 0 && (seconds * FLASHES).toInt() % 2 == 1) return
-        val middle = at - Offset(x = 0f, y = HALF_CAT_HIGH)
-        val pose = when {
-            hurtFor < HURT_FOR -> CatPose.HURT
-            else -> CatPose.of(cat = cat, landedFor = landedFor)
-        }
-        val frame = CatPose.frameAt(cat.x)
-        with(powers) { drawBehind(run, feet = at, middle = middle, seconds = seconds) }
-        with(drawing) {
-            if (run.has(PowerDomain.DASH)) {
-                repeat(SHADOWS) { index ->
-                    val behind = Offset(x = (index + 1) * 20f, y = 0f)
-                    draw(at - behind, pose, frame, alpha = 0.36f - index * 0.14f)
-                }
-            }
-            draw(at = at, pose = pose, frame = frame)
-        }
-        with(powers) { drawBubble(run, middle = middle, seconds = seconds) }
     }
 
-    private fun DrawScope.drawTumble(at: Offset) {
-        val up = overFor * 1.4f - 0.45f
-        val gone = Offset(x = overFor * 40, y = -60 + up * up * 260)
-        with(drawing) { draw(at = at + gone, pose = CatPose.HURT) }
+    // A circle closes on the cat when it is caught, and opens where it goes on.
+    private fun DrawScope.drawWipe(area: Rect) {
+        val closed = if (run.phase == RunPhaseDomain.LOST) {
+            ((run.phaseSeconds - WIPES_FROM) / WIPES_FOR).coerceIn(0f, 1f)
+        } else {
+            opens
+        }
+        if (closed == 0f) return
+        val middle = camera.spot(x = run.seen.x, height = run.seen.height + EscapingCat.MIDDLE)
+        val radius = (1 - closed) * (area.width + area.height) * 0.6f
+        val path = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addRect(area)
+            addOval(Rect(center = middle, radius = radius))
+        }
+        drawPath(path = path, color = WipeColour)
     }
 
     private fun DrawScope.drawPaused(area: Rect) {

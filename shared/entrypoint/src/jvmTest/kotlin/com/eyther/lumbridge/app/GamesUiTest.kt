@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -50,7 +51,7 @@ class GamesUiTest {
                 onAllNodesWithText("8340 points").fetchSemanticsNodes().isNotEmpty()
             }
             capture("games-high-scores")
-            onNodeWithTag("high_scores").performScrollToNode(hasText("1204 m"))
+            onNodeWithTag("high_scores").performScrollToNode(hasText("12 levels"))
             capture("games-high-scores-end")
         }
 
@@ -112,6 +113,10 @@ class GamesUiTest {
             openGames(theme = "DARK")
             onNodeWithTag("open_quiet_colours").performClick()
             awaitTag("quiet_colours_gallery")
+            onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("picture_rain"))
+            onNodeWithTag("picture_rain").performScrollTo()
+            waitForPictures()
+            capture("games-hardest-dark")
             onNodeWithTag("quiet_colours_gallery").performScrollToNode(hasTestTag("open_patterns"))
             onNodeWithTag("open_patterns").performClick()
             awaitTag("picture_pattern-1")
@@ -252,6 +257,23 @@ class GamesUiTest {
         }
     }
 
+    @Test
+    fun theWorkroomOpensBehindTheFullShop() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = BOX_KEY, value = """{"drawer":19}""")
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_button_box"))
+            onNodeWithTag("open_button_box").performClick()
+            awaitTag("box_room_workroom")
+            onNodeWithTag("box_room_workroom").assertIsSelected()
+            waitForPictures()
+            capture("games-box-workroom")
+            onNodeWithTag("box_room_shop").performClick()
+            onNodeWithTag("box_room_shop").assertIsSelected()
+            waitForPictures()
+            capture("games-box-workroom-shop")
+        }
+
     private fun openDrawer(save: String, block: SkikoComposeUiTest.() -> Unit) =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = BOX_KEY, value = save)
@@ -310,6 +332,27 @@ class GamesUiTest {
             onNodeWithTag("storm_leave").performClick()
             awaitTag("storm_start")
             assertTrue(PlatformStorage.get(STORM_KEY).orEmpty().contains("night"))
+        }
+
+    @Test
+    fun theFirstNightOfDustStormExplainsItself() =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = STORM_KEY, value = null)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_dust_storm"))
+            onNodeWithTag("open_dust_storm").performClick()
+            awaitTag("storm_start")
+            onNodeWithTag("storm_start").performClick()
+            awaitTag("storm_board")
+            mainClock.advanceTimeBy(600)
+            capture("games-storm-first-walk")
+            onNodeWithTag("storm_board").performTouchInput {
+                down(center)
+                moveBy(Offset(x = 60f, y = 0f))
+            }
+            mainClock.advanceTimeBy(1_200)
+            capture("games-storm-first-fires")
+            onNodeWithTag("storm_board").performTouchInput { up() }
         }
 
     @Test
@@ -687,7 +730,7 @@ class GamesUiTest {
         }
 
     @Test
-    fun theCatRunsUntilItIsCaught() =
+    fun theCatGoesOnAtTheLastLanternWhenItIsCaught() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = CAT_KEY, value = null)
             openGames(theme = "LIGHT")
@@ -695,19 +738,15 @@ class GamesUiTest {
             capture("games-cat-front")
             onNodeWithTag("cat_run").performClick()
             awaitTag("cat_board")
-            mainClock.advanceTimeBy(1_500)
-            capture("games-cat-run")
-            repeat(LONGEST_RUN) {
-                if (onAllNodesWithTag("cat_results").fetchSemanticsNodes().isEmpty()) {
-                    mainClock.advanceTimeBy(1_000)
-                }
-            }
-            capture("games-cat-results")
-            onNodeWithTag("cat_again").performScrollTo().performClick()
-            mainClock.advanceTimeBy(1_200)
+            mainClock.advanceTimeBy(500)
+            capture("games-cat-ready")
             onNodeWithTag("cat_board").performTouchInput { click(center) }
-            mainClock.advanceTimeBy(100)
-            capture("games-cat-jump")
+            mainClock.advanceTimeBy(1_800)
+            capture("games-cat-run")
+            // Nobody jumps, so sooner or later it is caught, and runs again without a word.
+            repeat(FALLS_ON_ITS_OWN) { mainClock.advanceTimeBy(1_000) }
+            onNodeWithTag("cat_board").assertIsDisplayed()
+            capture("games-cat-goes-on")
         }
 
     @Test
@@ -731,13 +770,13 @@ class GamesUiTest {
             awaitTag("cat_run")
             onNodeWithTag("cat_run").performClick()
             awaitTag("cat_board")
+            onNodeWithTag("cat_board").performTouchInput { click(center) }
             mainClock.advanceTimeBy(1_800)
             capture("games-cat-granny")
             onNodeWithTag("game_leave").performClick()
-            awaitTag("cat_charges")
-            onNodeWithTag("cat_charges").performScrollTo().performClick()
-            awaitTag("cat_charges_page")
-            capture("games-cat-charges")
+            awaitTag("level_12")
+            onNodeWithTag("level_12").performClick()
+            onNodeWithTag("level_12").assertIsSelected()
         }
 
     @Test
@@ -761,6 +800,7 @@ class GamesUiTest {
             awaitTag("cat_run")
             onNodeWithTag("cat_run").performClick()
             awaitTag("cat_board")
+            onNodeWithTag("cat_board").performTouchInput { click(center) }
             mainClock.advanceTimeBy(1_500)
             capture("games-cat-run-small")
         }
@@ -773,6 +813,7 @@ class GamesUiTest {
             openGame(card = "open_cat_runner", page = "cat_run")
             onNodeWithTag("cat_run").performClick()
             awaitTag("cat_board")
+            onNodeWithTag("cat_board").performTouchInput { click(center) }
             mainClock.advanceTimeBy(1_500)
             capture("games-cat-run-wide")
         }
@@ -873,14 +914,12 @@ class GamesUiTest {
                 """{"id":${900 + index},"kind":"$kind","x":0,"y":0,"layer":0}"""
             }
             .joinToString(prefix = "\"loads\":1,\"line\":[", postfix = "]")
-        const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
+        const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner-levels"
         val CAT_UNDER_WAY = """
-            {"fish":3386,"best":1204,"runs":41,"pigeons":17,"missions":[
-            {"kind":"FAR","level":3},{"kind":"CLOSE","level":1},{"kind":"COMBO","level":1}],
-            "nextMission":"PIGEONS","missionsDone":9,"disguises":["BOW","COSY"],"worn":"COSY",
-            "loot":{"VASE":22,"GERANIUM":31,"GNOME":19,"URN":7,"PUMPKIN":9,"ROBOT":1}}
+            {"fish":3386,"open":13,"level":13,"disguises":["BOW","COSY"],"worn":"COSY",
+            "bests":{"11":{"fish":131,"secrets":2},"12":{"fish":148,"secrets":3}}}
         """.trimIndent()
-        const val LONGEST_RUN = 60
+        const val FALLS_ON_ITS_OWN = 12
         const val PIECES_OF_ISLAND = 193
         const val DRAWING_ROUNDS = 6
         const val STAIRS_KEY = "game.${DemoHouseholdStore.USER}.up-the-stairs"

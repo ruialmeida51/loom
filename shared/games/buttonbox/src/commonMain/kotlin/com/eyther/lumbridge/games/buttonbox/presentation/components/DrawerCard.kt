@@ -23,9 +23,9 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.how_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.limited_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.open_drawer
-import com.eyther.lumbridge.games.buttonbox.generated.resources.shop_next
 import com.eyther.lumbridge.games.buttonbox.generated.resources.spools
 import com.eyther.lumbridge.games.buttonbox.presentation.text.nameText
+import com.eyther.lumbridge.games.buttonbox.presentation.text.nextText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.pluralStringResource
@@ -75,7 +75,7 @@ internal fun DrawerCard(save: BoxSaveDomain, sprites: PixelSheet, onDrawer: () -
         val next = ShopPieceDomain.entries.getOrNull(save.shop.size)
         if (next != null && drawer.number == save.drawer) {
             Text(
-                text = stringResource(Res.string.shop_next, stringResource(next.nameText)),
+                text = stringResource(next.room.nextText, stringResource(next.nameText)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

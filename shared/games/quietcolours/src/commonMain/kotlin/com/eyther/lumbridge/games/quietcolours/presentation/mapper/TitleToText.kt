@@ -10,6 +10,7 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bamboo
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bathroom
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_behind_the_shed
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_big_plate
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_books
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_bouquet
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_button_tin
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_calm_explosion
@@ -25,6 +26,7 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_douro
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_dragon
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_falls
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_garden
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_glasshouse
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_good_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_harbour
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_irises
@@ -43,6 +45,8 @@ import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pagoda
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_peonies
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_pond
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_poppies
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_rain
+import com.eyther.lumbridge.games.quietcolours.generated.resources.title_reef
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_ribeira
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_roof_tiles
 import com.eyther.lumbridge.games.quietcolours.generated.resources.title_stairwell
@@ -98,6 +102,10 @@ private fun PictureTitleDomain.toStringResource(): StringResource = when (this) 
     PictureTitleDomain.PEONIES -> Res.string.title_peonies
     PictureTitleDomain.STREET -> Res.string.title_street
     PictureTitleDomain.ONSEN -> Res.string.title_onsen
+    PictureTitleDomain.BOOKS -> Res.string.title_books
+    PictureTitleDomain.REEF -> Res.string.title_reef
+    PictureTitleDomain.RAIN -> Res.string.title_rain
+    PictureTitleDomain.GLASSHOUSE -> Res.string.title_glasshouse
     PictureTitleDomain.CEILING -> Res.string.title_ceiling
     PictureTitleDomain.CALM_EXPLOSION -> Res.string.title_calm_explosion
     PictureTitleDomain.BIG_PLATE -> Res.string.title_big_plate

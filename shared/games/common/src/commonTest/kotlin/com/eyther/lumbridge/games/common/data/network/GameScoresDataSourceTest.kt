@@ -30,13 +30,13 @@ class GameScoresDataSourceTest {
         val scores = answering(
             """
                 [
-                  {"user_id": "alex", "game": "cat-runner", "best": 722},
+                  {"user_id": "alex", "game": "cat-runner-levels", "best": 7},
                   {"user_id": "alex", "game": "a-game-of-next-year", "best": 3}
                 ]
             """,
         ) { source -> source.stream().first() }
 
-        val expected = GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = "alex", best = 722)
+        val expected = GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = "alex", best = 7)
         assertEquals(listOf(expected), scores.getOrNull())
     }
 

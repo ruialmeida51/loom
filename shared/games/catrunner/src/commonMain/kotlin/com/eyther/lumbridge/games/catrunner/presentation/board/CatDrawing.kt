@@ -3,10 +3,14 @@ package com.eyther.lumbridge.games.catrunner.presentation.board
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.eyther.lumbridge.games.catrunner.domain.model.DisguiseDomain
+import com.eyther.lumbridge.games.catrunner.domain.model.LootDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.RunnerDomain
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSprite
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
+
+// Where the loot hangs, from the top of its head.
+private val Mouth = Offset(x = 13f, y = 24f)
 
 /** One of the cats, with whatever it has on. */
 internal class CatDrawing(
@@ -14,15 +18,14 @@ internal class CatDrawing(
     runner: RunnerDomain,
     worn: DisguiseDomain?,
 ) {
-    private val run = List(RUN_FRAMES) { frame -> sheet["${runner.spriteName}_run$frame"] }
-    private val poses = (CatPose.entries - CatPose.RUN).associateWith { pose ->
-        sheet["${runner.spriteName}_${pose.name.lowercase()}"]
+    private val poses = CatPose.entries.associateWith { pose ->
+        List(pose.frames) { frame -> sheet["${runner.spriteName}_${pose.name.lowercase()}$frame"] }
     }
     private val hat = worn?.let { sheet[it.spriteName] }
 
     /**
      * @param at where its feet are.
-     * @param frame which part of a stride it is in, for one that runs.
+     * @param carries what it has in its mouth, and [swing] how far that has been thrown up.
      */
     fun DrawScope.draw(
         at: Offset,
@@ -30,11 +33,22 @@ internal class CatDrawing(
         frame: Int = 0,
         scale: Float = PIXEL,
         alpha: Float = 1f,
+        carries: LootDomain? = null,
+        swing: Float = 0f,
     ) {
-        val sprite = if (pose == CatPose.RUN) run[frame] else poses.getValue(pose)
+        val sprite = poses.getValue(pose)[frame]
+        val head = at + sprite.headFromFeet() * scale
+        if (carries != null) {
+            drawPixels(
+                sheet = sheet,
+                sprite = sheet[carries.spriteName],
+                at = head + (Mouth - Offset(x = 0f, y = swing)) * scale,
+                scale = scale,
+                turn = swing * 2,
+            )
+        }
         drawPixels(sheet = sheet, sprite = sprite, at = at, scale = scale, alpha = alpha)
         if (hat != null) {
-            val head = at + sprite.headFromFeet() * scale
             drawPixels(sheet = sheet, sprite = hat, at = head, scale = scale, alpha = alpha)
         }
     }

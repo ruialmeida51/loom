@@ -1,6 +1,6 @@
 """Draws the pixel art of the games and packs it into one sheet per file.
 
-    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box] [shop]
+    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box] [shop] [workroom]
 
 A sheet is a picture and a list of what is where in it: name, x, y, width, height, and the point of
 the sprite that goes where it is put. A cat has one more, for whatever is on its head.
@@ -19,6 +19,7 @@ import shop
 import stairs
 import storm
 import things
+import workroom
 
 GAMES = Path(__file__).resolve().parents[2] / 'shared' / 'games'
 CAT_FILES = GAMES / 'catrunner/src/commonMain/composeResources/files/pixels'
@@ -68,7 +69,7 @@ def middle(im):
 def cat_sheet():
     out = []
     for look in cat.LOOKS:
-        poses = [('run', f) for f in range(cat.RUN)] + [(p, 0) for p in ('rise', 'top', 'fall', 'land', 'hurt')]
+        poses = [(pose, frame) for pose, frames in cat.POSES.items() for frame in range(frames)]
         for pose, frame in poses:
             im, head = cat.cat(look, pose, frame)
             if look == 'black_cat':       # or it would be lost at night
@@ -77,7 +78,7 @@ def cat_sheet():
                 at = (32, cat.GROUND + 2)
             else:
                 at = (30, cat.GROUND)
-            out.append((f"{look}_{pose}{frame if pose == 'run' else ''}", im, [at, head]))
+            out.append((f"{look}_{pose}{frame}", im, [at, head]))
     for frame in range(fatima.RUN):
         im = fatima.fatima(frame)
         out.append((f'fatima_{frame}', im, [(28, fatima.GROUND + 1)]))
@@ -100,7 +101,7 @@ def cat_sheet():
         out.append((f'fish_{frame}', im, middle(im)))
     im = things.golden()
     out.append(('golden', im, middle(im)))
-    for name in ('magnet', 'shield', 'springs', 'dash'):
+    for name in ('magnet', 'bubble', 'springs'):
         im = things.power(name)
         out.append((f'power_{name}', im, middle(im)))
     im = things.bubble(60)
@@ -108,14 +109,9 @@ def cat_sheet():
     out.append(('around', things.ringed(im, '#e6fbff'), middle(im)))
     im = things.warn()
     out.append(('warn', im, middle(im)))
-    for name, full in (('life', True), ('life_gone', False)):
-        im = things.life(full)
-        out.append((name, im, middle(im)))
     im = things.coil()
     out.append(('coil', im, feet(im)))
     for frame in range(3):
-        im = things.flame(frame)
-        out.append((f'flame_{frame}', im, [(im.width, im.height // 2)]))
         im = things.dust(frame)
         out.append((f'dust_{frame}', im, feet(im)))
     for name in things.LOOT:
@@ -173,6 +169,7 @@ SHEETS = {
     'socks': lambda: save(SOCK_FILES, 'socks', laundry.sheet(), width=1024),
     'box': lambda: save(BOX_FILES, 'box', sewing.sheet(), width=1024),
     'shop': lambda: save(BOX_FILES, 'shop', shop.sheet(), width=512),
+    'workroom': lambda: save(BOX_FILES, 'workroom', workroom.sheet(), width=512),
 }
 
 if __name__ == '__main__':

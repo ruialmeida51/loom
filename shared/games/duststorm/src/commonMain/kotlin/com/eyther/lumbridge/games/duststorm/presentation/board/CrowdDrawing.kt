@@ -21,6 +21,7 @@ private const val BLINK = 0.035f
 private const val CHARGE_LENGTH = 215f
 private const val FATIMA_PIXEL = 1f
 private const val HERO_FEET = 24f
+private const val SWELLS = 1.18f
 private val Frozen = Color(0xFF8FD0FF)
 
 // Half of what is between their eyes. The place of the eyes is on the sheet.
@@ -36,7 +37,7 @@ private val StormFoe.hop: Float
         else -> abs(sin(age * STEPS_A_SECOND)) * 6
     }
 
-private val StormFoe.size: Float
+internal val StormFoe.size: Float
     get() = StormSprites.PIXEL * if (crowned) StormTuning.CROWNED_SIZE else 1f
 
 private val StormFoe.frame: Int get() = (age * STEPS_A_SECOND).toInt() % 2
@@ -82,7 +83,7 @@ private fun DrawScope.drawFoe(
         draw(
             sprite = sprite,
             at = place,
-            scale = foe.size,
+            scale = if (foe.hurt) foe.size * SWELLS else foe.size,
             flip = flip,
             tint = if (foe.hurt) Color.White else null,
         )
@@ -111,7 +112,7 @@ private fun DrawScope.drawCharge(foe: StormFoe, at: Offset) {
     )
 }
 
-private fun StormFoe.looksLeft(night: StormNight): Boolean =
+internal fun StormFoe.looksLeft(night: StormNight): Boolean =
     if (kind == StormKindDomain.RUNNER) way.x < 0 else x > night.x
 
 private fun DrawScope.drawHero(night: StormNight, sprites: StormSprites, seconds: Float) {

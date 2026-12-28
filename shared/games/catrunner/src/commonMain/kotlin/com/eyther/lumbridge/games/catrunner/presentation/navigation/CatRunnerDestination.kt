@@ -12,6 +12,4 @@ internal sealed interface CatRunnerDestination : NavDestination {
     @Stable @Serializable data object Run : CatRunnerDestination
 
     @Stable @Serializable data object Shop : CatRunnerDestination
-
-    @Stable @Serializable data object Charges : CatRunnerDestination
 }

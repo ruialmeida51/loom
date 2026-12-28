@@ -1,16 +1,13 @@
 package com.eyther.lumbridge.games.catrunner.domain.model
 
-/** Found on the way. Each lasts a while, and longer once it is upgraded. */
+/** Found on the way, one kind in each level. */
 enum class PowerDomain {
-    // Everything fishy comes to you.
+    // Every fish nearby comes to the cat.
     MAGNET,
 
     // One mistake does not count.
-    SHIELD,
+    BUBBLE,
 
-    // One more jump in the air.
+    // One more dash before it lands.
     SPRINGS,
-
-    // Nothing can stop you, not even the end of a roof.
-    DASH,
 }

@@ -1,6 +1,5 @@
 package com.eyther.lumbridge.games.duststorm.presentation.board
 
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size

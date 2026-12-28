@@ -25,6 +25,7 @@ object StormTuning {
     const val MOST_CRUMBS = 160
     const val SAFE_AFTER_HIT = 0.55f
     const val SAFE_AFTER_FALL = 3f
+    const val HURT_SECONDS = 0.12f
     const val COMBO_SECONDS = 2.2f
     const val COMBO_GIFT = 100
     const val COMBO_SHOWN = 15

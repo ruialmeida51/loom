@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fill the Button Box shop and a workroom opens behind it.
+- Dust Storm walks at once and hits harder. The first night explains itself.
+- Quiet Colours has four pictures of over 1,000 pieces.
+- The Cat Did It now has levels that end at home: hold to jump higher, dash, slam and find golden fish. Everyone starts fresh.
+
 ## [4.0.44] - 2026-12-28
 
 - Button Box has longer drawers, two bosses and a sewing shop to bring back to life. Hints only show when you ask.

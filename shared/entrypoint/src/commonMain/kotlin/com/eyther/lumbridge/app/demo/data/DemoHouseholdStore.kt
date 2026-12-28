@@ -267,9 +267,9 @@ class DemoHouseholdStore(val context: HouseholdContextDomain) {
             GameScoreDomain(game = GameDomain.BUTTON_BOX, userId = USER, best = 6_120),
             GameScoreDomain(game = GameDomain.DUST_STORM, userId = SAM, best = 412),
             GameScoreDomain(game = GameDomain.DUST_STORM, userId = USER, best = 298),
-            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = USER, best = 1_204),
-            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = ALEX, best = 722),
-            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = SAM, best = 294),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = USER, best = 12),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = ALEX, best = 7),
+            GameScoreDomain(game = GameDomain.CAT_RUNNER, userId = SAM, best = 3),
         ),
     )
     val savingsGoals = MutableStateFlow(demoSavingsGoals(today = today))

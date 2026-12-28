@@ -20,6 +20,12 @@ Survivor game, with everything that makes Vampire Survivors work, under our own 
 - **Wild nights** open in a room that has seen the dawn: 25% quicker, and buttons pay ×1.5.
 - **After dawn** somebody can close the curtains and stay for as long as they last.
 
+## How it feels
+- **One speed under the thumb**: put a finger anywhere, and any pull goes at full speed at once. Letting go stops at once. The stick is short, so turning back is a small move, and it follows a thumb that wanders off.
+- **Nothing on the floor is in the way.** Rugs and furniture are only drawn, so a way that looks free is free.
+- **Hits land**: whoever is hit flashes and swells, whoever is beaten flies back and tips over. A crown, a boss or a hit on the hero stops everything for a moment and shakes the room. Combos climb the scale.
+- **The first night explains itself**, one line at a time: walk, keep away, pick up crumbs. The next line waits until the last one is done (`StormGuide`). It never shows again once a night has been played.
+
 ## Rules
 - A level needs `5 + 6.5L + 1.6L²` crumbs, steeper after 22, so that a full night stops to ask about 50 times.
 - Enemy life × `(1 + 1.1m + 0.36m²) × 1.32^max(0, m − 10)`, m in minutes, × what the room adds (1, 1.35, 1.8, 2.4).

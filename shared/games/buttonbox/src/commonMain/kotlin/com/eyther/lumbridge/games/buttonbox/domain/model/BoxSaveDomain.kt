@@ -24,6 +24,10 @@ data class BoxSaveDomain(
     val shop: List<ShopPieceDomain>
         get() = ShopPieceDomain.entries.take(drawer - 1)
 
+    // A room opens as soon as the next thing to come back belongs in it.
+    val rooms: List<RoomDomain>
+        get() = ShopPieceDomain.entries.take(drawer).map { it.room }.distinct()
+
     /**
      * With [played] as it lies now. A finished drawer closes, and the next one waits. One that ran
      * out of swaps opens afresh.

@@ -171,7 +171,7 @@ def icon(power):
         s.line([(4, 9), (6, 4.6), (9, 3.4)], 1.4, '#ff9aa8')
         for x in (2, 12):
             s.box(x, 12, 4, 4, '#fff6e6'); s.box(x + 2.6, 12, 1.4, 4, '#b9c3da')
-    elif power == 'shield':
+    elif power == 'bubble':
         s.poly([(9, 1), (15.6, 3.4), (15, 10), (9, 16.6), (3, 10), (2.4, 3.4)], '#ffd34f')
         s.poly([(9, 3), (14, 4.8), (13.4, 9.6), (9, 14.4)], '#ff9f3c')
         s.poly([(9, 3), (9, 14.4), (4.6, 9.6), (4, 4.8)], '#fff3a8')
@@ -199,31 +199,12 @@ def warn():
                {'o': '#ff2f55', 'y': '#fff8e0', 'r': '#e0123e'})
 
 
-def life(full):
-    """A small cat's face. There are nine of them, but three count."""
-    key = {'o': '#120c26', 'd': '#332b54', 'l': '#514682', 'y': '#ffd34f', 'k': '#231334', 'p': '#ff8a9a', 'r': '#fff0dc'}
-    if not full:
-        key = {'o': '#4b3f66', 'r': '#6a5a86'}
-        rows = ['rr       rr', 'ror     ror', 'roorrrrroor', 'rooooooooor', 'rooooooooor', 'rooooooooor', 'rooooooooor', ' rooooooor ', '  rrrrrrr  ']
-        return put(None, rows, key)
-    return put(None, ['rr       rr', 'ror     ror', 'rdorrrrrodr', 'rdllllllldr', 'rdlldddlddr', 'royykdyykor', 'rdyykdyykdr', ' rdddpdddr ', '  rrrrrrr  '], key)
-
-
 def coil():
     s = Sp(9, 9)
     for i in range(3):
         s.line([(1.6, 6.6 - i * 2.2), (7.4, 5.8 - i * 2.2)], 1.4, '#ffd34f' if i % 2 else '#fff6c2', False)
     s.box(.6, 7, 7.8, 1.8, '#e8893a')
     return s.bake('#5a2a3c', .4)
-
-
-def flame(frame):
-    s = Sp(30, 20)
-    w = (0, 2, -1)[frame]
-    s.poly([(29, 4), (18, 1 + w), (12, 4), (1 + w, 5), (9, 9), (0, 12 - w), (10, 14), (6 - w, 18), (19, 18), (29, 16)], '#ff5a3c')
-    s.poly([(29, 6), (19, 4), (13, 7), (6 + w, 8), (12, 11), (8 - w, 14), (19, 15.4), (29, 14)], '#ffa53c')
-    s.poly([(29, 8), (20, 7), (14 + w, 10), (20, 13), (29, 12)], '#fff0a8')
-    return s.bake()
 
 
 def dust(frame):

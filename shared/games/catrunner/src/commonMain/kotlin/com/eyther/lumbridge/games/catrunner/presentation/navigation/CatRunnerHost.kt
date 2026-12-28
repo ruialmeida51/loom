@@ -8,7 +8,6 @@ import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.games.catrunner.presentation.board.rememberCatSheet
 import com.eyther.lumbridge.games.catrunner.presentation.screen.CatFrontScreen
-import com.eyther.lumbridge.games.catrunner.presentation.screen.ChargeSheetScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.RunScreen
 import com.eyther.lumbridge.games.catrunner.presentation.screen.ShopScreen
 import com.eyther.lumbridge.games.catrunner.presentation.theme.Noir
@@ -24,7 +23,6 @@ fun CatRunnerHost(onBack: () -> Unit) {
         subclass(CatRunnerDestination.Front::class)
         subclass(CatRunnerDestination.Run::class)
         subclass(CatRunnerDestination.Shop::class)
-        subclass(CatRunnerDestination.Charges::class)
     }
     val navigator = remember(state) { Navigator(state = state) }
     val viewModel: CatRunnerHostViewModelContract = koinViewModel()
@@ -43,7 +41,6 @@ fun CatRunnerHost(onBack: () -> Unit) {
                     onBack = onBack,
                     onRun = { navigator.navigateTo(CatRunnerDestination.Run) },
                     onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
-                    onCharges = { navigator.navigateTo(CatRunnerDestination.Charges) },
                 )
                 is CatRunnerDestination.Run -> RunScreen(
                     viewModel = viewModel,
@@ -52,11 +49,6 @@ fun CatRunnerHost(onBack: () -> Unit) {
                     onShop = { navigator.navigateTo(CatRunnerDestination.Shop) },
                 )
                 is CatRunnerDestination.Shop -> ShopScreen(
-                    viewModel = viewModel,
-                    sheet = sheet,
-                    onBack = navigator::goBack,
-                )
-                is CatRunnerDestination.Charges -> ChargeSheetScreen(
                     viewModel = viewModel,
                     sheet = sheet,
                     onBack = navigator::goBack,
