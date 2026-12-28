@@ -1,7 +1,7 @@
 <resources>
     <string name="title">Sock Match</string>
     <string name="card_description">It is 3 am at the launderette. Find three the same.</string>
-    <string name="front_text">It is 3 am at the launderette. Find three the same. Nothing can go wrong.</string>
+    <string name="front_text">It is 3 am at the launderette. Find three the same. What could go wrong?</string>
     <string name="buttons_label">%1$s buttons</string>
     <string name="wash">Wash %1$d</string>
     <string name="fresh_wash">Fresh wash</string>
@@ -14,7 +14,6 @@
         <item quantity="other">%1$d sets folded so far</item>
     </plurals>
     <string name="drawer">The sock drawer</string>
-    <string name="drawer_named">%1$d of %2$d have names</string>
     <string name="drawer_text">Fold a kind five times and it gets a name.</string>
     <string name="drawer_stranger">Still a stranger</string>
     <string name="drawer_unseen">Not met yet</string>
@@ -92,6 +91,7 @@
     <string name="done_4">The drum is empty</string>
     <string name="done_5">Somebody’s mum would cry</string>
     <string name="done_no_chair">The chair was not needed. It is a little hurt.</string>
+    <string name="done_short">Six pegs held. Nobody will believe it.</string>
     <plurals name="done_chair">
         <item quantity="one">The chair helped %1$d time.</item>
         <item quantity="other">The chair helped %1$d times.</item>
@@ -102,4 +102,42 @@
     <string name="fact_buttons">Buttons</string>
     <string name="plus">+%1$d</string>
     <string name="enough">That will do</string>
+    <string name="rares">Odd ones</string>
+    <string name="rares_text">No pair, no regrets. One hides in most piles.</string>
+    <string name="rare_unknown">Not found yet</string>
+    <string name="note_rare">For the drawer: %1$s</string>
+    <string name="drawer_counts">%1$d of %2$d odd ones</string>
+    <string name="wash_short">A short line: %1$d pegs and no chair</string>
+    <string name="hint_short">%1$d pegs. No chair</string>
+    <string name="lost_title">The line came down</string>
+    <string name="lost_text">Too many at once. New pile, same wash.</string>
+    <string name="try_again">Try again</string>
+    <string name="trick_inside_out">Some are inside out. Surprise</string>
+    <string name="trick_tied">Two on a string? They come together</string>
+    <string name="trick_frozen">Ice. Fold two sets and it lets go</string>
+    <string name="trick_shy">The shy ones hide every other time</string>
+    <string name="rare_tuxedo">The tuxedo</string>
+    <string name="rare_tuxedo_story">Been to one wedding. Left early.</string>
+    <string name="rare_mummy">The mummy</string>
+    <string name="rare_mummy_story">Do not pull the loose end.</string>
+    <string name="rare_mermaid">The mermaid</string>
+    <string name="rare_mermaid_story">Only dries on one side.</string>
+    <string name="rare_knight">The knight</string>
+    <string name="rare_knight_story">Size 43. Weighs nine kilos.</string>
+    <string name="rare_galaxy">The galaxy</string>
+    <string name="rare_galaxy_story">Has no hole. It has a black hole.</string>
+    <string name="rare_sushi">The sushi</string>
+    <string name="rare_sushi_story">Best worn the same day.</string>
+    <string name="rare_disco">The disco</string>
+    <string name="rare_disco_story">The other one is still dancing.</string>
+    <string name="rare_cactus">The cactus</string>
+    <string name="rare_cactus_story">For people who say they are fine.</string>
+    <string name="rare_lava">The lava</string>
+    <string name="rare_lava_story">Wash at 900 degrees.</string>
+    <string name="rare_bee">The bee</string>
+    <string name="rare_bee_story">Paid in full. Do not follow it.</string>
+    <string name="rare_royal">The royal</string>
+    <string name="rare_royal_story">Has never touched a floor.</string>
+    <string name="rare_grandpa">The grandpa</string>
+    <string name="rare_grandpa_story">Knitted in 1962. Still judging you.</string>
 </resources>

@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import paths
-from belongings import INK, at, box, f, o, p, r, round_, s, spark
+from belongings import INK, at, box, f, o, p, r, round_, s, spark, star
 from storm import moved, trimmed
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +75,54 @@ def ringed(im, tones):
                 out.paste(shade, (2 + dx, 2 + dy), mask)
     out.alpha_composite(im, (2, 2))
     return out
+
+
+# One of each. The foot points right, the cuff is at the top.
+RARE = {
+    'tuxedo': [f('2E3048', SOCK), f('FFF6E6', at((-12, -17), (0, -17), (-3, 6), (-9, 6))), f('E0304A', at((-12, -14), (-6, -11), (-12, -8))), f('E0304A', at((0, -14), (-6, -11), (0, -8))),
+               f(INK, round_(-6, -4, 1.3)), f(INK, round_(-6, 1, 1.3)), f('555A80', 'M4 14Q14 8 20 14L20 18Q10 16 4 18Z')],
+    'mummy': [f('E9DCC0', SOCK), s('9C8A6C', 1.6, 'M-18 -13L6 -17M-18 -6L6 -10M-18 9L8 3M-18 15L20 9M-14 22L20 17'), f(INK, box(-15, -4, 18, 8)), f('B8F25A', round_(-10, 0, 2.6)), f('B8F25A', round_(-2, 0, 2.6)), s('E9DCC0', 3, 'M16 20L23 25')],
+    'mermaid': [f('1FA79A', SOCK), *[f('62DCC0' if (x + y) % 2 else '12807F', round_(-14 + x * 7 + (y % 2) * 3.5, -13 + y * 6, 3, 2.6)) for y in range(7) for x in range(6)], f('FF8FA8', star(8, 15, 6))],
+    'knight': [f('A9B6C8', SOCK), f('6E7C94', box(-20, -9, 26, 3)), f('6E7C94', box(-20, 6, 42, 3)), f(INK, box(-15, -4, 17, 3)), *[f(INK, box(-14 + k * 5, 1, 2, 4)) for k in range(4)], f('E0304A', 'M4 -16Q16 -22 13 -8Q9 -13 4 -9Z'), f('EEF3F8', round_(-14, -13, 1.6)), f('EEF3F8', round_(12, 15, 1.8))],
+    'galaxy': [f('3A2470', SOCK), f('7A3FB4', 'M-20 6Q-6 -8 6 -12L6 -4Q-6 0 -20 14Z'), f('D8609C', 'M-20 9Q-6 -4 6 -9L6 -7Q-6 0 -20 12Z'), f('FFD34F', round_(9, 13, 5)), s('FFF1DA', 1.8, 'M1 15Q9 18 18 10'), spark(-12, -8, 4), spark(-1, 7, 4), spark(-13, 17, 3), spark(1, -14, 3)],
+    'sushi': [f('FFF6EA', SOCK), f('FF8A5C', 'M-20 -17L6 -17L6 -4Q-6 2 -20 -4Z'), s('FFD0B4', 2.2, 'M-16 -17L-10 -3M-8 -17L-2 -3M0 -17L5 -7'), f('24463C', box(-20, 3, 27, 7)), *[f('E2D6C4', round_(x, y, 1.4, 1)) for x, y in ((-12, 15), (-4, 18), (4, 14), (11, 18), (14, 12))]],
+    'disco': [f('B9C6DC', SOCK), *[f(('FF6FB0', '6FE0F2', 'FFE27A', '8FA0C0', 'F4F8FF')[(x * 3 + y * 2 + x * y) % 5], box(-18 + x * 6, -15 + y * 6, 5, 5)) for y in range(7) for x in range(7)]],
+    'cactus': [f('F0C07A', SOCK), p('3F9A56', 'M-9 12L-9 -8Q-6 -14 -3 -8L-3 12Z', 1.4), s('3F9A56', 4, 'M-13 -4L-13 2L-8 2M1 -7L1 -1L-4 -1'), f('FF7FA6', star(-6, -12, 4.6)), f('C98A4B', 'M-20 11L21 11L21 24L-20 24Z'), *[f('FFF1DA', box(x, y, 1.4, 2)) for x, y in ((-8, -4), (-5, 0), (-8, 4), (-5, 8))]],
+    'lava': [f('43242F', SOCK), f('FF6A2A', 'M-20 24L-20 8Q-14 0 -10 8T-2 4T6 10T14 8L22 12L22 24Z'), f('FFD34F', 'M-20 24L-20 16Q-12 10 -8 16T4 16T14 16L22 18L22 24Z'), s('FF6A2A', 2, 'M-14 -14L-11 -8L-14 -3M-1 -13L-4 -7L0 -2')],
+    'bee': [f('FFC93C', SOCK), f('33253B', box(-20, -12, 26, 5)), f('33253B', box(-20, -2, 26, 5)), f('33253B', 'M-20 9L8 6L10 24L4 24L3 12L-20 14Z'), p('E6F6FF', 'M2 -6Q16 -20 18 -8Q16 0 2 -2Z', 1.4), f(INK, round_(14, 11, 1.8)), s(INK, 1.4, 'M12 16Q15 18 18 15')],
+    'royal': [f('7A2F8F', SOCK), p('FFD34F', at((-14, 4), (-16, -8), (-10, -3), (-6, -11), (-2, -3), (4, -8), (2, 4)), 1.4), f('E0304A', round_(-6, 0, 2)), f('FFF6EA', 'M-20 11L8 7Q22 8 21 14L21 24L-20 24Z'), *[f(INK, at((x, y - 2), (x + 1.6, y + 2), (x - 1.6, y + 2))) for x, y in ((-13, 16), (-5, 14), (3, 16), (11, 14), (-9, 20), (0, 20), (8, 19), (16, 18))]],
+    'grandpa': [f('5E8A6A', SOCK), *[f(c, at((x, y - 7), (x + 5, y), (x, y + 7), (x - 5, y))) for c, x, y in (('C9543F', -12, -8), ('E8C46A', -2, -8), ('E8C46A', -12, 6))], s('FFF6EA', 1, 'M-20 3L6 -21M-20 -20L4 6'), p('F2F0F4', 'M-2 14Q3 7 8 12Q13 7 19 13Q14 19 8 16Q2 19 -2 14Z', 1.4), o('D8F0F4', 4, 6, 3, line=1.2), o('D8F0F4', 13, 6, 3, line=1.2)],
+}
+OLD |= {f'sock_{name}': rows for name, rows in RARE.items()}
+
+
+def shy(out):
+    """A sock that would rather not, and its eyes when it dares."""
+    eyes = [q for x in (-11, -1) for q in (o('FFF6E6', x, 3, 4.6, 5, 1.4), f(INK, round_(x + 1.4, 4.4 if out else 2, 2)))]
+    if out:
+        return trimmed(paths.pixels(eyes, SIZE, SIZE))
+    OLD['sock_shy'] = [f('9C93B4', SOCK), f('857B9F', 'M-20 -4Q-6 -10 6 -4L6 24L-20 24Z'), *eyes, f('FF9AAE', round_(-15, 9, 2.4, 1.6)), f('FF9AAE', round_(4, 9, 2.4, 1.6))]
+    return sock('shy', False)
+
+
+def ice(left):
+    """A block with the sock inside. One crack for every set it has seen."""
+    im = Image.new('RGBA', (46, 54))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, 45, 53], 6, fill=(150, 214, 246, 120), outline='#2a5a86')
+    d.rounded_rectangle([1, 1, 44, 52], 5, outline='#e8fbff')
+    d.line([43, 7, 43, 48], fill='#8cc8ea'); d.line([7, 51, 39, 51], fill='#8cc8ea')
+    for a, b in (((6, 16), (16, 6)), ((6, 22), (22, 6)), ((31, 46), (39, 38))):
+        d.line([a, b], fill=(255, 255, 255, 230), width=2)
+    if left == 1:
+        for line in (((22, 0), (18, 10), (25, 19), (20, 30), (27, 40)), ((25, 19), (36, 23), (45, 20)), ((20, 30), (10, 34), (4, 43))):
+            d.line(line, fill='#2a5a86', width=2); d.line([(x + 1, y + 1) for x, y in line], fill='#ffffff')
+    return im
+
+
+def tie():
+    """A bow of string for the middle between two."""
+    return trimmed(paths.pixels([s(INK, 5.4, 'M-20 2Q-10 6 0 0Q10 6 20 2'), s('F4D08A', 2.6, 'M-20 2Q-10 6 0 0Q10 6 20 2'), p('E8616C', 'M0 0Q-12 -12 -13 -1Q-12 7 0 0Q12 -12 13 -1Q12 7 0 0Z', 1.6), o('FF9AAE', 0, 0, 3.4, line=1.6)], 44, 48))
 
 
 def roll(kind):
@@ -335,6 +383,11 @@ def sheet():
         if kind != 'inside_out':
             im = roll(kind)
             out.append((f'roll_{kind}', im, middle(im)))
+    for name in RARE:
+        im = sock(name, True)
+        out.append((f'rare_{name}', im, middle(im)))
+    for name, im in (('sock_shy', shy(False)), ('shy_eyes', shy(True)), ('ice_1', ice(1)), ('ice_2', ice(2)), ('tie', tie())):
+        out.append((name, im, middle(im)))
     for name, im in (('cat_asleep_0', cat(False)), ('cat_asleep_1', cat(False, 1.4)), ('cat_cross', cat(True))):
         out.append((name, im, middle(im)))
     im = tail()

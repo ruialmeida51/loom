@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
@@ -8,6 +9,12 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
 internal const val KNOT = "knot"
 internal const val MOTH = "moth"
 internal const val PATCH = "patch"
+internal const val DOUBLE_PATCH = "patch_double"
+internal const val GIANT_KNOT = "giant_knot"
+internal const val MOTH_QUEEN = "moth_queen"
+internal const val TIN = "tin"
+internal const val DOUBLE_TIN = "tin_double"
+internal const val KEY = "key"
 
 // What stands on the shelf under the drawer.
 internal val ShelfSprites = listOf(
@@ -67,4 +74,10 @@ internal val KeepsakeDomain.sprite: String
         KeepsakeDomain.ACORN -> "keep_acorn"
         KeepsakeDomain.EYE -> "keep_eye"
         KeepsakeDomain.LAST -> "keep_last"
+    }
+
+internal val BoxBossDomain.sprite: String
+    get() = when (this) {
+        BoxBossDomain.GIANT_KNOT -> GIANT_KNOT
+        BoxBossDomain.MOTH_QUEEN -> MOTH_QUEEN
     }

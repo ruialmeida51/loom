@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.domain.play
 
 import com.eyther.lumbridge.games.buttonbox.domain.BoxTuning
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMoveDomain
@@ -34,7 +35,9 @@ internal class BoxPlay(start: BoxRoundDomain) {
         if (round.finished) {
             useWhatIsLeft()
         } else {
+            moveBoss()
             flutter()
+            layNextKey()
             fillJars()
             if (round.board.findMoves().isEmpty()) {
                 change(dealer.shake(board = round.board, kinds = kinds))
@@ -109,6 +112,10 @@ internal class BoxPlay(start: BoxRoundDomain) {
             alone(at = at, tool = tool)
         }
 
+    private fun BoxBoard.isUnderKey(cell: BoxCellDomain): Boolean =
+        !isKey(cell) && !isFixed(cell) &&
+            shape.cells.any { it.column == cell.column && it.row < cell.row && isKey(it) }
+
     // Needles go for what is still missing first.
     private fun targets(): List<BoxCellDomain> {
         val board = round.board
@@ -123,6 +130,9 @@ internal class BoxPlay(start: BoxRoundDomain) {
                     is BoxGoalDomain.Untie -> board.holds(cell = cell, wrap = BoxWrapDomain.KNOT)
                     is BoxGoalDomain.CatchMoths ->
                         board.holds(cell = cell, wrap = BoxWrapDomain.MOTH)
+                    is BoxGoalDomain.OpenTins -> board.isTin(cell)
+                    is BoxGoalDomain.BringDown -> board.isUnderKey(cell)
+                    is BoxGoalDomain.Beat -> board.isBoss(cell)
                 }
             }
         }
@@ -158,39 +168,39 @@ internal class BoxPlay(start: BoxRoundDomain) {
         made: Map<BoxCellDomain, BoxPieceDomain> = emptyMap(),
     ) {
         val board = round.board
-        val reach = BoxBlasts(board = board, targets = targets())
-        val everyBlast = blasts.toMutableList()
-        val hit = (cells + blasts.flatMap(BoxBlast::cells)).toMutableSet()
-        val used = blasts.mapTo(mutableSetOf(), BoxBlast::at).apply { addAll(cells) }
-        // A tool that is hit goes off too.
-        val waiting = ArrayDeque(hit.filter { it !in used })
-        while (waiting.isNotEmpty()) {
-            val cell = waiting.removeFirst()
-            val piece = board[cell]
-            if (piece !is BoxPieceDomain.Tool || !used.add(cell)) continue
-            val blast = reach.alone(at = cell, tool = piece.tool)
-            everyBlast += blast
-            waiting += blast.cells.filter(hit::add)
+        val everyBlast = blasts + blastsSetOffBy(cells = cells, blasts = blasts)
+        val hit = cells + everyBlast.flatMap(BoxBlast::cells)
+        val reached = board.shape.cells.filter { cell -> cell.isReachedBy(hit) }
+        val untied = reached.filterTo(mutableSetOf()) { cell ->
+            board.holds(cell = cell, wrap = BoxWrapDomain.KNOT)
         }
-        val untied = board.shape.cells.filterTo(mutableSetOf()) { cell ->
-            board.holds(cell = cell, wrap = BoxWrapDomain.KNOT) &&
-                (cell in hit || hit.any(cell::isBeside))
+        val opened = reached.filter(board::isTin)
+            .associateWith { cell -> board[cell].withoutALid() }
+        val struck = reached.count(board::isBoss)
+        val gone = hit.filterTo(mutableSetOf()) { cell ->
+            board[cell] != null && cell !in untied && cell !in opened &&
+                !board.isKey(cell) && !board.isBoss(cell)
         }
-        val gone = hit.filterTo(mutableSetOf()) { board[it] != null && it !in untied }
-        val changes = gone.associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
-            untied.associateWith { cell -> board[cell].unwrapped() } + made
         chain++
         val points = hit.size * BoxTuning.POINTS * chain
-        val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
-            val done = when (goal) {
+        val left = goalsLeft { goal ->
+            when (goal) {
                 is BoxGoalDomain.Collect -> gone.count { board.kind(it) == goal.kind }
                 is BoxGoalDomain.Unpick -> gone.count { board.patch(it) > 0 }
                 is BoxGoalDomain.Untie -> untied.size
                 is BoxGoalDomain.CatchMoths ->
                     gone.count { board.holds(cell = it, wrap = BoxWrapDomain.MOTH) }
+                is BoxGoalDomain.OpenTins -> opened.count { (_, tin) -> tin == null }
+                is BoxGoalDomain.BringDown -> 0
+                is BoxGoalDomain.Beat -> struck
             }
-            (round.left[index] - done).coerceAtLeast(0)
         }
+        val bossIsBeaten = round.drawer?.goals.orEmpty().zip(left).any { (goal, missing) ->
+            goal is BoxGoalDomain.Beat && missing == 0
+        }
+        val leaves = if (bossIsBeaten) board.shape.cells.filter(board::isBoss) else emptyList()
+        val changes = (gone + leaves).associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
+            untied.associateWith { cell -> board[cell].unwrapped() } + opened + made
         round = round.copy(
             board = board.with(changes).unpicked(gone),
             left = left,
@@ -206,12 +216,79 @@ internal class BoxPlay(start: BoxRoundDomain) {
         )
     }
 
+    // A tool that is hit goes off too, and so does one that is hit by that.
+    private fun blastsSetOffBy(cells: Set<BoxCellDomain>, blasts: List<BoxBlast>): List<BoxBlast> {
+        val board = round.board
+        val reach = BoxBlasts(board = board, targets = targets())
+        val more = mutableListOf<BoxBlast>()
+        val used = cells + blasts.map(BoxBlast::at)
+        val seen = (used + blasts.flatMap(BoxBlast::cells)).toMutableSet()
+        val waiting = ArrayDeque(seen - used)
+        while (waiting.isNotEmpty()) {
+            val cell = waiting.removeFirst()
+            val piece = board[cell]
+            if (piece !is BoxPieceDomain.Tool) continue
+            val blast = reach.alone(at = cell, tool = piece.tool)
+            more += blast
+            waiting += blast.cells.filter(seen::add)
+        }
+        return more
+    }
+
+    /** What every goal still asks for once [done] of it is taken off. */
+    private fun goalsLeft(done: (goal: BoxGoalDomain) -> Int): List<Int> =
+        round.drawer?.goals.orEmpty().zip(round.left) { goal, missing ->
+            (missing - done(goal)).coerceAtLeast(0)
+        }
+
     private fun BoxPieceDomain?.unwrapped(): BoxPieceDomain? =
         if (this is BoxPieceDomain.Button) copy(wrap = null) else this
+
+    private fun BoxPieceDomain?.withoutALid(): BoxPieceDomain? =
+        if (this is BoxPieceDomain.Tin && lids > 1) copy(lids = lids - 1) else null
 
     private fun settle() {
         change(dealer.settle(board = round.board, kinds = kinds))
         steps += BoxStep.Fell(round)
+        val out = round.board.keysAtTheBottom()
+        if (out.isEmpty()) return
+        val left = goalsLeft { goal -> if (goal is BoxGoalDomain.BringDown) out.size else 0 }
+        round = round.copy(board = round.board.with(out.associateWith { null }), left = left)
+        steps += BoxStep.KeysOut(round = round, cells = out)
+        settle()
+    }
+
+    // The next key comes in at the top when there are fewer on the board than it still asks for.
+    private fun layNextKey() {
+        val index = round.drawer?.goals.orEmpty().indexOfFirst { it is BoxGoalDomain.BringDown }
+        if (index < 0) return
+        val board = round.board
+        val lying = board.shape.cells.count(board::isKey)
+        if (lying >= minOf(round.left[index], BoxTuning.MOST_KEYS)) return
+        val highest = board.shape.cells.filter(board::canMove).minOf { it.row }
+        val free = board.shape.cells.filter { cell ->
+            val piece = board[cell]
+            cell.row == highest && piece is BoxPieceDomain.Button && piece.wrap == null
+        }
+        if (free.isEmpty()) return
+        change(board.with(mapOf(dice.pick(free) to BoxPieceDomain.Key(id = dealer.takeId()))))
+        steps += BoxStep.Fluttered(round)
+    }
+
+    private fun moveBoss() {
+        when (round.board.boss) {
+            BoxBossDomain.GIANT_KNOT -> {
+                val board = round.board
+                if (board.wraps(BoxWrapDomain.KNOT) >= BoxTuning.MOST_BOSS_KNOTS) return
+                change(board.wrapped(count = 1, wrap = BoxWrapDomain.KNOT, dice = dice))
+                steps += BoxStep.Fluttered(round)
+            }
+            BoxBossDomain.MOTH_QUEEN -> {
+                change(round.board.withBossElsewhere(dice))
+                steps += BoxStep.BossMoved(round)
+            }
+            null -> return
+        }
     }
 
     private fun flutter() {
@@ -258,7 +335,12 @@ internal class BoxPlay(start: BoxRoundDomain) {
         val tools = board.shape.cells.mapNotNull { cell ->
             when (val piece = board[cell]) {
                 is BoxPieceDomain.Tool -> reach.alone(at = cell, tool = piece.tool)
-                is BoxPieceDomain.Button, null -> null
+                is BoxPieceDomain.Button,
+                is BoxPieceDomain.Tin,
+                is BoxPieceDomain.Key,
+                is BoxPieceDomain.Boss,
+                null,
+                -> null
             }
         }
         if (tools.isEmpty()) return

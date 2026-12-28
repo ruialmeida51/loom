@@ -1,11 +1,14 @@
 package com.eyther.lumbridge.games.sockmatch.presentation.screen
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import com.eyther.lumbridge.core.presentation.components.LoomButton
 import com.eyther.lumbridge.core.presentation.components.LoomTonalButton
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
@@ -15,6 +18,7 @@ import com.eyther.lumbridge.games.common.presentation.sprites.PixelPicture
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.SpriteImage
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockProgressDomain
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
@@ -22,7 +26,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.best
 import com.eyther.lumbridge.games.sockmatch.generated.resources.best_you
 import com.eyther.lumbridge.games.sockmatch.generated.resources.carry_on
 import com.eyther.lumbridge.games.sockmatch.generated.resources.drawer
-import com.eyther.lumbridge.games.sockmatch.generated.resources.drawer_named
+import com.eyther.lumbridge.games.sockmatch.generated.resources.drawer_counts
 import com.eyther.lumbridge.games.sockmatch.generated.resources.endless
 import com.eyther.lumbridge.games.sockmatch.generated.resources.endless_closed
 import com.eyther.lumbridge.games.sockmatch.generated.resources.endless_folded
@@ -33,6 +37,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.things
 import com.eyther.lumbridge.games.sockmatch.generated.resources.things_text
 import com.eyther.lumbridge.games.sockmatch.generated.resources.title
 import com.eyther.lumbridge.games.sockmatch.generated.resources.wash
+import com.eyther.lumbridge.games.sockmatch.generated.resources.wash_short
 import com.eyther.lumbridge.games.sockmatch.presentation.board.drawSock
 import com.eyther.lumbridge.games.sockmatch.presentation.board.roll
 import com.eyther.lumbridge.games.sockmatch.presentation.components.ButtonCount
@@ -92,9 +97,9 @@ private fun SockFrontInnerScreen(
             modifier = Modifier.testTag("sock_drawer"),
             title = stringResource(Res.string.drawer),
             text = stringResource(
-                Res.string.drawer_named,
-                progress.named,
-                SockKindDomain.entries.size,
+                Res.string.drawer_counts,
+                progress.rares.size,
+                RareSockDomain.entries.size,
             ),
             onClick = onDrawer,
         ) { modifier ->
@@ -120,6 +125,15 @@ private fun SockFrontInnerScreen(
 @Composable
 private fun WashButtons(progress: SockProgressDomain, onOpened: (fresh: Boolean) -> Unit) {
     val halfDone = progress.wash != null
+    if (SockTuning.isLimited(progress.nextWash)) {
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.wash_short, SockTuning.LIMITED_PEGS),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
     LoomButton(
         modifier = Modifier.fillMaxWidth().testTag("sock_wash"),
         text = if (halfDone) {

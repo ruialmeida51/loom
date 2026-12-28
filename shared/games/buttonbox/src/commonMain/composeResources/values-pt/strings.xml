@@ -15,15 +15,47 @@
     <string name="show_move">Mostrar uma jogada</string>
     <string name="play_for_me">Fazer uma boa jogada</string>
     <string name="goal_collect">Faltam %1$d %2$s</string>
-    <string name="goal_unpick">Faltam %1$d remendos</string>
-    <string name="goal_untie">Faltam %1$d nós</string>
-    <string name="goal_moths">Faltam %1$d traças</string>
-    <string name="kind_coral">botões redondos cor de coral</string>
+    <plurals name="goal_unpick">
+        <item quantity="one">Falta %1$d remendo</item>
+        <item quantity="many">Faltam %1$d remendos</item>
+        <item quantity="other">Faltam %1$d remendos</item>
+    </plurals>
+    <plurals name="goal_untie">
+        <item quantity="one">Falta %1$d nó</item>
+        <item quantity="many">Faltam %1$d nós</item>
+        <item quantity="other">Faltam %1$d nós</item>
+    </plurals>
+    <plurals name="goal_moths">
+        <item quantity="one">Falta %1$d traça</item>
+        <item quantity="many">Faltam %1$d traças</item>
+        <item quantity="other">Faltam %1$d traças</item>
+    </plurals>
+    <plurals name="goal_tins">
+        <item quantity="one">Falta %1$d lata</item>
+        <item quantity="many">Faltam %1$d latas</item>
+        <item quantity="other">Faltam %1$d latas</item>
+    </plurals>
+    <plurals name="goal_giant_knot">
+        <item quantity="one">%1$d golpe para desfazer o nó gigante</item>
+        <item quantity="many">%1$d golpes para desfazer o nó gigante</item>
+        <item quantity="other">%1$d golpes para desfazer o nó gigante</item>
+    </plurals>
+    <plurals name="goal_moth_queen">
+        <item quantity="one">%1$d golpe para afugentar a rainha das traças</item>
+        <item quantity="many">%1$d golpes para afugentar a rainha das traças</item>
+        <item quantity="other">%1$d golpes para afugentar a rainha das traças</item>
+    </plurals>
+    <plurals name="goal_keys">
+        <item quantity="one">Falta %1$d chave para descer</item>
+        <item quantity="many">Faltam %1$d chaves para descer</item>
+        <item quantity="other">Faltam %1$d chaves para descer</item>
+    </plurals>
+    <string name="kind_coral">botões redondos vermelhos</string>
     <string name="kind_mustard">botões quadrados amarelos</string>
     <string name="kind_sky">estrelas azuis</string>
     <string name="kind_leaf">folhas verdes</string>
     <string name="kind_plum">corações roxos</string>
-    <string name="kind_cream">flores brancas</string>
+    <string name="kind_cream">flores cor-de-rosa</string>
     <string name="boo_coral">abóboras</string>
     <string name="boo_mustard">luas</string>
     <string name="boo_sky">poções</string>
@@ -55,7 +87,36 @@
     <string name="done_title">A gaveta %1$d está arrumada</string>
     <string name="next_drawer">Gaveta seguinte</string>
     <string name="same_drawer">A mesma outra vez</string>
+    <string name="ran_out">Acabaram as trocas</string>
+    <string name="try_again">Tentar outra vez</string>
     <string name="found">Encontraste: %1$s</string>
+    <string name="shop">A loja da tia Odile. Já voltaram %1$d de %2$d coisas.</string>
+    <string name="shop_next">Arruma-a e a loja recupera isto: %1$s.</string>
+    <string name="shop_back">De volta à loja: %1$s</string>
+    <string name="shop_window">a janela</string>
+    <string name="shop_window_story">A rua ainda lá está. O homem do trombone também.</string>
+    <string name="shop_lamp">o candeeiro</string>
+    <string name="shop_lamp_story">Quarenta watts. Chega para ver o pó.</string>
+    <string name="shop_wallpaper">o papel de parede</string>
+    <string name="shop_wallpaper_story">Onze rolos. Um deles está ao contrário.</string>
+    <string name="shop_floor">o chão</string>
+    <string name="shop_floor_story">O tapete esconde a parte que range.</string>
+    <string name="shop_counter">o balcão</string>
+    <string name="shop_counter_story">Estava debaixo de um lençol. Uma sandes também.</string>
+    <string name="shop_drawers">as gavetas</string>
+    <string name="shop_drawers_story">Trinta. Nem uma etiqueta.</string>
+    <string name="shop_cat">o gato</string>
+    <string name="shop_cat_story">Ninguém encomendou um gato.</string>
+    <string name="shop_fabrics">os tecidos</string>
+    <string name="shop_fabrics_story">Chegam para um fato muito espalhafatoso.</string>
+    <string name="shop_machine">a máquina de costura</string>
+    <string name="shop_machine_story">É de 1911. Morde.</string>
+    <string name="shop_plant">a planta</string>
+    <string name="shop_plant_story">Está viva. Verificámos duas vezes.</string>
+    <string name="shop_mannequin">o manequim</string>
+    <string name="shop_mannequin_story">O melhor cliente. Nunca se queixa.</string>
+    <string name="shop_customer">uma cliente</string>
+    <string name="shop_customer_story">Veio por um botão. Está cá desde as três.</string>
     <string name="keepsakes">Guardados à parte</string>
     <string name="keepsakes_text">De três em três gavetas há qualquer coisa ao fundo. A Odile lá sabia.</string>
     <string name="keepsake_unknown">Ainda por encontrar</string>
@@ -92,6 +153,16 @@
         <item quantity="one">%1$d troca, 3 carrinhos até %2$d</item>
         <item quantity="many">%1$d trocas, 3 carrinhos até %2$d</item>
         <item quantity="other">%1$d trocas, 3 carrinhos até %2$d</item>
+    </plurals>
+    <plurals name="swaps_left">
+        <item quantity="one">Resta %1$d troca</item>
+        <item quantity="many">Restam %1$d trocas</item>
+        <item quantity="other">Restam %1$d trocas</item>
+    </plurals>
+    <plurals name="limited_to">
+        <item quantity="one">%1$d troca para esta</item>
+        <item quantity="many">%1$d trocas para esta</item>
+        <item quantity="other">%1$d trocas para esta</item>
     </plurals>
     <plurals name="done_text">
         <item quantity="one">Em %1$d troca</item>

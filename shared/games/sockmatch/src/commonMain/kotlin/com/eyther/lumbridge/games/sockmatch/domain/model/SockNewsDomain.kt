@@ -20,6 +20,12 @@ sealed interface SockNewsDomain {
     data class Named(val kind: SockKindDomain) : SockNewsDomain
     data class HelperFound(val helper: SockHelperDomain) : SockNewsDomain
     data class CatLeft(val cat: SleepingCatDomain) : SockNewsDomain
+    data class RareFound(val sock: SockDomain, val rare: RareSockDomain) : SockNewsDomain
+
+    data object Thawed : SockNewsDomain
+
+    data object LineFell : SockNewsDomain
+
     data object Chaired : SockNewsDomain
     data object Tumbled : SockNewsDomain
 }

@@ -3,6 +3,7 @@ package com.eyther.lumbridge.games.buttonbox.data.local
 import com.eyther.lumbridge.games.buttonbox.data.local.mapper.toDomain
 import com.eyther.lumbridge.games.buttonbox.data.local.mapper.toSaved
 import com.eyther.lumbridge.games.buttonbox.domain.BoxBot
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxRoundDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxSaveDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxDrawers
 import kotlin.test.Test
@@ -23,6 +24,28 @@ class SavedBoxTest {
         assertEquals(round.swaps, again.swaps)
         assertEquals(again, save.copy(round = again).toSaved().toDomain().round)
     }
+
+    @Test
+    fun tinsKeysAndBossesAreCarriedOnToo() {
+        for (number in listOf(8, 11, 14, 16)) {
+            val round = BoxDrawers.open(number = number, luck = 4)
+            val again = checkNotNull(BoxSaveDomain(round = round).toSaved().toDomain().round)
+
+            assertEquals(round.words(), again.words())
+        }
+    }
+
+    @Test
+    fun aDrawerOfTheOldLayoutOpensAfresh() {
+        val saved = BoxSaveDomain(round = BoxDrawers.open(number = 8, luck = 1)).toSaved()
+        val old = saved.copy(round = saved.round?.copy(edition = 1))
+
+        assertNull(old.toDomain().round)
+    }
+
+    // What lies where, without the ids that every opening gives out anew.
+    private fun BoxRoundDomain.words(): List<String> =
+        board.pieces.map { piece -> piece.toString().replace(Regex("id=\\d+"), "") }
 
     @Test
     fun aDrawerThatNoLongerFitsOpensAfresh() {

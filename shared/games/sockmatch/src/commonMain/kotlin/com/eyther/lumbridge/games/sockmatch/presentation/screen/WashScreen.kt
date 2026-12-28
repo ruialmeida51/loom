@@ -27,6 +27,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.leave
 import com.eyther.lumbridge.games.sockmatch.generated.resources.points
 import com.eyther.lumbridge.games.sockmatch.generated.resources.undo
 import com.eyther.lumbridge.games.sockmatch.generated.resources.wash
+import com.eyther.lumbridge.games.sockmatch.presentation.components.LineFellCard
 import com.eyther.lumbridge.games.sockmatch.presentation.components.WashBoard
 import com.eyther.lumbridge.games.sockmatch.presentation.components.WashResults
 import com.eyther.lumbridge.games.sockmatch.presentation.text.buttonText
@@ -77,6 +78,7 @@ private fun WashInnerScreen(
         board = { margins ->
             WashBoard(
                 wash = wash,
+                deal = state.deal,
                 things = state.progress.things,
                 sprites = sprites,
                 margins = margins,
@@ -93,12 +95,15 @@ private fun WashInnerScreen(
             FloatingAction(
                 modifier = Modifier.testTag("sock_helper_${helper.name.lowercase()}"),
                 text = stringResource(helper.buttonText, left),
-                enabled = left > 0,
+                enabled = left > 0 && !wash.lost,
                 onClick = { onHelper(helper) },
             )
         }
     }
-    if (wash.finished) WashResults(wash = wash, onNext = onNext, onLeave = onLeave)
+    when {
+        wash.finished -> WashResults(wash = wash, onNext = onNext, onLeave = onLeave)
+        wash.lost -> LineFellCard(onTryAgain = onNext, onLeave = onLeave)
+    }
 }
 
 @Composable

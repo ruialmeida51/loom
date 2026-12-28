@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
@@ -13,6 +14,8 @@ import kotlin.math.sqrt
 private const val GRAVITY = 62f
 private const val LANDING = 0.05f
 private const val LEAN = 0.32f
+private const val SHAKES = 4
+private const val SHAKEN_BY = 7f
 private const val NEW_TOOL_GROWS = 1.4f
 
 /** Moves the pieces from how they lay to how a step leaves them. */
@@ -26,12 +29,18 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         .groupingBy { it.column }
         .eachCount()
 
+    private val bossIsHit = step is BoxStep.Cleared && before.shape.cells.any { cell ->
+        before.isBoss(cell) && cell.isReachedBy(step.cells)
+    }
+
     val seconds: Float = when (step) {
         is BoxStep.Swapped -> 0.15f
         is BoxStep.Refused -> 0.26f
         is BoxStep.Cleared -> if (step.blasts.isEmpty()) 0.2f else 0.42f
+        is BoxStep.KeysOut -> 0.35f
         is BoxStep.Fell -> sqrt(2 * longestFall() / GRAVITY) + LANDING
         is BoxStep.Fluttered -> 0.2f
+        is BoxStep.BossMoved -> 0.45f
         is BoxStep.JarFilled -> 0.5f
         is BoxStep.Shaken -> 0.5f
     }
@@ -42,8 +51,10 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
             is BoxStep.Swapped -> sliding(ease(part))
             is BoxStep.Refused -> leaning(step = step, by = LEAN * sin(part * PI.toFloat()))
             is BoxStep.Cleared -> clearing(step = step, part = part)
+            is BoxStep.KeysOut -> leaving(step = step, part = part)
             is BoxStep.Fell -> falling(passed)
             is BoxStep.Fluttered -> resting(if (part < HALF) before else after)
+            is BoxStep.BossMoved -> sliding(ease(part))
             is BoxStep.JarFilled -> appearing(at = step.at, part = part)
             is BoxStep.Shaken -> sliding(ease(part))
         }
@@ -91,16 +102,29 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         }
         val old = before.shape.cells.mapNotNull { cell ->
             val piece = before[cell] ?: return@mapNotNull null
-            val stays = cell !in step.cells || after[cell]?.id == piece.id
+            val stays = after[cell]?.id == piece.id
+            val shakes = piece is BoxPieceDomain.Boss && bossIsHit
             PlacedPiece(
                 piece = if (stays) after[cell] ?: piece else piece,
                 at = BoxPlaces.middle(cell),
                 scale = if (stays) 1f else (1 + part) * (1 - part * part),
-                turn = if (stays) 0f else part * 50,
+                turn = when {
+                    !stays -> part * 50
+                    shakes -> sin(part * PI.toFloat() * SHAKES) * SHAKEN_BY
+                    else -> 0f
+                },
             )
         }
         return old + made
     }
+
+    // Down through the bottom of the box.
+    private fun leaving(step: BoxStep.KeysOut, part: Float): List<PlacedPiece> =
+        resting(before).map { placed ->
+            val leaves = step.cells.any { cell -> before[cell] == placed.piece }
+            val down = if (leaves) part * part * BoxPlaces.TILE else 0f
+            placed.copy(at = placed.at + Offset(x = 0f, y = down))
+        }
 
     private fun falling(passed: Float): List<PlacedPiece> = eachAfter { cell, piece ->
         val rows = rowsFallen(cell, piece)

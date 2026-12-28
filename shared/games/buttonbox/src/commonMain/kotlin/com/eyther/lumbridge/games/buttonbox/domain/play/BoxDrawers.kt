@@ -1,34 +1,34 @@
 package com.eyther.lumbridge.games.buttonbox.domain.play
 
 import com.eyther.lumbridge.games.buttonbox.domain.BoxTuning
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxDrawerDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMapDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxRoundDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxShapeDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxWrapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 
 private const val LUCK = 7919
-private const val HALF = 0.5f
 
 /** Opens drawers. The same number is always the same drawer, and they never run out. */
 object BoxDrawers {
     fun drawer(number: Int): BoxDrawerDomain {
-        val dice = Dice(seed = number * LUCK)
-        val shape = when {
-            number < BoxTuning.SHAPE_DRAWER -> BoxShapeDomain.FULL
-            number == BoxTuning.SHAPE_DRAWER -> BoxShapeDomain.ROUNDED
-            else -> dice.pick(BoxShapeDomain.entries)
-        }
-        val kinds = dice.shuffle(ButtonKindDomain.entries).take(BoxTuning.kinds(number))
-        val goals = goals(number = number, shape = shape, kinds = kinds, dice = dice)
+        val idea = BoxIdeas.at(number)
+        val kinds = Dice(seed = number * LUCK).shuffle(ButtonKindDomain.entries).take(idea.kinds)
+        val goals = idea.goals(kinds)
         return BoxDrawerDomain(
             number = number,
-            shape = shape,
+            map = idea.map,
             kinds = kinds,
             goals = goals,
-            par = BoxTuning.par(goals = goals, kinds = kinds.size),
+            par = idea.par,
+            limit = if (BoxTuning.isLimited(number)) idea.par else null,
         )
     }
 
@@ -36,11 +36,19 @@ object BoxDrawers {
         val drawer = drawer(number)
         val dice = Dice(seed = luck)
         val dealer = BoxDealer(dice = dice, nextId = 0)
-        val dealt = dealer.deal(shape = drawer.shape, kinds = drawer.kinds)
-        val board = drawer.goals.fold(dealt) { board, goal -> board.preparedFor(goal, dice) }
+        var board: BoxBoard
+        do {
+            val dealt = dealer.deal(shape = drawer.shape, kinds = drawer.kinds)
+            board = dealt.laidOut(map = drawer.map, dealer = dealer, dice = dice)
+        } while (board.findMoves().isEmpty())
+        val moths = drawer.goals.filterIsInstance<BoxGoalDomain.CatchMoths>().sumOf { it.count }
         return BoxRoundDomain(
             drawer = drawer,
-            board = board,
+            board = board.wrapped(
+                count = minOf(moths, BoxTuning.MOST_MOTHS),
+                wrap = BoxWrapDomain.MOTH,
+                dice = dice,
+            ),
             left = drawer.goals.map(BoxGoalDomain::count),
             nextId = dealer.id,
             luck = dice.seed,
@@ -60,45 +68,60 @@ object BoxDrawers {
         )
     }
 
-    // A new idea comes alone the first time, and mixed with the others from then on.
-    private fun goals(
-        number: Int,
-        shape: BoxShapeDomain,
-        kinds: List<ButtonKindDomain>,
-        dice: Dice,
-    ): List<BoxGoalDomain> {
-        val weight = BoxTuning.weight(number)
-        val unpick = BoxGoalDomain.Unpick((shape.cells.size * (0.25f + weight * HALF)).toInt())
-        val untie = BoxGoalDomain.Untie(9 + (weight * 16).toInt())
-        val moths = BoxGoalDomain.CatchMoths(4 + (weight * 10).toInt())
-        val special = buildList {
-            if (number >= BoxTuning.PATCH_DRAWER) add(unpick)
-            if (number >= BoxTuning.KNOT_DRAWER) add(untie)
-            if (number >= BoxTuning.MOTH_DRAWER) add(moths)
+    private fun BoxIdea.goals(kinds: List<ButtonKindDomain>): List<BoxGoalDomain> {
+        fun count(signs: String): Int = map.cells(signs).size
+        val drawn = listOf(
+            BoxGoalDomain.Unpick(
+                count(BoxMapDomain.PATCHES) + 2 * count(BoxMapDomain.DOUBLE_PATCHES),
+            ),
+            BoxGoalDomain.Untie(count(BoxMapDomain.KNOTS)),
+            BoxGoalDomain.OpenTins(count(BoxMapDomain.TIN + BoxMapDomain.DOUBLE_TIN)),
+            BoxGoalDomain.BringDown(count(BoxMapDomain.KEYS) + moreKeys),
+            BoxGoalDomain.CatchMoths(moths),
+        ) + BoxBossDomain.entries.filter { boss -> count(boss.sign) > 0 }.map { boss ->
+            BoxGoalDomain.Beat(boss = boss, count = hits)
         }
-        val collect = kinds.map { kind ->
-            BoxGoalDomain.Collect(kind = kind, count = 10 + (weight * 26).toInt())
-        }
-        return when {
-            number == BoxTuning.PATCH_DRAWER -> listOf(unpick)
-            number == BoxTuning.KNOT_DRAWER -> listOf(untie)
-            number == BoxTuning.MOTH_DRAWER -> listOf(moths)
-            special.isEmpty() || dice.chance(HALF * HALF) -> collect.take(2 + number % 2)
-            dice.chance(HALF) || special.size == 1 -> listOf(dice.pick(special)) + collect.take(1)
-            else -> dice.shuffle(special).take(2)
+        return drawn.filter { it.count > 0 } + kinds.take(collect).map { kind ->
+            BoxGoalDomain.Collect(kind = kind, count = each)
         }
     }
 
-    private fun BoxBoard.preparedFor(goal: BoxGoalDomain, dice: Dice): BoxBoard = when (goal) {
-        is BoxGoalDomain.Collect -> this
-        is BoxGoalDomain.Unpick -> patched(goal.count, dice)
-        is BoxGoalDomain.Untie -> wrapped(goal.count, BoxWrapDomain.KNOT, dice)
-        is BoxGoalDomain.CatchMoths ->
-            wrapped(minOf(goal.count, BoxTuning.MOST_MOTHS), BoxWrapDomain.MOTH, dice)
+    private fun BoxBoard.laidOut(map: BoxMapDomain, dealer: BoxDealer, dice: Dice): BoxBoard {
+        fun lay(signs: String, piece: () -> BoxPieceDomain): Map<BoxCellDomain, BoxPieceDomain> =
+            map.cells(signs).associateWith { piece() }
+        // A thimble is only ever earned.
+        val tools = BoxToolDomain.entries.minus(BoxToolDomain.THIMBLE)
+        val laid = lay(BoxMapDomain.TIN) { BoxPieceDomain.Tin(id = dealer.takeId(), lids = 1) } +
+            lay(BoxMapDomain.DOUBLE_TIN) { BoxPieceDomain.Tin(id = dealer.takeId(), lids = 2) } +
+            lay(BoxMapDomain.KEYS) { BoxPieceDomain.Key(id = dealer.takeId()) } +
+            lay(BoxMapDomain.TOOLS) {
+                BoxPieceDomain.Tool(id = dealer.takeId(), tool = dice.pick(tools))
+            }
+        val bosses = BoxBossDomain.entries.flatMap { boss ->
+            map.cells(boss.sign).mapIndexed { part, cell ->
+                cell to BoxPieceDomain.Boss(id = dealer.takeId(), boss = boss, part = part)
+            }
+        }
+        val knotted = map.cells(BoxMapDomain.KNOTS).mapNotNull { cell ->
+            when (val button = this[cell]) {
+                is BoxPieceDomain.Button -> cell to button.copy(wrap = BoxWrapDomain.KNOT)
+                else -> null
+            }
+        }
+        return with(laid + knotted + bosses).copy(
+            patches = BoxCellDomain.everyCell.map { cell ->
+                when (map[cell]) {
+                    in BoxMapDomain.DOUBLE_PATCHES -> 2
+                    in BoxMapDomain.PATCHES -> 1
+                    else -> 0
+                }
+            },
+        )
     }
 
-    private fun BoxBoard.patched(count: Int, dice: Dice): BoxBoard {
-        val chosen = dice.shuffle(shape.cells).take(count).toSet()
-        return copy(patches = BoxBoard.everyCell.map { cell -> if (cell in chosen) 1 else 0 })
-    }
+    private val BoxBossDomain.sign: String
+        get() = when (this) {
+            BoxBossDomain.GIANT_KNOT -> BoxMapDomain.GIANT_KNOT
+            BoxBossDomain.MOTH_QUEEN -> BoxMapDomain.MOTH_QUEEN
+        }
 }

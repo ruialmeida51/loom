@@ -1,6 +1,6 @@
 """Draws the pixel art of the games and packs it into one sheet per file.
 
-    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box]
+    python3 tools/pixels/make.py [cat] [stairs] [storm] [socks] [box] [shop]
 
 A sheet is a picture and a list of what is where in it: name, x, y, width, height, and the point of
 the sprite that goes where it is put. A cat has one more, for whatever is on its head.
@@ -15,6 +15,7 @@ import fatima
 import laundry
 import places
 import sewing
+import shop
 import stairs
 import storm
 import things
@@ -171,6 +172,7 @@ SHEETS = {
     'storm': lambda: save(STORM_FILES, 'storm', storm.sheet(), width=1024),
     'socks': lambda: save(SOCK_FILES, 'socks', laundry.sheet(), width=1024),
     'box': lambda: save(BOX_FILES, 'box', sewing.sheet(), width=1024),
+    'shop': lambda: save(BOX_FILES, 'shop', shop.sheet(), width=512),
 }
 
 if __name__ == '__main__':

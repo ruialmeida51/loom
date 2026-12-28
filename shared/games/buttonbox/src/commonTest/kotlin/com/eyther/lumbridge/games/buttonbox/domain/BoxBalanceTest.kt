@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 
 private const val DRAWERS = 40
 private const val EVENINGS = 5
+private const val TRIES = 20
 
 class BoxBalanceTest {
     @Test
@@ -26,7 +27,7 @@ class BoxBalanceTest {
             spools += rounds.sumOf { it.spools }
             together += rounds.size
             ratios += rounds.map { it.swaps / checkNotNull(it.drawer).par.toFloat() }
-            println("$number ${rounds.map { it.swaps }.sorted()} ${rounds.first().drawer}")
+            println("$number par ${rounds.first().drawer?.par} ${rounds.map { it.swaps }.sorted()}")
         }
         val each = spools / together.toFloat()
         ratios.sort()
@@ -35,11 +36,26 @@ class BoxBalanceTest {
     }
 
     @Test
+    fun aLimitedDrawerIsWonMoreOftenThanNotAndNotAlways() {
+        val limited = (1..DRAWERS).filter { BoxTuning.isLimited(it) }
+        val won = limited.map { number ->
+            val limit = checkNotNull(BoxDrawers.drawer(number).limit)
+            List(TRIES) { luck ->
+                BoxBot.play(BoxDrawers.open(number, luck = luck), careful = true, swaps = limit)
+            }.count { it.finished } / TRIES.toFloat()
+        }
+        println("limited: ${limited.zip(won)}")
+        assertTrue(won.all { it >= 0.35f }, "Too tight: ${limited.zip(won)}")
+        assertTrue(won.average() in 0.45..0.75, "Won ${won.average()}")
+    }
+
+    @Test
     fun swappingAnythingStillFinishes() {
         val rounds = List(DRAWERS) { index ->
             BoxBot.play(BoxDrawers.open(number = index + 1, luck = index), careful = false)
         }
-        println("careless: ${rounds.map { it.swaps }.sorted()} ${rounds.map { it.spools }.average()}")
+        val spools = rounds.map { it.spools }.average()
+        println("careless: ${rounds.map { it.swaps }.sorted()} $spools")
         assertTrue(rounds.all { it.finished })
     }
 

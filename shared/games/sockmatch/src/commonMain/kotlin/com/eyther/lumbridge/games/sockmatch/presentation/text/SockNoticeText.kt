@@ -18,6 +18,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.note_load_1
 import com.eyther.lumbridge.games.sockmatch.generated.resources.note_load_2
 import com.eyther.lumbridge.games.sockmatch.generated.resources.note_load_3
 import com.eyther.lumbridge.games.sockmatch.generated.resources.note_named
+import com.eyther.lumbridge.games.sockmatch.generated.resources.note_rare
 import com.eyther.lumbridge.games.sockmatch.generated.resources.note_nothing_started
 import com.eyther.lumbridge.games.sockmatch.presentation.viewmodel.contracts.SockNotice
 import org.jetbrains.compose.resources.pluralStringResource
@@ -41,6 +42,9 @@ internal fun SockNotice.text(): String = when (this) {
     is SockNotice.MoreWashing -> stringResource(Loads[turn % Loads.size])
     is SockNotice.ToTheChair -> stringResource(Chairs[turn % Chairs.size])
     is SockNotice.Named -> stringResource(Res.string.note_named, stringResource(kind.nameText))
+    is SockNotice.RareFound ->
+        stringResource(Res.string.note_rare, stringResource(rare.nameText))
+    is SockNotice.NewTrick -> stringResource(trick.introText)
     is SockNotice.HelperFound -> stringResource(
         when (helper) {
             SockHelperDomain.ANY_SOCK -> Res.string.note_helper_any

@@ -2,8 +2,10 @@ package com.eyther.lumbridge.games.sockmatch.data.local.model
 
 import kotlinx.serialization.Serializable
 
+/** @param edition of the rules it was started with. */
 @Serializable
 internal data class SavedWash(
+    val edition: Int = 1,
     val number: Int = 1,
     val endless: Boolean = false,
     val seed: Int = 0,
@@ -20,4 +22,6 @@ internal data class SavedWash(
     val points: Int = 0,
     val buttons: Int = 0,
     val fullLines: Int = 0,
+    val taken: Int = 0,
+    val rare: String? = null,
 )

@@ -10,6 +10,7 @@ internal data class SavedSocks(
     val mostFolds: Int = 0,
     val drawer: Map<String, Int> = emptyMap(),
     val things: List<String> = emptyList(),
+    val rares: List<String> = emptyList(),
     val wash: SavedWash? = null,
     val endlessWash: SavedWash? = null,
 )

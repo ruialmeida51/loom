@@ -16,11 +16,14 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
+import com.eyther.lumbridge.games.buttonbox.presentation.board.KEY
 import com.eyther.lumbridge.games.buttonbox.presentation.board.KNOT
 import com.eyther.lumbridge.games.buttonbox.presentation.board.MOTH
 import com.eyther.lumbridge.games.buttonbox.presentation.board.PATCH
+import com.eyther.lumbridge.games.buttonbox.presentation.board.TIN
 import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControlSize
@@ -87,5 +90,15 @@ private fun BoxGoalDomain.sprite(theme: BoxThemeDomain): String = when (this) {
     is BoxGoalDomain.Collect -> kind.sprite(theme)
     is BoxGoalDomain.Unpick -> PATCH
     is BoxGoalDomain.Untie -> KNOT
+    is BoxGoalDomain.OpenTins -> TIN
+    is BoxGoalDomain.BringDown -> KEY
     is BoxGoalDomain.CatchMoths -> MOTH
+    is BoxGoalDomain.Beat -> boss.goalSprite
 }
+
+// The boss itself is far too large for a pill.
+internal val BoxBossDomain.goalSprite: String
+    get() = when (this) {
+        BoxBossDomain.GIANT_KNOT -> "giant_knot_small"
+        BoxBossDomain.MOTH_QUEEN -> "moth_queen_small"
+    }

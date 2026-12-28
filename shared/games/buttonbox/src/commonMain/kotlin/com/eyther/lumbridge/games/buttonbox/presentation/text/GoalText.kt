@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.text
 
 import androidx.compose.runtime.Composable
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
@@ -18,7 +19,11 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_mustard
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_plum
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_sky
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_collect
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_giant_knot
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_keys
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_moth_queen
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_moths
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_tins
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_unpick
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_untie
 import com.eyther.lumbridge.games.buttonbox.generated.resources.kind_coral
@@ -40,15 +45,22 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_mustard
 import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_plum
 import com.eyther.lumbridge.games.buttonbox.generated.resources.zoo_sky
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun BoxGoalDomain.text(left: Int, theme: BoxThemeDomain): String = when (this) {
     is BoxGoalDomain.Collect ->
         stringResource(Res.string.goal_collect, left, stringResource(kind.nameText(theme)))
-    is BoxGoalDomain.Unpick -> stringResource(Res.string.goal_unpick, left)
-    is BoxGoalDomain.Untie -> stringResource(Res.string.goal_untie, left)
-    is BoxGoalDomain.CatchMoths -> stringResource(Res.string.goal_moths, left)
+    is BoxGoalDomain.Unpick -> pluralStringResource(Res.plurals.goal_unpick, left, left)
+    is BoxGoalDomain.Untie -> pluralStringResource(Res.plurals.goal_untie, left, left)
+    is BoxGoalDomain.OpenTins -> pluralStringResource(Res.plurals.goal_tins, left, left)
+    is BoxGoalDomain.BringDown -> pluralStringResource(Res.plurals.goal_keys, left, left)
+    is BoxGoalDomain.CatchMoths -> pluralStringResource(Res.plurals.goal_moths, left, left)
+    is BoxGoalDomain.Beat -> when (boss) {
+        BoxBossDomain.GIANT_KNOT -> pluralStringResource(Res.plurals.goal_giant_knot, left, left)
+        BoxBossDomain.MOTH_QUEEN -> pluralStringResource(Res.plurals.goal_moth_queen, left, left)
+    }
 }
 
 private fun ButtonKindDomain.nameText(theme: BoxThemeDomain): StringResource = when (theme) {

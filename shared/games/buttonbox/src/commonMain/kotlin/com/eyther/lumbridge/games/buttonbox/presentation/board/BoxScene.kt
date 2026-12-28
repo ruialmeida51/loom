@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMoveDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxRoundDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBoard
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxStep
@@ -106,7 +107,9 @@ internal class BoxScene(
             bottom = BoxPlaces.BOTTOM,
         ) {
             finger.chosen?.let { cell -> drawChosen(cell) }
-            for (piece in pieces()) {
+            // A boss flies over the buttons.
+            val (bosses, others) = pieces().partition { it.piece is BoxPieceDomain.Boss }
+            for (piece in others + bosses) {
                 drawPiece(sprites = sprites, theme = theme, placed = piece)
             }
             val current = step

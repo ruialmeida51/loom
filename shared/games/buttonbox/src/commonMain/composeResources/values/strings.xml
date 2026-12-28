@@ -15,15 +15,40 @@
     <string name="show_move">Show me a move</string>
     <string name="play_for_me">Make a good move</string>
     <string name="goal_collect">%1$d %2$s to go</string>
-    <string name="goal_unpick">%1$d patches to go</string>
-    <string name="goal_untie">%1$d knots to go</string>
-    <string name="goal_moths">%1$d moths to go</string>
-    <string name="kind_coral">round coral buttons</string>
+    <plurals name="goal_unpick">
+        <item quantity="one">%1$d patch to go</item>
+        <item quantity="other">%1$d patches to go</item>
+    </plurals>
+    <plurals name="goal_untie">
+        <item quantity="one">%1$d knot to go</item>
+        <item quantity="other">%1$d knots to go</item>
+    </plurals>
+    <plurals name="goal_moths">
+        <item quantity="one">%1$d moth to go</item>
+        <item quantity="other">%1$d moths to go</item>
+    </plurals>
+    <plurals name="goal_tins">
+        <item quantity="one">%1$d tin to go</item>
+        <item quantity="other">%1$d tins to go</item>
+    </plurals>
+    <plurals name="goal_giant_knot">
+        <item quantity="one">%1$d hit to loosen the giant knot</item>
+        <item quantity="other">%1$d hits to loosen the giant knot</item>
+    </plurals>
+    <plurals name="goal_moth_queen">
+        <item quantity="one">%1$d hit to chase off the moth queen</item>
+        <item quantity="other">%1$d hits to chase off the moth queen</item>
+    </plurals>
+    <plurals name="goal_keys">
+        <item quantity="one">%1$d key to bring down</item>
+        <item quantity="other">%1$d keys to bring down</item>
+    </plurals>
+    <string name="kind_coral">red round buttons</string>
     <string name="kind_mustard">square yellow buttons</string>
     <string name="kind_sky">blue stars</string>
     <string name="kind_leaf">green leaves</string>
     <string name="kind_plum">purple hearts</string>
-    <string name="kind_cream">white flowers</string>
+    <string name="kind_cream">pink flowers</string>
     <string name="boo_coral">pumpkins</string>
     <string name="boo_mustard">moons</string>
     <string name="boo_sky">potions</string>
@@ -55,7 +80,36 @@
     <string name="done_title">Drawer %1$d is tidy</string>
     <string name="next_drawer">Next drawer</string>
     <string name="same_drawer">Same drawer again</string>
+    <string name="ran_out">Out of swaps</string>
+    <string name="try_again">Try again</string>
     <string name="found">Found: %1$s</string>
+    <string name="shop">Aunt Odile’s shop. %1$d of %2$d things are back.</string>
+    <string name="shop_next">Tidy it and the shop gets this back: %1$s.</string>
+    <string name="shop_back">Back in the shop: %1$s</string>
+    <string name="shop_window">the window</string>
+    <string name="shop_window_story">The street is still there. So is the man with the trombone.</string>
+    <string name="shop_lamp">the lamp</string>
+    <string name="shop_lamp_story">Forty watts. Enough to see the dust.</string>
+    <string name="shop_wallpaper">the wallpaper</string>
+    <string name="shop_wallpaper_story">Eleven rolls. One of them is upside down.</string>
+    <string name="shop_floor">the floor</string>
+    <string name="shop_floor_story">The rug hides the part that creaks.</string>
+    <string name="shop_counter">the counter</string>
+    <string name="shop_counter_story">It was under a sheet. So was a sandwich.</string>
+    <string name="shop_drawers">the drawers</string>
+    <string name="shop_drawers_story">Thirty of them. Not one label.</string>
+    <string name="shop_cat">the cat</string>
+    <string name="shop_cat_story">Nobody ordered a cat.</string>
+    <string name="shop_fabrics">the fabrics</string>
+    <string name="shop_fabrics_story">Enough for one very loud suit.</string>
+    <string name="shop_machine">the sewing machine</string>
+    <string name="shop_machine_story">From 1911. It bites.</string>
+    <string name="shop_plant">the plant</string>
+    <string name="shop_plant_story">Alive. We checked twice.</string>
+    <string name="shop_mannequin">the mannequin</string>
+    <string name="shop_mannequin_story">The best customer. Never complains.</string>
+    <string name="shop_customer">a customer</string>
+    <string name="shop_customer_story">Came in for one button. Has been here since three.</string>
     <string name="keepsakes">Kept apart</string>
     <string name="keepsakes_text">Every third drawer has something at the back. Odile knew what she did.</string>
     <string name="keepsake_unknown">Not found yet</string>
@@ -90,6 +144,14 @@
     <plurals name="swaps_of">
         <item quantity="one">%1$d swap, 3 spools within %2$d</item>
         <item quantity="other">%1$d swaps, 3 spools within %2$d</item>
+    </plurals>
+    <plurals name="swaps_left">
+        <item quantity="one">%1$d swap left</item>
+        <item quantity="other">%1$d swaps left</item>
+    </plurals>
+    <plurals name="limited_to">
+        <item quantity="one">%1$d swap for this one</item>
+        <item quantity="other">%1$d swaps for this one</item>
     </plurals>
     <plurals name="done_text">
         <item quantity="one">In %1$d swap</item>

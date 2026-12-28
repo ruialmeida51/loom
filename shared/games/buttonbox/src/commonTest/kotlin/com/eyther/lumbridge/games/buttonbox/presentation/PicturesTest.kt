@@ -1,17 +1,30 @@
 package com.eyther.lumbridge.games.buttonbox.presentation
 
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxToolDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.ShopPieceDomain
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
+import com.eyther.lumbridge.games.buttonbox.presentation.board.DOUBLE_PATCH
+import com.eyther.lumbridge.games.buttonbox.presentation.board.DOUBLE_TIN
+import com.eyther.lumbridge.games.buttonbox.presentation.board.KEY
 import com.eyther.lumbridge.games.buttonbox.presentation.board.KNOT
 import com.eyther.lumbridge.games.buttonbox.presentation.board.MOTH
 import com.eyther.lumbridge.games.buttonbox.presentation.board.PATCH
 import com.eyther.lumbridge.games.buttonbox.presentation.board.ShelfSprites
+import com.eyther.lumbridge.games.buttonbox.presentation.board.TIN
 import com.eyther.lumbridge.games.buttonbox.presentation.board.lining
 import com.eyther.lumbridge.games.buttonbox.presentation.board.sprite
 import com.eyther.lumbridge.games.buttonbox.presentation.components.BOX_SPRITES
+import com.eyther.lumbridge.games.buttonbox.presentation.components.GLOW
+import com.eyther.lumbridge.games.buttonbox.presentation.components.ROOM
+import com.eyther.lumbridge.games.buttonbox.presentation.components.SHOP_SPRITES
+import com.eyther.lumbridge.games.buttonbox.presentation.components.ShopOrder
+import com.eyther.lumbridge.games.buttonbox.presentation.components.goalSprite
+import com.eyther.lumbridge.games.buttonbox.presentation.components.oldSprite
+import com.eyther.lumbridge.games.buttonbox.presentation.components.sprite
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
@@ -21,11 +34,20 @@ class PicturesTest {
 
     @Test
     fun everythingHasItsPicture() = runTest {
-        assertEquals(emptySet(), names().toSet() - drawn())
+        assertEquals(emptySet(), names().toSet() - drawn(BOX_SPRITES))
     }
 
-    private suspend fun drawn(): Set<String> =
-        Res.readBytes("$BOX_SPRITES.txt").decodeToString().lines()
+    @Test
+    fun everythingInTheShopHasItsPictureAndItsPlace() = runTest {
+        val things = ShopPieceDomain.entries
+        val names = things.map { it.sprite } + things.mapNotNull { it.oldSprite } + ROOM + GLOW
+
+        assertEquals(emptySet(), names.toSet() - drawn(SHOP_SPRITES))
+        assertEquals(things.toSet(), ShopOrder.toSet())
+    }
+
+    private suspend fun drawn(sheet: String): Set<String> =
+        Res.readBytes("$sheet.txt").decodeToString().lines()
             .map { it.substringBefore(' ') }
             .toSet()
 
@@ -36,7 +58,8 @@ class PicturesTest {
         }
         addAll(BoxToolDomain.entries.map { it.sprite })
         addAll(KeepsakeDomain.entries.map { it.sprite })
+        for (boss in BoxBossDomain.entries) addAll(listOf(boss.sprite, boss.goalSprite))
         addAll(ShelfSprites)
-        addAll(listOf(KNOT, MOTH, PATCH))
+        addAll(listOf(KNOT, MOTH, PATCH, DOUBLE_PATCH, TIN, DOUBLE_TIN, KEY))
     }
 }

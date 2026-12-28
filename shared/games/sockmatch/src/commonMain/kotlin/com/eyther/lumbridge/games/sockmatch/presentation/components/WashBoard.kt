@@ -22,6 +22,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
 import com.eyther.lumbridge.games.sockmatch.generated.resources.board
+import com.eyther.lumbridge.games.sockmatch.generated.resources.hint_short
 import com.eyther.lumbridge.games.sockmatch.generated.resources.hint_tap
 import com.eyther.lumbridge.games.sockmatch.generated.resources.multiplier
 import com.eyther.lumbridge.games.sockmatch.generated.resources.shout_clear
@@ -38,6 +39,7 @@ private val BoardArea = PlayArea(top = 60f, bottom = 772f)
 @Composable
 internal fun WashBoard(
     wash: WashDomain,
+    deal: Int,
     things: Set<LaunderetteThingDomain>,
     sprites: PixelSheet,
     margins: BoardMargins,
@@ -52,13 +54,17 @@ internal fun WashBoard(
         SockShouts(
             neat = stringResource(Res.string.shout_neat),
             clear = stringResource(Res.string.shout_clear),
-            hint = stringResource(Res.string.hint_tap),
+            hint = if (wash.limited) {
+                stringResource(Res.string.hint_short, wash.pegs)
+            } else {
+                stringResource(Res.string.hint_tap)
+            },
             streak = stringResource(Res.string.streak, wash.streak),
             multiplier = stringResource(Res.string.multiplier, wash.multiplier),
         ),
     )
     // A new pile has its own socks, which must not glide from where others lay.
-    val scene = remember(sprites, letters, wash.number) {
+    val scene = remember(sprites, letters, deal) {
         SockScene(
             sprites = sprites,
             letters = letters,
