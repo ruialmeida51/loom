@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
 import com.eyther.lumbridge.core.presentation.components.LoomDivider
@@ -84,7 +85,7 @@ private fun VolumeRow(
     horizontalArrangement = Arrangement.spacedBy(LoomSpacing.medium),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    IconTile(glyph = glyph)
+    IconTile(glyph = glyph, size = 40.dp)
     Column(Modifier.weight(1f)) {
         Text(text = title, style = MaterialTheme.typography.titleMedium)
         Slider(
@@ -99,7 +100,10 @@ private fun VolumeRow(
 // Two of the licences ask for this, and the others have earned it.
 @Composable
 private fun MusicCredits() = TitledGroup(title = stringResource(Res.string.music_credits)) {
-    Column(verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall)) {
+    Column(
+        modifier = Modifier.padding(horizontal = LoomSpacing.extraSmall),
+        verticalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+    ) {
         for (music in GameMusicDomain.entries) {
             Text(
                 text = stringResource(

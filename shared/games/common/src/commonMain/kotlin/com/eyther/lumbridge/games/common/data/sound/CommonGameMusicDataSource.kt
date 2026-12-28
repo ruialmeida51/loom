@@ -67,10 +67,12 @@ class CommonGameMusicDataSource(
         hushes.tryEmit(Unit)
     }
 
-    private suspend fun runHushes() = hushes.collectLatest {
-        hushed.value = true
-        delay(HushedFor)
-        hushed.value = false
+    private suspend fun runHushes() {
+        hushes.collectLatest {
+            hushed.value = true
+            delay(HushedFor)
+            hushed.value = false
+        }
     }
 
     private suspend fun playOn(player: MusicPlayer, tune: GameTuneDomain) {
