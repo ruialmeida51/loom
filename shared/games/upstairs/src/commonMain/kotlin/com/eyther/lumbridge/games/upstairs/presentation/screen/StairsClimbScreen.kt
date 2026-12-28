@@ -185,8 +185,8 @@ private fun StairsClimbInnerScreen(
     }
 }
 
-// Shops and pages in between keep the tune of the menus. The last hand is the tense one, a good hand
-// opens the music up while it is counted, and it holds its breath with the board.
+// Shops and pages in between keep the tune of the menus. The last hand is the tense one. A good
+// hand opens the music up while it is counted, and it holds its breath with the board.
 @Composable
 private fun ClimbTune(climb: ClimbDomain, counting: CountingGlance?) {
     if (climb.page !is StairsPageDomain.Playing) return

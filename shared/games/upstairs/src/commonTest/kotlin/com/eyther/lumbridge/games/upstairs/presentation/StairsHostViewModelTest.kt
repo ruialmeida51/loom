@@ -68,7 +68,9 @@ class StairsHostViewModelTest {
         viewModel.state.value.suggested.forEach(viewModel::onCardPicked)
         viewModel.onPlayed()
 
-        val seen = generateSequence { viewModel.state.value.counting?.also { viewModel.advance(9f) } }
+        val seen = generateSequence {
+            viewModel.state.value.counting?.also { viewModel.advance(9f) }
+        }
             .toList()
         assertEquals(CountingBeat.entries, seen.map { it.beat }.distinct())
         assertEquals(seen.first().counted.cards.size, seen.last().landed)

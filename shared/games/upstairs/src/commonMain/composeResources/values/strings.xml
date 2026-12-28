@@ -57,7 +57,6 @@ Somebody is adding stairs. Make a good hand.</string>
     <string name="gain_times">×%1$s multiplier</string>
     <string name="plus">+%1$s</string>
     <string name="times">×%1$s</string>
-    <string name="said">%1$s %2$s</string>
     <string name="total_spoken">%1$s points for %2$s</string>
     <string name="right_now">Right now: %1$s</string>
     <string name="nothing_yet">nothing yet</string>
@@ -793,7 +792,6 @@ There is also another staircase. Obviously.</string>
     <string name="pay_found">Found on the way</string>
     <string name="pay_rent">Rent for your charms</string>
     <string name="pay_practised">Blue seals. The last hand goes up a level</string>
-    <string name="fairness">Split evenly</string>
     <string name="move_hint">Drag charms to change their order</string>
     <string name="house_tab">House</string>
     <string name="climber">Who climbs?</string>

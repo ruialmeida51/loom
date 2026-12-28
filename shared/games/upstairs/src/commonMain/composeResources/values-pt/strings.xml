@@ -57,7 +57,6 @@ Anda alguém a pôr mais. Faz uma boa mão.</string>
     <string name="gain_times">multiplicador ×%1$s</string>
     <string name="plus">+%1$s</string>
     <string name="times">×%1$s</string>
-    <string name="said">%1$s %2$s</string>
     <string name="total_spoken">%1$s pontos por %2$s</string>
     <string name="right_now">Neste momento: %1$s</string>
     <string name="nothing_yet">ainda nada</string>
@@ -793,7 +792,6 @@ Há também outra escada. Claro que há.</string>
     <string name="pay_found">Encontrado pelo caminho</string>
     <string name="pay_rent">Renda dos teus amuletos</string>
     <string name="pay_practised">Lacre azul. A última mão sobe um nível</string>
-    <string name="fairness">Dividido ao meio</string>
     <string name="move_hint">Arrasta os amuletos para mudar a ordem</string>
     <string name="house_tab">Casa</string>
     <string name="climber">Quem sobe?</string>

@@ -107,7 +107,10 @@ internal fun StairGuard(
             white = { white.value },
         )
         said?.let { line ->
-            SpeechBubble(modifier = Modifier.align(Alignment.TopCenter), text = stringResource(line))
+            SpeechBubble(
+                modifier = Modifier.align(Alignment.TopCenter),
+                text = stringResource(line),
+            )
         }
     }
 }

@@ -78,7 +78,7 @@ internal fun TableCard(
                 .graphicsLayer {
                     val target = stage?.areaOf(here)
                     val rest = 1 - way.value
-                    val start = if (from != null && target != null) from.center - target.center else null
+                    val start = target?.let { from?.center?.minus(it.center) }
                     val turn = sin(way.value.coerceIn(0f, 1f) * PI).toFloat()
                     translationX = (start?.x ?: 0f) * density * rest -
                         out.value * WAY_OUT * density * OUT
