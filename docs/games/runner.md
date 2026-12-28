@@ -23,6 +23,7 @@ Only five things hurt, and they look the same everywhere: a cactus (tap), a chim
 ## How it feels
 - How the cat and Fátima move is in `domain/FeelTuning.kt`, and pace, places and what gets harder in `LevelTuning.kt`. How near counts as a hit is at the top of `CatHits.kt`.
 - `domain/run/EscapeRun.kt` is one run without a screen, in fixed steps of 1/120 s. What is drawn is `seen`, between the last two steps, so no frame shows the same moment twice.
+- Everybody started again when the levels came: older saves, with their fish, cats and looks, are not read.
 - A jump goes up fast and comes down faster. It still counts just after the edge, and one pressed just before landing is kept. A cat that hits a wall near its top pulls itself up.
 - The board stays with the cat along the way. It goes up with it slowly and never for a jump on the spot.
 

@@ -18,7 +18,7 @@ internal class EscapeState(val level: LevelDomain, val gear: EscapeGear) {
     var phase = RunPhaseDomain.READY
     var phaseSeconds = 0f
     var pause = 0f
-    var cat = EscapingCat(x = 0f, height = level.heightAt(0f))
+    var cat = EscapingCat(x = 0f, height = level.heightAt(0f), bubble = gear.bubble)
     var chaser = Chaser.asleep()
     var fish = 0
     var lantern = -1

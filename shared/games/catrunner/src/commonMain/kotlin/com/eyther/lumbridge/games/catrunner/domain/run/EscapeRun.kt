@@ -65,10 +65,6 @@ class EscapeRun private constructor(private val state: EscapeState) {
     // Home, counted, and the thing is in pieces.
     val isOver: Boolean get() = phase == RunPhaseDomain.HOME && phaseSeconds > tale.endsAt
 
-    init {
-        cat.bubble = state.gear.bubble
-    }
-
     fun isGone(thing: LevelThingDomain): Boolean = thing.index in state.gone
 
     fun isBroken(ledge: StandDomain): Boolean = ledge in state.broken

@@ -10,7 +10,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-// Saves under "cat-runner" have another shape and are left alone.
+// Everybody started again with the levels, so what is under "cat-runner" is left alone.
 private const val KEY = "cat-runner-levels"
 
 class LocalCatSaveDataSource(

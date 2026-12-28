@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.catrunner.presentation
 
 import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
+import com.eyther.lumbridge.games.catrunner.domain.FeelTuning
 import com.eyther.lumbridge.games.catrunner.domain.datasource.CatSaveDataSource
 import com.eyther.lumbridge.games.catrunner.domain.model.CatProgressDomain
 import com.eyther.lumbridge.games.catrunner.domain.model.level.RunPhaseDomain
@@ -27,6 +28,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+
+private const val MOST_STEPS = 10_000
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatRunnerHostViewModelTest {
@@ -74,6 +77,27 @@ class CatRunnerHostViewModelTest {
         assertTrue(viewModel.state.value.paused)
         viewModel.onPress()
         assertFalse(viewModel.state.value.paused)
+    }
+
+    @Test
+    fun theResultsShowOnceEverythingIsCounted() = playing { viewModel ->
+        viewModel.onStarted()
+        viewModel.onPress()
+        val run = assertNotNull(viewModel.state.value.run)
+        val end = run.level.lastAwning
+        repeat(MOST_STEPS) {
+            if (run.isOver) return@repeat
+            if (run.phase == RunPhaseDomain.RUNNING && run.cat.x < end.x) {
+                run.cat.x = end.x + 10
+                run.cat.height = end.height + 10
+                run.cat.onFeet = false
+                run.cat.climbs = null
+            }
+            assertNull(viewModel.state.value.outcome)
+            viewModel.advance(FeelTuning.STEP)
+        }
+
+        assertNotNull(viewModel.state.value.outcome)
     }
 
     @Test

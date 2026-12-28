@@ -85,7 +85,7 @@ internal class LevelExplorer(private val level: LevelDomain) {
     }
 
     private val EscapeRun.isInTrouble: Boolean
-        get() = phase == RunPhaseDomain.LOST || chaser.close > 0
+        get() = phase == RunPhaseDomain.LOST || chaser.close > 0 || cat.safe > 0
 
     /** Until the cat is on its feet again, or is thrown up. Null when it hurt itself. */
     private fun Tried.after(move: Move): Tried? {
