@@ -18,7 +18,12 @@ internal actual class MusicPlayer {
         }
         if (samples.size < MusicLoop.START + length) return
         val mixer = LoopMixer(samples = samples, length = length, pace = pace)
-        playback = LoopPlayback(mixer).also { it.start() }
+        playback = try {
+            LoopPlayback(mixer).also { it.start() }
+        } catch (_: UnsupportedOperationException) {
+            // The phone has no track left to give, so there is no tune either.
+            null
+        }
     }
 
     actual fun turnTo(volume: Float, highest: Float) {
