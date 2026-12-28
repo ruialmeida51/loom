@@ -16,6 +16,9 @@ internal fun GameSounds.hear(news: SockNewsDomain) = when (news) {
     is SockNewsDomain.Named -> play(GameSoundDomain.LEVEL_UP)
     is SockNewsDomain.HelperFound -> play(GameSoundDomain.SPARKLE)
     is SockNewsDomain.CatLeft -> play(GameSoundDomain.MEOW)
+    is SockNewsDomain.RareFound -> play(GameSoundDomain.LEVEL_UP)
+    is SockNewsDomain.Thawed -> play(GameSoundDomain.SPARKLE)
+    is SockNewsDomain.LineFell -> play(GameSoundDomain.THUMP)
 }
 
 /**

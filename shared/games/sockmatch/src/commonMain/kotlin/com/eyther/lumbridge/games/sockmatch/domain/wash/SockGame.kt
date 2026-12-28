@@ -1,7 +1,9 @@
 package com.eyther.lumbridge.games.sockmatch.domain.wash
 
+import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
@@ -29,7 +31,12 @@ class SockGame(start: SockProgressDomain) {
         val kept = if (endless) progress.endlessWash else progress.wash
         washing = SockWash(
             if (kept == null || fresh) {
-                WashDomain(number = progress.nextWash, endless = endless, seed = seed)
+                WashDomain(
+                    number = progress.nextWash,
+                    endless = endless,
+                    seed = seed,
+                    rare = rare(seed),
+                )
             } else {
                 kept
             },
@@ -62,7 +69,12 @@ class SockGame(start: SockProgressDomain) {
         if (!current.move()) return false
         for (item in current.takeNews()) {
             news += item
-            if (item is SockNewsDomain.Folded) remember(item.socks.first().kind)
+            when (item) {
+                is SockNewsDomain.Folded -> remember(item.socks.first().kind)
+                is SockNewsDomain.RareFound ->
+                    progress = progress.copy(rares = progress.rares + item.rare)
+                else -> Unit
+            }
         }
         progress = progress.copy(
             buttons = progress.buttons + current.wash.buttons - before.buttons,
@@ -72,6 +84,13 @@ class SockGame(start: SockProgressDomain) {
         }
         keep()
         return true
+    }
+
+    // Not in every pile, and never one that is in the drawer already.
+    private fun rare(seed: Int): RareSockDomain? {
+        val dice = Dice(seed = seed + 1)
+        if (!dice.chance(SockTuning.RARE_CHANCE)) return null
+        return RareSockDomain.entries.firstOrNull { it !in progress.rares }
     }
 
     private fun remember(kind: SockKindDomain) {
@@ -88,7 +107,7 @@ class SockGame(start: SockProgressDomain) {
                 mostFolds = maxOf(progress.mostFolds, current.folds),
             )
         } else {
-            progress.copy(wash = if (current.finished) null else current)
+            progress.copy(wash = if (current.finished || current.lost) null else current)
         }
     }
 }

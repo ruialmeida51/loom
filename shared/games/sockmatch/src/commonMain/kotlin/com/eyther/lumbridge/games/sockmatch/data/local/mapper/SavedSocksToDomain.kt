@@ -5,6 +5,7 @@ import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedSock
 import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedSocks
 import com.eyther.lumbridge.games.sockmatch.data.local.model.SavedWash
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SleepingCatDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
@@ -18,6 +19,7 @@ internal fun SavedSocks.toDomain(): SockProgressDomain = SockProgressDomain(
     mostFolds = mostFolds,
     drawer = byName<SockKindDomain>(drawer),
     things = things.mapNotNull { name -> named<LaunderetteThingDomain>(name) }.toSet(),
+    rares = rares.mapNotNull { name -> named<RareSockDomain>(name) }.toSet(),
     wash = wash?.toDomain(),
     endlessWash = endlessWash?.toDomain(),
 )
@@ -39,6 +41,8 @@ private fun SavedWash.toDomain() = WashDomain(
     points = points,
     buttons = buttons,
     fullLines = fullLines,
+    taken = taken,
+    rare = rare?.let { name -> named<RareSockDomain>(name) },
 )
 
 // A pattern this version does not know would leave a set that never folds, so it becomes another.
@@ -51,6 +55,10 @@ private fun SavedSock.toDomain() = SockDomain(
     layer = layer,
     turn = turn,
     insideOut = insideOut,
+    tiedTo = tiedTo,
+    ice = ice,
+    shy = shy,
+    rare = rare?.let { name -> named<RareSockDomain>(name) },
 )
 
 private fun SavedCat.toDomain() = SleepingCatDomain(x = x, y = y, foldsLeft = foldsLeft)

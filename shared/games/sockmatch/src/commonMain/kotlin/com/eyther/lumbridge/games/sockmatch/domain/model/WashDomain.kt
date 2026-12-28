@@ -12,6 +12,8 @@ import com.eyther.lumbridge.games.sockmatch.domain.wash.coveredSocks
  * @param hung ids of the socks taken, for undo.
  * @param sinceFold how many socks were taken since the last set.
  * @param fullLines how often the chair had to help.
+ * @param taken how many taps took something, for the shy ones.
+ * @param rare the odd sock somewhere in it.
  */
 data class WashDomain(
     val number: Int,
@@ -32,7 +34,15 @@ data class WashDomain(
     val points: Int = 0,
     val buttons: Int = 0,
     val fullLines: Int = 0,
+    val taken: Int = 0,
+    val rare: RareSockDomain? = null,
 ) {
+    // Every third wash has a shorter line, and nowhere to put what does not fit.
+    val limited: Boolean get() = !endless && number % SockTuning.LIMITED_EVERY == 0
+    val pegs: Int get() = if (limited) SockTuning.LIMITED_PEGS else SockTuning.PEGS
+
+    val lost: Boolean get() = limited && line.size >= pegs
+
     val multiplier: Int
         get() = (1 + streak / SockTuning.STREAK_PER_MULTIPLIER)
             .coerceAtMost(SockTuning.HIGHEST_MULTIPLIER)
@@ -51,4 +61,9 @@ data class WashDomain(
 
     // Ids of the socks with something on top of them.
     val covered: Set<Int> by lazy { coveredSocks(pile = pile, cat = cat) }
+
+    fun isHiding(sock: SockDomain): Boolean =
+        sock.insideOut || sock.shy && (taken + sock.id) % SockTuning.SHY_EVERY != 0
+
+    fun canTake(sock: SockDomain): Boolean = sock.ice == 0 && sock.id !in covered
 }

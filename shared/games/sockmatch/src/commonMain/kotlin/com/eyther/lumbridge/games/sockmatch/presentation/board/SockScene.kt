@@ -16,7 +16,6 @@ import com.eyther.lumbridge.games.common.presentation.effects.FloatingWords
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import com.eyther.lumbridge.games.common.presentation.sprites.drawPixels
-import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SleepingCatDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
@@ -146,7 +145,7 @@ internal class SockScene(
         val sock = current.pile
             .filter { abs(it.x - at.x) < TAP_ACROSS && abs(it.y - at.y) < TAP_DOWN }
             .maxByOrNull(SockDomain::layer) ?: return
-        if (sock.id in current.covered) {
+        if (!current.canTake(sock)) {
             // It tries.
             places[sock.id]?.let { place -> place.turn += 14 }
             sounds.play(GameSoundDomain.TAP)
@@ -182,7 +181,14 @@ internal class SockScene(
             }
             is SockNewsDomain.Tumbled -> whirl = WHIRL_SECONDS
             is SockNewsDomain.Loaded, is SockNewsDomain.Named, is SockNewsDomain.HelperFound,
-            is SockNewsDomain.Chaired -> Unit
+            is SockNewsDomain.Chaired, is SockNewsDomain.Thawed -> Unit
+            is SockNewsDomain.RareFound -> confetti.burst(
+                at = Offset(x = news.sock.x, y = news.sock.y),
+                count = 60,
+                colours = GoldScraps,
+                speed = 300f,
+            )
+            is SockNewsDomain.LineFell -> shake = STRONGEST_SHAKE
         }
     }
 
@@ -227,7 +233,10 @@ internal class SockScene(
         gliding = false
         val part = 1 - exp(-CATCH_UP * seconds)
         for (sock in current.pile) glide(sock.id, SockPlace.inPile(sock), part)
-        current.line.forEachIndexed { peg, sock -> glide(sock.id, SockPlace.onLine(peg), part) }
+        current.line.forEachIndexed { peg, sock ->
+            val hung = SockPlace.onLine(peg = peg, pegs = current.pegs)
+            glide(sock.id, if (current.lost) hung.fallen() else hung, part)
+        }
         current.chair.forEachIndexed { index, sock ->
             glide(sock.id, SockPlace.onChair(index = index, count = current.chair.size), part)
         }
@@ -256,6 +265,9 @@ internal class SockScene(
             turn = place.turn + wobble,
             gold = sock.gold,
             insideOut = sock.insideOut,
+            rare = sock.rare,
+            shy = if (sock.shy) sock.look else null,
+            ice = sock.ice,
             shaded = sock.id in wash().covered,
         )
     }
@@ -264,8 +276,21 @@ internal class SockScene(
         for (sock in wash().pile.sortedBy(SockDomain::layer)) {
             val wobble = if (whirl > 0) sin(seconds * 40 + sock.id) * HALF_TURN / 2 else 0f
             drawHung(sock = sock, wobble = wobble)
+            drawTie(sock)
         }
     }
+
+    // With the second of the two, so that what lies on top of them stays on top.
+    private fun DrawScope.drawTie(sock: SockDomain) {
+        val other = sock.tiedTo ?: return
+        if (sock.id < other || wash().pile.none { it.id == other }) return
+        val from = places[sock.id]?.at ?: return
+        val to = places[other]?.at ?: return
+        drawPixels(sheet = sprites, sprite = sprites[TIE], at = (from + to) / 2f, scale = PIXEL)
+    }
+
+    private val SockDomain.look: ShyLook
+        get() = if (wash().isHiding(this)) ShyLook.HIDING else ShyLook.PEEKING
 
     private fun DrawScope.drawCats() {
         wash().cat?.let { cat ->
@@ -301,8 +326,8 @@ internal class SockScene(
             scale = PIXEL,
         )
         drawRope(sprites = sprites, area = area, top = 639f)
-        repeat(SockTuning.PEGS) { peg ->
-            val x = SockPlace.pegX(peg)
+        repeat(current.pegs) { peg ->
+            val x = SockPlace.pegX(peg = peg, pegs = current.pegs)
             drawPixels(
                 sheet = sprites,
                 sprite = sprites[if (peg < current.line.size) "peg" else "peg_free"],
@@ -310,11 +335,13 @@ internal class SockScene(
                 scale = PIXEL,
             )
         }
+        // One more and it comes down.
+        val creaks = current.limited && current.line.size == current.pegs - 1
         for (sock in current.line) {
             val pair = current.line.count { it.kind == sock.kind } == 2
             // Two of a kind cannot wait for the third.
-            val pace = if (pair) 9f else 1.7f
-            val swing = if (pair) 6 else 2
+            val pace = if (pair || creaks) 9f else 1.7f
+            val swing = if (pair || creaks) 6 else 2
             drawHung(sock = sock, wobble = sin(seconds * pace + sock.id) * swing)
         }
     }
@@ -324,7 +351,7 @@ internal class SockScene(
         if (chair.isEmpty()) {
             val streak = wash().streak
             write(
-                text = if (streak == 0) shouts().hint else shouts().streak,
+                text = if (streak == 0 || wash().limited) shouts().hint else shouts().streak,
                 at = Offset(x = 170f, y = 741f),
                 size = 14f,
                 colour = PinkColour,

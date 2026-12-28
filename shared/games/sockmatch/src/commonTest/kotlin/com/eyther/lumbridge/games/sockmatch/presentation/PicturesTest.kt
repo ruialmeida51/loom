@@ -1,11 +1,17 @@
 package com.eyther.lumbridge.games.sockmatch.presentation
 
+import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
 import com.eyther.lumbridge.games.sockmatch.generated.resources.Res
 import com.eyther.lumbridge.games.sockmatch.presentation.board.GOLD
 import com.eyther.lumbridge.games.sockmatch.presentation.board.INSIDE_OUT
+import com.eyther.lumbridge.games.sockmatch.presentation.board.SHY
+import com.eyther.lumbridge.games.sockmatch.presentation.board.SHY_EYES
 import com.eyther.lumbridge.games.sockmatch.presentation.board.SOCK_SPRITES
+import com.eyther.lumbridge.games.sockmatch.presentation.board.TIE
+import com.eyther.lumbridge.games.sockmatch.presentation.board.ice
 import com.eyther.lumbridge.games.sockmatch.presentation.board.roll
 import com.eyther.lumbridge.games.sockmatch.presentation.board.sprite
 import kotlin.test.Test
@@ -30,6 +36,9 @@ class PicturesTest {
         addAll(socks)
         addAll(socks.map { "$it$GOLD" })
         addAll(SockKindDomain.entries.map { it.roll })
+        addAll(RareSockDomain.entries.map { it.sprite })
+        addAll(List(SockTuning.ICE_FOLDS) { index -> ice(index + 1) })
+        addAll(listOf(SHY, SHY_EYES, TIE))
         addAll(LaunderetteThingDomain.entries.map { it.sprite })
     }
 }

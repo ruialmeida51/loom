@@ -12,4 +12,8 @@ internal data class SavedSock(
     val layer: Int,
     val turn: Float = 0f,
     val insideOut: Boolean = false,
+    val tiedTo: Int? = null,
+    val ice: Int = 0,
+    val shy: Boolean = false,
+    val rare: String? = null,
 )

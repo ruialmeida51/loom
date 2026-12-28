@@ -26,7 +26,8 @@ internal class WashLoader(private val dice: Dice) {
     private data class Tipped(val kind: SockKindDomain, val gold: Boolean)
 
     fun load(wash: WashDomain): WashDomain {
-        val added = pile(wash = wash, bag = bag(wash))
+        val plain = pile(wash = wash, bag = bag(wash))
+        val added = hideRare(wash = wash, pile = SockTricks(dice).play(wash = wash, pile = plain))
         return wash.copy(
             pile = wash.pile + added,
             nextId = wash.nextId + added.size,
@@ -41,12 +42,14 @@ internal class WashLoader(private val dice: Dice) {
         } else {
             SockTuning.FIRST_KINDS + wash.number * SockTuning.KINDS_PER_WASH
         }
-        return kinds.toInt().coerceAtMost(SockKindDomain.entries.size)
+        return kinds.toInt().coerceAtMost(
+            if (wash.limited) SockTuning.LIMITED_KINDS else SockKindDomain.entries.size,
+        )
     }
 
     private fun sets(wash: WashDomain): Int = when {
         !wash.endless -> (SockTuning.FIRST_SETS + wash.number * SockTuning.SETS_PER_WASH)
-            .coerceAtMost(SockTuning.MOST_SETS)
+            .coerceAtMost(if (wash.limited) SockTuning.LIMITED_SETS else SockTuning.MOST_SETS)
         wash.loads == 0 -> SockTuning.ENDLESS_FIRST_SETS
         else -> SockTuning.ENDLESS_SETS
     }
@@ -65,7 +68,6 @@ internal class WashLoader(private val dice: Dice) {
     }
 
     private fun pile(wash: WashDomain, bag: List<Tipped>): List<SockDomain> {
-        val hides = wash.number >= SockTuning.INSIDE_OUT_FROM_WASH
         var layer = (wash.pile.maxOfOrNull(SockDomain::layer) ?: -1) + 1
         val pile = mutableListOf<SockDomain>()
         while (pile.size < bag.size) {
@@ -79,12 +81,27 @@ internal class WashLoader(private val dice: Dice) {
                     y = y + dice.between(from = -NUDGE, to = NUDGE),
                     layer = layer,
                     turn = dice.between(from = -MOST_TURN, to = MOST_TURN),
-                    insideOut = hides && dice.chance(SockTuning.INSIDE_OUT_CHANCE),
                 )
             }
             layer++
         }
         return pile
+    }
+
+    // Low enough to need some folding first.
+    private fun hideRare(wash: WashDomain, pile: List<SockDomain>): List<SockDomain> {
+        if (wash.rare == null || wash.loads > 0) return pile
+        val rare = SockDomain(
+            id = wash.nextId + pile.size,
+            kind = SockKindDomain.STRIPES,
+            gold = false,
+            x = MIDDLE_X + dice.between(from = -CAT_ACROSS, to = CAT_ACROSS),
+            y = MIDDLE_Y + dice.between(from = -CAT_DOWN, to = CAT_DOWN),
+            layer = -1,
+            turn = dice.between(from = -MOST_TURN, to = MOST_TURN),
+            rare = wash.rare,
+        )
+        return pile + rare
     }
 
     // Every other layer lies between the socks of the one below it.

@@ -1,5 +1,6 @@
 package com.eyther.lumbridge.games.sockmatch.domain
 
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
@@ -89,6 +90,87 @@ class SockWashTest {
         assertTrue(SockNewsDomain.Named(SockKindDomain.FISH) in game.takeNews())
         assertEquals(2, game.progress.nextWash)
         assertEquals(null, game.progress.wash)
+    }
+
+    @Test
+    fun twoThatAreTiedComeTogetherAndWaitForEachOther() {
+        val pile = listOf(
+            sock(id = 1).copy(tiedTo = 2),
+            sock(id = 2, x = 60f).copy(tiedTo = 1),
+            sock(id = 3, x = 80f, layer = 1, kind = SockKindDomain.BATS),
+        )
+        val wash = SockWash(wash(pile = pile))
+
+        assertFalse(wash.onTaken(1))
+        wash.onTaken(3)
+        assertTrue(wash.onTaken(1))
+        assertEquals(setOf(1, 2, 3), wash.wash.line.map(SockDomain::id).toSet())
+    }
+
+    @Test
+    fun aTiedPairLeavesTheFourthForTheNextSet() {
+        val tied = listOf(
+            sock(id = 3, x = 200f).copy(tiedTo = 4),
+            sock(id = 4, x = 260f).copy(tiedTo = 3),
+        )
+        val rest = List(2) { sock(id = 5 + it, x = 400f + it * 60) }
+        val wash = SockWash(wash(pile = List(2) { sock(id = it, x = it * 60f) } + tied + rest))
+
+        listOf(0, 1, 3).forEach { wash.onTaken(it) }
+        assertEquals(1, wash.wash.line.size)
+        listOf(5, 6).forEach { wash.onTaken(it) }
+
+        assertTrue(wash.wash.finished)
+    }
+
+    @Test
+    fun aFrozenSockThawsWithTheFolding() {
+        val frozen = sock(id = 9, x = 900f, kind = SockKindDomain.BATS).copy(ice = 1)
+        val others = List(2) { sock(id = 10 + it, x = 1_000f + it * 60, kind = SockKindDomain.BATS) }
+        val wash = SockWash(wash(pile = List(3) { sock(id = it, x = it * 60f) } + frozen + others))
+
+        assertFalse(wash.onTaken(9))
+        repeat(3) { wash.onTaken(it) }
+        assertTrue(wash.onTaken(9))
+    }
+
+    @Test
+    fun nothingButIceMeltsAtOnce() {
+        val pile = listOf(sock(id = 1), sock(id = 2, x = 200f).copy(ice = SockTuning.ICE_FOLDS))
+        val wash = SockWash(wash(pile = pile))
+
+        wash.onTaken(1)
+        assertTrue(wash.onTaken(2))
+    }
+
+    @Test
+    fun aFullShortLineIsTheEndOfIt() {
+        val kinds = SockKindDomain.entries.take(SockTuning.LIMITED_PEGS + 1)
+        val pile = kinds.mapIndexed { index, kind -> sock(id = index, kind = kind, x = index * 60f) }
+        val limited = wash(pile = pile).copy(number = SockTuning.LIMITED_EVERY)
+        val game = SockGame(SockProgressDomain(wash = limited))
+        game.onOpened(endless = false, fresh = false, seed = 1)
+
+        repeat(SockTuning.LIMITED_PEGS) { game.onTaken(it) }
+
+        assertTrue(SockNewsDomain.LineFell in game.takeNews())
+        assertFalse(game.onTaken(SockTuning.LIMITED_PEGS))
+        assertFalse(game.onUndo())
+        assertEquals(null, game.progress.wash)
+        assertEquals(1, game.progress.nextWash)
+    }
+
+    @Test
+    fun anOddSockGoesToTheDrawerAndNotToTheLine() {
+        val rare = sock(id = 1).copy(rare = RareSockDomain.BEE)
+        val pile = listOf(rare, sock(id = 2, x = 200f))
+        val game = SockGame(SockProgressDomain(wash = wash(pile = pile)))
+        game.onOpened(endless = false, fresh = false, seed = 1)
+
+        assertTrue(game.onTaken(1))
+
+        assertEquals(setOf(RareSockDomain.BEE), game.progress.rares)
+        assertEquals(emptyList(), game.wash?.line)
     }
 
     private fun socksIn(wash: WashDomain): Int =

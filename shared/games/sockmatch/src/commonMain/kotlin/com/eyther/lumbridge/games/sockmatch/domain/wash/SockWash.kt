@@ -2,6 +2,7 @@ package com.eyther.lumbridge.games.sockmatch.domain.wash
 
 import com.eyther.lumbridge.games.common.domain.chance.Dice
 import com.eyther.lumbridge.games.sockmatch.domain.SockTuning
+import com.eyther.lumbridge.games.sockmatch.domain.model.RareSockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockKindDomain
@@ -10,7 +11,7 @@ import com.eyther.lumbridge.games.sockmatch.domain.model.WashDomain
 
 /**
  * Folding a pile, without a screen. A tap takes a sock to the line, and three of a kind fold
- * themselves. Nothing can be lost: a full line only sends three socks to the chair.
+ * themselves. A full line only sends three socks to the chair, except on a short line.
  */
 internal class SockWash(start: WashDomain) {
     private val dice = Dice(seed = start.seed)
@@ -26,21 +27,25 @@ internal class SockWash(start: WashDomain) {
     /** What happened since the last call. */
     fun takeNews(): List<SockNewsDomain> = news.toList().also { news.clear() }
 
-    /** False when something lies on top of the sock. */
+    /** False when something lies on top of the sock, or it is still frozen. */
     fun onTaken(id: Int): Boolean {
         val sock = wash.pile.firstOrNull { it.id == id } ?: return false
-        if (id in wash.covered) return false
-        hang(listOf(sock))
+        if (wash.lost || !wash.canTake(sock)) return false
+        val tied = wash.pile.filter { it.id == sock.tiedTo }
+        wash = wash.copy(taken = wash.taken + 1)
+        if (sock.rare == null) hang(listOf(sock) + tied) else keep(sock = sock, rare = sock.rare)
+        melt()
         return true
     }
 
     /** Lays the last sock back on top. False when it has been folded or sits on the chair. */
     fun onUndo(): Boolean {
+        if (wash.lost) return false
         val last = wash.hung.lastOrNull()
         val sock = wash.line.firstOrNull { it.id == last } ?: return false
         val top = wash.pile.maxOfOrNull(SockDomain::layer) ?: 0
         wash = wash.copy(
-            pile = wash.pile + sock.copy(layer = top + 1),
+            pile = wash.pile + sock.copy(layer = top + 1, tiedTo = null),
             line = wash.line - sock,
             hung = wash.hung.dropLast(1),
         )
@@ -50,15 +55,17 @@ internal class SockWash(start: WashDomain) {
     /** False when there is none left, or nothing for it to do. */
     fun onHelper(helper: SockHelperDomain): Boolean {
         val left = wash.helpers[helper] ?: 0
-        if (left == 0 || wash.pile.isEmpty()) return false
+        val paired = wash.pile.filter { it.rare == null }
+        if (left == 0 || paired.isEmpty() || wash.lost) return false
         val started = wash.line + wash.chair
         if (helper == SockHelperDomain.ANY_SOCK && started.isEmpty()) return false
         wash = wash.copy(helpers = wash.helpers + (helper to left - 1))
         when (helper) {
             SockHelperDomain.ANY_SOCK -> finishSet(mostOf(started))
-            SockHelperDomain.DRUM_BALL -> finishSet(mostOf(wash.pile))
+            SockHelperDomain.DRUM_BALL -> finishSet(mostOf(paired))
             SockHelperDomain.TUMBLE -> tumble()
         }
+        melt()
         return true
     }
 
@@ -73,7 +80,8 @@ internal class SockWash(start: WashDomain) {
         for (sock in socks) {
             val beside = line.indexOfLast { it.kind == sock.kind }
             val at = if (beside < 0) line.size else beside + 1
-            line = line.take(at) + sock.copy(insideOut = false) + line.drop(at)
+            val plain = sock.copy(insideOut = false, shy = false, ice = 0)
+            line = line.take(at) + plain + line.drop(at)
         }
         wash = wash.copy(
             pile = wash.pile - socks.toSet(),
@@ -81,12 +89,36 @@ internal class SockWash(start: WashDomain) {
             hung = wash.hung + socks.map(SockDomain::id),
             sinceFold = wash.sinceFold + socks.size,
         )
-        val set = (wash.line + wash.chair).groupBy(SockDomain::kind).values
-            .firstOrNull { it.size >= SockTuning.SET }
+        // Two that come together can each finish a set, or be one more than a set needs.
+        val sets = (wash.line + wash.chair).groupBy(SockDomain::kind).values
+            .filter { it.size >= SockTuning.SET }
+        for (set in sets) fold(set.take(SockTuning.SET))
         when {
-            set != null -> fold(set)
-            wash.line.size >= SockTuning.PEGS -> toTheChair()
+            wash.lost -> news += SockNewsDomain.LineFell
+            wash.line.size >= wash.pegs -> toTheChair()
         }
+    }
+
+    private fun keep(sock: SockDomain, rare: RareSockDomain) {
+        wash = wash.copy(pile = wash.pile - sock, rare = null)
+        news += SockNewsDomain.RareFound(sock = sock, rare = rare)
+    }
+
+    // With nothing else left to take, the ice gives in.
+    private fun melt() {
+        if (wash.pile.none { it.ice > 0 } || wash.pile.any(wash::canTake)) return
+        wash = wash.copy(pile = wash.pile.map { it.copy(ice = 0) })
+        news += SockNewsDomain.Thawed
+    }
+
+    private fun thaw() {
+        val pile = wash.pile.map { sock ->
+            val melts = sock.ice > 0 && sock.id !in wash.covered
+            if (melts) sock.copy(ice = sock.ice - 1) else sock
+        }
+        if (pile == wash.pile) return
+        wash = wash.copy(pile = pile)
+        news += SockNewsDomain.Thawed
     }
 
     private fun fold(socks: List<SockDomain>) {
@@ -119,6 +151,7 @@ internal class SockWash(start: WashDomain) {
         )
         if (wash.folds % SockTuning.FOLDS_PER_HELPER == 0) findHelper()
         wakeCat()
+        thaw()
         if (wash.endless && wash.pile.size < SockTuning.ENDLESS_REFILLS_BELOW) load()
     }
 
@@ -161,16 +194,17 @@ internal class SockWash(start: WashDomain) {
     // Socks come in threes, so the pile always has what is missing.
     private fun finishSet(kind: SockKindDomain) {
         val started = (wash.line + wash.chair).count { it.kind == kind }
-        val missing = wash.pile.filter { it.kind == kind }
+        val missing = wash.pile.filter { it.rare == null && it.kind == kind }
             .sortedByDescending(SockDomain::layer)
             .take(SockTuning.SET - started)
         hang(missing)
     }
 
     private fun tumble() {
-        val mixed = dice.shuffle(wash.pile)
+        val (odd, paired) = wash.pile.partition { it.rare != null }
+        val mixed = dice.shuffle(paired)
         wash = wash.copy(
-            pile = wash.pile.zip(mixed) { place, sock ->
+            pile = odd + paired.zip(mixed) { place, sock ->
                 place.copy(kind = sock.kind, gold = sock.gold, insideOut = sock.insideOut)
             },
         )

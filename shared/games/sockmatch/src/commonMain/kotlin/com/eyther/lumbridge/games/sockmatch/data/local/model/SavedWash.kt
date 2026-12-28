@@ -20,4 +20,6 @@ internal data class SavedWash(
     val points: Int = 0,
     val buttons: Int = 0,
     val fullLines: Int = 0,
+    val taken: Int = 0,
+    val rare: String? = null,
 )

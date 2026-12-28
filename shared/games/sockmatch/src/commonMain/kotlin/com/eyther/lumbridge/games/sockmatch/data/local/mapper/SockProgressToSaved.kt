@@ -15,6 +15,7 @@ internal fun SockProgressDomain.toSaved(): SavedSocks = SavedSocks(
     mostFolds = mostFolds,
     drawer = drawer.mapKeys { (kind, _) -> kind.name },
     things = things.map { it.name },
+    rares = rares.map { it.name },
     wash = wash?.toSaved(),
     endlessWash = endlessWash?.toSaved(),
 )
@@ -36,6 +37,8 @@ private fun WashDomain.toSaved() = SavedWash(
     points = points,
     buttons = buttons,
     fullLines = fullLines,
+    taken = taken,
+    rare = rare?.name,
 )
 
 private fun SockDomain.toSaved() = SavedSock(
@@ -47,6 +50,10 @@ private fun SockDomain.toSaved() = SavedSock(
     layer = layer,
     turn = turn,
     insideOut = insideOut,
+    tiedTo = tiedTo,
+    ice = ice,
+    shy = shy,
+    rare = rare?.name,
 )
 
 private fun SleepingCatDomain.toSaved() = SavedCat(x = x, y = y, foldsLeft = foldsLeft)

@@ -4,6 +4,7 @@ import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.sockmatch.domain.model.LaunderetteThingDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockHelperDomain
 import com.eyther.lumbridge.games.sockmatch.domain.model.SockNewsDomain
+import com.eyther.lumbridge.games.sockmatch.domain.model.SockTrickDomain
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.GetSockSaveUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.usecase.SaveSocksUseCase
 import com.eyther.lumbridge.games.sockmatch.domain.wash.SockGame
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "SockMatchHostViewModel"
 private const val NOTICE_MILLIS = 2_800L
+private const val INTRODUCTION_MILLIS = 6_000L
 
 class SockMatchHostViewModel(
     private val getSockSaveUseCase: GetSockSaveUseCase,
@@ -58,9 +60,16 @@ class SockMatchHostViewModel(
             fresh = fresh,
             seed = Clock.System.now().toEpochMilliseconds().toInt(),
         )
+        mutableState.update { oldState ->
+            oldState.copy(
+                deal = oldState.deal + 1,
+            )
+        }
         publish()
         save()
-        if (current.progress.nextWash == 1) tell(SockNotice.HowTo)
+        introduction(endless = endless, wash = current.progress.nextWash)?.let { notice ->
+            tell(notice = notice, millis = INTRODUCTION_MILLIS)
+        }
     }
 
     override fun onTaken(id: Int) {
@@ -95,20 +104,30 @@ class SockMatchHostViewModel(
         change { onBought(thing) }
     }
 
+    // What the first wash of its kind has to say.
+    private fun introduction(endless: Boolean, wash: Int): SockNotice? = when {
+        wash == 1 -> SockNotice.HowTo
+        endless -> null
+        else -> SockTrickDomain.entries.firstOrNull { it.from == wash }
+            ?.let { trick -> SockNotice.NewTrick(trick) }
+    }
+
     private fun change(move: SockGame.() -> Boolean): Boolean {
         val current = game ?: return false
         if (!current.move()) return false
         val news = current.takeNews()
         unseen = unseen + news
         news.mapNotNull { item -> notice(news = item, folds = current.wash?.folds ?: 0) }
-            .lastOrNull()?.let(::tell)
+            .lastOrNull()?.let { news -> tell(news) }
         publish()
         save()
         return true
     }
 
     private fun notice(news: SockNewsDomain, folds: Int): SockNotice? = when (news) {
-        is SockNewsDomain.Folded, is SockNewsDomain.Tumbled -> null
+        is SockNewsDomain.Folded, is SockNewsDomain.Tumbled, is SockNewsDomain.Thawed,
+        is SockNewsDomain.LineFell -> null
+        is SockNewsDomain.RareFound -> SockNotice.RareFound(news.rare)
         is SockNewsDomain.Loaded -> SockNotice.MoreWashing(folds)
         is SockNewsDomain.Chaired -> SockNotice.ToTheChair(folds)
         is SockNewsDomain.Named -> SockNotice.Named(news.kind)
@@ -116,11 +135,11 @@ class SockMatchHostViewModel(
         is SockNewsDomain.CatLeft -> SockNotice.CatLeft
     }
 
-    private fun tell(notice: SockNotice) {
+    private fun tell(notice: SockNotice, millis: Long = NOTICE_MILLIS) {
         noticeJob?.cancel()
         showNotice(notice)
         noticeJob = launch {
-            delay(NOTICE_MILLIS)
+            delay(millis)
             showNotice(null)
         }
     }

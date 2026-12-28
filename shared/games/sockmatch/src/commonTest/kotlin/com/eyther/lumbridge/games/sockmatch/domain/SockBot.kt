@@ -20,7 +20,7 @@ internal class SockBot(val wash: SockWash, private val careful: Boolean) {
             val sock = if (careful) {
                 best
             } else {
-                luck.pick(wash.wash.pile.filter { it.id !in wash.wash.covered })
+                luck.pick(wash.wash.pile.filter(wash.wash::canTake))
             }
             wash.onTaken(sock.id)
             mostInPile = maxOf(mostInPile, wash.wash.pile.size)

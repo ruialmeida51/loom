@@ -652,6 +652,41 @@ class GamesUiTest {
         }
 
     @Test
+    fun aShortLineThatComesDownOpensAgain() {
+        openWash(number = 3) {
+            capture("games-sock-short")
+        }
+        val played = PlatformStorage.get(SOCK_KEY).orEmpty()
+        openWash(save = played.replace(oldValue = "\"loads\":1", newValue = FIVE_ON_THE_LINE)) {
+            capture("games-sock-creaks")
+            repeat(times = 2) { tapAllOver(tag = "sock_board") }
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("sock_line_fell").assertExists()
+            capture("games-sock-fell")
+            onNodeWithTag("sock_try_again").performClick()
+            mainClock.advanceTimeBy(1_500)
+            onNodeWithTag("sock_line_fell").assertDoesNotExist()
+        }
+        for (number in TRICK_WASHES) {
+            openWash(number = number) { capture("games-sock-trick-$number") }
+        }
+    }
+
+    private fun openWash(number: Int, block: SkikoComposeUiTest.() -> Unit) =
+        openWash(save = """{"nextWash":$number}""", block = block)
+
+    private fun openWash(save: String, block: SkikoComposeUiTest.() -> Unit) =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = SOCK_KEY, value = save)
+            openGames(theme = "LIGHT")
+            openGame(card = "open_sock_match", page = "sock_wash")
+            onNodeWithTag("sock_wash").performClick()
+            awaitTag("sock_board")
+            mainClock.advanceTimeBy(1_500)
+            block()
+        }
+
+    @Test
     fun theCatRunsUntilItIsCaught() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
             PlatformStorage.put(key = CAT_KEY, value = null)
@@ -828,8 +863,16 @@ class GamesUiTest {
         val SOCKS_UNDER_WAY = """
             {"nextWash":10,"buttons":164,"mostFolds":212,"things":["FERN","RADIO","NEON_SIGN"],
             "drawer":{"STRIPES":5,"GHOSTS":8,"BATS":11,"PUMPKINS":14,"CATS":17,"FROGS":20,
-            "DUCKS":3,"HEARTS":1}}
+            "DUCKS":3,"HEARTS":1},"rares":["TUXEDO","MUMMY","MERMAID","KNIGHT","GALAXY"]}
         """.trimIndent()
+        val TRICK_WASHES = listOf(5, 8, 11)
+
+        // One of each, so that nearly any sock brings the line down.
+        val FIVE_ON_THE_LINE = listOf("HEARTS", "SAUCERS", "PIRATE", "FISH", "POPCORN")
+            .mapIndexed { index, kind ->
+                """{"id":${900 + index},"kind":"$kind","x":0,"y":0,"layer":0}"""
+            }
+            .joinToString(prefix = "\"loads\":1,\"line\":[", postfix = "]")
         const val CAT_KEY = "game.${DemoHouseholdStore.USER}.cat-runner"
         val CAT_UNDER_WAY = """
             {"fish":3386,"best":1204,"runs":41,"pigeons":17,"missions":[
