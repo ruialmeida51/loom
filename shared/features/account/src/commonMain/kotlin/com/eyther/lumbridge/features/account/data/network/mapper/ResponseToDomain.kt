@@ -5,6 +5,7 @@ import com.eyther.lumbridge.features.account.data.network.model.response.Payment
 import com.eyther.lumbridge.features.account.data.network.model.response.ProfileResponse
 import com.eyther.lumbridge.features.account.domain.model.PaymentHandlesDomain
 import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
+import com.eyther.lumbridge.features.account.domain.model.PaymentOptionKindDomain
 import com.eyther.lumbridge.features.account.domain.model.ProfileDomain
 
 internal fun ProfileResponse.toDomain(): ProfileDomain =
@@ -16,8 +17,11 @@ internal fun PaymentHandlesResponse.toDomain(): PaymentHandlesDomain =
         options = options.mapNotNull { it.toDomain() },
     )
 
-/** Null for a kind that a newer app added. */
+/**
+ * Null for a kind that a newer app added. The next save then drops it, so a new kind needs a plan
+ * for the apps that don't know it.
+ */
 private fun PaymentOptionResponse.toDomain(): PaymentOptionDomain? =
-    WireKinds.entries.firstOrNull { (_, wire) -> wire == kind }?.let { (domain, _) ->
+    PaymentOptionKindDomain.entries.firstOrNull { it.toWire() == kind }?.let { domain ->
         PaymentOptionDomain(id = id, kind = domain, value = value, name = name)
     }

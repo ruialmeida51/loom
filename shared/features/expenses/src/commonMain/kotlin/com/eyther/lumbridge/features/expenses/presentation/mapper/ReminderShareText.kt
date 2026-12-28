@@ -28,6 +28,6 @@ suspend fun reminderShareText(
 internal suspend fun PaymentHandlesDomain.payMeLines(): List<String> = options.map { option ->
     val kind = getString(option.kind.label())
     val title = if (option.name == null) kind else "${option.name} ($kind)"
-    val link = option.link(amount = null, currency = "")?.removePrefix("https://")
+    val link = option.page()?.removePrefix("https://")
     "$title: ${link ?: option.formatted()}"
 }

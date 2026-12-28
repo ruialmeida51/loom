@@ -242,7 +242,7 @@ privacy policy says so: apply `former_member_pictures` before publishing it.
 `payment_handles` holds how each person likes to be paid back, their favourite first: up to twenty
 `options`, each a phone number for MB Way, an IBAN, a Revolut or PayPal username or free text, with a
 name when they gave it one. Its policies let only the owner write the row and only people who
-currently share a household with them read it. `loom_private.is_payment_options` checks the whole
+currently share a household with them read it. `loom_private.is_payment_option_list` checks the whole
 list, and `loom_private.is_iban` an IBAN's shape and check digits.
 
 Apps from before the list read and write one column for each kind. The `payment_options_sync`

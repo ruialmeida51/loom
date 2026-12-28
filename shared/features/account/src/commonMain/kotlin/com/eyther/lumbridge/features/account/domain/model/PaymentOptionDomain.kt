@@ -68,20 +68,21 @@ data class PaymentOptionDomain(
             -> value
         }
 
-    /**
-     * Their page on Revolut or PayPal, null for the other kinds. PayPal fills in [amount] (major
-     * units, e.g. "12.50") when there is one.
-     */
-    fun link(amount: String?, currency: String): String? =
+    /** Their page on Revolut or PayPal, null for the other kinds. */
+    fun page(): String? =
         when (kind) {
             PaymentOptionKindDomain.REVOLUT -> "https://revolut.me/$value"
-            PaymentOptionKindDomain.PAYPAL ->
-                "https://paypal.me/$value" + amount?.let { "/$it$currency" }.orEmpty()
+            PaymentOptionKindDomain.PAYPAL -> "https://paypal.me/$value"
             PaymentOptionKindDomain.MB_WAY,
             PaymentOptionKindDomain.IBAN,
             PaymentOptionKindDomain.OTHER,
             -> null
         }
+
+    /** Their [page], where PayPal fills in [amount] (major units, e.g. "12.50"). */
+    fun link(amount: String?, currency: String): String? =
+        if (kind == PaymentOptionKindDomain.PAYPAL && amount != null) "${page()}/$amount$currency"
+        else page()
 
     private fun grouped(text: String, size: Int): String = text.chunked(size).joinToString(" ")
 

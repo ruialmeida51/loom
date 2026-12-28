@@ -68,6 +68,7 @@ class PaymentHandlesTest {
         val paypal = option(PaymentOptionKindDomain.PAYPAL, "AlexS")
         assertEquals("https://paypal.me/AlexS/12.50EUR", paypal.link(amount = "12.50", currency = "EUR"))
         assertEquals("https://paypal.me/AlexS", paypal.link(amount = null, currency = "EUR"))
+        assertEquals("https://paypal.me/AlexS", paypal.page())
         assertEquals(
             "https://revolut.me/alex.s",
             option(PaymentOptionKindDomain.REVOLUT, "alex.s").link(amount = "1.00", currency = "EUR"),

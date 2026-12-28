@@ -4,4 +4,4 @@ import com.eyther.lumbridge.features.account.data.network.model.request.PaymentO
 import com.eyther.lumbridge.features.account.domain.model.PaymentOptionDomain
 
 internal fun PaymentOptionDomain.toRequest(): PaymentOptionRequest =
-    PaymentOptionRequest(id = id, kind = WireKinds.getValue(kind), value = value, name = name)
+    PaymentOptionRequest(id = id, kind = kind.toWire(), value = value, name = name)

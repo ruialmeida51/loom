@@ -18,6 +18,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -129,6 +130,44 @@ class PaymentOptionsViewModelTest {
             runCurrent()
             assertEquals(listOf(iban, phone), viewModel.state.value.shown.toList())
             assertNotNull(viewModel.state.value.orderError)
+        }
+    }
+
+    @Test
+    fun aReadFromBeforeASaveNeverBringsTheOldListBack() = runTest {
+        onScreen { viewModel ->
+            val gate = CompletableDeferred<Unit>()
+            handles.readGate = gate
+            viewModel.onRefresh()
+            runCurrent()
+            viewModel.onReorder(ids = listOf("iban", "phone"))
+            runCurrent()
+            handles.readGate = null
+            gate.complete(Unit)
+            advanceTimeBy(1_000)
+
+            assertEquals(listOf(iban, phone), viewModel.state.value.shown.toList())
+            assertEquals(listOf(iban, phone), handles.stored?.options)
+            assertFalse(viewModel.state.value.refreshing)
+        }
+    }
+
+    @Test
+    fun whatAnotherDeviceAddedIsKeptWhenOneIsAddedHere() = runTest {
+        onScreen { viewModel ->
+            val elsewhere = phone.copy(id = "elsewhere", value = "+447700900123")
+            handles.stored = PaymentHandlesDomain(
+                userId = "you",
+                options = listOf(phone, iban, elsewhere),
+            )
+            viewModel.onAdd()
+            viewModel.onValueChanged("DE89 3704 0044 0532 0130 00")
+            runCurrent()
+            viewModel.onSave()
+            runCurrent()
+
+            assertEquals(4, handles.stored?.options?.size)
+            assertTrue(elsewhere in handles.stored?.options.orEmpty())
         }
     }
 

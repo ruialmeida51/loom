@@ -31,7 +31,7 @@ $$;
 revoke all on function loom_private.is_payment_option(jsonb) from public, anon;
 grant execute on function loom_private.is_payment_option(jsonb) to authenticated, service_role;
 
-create function loom_private.is_payment_options(p_options jsonb) returns boolean
+create function loom_private.is_payment_option_list(p_options jsonb) returns boolean
 language sql immutable set search_path = '' as $$
     select case when jsonb_typeof(p_options) = 'array' then
         jsonb_array_length(p_options) <= 20
@@ -44,8 +44,8 @@ language sql immutable set search_path = '' as $$
         )
     else false end;
 $$;
-revoke all on function loom_private.is_payment_options(jsonb) from public, anon;
-grant execute on function loom_private.is_payment_options(jsonb) to authenticated, service_role;
+revoke all on function loom_private.is_payment_option_list(jsonb) from public, anon;
+grant execute on function loom_private.is_payment_option_list(jsonb) to authenticated, service_role;
 
 -- As many ways as someone likes, their favourite first. The four columns stay for apps from before
 -- the list, and hold the first of each kind.
@@ -65,7 +65,7 @@ update public.payment_handles set options = (
 );
 
 alter table public.payment_handles
-    add constraint payment_handles_options_check check (loom_private.is_payment_options(options));
+    add constraint payment_handles_options_check check (loom_private.is_payment_option_list(options));
 
 create function loom_private.first_payment_option(p_options jsonb, p_kind text) returns text
 language sql immutable set search_path = '' as $$
@@ -87,12 +87,16 @@ declare
     v_column text;
     v_value text;
     v_place integer;
+    v_only_columns_written boolean;
 begin
     if jsonb_typeof(new.options) is distinct from 'array' then
         return new; -- The column's check refuses it.
     end if;
-    if tg_op = 'INSERT' and new.options = '[]'::jsonb
-        or tg_op = 'UPDATE' and new.options = old.options then
+    v_only_columns_written := case tg_op
+        when 'INSERT' then new.options = '[]'::jsonb
+        else new.options = old.options
+    end;
+    if v_only_columns_written then
         for v_kind, v_column in values ('mbway', 'mbway_phone'), ('revolut', 'revolut_username'),
             ('paypal', 'paypal_username'), ('iban', 'iban') loop
             v_value := to_jsonb(new) ->> v_column;

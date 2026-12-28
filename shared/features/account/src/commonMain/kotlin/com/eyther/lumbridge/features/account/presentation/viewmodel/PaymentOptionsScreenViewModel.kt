@@ -5,6 +5,7 @@ import com.eyther.lumbridge.core.coroutines.extensions.delayFirstAtLeast
 import com.eyther.lumbridge.core.coroutines.stateflow.observeWith
 import com.eyther.lumbridge.core.coroutines.stateflow.updateState
 import com.eyther.lumbridge.core.domain.errors.AppError
+import com.eyther.lumbridge.core.domain.inSavedOrder
 import com.eyther.lumbridge.core.domain.newId
 import com.eyther.lumbridge.core.domain.wrapper.AppResult
 import com.eyther.lumbridge.core.logger.LogManager
@@ -27,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
@@ -55,6 +57,8 @@ class PaymentOptionsScreenViewModel(
         .observeWith(viewModelScope) { state ->
             refreshRequests
                 .flatMapLatest {
+                    // What is read during a save may be from before it. The save asks again after.
+                    if (state.value.busy) return@flatMapLatest emptyFlow()
                     flow { emit(getPaymentHandlesUseCase(userIds = listOf(params.userId))) }
                         .delayFirstAtLeast(
                             enabled = state.value.loading || state.value.refreshing,
@@ -94,7 +98,7 @@ class PaymentOptionsScreenViewModel(
                 orderError = null,
             )
         }
-        refreshRequests.update { oldState -> oldState + 1 }
+        readAgain()
     }
 
     override fun onAdd() {
@@ -180,8 +184,7 @@ class PaymentOptionsScreenViewModel(
 
         val before = state.value.options ?: return
         if (state.value.busy) return
-        val places = ids.withIndex().associate { (place, id) -> id to place }
-        val after = before.sortedBy { places[it.id] ?: before.size }.toImmutableList()
+        val after = before.inSavedOrder(order = ids) { it.id }.toImmutableList()
         // It stays where it was dropped while it saves, and goes back if it could not be.
         mutableState.update { oldState ->
             oldState.copy(
@@ -286,6 +289,12 @@ class PaymentOptionsScreenViewModel(
             )
         }
         inputState.value = option
+        // Saving writes the whole list, and another device may have changed it since it loaded.
+        readAgain()
+    }
+
+    private fun readAgain() {
+        refreshRequests.update { oldState -> oldState + 1 }
     }
 
     /** The first one is nearly always MB Way, and an IBAN comes next. */
@@ -310,6 +319,7 @@ class PaymentOptionsScreenViewModel(
                 busy = true,
             )
         }
+        readAgain()
         launch {
             val result = savePaymentHandlesUseCase(
                 handles = PaymentHandlesDomain(userId = params.userId, options = options),
@@ -330,6 +340,7 @@ class PaymentOptionsScreenViewModel(
                 }
                 is AppResult.Failure -> onFailed(result.error)
             }
+            readAgain()
         }
     }
 

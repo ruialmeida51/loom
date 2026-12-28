@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.eyther.lumbridge.core.presentation.theme.LoomTheme
@@ -55,5 +56,30 @@ class PayLinksUiTest {
         ways.forEach { way -> onNodeWithTag(way).performClick() }
         ways.forEach { way -> onNodeWithTag(way).assertIsDisplayed() }
         runOnIdle { assertEquals(ways.size, tries) }
+    }
+
+    @Test
+    fun twoAccountsOfOneKindCanBeToldApart() = runComposeUiTest {
+        val handles = PaymentHandlesDomain(
+            userId = "alex",
+            options = listOf(
+                PaymentOptionDomain(id = "own", kind = PaymentOptionKindDomain.REVOLUT, value = "alex.s"),
+                PaymentOptionDomain(id = "shared", kind = PaymentOptionKindDomain.REVOLUT, value = "alexandsam"),
+            ),
+        )
+        setContent {
+            LoomTheme(ThemeMode.LIGHT) {
+                PayWithSection(
+                    options = PayOptionsUi(
+                        recipientName = "Alex",
+                        handles = handles,
+                        amount = "12.50",
+                        currency = "EUR",
+                    ),
+                )
+            }
+        }
+        onNodeWithText("@alex.s", substring = true).assertIsDisplayed()
+        onNodeWithText("@alexandsam", substring = true).assertIsDisplayed()
     }
 }

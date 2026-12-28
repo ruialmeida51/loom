@@ -48,8 +48,9 @@ import com.eyther.lumbridge.features.account.generated.resources.payment_option_
 import com.eyther.lumbridge.features.account.generated.resources.payment_options_empty_text
 import com.eyther.lumbridge.features.account.generated.resources.payment_options_empty_title
 import com.eyther.lumbridge.features.account.generated.resources.retry
+import com.eyther.lumbridge.features.account.presentation.mapper.details
 import com.eyther.lumbridge.features.account.presentation.mapper.glyph
-import com.eyther.lumbridge.features.account.presentation.mapper.label
+import com.eyther.lumbridge.features.account.presentation.mapper.title
 import com.eyther.lumbridge.features.account.presentation.viewmodel.contracts.PaymentOptionsScreenViewModelContract
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
@@ -191,8 +192,7 @@ private fun OptionRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val kind = stringResource(option.kind.label())
-    val title = option.name ?: kind
+    val title = option.title()
     Row(
         modifier = Modifier.fillMaxWidth().then(
             reorder?.let {
@@ -217,8 +217,7 @@ private fun OptionRow(
         NavigationRow(
             modifier = Modifier.weight(1f).testTag("payment_option_${option.id}"),
             title = title,
-            description = if (option.name == null) option.formatted()
-            else "$kind · ${option.formatted()}",
+            description = option.details(),
             glyph = option.kind.glyph(),
             value = if (isFavourite) stringResource(Res.string.payment_option_favourite) else null,
             onClick = onClick,
