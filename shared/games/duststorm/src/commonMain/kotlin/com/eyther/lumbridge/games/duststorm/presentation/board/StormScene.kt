@@ -91,7 +91,7 @@ internal class StormScene(
         words.onFrame(seconds)
         fallen.onFrame(seconds)
         jolt.onFrame(seconds)
-        music.feel(tension())
+        music.changeIntensity(intensity())
         guide.onFrame(
             seconds = seconds,
             walks = night.walking != StormWay.Still,
@@ -109,7 +109,7 @@ internal class StormScene(
     }
 
     // A boss opens the music up, and so does a crowd, but not all the way.
-    private fun tension(): Float = when {
+    private fun intensity(): Float = when {
         night.foes.any { it.boss != null } -> 1f
         else -> CALM + CROWD * (night.foes.size / BUSY.toFloat()).coerceAtMost(1f)
     }

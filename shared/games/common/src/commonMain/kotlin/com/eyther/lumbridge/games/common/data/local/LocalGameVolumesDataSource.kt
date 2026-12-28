@@ -14,9 +14,12 @@ import kotlinx.serialization.json.Json
 
 private const val KEY = "volumes"
 
-// Before there were volumes, each had a switch, and something was saved only while it was off.
+// Before there were volumes, each had a switch, and something was saved only while it was off:
+// by its own switch, or with everything else inside a game.
 private const val OLD_MUSIC_KEY = "music"
 private const val OLD_EFFECTS_KEY = "sound"
+private const val OLD_OFF = "off"
+private const val OLD_MUTED = "muted"
 
 class LocalGameVolumesDataSource(
     private val gameSaveDataSource: GameSaveDataSource,
@@ -61,13 +64,13 @@ class LocalGameVolumesDataSource(
 
     private suspend fun fromSwitches(): GameVolumesDomain {
         val usual = GameVolumesDomain()
-        val musicOff = gameSaveDataSource.load(OLD_MUSIC_KEY) != null
-        val effectsOff = gameSaveDataSource.load(OLD_EFFECTS_KEY) != null
-        return when {
-            musicOff && effectsOff -> usual.copy(on = false)
-            musicOff -> usual.copy(music = 0f)
-            effectsOff -> usual.copy(effects = 0f)
-            else -> usual
-        }
+        val music = gameSaveDataSource.load(OLD_MUSIC_KEY)
+        val effects = gameSaveDataSource.load(OLD_EFFECTS_KEY)
+        // What was off by itself stays so when everything is heard again.
+        return usual.copy(
+            on = music != OLD_MUTED && effects != OLD_MUTED,
+            music = if (music == OLD_OFF) 0f else usual.music,
+            effects = if (effects == OLD_OFF) 0f else usual.effects,
+        )
     }
 }

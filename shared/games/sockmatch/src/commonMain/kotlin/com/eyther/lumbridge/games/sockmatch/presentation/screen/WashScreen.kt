@@ -78,7 +78,7 @@ private fun WashInnerScreen(
 ) {
     val wash = state.wash
     if (wash == null || sprites == null) return
-    GameTune(music = GameMusicDomain.WEDNESDAY, intensity = wash.tension)
+    GameTune(music = GameMusicDomain.WEDNESDAY, intensity = wash.intensity)
     GameTable(
         board = { margins ->
             WashBoard(
@@ -112,7 +112,7 @@ private fun WashInnerScreen(
 }
 
 // A long line can go wrong in one tap. The rest is only washing.
-private val WashDomain.tension: Float
+private val WashDomain.intensity: Float
     get() = if (limited) CALM + (1 - CALM) * line.size / pegs else CALM
 
 @Composable

@@ -14,6 +14,7 @@ import com.eyther.lumbridge.core.navigation.composables.navigation3.HorizontalSl
 import com.eyther.lumbridge.core.navigation.model.Navigator
 import com.eyther.lumbridge.core.navigation.model.rememberNavigationState
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheetLayout
+import com.eyther.lumbridge.core.presentation.components.bottomsheet.HandleBottomSheet
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.rememberBottomSheetController
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.games.buttonbox.presentation.navigation.ButtonBoxHost
@@ -31,7 +32,7 @@ import com.eyther.lumbridge.games.common.presentation.sound.SoundSettings
 import com.eyther.lumbridge.games.duststorm.presentation.navigation.DustStormHost
 import com.eyther.lumbridge.games.hub.presentation.components.GamesPage
 import com.eyther.lumbridge.games.hub.presentation.navigation.bottomsheet.RegisterGamesBottomSheets
-import com.eyther.lumbridge.games.hub.presentation.navigation.model.GamesSheets
+import com.eyther.lumbridge.games.hub.presentation.navigation.model.sheet.GamesSheets
 import com.eyther.lumbridge.games.hub.presentation.screen.HighScoresScreen
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHostViewModelContract
 import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesOverviewHostViewModelContract
@@ -78,21 +79,24 @@ fun GamesHost(onBack: () -> Unit) {
     }
     val hostState by hostViewModel.state.platformCollectAsStateOnStart()
     val controller = rememberBottomSheetController()
-    var isSheetOpen by remember { mutableStateOf(false) }
     RegisterGamesBottomSheets(controller = controller, viewModel = hostViewModel)
+    HandleBottomSheet(
+        controller = controller,
+        sheet = if (hostState.showVolumes) GamesSheets.Sound else null,
+    )
     CompositionLocalProvider(
         LocalGameSounds provides sounds,
         LocalGameMusic provides music,
-        LocalBoardHeld provides isSheetOpen,
+        LocalBoardHeld provides hostState.showVolumes,
         LocalSoundSettings provides SoundSettings(
             heard = hostState.volumes.anythingHeard,
-            onOpened = {
-                isSheetOpen = true
-                controller.showBottomSheet(GamesSheets.Sound)
-            },
+            onOpen = { hostViewModel.onVolumesVisibilityChanged(true) },
         ),
     ) {
-        BottomSheetLayout(controller = controller, onDismissed = { isSheetOpen = false }) {
+        BottomSheetLayout(
+            controller = controller,
+            onDismissed = { hostViewModel.onVolumesVisibilityChanged(false) },
+        ) {
             HorizontalSlideNavDisplay(navigator = navigator, navigationState = state) { key ->
                 when (key) {
                     GamesDestination.Overview -> {

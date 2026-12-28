@@ -27,6 +27,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.text.runShouts
 import com.eyther.lumbridge.games.common.presentation.board.BoardPicture
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
 import com.eyther.lumbridge.games.common.presentation.effects.rememberBoardLetters
+import com.eyther.lumbridge.games.common.presentation.sound.GameMusic
 import com.eyther.lumbridge.games.common.presentation.sound.GameSounds
 import java.io.File
 import kotlin.test.Test
@@ -145,6 +146,7 @@ class RunPicturesTest {
                 pictures = RunPictures(things = sheet, place = placeSheet),
                 letters = letters,
                 sounds = GameSounds { _, _, _ -> },
+                music = GameMusic(),
                 runner = RunnerDomain.BLACK_CAT,
                 worn = null,
                 paused = { false },

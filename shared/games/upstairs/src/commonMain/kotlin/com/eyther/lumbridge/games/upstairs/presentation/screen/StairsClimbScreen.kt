@@ -37,7 +37,7 @@ import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.Coun
 import com.eyther.lumbridge.games.upstairs.presentation.viewmodel.contracts.StairsHostViewModelContract
 
 private const val SMALL = 0.4f
-private const val BIG = 0.7f
+private const val BIG = 0.8f
 
 /** The climb itself: a stair, what it pays, the shop, and the end. */
 @Composable

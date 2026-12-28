@@ -97,7 +97,7 @@ private fun DrawerInnerScreen(
     val round = state.round
     // Until the right box is out, the other one may still be there from before.
     if (round == null || sprites == null || (round.drawer == null) != bottomless) return
-    GameTune(music = GameMusicDomain.WEDNESDAY, pace = PACE, intensity = round.tension)
+    GameTune(music = GameMusicDomain.WEDNESDAY, pace = PACE, intensity = round.intensity)
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val scene = rememberBoxScene(
         deal = state.deal,
@@ -162,7 +162,7 @@ private fun DrawerInnerScreen(
 }
 
 // It opens up over the last few swaps.
-private val BoxRoundDomain.tension: Float
+private val BoxRoundDomain.intensity: Float
     get() {
         val left = swapsLeft ?: return CALM
         if (finished) return CALM

@@ -8,7 +8,7 @@ import com.eyther.lumbridge.features.household.domain.usecase.GetMembersStreamUs
 import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.domain.sound.GameVolumesDomain
 import com.eyther.lumbridge.games.common.domain.usecase.ChangeGameVolumesUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.FeelMusicUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeMusicIntensityUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetGameVolumesStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
@@ -141,7 +141,7 @@ class GamesViewModelsTest {
             gameMusicDataSource = music,
         ),
         playMusicUseCase = PlayMusicUseCase(music),
-        feelMusicUseCase = FeelMusicUseCase(music),
+        changeMusicIntensityUseCase = ChangeMusicIntensityUseCase(music),
         runSoundsUseCase = RunSoundsUseCase(
             gameVolumesDataSource = volumes,
             gameSoundsDataSource = sounds,

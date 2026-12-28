@@ -30,6 +30,12 @@ LOUDNESS = -17
 # How long the join is mixed, and how much of the beginning comes again at the end.
 JOIN = int(0.03 * PER_SECOND)
 MORE = PER_SECOND // 2
+# How many seconds have to sound alike, and what a longer loop is worth against that: a little,
+# because it is heard less often.
+ALIKE_FOR = 4
+WORTH_OF_A_SECOND = 0.0008
+# How many samples the rough search can be wrong by.
+REACH = 1200
 
 # Name: the file on the site, the shortest and longest loop in seconds, and the page it is on
 # (opengameart.org/content/…) with its maker and licence.
@@ -41,7 +47,7 @@ TUNES = {
     "funked": ("Funked%20Up.mp3", 14, 64, "funked-up, Joth, CC0"),
     "oiled": ("Viktor%20Kraus%20-%20Well%20oiled%2C%20shiny%20Oscillators.mp3", 30, 120, "well-oiled-shiny-oscillators, Viktor Kraus, CC BY 3.0"),
     "urbania": ("268.%20Urbania.mp3", 25, 110, "urbania, Macro, CC BY 3.0"),
-    "calm": ("cozy_puzzle_title_bpm95_0.ogg", 30, 110, "cozy-puzzle-title, CC0"),
+    "calm": ("cozy_puzzle_title_bpm95_0.ogg", 30, 110, "cozy-puzzle-title, MintoDog, CC0"),
 }
 
 
@@ -74,32 +80,36 @@ def bands(samples: np.ndarray) -> np.ndarray:
     return heard - heard.mean(1, keepdims=True)
 
 
-def find_loop(samples: np.ndarray, shortest: int, longest: int) -> tuple:
-    """Where the loop starts and ends: first by how it sounds, then to the very sample."""
+def find_roughly(samples: np.ndarray, shortest: int, longest: int) -> tuple:
+    """Two moments that sound the most alike, and go on doing so for a while."""
     heard = bands(samples)
     count = heard.shape[1]
     rate = PER_SECOND / HOP
-    window = int(4 * rate)
+    window = int(ALIKE_FOR * rate)
     energy = np.convolve((heard**2).sum(0), np.ones(window))[window - 1 :]
     best = (-1, 0, 0)
     for lag in range(int(shortest * rate), min(int(longest * rate), count - window)):
-        both = np.convolve((heard[:, : count - lag] * heard[:, lag:]).sum(0), np.ones(window))
-        both = both[window - 1 : count - lag]
-        many = len(both)
-        alike = both / np.sqrt(energy[:many] * energy[lag : lag + many] + 1e-9)
-        at = int(np.argmax(alike[: max(1, many - int(rate))]))
-        # A longer one is worth a little, because it is heard less often.
-        value = alike[at] + 0.0008 * lag / rate
+        together = np.convolve((heard[:, : count - lag] * heard[:, lag:]).sum(0), np.ones(window))
+        together = together[window - 1 : count - lag]
+        starts = len(together)
+        alike = together / np.sqrt(energy[:starts] * energy[lag : lag + starts] + 1e-9)
+        # Not in the last second, where there would be nothing left to mix the join with.
+        start = int(np.argmax(alike[: max(1, starts - int(rate))]))
+        value = alike[start] + WORTH_OF_A_SECOND * lag / rate
         if value > best[0]:
-            best = (value, at, lag)
-    _, at, lag = best
-    start = (at + window // 2) * HOP
-    reach = 1200
-    first = samples[start : start + PER_SECOND]
-    near = start + lag * HOP
-    second = samples[near - reach : near + PER_SECOND + reach]
-    match = np.correlate(second, first, "valid")
-    return start, near + int(np.argmax(match)) - reach
+            best = (value, start, lag)
+    _, start, lag = best
+    start = (start + window // 2) * HOP
+    return start, start + lag * HOP
+
+
+def find_loop(samples: np.ndarray, shortest: int, longest: int) -> tuple:
+    """Where the loop starts and ends, to the very sample."""
+    start, end = find_roughly(samples, shortest, longest)
+    after_start = samples[start : start + PER_SECOND]
+    around_end = samples[end - REACH : end + PER_SECOND + REACH]
+    match = np.correlate(around_end, after_start, "valid")
+    return start, end + int(np.argmax(match)) - REACH
 
 
 def make(task):

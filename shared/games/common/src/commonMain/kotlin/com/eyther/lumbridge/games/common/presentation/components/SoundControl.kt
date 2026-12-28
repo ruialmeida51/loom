@@ -24,7 +24,7 @@ fun SoundControl(modifier: Modifier = Modifier) {
     FloatingControl(
         modifier = modifier.testTag(TAG),
         label = stringResource(Res.string.sound_settings),
-        onClick = settings.onOpened,
+        onClick = settings.onOpen,
     ) {
         SoundIcon(on = settings.heard)
     }
@@ -37,7 +37,7 @@ internal fun SoundAction() {
     val label = stringResource(Res.string.sound_settings)
     IconButton(
         modifier = Modifier.testTag(TAG).semantics { contentDescription = label },
-        onClick = settings.onOpened,
+        onClick = settings.onOpen,
     ) {
         SoundIcon(on = settings.heard)
     }

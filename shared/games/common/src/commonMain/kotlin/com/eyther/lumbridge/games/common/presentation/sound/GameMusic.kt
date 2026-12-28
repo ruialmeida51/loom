@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.eyther.lumbridge.games.common.domain.sound.EASY_INTENSITY
 import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
 import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
 import kotlin.math.roundToInt
@@ -18,11 +19,15 @@ class GameMusic(
     private val onIntensity: (intensity: Float) -> Unit = {},
 ) {
     private var owner: Any? = null
-    private var step = 0
+    private var step = stepOf(EASY_INTENSITY)
 
-    /** @param intensity from 0, calm and muffled, to 1. A board may ask on every frame. */
-    fun feel(intensity: Float) {
-        val next = (intensity.coerceIn(0f, 1f) * STEPS).roundToInt()
+    /**
+     * A board may ask on every frame, because only a new fifth is passed on.
+     *
+     * @param intensity from 0, calm and muffled, to 1. It is rounded to a fifth.
+     */
+    fun changeIntensity(intensity: Float) {
+        val next = stepOf(intensity)
         if (next == step) return
         step = next
         onIntensity(next / STEPS.toFloat())
@@ -38,8 +43,10 @@ class GameMusic(
         if (this.owner != owner) return
         this.owner = null
         onTune(null)
-        feel(0f)
+        changeIntensity(EASY_INTENSITY)
     }
+
+    private fun stepOf(intensity: Float) = (intensity.coerceIn(0f, 1f) * STEPS).roundToInt()
 }
 
 // Silent unless somebody around the game provides it.
@@ -58,5 +65,5 @@ fun GameTune(music: GameMusicDomain, pace: Float = 1f, intensity: Float? = null)
         gameMusic.take(owner = owner, tune = GameTuneDomain(music = music, pace = pace))
         onDispose { gameMusic.leave(owner) }
     }
-    LaunchedEffect(gameMusic, intensity) { intensity?.let(gameMusic::feel) }
+    LaunchedEffect(gameMusic, intensity) { intensity?.let(gameMusic::changeIntensity) }
 }
