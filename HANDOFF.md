@@ -4,7 +4,7 @@ Everything another person or agent needs to carry on with Loom's current work. K
 the branch `claude/pensive-maxwell-ko358x-handoff`, which is never merged. This repository is
 public: no emails, keys or household data belong in here.
 
-Last updated: 28 December 2026, 19:35 UTC.
+Last updated: 29 December 2026, 00:20 UTC.
 
 ## Where things are
 
@@ -23,10 +23,9 @@ Last updated: 28 December 2026, 19:35 UTC.
    December: the photo fills the form at once with no check page, it starts from Add expense and from Shopping's
    dots, and lists can be in Portuguese or English. The rules live in `shared/features/receipts`
    (`docs/architecture.md`, `docs/design-language.md#shopping-groups-and-receipt-photos`). No database change.
-   - Left to do: the audit (`ai/SKILLS_AUDIT.md`), full checks, a pull request, green CI, merge.
-   - Before merging, the owner has to agree to new privacy wording (`tools/build_legal_site.py`): on Android
-     Google's ML Kit sends Google technical information each time a receipt is read, never the photo or its text.
-     Set `POLICY_VERSION` in `config/loom-legal.properties` to the day it goes live.
+   - Pull request #82. The audit passed on `3f9ff97` and the owner agreed to the new privacy wording, which goes
+     live with the merge. Left to do: green CI on that commit, then merge (`merge_method=merge`, sha pinned) and
+     tell the owner the tester version.
    - Never tried on a real phone or with a real receipt. Ask the owner to try a few and send what goes wrong.
 2. **The games plan is done.** The owner plays 4.0.46 first; go by what they say. No new content before that.
 3. Later, picked but not started: a shared calendar, home upkeep, home screen widgets. Draw each one and get a yes
