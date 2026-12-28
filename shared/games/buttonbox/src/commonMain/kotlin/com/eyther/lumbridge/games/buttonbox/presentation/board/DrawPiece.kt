@@ -25,6 +25,15 @@ internal fun DrawScope.drawPiece(
             placed = placed,
         )
         is BoxPieceDomain.Key -> put(sprites, name = KEY, placed = placed)
+        // The whole boss is drawn once, from its first place.
+        is BoxPieceDomain.Boss -> if (piece.part == 0) {
+            val middle = BoxPlaces.TILE * (piece.boss.size - 1) / 2
+            put(
+                sprites = sprites,
+                name = piece.boss.sprite,
+                placed = placed.copy(at = placed.at + Offset(x = middle, y = middle)),
+            )
+        }
         is BoxPieceDomain.Button -> {
             put(sprites, name = piece.kind.sprite(theme), placed = placed)
             when (piece.wrap) {

@@ -108,6 +108,7 @@ class ButtonBoxHostViewModel(
         val after = steps.lastOrNull()?.round ?: return emptyList()
         if (after == before) return steps
         val known = save.keepsakes.size
+        val restored = save.shop.size
         current = after
         save = save.after(after)
         val drawer = after.drawer
@@ -117,6 +118,7 @@ class ButtonBoxHostViewModel(
                 spools = after.spools,
                 swaps = after.swaps,
                 keepsake = save.keepsakes.getOrNull(known),
+                restored = save.shop.getOrNull(restored),
             )
         }
         keep()

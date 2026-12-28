@@ -28,12 +28,12 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
         return board
     }
 
-    /** Everything drops past the tins as far as it can, and new buttons follow from above. */
+    /** Everything drops past what is fixed as far as it can, and new buttons follow from above. */
     fun settle(board: BoxBoard, kinds: List<ButtonKindDomain>): BoxBoard {
         val changes = mutableMapOf<BoxCellDomain, BoxPieceDomain?>()
         for (column in 0 until BoxBoard.COLUMNS) {
             val places = board.shape.cells
-                .filter { it.column == column && !board.isTin(it) }
+                .filter { it.column == column && !board.isFixed(it) }
                 .reversed()
             val falling = places.mapNotNull(board::get)
             places.forEachIndexed { index, cell ->
@@ -55,7 +55,7 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
             if (mixed.findMatches().isEmpty() && mixed.findMoves().isNotEmpty()) return mixed
         }
         val kept = board.shape.cells
-            .filter { board.isTin(it) || board.isKey(it) }
+            .filter { board.isFixed(it) || board.isKey(it) }
             .associateWith(board::get)
         var dealt: BoxBoard
         do {

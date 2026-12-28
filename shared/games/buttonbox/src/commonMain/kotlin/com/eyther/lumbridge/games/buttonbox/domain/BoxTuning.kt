@@ -12,6 +12,7 @@ object BoxTuning {
     const val POINTS = 10
     const val MOST_MOTHS = 3
     const val MOST_KEYS = 2
+    const val MOST_BOSS_KNOTS = 6
     const val MOST_OF_A_KIND = 60
 
     private const val SIXTH_KIND_JAR = 5

@@ -9,10 +9,11 @@ import com.eyther.lumbridge.games.buttonbox.domain.play.BoxBoard
  * - `+` a patch under it, `2` two of them, `x` a knot around it, `%` a patch and a knot
  * - `t` a tin, `T` a tin with two lids
  * - `k` a key, `*` a tool
+ * - `G` the giant knot, `Q` the moth queen, once for each place they take
  */
 data class BoxMapDomain(private val rows: List<String>) {
     val shape: BoxShapeDomain = BoxShapeDomain(
-        cells = BoxBoard.everyCell.filter { cell -> this[cell] != NOTHING },
+        cells = BoxCellDomain.everyCell.filter { cell -> this[cell] != NOTHING },
     )
 
     init {
@@ -35,6 +36,8 @@ data class BoxMapDomain(private val rows: List<String>) {
         const val DOUBLE_TIN = "T"
         const val KEYS = "k"
         const val TOOLS = "*"
+        const val GIANT_KNOT = "G"
+        const val MOTH_QUEEN = "Q"
         private const val NOTHING = '.'
 
         val FULL = BoxMapDomain(rows = List(BoxBoard.ROWS) { "#".repeat(BoxBoard.COLUMNS) })

@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.domain.play
 
 import com.eyther.lumbridge.games.buttonbox.domain.BoxTuning
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMoveDomain
@@ -34,6 +35,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
         if (round.finished) {
             useWhatIsLeft()
         } else {
+            moveBoss()
             flutter()
             layNextKey()
             fillJars()
@@ -111,7 +113,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
         }
 
     private fun BoxBoard.isUnderKey(cell: BoxCellDomain): Boolean =
-        !isKey(cell) && !isTin(cell) &&
+        !isKey(cell) && !isFixed(cell) &&
             shape.cells.any { it.column == cell.column && it.row < cell.row && isKey(it) }
 
     // Needles go for what is still missing first.
@@ -130,6 +132,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
                         board.holds(cell = cell, wrap = BoxWrapDomain.MOTH)
                     is BoxGoalDomain.OpenTins -> board.isTin(cell)
                     is BoxGoalDomain.BringDown -> board.isUnderKey(cell)
+                    is BoxGoalDomain.Beat -> board.isBoss(cell)
                 }
             }
         }
@@ -187,11 +190,13 @@ internal class BoxPlay(start: BoxRoundDomain) {
             board.isTin(cell) && (cell in hit || hit.any(cell::isBeside))
         }
         val opened = tins.associateWith { cell -> board[cell].withoutALid() }
-        val gone = hit.filterTo(mutableSetOf()) { cell ->
-            board[cell] != null && cell !in untied && cell !in opened && !board.isKey(cell)
+        val struck = board.shape.cells.count { cell ->
+            board.isBoss(cell) && (cell in hit || hit.any(cell::isBeside))
         }
-        val changes = gone.associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
-            untied.associateWith { cell -> board[cell].unwrapped() } + opened + made
+        val gone = hit.filterTo(mutableSetOf()) { cell ->
+            board[cell] != null && cell !in untied && cell !in opened &&
+                !board.isKey(cell) && !board.isBoss(cell)
+        }
         chain++
         val points = hit.size * BoxTuning.POINTS * chain
         val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
@@ -203,9 +208,18 @@ internal class BoxPlay(start: BoxRoundDomain) {
                     gone.count { board.holds(cell = it, wrap = BoxWrapDomain.MOTH) }
                 is BoxGoalDomain.OpenTins -> opened.count { (_, tin) -> tin == null }
                 is BoxGoalDomain.BringDown -> 0
+                is BoxGoalDomain.Beat -> struck
             }
             (round.left[index] - done).coerceAtLeast(0)
         }
+        val beaten = round.drawer?.goals.orEmpty().indexOfFirst { it is BoxGoalDomain.Beat }
+        val leaves = if (left.getOrNull(beaten) == 0) {
+            board.shape.cells.filter(board::isBoss)
+        } else {
+            emptyList()
+        }
+        val changes = (gone + leaves).associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
+            untied.associateWith { cell -> board[cell].unwrapped() } + opened + made
         round = round.copy(
             board = board.with(changes).unpicked(gone),
             left = left,
@@ -258,6 +272,22 @@ internal class BoxPlay(start: BoxRoundDomain) {
         steps += BoxStep.Fluttered(round)
     }
 
+    private fun moveBoss() {
+        when (round.board.boss) {
+            BoxBossDomain.GIANT_KNOT -> {
+                val board = round.board
+                if (board.wraps(BoxWrapDomain.KNOT) >= BoxTuning.MOST_BOSS_KNOTS) return
+                change(board.wrapped(count = 1, wrap = BoxWrapDomain.KNOT, dice = dice))
+                steps += BoxStep.Fluttered(round)
+            }
+            BoxBossDomain.MOTH_QUEEN -> {
+                change(round.board.withBossElsewhere(dice))
+                steps += BoxStep.BossMoved(round)
+            }
+            null -> return
+        }
+    }
+
     private fun flutter() {
         val goals = round.drawer?.goals.orEmpty()
         val index = goals.indexOfFirst { it is BoxGoalDomain.CatchMoths }
@@ -305,6 +335,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
                 is BoxPieceDomain.Button,
                 is BoxPieceDomain.Tin,
                 is BoxPieceDomain.Key,
+                is BoxPieceDomain.Boss,
                 null,
                 -> null
             }

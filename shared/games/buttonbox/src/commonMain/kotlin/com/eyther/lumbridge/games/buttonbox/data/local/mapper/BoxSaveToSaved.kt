@@ -38,5 +38,6 @@ private fun BoxPieceDomain?.toSaved(): String = when (this) {
     is BoxPieceDomain.Tool -> tool.name
     is BoxPieceDomain.Tin -> TIN + WRAP_MARK + lids
     is BoxPieceDomain.Key -> KEY
+    is BoxPieceDomain.Boss -> boss.name + WRAP_MARK + part
     null -> ""
 }

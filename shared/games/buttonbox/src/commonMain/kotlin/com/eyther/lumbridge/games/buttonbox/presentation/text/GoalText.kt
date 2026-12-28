@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.text
 
 import androidx.compose.runtime.Composable
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxThemeDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
@@ -18,7 +19,9 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_mustard
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_plum
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_sky
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_collect
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_giant_knot
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_keys
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_moth_queen
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_moths
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_tins
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_unpick
@@ -53,6 +56,10 @@ internal fun BoxGoalDomain.text(left: Int, theme: BoxThemeDomain): String = when
     is BoxGoalDomain.OpenTins -> stringResource(Res.string.goal_tins, left)
     is BoxGoalDomain.BringDown -> stringResource(Res.string.goal_keys, left)
     is BoxGoalDomain.CatchMoths -> stringResource(Res.string.goal_moths, left)
+    is BoxGoalDomain.Beat -> when (boss) {
+        BoxBossDomain.GIANT_KNOT -> stringResource(Res.string.goal_giant_knot, left)
+        BoxBossDomain.MOTH_QUEEN -> stringResource(Res.string.goal_moth_queen, left)
+    }
 }
 
 private fun ButtonKindDomain.nameText(theme: BoxThemeDomain): StringResource = when (theme) {

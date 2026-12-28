@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.eyther.lumbridge.core.logger.LogManager
 import com.eyther.lumbridge.games.buttonbox.data.fixtures.GameSaveFixture
 import com.eyther.lumbridge.games.buttonbox.data.local.LocalBoxSaveDataSource
+import com.eyther.lumbridge.games.buttonbox.domain.model.ShopPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.findMoves
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.GetBoxSaveUseCase
 import com.eyther.lumbridge.games.buttonbox.domain.usecase.SaveBoxUseCase
@@ -52,6 +53,17 @@ class ButtonBoxHostViewModelTest {
 
         assertNull(viewModel.state.value.done)
         assertEquals(2, viewModel.state.value.round?.drawer?.number)
+    }
+
+    @Test
+    fun theShopGetsAThingBackOnlyTheFirstTime() = drawerFinished { viewModel ->
+        assertEquals(ShopPieceDomain.WINDOW, viewModel.state.value.done?.restored)
+        assertEquals(listOf(ShopPieceDomain.WINDOW), viewModel.state.value.save?.shop)
+
+        viewModel.onSameDrawer()
+        finish(viewModel)
+
+        assertNull(assertNotNull(viewModel.state.value.done).restored)
     }
 
     private fun drawerFinished(

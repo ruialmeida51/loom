@@ -17,4 +17,15 @@ sealed interface BoxPieceDomain {
 
     /** Nothing breaks it. It leaves the box when it reaches the lowest place of its column. */
     data class Key(override val id: Int) : BoxPieceDomain
+
+    /**
+     * One of the places a boss takes. It neither falls nor moves with a swap.
+     *
+     * @param part which of its places, row by row.
+     */
+    data class Boss(
+        override val id: Int,
+        val boss: BoxBossDomain,
+        val part: Int,
+    ) : BoxPieceDomain
 }

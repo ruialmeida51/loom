@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.domain.play
 
 import com.eyther.lumbridge.games.buttonbox.domain.BoxTuning
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxBossDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxDrawerDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
@@ -77,7 +78,9 @@ object BoxDrawers {
             BoxGoalDomain.OpenTins(count(BoxMapDomain.TIN + BoxMapDomain.DOUBLE_TIN)),
             BoxGoalDomain.BringDown(count(BoxMapDomain.KEYS) + moreKeys),
             BoxGoalDomain.CatchMoths(moths),
-        )
+        ) + BoxBossDomain.entries.filter { boss -> count(boss.sign) > 0 }.map { boss ->
+            BoxGoalDomain.Beat(boss = boss, count = hits)
+        }
         return drawn.filter { it.count > 0 } + kinds.take(collect).map { kind ->
             BoxGoalDomain.Collect(kind = kind, count = each)
         }
@@ -93,14 +96,19 @@ object BoxDrawers {
             lay(BoxMapDomain.TOOLS) {
                 BoxPieceDomain.Tool(id = dealer.takeId(), tool = dice.pick(tools))
             }
+        val bosses = BoxBossDomain.entries.flatMap { boss ->
+            map.cells(boss.sign).mapIndexed { part, cell ->
+                cell to BoxPieceDomain.Boss(id = dealer.takeId(), boss = boss, part = part)
+            }
+        }
         val knotted = map.cells(BoxMapDomain.KNOTS).mapNotNull { cell ->
             when (val button = this[cell]) {
                 is BoxPieceDomain.Button -> cell to button.copy(wrap = BoxWrapDomain.KNOT)
                 else -> null
             }
         }
-        return with(laid + knotted).copy(
-            patches = BoxBoard.everyCell.map { cell ->
+        return with(laid + knotted + bosses).copy(
+            patches = BoxCellDomain.everyCell.map { cell ->
                 when (map[cell]) {
                     in BoxMapDomain.DOUBLE_PATCHES -> 2
                     in BoxMapDomain.PATCHES -> 1
@@ -109,4 +117,9 @@ object BoxDrawers {
             },
         )
     }
+    private val BoxBossDomain.sign: String
+        get() = when (this) {
+            BoxBossDomain.GIANT_KNOT -> BoxMapDomain.GIANT_KNOT
+            BoxBossDomain.MOTH_QUEEN -> BoxMapDomain.MOTH_QUEEN
+        }
 }

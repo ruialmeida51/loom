@@ -7,6 +7,7 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 private const val FIRST_KINDS = 5
 private const val HARDER_BY = 4
 private const val LONGER_BY = 2
+private const val HITS_GROW = 10
 
 /**
  * What one drawer is about. What the map holds is what has to go.
@@ -14,6 +15,7 @@ private const val LONGER_BY = 2
  * @param par how many swaps it takes somebody who pays attention.
  * @param collect how many kinds of button it asks for, [each] of them this many times.
  * @param moreKeys that come in once the drawn ones are out.
+ * @param hits how much a boss takes before it leaves.
  */
 internal data class BoxIdea(
     val map: BoxMapDomain,
@@ -23,6 +25,7 @@ internal data class BoxIdea(
     val each: Int = 0,
     val moths: Int = 0,
     val moreKeys: Int = 0,
+    val hits: Int = 0,
 )
 
 /**
@@ -45,6 +48,7 @@ internal object BoxIdeas {
             } else {
                 idea.kinds
             },
+            hits = idea.hits + round * idea.hits / HITS_GROW,
             collect = idea.collect.coerceAtLeast(1),
             each = (idea.each + round * HARDER_BY).coerceAtMost(BoxTuning.MOST_OF_A_KIND),
             par = idea.par + round * LONGER_BY,
@@ -154,21 +158,20 @@ internal object BoxIdeas {
             collect = 3,
             each = 36,
         ),
-        // Six tins.
+        // The giant knot.
         BoxIdea(
             map = map(
                 "#######",
                 "#######",
-                "#t#t#t#",
+                "##GGG##",
+                "##GGG##",
+                "##GGG##",
                 "#######",
-                "#######",
-                "#t#t#t#",
                 "#######",
                 "#######",
             ),
             par = 18,
-            collect = 1,
-            each = 34,
+            hits = 60,
         ),
         // Two trays with a floor.
         BoxIdea(
@@ -234,9 +237,18 @@ internal object BoxIdeas {
         ),
         // Moths.
         BoxIdea(
-            map = BoxMapDomain.FULL,
+            map = map(
+                "#######",
+                "##t#t##",
+                "#######",
+                "#######",
+                "#######",
+                "##t#t##",
+                "#######",
+                "#######",
+            ),
             par = 18,
-            moths = 20,
+            moths = 18,
         ),
         // Two walls of tins.
         BoxIdea(
@@ -270,21 +282,21 @@ internal object BoxIdeas {
             collect = 2,
             each = 30,
         ),
-        // Stripes, and every other one is tied.
+        // The moth queen.
         BoxIdea(
             map = map(
-                "#+#+#+#",
-                "#%#+#%#",
-                "#+#+#+#",
-                "#+#%#+#",
-                "#+#+#+#",
-                "#%#+#%#",
-                "#+#+#+#",
-                "#+#+#+#",
+                "#######",
+                "#######",
+                "#######",
+                "##QQ###",
+                "##QQ###",
+                "#######",
+                "#######",
+                "#######",
             ),
-            par = 16,
-            collect = 1,
-            each = 24,
+            par = 18,
+            moths = 8,
+            hits = 36,
         ),
         // A key over a shelf of tins.
         BoxIdea(

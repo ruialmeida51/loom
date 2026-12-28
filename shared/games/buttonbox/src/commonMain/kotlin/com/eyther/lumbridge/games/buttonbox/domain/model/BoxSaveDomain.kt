@@ -21,6 +21,9 @@ data class BoxSaveDomain(
     val keepsakes: List<KeepsakeDomain>
         get() = KeepsakeDomain.entries.take((drawer - 1) / BoxTuning.DRAWERS_PER_KEEPSAKE)
 
+    val shop: List<ShopPieceDomain>
+        get() = ShopPieceDomain.entries.take(drawer - 1)
+
     /**
      * With [played] as it lies now. A finished drawer closes, and the next one waits. One that ran
      * out of swaps opens afresh.

@@ -10,4 +10,5 @@ sealed interface BoxGoalDomain {
     data class OpenTins(override val count: Int) : BoxGoalDomain
     data class BringDown(override val count: Int) : BoxGoalDomain
     data class CatchMoths(override val count: Int) : BoxGoalDomain
+    data class Beat(val boss: BoxBossDomain, override val count: Int) : BoxGoalDomain
 }

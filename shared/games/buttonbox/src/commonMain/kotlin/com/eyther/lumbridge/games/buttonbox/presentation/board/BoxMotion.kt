@@ -14,6 +14,8 @@ import kotlin.math.sqrt
 private const val GRAVITY = 62f
 private const val LANDING = 0.05f
 private const val LEAN = 0.32f
+private const val SHAKES = 4
+private const val SHAKEN_BY = 7f
 private const val NEW_TOOL_GROWS = 1.4f
 
 /** Moves the pieces from how they lay to how a step leaves them. */
@@ -27,6 +29,10 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         .groupingBy { it.column }
         .eachCount()
 
+    private val bossIsHit = step is BoxStep.Cleared && before.shape.cells.any { cell ->
+        before.isBoss(cell) && (cell in step.cells || step.cells.any(cell::isBeside))
+    }
+
     val seconds: Float = when (step) {
         is BoxStep.Swapped -> 0.15f
         is BoxStep.Refused -> 0.26f
@@ -34,6 +40,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         is BoxStep.KeysOut -> 0.35f
         is BoxStep.Fell -> sqrt(2 * longestFall() / GRAVITY) + LANDING
         is BoxStep.Fluttered -> 0.2f
+        is BoxStep.BossMoved -> 0.45f
         is BoxStep.JarFilled -> 0.5f
         is BoxStep.Shaken -> 0.5f
     }
@@ -47,6 +54,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
             is BoxStep.KeysOut -> leaving(step = step, part = part)
             is BoxStep.Fell -> falling(passed)
             is BoxStep.Fluttered -> resting(if (part < HALF) before else after)
+            is BoxStep.BossMoved -> sliding(ease(part))
             is BoxStep.JarFilled -> appearing(at = step.at, part = part)
             is BoxStep.Shaken -> sliding(ease(part))
         }
@@ -95,11 +103,16 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         val old = before.shape.cells.mapNotNull { cell ->
             val piece = before[cell] ?: return@mapNotNull null
             val stays = after[cell]?.id == piece.id
+            val shakes = piece is BoxPieceDomain.Boss && bossIsHit
             PlacedPiece(
                 piece = if (stays) after[cell] ?: piece else piece,
                 at = BoxPlaces.middle(cell),
                 scale = if (stays) 1f else (1 + part) * (1 - part * part),
-                turn = if (stays) 0f else part * 50,
+                turn = when {
+                    !stays -> part * 50
+                    shakes -> sin(part * PI.toFloat() * SHAKES) * SHAKEN_BY
+                    else -> 0f
+                },
             )
         }
         return old + made

@@ -144,6 +144,7 @@ private fun DrawerInnerScreen(
             DoneCard(
                 modifier = card,
                 done = done,
+                shop = state.save?.shop.orEmpty(),
                 sprites = sprites,
                 onNext = onNext,
                 onAgain = onAgain,

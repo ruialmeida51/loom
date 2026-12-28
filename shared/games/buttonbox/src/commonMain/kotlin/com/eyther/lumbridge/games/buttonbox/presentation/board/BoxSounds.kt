@@ -16,6 +16,7 @@ internal fun GameSounds.hear(step: BoxStep) = when (step) {
     )
     is BoxStep.KeysOut -> play(GameSoundDomain.SPARKLE)
     is BoxStep.JarFilled -> play(GameSoundDomain.SPARKLE)
+    is BoxStep.BossMoved -> play(sound = GameSoundDomain.SWISH, volume = SOFTLY)
     is BoxStep.Shaken -> play(GameSoundDomain.THUMP)
     is BoxStep.Fell, is BoxStep.Fluttered -> Unit
 }

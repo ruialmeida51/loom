@@ -271,7 +271,8 @@ def shades(hue, strength, bright):
 
 
 def averaged(a):
-    return a.reshape(TILE, FINE, TILE, FINE).mean((1, 3))
+    high, wide = a.shape
+    return a.reshape(high // FINE, FINE, wide // FINE, FINE).mean((1, 3))
 
 
 def modelled(fine, height, tones):
@@ -280,7 +281,7 @@ def modelled(fine, height, tones):
     light = (LIGHT[2] - across * LIGHT[0] - down * LIGHT[1]) / np.sqrt(across ** 2 + down ** 2 + 1)
     there = averaged(fine.astype(float))
     solid = there > .5
-    a = np.zeros((TILE, TILE, 4), np.uint8)
+    a = np.zeros((*there.shape, 4), np.uint8)
     level = np.digitize(averaged(np.where(fine, light, 0)) / np.maximum(there, .01), [.05, .33, .52, .72, .93])
     a[solid, :3], a[solid, 3] = tones[level[solid]], 255
     a[binary_dilation(solid) & ~solid] = (43, 27, 51, 255)
@@ -319,7 +320,7 @@ def tin(double):
     fine = softened((abs(x) < 18) & (abs(y) < 18), 4)
     deep = distance_transform_edt(fine) / FINE
     height = np.minimum(deep, 2) * 1.2 - np.clip(deep - 3, 0, 1.5) * 1.1 + np.clip(deep - 5, 0, 1.2)
-    im = modelled(fine, height, shades(.60, .30, .74) if not double else shades(.09, .62, .86))
+    im = modelled(fine, height, shades(.60, .30, .74))
     draw = ImageDraw.Draw(im)
     if double:
         for line, tone in (([17, 2, 22, 37], 'C8384A'), ([2, 17, 37, 22], 'C8384A'), ([17, 2, 18, 37], 'E8616C'), ([2, 17, 37, 18], 'E8616C')):
@@ -347,6 +348,131 @@ def key():
     return modelled(fine, height, shades(.12, .78, .97))
 
 
+def grid(size):
+    y, x = (np.mgrid[:size * FINE, :size * FINE] + .5) / FINE - size / 2
+    return x, y
+
+
+def eye(draw, x, y, size, lid, look=(0, 1)):
+    """A round eye under a heavy lid that leans towards the middle."""
+    draw.ellipse([x - size, y - size, x + size, y + size], fill='#FFF6E4', outline='#2b1b33', width=2)
+    at, r = (x + look[0], y + look[1]), size * .45
+    draw.ellipse([at[0] - r, at[1] - r, at[0] + r, at[1] + r], fill='#2b1b33')
+    draw.rectangle([at[0] - r + 1, at[1] - r + 1, at[0] - r + 2, at[1] - r + 2], fill='#FFFFFF')
+    lean = lid['lean']
+    draw.polygon([(x - size - 1, y - size - 2), (x + size + 1, y - size - 2), (x + size + 1, y - size * .45 + lean), (x - size - 1, y - size * .45 - lean)], fill=lid['fill'], outline='#2b1b33')
+
+
+def giant_knot(size=120):
+    """Years of loose string that found each other. It is not pleased."""
+    big = size / 120
+    x, y = grid(size)
+    x, y = x / big, y / big
+    im = Image.new('RGBA', (size, size))
+    # The two ends that stick out, then loops round and round, each over the last.
+    strands = [
+        [(-40 - 9 * math.sin(k / 9), 18 + k) for k in range(0, 36, 2)], [(38 + 11 * math.sin(k / 7), 20 + k) for k in range(0, 34, 2)],
+        [(-30 - k * .55, -26 - 14 * math.sin(k / 9)) for k in range(0, 40, 2)],
+    ]
+    for turn, wide, high, off in ((0, 43, 39, 0), (62, 42, 27, 3), (-58, 42, 27, -3), (20, 43, 20, -10), (-24, 43, 19, 12), (90, 38, 15, 9), (8, 40, 12, 22), (-10, 38, 11, -25)):
+        a = math.radians(turn)
+        ring = []
+        for k in range(0, 371, 10):
+            u, v = wide * math.cos(math.radians(k)), high * math.sin(math.radians(k))
+            ring.append((u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a) + off))
+        strands.append(ring)
+    body = np.hypot(x / 42, y / 40) < 1
+    tones = shades(.075, .50, .90)
+    im.alpha_composite(modelled(body, np.zeros_like(x), tones * 6 // 10))
+    for n, strand in enumerate(strands):
+        near, along, went = np.full(x.shape, 99.), np.zeros(x.shape), 0
+        for (a, b), (c, d) in zip(strand, strand[1:]):
+            long = max(.01, math.hypot(c - a, d - b))
+            k = np.clip(((x - a) * (c - a) + (y - b) * (d - b)) / long ** 2, 0, 1)
+            far = np.hypot(x - a - k * (c - a), y - b - k * (d - b))
+            side = ((x - a) * (d - b) - (y - b) * (c - a)) / long
+            closer = far < near
+            near = np.where(closer, far, near)
+            along = np.where(closer, went + k * long + side * .9, along)
+            went += long
+        rope = near < 6.2
+        height = np.sqrt(np.clip(6.2 ** 2 - near ** 2, 0, None)) * 1.0 + .75 * np.cos(along * 2 * math.pi / 7.5)
+        im.alpha_composite(modelled(rope, height * big, tones if n % 2 else shades(.055, .56, .82)))
+    draw = ImageDraw.Draw(im)
+    s = lambda *v: [int(round(size / 2 + q * big)) for q in v]
+    if size > 60:
+        for side in (-1, 1):
+            cx, cy = s(side * 15, -3)
+            eye(draw, cx, cy, 11, dict(lean=side * -4, fill='#8A5A34'), look=(-side * 2, 2))
+        mouth = [s(-15, 20), s(-8, 15), s(0, 17), s(8, 15), s(15, 20)]
+        draw.line([tuple(p) for p in mouth], fill='#2b1b33', width=4, joint='curve')
+        draw.polygon([tuple(s(-9, 16)), tuple(s(-3, 16)), tuple(s(-6, 23))], fill='#FFF6E4', outline='#2b1b33')
+        draw.polygon([tuple(s(9, 16)), tuple(s(3, 16)), tuple(s(6, 23))], fill='#FFF6E4', outline='#2b1b33')
+    else:
+        for side in (-1, 1):
+            cx, cy = s(side * 17, -4)
+            draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill='#FFF6E4', outline='#2b1b33')
+            draw.rectangle([cx - side - 1, cy, cx - side, cy + 1], fill='#2b1b33')
+            draw.line([cx - 4, cy - 4 - side * -1, cx + 4, cy - 4 + side * -1], fill='#2b1b33', width=2)
+    return im
+
+
+def moth_queen(size=80):
+    """A velvet moth with a crown. Every jumper in the house was hers."""
+    big = size / 80
+    x, y = grid(size)
+    x, y = x / big, y / big
+    im = Image.new('RGBA', (size, size))
+    side = abs(x)
+
+    def petal(cx, cy, wide, high, turn):
+        a = math.radians(turn)
+        u, v = side - cx, y - cy
+        return ((u * math.cos(a) + v * math.sin(a)) / wide) ** 2 + ((-u * math.sin(a) + v * math.cos(a)) / high) ** 2
+
+    low, top = petal(16, 17, 17, 14, 38), petal(21, -5, 20, 15, -24)
+    fringe = .055 * np.cos(np.arctan2(y, side - 18) * 15)
+    for where, tones in ((low, shades(.90, .42, .80)), (top, shades(.78, .44, .88))):
+        wing = where < 1 + fringe
+        im.alpha_composite(modelled(wing, np.sqrt(np.clip(1.1 - where, 0, 1)) * 7 * big + .5 * np.cos(where * 17), tones))
+    for cx, cy, r in ((24, -7, 7.5), (18, 18, 5.5)):
+        for reach, colour in ((r, '#FFE3A8'), (r * .66, '#E8616C'), (r * .34, '#2b1b33')):
+            ring = np.hypot(side - cx, y - cy) < reach
+            spot = np.zeros((size, size, 4), np.uint8)
+            spot[averaged(ring.astype(float)) > .5] = (*hexes(colour.lstrip('#')), 255)
+            im.alpha_composite(Image.fromarray(spot))
+    body = (x / 7.5) ** 2 + ((y - 9) / 19) ** 2 < 1
+    im.alpha_composite(modelled(body, (np.sqrt(np.clip(1 - (x / 7.5) ** 2, 0, 1)) * 6 + 1.1 * np.cos(y * 1.15)) * big, shades(.09, .38, .96)))
+    head = np.hypot(x / 14.5, (y + 11) / 12) < 1
+    im.alpha_composite(modelled(head, np.sqrt(np.clip(1 - np.hypot(x / 14.5, (y + 11) / 12) ** 2, 0, 1)) * 6 * big, shades(.09, .24, 1.0)))
+    draw = ImageDraw.Draw(im)
+    s = lambda *v: [int(round(size / 2 + q * big)) for q in v]
+    for d in (-1, 1):
+        draw.line([tuple(s(d * 5, -20)), tuple(s(d * 10, -29)), tuple(s(d * 17, -33))], fill='#2b1b33', width=max(1, int(3 * big)))
+        for k in range(3):
+            a, b = s(d * (8 + k * 4), -26 - k * 2.6)
+            draw.line([a, b, a + d * 4 * big, b + 4 * big], fill='#2b1b33', width=max(1, int(2 * big)))
+    crown = [s(-9, -20), s(-10, -30), s(-5, -25), s(0, -33), s(5, -25), s(10, -30), s(9, -20)]
+    draw.polygon([tuple(p) for p in crown], fill='#FFD34F', outline='#2b1b33')
+    if size > 60:
+        draw.line([tuple(s(-7, -22)), tuple(s(7, -22))], fill='#D99A2B', width=2)
+        a, b = s(0, -27)
+        draw.ellipse([a - 2, b - 2, a + 2, b + 2], fill='#E8616C', outline='#2b1b33')
+        for d in (-1, 1):
+            cx, cy = s(d * 7, -11)
+            draw.ellipse([cx - 5, cy - 4, cx + 4, cy + 5], fill='#2b1b33')
+            draw.rectangle([cx - 3, cy - 2, cx - 2, cy - 1], fill='#FFFFFF')
+            draw.rectangle([cx + 1, cy + 2, cx + 1, cy + 2], fill='#B79AD8')
+            draw.line([cx + d * 6, cy - 8, cx - d * 5, cy - 4], fill='#2b1b33', width=2)
+        a, b = s(0, -2)
+        draw.line([a - 3, b, a, b - 1, a + 3, b], fill='#2b1b33', width=2)
+    else:
+        for d in (-1, 1):
+            cx, cy = s(d * 5, -12)
+            draw.rectangle([cx - 1, cy - 1, cx, cy + 1], fill='#2b1b33')
+    return im
+
+
 def sheet():
     out = []
     for theme in ('button', 'boo', 'zoo', 'arc', 'odd'):
@@ -355,7 +481,8 @@ def sheet():
     out += [('scissors_across', piece(turned(OLD['scissors'], 45))), ('scissors_down', piece(turned(OLD['scissors'], 135)))]
     for name in ('cushion', 'thimble', 'needle', 'jar', 'spool', 'spool_sky', 'spool_leaf', 'spool_mustard', 'spool_none'):
         out.append((name, piece(OLD[name])))
-    out += [('knot', piece(OLD['knot'], span=52)), ('moth', piece(OLD['moth'], span=43)), ('patch', patch()), ('patch_double', patch(True)), ('tin', tin(False)), ('tin_double', tin(True)), ('key', key())]
+    out += [('knot', piece(OLD['knot'], span=52)), ('moth', piece(OLD['moth'], span=43)), ('patch', patch()), ('patch_double', patch(True)), ('tin', tin(False)), ('tin_double', tin(True)), ('key', key()),
+            ('giant_knot', giant_knot()), ('giant_knot_small', giant_knot(40)), ('moth_queen', moth_queen()), ('moth_queen_small', moth_queen(40))]
     out += [(name, piece(rows, 48, 56)) for name, rows in OLD.items() if name.startswith('keep_')]
     out = [(name, im, middle(im)) for name, im in out]
     for name, im in (('frame', frame()), ('place_0', place(False)), ('place_1', place(True)), ('shelf', shelf()), ('cover', cover()), ('cover_side', wallpaper(TILE)),

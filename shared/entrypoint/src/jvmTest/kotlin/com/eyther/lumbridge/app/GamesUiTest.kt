@@ -187,7 +187,7 @@ class GamesUiTest {
     @Test
     fun aDrawerOfTheButtonBoxIsPlayedToTheEnd() =
         runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
-            PlatformStorage.put(key = BOX_KEY, value = """{"drawer":3}""")
+            PlatformStorage.put(key = BOX_KEY, value = """{"drawer":7}""")
             openGames(theme = "LIGHT")
             onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_button_box"))
             capture("games-list-box")
@@ -216,7 +216,7 @@ class GamesUiTest {
             onNodeWithTag("box_hint").assertDoesNotExist()
             onNodeWithTag("box_next").performClick()
             mainClock.advanceTimeBy(1_000)
-            capture("games-box-spooky")
+            capture("games-box-tins")
             onNodeWithTag("box_leave").performClick()
             awaitTag("box_open_bottomless")
             onNodeWithTag("box_open_bottomless").performClick()
@@ -224,6 +224,54 @@ class GamesUiTest {
             mainClock.advanceTimeBy(1_000)
             capture("games-box-bottomless")
         }
+
+    @Test
+    fun aLimitedDrawerThatRunsOutOpensAgain() {
+        openDrawer("""{"drawer":3}""") {
+            capture("games-box-limited")
+            makeBoxMove()
+        }
+        val played = PlatformStorage.get(BOX_KEY).orEmpty()
+        assertTrue(played.contains("\"swaps\":1,"), "The drawer keeps its first swap")
+        openDrawer(played.replace(oldValue = "\"swaps\":1,", newValue = "\"swaps\":20,")) {
+            makeBoxMove()
+            onNodeWithTag("box_ran_out").assertExists()
+            capture("games-box-ran-out")
+            onNodeWithTag("box_try_again").performClick()
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithTag("box_ran_out").assertDoesNotExist()
+            capture("games-box-again")
+        }
+        for (drawer in SHOWN_DRAWERS) {
+            openDrawer("""{"drawer":$drawer}""") {
+                capture("games-box-$drawer")
+                onNodeWithTag("box_leave").performClick()
+                awaitTag("box_open_drawer")
+                capture("games-box-shop-$drawer")
+            }
+        }
+    }
+
+    private fun openDrawer(save: String, block: SkikoComposeUiTest.() -> Unit) =
+        runSkikoComposeUiTest(size = Size(824f, 1720f), density = Density(2f)) {
+            PlatformStorage.put(key = BOX_KEY, value = save)
+            openGames(theme = "LIGHT")
+            onNodeWithTag("games_content").performScrollToNode(hasTestTag("open_button_box"))
+            onNodeWithTag("open_button_box").performClick()
+            awaitTag("box_open_drawer")
+            onNodeWithTag("box_open_drawer").performClick()
+            awaitTag("box_board")
+            mainClock.advanceTimeBy(1_000)
+            block()
+        }
+
+    private fun SkikoComposeUiTest.makeBoxMove() {
+        onNodeWithTag("box_board").fetchSemanticsNode()
+            .config[SemanticsActions.CustomActions]
+            .single()
+            .action()
+        mainClock.advanceTimeBy(6_000)
+    }
 
     @Test
     fun aNightOfDustStormWalksItself() =
@@ -773,6 +821,7 @@ class GamesUiTest {
         const val STORM_LAST_BREATH = """{"bright":true,"cleared":399,"night":{"hero":"MOSS","life":1,
             "seconds":230,"level":9,"crumbs":0,"weapons":[{"weapon":"SPINES","level":1}],"bosses":1,
             "cleared":310,"buttons":12}}"""
+        val SHOWN_DRAWERS = listOf(6, 8, 10, 11, 14, 16, 25)
         const val BOX_KEY = "game.${DemoHouseholdStore.USER}.button-box"
         const val MOST_SOCKS = 200
         const val SOCK_KEY = "game.${DemoHouseholdStore.USER}.sock-match"

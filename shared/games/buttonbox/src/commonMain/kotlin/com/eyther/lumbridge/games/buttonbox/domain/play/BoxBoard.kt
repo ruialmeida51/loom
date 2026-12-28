@@ -28,17 +28,32 @@ data class BoxBoard(
 
     fun kind(cell: BoxCellDomain): ButtonKindDomain? = when (val piece = this[cell]) {
         is BoxPieceDomain.Button -> piece.kind
-        is BoxPieceDomain.Tool, is BoxPieceDomain.Tin, is BoxPieceDomain.Key, null -> null
+        is BoxPieceDomain.Tool,
+        is BoxPieceDomain.Tin,
+        is BoxPieceDomain.Key,
+        is BoxPieceDomain.Boss,
+        null,
+        -> null
     }
 
     fun holds(cell: BoxCellDomain, wrap: BoxWrapDomain): Boolean =
         when (val piece = this[cell]) {
             is BoxPieceDomain.Button -> piece.wrap == wrap
-            is BoxPieceDomain.Tool, is BoxPieceDomain.Tin, is BoxPieceDomain.Key, null -> false
+            is BoxPieceDomain.Tool,
+            is BoxPieceDomain.Tin,
+            is BoxPieceDomain.Key,
+            is BoxPieceDomain.Boss,
+            null,
+            -> false
         }
 
     fun canMove(cell: BoxCellDomain): Boolean =
-        this[cell] != null && !isTin(cell) && !holds(cell = cell, wrap = BoxWrapDomain.KNOT)
+        this[cell] != null && !isFixed(cell) && !holds(cell = cell, wrap = BoxWrapDomain.KNOT)
+
+    /** Whether everything else falls past it. */
+    fun isFixed(cell: BoxCellDomain): Boolean = isTin(cell) || isBoss(cell)
+
+    fun isBoss(cell: BoxCellDomain): Boolean = this[cell] is BoxPieceDomain.Boss
 
     fun isTin(cell: BoxCellDomain): Boolean = this[cell] is BoxPieceDomain.Tin
 
@@ -46,7 +61,7 @@ data class BoxBoard(
 
     /** Keys as low as they can fall, which is where they leave the box. */
     fun keysAtTheBottom(): List<BoxCellDomain> = shape.cells
-        .filterNot(::isTin)
+        .filterNot(::isFixed)
         .groupBy { it.column }
         .values
         .map { column -> column.maxBy { it.row } }
@@ -72,10 +87,6 @@ data class BoxBoard(
     companion object {
         const val COLUMNS = 7
         const val ROWS = 8
-
-        val everyCell: List<BoxCellDomain> = List(COLUMNS * ROWS) { index ->
-            BoxCellDomain(column = index % COLUMNS, row = index / COLUMNS)
-        }
 
         fun index(cell: BoxCellDomain): Int = cell.row * COLUMNS + cell.column
     }

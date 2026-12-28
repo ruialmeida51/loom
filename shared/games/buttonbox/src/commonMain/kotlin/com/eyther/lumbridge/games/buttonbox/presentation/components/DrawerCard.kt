@@ -15,6 +15,7 @@ import com.eyther.lumbridge.core.presentation.components.LoomCard
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxGoalDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxSaveDomain
+import com.eyther.lumbridge.games.buttonbox.domain.model.ShopPieceDomain
 import com.eyther.lumbridge.games.buttonbox.domain.play.BoxDrawers
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
 import com.eyther.lumbridge.games.buttonbox.generated.resources.carry_on
@@ -22,7 +23,9 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.how_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.limited_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.open_drawer
+import com.eyther.lumbridge.games.buttonbox.generated.resources.shop_next
 import com.eyther.lumbridge.games.buttonbox.generated.resources.spools
+import com.eyther.lumbridge.games.buttonbox.presentation.text.nameText
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.sprites.PixelSheet
 import org.jetbrains.compose.resources.pluralStringResource
@@ -64,6 +67,13 @@ internal fun DrawerCard(save: BoxSaveDomain, sprites: PixelSheet, onDrawer: () -
         drawer.limit?.let { limit ->
             Text(
                 text = pluralStringResource(Res.plurals.limited_to, limit, limit),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        ShopPieceDomain.entries.getOrNull(save.shop.size)?.let { next ->
+            Text(
+                text = stringResource(Res.string.shop_next, stringResource(next.nameText)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
