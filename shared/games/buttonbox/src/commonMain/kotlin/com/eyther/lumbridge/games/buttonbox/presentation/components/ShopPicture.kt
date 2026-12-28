@@ -50,7 +50,7 @@ internal fun ShopPicture(
     val sprites = rememberPixelSheet(file = SHOP_SPRITES, read = Res::readBytes)
     val arrival = remember(arriving) { Animatable(if (arriving == null) 1f else 0f) }
     LaunchedEffect(arrival, sprites) {
-        if (sprites != null) {
+        if (sprites != null && arriving != null) {
             arrival.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(durationMillis = ARRIVE_MILLIS, delayMillis = WAIT_MILLIS),

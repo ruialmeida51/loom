@@ -50,12 +50,13 @@ A frame that is drawn costs battery, so a board only asks for the ones it needs.
 - `GameBoardUiTest` counts the frames. A new game with a board that can be still gets a test that it is.
 
 ## Difficulty (user: pure fun first, no ad thinking, a mix of brain-dead and challenging)
-- No fail, only slower: Quiet Colours, Sock Match.
+- No fail, only slower: Quiet Colours.
+- Calm, with a limit every third level that starts again at once: Button Box, Sock Match.
 - Easy to start, hard to master: The Cat Did It. Give jumps a few frames of grace before and after the edge.
 - Losable, never wasted: Up the Stairs (somebody sensible gets to the top a little under half the time, and every loss unlocks something), Dust Storm (something permanent after every night).
 - Sawtooth, not a ramp: push, breather, new toy. Introduce each new thing alone first.
 - Never: refilling lives, near-miss tricks, countdowns, spikes.
-- Difficulty numbers live in the game's tuning files; bots assert the ranges in tests.
+- Difficulty numbers live in the game's tuning files (one drawer of Button Box has its own in `BoxIdeas.kt`); bots assert the ranges in tests.
 
 ## One more (user, 23 Dec). Own names, cast and art; mechanics only.
-- Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives, no moves limit except optional challenge levels; endless mode.
+- Button Box: match three with swaps in Aunt Odile's sewing box. 4/5 in a row makes scissors (line), pincushion (area), golden thimble (colour); two specials combine. No lives; every third drawer has only so many swaps; endless mode.

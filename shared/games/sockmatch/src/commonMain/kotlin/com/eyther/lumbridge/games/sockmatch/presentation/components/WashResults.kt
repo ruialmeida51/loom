@@ -23,6 +23,7 @@ import com.eyther.lumbridge.games.sockmatch.generated.resources.done_4
 import com.eyther.lumbridge.games.sockmatch.generated.resources.done_5
 import com.eyther.lumbridge.games.sockmatch.generated.resources.done_chair
 import com.eyther.lumbridge.games.sockmatch.generated.resources.done_no_chair
+import com.eyther.lumbridge.games.sockmatch.generated.resources.done_short
 import com.eyther.lumbridge.games.sockmatch.generated.resources.enough
 import com.eyther.lumbridge.games.sockmatch.generated.resources.fact_buttons
 import com.eyther.lumbridge.games.sockmatch.generated.resources.fact_folds
@@ -56,10 +57,10 @@ internal fun WashResults(wash: WashDomain, onNext: () -> Unit, onLeave: () -> Un
     GameResults(
         modifier = Modifier.testTag("sock_results"),
         title = stringResource(Titles[wash.number % Titles.size]),
-        text = if (wash.fullLines == 0) {
-            stringResource(Res.string.done_no_chair)
-        } else {
-            pluralStringResource(Res.plurals.done_chair, wash.fullLines, wash.fullLines)
+        text = when {
+            wash.limited -> stringResource(Res.string.done_short)
+            wash.fullLines == 0 -> stringResource(Res.string.done_no_chair)
+            else -> pluralStringResource(Res.plurals.done_chair, wash.fullLines, wash.fullLines)
         },
         facts = listOf(
             GameFact(

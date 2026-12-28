@@ -89,6 +89,7 @@ object BoxDrawers {
     private fun BoxBoard.laidOut(map: BoxMapDomain, dealer: BoxDealer, dice: Dice): BoxBoard {
         fun lay(signs: String, piece: () -> BoxPieceDomain): Map<BoxCellDomain, BoxPieceDomain> =
             map.cells(signs).associateWith { piece() }
+        // A thimble is only ever earned.
         val tools = BoxToolDomain.entries.minus(BoxToolDomain.THIMBLE)
         val laid = lay(BoxMapDomain.TIN) { BoxPieceDomain.Tin(id = dealer.takeId(), lids = 1) } +
             lay(BoxMapDomain.DOUBLE_TIN) { BoxPieceDomain.Tin(id = dealer.takeId(), lids = 2) } +
@@ -117,6 +118,7 @@ object BoxDrawers {
             },
         )
     }
+
     private val BoxBossDomain.sign: String
         get() = when (this) {
             BoxBossDomain.GIANT_KNOT -> BoxMapDomain.GIANT_KNOT

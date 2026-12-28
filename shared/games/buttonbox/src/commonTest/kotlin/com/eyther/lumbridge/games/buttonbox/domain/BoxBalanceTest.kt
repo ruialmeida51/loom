@@ -54,7 +54,8 @@ class BoxBalanceTest {
         val rounds = List(DRAWERS) { index ->
             BoxBot.play(BoxDrawers.open(number = index + 1, luck = index), careful = false)
         }
-        println("careless: ${rounds.map { it.swaps }.sorted()} ${rounds.map { it.spools }.average()}")
+        val spools = rounds.map { it.spools }.average()
+        println("careless: ${rounds.map { it.swaps }.sorted()} $spools")
         assertTrue(rounds.all { it.finished })
     }
 

@@ -34,7 +34,7 @@ internal class SockWash(start: WashDomain) {
         val tied = wash.pile.filter { it.id == sock.tiedTo }
         wash = wash.copy(taken = wash.taken + 1)
         if (sock.rare == null) hang(listOf(sock) + tied) else keep(sock = sock, rare = sock.rare)
-        melt()
+        thawWhenStuck()
         return true
     }
 
@@ -65,7 +65,7 @@ internal class SockWash(start: WashDomain) {
             SockHelperDomain.DRUM_BALL -> finishSet(mostOf(paired))
             SockHelperDomain.TUMBLE -> tumble()
         }
-        melt()
+        thawWhenStuck()
         return true
     }
 
@@ -105,16 +105,17 @@ internal class SockWash(start: WashDomain) {
     }
 
     // With nothing else left to take, the ice gives in.
-    private fun melt() {
+    private fun thawWhenStuck() {
         if (wash.pile.none { it.ice > 0 } || wash.pile.any(wash::canTake)) return
         wash = wash.copy(pile = wash.pile.map { it.copy(ice = 0) })
         news += SockNewsDomain.Thawed
     }
 
-    private fun thaw() {
+    // Every fold warms the ones on top a little.
+    private fun thawALayer() {
         val pile = wash.pile.map { sock ->
-            val melts = sock.ice > 0 && sock.id !in wash.covered
-            if (melts) sock.copy(ice = sock.ice - 1) else sock
+            val warms = sock.ice > 0 && sock.id !in wash.covered
+            if (warms) sock.copy(ice = sock.ice - 1) else sock
         }
         if (pile == wash.pile) return
         wash = wash.copy(pile = pile)
@@ -151,7 +152,7 @@ internal class SockWash(start: WashDomain) {
         )
         if (wash.folds % SockTuning.FOLDS_PER_HELPER == 0) findHelper()
         wakeCat()
-        thaw()
+        thawALayer()
         if (wash.endless && wash.pile.size < SockTuning.ENDLESS_REFILLS_BELOW) load()
     }
 

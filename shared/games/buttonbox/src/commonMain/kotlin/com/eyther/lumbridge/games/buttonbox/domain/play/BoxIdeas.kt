@@ -5,9 +5,14 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.BoxMapDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.ButtonKindDomain
 
 private const val FIRST_KINDS = 5
+
+// The first ones never come back.
+private const val EASY_DRAWERS = 5
+
+// What every time round adds: more of each kind, more swaps, and a tenth more hits for a boss.
 private const val HARDER_BY = 4
 private const val LONGER_BY = 2
-private const val HITS_GROW = 10
+private const val HITS_PER_MORE_HIT = 10
 
 /**
  * What one drawer is about. What the map holds is what has to go.
@@ -37,10 +42,10 @@ internal object BoxIdeas {
     fun at(number: Int): BoxIdea {
         val index = number - 1
         if (index < Drawn.size) return Drawn[index]
-        val again = index - BoxTuning.CYCLE
-        val length = Drawn.size - BoxTuning.CYCLE
+        val again = index - EASY_DRAWERS
+        val length = Drawn.size - EASY_DRAWERS
         val round = again / length
-        val idea = Drawn[BoxTuning.CYCLE + again % length]
+        val idea = Drawn[EASY_DRAWERS + again % length]
         return idea.copy(
             map = if (round % 2 == 1) idea.map.mirrored() else idea.map,
             kinds = if (round > 1) {
@@ -48,7 +53,7 @@ internal object BoxIdeas {
             } else {
                 idea.kinds
             },
-            hits = idea.hits + round * idea.hits / HITS_GROW,
+            hits = idea.hits + round * idea.hits / HITS_PER_MORE_HIT,
             collect = idea.collect.coerceAtLeast(1),
             each = (idea.each + round * HARDER_BY).coerceAtMost(BoxTuning.MOST_OF_A_KIND),
             par = idea.par + round * LONGER_BY,

@@ -17,8 +17,8 @@ private const val WIDE_ROWS = 7
 private const val PART_OF_SPOTS_USED = 0.62f
 private const val NUDGE = 7f
 private const val MOST_TURN = 23f
-private const val CAT_ACROSS = 75f
-private const val CAT_DOWN = 100f
+private const val NEAR_MIDDLE_ACROSS = 75f
+private const val NEAR_MIDDLE_DOWN = 100f
 
 /** Tips more washing onto the pile: always whole sets of three, dropped in layers. */
 internal class WashLoader(private val dice: Dice) {
@@ -93,10 +93,11 @@ internal class WashLoader(private val dice: Dice) {
         if (wash.rare == null || wash.loads > 0) return pile
         val rare = SockDomain(
             id = wash.nextId + pile.size,
+            // It has no pair, so its pattern never counts.
             kind = SockKindDomain.STRIPES,
             gold = false,
-            x = MIDDLE_X + dice.between(from = -CAT_ACROSS, to = CAT_ACROSS),
-            y = MIDDLE_Y + dice.between(from = -CAT_DOWN, to = CAT_DOWN),
+            x = MIDDLE_X + dice.between(from = -NEAR_MIDDLE_ACROSS, to = NEAR_MIDDLE_ACROSS),
+            y = MIDDLE_Y + dice.between(from = -NEAR_MIDDLE_DOWN, to = NEAR_MIDDLE_DOWN),
             layer = -1,
             turn = dice.between(from = -MOST_TURN, to = MOST_TURN),
             rare = wash.rare,
@@ -121,8 +122,8 @@ internal class WashLoader(private val dice: Dice) {
         val likesIt = wash.endless || wash.number >= SockTuning.CAT_FROM_WASH
         if (!likesIt || wash.loads % SockTuning.CAT_EVERY_LOADS != 0) return null
         return SleepingCatDomain(
-            x = MIDDLE_X + dice.between(from = -CAT_ACROSS, to = CAT_ACROSS),
-            y = MIDDLE_Y + dice.between(from = -CAT_DOWN, to = CAT_DOWN),
+            x = MIDDLE_X + dice.between(from = -NEAR_MIDDLE_ACROSS, to = NEAR_MIDDLE_ACROSS),
+            y = MIDDLE_Y + dice.between(from = -NEAR_MIDDLE_DOWN, to = NEAR_MIDDLE_DOWN),
             foldsLeft = SockTuning.CAT_STAYS_FOLDS,
         )
     }

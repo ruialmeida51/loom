@@ -3,8 +3,8 @@ package com.eyther.lumbridge.games.buttonbox.data.local.model
 import kotlinx.serialization.Serializable
 
 /**
- * A piece is a word: a button's kind with its knot or moth after a slash, a tool, a key, or a tin
- * with its lids.
+ * A piece is a word: a button's kind with its knot or moth after a slash, a tool, a key, a tin
+ * with its lids, or a boss with the part of it that lies here.
  *
  * @param edition of the drawers it was opened from. Their layouts change between editions.
  */

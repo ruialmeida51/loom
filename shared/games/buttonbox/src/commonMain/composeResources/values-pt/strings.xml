@@ -15,13 +15,41 @@
     <string name="show_move">Mostrar uma jogada</string>
     <string name="play_for_me">Fazer uma boa jogada</string>
     <string name="goal_collect">Faltam %1$d %2$s</string>
-    <string name="goal_unpick">Faltam %1$d remendos</string>
-    <string name="goal_untie">Faltam %1$d nós</string>
-    <string name="goal_moths">Faltam %1$d traças</string>
-    <string name="goal_tins">Faltam %1$d latas</string>
-    <string name="goal_giant_knot">%1$d golpes para desfazer o nó gigante</string>
-    <string name="goal_moth_queen">%1$d golpes para afugentar a rainha das traças</string>
-    <string name="goal_keys">Faltam %1$d chaves para descer</string>
+    <plurals name="goal_unpick">
+        <item quantity="one">Falta %1$d remendo</item>
+        <item quantity="many">Faltam %1$d remendos</item>
+        <item quantity="other">Faltam %1$d remendos</item>
+    </plurals>
+    <plurals name="goal_untie">
+        <item quantity="one">Falta %1$d nó</item>
+        <item quantity="many">Faltam %1$d nós</item>
+        <item quantity="other">Faltam %1$d nós</item>
+    </plurals>
+    <plurals name="goal_moths">
+        <item quantity="one">Falta %1$d traça</item>
+        <item quantity="many">Faltam %1$d traças</item>
+        <item quantity="other">Faltam %1$d traças</item>
+    </plurals>
+    <plurals name="goal_tins">
+        <item quantity="one">Falta %1$d lata</item>
+        <item quantity="many">Faltam %1$d latas</item>
+        <item quantity="other">Faltam %1$d latas</item>
+    </plurals>
+    <plurals name="goal_giant_knot">
+        <item quantity="one">%1$d golpe para desfazer o nó gigante</item>
+        <item quantity="many">%1$d golpes para desfazer o nó gigante</item>
+        <item quantity="other">%1$d golpes para desfazer o nó gigante</item>
+    </plurals>
+    <plurals name="goal_moth_queen">
+        <item quantity="one">%1$d golpe para afugentar a rainha das traças</item>
+        <item quantity="many">%1$d golpes para afugentar a rainha das traças</item>
+        <item quantity="other">%1$d golpes para afugentar a rainha das traças</item>
+    </plurals>
+    <plurals name="goal_keys">
+        <item quantity="one">Falta %1$d chave para descer</item>
+        <item quantity="many">Faltam %1$d chaves para descer</item>
+        <item quantity="other">Faltam %1$d chaves para descer</item>
+    </plurals>
     <string name="kind_coral">botões redondos vermelhos</string>
     <string name="kind_mustard">botões quadrados amarelos</string>
     <string name="kind_sky">estrelas azuis</string>
@@ -128,10 +156,12 @@
     </plurals>
     <plurals name="swaps_left">
         <item quantity="one">Resta %1$d troca</item>
+        <item quantity="many">Restam %1$d trocas</item>
         <item quantity="other">Restam %1$d trocas</item>
     </plurals>
     <plurals name="limited_to">
         <item quantity="one">%1$d troca para esta</item>
+        <item quantity="many">%1$d trocas para esta</item>
         <item quantity="other">%1$d trocas para esta</item>
     </plurals>
     <plurals name="done_text">

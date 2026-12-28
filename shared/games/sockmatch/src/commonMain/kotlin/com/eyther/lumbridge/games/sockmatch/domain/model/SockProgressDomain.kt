@@ -22,7 +22,6 @@ data class SockProgressDomain(
 ) {
     val endlessOpen: Boolean get() = nextWash > SockTuning.ENDLESS_OPENS_AFTER
 
-
     fun isNamed(kind: SockKindDomain): Boolean =
         (drawer[kind] ?: 0) >= SockTuning.FOLDS_FOR_A_NAME
 }

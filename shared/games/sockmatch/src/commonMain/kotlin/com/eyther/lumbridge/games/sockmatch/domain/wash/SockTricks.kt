@@ -14,37 +14,37 @@ private const val TIED_DOWN = 20f
 internal class SockTricks(private val dice: Dice) {
 
     fun play(wash: WashDomain, pile: List<SockDomain>): List<SockDomain> {
-        val tricks = tricks(wash)
-        val fresh = !wash.endless && tricks.any { it.from == wash.number }
-        val chance = if (fresh) SockTuning.NEW_TRICK_CHANCE else SockTuning.TRICK_CHANCE
+        val new = if (wash.endless) null else SockTrickDomain.newIn(wash.number)
+        val tricks = new?.let(::listOf) ?: known(wash)
+        val chance = if (new == null) SockTuning.TRICK_CHANCE else SockTuning.NEW_TRICK_CHANCE
         return tricks.fold(pile) { before, trick ->
-            if (trick == SockTrickDomain.TIED) {
-                tie(pile = before, chance = chance)
-            } else {
-                before.map { sock ->
-                    if (!sock.isPlain || !dice.chance(chance)) sock else sock.with(trick)
-                }
+            when (trick) {
+                SockTrickDomain.TIED -> tie(pile = before, chance = chance)
+                SockTrickDomain.INSIDE_OUT ->
+                    before.change(chance) { sock -> sock.copy(insideOut = true) }
+                SockTrickDomain.FROZEN ->
+                    before.change(chance) { sock -> sock.copy(ice = SockTuning.ICE_FOLDS) }
+                SockTrickDomain.SHY -> before.change(chance) { sock -> sock.copy(shy = true) }
             }
         }
     }
 
-    private fun tricks(wash: WashDomain): List<SockTrickDomain> {
-        val all = SockTrickDomain.entries
-        if (wash.endless) {
-            val known = all.take(1 + wash.loads / SockTuning.ENDLESS_LOADS_PER_TRICK)
-            return dice.shuffle(known).take(SockTuning.MOST_TRICKS)
-        }
-        val first = all.filter { it.from == wash.number }
-        return first.ifEmpty {
-            dice.shuffle(all.filter { it.from < wash.number }).take(SockTuning.MOST_TRICKS)
-        }
+    private fun List<SockDomain>.change(
+        chance: Float,
+        change: (sock: SockDomain) -> SockDomain,
+    ): List<SockDomain> = map { sock ->
+        if (sock.isPlain && dice.chance(chance)) change(sock) else sock
     }
 
-    private fun SockDomain.with(trick: SockTrickDomain): SockDomain = when (trick) {
-        SockTrickDomain.INSIDE_OUT -> copy(insideOut = true)
-        SockTrickDomain.FROZEN -> copy(ice = SockTuning.ICE_FOLDS)
-        SockTrickDomain.SHY -> copy(shy = true)
-        SockTrickDomain.TIED -> this
+    // Some of those that came before.
+    private fun known(wash: WashDomain): List<SockTrickDomain> {
+        val all = SockTrickDomain.entries
+        val known = if (wash.endless) {
+            all.take(1 + wash.loads / SockTuning.ENDLESS_LOADS_PER_TRICK)
+        } else {
+            all.filter { it.from < wash.number }
+        }
+        return dice.shuffle(known).take(SockTuning.MOST_TRICKS)
     }
 
     // Two beside each other, so that both can lie free at once.

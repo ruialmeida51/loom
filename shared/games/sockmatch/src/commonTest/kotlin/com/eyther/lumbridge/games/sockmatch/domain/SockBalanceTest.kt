@@ -10,7 +10,9 @@ class SockBalanceTest {
 
     @Test
     fun everyWashFinishesHoweverYouTap() {
-        val washes = List(200) { index -> newWash(number = NoLimit[index % NoLimit.size], seed = index) }
+        val washes = List(200) { index ->
+            newWash(number = NoLimit[index % NoLimit.size], seed = index)
+        }
         val bots = washes.map { wash -> SockBot(wash = wash, careful = false) }
 
         bots.forEach { it.play(taps = 400) }
