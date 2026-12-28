@@ -9,7 +9,7 @@ import androidx.compose.runtime.compositionLocalOf
  * @param heard whether anything can be heard, a noise or the music.
  */
 @Immutable
-data class SoundSettings(val heard: Boolean = true, val onOpened: () -> Unit = {})
+data class SoundSettings(val heard: Boolean = true, val onOpen: () -> Unit = {})
 
-// Games is around every game and says what it is.
+// The Games host around every game provides it.
 val LocalSoundSettings = compositionLocalOf { SoundSettings() }

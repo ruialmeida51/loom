@@ -38,7 +38,7 @@ internal class LoopPlayback(private val mixer: LoopMixer) {
             val heard = ShortArray(CHUNK)
             track.play()
             while (!stopped) {
-                mixer.fill(heard = heard, volume = volume, highest = highest)
+                mixer.fill(output = heard, volume = volume, highest = highest)
                 // Waits until there is room. A loudspeaker that is gone says so with an error.
                 if (track.write(heard, 0, heard.size) < 0) break
             }

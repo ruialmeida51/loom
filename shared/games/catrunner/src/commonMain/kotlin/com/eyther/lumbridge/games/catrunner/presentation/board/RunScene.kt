@@ -31,7 +31,7 @@ private const val OPENS_IN = 0.25f
 private const val DUST_EVERY = 0.05f
 private const val PURRS = 0.4f
 private const val COINS_A_SECOND = 14
-private const val RUNS = 0.45f
+private const val RUNS = 0.4f
 private const val FISH_TO_A_NOTE = 12
 
 private val WipeColour = Color(0xFF1D1535)
@@ -80,7 +80,7 @@ internal class RunScene(
     private var from: Offset? = null
 
     // A board that is made again goes on where the run is, and so does what it looks at.
-    private var isChased = run.cat.x in run.level.chase
+    private var isChaseAnnounced = isInChase()
 
     init {
         camera.jumpTo(run)
@@ -102,8 +102,8 @@ internal class RunScene(
         val before = secondsAtHome()
         for (news in onAdvance(seconds)) hear(news)
         tellTale(from = before, to = secondsAtHome())
-        if (!isChased && run.cat.x in run.level.chase) beginChase()
-        music.feel(if (isInChase()) 1f else RUNS)
+        if (!isChaseAnnounced && isInChase()) beginChase()
+        music.changeIntensity(if (isInChase()) 1f else RUNS)
         leaveDust(seconds)
         cat.onFrame(seconds)
         camera.follow(run = run, seconds = seconds)
@@ -155,7 +155,7 @@ internal class RunScene(
         }
         if (news == EscapeNewsDomain.StartedAgain) {
             opens = 1f
-            isChased = false
+            isChaseAnnounced = false
         }
         sounds.hear(news = news, trail = trail)
         effects.show(news = news, seconds = seconds)
@@ -164,7 +164,7 @@ internal class RunScene(
     private fun isInChase() = run.cat.x in run.level.chase && !run.isOver
 
     private fun beginChase() {
-        isChased = true
+        isChaseAnnounced = true
         sounds.play(GameSoundDomain.ROAR)
         val lines = shouts().chases
         effects.shout(lines[(run.level.number - 1) % lines.size])

@@ -9,9 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
 abstract class GamesHostViewModelContract : LoomViewModel() {
     abstract val state: StateFlow<GamesHostState>
 
+    /** The volumes are shown over any game, and it stands still under them. */
+    abstract fun onVolumesVisibilityChanged(visible: Boolean)
+
     abstract fun onVolumesChanged(volumes: GameVolumesDomain)
 
-    /** @param tune nothing stops the music. */
+    /** @param tune null stops the music. */
     abstract fun onTuneChanged(tune: GameTuneDomain?)
 
     /** @param intensity of the music, from 0, calm, to 1. */

@@ -16,6 +16,10 @@ private const val PER_SECOND = 22_050
 private const val PER_SECOND_AT = 24
 private const val CHANNELS_AT = 22
 
+// In the part of an m4a file that says how long it is.
+private const val MUSIC_PER_SECOND_AT = 16
+private const val MUSIC_LENGTH_AT = 20
+
 class GameFilesTest {
 
     @Test
@@ -50,10 +54,10 @@ class GameFilesTest {
         for (music in GameMusicDomain.entries) {
             val file = Res.readBytes("files/music/${music.name.lowercase()}.m4a")
             val header = file.indexOf(word = "mdhd")
-            val more = file.bigNumber(at = header + 20) - MusicLoop.lengthOf(music)
+            val extra = file.bigNumber(at = header + MUSIC_LENGTH_AT) - MusicLoop.lengthOf(music)
 
-            assertEquals(MusicLoop.PER_SECOND, file.bigNumber(at = header + 16), "$music")
-            assertTrue(more in MusicLoop.PER_SECOND / 2..MusicLoop.PER_SECOND, "$music: $more")
+            assertEquals(MusicLoop.PER_SECOND, file.bigNumber(at = header + MUSIC_PER_SECOND_AT), "$music")
+            assertTrue(extra in MusicLoop.PER_SECOND / 2..MusicLoop.PER_SECOND, "$music: $extra")
         }
     }
 

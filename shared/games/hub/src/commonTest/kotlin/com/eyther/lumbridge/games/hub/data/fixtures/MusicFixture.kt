@@ -8,7 +8,7 @@ class MusicFixture : GameMusicDataSource {
 
     override fun play(tune: GameTuneDomain?) = Unit
 
-    override fun feel(intensity: Float) = Unit
+    override fun changeIntensity(intensity: Float) = Unit
 
     override fun hush() = Unit
 }

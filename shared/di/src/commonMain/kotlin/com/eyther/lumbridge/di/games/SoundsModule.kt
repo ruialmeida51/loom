@@ -8,7 +8,7 @@ import com.eyther.lumbridge.games.common.domain.datasource.GameSaveDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameSoundsDataSource
 import com.eyther.lumbridge.games.common.domain.datasource.GameVolumesDataSource
 import com.eyther.lumbridge.games.common.domain.usecase.ChangeGameVolumesUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.FeelMusicUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeMusicIntensityUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetGameVolumesStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
@@ -70,10 +70,10 @@ class SoundsModule {
         )
 
     @Single
-    fun provideFeelMusicUseCase(
+    fun provideChangeMusicIntensityUseCase(
         gameMusicDataSource: GameMusicDataSource,
-    ): FeelMusicUseCase =
-        FeelMusicUseCase(
+    ): ChangeMusicIntensityUseCase =
+        ChangeMusicIntensityUseCase(
             gameMusicDataSource = gameMusicDataSource,
         )
 

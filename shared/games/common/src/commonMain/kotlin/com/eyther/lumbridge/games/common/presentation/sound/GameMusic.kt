@@ -21,8 +21,12 @@ class GameMusic(
     private var owner: Any? = null
     private var step = stepOf(EASY_INTENSITY)
 
-    /** @param intensity from 0, calm and muffled, to 1. A board may ask on every frame. */
-    fun feel(intensity: Float) {
+    /**
+     * A board may ask on every frame, because only a new fifth is passed on.
+     *
+     * @param intensity from 0, calm and muffled, to 1. It is rounded to a fifth.
+     */
+    fun changeIntensity(intensity: Float) {
         val next = stepOf(intensity)
         if (next == step) return
         step = next
@@ -39,7 +43,7 @@ class GameMusic(
         if (this.owner != owner) return
         this.owner = null
         onTune(null)
-        feel(EASY_INTENSITY)
+        changeIntensity(EASY_INTENSITY)
     }
 
     private fun stepOf(intensity: Float) = (intensity.coerceIn(0f, 1f) * STEPS).roundToInt()
@@ -61,5 +65,5 @@ fun GameTune(music: GameMusicDomain, pace: Float = 1f, intensity: Float? = null)
         gameMusic.take(owner = owner, tune = GameTuneDomain(music = music, pace = pace))
         onDispose { gameMusic.leave(owner) }
     }
-    LaunchedEffect(gameMusic, intensity) { intensity?.let(gameMusic::feel) }
+    LaunchedEffect(gameMusic, intensity) { intensity?.let(gameMusic::changeIntensity) }
 }

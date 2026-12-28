@@ -1,11 +1,10 @@
-package com.eyther.lumbridge.games.hub.presentation.components
+package com.eyther.lumbridge.games.hub.presentation.components.bottomsheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -17,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.eyther.lumbridge.core.presentation.components.GroupedSurface
 import com.eyther.lumbridge.core.presentation.components.IconTile
+import com.eyther.lumbridge.core.presentation.components.LoomDivider
 import com.eyther.lumbridge.core.presentation.components.SwitchRow
 import com.eyther.lumbridge.core.presentation.components.TitledGroup
 import com.eyther.lumbridge.core.presentation.components.bottomsheet.FormBottomSheet
@@ -47,7 +47,7 @@ internal fun SoundBottomSheet(
             checked = volumes.on,
             onCheckedChange = { on -> onChanged(volumes.copy(on = on)) },
         )
-        HorizontalDivider()
+        LoomDivider()
         VolumeRow(
             modifier = Modifier.testTag("music_volume"),
             title = stringResource(Res.string.music_volume),
@@ -56,7 +56,7 @@ internal fun SoundBottomSheet(
             enabled = volumes.on,
             onVolume = { volume -> onChanged(volumes.copy(music = volume)) },
         )
-        HorizontalDivider()
+        LoomDivider()
         VolumeRow(
             modifier = Modifier.testTag("effects_volume"),
             title = stringResource(Res.string.effects_volume),

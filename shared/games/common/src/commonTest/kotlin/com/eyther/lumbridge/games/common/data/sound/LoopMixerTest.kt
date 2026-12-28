@@ -63,5 +63,5 @@ class LoopMixerTest {
     )
 
     private fun LoopMixer.hear(size: Int, highest: Float = EVERYTHING): ShortArray =
-        ShortArray(size).also { fill(heard = it, volume = 1f, highest = highest) }
+        ShortArray(size).also { fill(output = it, volume = 1f, highest = highest) }
 }

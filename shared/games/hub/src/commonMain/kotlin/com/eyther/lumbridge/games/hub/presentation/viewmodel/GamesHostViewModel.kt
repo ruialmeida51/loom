@@ -8,7 +8,7 @@ import com.eyther.lumbridge.games.common.domain.sound.GameSoundDomain
 import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
 import com.eyther.lumbridge.games.common.domain.sound.GameVolumesDomain
 import com.eyther.lumbridge.games.common.domain.usecase.ChangeGameVolumesUseCase
-import com.eyther.lumbridge.games.common.domain.usecase.FeelMusicUseCase
+import com.eyther.lumbridge.games.common.domain.usecase.ChangeMusicIntensityUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.GetGameVolumesStreamUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlayMusicUseCase
 import com.eyther.lumbridge.games.common.domain.usecase.PlaySoundUseCase
@@ -19,6 +19,7 @@ import com.eyther.lumbridge.games.hub.presentation.viewmodel.contracts.GamesHost
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 
 private const val TAG = "GamesHostViewModel"
 
@@ -31,7 +32,7 @@ class GamesHostViewModel(
     private val changeGameVolumesUseCase: ChangeGameVolumesUseCase,
     private val playSoundUseCase: PlaySoundUseCase,
     private val playMusicUseCase: PlayMusicUseCase,
-    private val feelMusicUseCase: FeelMusicUseCase,
+    private val changeMusicIntensityUseCase: ChangeMusicIntensityUseCase,
     private val runSoundsUseCase: RunSoundsUseCase,
     private val sendBestsUseCase: SendBestsUseCase,
     private val logManager: LogManager,
@@ -54,6 +55,16 @@ class GamesHostViewModel(
         launch { runSoundsUseCase() }
     }
 
+    override fun onVolumesVisibilityChanged(visible: Boolean) {
+        logManager.debug(TAG, "📝 onVolumesVisibilityChanged($visible)")
+
+        mutableState.update { oldState ->
+            oldState.copy(
+                showVolumes = visible,
+            )
+        }
+    }
+
     override fun onVolumesChanged(volumes: GameVolumesDomain) {
         logManager.debug(TAG, "📝 onVolumesChanged($volumes)")
 
@@ -69,7 +80,7 @@ class GamesHostViewModel(
     override fun onIntensityChanged(intensity: Float) {
         logManager.debug(TAG, "📝 onIntensityChanged($intensity)")
 
-        feelMusicUseCase(intensity = intensity)
+        changeMusicIntensityUseCase(intensity = intensity)
     }
 
     override fun play(sound: GameSoundDomain, step: Int, volume: Float) =

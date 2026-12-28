@@ -21,6 +21,7 @@ import com.eyther.lumbridge.games.catrunner.presentation.board.RunScene
 import com.eyther.lumbridge.games.catrunner.presentation.board.rememberPlaceSheet
 import com.eyther.lumbridge.games.catrunner.presentation.text.runShouts
 import com.eyther.lumbridge.games.common.domain.sound.GameMusicDomain
+import com.eyther.lumbridge.games.common.domain.sound.GameTuneDomain
 import com.eyther.lumbridge.games.common.presentation.board.BoardMargins
 import com.eyther.lumbridge.games.common.presentation.board.GameBoard
 import com.eyther.lumbridge.games.common.presentation.board.PlayArea
@@ -34,17 +35,13 @@ import org.jetbrains.compose.resources.stringResource
 private val BoardArea = PlayArea(top = 62f, bottom = 772f)
 
 // Two tunes for five places, so each has a speed of its own.
-private val PlaceDomain.music: GameMusicDomain
+private val PlaceDomain.tune: GameTuneDomain
     get() = when (this) {
-        PlaceDomain.ROOFTOPS, PlaceDomain.HARBOUR, PlaceDomain.SNOW -> GameMusicDomain.MIDNIGHT
-        PlaceDomain.GARDENS, PlaceDomain.MARKET -> GameMusicDomain.FREEWAY
-    }
-
-private val PlaceDomain.pace: Float
-    get() = when (this) {
-        PlaceDomain.ROOFTOPS, PlaceDomain.GARDENS -> 1f
-        PlaceDomain.MARKET, PlaceDomain.HARBOUR -> 1.06f
-        PlaceDomain.SNOW -> 0.94f
+        PlaceDomain.ROOFTOPS -> GameTuneDomain(music = GameMusicDomain.MIDNIGHT)
+        PlaceDomain.GARDENS -> GameTuneDomain(music = GameMusicDomain.FREEWAY)
+        PlaceDomain.MARKET -> GameTuneDomain(music = GameMusicDomain.FREEWAY, pace = 1.06f)
+        PlaceDomain.HARBOUR -> GameTuneDomain(music = GameMusicDomain.MIDNIGHT, pace = 1.06f)
+        PlaceDomain.SNOW -> GameTuneDomain(music = GameMusicDomain.MIDNIGHT, pace = 0.94f)
     }
 
 /** The roofs, and a cat on them. */

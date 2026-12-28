@@ -23,7 +23,14 @@ class LocalGameVolumesDataSourceTest {
         assertEquals(0f, loaded().music)
         assertEquals(GameVolumesDomain().effects, loaded().effects)
 
-        // One tap turned both off, and one brings both back.
+        // Somebody then silenced the rest inside a game. One tap brings back only the effects.
+        saves.saved["sound"] = "muted"
+        assertEquals(GameVolumesDomain(on = false, music = 0f), loaded())
+    }
+
+    @Test
+    fun aGameThatWasSilencedInOneTapComesBackInOne() = runTest {
+        saves.saved["music"] = "muted"
         saves.saved["sound"] = "muted"
         assertEquals(GameVolumesDomain(on = false), loaded())
     }
