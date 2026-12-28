@@ -18,7 +18,9 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_mustard
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_plum
 import com.eyther.lumbridge.games.buttonbox.generated.resources.boo_sky
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_collect
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_keys
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_moths
+import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_tins
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_unpick
 import com.eyther.lumbridge.games.buttonbox.generated.resources.goal_untie
 import com.eyther.lumbridge.games.buttonbox.generated.resources.kind_coral
@@ -48,6 +50,8 @@ internal fun BoxGoalDomain.text(left: Int, theme: BoxThemeDomain): String = when
         stringResource(Res.string.goal_collect, left, stringResource(kind.nameText(theme)))
     is BoxGoalDomain.Unpick -> stringResource(Res.string.goal_unpick, left)
     is BoxGoalDomain.Untie -> stringResource(Res.string.goal_untie, left)
+    is BoxGoalDomain.OpenTins -> stringResource(Res.string.goal_tins, left)
+    is BoxGoalDomain.BringDown -> stringResource(Res.string.goal_keys, left)
     is BoxGoalDomain.CatchMoths -> stringResource(Res.string.goal_moths, left)
 }
 

@@ -8,6 +8,10 @@ import com.eyther.lumbridge.games.buttonbox.domain.model.KeepsakeDomain
 internal const val KNOT = "knot"
 internal const val MOTH = "moth"
 internal const val PATCH = "patch"
+internal const val DOUBLE_PATCH = "patch_double"
+internal const val TIN = "tin"
+internal const val DOUBLE_TIN = "tin_double"
+internal const val KEY = "key"
 
 // What stands on the shelf under the drawer.
 internal val ShelfSprites = listOf(

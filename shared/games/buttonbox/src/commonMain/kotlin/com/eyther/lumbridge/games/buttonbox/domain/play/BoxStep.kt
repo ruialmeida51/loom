@@ -33,9 +33,15 @@ sealed interface BoxStep {
         val chain: Int,
     ) : BoxStep
 
+    /** Keys reached the bottom and left the box. */
+    data class KeysOut(
+        override val round: BoxRoundDomain,
+        val cells: List<BoxCellDomain>,
+    ) : BoxStep
+
     data class Fell(override val round: BoxRoundDomain) : BoxStep
 
-    /** The moths hopped, or a knot that was missing is back. */
+    /** The moths hopped, or a knot or a key that was missing is there. */
     data class Fluttered(override val round: BoxRoundDomain) : BoxStep
 
     /** A jar is full, and a tool is the present for it. */

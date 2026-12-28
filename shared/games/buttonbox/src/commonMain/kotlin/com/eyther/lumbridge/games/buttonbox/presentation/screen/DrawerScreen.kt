@@ -36,6 +36,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.shout_third
 import com.eyther.lumbridge.games.buttonbox.presentation.board.BoxScene
 import com.eyther.lumbridge.games.buttonbox.presentation.components.BoxStatus
 import com.eyther.lumbridge.games.buttonbox.presentation.components.DoneCard
+import com.eyther.lumbridge.games.buttonbox.presentation.components.RanOutCard
 import com.eyther.lumbridge.games.buttonbox.presentation.components.rememberBoxSprites
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxHostViewModelContract
 import com.eyther.lumbridge.games.buttonbox.presentation.viewmodel.contracts.ButtonBoxState
@@ -65,6 +66,7 @@ fun DrawerScreen(
         onShown = viewModel::show,
         onNext = viewModel::onNextDrawer,
         onAgain = viewModel::onSameDrawer,
+        onTryAgain = viewModel::onTryAgain,
         onLeave = onLeave,
     )
 }
@@ -82,6 +84,7 @@ private fun DrawerInnerScreen(
     onShown: (round: BoxRoundDomain, resting: Boolean) -> Unit,
     onNext: () -> Unit,
     onAgain: () -> Unit,
+    onTryAgain: () -> Unit,
     onLeave: () -> Unit,
 ) {
     val round = state.round
@@ -128,16 +131,18 @@ private fun DrawerInnerScreen(
             round = round,
             best = state.save?.best ?: 0,
             sprites = sprites,
-            onHint = if (state.done == null) scene::showHint else null,
+            onHint = if (state.done == null && !state.ranOut) scene::showHint else null,
             onLeave = onLeave,
         )
+        val card = Modifier
+            .align(Alignment.BottomCenter)
+            .widthIn(max = MaxWidth)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(LoomSpacing.medium)
+        if (state.ranOut) RanOutCard(modifier = card, onTryAgain = onTryAgain)
         state.done?.let { done ->
             DoneCard(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .widthIn(max = MaxWidth)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(LoomSpacing.medium),
+                modifier = card,
                 done = done,
                 sprites = sprites,
                 onNext = onNext,

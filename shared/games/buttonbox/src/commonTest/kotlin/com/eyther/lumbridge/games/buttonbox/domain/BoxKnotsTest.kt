@@ -14,6 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+private const val KNOT_DRAWER = 6
+
 class BoxKnotsTest {
     @Test
     fun aBoardThatHasToBeDealtAgainKeepsItsKnotsAndMoths() {
@@ -37,13 +39,13 @@ class BoxKnotsTest {
 
     @Test
     fun aDrawerKeptWithoutItsKnotsCanStillBeFinished() {
-        val opened = BoxDrawers.open(number = BoxTuning.KNOT_DRAWER, luck = 1)
+        val opened = BoxDrawers.open(number = KNOT_DRAWER, luck = 1)
         val stuck = opened.copy(board = opened.board.wrappedWhere { null })
         assertEquals(0, stuck.board.wraps(BoxWrapDomain.KNOT))
 
         val next = BoxBot.play(stuck, careful = false, swaps = 1)
 
-        assertEquals(next.left.single(), next.board.wraps(BoxWrapDomain.KNOT))
+        assertEquals(next.left.first(), next.board.wraps(BoxWrapDomain.KNOT))
         assertTrue(BoxBot.play(next, careful = false).finished)
     }
 

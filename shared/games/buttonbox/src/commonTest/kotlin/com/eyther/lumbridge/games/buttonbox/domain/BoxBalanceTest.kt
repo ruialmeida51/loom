@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 
 private const val DRAWERS = 40
 private const val EVENINGS = 5
+private const val TRIES = 20
 
 class BoxBalanceTest {
     @Test
@@ -26,12 +27,26 @@ class BoxBalanceTest {
             spools += rounds.sumOf { it.spools }
             together += rounds.size
             ratios += rounds.map { it.swaps / checkNotNull(it.drawer).par.toFloat() }
-            println("$number ${rounds.map { it.swaps }.sorted()} ${rounds.first().drawer}")
+            println("$number par ${rounds.first().drawer?.par} ${rounds.map { it.swaps }.sorted()}")
         }
         val each = spools / together.toFloat()
         ratios.sort()
         println("careful: $each spools each, ${ratios[ratios.size / 2]} ${ratios.last()}")
         assertTrue(each in 2.3f..2.95f, "Careful play earns $each spools")
+    }
+
+    @Test
+    fun aLimitedDrawerIsWonMoreOftenThanNotAndNotAlways() {
+        val limited = (1..DRAWERS).filter { BoxTuning.isLimited(it) }
+        val won = limited.map { number ->
+            val limit = checkNotNull(BoxDrawers.drawer(number).limit)
+            List(TRIES) { luck ->
+                BoxBot.play(BoxDrawers.open(number, luck = luck), careful = true, swaps = limit)
+            }.count { it.finished } / TRIES.toFloat()
+        }
+        println("limited: ${limited.zip(won)}")
+        assertTrue(won.all { it >= 0.35f }, "Too tight: ${limited.zip(won)}")
+        assertTrue(won.average() in 0.45..0.75, "Won ${won.average()}")
     }
 
     @Test

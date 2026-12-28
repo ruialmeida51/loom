@@ -1,6 +1,7 @@
 package com.eyther.lumbridge.games.buttonbox.presentation.board
 
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxCellDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxPieceDomain
@@ -30,6 +31,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         is BoxStep.Swapped -> 0.15f
         is BoxStep.Refused -> 0.26f
         is BoxStep.Cleared -> if (step.blasts.isEmpty()) 0.2f else 0.42f
+        is BoxStep.KeysOut -> 0.35f
         is BoxStep.Fell -> sqrt(2 * longestFall() / GRAVITY) + LANDING
         is BoxStep.Fluttered -> 0.2f
         is BoxStep.JarFilled -> 0.5f
@@ -42,6 +44,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
             is BoxStep.Swapped -> sliding(ease(part))
             is BoxStep.Refused -> leaning(step = step, by = LEAN * sin(part * PI.toFloat()))
             is BoxStep.Cleared -> clearing(step = step, part = part)
+            is BoxStep.KeysOut -> leaving(step = step, part = part)
             is BoxStep.Fell -> falling(passed)
             is BoxStep.Fluttered -> resting(if (part < HALF) before else after)
             is BoxStep.JarFilled -> appearing(at = step.at, part = part)
@@ -91,7 +94,7 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         }
         val old = before.shape.cells.mapNotNull { cell ->
             val piece = before[cell] ?: return@mapNotNull null
-            val stays = cell !in step.cells || after[cell]?.id == piece.id
+            val stays = after[cell]?.id == piece.id
             PlacedPiece(
                 piece = if (stays) after[cell] ?: piece else piece,
                 at = BoxPlaces.middle(cell),
@@ -101,6 +104,14 @@ internal class BoxMotion(private val before: BoxBoard, private val step: BoxStep
         }
         return old + made
     }
+
+    // Down through the bottom of the box.
+    private fun leaving(step: BoxStep.KeysOut, part: Float): List<PlacedPiece> =
+        resting(before).map { placed ->
+            val leaves = step.cells.any { cell -> before[cell] == placed.piece }
+            val down = if (leaves) part * part * BoxPlaces.TILE else 0f
+            placed.copy(at = placed.at + Offset(x = 0f, y = down))
+        }
 
     private fun falling(passed: Float): List<PlacedPiece> = eachAfter { cell, piece ->
         val rows = rowsFallen(cell, piece)

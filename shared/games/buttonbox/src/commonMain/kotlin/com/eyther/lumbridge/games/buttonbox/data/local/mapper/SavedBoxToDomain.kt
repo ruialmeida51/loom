@@ -22,6 +22,7 @@ internal fun SavedBox.toDomain(): BoxSaveDomain = BoxSaveDomain(
 
 // Null when the drawer has changed since, so it opens afresh instead of half filled.
 private fun SavedRound.toDomain(): BoxRoundDomain? {
+    if (drawer != null && edition != EDITION) return null
     val opened = drawer?.let(BoxDrawers::drawer)
     val shape = opened?.shape ?: BoxShapeDomain.FULL
     val laid = pieces.mapIndexed { index, name -> piece(id = index, name = name) }
@@ -45,11 +46,14 @@ private fun SavedRound.toDomain(): BoxRoundDomain? {
 private fun piece(id: Int, name: String): BoxPieceDomain? {
     val tool = BoxToolDomain.entries.firstOrNull { it.name == name }
     if (tool != null) return BoxPieceDomain.Tool(id = id, tool = tool)
+    val mark = name.substringAfter(WRAP_MARK)
+    if (name == KEY) return BoxPieceDomain.Key(id = id)
+    if (name.startsWith(TIN)) return BoxPieceDomain.Tin(id = id, lids = mark.toIntOrNull() ?: 1)
     val kind = ButtonKindDomain.entries.firstOrNull { it.name == name.substringBefore(WRAP_MARK) }
         ?: return null
     return BoxPieceDomain.Button(
         id = id,
         kind = kind,
-        wrap = BoxWrapDomain.entries.firstOrNull { it.name == name.substringAfter(WRAP_MARK) },
+        wrap = BoxWrapDomain.entries.firstOrNull { it.name == mark },
     )
 }

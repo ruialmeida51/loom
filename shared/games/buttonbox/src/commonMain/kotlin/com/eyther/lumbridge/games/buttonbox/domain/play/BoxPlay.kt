@@ -35,6 +35,7 @@ internal class BoxPlay(start: BoxRoundDomain) {
             useWhatIsLeft()
         } else {
             flutter()
+            layNextKey()
             fillJars()
             if (round.board.findMoves().isEmpty()) {
                 change(dealer.shake(board = round.board, kinds = kinds))
@@ -109,6 +110,10 @@ internal class BoxPlay(start: BoxRoundDomain) {
             alone(at = at, tool = tool)
         }
 
+    private fun BoxBoard.isUnderKey(cell: BoxCellDomain): Boolean =
+        !isKey(cell) && !isTin(cell) &&
+            shape.cells.any { it.column == cell.column && it.row < cell.row && isKey(it) }
+
     // Needles go for what is still missing first.
     private fun targets(): List<BoxCellDomain> {
         val board = round.board
@@ -123,6 +128,8 @@ internal class BoxPlay(start: BoxRoundDomain) {
                     is BoxGoalDomain.Untie -> board.holds(cell = cell, wrap = BoxWrapDomain.KNOT)
                     is BoxGoalDomain.CatchMoths ->
                         board.holds(cell = cell, wrap = BoxWrapDomain.MOTH)
+                    is BoxGoalDomain.OpenTins -> board.isTin(cell)
+                    is BoxGoalDomain.BringDown -> board.isUnderKey(cell)
                 }
             }
         }
@@ -176,9 +183,15 @@ internal class BoxPlay(start: BoxRoundDomain) {
             board.holds(cell = cell, wrap = BoxWrapDomain.KNOT) &&
                 (cell in hit || hit.any(cell::isBeside))
         }
-        val gone = hit.filterTo(mutableSetOf()) { board[it] != null && it !in untied }
+        val tins = board.shape.cells.filter { cell ->
+            board.isTin(cell) && (cell in hit || hit.any(cell::isBeside))
+        }
+        val opened = tins.associateWith { cell -> board[cell].withoutALid() }
+        val gone = hit.filterTo(mutableSetOf()) { cell ->
+            board[cell] != null && cell !in untied && cell !in opened && !board.isKey(cell)
+        }
         val changes = gone.associateWith<BoxCellDomain, BoxPieceDomain?> { null } +
-            untied.associateWith { cell -> board[cell].unwrapped() } + made
+            untied.associateWith { cell -> board[cell].unwrapped() } + opened + made
         chain++
         val points = hit.size * BoxTuning.POINTS * chain
         val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
@@ -188,6 +201,8 @@ internal class BoxPlay(start: BoxRoundDomain) {
                 is BoxGoalDomain.Untie -> untied.size
                 is BoxGoalDomain.CatchMoths ->
                     gone.count { board.holds(cell = it, wrap = BoxWrapDomain.MOTH) }
+                is BoxGoalDomain.OpenTins -> opened.count { (_, tin) -> tin == null }
+                is BoxGoalDomain.BringDown -> 0
             }
             (round.left[index] - done).coerceAtLeast(0)
         }
@@ -209,9 +224,38 @@ internal class BoxPlay(start: BoxRoundDomain) {
     private fun BoxPieceDomain?.unwrapped(): BoxPieceDomain? =
         if (this is BoxPieceDomain.Button) copy(wrap = null) else this
 
+    private fun BoxPieceDomain?.withoutALid(): BoxPieceDomain? =
+        if (this is BoxPieceDomain.Tin && lids > 1) copy(lids = lids - 1) else null
+
     private fun settle() {
         change(dealer.settle(board = round.board, kinds = kinds))
         steps += BoxStep.Fell(round)
+        val out = round.board.keysAtTheBottom()
+        if (out.isEmpty()) return
+        val left = round.drawer?.goals.orEmpty().mapIndexed { index, goal ->
+            val done = if (goal is BoxGoalDomain.BringDown) out.size else 0
+            (round.left[index] - done).coerceAtLeast(0)
+        }
+        round = round.copy(board = round.board.with(out.associateWith { null }), left = left)
+        steps += BoxStep.KeysOut(round = round, cells = out)
+        settle()
+    }
+
+    // The next key comes in at the top when there are fewer on the board than it still asks for.
+    private fun layNextKey() {
+        val index = round.drawer?.goals.orEmpty().indexOfFirst { it is BoxGoalDomain.BringDown }
+        if (index < 0) return
+        val board = round.board
+        val lying = board.shape.cells.count(board::isKey)
+        if (lying >= minOf(round.left[index], BoxTuning.MOST_KEYS)) return
+        val highest = board.shape.cells.filter(board::canMove).minOf { it.row }
+        val free = board.shape.cells.filter { cell ->
+            val piece = board[cell]
+            cell.row == highest && piece is BoxPieceDomain.Button && piece.wrap == null
+        }
+        if (free.isEmpty()) return
+        change(board.with(mapOf(dice.pick(free) to BoxPieceDomain.Key(id = dealer.takeId()))))
+        steps += BoxStep.Fluttered(round)
     }
 
     private fun flutter() {
@@ -258,7 +302,11 @@ internal class BoxPlay(start: BoxRoundDomain) {
         val tools = board.shape.cells.mapNotNull { cell ->
             when (val piece = board[cell]) {
                 is BoxPieceDomain.Tool -> reach.alone(at = cell, tool = piece.tool)
-                is BoxPieceDomain.Button, null -> null
+                is BoxPieceDomain.Button,
+                is BoxPieceDomain.Tin,
+                is BoxPieceDomain.Key,
+                null,
+                -> null
             }
         }
         if (tools.isEmpty()) return

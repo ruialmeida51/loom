@@ -19,6 +19,12 @@ internal fun DrawScope.drawPiece(
 ) {
     when (val piece = placed.piece) {
         is BoxPieceDomain.Tool -> put(sprites, name = piece.tool.sprite, placed = placed)
+        is BoxPieceDomain.Tin -> put(
+            sprites = sprites,
+            name = if (piece.lids > 1) DOUBLE_TIN else TIN,
+            placed = placed,
+        )
+        is BoxPieceDomain.Key -> put(sprites, name = KEY, placed = placed)
         is BoxPieceDomain.Button -> {
             put(sprites, name = piece.kind.sprite(theme), placed = placed)
             when (piece.wrap) {

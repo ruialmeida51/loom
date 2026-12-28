@@ -21,11 +21,15 @@ data class BoxSaveDomain(
     val keepsakes: List<KeepsakeDomain>
         get() = KeepsakeDomain.entries.take((drawer - 1) / BoxTuning.DRAWERS_PER_KEEPSAKE)
 
-    /** With [played] as it lies now. A finished drawer closes, and the next one waits. */
+    /**
+     * With [played] as it lies now. A finished drawer closes, and the next one waits. One that ran
+     * out of swaps opens afresh.
+     */
     fun after(played: BoxRoundDomain): BoxSaveDomain {
         val number = played.drawer?.number
         return when {
             number == null -> copy(bottomless = played, best = maxOf(best, played.points))
+            played.ranOut -> copy(round = null)
             !played.finished -> copy(round = played)
             else -> copy(
                 drawer = maxOf(drawer, number + 1),

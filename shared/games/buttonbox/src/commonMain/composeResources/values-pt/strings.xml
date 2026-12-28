@@ -18,12 +18,14 @@
     <string name="goal_unpick">Faltam %1$d remendos</string>
     <string name="goal_untie">Faltam %1$d nós</string>
     <string name="goal_moths">Faltam %1$d traças</string>
-    <string name="kind_coral">botões redondos cor de coral</string>
+    <string name="goal_tins">Faltam %1$d latas</string>
+    <string name="goal_keys">Faltam %1$d chaves para descer</string>
+    <string name="kind_coral">botões redondos vermelhos</string>
     <string name="kind_mustard">botões quadrados amarelos</string>
     <string name="kind_sky">estrelas azuis</string>
     <string name="kind_leaf">folhas verdes</string>
     <string name="kind_plum">corações roxos</string>
-    <string name="kind_cream">flores brancas</string>
+    <string name="kind_cream">flores cor-de-rosa</string>
     <string name="boo_coral">abóboras</string>
     <string name="boo_mustard">luas</string>
     <string name="boo_sky">poções</string>
@@ -55,6 +57,8 @@
     <string name="done_title">A gaveta %1$d está arrumada</string>
     <string name="next_drawer">Gaveta seguinte</string>
     <string name="same_drawer">A mesma outra vez</string>
+    <string name="ran_out">Acabaram as trocas</string>
+    <string name="try_again">Tentar outra vez</string>
     <string name="found">Encontraste: %1$s</string>
     <string name="keepsakes">Guardados à parte</string>
     <string name="keepsakes_text">De três em três gavetas há qualquer coisa ao fundo. A Odile lá sabia.</string>
@@ -92,6 +96,14 @@
         <item quantity="one">%1$d troca, 3 carrinhos até %2$d</item>
         <item quantity="many">%1$d trocas, 3 carrinhos até %2$d</item>
         <item quantity="other">%1$d trocas, 3 carrinhos até %2$d</item>
+    </plurals>
+    <plurals name="swaps_left">
+        <item quantity="one">Resta %1$d troca</item>
+        <item quantity="other">Restam %1$d trocas</item>
+    </plurals>
+    <plurals name="limited_to">
+        <item quantity="one">%1$d troca para esta</item>
+        <item quantity="other">%1$d trocas para esta</item>
     </plurals>
     <plurals name="done_text">
         <item quantity="one">Em %1$d troca</item>

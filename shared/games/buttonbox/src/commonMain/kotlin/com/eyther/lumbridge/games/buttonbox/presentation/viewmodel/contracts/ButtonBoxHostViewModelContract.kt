@@ -19,6 +19,9 @@ abstract class ButtonBoxHostViewModelContract : LoomViewModel() {
 
     abstract fun onNextDrawer()
 
+    /** Opens the drawer that ran out of swaps again, laid out anew. */
+    abstract fun onTryAgain()
+
     /** Plays [move] out and says what the board has to show. */
     abstract fun play(move: BoxMoveDomain): List<BoxStep>
 

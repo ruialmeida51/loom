@@ -2,9 +2,15 @@ package com.eyther.lumbridge.games.buttonbox.data.local.model
 
 import kotlinx.serialization.Serializable
 
-/** A piece is a word: a button's kind, with its knot or moth after a slash, or a tool. */
+/**
+ * A piece is a word: a button's kind with its knot or moth after a slash, a tool, a key, or a tin
+ * with its lids.
+ *
+ * @param edition of the drawers it was opened from. Their layouts change between editions.
+ */
 @Serializable
 internal data class SavedRound(
+    val edition: Int = 1,
     val drawer: Int? = null,
     val pieces: List<String> = emptyList(),
     val patches: List<Int> = emptyList(),

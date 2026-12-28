@@ -18,13 +18,13 @@ private const val SHELF_BELOW = 66f
 internal class BoxDrawing(private val sprites: PixelSheet) {
     private val picture = StillPicture()
     private var shown: BoxBoard? = null
-    private var patches = emptySet<BoxCellDomain>()
+    private var patches = emptyMap<BoxCellDomain, Int>()
 
     fun DrawScope.drawBox(area: Rect, board: BoxBoard, theme: BoxThemeDomain) {
         // Buttons move all the time, and the box only changes when a patch comes off.
         if (board !== shown) {
             shown = board
-            patches = board.shape.cells.filter { board.patch(it) > 0 }.toSet()
+            patches = board.shape.cells.associateWith(board::patch)
         }
         val look = Triple(theme, board.shape, patches)
         with(picture) {
@@ -42,7 +42,7 @@ internal class BoxDrawing(private val sprites: PixelSheet) {
     private fun DrawScope.paintBox(
         area: Rect,
         cells: Collection<BoxCellDomain>,
-        patches: Set<BoxCellDomain>,
+        patches: Map<BoxCellDomain, Int>,
         theme: BoxThemeDomain,
     ) {
         drawPixelTiles(
@@ -60,7 +60,10 @@ internal class BoxDrawing(private val sprites: PixelSheet) {
                 y = cell.row * BoxPlaces.TILE,
             )
             put(name = "place_${(cell.column + cell.row) % 2}", at = corner)
-            if (cell in patches) put(name = PATCH, at = BoxPlaces.middle(cell))
+            when (patches[cell]) {
+                1 -> put(name = PATCH, at = BoxPlaces.middle(cell))
+                2 -> put(name = DOUBLE_PATCH, at = BoxPlaces.middle(cell))
+            }
         }
     }
 

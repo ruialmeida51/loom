@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.eyther.lumbridge.core.presentation.components.icon.Glyph
 import com.eyther.lumbridge.core.presentation.components.icon.LoomIcon
 import com.eyther.lumbridge.core.presentation.theme.LoomSpacing
+import com.eyther.lumbridge.games.buttonbox.domain.model.BoxDrawerDomain
 import com.eyther.lumbridge.games.buttonbox.domain.model.BoxRoundDomain
 import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
 import com.eyther.lumbridge.games.buttonbox.generated.resources.best
@@ -24,6 +25,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.bottomless
 import com.eyther.lumbridge.games.buttonbox.generated.resources.drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.leave
 import com.eyther.lumbridge.games.buttonbox.generated.resources.show_move
+import com.eyther.lumbridge.games.buttonbox.generated.resources.swaps_left
 import com.eyther.lumbridge.games.buttonbox.generated.resources.swaps_of
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
 import com.eyther.lumbridge.games.common.presentation.components.FloatingControl
@@ -80,12 +82,7 @@ internal fun BoxStatus(
                         StatusText(
                             modifier = Modifier.weight(1f),
                             title = stringResource(Res.string.drawer, drawer.number),
-                            text = pluralStringResource(
-                                Res.plurals.swaps_of,
-                                round.swaps,
-                                round.swaps,
-                                drawer.par,
-                            ),
+                            text = round.swapsText(drawer),
                         ) {
                             Spools(count = round.spools, sprites = sprites, size = 18.dp)
                         }
@@ -106,6 +103,13 @@ internal fun BoxStatus(
             )
         }
     }
+}
+
+@Composable
+private fun BoxRoundDomain.swapsText(drawer: BoxDrawerDomain): String {
+    val left = swapsLeft
+        ?: return pluralStringResource(Res.plurals.swaps_of, swaps, swaps, drawer.par)
+    return pluralStringResource(Res.plurals.swaps_left, left, left)
 }
 
 @Composable

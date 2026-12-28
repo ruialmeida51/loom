@@ -94,9 +94,16 @@ class ButtonBoxHostViewModel(
         lay(BoxDrawers.open(number = save.drawer, luck = luck))
     }
 
+    override fun onTryAgain() {
+        logManager.debug(TAG, "📝 onTryAgain()")
+
+        val number = current?.drawer?.number ?: return
+        if (state.value.ranOut) lay(BoxDrawers.open(number = number, luck = luck))
+    }
+
     override fun play(move: BoxMoveDomain): List<BoxStep> {
         val before = current ?: return emptyList()
-        if (before.finished) return emptyList()
+        if (before.finished || before.ranOut) return emptyList()
         val steps = BoxPlay(before).play(move)
         val after = steps.lastOrNull()?.round ?: return emptyList()
         if (after == before) return steps
@@ -121,6 +128,7 @@ class ButtonBoxHostViewModel(
             oldState.copy(
                 save = save,
                 round = round,
+                ranOut = resting && round.ranOut,
                 done = if (resting) done else null,
             )
         }
@@ -134,6 +142,7 @@ class ButtonBoxHostViewModel(
                 save = save,
                 round = round,
                 deal = oldState.deal + 1,
+                ranOut = false,
                 done = done,
             )
         }

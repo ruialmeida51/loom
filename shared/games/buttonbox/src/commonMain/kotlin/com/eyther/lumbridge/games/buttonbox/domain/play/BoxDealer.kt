@@ -28,11 +28,13 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
         return board
     }
 
-    /** Everything drops as far as it can, and new buttons follow from above. */
+    /** Everything drops past the tins as far as it can, and new buttons follow from above. */
     fun settle(board: BoxBoard, kinds: List<ButtonKindDomain>): BoxBoard {
         val changes = mutableMapOf<BoxCellDomain, BoxPieceDomain?>()
         for (column in 0 until BoxBoard.COLUMNS) {
-            val places = board.shape.cells.filter { it.column == column }.reversed()
+            val places = board.shape.cells
+                .filter { it.column == column && !board.isTin(it) }
+                .reversed()
             val falling = places.mapNotNull(board::get)
             places.forEachIndexed { index, cell ->
                 changes[cell] = falling.getOrNull(index)
@@ -44,7 +46,7 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
 
     /**
      * Moves the loose buttons about until something can be matched. When nothing helps, new
-     * ones are dealt, with as many knots and moths as before, because a drawer can ask for them.
+     * ones are dealt around the tins and keys, with as many knots and moths as before.
      */
     fun shake(board: BoxBoard, kinds: List<ButtonKindDomain>): BoxBoard {
         val loose = board.shape.cells.filter(board::canMove)
@@ -52,7 +54,15 @@ internal class BoxDealer(private val dice: Dice, private var nextId: Int) {
             val mixed = board.with(loose.zip(dice.shuffle(loose.map(board::get))).toMap())
             if (mixed.findMatches().isEmpty() && mixed.findMoves().isNotEmpty()) return mixed
         }
-        val dealt = deal(shape = board.shape, kinds = kinds).copy(patches = board.patches)
+        val kept = board.shape.cells
+            .filter { board.isTin(it) || board.isKey(it) }
+            .associateWith(board::get)
+        var dealt: BoxBoard
+        do {
+            dealt = deal(shape = board.shape, kinds = kinds)
+                .with(kept)
+                .copy(patches = board.patches)
+        } while (dealt.findMoves().isEmpty())
         return BoxWrapDomain.entries.fold(dealt) { wrapped, wrap ->
             wrapped.wrapped(count = board.wraps(wrap), wrap = wrap, dice = dice)
         }

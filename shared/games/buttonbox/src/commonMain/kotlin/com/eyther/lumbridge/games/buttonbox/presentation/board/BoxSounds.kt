@@ -14,6 +14,7 @@ internal fun GameSounds.hear(step: BoxStep) = when (step) {
         sound = if (step.blasts.isEmpty()) GameSoundDomain.POP else GameSoundDomain.CRASH,
         step = step.chain - 1,
     )
+    is BoxStep.KeysOut -> play(GameSoundDomain.SPARKLE)
     is BoxStep.JarFilled -> play(GameSoundDomain.SPARKLE)
     is BoxStep.Shaken -> play(GameSoundDomain.THUMP)
     is BoxStep.Fell, is BoxStep.Fluttered -> Unit

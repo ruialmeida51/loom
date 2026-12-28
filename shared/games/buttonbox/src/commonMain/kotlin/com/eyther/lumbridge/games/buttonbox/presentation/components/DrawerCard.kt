@@ -20,6 +20,7 @@ import com.eyther.lumbridge.games.buttonbox.generated.resources.Res
 import com.eyther.lumbridge.games.buttonbox.generated.resources.carry_on
 import com.eyther.lumbridge.games.buttonbox.generated.resources.drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.how_to
+import com.eyther.lumbridge.games.buttonbox.generated.resources.limited_to
 import com.eyther.lumbridge.games.buttonbox.generated.resources.open_drawer
 import com.eyther.lumbridge.games.buttonbox.generated.resources.spools
 import com.eyther.lumbridge.games.buttonbox.presentation.text.text
@@ -56,6 +57,13 @@ internal fun DrawerCard(save: BoxSaveDomain, sprites: PixelSheet, onDrawer: () -
         if (drawer.number == 1) {
             Text(
                 text = stringResource(Res.string.how_to),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        drawer.limit?.let { limit ->
+            Text(
+                text = pluralStringResource(Res.plurals.limited_to, limit, limit),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -18,12 +18,14 @@
     <string name="goal_unpick">%1$d patches to go</string>
     <string name="goal_untie">%1$d knots to go</string>
     <string name="goal_moths">%1$d moths to go</string>
-    <string name="kind_coral">round coral buttons</string>
+    <string name="goal_tins">%1$d tins to go</string>
+    <string name="goal_keys">%1$d keys to bring down</string>
+    <string name="kind_coral">red round buttons</string>
     <string name="kind_mustard">square yellow buttons</string>
     <string name="kind_sky">blue stars</string>
     <string name="kind_leaf">green leaves</string>
     <string name="kind_plum">purple hearts</string>
-    <string name="kind_cream">white flowers</string>
+    <string name="kind_cream">pink flowers</string>
     <string name="boo_coral">pumpkins</string>
     <string name="boo_mustard">moons</string>
     <string name="boo_sky">potions</string>
@@ -55,6 +57,8 @@
     <string name="done_title">Drawer %1$d is tidy</string>
     <string name="next_drawer">Next drawer</string>
     <string name="same_drawer">Same drawer again</string>
+    <string name="ran_out">Out of swaps</string>
+    <string name="try_again">Try again</string>
     <string name="found">Found: %1$s</string>
     <string name="keepsakes">Kept apart</string>
     <string name="keepsakes_text">Every third drawer has something at the back. Odile knew what she did.</string>
@@ -90,6 +94,14 @@
     <plurals name="swaps_of">
         <item quantity="one">%1$d swap, 3 spools within %2$d</item>
         <item quantity="other">%1$d swaps, 3 spools within %2$d</item>
+    </plurals>
+    <plurals name="swaps_left">
+        <item quantity="one">%1$d swap left</item>
+        <item quantity="other">%1$d swaps left</item>
+    </plurals>
+    <plurals name="limited_to">
+        <item quantity="one">%1$d swap for this one</item>
+        <item quantity="other">%1$d swaps for this one</item>
     </plurals>
     <plurals name="done_text">
         <item quantity="one">In %1$d swap</item>

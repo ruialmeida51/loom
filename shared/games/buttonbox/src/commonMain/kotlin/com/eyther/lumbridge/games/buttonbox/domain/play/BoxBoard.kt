@@ -28,17 +28,29 @@ data class BoxBoard(
 
     fun kind(cell: BoxCellDomain): ButtonKindDomain? = when (val piece = this[cell]) {
         is BoxPieceDomain.Button -> piece.kind
-        is BoxPieceDomain.Tool, null -> null
+        is BoxPieceDomain.Tool, is BoxPieceDomain.Tin, is BoxPieceDomain.Key, null -> null
     }
 
     fun holds(cell: BoxCellDomain, wrap: BoxWrapDomain): Boolean =
         when (val piece = this[cell]) {
             is BoxPieceDomain.Button -> piece.wrap == wrap
-            is BoxPieceDomain.Tool, null -> false
+            is BoxPieceDomain.Tool, is BoxPieceDomain.Tin, is BoxPieceDomain.Key, null -> false
         }
 
     fun canMove(cell: BoxCellDomain): Boolean =
-        this[cell] != null && !holds(cell = cell, wrap = BoxWrapDomain.KNOT)
+        this[cell] != null && !isTin(cell) && !holds(cell = cell, wrap = BoxWrapDomain.KNOT)
+
+    fun isTin(cell: BoxCellDomain): Boolean = this[cell] is BoxPieceDomain.Tin
+
+    fun isKey(cell: BoxCellDomain): Boolean = this[cell] is BoxPieceDomain.Key
+
+    /** Keys as low as they can fall, which is where they leave the box. */
+    fun keysAtTheBottom(): List<BoxCellDomain> = shape.cells
+        .filterNot(::isTin)
+        .groupBy { it.column }
+        .values
+        .map { column -> column.maxBy { it.row } }
+        .filter(::isKey)
 
     fun swapped(from: BoxCellDomain, to: BoxCellDomain): BoxBoard =
         with(mapOf(from to this[to], to to this[from]))

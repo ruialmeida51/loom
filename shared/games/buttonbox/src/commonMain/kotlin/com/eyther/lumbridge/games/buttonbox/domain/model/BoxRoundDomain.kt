@@ -23,6 +23,10 @@ data class BoxRoundDomain(
     val buttons: Int = 0,
 ) {
     val finished: Boolean get() = drawer != null && left.all { it == 0 }
+
+    // The swaps ran out first. Nothing is lost: the drawer opens again.
+    val ranOut: Boolean get() = !finished && swapsLeft == 0
+    val swapsLeft: Int? get() = drawer?.limit?.let { limit -> (limit - swaps).coerceAtLeast(0) }
     val jars: Int get() = buttons / BoxTuning.JAR
     val theme: BoxThemeDomain get() = drawer?.theme ?: BoxThemeDomain.at(jars)
     val spools: Int get() = drawer?.let { BoxTuning.spools(swaps = swaps, par = it.par) } ?: 0
