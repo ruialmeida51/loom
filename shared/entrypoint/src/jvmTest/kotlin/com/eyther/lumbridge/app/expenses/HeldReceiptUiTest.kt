@@ -44,10 +44,11 @@ class HeldReceiptUiTest {
             LoomTheme(mode = ThemeMode.LIGHT) {
                 ExpenseFormScreen(
                     viewModel = viewModel,
-                    onSaved = {},
+                    onSaved = { _, _ -> },
                     onAlreadySaved = { _, _, _ -> },
                     onEditSplit = {},
                     onChooseDate = {},
+                    onViewBoughtItems = {},
                 )
             }
         }

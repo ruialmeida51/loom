@@ -71,7 +71,7 @@ Wishlists (secret claims, chipping in, gift ideas and birthdays) and Notes, with
 - RSS subscription management, folders, search, and saved articles.
 - Deeper spending forecasts and category budgets, guided by regular household use.
 
-Receipt scanning/OCR, pantry inventory, banking integrations, and full chat remain later candidates. Receipt attachments precede automated scanning.
+Pantry inventory, banking integrations, and full chat remain later candidates. Receipt scanning is delivered: a photo fills in a new expense and ticks the shopping list, read on the phone.
 
 ## Deferred: offline functionality
 

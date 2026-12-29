@@ -9,6 +9,7 @@ import com.eyther.lumbridge.core.presentation.components.bottomsheet.BottomSheet
 import com.eyther.lumbridge.core.presentation.extensions.platformCollectAsStateOnStart
 import com.eyther.lumbridge.core.viewmodel.rememberHostViewModelStoreOwner
 import com.eyther.lumbridge.features.analytics.domain.model.AnalyticsScreenDomain
+import com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet.BoughtItemsBottomSheet
 import com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet.ExpenseDateBottomSheet
 import com.eyther.lumbridge.features.expenses.presentation.components.bottomsheet.ExpenseSplitBottomSheet
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseFormScreenViewModelContract
@@ -16,7 +17,10 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.E
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The day of an expense and how it is split. Closing the split keeps the one it had. */
+/**
+ * The day of an expense, how it is split and what its receipt ticks off. Closing the split keeps
+ * the one it had.
+ */
 @Composable
 internal fun RegisterExpenseFormBottomSheets(
     controller: BottomSheetController,
@@ -32,6 +36,15 @@ internal fun RegisterExpenseFormBottomSheets(
             },
             onClose = controller::hideBottomSheet,
         )
+    }
+    controller.registerBottomSheet<ExpenseFormSheets.BoughtItems> {
+        state.scan?.let { scan ->
+            BoughtItemsBottomSheet(
+                scan = scan,
+                onToggle = viewModel::onBoughtItemToggled,
+                onClose = controller::hideBottomSheet,
+            )
+        }
     }
     controller.registerBottomSheet<ExpenseFormSheets.Split> { sheet ->
         val splitOwner = rememberHostViewModelStoreOwner()

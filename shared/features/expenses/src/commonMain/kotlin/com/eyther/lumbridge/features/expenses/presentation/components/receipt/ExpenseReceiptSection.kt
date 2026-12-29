@@ -247,7 +247,7 @@ private fun ReceiptRow(
 }
 
 @Composable
-private fun ReceiptChoices(
+internal fun ReceiptChoices(
     canView: Boolean,
     canDiscard: Boolean,
     cameraSupported: Boolean,

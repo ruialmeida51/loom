@@ -97,6 +97,9 @@ import com.eyther.lumbridge.features.notes.domain.usecase.DeleteHouseNoteUseCase
 import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseActivityStreamUseCase
 import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUseCase
 import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
+import com.eyther.lumbridge.features.receipts.domain.datasource.ReceiptReaderDataSource
+import com.eyther.lumbridge.features.receipts.domain.usecase.FindBoughtItemsUseCase
+import com.eyther.lumbridge.features.receipts.domain.usecase.ReadReceiptUseCase
 import com.eyther.lumbridge.features.savings.domain.datasource.SavingsDataSource
 import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUseCase
@@ -122,6 +125,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUse
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.TickShoppingItemsUseCase
 import com.eyther.lumbridge.features.tasks.domain.datasource.TaskDataSource
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
 import com.eyther.lumbridge.features.tasks.domain.usecase.CompleteTaskUseCase
@@ -456,6 +460,30 @@ class HouseholdUseCaseModule {
     ): SetThemeUseCase =
         SetThemeUseCase(
             settingsDataSource = settingsDataSource,
+        )
+
+    @Single
+    fun provideTickShoppingItemsUseCase(
+        shoppingDataSource: ShoppingDataSource,
+    ): TickShoppingItemsUseCase =
+        TickShoppingItemsUseCase(
+            shoppingDataSource = shoppingDataSource,
+        )
+
+    @Single
+    fun provideReadReceiptUseCase(
+        receiptReaderDataSource: ReceiptReaderDataSource,
+    ): ReadReceiptUseCase =
+        ReadReceiptUseCase(
+            receiptReaderDataSource = receiptReaderDataSource,
+        )
+
+    @Single
+    fun provideFindBoughtItemsUseCase(
+        getShoppingStreamUseCase: GetShoppingStreamUseCase,
+    ): FindBoughtItemsUseCase =
+        FindBoughtItemsUseCase(
+            getShoppingStreamUseCase = getShoppingStreamUseCase,
         )
 
     @Single

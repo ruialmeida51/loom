@@ -99,4 +99,5 @@
     <string name="item_edit_title">Editar artigo</string>
     <string name="list_archived_shown">“%1$s” está arquivada. Repõe-na para voltares a escrever nela.</string>
     <string name="favorite_remove_named">Remover %1$s dos favoritos</string>
+    <string name="scan_receipt">Digitalizar recibo</string>
 </resources>

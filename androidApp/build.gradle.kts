@@ -48,6 +48,8 @@ android {
         release {
             if (uploadStorePath != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
+            // Phones only. The receipt reader's libraries for x86 emulators would add 35 MB.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             if (file("google-services.json").exists()) {
                 configure<CrashlyticsExtension> { mappingFileUploadEnabled = true }
             }
@@ -81,6 +83,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     androidTestImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.12.1")
     androidTestImplementation(projects.shared.features.expenses)
+    androidTestImplementation(projects.shared.features.receipts)
     androidTestImplementation(projects.shared.features.authentication)
     androidTestImplementation(libs.ktor.mock)
     androidTestImplementation("androidx.test:runner:1.7.0")

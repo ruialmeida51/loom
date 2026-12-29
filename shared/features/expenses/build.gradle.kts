@@ -14,6 +14,8 @@ kotlin {
             api(projects.shared.core)
             api(projects.shared.features.household)
             implementation(projects.shared.features.account)
+            api(projects.shared.features.receipts)
+            implementation(projects.shared.features.shopping)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

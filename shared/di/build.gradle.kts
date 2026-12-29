@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.shared.features.household)
             implementation(projects.shared.features.insights)
             implementation(projects.shared.features.legal)
+            implementation(projects.shared.features.receipts)
             implementation(projects.shared.features.wishlists)
             implementation(projects.shared.features.dinner)
             implementation(projects.shared.features.savings)

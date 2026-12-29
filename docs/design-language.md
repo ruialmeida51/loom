@@ -133,7 +133,7 @@ pending or failed subscriptions remain visible even without articles.
 
 Money forms start with `MoneyEntryCard`: the amount large in the middle of a soft card, tinted by the
 category for an expense, sky for a bill and mint for a payment. Save names the amount. Who paid, the
-split and the account share one card; the day, Repeat and Receipt are the rows of a second one below
+split and the account share one card; the day, Repeat and, when editing, Receipt are the rows of a second one below
 it. The day offers Today, Yesterday and Pick a date. People to include are ticked rows
 (`MemberTickRow`), in the split as in an account's form, and an account's currency is a `ChoiceRow`. An
 expense that repeats is a bill, so its page says Add bill. While editing, Repeat says what saving does to
@@ -157,7 +157,7 @@ quantity or note and the category, and its dots hold favourite, Move to a list, 
 Delete; they keep what was typed too. Checked items sit under In the basket with one Clear action, and
 tapping one opens its sheet right away. A peach card above the list counts what is left and what is in the basket, and becomes
 an All bought picture, with the add row still below it, when nothing is left. Favourites is an
-icon beside the title. The dots act on the list on show: Edit, Share list, Archive or Restore, and
+icon beside the title. The dots act on the list on show: Edit, Scan receipt, Share list, Archive or Restore, and
 Delete, with Your lists among them; the pills only switch lists. An archived list opened from Your
 lists can be read but not written on until it is restored. Confirmed clearing freezes record
 versions; concurrent restoration or editing rejects the whole request. List selectors need no Done.
@@ -260,8 +260,18 @@ preceding root; left swipe moves it out. Accessibility actions provide the same 
 geometry. Parent completion includes children. Moving a parent moves its children; deleting it
 promotes surviving children, and Undo restores the relationship when versions still match.
 
-Receipt capture is optional within the expense form. The Receipt row below the
-day and Repeat opens a Camera/Gallery menu anchored to it, which also shows a photo already kept. A local preview is kept through upload retries;
+Receipt capture is optional within the expense form. On a new expense it is the camera in the corner
+of the amount card, which then shows the photo; Shopping's dots open the same form with the camera
+already up. The phone reads the photo in place of the form, with Cancel, and then fills in the
+shop, total, day and Groceries straight away: there is no page to check first. It only goes over
+what is empty or what an earlier photo said, never over what was typed. "Ticks off 4 things" opens
+what was found on the shopping lists beside what the paper says; a doubtful one is listed unticked
+as "Is this it?". Saving ticks them. "Keep the photo" is on unless turned off. Without a total the
+form says so and stays usable; when the lists could not be loaded, a row says that and tries again.
+Wherever it was opened from, a pill then says what was saved and how much was ticked off.
+Editing an expense keeps a Receipt row below the day and Repeat,
+whose menu also shows a photo already kept, and reads nothing.
+A local preview is kept through retries;
 financial writes are not repeated after an attachment failure. Details opens a dedicated photo viewer
 with pinch/pan, zoom buttons and Reset. Persistent photo deletion is confirmed; draft discard is direct.
 The photo picker is remembered at the Screen root so a system picker does not depend on a sheet's

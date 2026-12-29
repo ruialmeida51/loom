@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.Density
 import com.eyther.lumbridge.app.authentication.data.AuthenticationFixtureDataSource
 import com.eyther.lumbridge.app.demo.LoomDemoApp
 import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
+import com.eyther.lumbridge.app.expenses.data.ExpenseFormFixtureViewModel
+import com.eyther.lumbridge.app.expenses.data.ReceiptScanForm
+import com.eyther.lumbridge.app.expenses.data.scannedReceipt
 import com.eyther.lumbridge.app.household.data.HouseholdSetupFixtureDataSource
 import com.eyther.lumbridge.app.navigation.AuthenticationHost
 import com.eyther.lumbridge.app.navigation.HouseholdSetupHost
@@ -148,6 +151,8 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             steps(save)
         },
     )
+
+    private val receiptScan = ExpenseFormFixtureViewModel(initial = scannedReceipt())
 
     private val householdTours = listOf(
         householdTour("home") { save ->
@@ -268,7 +273,7 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("add_expense").tap()
             awaitTag("expense_amount")
             save("expense-form-empty")
-            onNodeWithTag("expense_receipt").performScrollTo()
+            onNodeWithTag("expense_recurring").performScrollTo()
             save("expense-form-rows")
             onNodeWithTag("expense_amount").performTextInput("48.00")
             onNodeWithTag("expense_title").performTextInput("Fish market dinner")
@@ -276,6 +281,25 @@ abstract class ScreenGalleryCapture(private val mode: ThemeMode) {
             onNodeWithTag("split_method_pill").performScrollTo().tap()
             save("expense-split")
         },
+        Tour(
+            name = "expense-receipt",
+            content = { ReceiptScanForm(viewModel = receiptScan, mode = mode) },
+            steps = { save ->
+                receiptScan.state.value = scannedReceipt(reading = true)
+                awaitTag("receipt_reading")
+                save("receipt-reading")
+                receiptScan.state.value = scannedReceipt()
+                awaitTag("receipt_ticks")
+                save("receipt-filled")
+                onNodeWithTag("receipt_ticks").tap()
+                awaitTag("bought_items_close")
+                save("receipt-ticks")
+                onNodeWithTag("bought_items_close").tap()
+                receiptScan.state.value = scannedReceipt(total = "")
+                awaitText("This photo couldn’t be read", substring = true)
+                save("receipt-no-total")
+            },
+        ),
         householdTour("recurring") { save ->
             open("money", "expenses_content")
             onNodeWithTag("money_bills").tap()

@@ -31,6 +31,7 @@ import com.eyther.lumbridge.app.demo.data.DemoHouseholdStore
 import com.eyther.lumbridge.app.demo.data.DemoMemberAccountPositionDataSource
 import com.eyther.lumbridge.app.demo.data.DemoPaymentHandlesDataSource
 import com.eyther.lumbridge.app.demo.data.DemoProfileDataSource
+import com.eyther.lumbridge.app.demo.data.DemoReceiptReaderDataSource
 import com.eyther.lumbridge.app.demo.data.DemoRecurringExpenseDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSavingsDataSource
 import com.eyther.lumbridge.app.demo.data.DemoSettingsDataSource
@@ -125,6 +126,7 @@ internal fun DemoPortalHost(
                     ),
                     analyticsDataSource = analytics,
                     shoppingDataSource = DemoShoppingDataSource(store = store),
+                    receiptReaderDataSource = DemoReceiptReaderDataSource(),
                     shoppingSelectionDataSource = DemoShoppingSelectionDataSource(store = store),
                     shoppingListOrderDataSource = DemoShoppingListOrderDataSource(store = store),
                     taskDataSource = DemoTaskDataSource(store = store),

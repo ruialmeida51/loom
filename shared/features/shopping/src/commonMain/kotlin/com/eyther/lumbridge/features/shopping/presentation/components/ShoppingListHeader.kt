@@ -18,6 +18,7 @@ import com.eyther.lumbridge.features.shopping.generated.resources.Res
 import com.eyther.lumbridge.features.shopping.generated.resources.favorites_title
 import com.eyther.lumbridge.features.shopping.generated.resources.list_delete
 import com.eyther.lumbridge.features.shopping.generated.resources.list_edit
+import com.eyther.lumbridge.features.shopping.generated.resources.scan_receipt
 import com.eyther.lumbridge.features.shopping.generated.resources.share_list
 import com.eyther.lumbridge.features.shopping.generated.resources.shopping_title
 import com.eyther.lumbridge.features.shopping.generated.resources.ui_archive
@@ -44,6 +45,7 @@ internal fun ShoppingListHeader(
     onManage: () -> Unit,
     onCreate: () -> Unit,
     onFavorites: () -> Unit,
+    onScanReceipt: () -> Unit,
     onShare: () -> Unit,
     onEdit: (list: ShoppingListDomain) -> Unit,
     onArchive: (list: ShoppingListDomain) -> Unit,
@@ -74,6 +76,10 @@ internal fun ShoppingListHeader(
                             enabled = canManage,
                         )
                     },
+                    ActionMenuItem(
+                        text = TextResource.Resource(Res.string.scan_receipt),
+                        onClick = onScanReceipt,
+                    ),
                     ActionMenuItem(
                         text = TextResource.Resource(Res.string.share_list),
                         onClick = onShare,

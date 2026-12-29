@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
@@ -47,7 +48,8 @@ private val CursorRoom = 4.dp
 
 /**
  * The coloured card a money form starts with: the amount large in the middle, with [header] above
- * it and whatever else belongs to the sum below. [currencyAction] sits right after the amount.
+ * it and whatever else belongs to the sum below. [currencyAction] sits right after the amount, and
+ * [corner] in the top corner beside it.
  */
 @Composable
 fun MoneyEntryCard(
@@ -61,6 +63,7 @@ fun MoneyEntryCard(
     modifier: Modifier = Modifier,
     header: (@Composable ColumnScope.() -> Unit)? = null,
     currencyAction: (@Composable () -> Unit)? = null,
+    corner: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Surface(
@@ -74,23 +77,51 @@ fun MoneyEntryCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             header?.invoke(this)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
-            ) {
-                val symbolFollows = MoneyDomain.symbolFollowsAmount()
-                if (currency != null && !symbolFollows) CurrencySymbol(currency = currency)
-                AmountField(
-                    modifier = amountModifier.weight(1f, fill = false),
-                    amount = amount,
-                    enabled = enabled,
-                    imeAction = imeAction,
-                    onAmount = onAmount,
-                )
-                if (currency != null && symbolFollows) CurrencySymbol(currency = currency)
-                currencyAction?.invoke()
+            CentredBesideCorner(corner = corner) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LoomSpacing.extraSmall),
+                ) {
+                    val symbolFollows = MoneyDomain.symbolFollowsAmount()
+                    if (currency != null && !symbolFollows) CurrencySymbol(currency = currency)
+                    AmountField(
+                        modifier = amountModifier.weight(1f, fill = false),
+                        amount = amount,
+                        enabled = enabled,
+                        imeAction = imeAction,
+                        onAmount = onAmount,
+                    )
+                    if (currency != null && symbolFollows) CurrencySymbol(currency = currency)
+                    currencyAction?.invoke()
+                }
             }
             content()
+        }
+    }
+}
+
+/** Keeps [content] in the middle of the card, until it is so long that it meets [corner]. */
+@Composable
+private fun CentredBesideCorner(
+    corner: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        contents = listOf(content, corner ?: {}),
+    ) { (contentMeasurables, cornerMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0)
+        val cornerPlaceable = cornerMeasurables.firstOrNull()?.measure(loose)
+        val cornerWidth = cornerPlaceable?.width ?: 0
+        val room = constraints.maxWidth - cornerWidth
+        val placeable = contentMeasurables.first().measure(loose.copy(maxWidth = room))
+        val height = maxOf(placeable.height, cornerPlaceable?.height ?: 0)
+        layout(width = constraints.maxWidth, height = height) {
+            placeable.placeRelative(
+                x = minOf((constraints.maxWidth - placeable.width) / 2, room - placeable.width),
+                y = (height - placeable.height) / 2,
+            )
+            cornerPlaceable?.placeRelative(x = room, y = 0)
         }
     }
 }

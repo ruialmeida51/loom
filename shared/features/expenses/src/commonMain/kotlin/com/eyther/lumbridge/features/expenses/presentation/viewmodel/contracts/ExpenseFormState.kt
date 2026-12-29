@@ -18,12 +18,16 @@ import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_pa
 import com.eyther.lumbridge.features.expenses.generated.resources.form_repeat_resumes
 import com.eyther.lumbridge.features.expenses.presentation.mapper.equalShareText
 import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptPhotoUi
+import com.eyther.lumbridge.features.expenses.presentation.model.ReceiptScanUi
 import com.eyther.lumbridge.features.household.domain.model.MemberDomain
 import kotlinx.datetime.LocalDate
 
 /**
  * @param opensAtOnce The first fields can be typed in while the rest loads. What was kept from
  * before the app was closed has to load first, or it would replace what is typed.
+ * @param receiptPending The expense is saved, but its photo or the ticks are not yet.
+ * @param photoBeingRead Takes the place of [receiptPhoto] once it has been read.
+ * @param scan What the receipt of a new expense holds, once there is a photo of it.
  */
 data class ExpenseFormState(
     val userId: String,
@@ -59,6 +63,8 @@ data class ExpenseFormState(
     val receiptPreparing: Boolean = false,
     val receiptError: TextResource? = null,
     val receiptPending: Boolean = false,
+    val photoBeingRead: ReceiptPhotoDomain? = null,
+    val scan: ReceiptScanUi? = null,
     val photoNotKept: Boolean = false,
     val redirectTo: ExpenseFormScreenViewModelContract.RedirectTo? = null,
 ) {
@@ -67,9 +73,15 @@ data class ExpenseFormState(
     // Shown until the receipt has loaded: a chosen photo can't be saved before that.
     val receiptLoadError: TextResource? = if (receiptReady || receiptLoading) null else receiptError
 
-    val receiptPhotoUi: ReceiptPhotoUi? = receiptPhoto?.let {
+    // Only a new expense is filled in from its receipt.
+    val readingReceipt: Boolean = receiptPreparing && !editing && readyForInput
+
+    val receiptPhotoUi: ReceiptPhotoUi? = (photoBeingRead ?: receiptPhoto)?.let {
         ReceiptPhotoUi(id = it.id, data = it.data)
     }
+
+    // Gone as soon as somebody types the total.
+    val scanNotice: TextResource? = if (amount.isBlank()) scan?.notice else null
 
     val currency: String = account?.currency ?: "EUR"
 

@@ -672,7 +672,7 @@ class UsabilityDeviceTest {
             compose.onNodeWithTag("expense_title").performTextInput(title)
             compose.onNodeWithTag("expense_amount").performTextInput("8.40")
             hideKeyboard()
-            compose.onNodeWithTag("expense_receipt").performScrollTo().performClick()
+            compose.onNodeWithTag("scan_receipt").performScrollTo().performClick()
             compose.onNodeWithText("Choose photo").performClick()
             val thumbnail =
                 device.wait(
@@ -683,7 +683,7 @@ class UsabilityDeviceTest {
                 .click()
             device.findObject(By.text(Pattern.compile("Add|Add [(]1[)]")))?.click()
             compose.waitUntil(timeoutMillis = 10_000) {
-                compose.onAllNodesWithText("Ready to save").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithTag("keep_receipt_photo").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("expense_title").assertTextContains(title)
             compose.onNodeWithTag("expense_amount").assertTextContains("8.40")

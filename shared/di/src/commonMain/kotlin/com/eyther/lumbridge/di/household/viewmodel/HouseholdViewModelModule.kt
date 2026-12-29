@@ -75,6 +75,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.PaymentForm
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.ReceiptViewerScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpenseFormScreenViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.RecurringExpensesViewModel
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.SavedExpenseViewModel
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.BalancesHostViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseAccountFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ExpenseDetailsScreenViewModelContract
@@ -88,6 +89,7 @@ import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.P
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.ReceiptViewerScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpenseFormScreenViewModelContract
 import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.RecurringExpensesViewModelContract
+import com.eyther.lumbridge.features.expenses.presentation.viewmodel.contracts.SavedExpenseViewModelContract
 import com.eyther.lumbridge.features.feed.domain.usecase.FollowFeedUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedPageUseCase
 import com.eyther.lumbridge.features.feed.domain.usecase.GetFeedStreamUseCase
@@ -128,6 +130,8 @@ import com.eyther.lumbridge.features.notes.domain.usecase.GetHouseNotesStreamUse
 import com.eyther.lumbridge.features.notes.domain.usecase.SaveHouseNoteUseCase
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.NotesScreenViewModel
 import com.eyther.lumbridge.features.notes.presentation.viewmodel.contracts.NotesScreenViewModelContract
+import com.eyther.lumbridge.features.receipts.domain.usecase.FindBoughtItemsUseCase
+import com.eyther.lumbridge.features.receipts.domain.usecase.ReadReceiptUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.AddSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsEntryUseCase
 import com.eyther.lumbridge.features.savings.domain.usecase.DeleteSavingsGoalUseCase
@@ -155,6 +159,7 @@ import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingItemUse
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListOrderUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SaveShoppingListUseCase
 import com.eyther.lumbridge.features.shopping.domain.usecase.SelectShoppingListUseCase
+import com.eyther.lumbridge.features.shopping.domain.usecase.TickShoppingItemsUseCase
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.ShoppingScreenViewModel
 import com.eyther.lumbridge.features.shopping.presentation.viewmodel.contracts.ShoppingScreenViewModelContract
 import com.eyther.lumbridge.features.tasks.domain.usecase.AddTaskUseCase
@@ -465,6 +470,9 @@ class HouseholdViewModelModule {
         getExpenseReceiptUseCase: GetExpenseReceiptUseCase,
         prepareReceiptPhotoUseCase: PrepareReceiptPhotoUseCase,
         saveExpenseReceiptUseCase: SaveExpenseReceiptUseCase,
+        readReceiptUseCase: ReadReceiptUseCase,
+        findBoughtItemsUseCase: FindBoughtItemsUseCase,
+        tickShoppingItemsUseCase: TickShoppingItemsUseCase,
         @InjectedParam params: ExpenseFormScreenViewModelContract.Params,
         getExpenseFormUseCase: GetExpenseFormUseCase,
         getExpenseUseCase: GetExpenseUseCase,
@@ -479,6 +487,9 @@ class HouseholdViewModelModule {
             getExpenseReceiptUseCase = getExpenseReceiptUseCase,
             prepareReceiptPhotoUseCase = prepareReceiptPhotoUseCase,
             saveExpenseReceiptUseCase = saveExpenseReceiptUseCase,
+            readReceiptUseCase = readReceiptUseCase,
+            findBoughtItemsUseCase = findBoughtItemsUseCase,
+            tickShoppingItemsUseCase = tickShoppingItemsUseCase,
             params = params,
             getExpenseFormUseCase = getExpenseFormUseCase,
             getExpenseUseCase = getExpenseUseCase,
@@ -696,6 +707,14 @@ class HouseholdViewModelModule {
             context = context,
             logManager = logManager,
             savedStateHandle = savedStateHandle,
+        )
+
+    @KoinViewModel(binds = [SavedExpenseViewModelContract::class])
+    fun provideSavedExpenseViewModel(
+        logManager: LogManager,
+    ): SavedExpenseViewModelContract =
+        SavedExpenseViewModel(
+            logManager = logManager,
         )
 
     @KoinViewModel(binds = [SavingsHostViewModelContract::class])

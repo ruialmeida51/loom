@@ -75,6 +75,7 @@ internal fun ExpenseCaptureFields(
     onCurrency: ((currency: String) -> Unit)? = null,
     conversion: ConversionUi? = null,
     onChangeRate: (rate: String) -> Unit = {},
+    corner: (@Composable () -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     MoneyEntryCard(
@@ -84,6 +85,7 @@ internal fun ExpenseCaptureFields(
         enabled = enabled,
         imeAction = ImeAction.Next,
         onAmount = onAmount,
+        corner = corner,
         amountModifier = Modifier.testTag("expense_amount"),
         currencyAction = if (onCurrency == null || currency == null) {
             null
