@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [4.0.47] - 2026-12-29
+
 - Add an expense from a photo of the receipt: the shop, total and day fill themselves in.
 - What was on your shopping lists is ticked off when you save. Shopping has Scan receipt behind the dots.
 - Your phone reads the receipt itself, and you choose whether to keep the photo.
