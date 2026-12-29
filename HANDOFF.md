@@ -23,11 +23,10 @@ Last updated: 29 December 2026, 00:20 UTC.
    December: the photo fills the form at once with no check page, it starts from Add expense and from Shopping's
    dots, and lists can be in Portuguese or English. The rules live in `shared/features/receipts`
    (`docs/architecture.md`, `docs/design-language.md#shopping-groups-and-receipt-photos`). No database change.
-   - Pull request #82 is merged and the privacy text is live. Its tester build failed on a test that only
-     fails between 00:00 and 03:00 UTC. Pull request #83 fixes that test: merge it when it is green, and the
-     merge sends the tester build. Then tell the owner the version.
+   - Merged (#82, and #83 for a test that failed at night) and live for testers as **4.0.47**. The privacy text
+     is live too. ML Kit reads a drawn receipt correctly on CI's virtual phone.
    - Never tried on a real phone or with a real receipt. Ask the owner to try a few and send what goes wrong.
-2. **The games plan is done.** The owner plays 4.0.46 first; go by what they say. No new content before that.
+2. **The games plan is done.** The owner plays 4.0.47 first; go by what they say. No new content before that.
 3. Later, picked but not started: a shared calendar, home upkeep, home screen widgets. Draw each one and get a yes
    before building it.
 
