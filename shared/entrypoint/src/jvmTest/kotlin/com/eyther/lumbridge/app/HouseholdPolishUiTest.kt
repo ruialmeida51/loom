@@ -95,6 +95,11 @@ class HouseholdPolishUiTest {
                 onAllNodesWithText("Payment deleted").fetchSemanticsNodes().isNotEmpty()
             }
             awaitLoadedDestination("expenses_content")
+            // It covers the row tapped next when the sample expenses fall on two days, as they do
+            // until three in the morning.
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodesWithTag("success_snackbar").fetchSemanticsNodes().isEmpty()
+            }
             val expense = store.expenses.value.first()
             onNodeWithTag("expenses_content")
                 .performScrollToNode(hasTestTag("expense_card_${expense.id}"))
