@@ -109,6 +109,34 @@ class ReceiptTest {
     }
 
     @Test
+    fun whatAPhoneReallyReadsIsUnderstood() {
+        // As ML Kit read a photo held a little crooked, with a space missing in the total.
+        val lines = listOf(
+            ReceiptLineDomain("MERCADO DA VILA", 136.0, 144.0, 578.0, 159.0, 40.0),
+            ReceiptLineDomain("Data 27/12/2026", 131.0, 276.0, 518.0, 287.0, 44.0),
+            ReceiptLineDomain("ABACATE HASS", 123.0, 404.5, 492.0, 415.5, 39.1),
+            ReceiptLineDomain("PAO MISTURA", 141.5, 534.0, 449.5, 547.0, 46.1),
+            ReceiptLineDomain("TOTALA PAGAR", 115.0, 663.5, 492.0, 677.5, 39.1),
+            ReceiptLineDomain("2,38", 906.0, 436.0, 996.0, 436.0, 44.0),
+            ReceiptLineDomain("1,95", 901.5, 565.0, 991.5, 566.0, 46.0),
+            ReceiptLineDomain("4,33", 894.5, 694.5, 985.5, 694.5, 45.0),
+        )
+        val receipt = ReceiptDomain.from(print = ReceiptPrintDomain(lines = lines), today = today)
+
+        assertEquals(433, receipt.totalMinor)
+        assertEquals(LocalDate(2026, 12, 27), receipt.day)
+        assertEquals("Mercado da Vila", receipt.shop)
+        assertEquals(listOf("ABACATE HASS", "PAO MISTURA"), receipt.itemRows.takeLast(2))
+    }
+
+    @Test
+    fun aTotalIsFoundWithoutItsSpaces() {
+        listOf("TOTALAPAGAR 4,33", "VALORA PAGAR 4,33", "TOTAL EUR 4,33", "TOTALEUR 4,33")
+            .forEach { row -> assertEquals(433, receipt(row).totalMinor, row) }
+        assertNull(receipt("TOTALIVA 1,20").totalMinor)
+    }
+
+    @Test
     fun aMissingTotalStaysMissing() {
         val receipt = receipt("Cafe da Esquina", "IVA 23% 1,20", "TOTAL IVA 1,20", "2 cafes 1,40")
 

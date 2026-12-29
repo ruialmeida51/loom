@@ -2,10 +2,14 @@ package com.eyther.lumbridge.features.receipts.domain.model
 
 /** Finds what was paid, on receipts whose QR code can't be read. */
 internal object ReceiptTotalDomain {
-    // Surest first: a plain "total" may come before a discount.
+    // Surest first: a plain "total" may come before a discount. Phones often miss a space, as in
+    // "TOTALA PAGAR", or take a letter for a digit.
     private val Labels = listOf(
-        Regex("""\b(total (a )?pagar|valor a pagar|total pago|amount due|total due)\b"""),
-        Regex("""\bt[o0]ta[l1i]\b"""),
+        Regex(
+            """\b(t[o0]ta[l1i] ?(a ?)?pagar|valor ?a ?pagar|t[o0]ta[l1i] ?pago|amount ?due""" +
+                """|t[o0]ta[l1i] ?due)\b""",
+        ),
+        Regex("""\bt[o0]ta[l1i] ?(eur|euros?)?\b"""),
         Regex("""\b(multibanco|cartao|mb ?way|visa|mastercard)\b"""),
     )
 
