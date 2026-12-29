@@ -1,0 +1,15 @@
+const {PIECES,TALL}=require('/home/user/loom-handoff/handoff/cat/page/levels.js'),fs=require('fs');
+const D='/home/user/loom-cat/shared/games/catrunner/src/commonMain/kotlin/com/eyther/lumbridge/games/catrunner/domain/level/';fs.mkdirSync(D,{recursive:true});
+const all={...Object.fromEntries(Object.entries(PIECES).map(([n,r])=>[n,[...r.slice(0,-1).reverse(),r.at(-1)]])),...TALL};
+const one=(n,ind)=>{const t=TALL[n]?'tall':'flat',p=' '.repeat(ind);return `${p}${t}(\n${p}    """\n${all[n].map(r=>(p+'    '+r).trimEnd()).join('\n')}\n${p}    """,\n${p}),`};
+const list=(name,names,note)=>`${note?`    // ${note}\n`:''}    val ${name}: List<LevelPiece> = listOf(\n${names.map(n=>one(n,8)).join('\n')}\n    )\n`;
+const single=(name,n)=>`    val ${name}: LevelPiece = ${one(n,4).trim().replace(/,$/,'')}\n`;
+const file=(name,doc,body)=>fs.writeFileSync(D+name+'.kt',`package com.eyther.lumbridge.games.catrunner.domain.level\n\n/** ${doc} */\ninternal object ${name} {\n${body.join('\n')}}\n`);
+file('FirstPieces','What only the first level has: one thing at a time, with a sign that says what to do.',[single('tap','tap'),single('hold','hold'),single('slide','slide'),single('gap','gap'),single('dash','pounce'),single('slam','slam')]);
+file('KnownPieces','What every level is made of, from easy to hard.',[list('easy',['a1','a2','a3','a4','a5']),list('fair',['b1','b2','b3','b4','b5']),list('hard',['c1','c2','c3','c4']),list('hardest',['d1','d2','d3'])]);
+file('IdeaPieces','What one level is about. Each idea starts easy and gets harder.',[list('ledges',['ledge1','ledge2','ledge3']),list('washing',['slide1','slide2','slide3','slide4']),list('pigeons',['pigeon1','pigeon2','pigeon3','pigeon4']),list('dashes',['pounce1','pounce2','pounce3','pounce4']),list('awnings',['awning1','awning2','awning3']),list('chimneys',['tall1','tall2','tall3'])]);
+file('RestPieces','Room to breathe, a power, or a secret that has an easier way past it.',[list('rests',['rest1','rest2']),single('power','power'),list('secrets',['secretA','secretB','secretC','secretD','secretE'])]);
+file('ChasePieces','Fátima is right behind and throws what she has.',[list('chases',['chase1','chase2','chase3','chase4','chase5'])]);
+file('ClimbPieces','Up to the roofs above.',[list('climbs',['climb1','climb2','climb3','climb4','stairs'])]);
+file('HighPieces','A high road with more to find, and a low one that always gets there.',[list('highs',['high1','high2','high3','hop1','hop2'])]);
+file('DropPieces','Down again. A slam goes through loose planks.',[single('under','under'),list('drops',['drop1','drop2','drop3'])]);
